@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 mod forbidden;
+mod schema;
 
 use std::fs;
 use std::path::PathBuf;
@@ -13,11 +14,10 @@ use std::process::ExitCode;
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 
-// Linked now so that the dependency graph is fixed; the next subcommands use it (T0.07).
-use openshelter_core as _;
-
 /// Default location of the terms file, relative to the scanned root.
 const DEFAULT_TERMS_FILE: &str = "tools/forbidden_terms.txt";
+/// Default directory of the generated JSON Schemas.
+const DEFAULT_SCHEMA_DIR: &str = "schemas";
 
 /// Command-line tool of the shelter engine.
 #[derive(Debug, Parser)]
@@ -39,12 +39,41 @@ enum Command {
         #[arg(long)]
         terms: Option<PathBuf>,
     },
+    /// Writes the JSON Schemas of the pack files (`docs/DATA_FORMAT.md`).
+    Schema {
+        /// Output directory.
+        #[arg(long, default_value = DEFAULT_SCHEMA_DIR)]
+        dir: PathBuf,
+        /// Writes nothing; fails if a schema of the directory is not up to date.
+        #[arg(long)]
+        check: bool,
+    },
 }
 
 fn main() -> Result<ExitCode> {
     match Cli::parse().command {
         Command::Forbidden { root, terms } => run_forbidden(&root, terms),
+        Command::Schema { dir, check } => run_schema(&dir, check),
     }
+}
+
+/// Runs the `schema` subcommand.
+fn run_schema(dir: &std::path::Path, check: bool) -> Result<ExitCode> {
+    if !check {
+        schema::write(dir)?;
+        println!("Schemas written to {}.", dir.display());
+        return Ok(ExitCode::SUCCESS);
+    }
+    let problems = schema::check(dir)?;
+    if problems.is_empty() {
+        println!("Schemas are up to date.");
+        return Ok(ExitCode::SUCCESS);
+    }
+    for problem in &problems {
+        println!("{problem}");
+    }
+    eprintln!("Schemas are not up to date: run `openshelter-cli schema`.");
+    Ok(ExitCode::FAILURE)
 }
 
 /// Runs the `forbidden` subcommand: prints one line per finding, fails if there is any.

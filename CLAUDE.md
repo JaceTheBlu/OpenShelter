@@ -139,10 +139,12 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 0 — Fondations
-- **Dernière tâche terminée :** T0.06 — CLI : squelette et termes interdits
-- **Prochaine tâche :** T0.07 — Format des packs : structures `Raw*` et génération des schémas
+- **Dernière tâche terminée :** T0.07 — Format des packs : structures `Raw*` et génération des schémas
+- **Prochaine tâche :** T0.08 — Chargement, conversion, validation, `Registry`
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - Rust est figé en 1.100.1 (ADR-001) ; les versions de Godot et godot-rust seront figées en T0.11 (ADR-001, ADR-010) ;
-  - la CI (`.github/workflows/ci.yml`) n'a pas encore tourné sur GitHub : seule sa syntaxe YAML a été validée ; ses étapes « schémas » et « packs » ne s'exécutent que si `schemas/` et `packs/` existent ;
-  - `cargo` 1.100 signale les dépendances inutilisées (`cargo::unused_dependencies`) : `cli` et `godot` lient le core par `use openshelter_core as _;` jusqu'à ce qu'ils l'utilisent.
+  - la CI (`.github/workflows/ci.yml`) n'a pas encore tourné sur GitHub : seule sa syntaxe YAML a été validée ; son étape « packs » ne s'exécute que si `packs/` existe ;
+  - `cargo` 1.100 signale les dépendances inutilisées (`cargo::unused_dependencies`) : `godot` lie le core par `use openshelter_core as _;` jusqu'à ce qu'il l'utilise ;
+  - `schemas/` est généré : après tout changement d'une structure `Raw*`, lancer `cargo run -p openshelter-cli -- schema` ;
+  - Q-004 (défaut de `bonus_cells`) est ouverte.

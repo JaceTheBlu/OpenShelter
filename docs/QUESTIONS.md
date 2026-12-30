@@ -39,3 +39,11 @@ Format :
 - Options envisagées : A. Manuelle uniquement (parité stricte) / B. Option dans les paramètres, désactivée par défaut
 - Réponse :
 - Reporté dans :
+
+## Q-004 — Valeur par défaut de `production.bonus_cells`
+- Statut : open
+- Posée par : T0.07 (2026-12-30)
+- Contexte : `docs/DATA_FORMAT.md` § 5 ne marque pas `bonus_cells` comme obligatoire mais ne donne pas de défaut. T0.07 applique `[0,0,0]` (aucune pile bonus), comme `upgrade_cost` et `power_per_hour`.
+- Options envisagées : A. Défaut `[0,0,0]` / B. Champ obligatoire
+- Réponse :
+- Reporté dans :

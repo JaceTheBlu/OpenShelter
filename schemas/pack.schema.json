@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawPack",
+  "description": "`pack.json`: the manifest of a pack (`docs/DATA_FORMAT.md` § 2).",
+  "type": "object",
+  "properties": {
+    "authors": {
+      "description": "Authors.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "depends_on": {
+      "description": "Required packs, with their minimum version.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawDependency"
+      }
+    },
+    "description_key": {
+      "description": "Localization key of the pack description.",
+      "type": "string"
+    },
+    "files": {
+      "description": "Relative paths of the files and directories of the pack.",
+      "$ref": "#/$defs/RawPackFiles"
+    },
+    "id": {
+      "description": "Identifier of the pack, `[a-z][a-z0-9_]{2,31}`.",
+      "type": "string"
+    },
+    "license": {
+      "description": "SPDX license identifier.",
+      "type": "string"
+    },
+    "name_key": {
+      "description": "Localization key of the pack name.",
+      "type": "string"
+    },
+    "rules": {
+      "description": "Global parameters (`docs/GAME_RULES.md`). Only one loaded pack may define them.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawRules"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schema_version": {
+      "description": "Version of the pack format; must equal the version supported by the engine.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "version": {
+      "description": "Semantic version of the pack (`MAJOR.MINOR.PATCH`).",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "version",
+    "name_key",
+    "description_key",
+    "license",
+    "files"
+  ],
+  "$defs": {
+    "Decimal": {
+      "description": "Decimal number: at most 3 decimal places for a quantity, 4 for a fraction.",
+      "type": "number"
+    },
+    "RawDependency": {
+      "description": "A pack required by another one.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Identifier of the required pack.",
+          "type": "string"
+        },
+        "version": {
+          "description": "Minimum version of the required pack.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ]
+    },
+    "RawPackFiles": {
+      "description": "Relative paths of the content of a pack. An absent entry means the pack has no such file.",
+      "type": "object",
+      "properties": {
+        "aptitudes": {
+          "description": "Aptitudes file.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "incidents": {
+          "description": "Directory of the incident files.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "localization": {
+          "description": "Directory of the localization files.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "names": {
+          "description": "Names file.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "resources": {
+          "description": "Resources file.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "rooms": {
+          "description": "Directory of the room files.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "RawRules": {
+      "description": "`rules` of `pack.json`: global parameters (`docs/GAME_RULES.md` § 5 and § 6).\n\nQuantities are in units, durations in seconds, chances in fractions of 1.",
+      "type": "object",
+      "properties": {
+        "base_max_health": {
+          "description": "Maximum health of a new resident.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "currency": {
+          "description": "Resource used as currency.",
+          "type": "string"
+        },
+        "dehydration_rad_per_hour": {
+          "description": "Radiation gained per hour when water is at 0.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "door_health": {
+          "description": "Health of the entrance door.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "elevator_cost": {
+          "description": "Cost of an elevator, in currency.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "food_per_resident_per_hour": {
+          "description": "Food eaten by each resident per hour.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "food_resource": {
+          "description": "Resource eaten by the residents.",
+          "type": "string"
+        },
+        "grid_columns": {
+          "description": "Number of columns of the grid.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "grid_floors": {
+          "description": "Number of floors of the grid.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "incident_chance": {
+          "description": "Chance of a random incident at each check.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "incident_check_interval_seconds": {
+          "description": "Interval, in seconds, between two random incident checks.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "incident_grace_seconds": {
+          "description": "Time, in seconds, without random incident at the start of a game.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "max_offline_hours": {
+          "description": "Cap of the offline progression, in hours.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "power_resource": {
+          "description": "Resource consumed by the rooms.",
+          "type": "string"
+        },
+        "raid_chance": {
+          "description": "Chance of a raid at each check.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "raid_check_interval_seconds": {
+          "description": "Interval, in seconds, between two raid checks.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "raid_min_population": {
+          "description": "Population needed for raids.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "raid_steal_per_second": {
+          "description": "Currency stolen per second by raiders in a production room.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "refund_percent": {
+          "description": "Percentage of the build cost refunded on destruction.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "regen_per_hour": {
+          "description": "Health regained per hour.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "rush_base_fail": {
+          "description": "Base failure chance of a rush.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "rush_fortune_reduction": {
+          "description": "Failure chance removed by each point of average fortune.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "rush_heat_fail": {
+          "description": "Failure chance added by each recent rush of the room.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "rush_heat_window_seconds": {
+          "description": "Window, in seconds, during which a rush counts as recent.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "rush_success_cells": {
+          "description": "Currency gained per room level at a successful rush.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "starting_cells": {
+          "description": "Currency at the start of a game.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "starting_population": {
+          "description": "Residents at the start of a game.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "starting_population_capacity": {
+          "description": "Population capacity without any housing room.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "starting_stock": {
+          "description": "Stock of each resource at the start of a game.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "default": {}
+        },
+        "starvation_damage_per_hour": {
+          "description": "Health lost per hour when food is at 0.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "water_per_resident_per_hour": {
+          "description": "Water drunk by each resident per hour.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "water_resource": {
+          "description": "Resource drunk by the residents.",
+          "type": "string"
+        },
+        "xp_per_collect": {
+          "description": "Experience gained by each resident at a collection.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "xp_per_rush": {
+          "description": "Experience gained by each resident at a successful rush.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "starting_cells",
+        "starting_population",
+        "starting_population_capacity",
+        "currency",
+        "food_resource",
+        "water_resource",
+        "power_resource",
+        "food_per_resident_per_hour",
+        "water_per_resident_per_hour",
+        "starvation_damage_per_hour",
+        "dehydration_rad_per_hour",
+        "base_max_health",
+        "regen_per_hour",
+        "elevator_cost",
+        "refund_percent",
+        "max_offline_hours",
+        "xp_per_collect",
+        "xp_per_rush",
+        "rush_success_cells",
+        "rush_base_fail",
+        "rush_heat_fail",
+        "rush_fortune_reduction",
+        "rush_heat_window_seconds",
+        "incident_check_interval_seconds",
+        "incident_chance",
+        "incident_grace_seconds",
+        "raid_check_interval_seconds",
+        "raid_chance",
+        "raid_min_population",
+        "door_health",
+        "raid_steal_per_second",
+        "grid_columns",
+        "grid_floors"
+      ]
+    }
+  }
+}

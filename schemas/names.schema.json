@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawNames",
+  "description": "`names.json` (`docs/DATA_FORMAT.md` § 7).",
+  "type": "object",
+  "properties": {
+    "first_names": {
+      "description": "First names, by sex.",
+      "$ref": "#/$defs/RawFirstNames"
+    },
+    "last_names": {
+      "description": "Last names.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "first_names",
+    "last_names"
+  ],
+  "$defs": {
+    "RawFirstNames": {
+      "description": "First names, by sex.",
+      "type": "object",
+      "properties": {
+        "female": {
+          "description": "Female first names.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "male": {
+          "description": "Male first names.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "female",
+        "male"
+      ]
+    }
+  }
+}

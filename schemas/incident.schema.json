@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawIncident",
+  "description": "`incidents/<id>.json`: an incident type (`docs/DATA_FORMAT.md` § 6).",
+  "type": "object",
+  "properties": {
+    "blocks_production": {
+      "description": "Pauses the production of the room.",
+      "type": "boolean",
+      "default": true
+    },
+    "damage_per_second": {
+      "description": "Damage per second to each resident present.",
+      "$ref": "#/$defs/Decimal"
+    },
+    "effect": {
+      "description": "Visual effect asset.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "health": {
+      "description": "Health per room module.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "id": {
+      "description": "Identifier; the file name is `<id>.json`.",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind.",
+      "$ref": "#/$defs/RawIncidentKind"
+    },
+    "min_population": {
+      "description": "Population needed to appear at random.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 0,
+      "minimum": 0
+    },
+    "move_after_seconds": {
+      "description": "Delay in seconds before moving to the next room (`invader`).",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "default": null,
+      "minimum": 0
+    },
+    "name_key": {
+      "description": "Localization key of the name.",
+      "type": "string"
+    },
+    "resolve_aptitude": {
+      "description": "Aptitude that raises the damage dealt to the incident.",
+      "type": "string"
+    },
+    "sound": {
+      "description": "Sound asset.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "spread_after_seconds": {
+      "description": "Delay in seconds before spreading (`room`); `null` means no spreading.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "default": null,
+      "minimum": 0
+    },
+    "steal_per_second": {
+      "description": "Currency stolen per second (`invader`).",
+      "type": "integer",
+      "format": "uint32",
+      "default": 0,
+      "minimum": 0
+    },
+    "xp_reward": {
+      "description": "Experience gained by each resident present at the resolution.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 0,
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name_key",
+    "kind",
+    "health",
+    "damage_per_second",
+    "resolve_aptitude"
+  ],
+  "$defs": {
+    "Decimal": {
+      "description": "Decimal number: at most 3 decimal places for a quantity, 4 for a fraction.",
+      "type": "number"
+    },
+    "RawIncidentKind": {
+      "description": "Kind of an incident.",
+      "oneOf": [
+        {
+          "description": "Stays in its room and spreads.",
+          "type": "string",
+          "const": "room"
+        },
+        {
+          "description": "Enters through the entrance and moves.",
+          "type": "string",
+          "const": "invader"
+        }
+      ]
+    }
+  }
+}

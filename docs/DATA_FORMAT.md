@@ -2,9 +2,11 @@
 
 Version du format : **`schema_version: 1`**
 
-Ce document décrit tous les fichiers d'un pack. Chaque type de fichier correspond à une structure `Raw*` de `crates/core/src/data/raw.rs`, dont le JSON Schema est **généré** dans `schemas/` (même nom, extension `.schema.json`) par `openshelter-cli schema`. `openshelter-cli validate packs` vérifie tous les packs en CI. Toute modification d'un champ met à jour ce document, la structure `Raw*`, les schémas régénérés et, en cas de rupture, `schema_version`.
+Ce document décrit tous les fichiers d'un pack. Chaque type de fichier correspond à une structure `Raw*` de `crates/core/src/data/raw.rs`, dont le JSON Schema est **généré** dans `schemas/` par `openshelter-cli schema` : `pack.schema.json`, `resources.schema.json`, `aptitudes.schema.json`, `room.schema.json` (un fichier de `rooms/`), `incident.schema.json` (un fichier de `incidents/`), `names.schema.json`, `localization.schema.json` (un fichier de `localization/`). `openshelter-cli schema --check` échoue si un schéma versionné est absent, différent ou en trop. `openshelter-cli validate packs` vérifie tous les packs en CI. Toute modification d'un champ met à jour ce document, la structure `Raw*`, les schémas régénérés et, en cas de rupture, `schema_version`.
 
 Les nombres décimaux (fractions, quantités) sont lus à partir du texte, sans passer par un flottant : 3 décimales au plus pour une quantité, 4 pour une fraction (voir `docs/GAME_RULES.md` § 0). Les champs inconnus sont une erreur.
+
+Les champs de type « int » sont des entiers positifs ou nuls ; un décimal y est refusé. Les champs de type « number » acceptent un décimal : `damage_per_second` (quantité) et, dans `rules`, les chances et fractions `rush_base_fail`, `rush_heat_fail`, `rush_fortune_reduction`, `incident_chance`, `raid_chance`.
 
 Conventions : clés en `snake_case`, identifiants au format `pack_id:thing_id` (le préfixe peut être omis à l'intérieur du pack), quantités en **unités** (le chargeur convertit en milli-unités), durées en **secondes** (le chargeur convertit en millisecondes). Les champs marqués *obligatoire* doivent être présents ; les autres ont la valeur par défaut indiquée.
 
@@ -103,7 +105,7 @@ packs/base/
 | `authors` | array de string | Auteurs |
 | `license` | string, *obligatoire* | Identifiant SPDX |
 | `depends_on` | array de `{ "id": string, "version": string }` | Packs requis, version minimale |
-| `files` | object, *obligatoire* | Chemins relatifs des fichiers et dossiers du pack |
+| `files` | object, *obligatoire* | Chemins relatifs des fichiers et dossiers du pack. Chaque entrée (`resources`, `aptitudes`, `rooms`, `incidents`, `names`, `localization`) est facultative : absente, le pack ne fournit pas ce contenu |
 | `rules` | object | Paramètres globaux (voir `docs/GAME_RULES.md`). Un seul pack chargé peut définir `rules` en phase 1 |
 
 ---
@@ -236,7 +238,7 @@ Le pack `base` en définit exactement 7 : `vigor`, `acuity`, `stamina`, `charm`,
 | `output` | array de 3 int, *obligatoire* | Quantité par cycle et par module, par niveau |
 | `base_cycle_seconds` | array de 3 int, *obligatoire* | Durée de base d'un cycle, par niveau |
 | `aptitude_weight` | int, *obligatoire* | Poids de l'aptitude dans la formule du cycle |
-| `bonus_cells` | array de 3 int | Piles bonus possibles à la collecte, par niveau |
+| `bonus_cells` | array de 3 int | Piles bonus possibles à la collecte, par niveau. Défaut `[0,0,0]` (voir `docs/QUESTIONS.md` Q-004) |
 
 Règles de validation supplémentaires (dans `crates/core/src/data/validate.rs`, exécutées au chargement et par `openshelter-cli validate`) :
 - les tableaux « par niveau » ont exactement 3 valeurs ;

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawAptitudesFile",
+  "description": "`aptitudes.json` (`docs/DATA_FORMAT.md` § 4).",
+  "type": "object",
+  "properties": {
+    "aptitudes": {
+      "description": "Aptitudes defined by the pack.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawAptitude"
+      }
+    },
+    "base_max": {
+      "description": "Highest base value.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "base_min": {
+      "description": "Lowest base value.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "bonus_max": {
+      "description": "Highest equipment bonus.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "aptitudes",
+    "base_min",
+    "base_max",
+    "bonus_max"
+  ],
+  "$defs": {
+    "RawAptitude": {
+      "description": "An aptitude.",
+      "type": "object",
+      "properties": {
+        "icon": {
+          "description": "Icon, relative to the pack.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Identifier.",
+          "type": "string"
+        },
+        "name_key": {
+          "description": "Localization key of the full name.",
+          "type": "string"
+        },
+        "short_key": {
+          "description": "Localization key of the abbreviation (3 letters at most).",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name_key",
+        "short_key",
+        "icon"
+      ]
+    }
+  }
+}

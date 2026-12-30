@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawRoom",
+  "description": "`rooms/<id>.json`: a room type (`docs/DATA_FORMAT.md` § 5).\n\n\"Per level\" arrays hold one value per level (index 0 is level 1).",
+  "type": "object",
+  "properties": {
+    "aptitude": {
+      "description": "Main aptitude.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "build_cost_base": {
+      "description": "Build cost, in currency, of the first room of this type.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 0,
+      "minimum": 0
+    },
+    "build_cost_step": {
+      "description": "Build cost added by each existing module of this type.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 0,
+      "minimum": 0
+    },
+    "category": {
+      "description": "Category.",
+      "$ref": "#/$defs/RawRoomCategory"
+    },
+    "description_key": {
+      "description": "Localization key of the description.",
+      "type": "string"
+    },
+    "destructible": {
+      "description": "Can be destroyed.",
+      "type": "boolean",
+      "default": true
+    },
+    "id": {
+      "description": "Identifier; the file name is `<id>.json`.",
+      "type": "string"
+    },
+    "mergeable": {
+      "description": "Can merge with an adjacent room of the same type and level.",
+      "type": "boolean",
+      "default": true
+    },
+    "name_key": {
+      "description": "Localization key of the name.",
+      "type": "string"
+    },
+    "population_bonus": {
+      "description": "Population capacity added per module, per level.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "default": null,
+      "items": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0
+      }
+    },
+    "power_per_hour": {
+      "description": "Power consumed per module and per hour, per level.",
+      "type": "array",
+      "default": [
+        0,
+        0,
+        0
+      ],
+      "items": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0
+      }
+    },
+    "production": {
+      "description": "Production, for production rooms.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawProduction"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "random_incidents": {
+      "description": "Weighted table of the random incidents.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawWeightedIncident"
+      }
+    },
+    "residents_per_module": {
+      "description": "Residents per module.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "rush_incidents": {
+      "description": "Weighted table of the incidents of a failed rush; empty means no rush.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawWeightedIncident"
+      }
+    },
+    "sprites": {
+      "description": "Sprites per level (`\"1\"`, `\"2\"`, `\"3\"`), one per width (1, 2, 3 modules).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "storage_bonus": {
+      "description": "Storage capacity added per module.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawStorageBonus"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "unlock_population": {
+      "description": "Highest population reached needed to build it.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 0,
+      "minimum": 0
+    },
+    "upgrade_cost": {
+      "description": "Cost per module to reach each level (index 0 is level 1, always 0).",
+      "type": "array",
+      "default": [
+        0,
+        0,
+        0
+      ],
+      "items": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name_key",
+    "description_key",
+    "category",
+    "residents_per_module",
+    "sprites"
+  ],
+  "$defs": {
+    "RawProduction": {
+      "description": "Production of a room.",
+      "type": "object",
+      "properties": {
+        "aptitude_weight": {
+          "description": "Weight of the aptitude in the cycle formula.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "base_cycle_seconds": {
+          "description": "Base duration of a cycle in seconds, per level.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "bonus_cells": {
+          "description": "Bonus currency possibly won at a collection, per level.",
+          "type": "array",
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "output": {
+          "description": "Quantity per cycle and per module, per level.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "resource": {
+          "description": "Produced resource.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resource",
+        "output",
+        "base_cycle_seconds",
+        "aptitude_weight"
+      ]
+    },
+    "RawRoomCategory": {
+      "description": "Category of a room type.",
+      "oneOf": [
+        {
+          "description": "Entrance of the shelter.",
+          "type": "string",
+          "const": "entrance"
+        },
+        {
+          "description": "Produces a resource.",
+          "type": "string",
+          "const": "production"
+        },
+        {
+          "description": "Adds population capacity.",
+          "type": "string",
+          "const": "housing"
+        },
+        {
+          "description": "Adds storage capacity.",
+          "type": "string",
+          "const": "storage"
+        },
+        {
+          "description": "Trains an aptitude.",
+          "type": "string",
+          "const": "training"
+        },
+        {
+          "description": "Crafts items.",
+          "type": "string",
+          "const": "crafting"
+        },
+        {
+          "description": "Any other room.",
+          "type": "string",
+          "const": "special"
+        }
+      ]
+    },
+    "RawStorageBonus": {
+      "description": "Storage capacity added by a room.",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "description": "Capacity added per module, per level.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "resources": {
+          "description": "Resources whose capacity grows.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resources",
+        "amount"
+      ]
+    },
+    "RawWeightedIncident": {
+      "description": "An entry of a weighted incident table.",
+      "type": "object",
+      "properties": {
+        "incident": {
+          "description": "Incident type.",
+          "type": "string"
+        },
+        "weight": {
+          "description": "Weight in the table.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "incident",
+        "weight"
+      ]
+    }
+  }
+}

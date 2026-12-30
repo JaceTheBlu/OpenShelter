@@ -243,10 +243,10 @@ Les calculs dont l'UI a besoin (coût d'une construction, emplacements valides, 
 
 Toutes les erreurs sont **collectées** (`Vec<DataError>` avec fichier, chemin du champ, message) avant d'abandonner. Le jeu ne démarre jamais avec des données invalides.
 
-Les décimaux du JSON (ex. `0.15`) sont convertis en entiers **au chargement** à partir du texte (pas de passage par `f64` qui arrondirait différemment selon la plateforme) : on utilise `serde_json` avec la fonction `arbitrary_precision` et un parseur décimal dans `units.rs`. Plus de 3 décimales pour une quantité, ou plus de 4 pour une fraction, est une erreur.
+Les décimaux du JSON (ex. `0.15`) sont convertis en entiers **au chargement** à partir du texte (pas de passage par `f64` qui arrondirait différemment selon la plateforme) : on utilise `serde_json` avec la fonction `arbitrary_precision` et un parseur décimal dans `units.rs`. Dans les structures `raw`, un tel nombre est un `RawDecimal`, qui garde le texte exact du JSON ; les champs entiers sont des `u32`. Plus de 3 décimales pour une quantité, ou plus de 4 pour une fraction, est une erreur.
 
 ### 4.2 Schémas
-Les JSON Schema de `schemas/` sont **générés** depuis les structures `raw` avec `schemars` (`openshelter-cli schema`). Ils servent aux moddeurs et aux éditeurs de texte. La CI vérifie que les schémas versionnés correspondent au code (`openshelter-cli schema --check`). On ne les édite jamais à la main.
+Les JSON Schema de `schemas/` sont **générés** depuis les structures `raw` avec `schemars` (`openshelter-cli schema`, qui écrit ce que renvoie `data::raw::schemas()`, un fichier par type de fichier de pack). Ils servent aux moddeurs et aux éditeurs de texte. La CI vérifie que les schémas versionnés correspondent au code (`openshelter-cli schema --check`). On ne les édite jamais à la main.
 
 ### 4.3 Définitions et instances
 - **Définition** (`RoomDef`) : immuable, dans le `Registry`.

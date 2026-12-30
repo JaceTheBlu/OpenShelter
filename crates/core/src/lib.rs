@@ -15,6 +15,7 @@
 #![deny(clippy::print_stderr, clippy::dbg_macro)]
 
 pub mod constants;
+pub mod data;
 pub mod error;
 pub mod ids;
 pub mod rng;

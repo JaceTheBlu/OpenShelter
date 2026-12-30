@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawResourcesFile",
+  "description": "`resources.json` (`docs/DATA_FORMAT.md` § 3).",
+  "type": "object",
+  "properties": {
+    "resources": {
+      "description": "Resources defined by the pack.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawResource"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "resources"
+  ],
+  "$defs": {
+    "RawResource": {
+      "description": "A resource.",
+      "type": "object",
+      "properties": {
+        "base_capacity": {
+          "description": "Capacity without storage room, in units; `null` means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "default": null,
+          "minimum": 0
+        },
+        "icon": {
+          "description": "Icon, relative to the pack.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Identifier.",
+          "type": "string"
+        },
+        "name_key": {
+          "description": "Localization key of the name.",
+          "type": "string"
+        },
+        "shown_in_hud": {
+          "description": "Shown in the top bar.",
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name_key",
+        "icon"
+      ]
+    }
+  }
+}

@@ -14,6 +14,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Types de base du core : `Milli`, `Ms`, `Bp` (opérations saturantes, `scale_bp`, lecture des décimaux depuis le texte), `ContentId`, erreurs `DecimalError` et `IdError`, `constants::TICK` (T0.04).
 - `SimRng` : générateur ChaCha8 déterministe, état sérialisable (graine et position), `range`, `roll_bp`, `pick`, `pick_weighted`, valeurs de référence figées (T0.05).
 - `openshelter-cli` (clap) avec la sous-commande `forbidden` : recherche des termes interdits de `tools/forbidden_terms.txt` dans le contenu et les noms des fichiers, hors documentation ; étape ajoutée à `tools/check.sh` et à la CI (T0.06).
+- Structures `Raw*` du format des packs (`crates/core/src/data/raw.rs`, champs inconnus refusés, décimaux gardés sous forme de texte), sous-commande `openshelter-cli schema` (et `--check`), schémas JSON générés dans `schemas/` (T0.07).
 
 ### Modifié
 - Architecture : simulation en Rust (`openshelter-core`) et affichage en Godot 4 via GDExtension (godot-rust), à la place du tout GDScript. Conventions, qualité, performance, décisions (ADR-001, 008, 010, 011) et phase 0 du plan de dev mis à jour.
