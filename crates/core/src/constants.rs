@@ -13,6 +13,10 @@ pub const MORALE_PERIOD: Ms = Ms::from_seconds(60);
 /// time (docs/PERFORMANCE.md § 4.4).
 pub const HEALTH_PERIOD: Ms = Ms::from_seconds(1);
 
+/// Period of the combat system (fights against the incidents, whose damages are per
+/// second): once per second of game time (docs/PERFORMANCE.md § 4.4).
+pub const COMBAT_PERIOD: Ms = Ms::from_seconds(1);
+
 /// Shortest production cycle (GAME_RULES § 0: cycle durations are rounded up, minimum
 /// 1 000 ms).
 pub const MIN_CYCLE: Ms = Ms::from_millis(1_000);

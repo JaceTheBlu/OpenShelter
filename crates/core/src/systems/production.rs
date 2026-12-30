@@ -44,14 +44,26 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
 }
 
 /// Duration of the cycle of `room` if it advances during this step: a production room,
-/// enabled (GAME_RULES § 2.4), with at least one resident. `None` otherwise (the cycle is
-/// paused).
+/// enabled (GAME_RULES § 2.4), with at least one resident and no incident that blocks the
+/// production (§ 6.2). `None` otherwise (the cycle is paused).
 fn running_cycle(state: &GameState, registry: &Registry, room: RoomId) -> Option<Ms> {
     let instance = state.room(room)?;
-    if instance.residents().is_empty() || !instance.is_powered() {
+    if instance.residents().is_empty()
+        || !instance.is_powered()
+        || is_blocked_by_incident(state, registry, room)
+    {
         return None;
     }
     current_cycle(state, registry, instance)
+}
+
+/// True if an incident in progress in `room` pauses its production (`blocks_production`,
+/// GAME_RULES § 6.2).
+pub(crate) fn is_blocked_by_incident(state: &GameState, registry: &Registry, room: RoomId) -> bool {
+    state
+        .incident(room)
+        .and_then(|incident| registry.incident(incident.def()))
+        .is_some_and(|def| def.blocks_production)
 }
 
 /// Duration of a cycle of `room` with its current residents (GAME_RULES § 4.1);

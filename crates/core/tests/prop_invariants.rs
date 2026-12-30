@@ -26,6 +26,9 @@ const ROOM_TYPES: [&str; 6] = [
     "test:water_plant",
 ];
 
+/// Incident types of the `test_minimal` fixture, and one unknown (refused).
+const INCIDENT_TYPES: [&str; 3] = ["test:fire", "test:rats", "test:flood"];
+
 /// Any command of the player, on small coordinates and identifiers so that many of them
 /// are accepted.
 fn command() -> impl Strategy<Value = Command> {
@@ -52,7 +55,14 @@ fn command() -> impl Strategy<Value = Command> {
         }),
         room.clone()
             .prop_map(|room| Command::Collect { room: RoomId(room) }),
-        room.prop_map(|room| Command::Rush { room: RoomId(room) }),
+        room.clone()
+            .prop_map(|room| Command::Rush { room: RoomId(room) }),
+        (room, 0..INCIDENT_TYPES.len()).prop_map(|(room, incident)| {
+            Command::TestStartIncident {
+                room: RoomId(room),
+                incident: id(INCIDENT_TYPES[incident]),
+            }
+        }),
         // Currency only: the other stocks change by the rules alone.
         (0..2_000_i64).prop_map(|amount| Command::TestAdjustStock {
             resource: id("test:cells"),
@@ -62,7 +72,8 @@ fn command() -> impl Strategy<Value = Command> {
 }
 
 /// No stock below 0 nor above its capacity; each resident in at most one room, listed by it;
-/// radiation at most `max_health`, health between 0 and `max_health − radiation`.
+/// radiation at most `max_health`, health between 0 and `max_health − radiation`; each
+/// incident in an existing room, with health left.
 fn check_invariants(state: &GameState, max_health: Milli) -> Result<(), TestCaseError> {
     for (resource, stock) in state.stocks() {
         prop_assert!(stock >= Milli::ZERO, "{resource} is negative: {stock:?}");
@@ -81,6 +92,13 @@ fn check_invariants(state: &GameState, max_health: Milli) -> Result<(), TestCase
         prop_assert!(resident.radiation() <= max_health);
         prop_assert!(resident.health() >= Milli::ZERO);
         prop_assert!(resident.health() <= max_health - resident.radiation());
+    }
+    for (room, incident) in state.incidents() {
+        prop_assert!(
+            state.room(room).is_some(),
+            "incident in unknown room {room:?}"
+        );
+        prop_assert!(incident.health() > Milli::ZERO);
     }
     Ok(())
 }

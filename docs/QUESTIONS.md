@@ -120,6 +120,14 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-015 — Détails des incidents de salle
+- Statut : open
+- Posée par : T1.12 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 6.1 et § 6.2 ne précisent pas plusieurs points. T1.12 applique : (1) délai de grâce : aucun tirage aux instants inférieurs ou égaux à `incident_grace` (premier tirage à 1 200 s dans `base`) ; (2) « un seul incident aléatoire actif » : l'origine (`random` ou `rush`) est gardée par les incidents nés d'une extension ; tant qu'un incident d'origine `random` est actif, le tirage n'a pas lieu (aucun tirage de `SimRng`) ; (3) salles candidates : occupées (au moins un résident, le sas compris), sans incident, dont la table filtrée (incidents de type `room` seulement, `min_population` ≤ population actuelle) n'est pas vide ; la salle est tirée uniformément ; (4) extension : une seule fois par incident, vers chaque salle qui touche la sienne sur l'étage (pas à travers un monte-charge), sas compris, sans incident ; l'incident étendu a la santé de son type × modules de sa nouvelle salle et ses propres délais ; (5) combat une fois par seconde : les résidents frappent d'abord, un incident résolu ne blesse plus ; sans résident, l'incident n'est ni blessé ni blessant ; (6) une salle en incident ne fusionne pas (ni comme salle gardée ni comme salle absorbée) ; son amélioration reste permise ; (7) les résidents affectés au-delà de la capacité restent dans la salle après l'incident (voir aussi Q-008 (3)) ; (8) la collecte reste permise pendant un incident, et la salle consomme toujours de l'énergie ; (9) ordre des refus : destruction `unknown_room`, `not_destructible`, `incident_in_progress`, `room_not_empty`, `would_disconnect` ; accélération `unknown_room`, `not_rushable`, `incident_in_progress`, `not_producing` ; (10) le malus de moral s'applique à tous les résidents dès qu'un incident est en cours, quel qu'il soit.
+- Options envisagées : (1) A. Strictement après la grâce / B. Dès la fin de la grâce ; (2) A. Origine gardée par l'extension / B. Seul l'incident d'origine compte ; (4) A. Une fois / B. À chaque délai ; (5) A. Résidents d'abord / B. Simultané ; (6) A. Pas de fusion / B. L'incident suit la salle gardée ; (7) A. Restent / B. Retour au sas ; (8) A. Collecte permise / B. Refusée
+- Réponse :
+- Reporté dans :
+
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
 - Statut : answered
 - Posée par : T0.10 (2026-12-30)

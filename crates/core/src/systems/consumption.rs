@@ -71,13 +71,16 @@ pub(crate) fn power_consumption(state: &GameState, registry: &Registry) -> Milli
 }
 
 /// Power produced per hour: `output(level) × modules × 1 h / cycle` of every enabled power
-/// room whose cycle runs (with residents, not ready), rounded down.
+/// room whose cycle runs (with residents, not ready, not paused by an incident), rounded
+/// down.
 pub(crate) fn power_production(state: &GameState, registry: &Registry) -> Milli {
     let power = &registry.rules().power_resource;
     let mut total = Milli::ZERO;
     for room in state.rooms() {
-        let running =
-            room.is_powered() && !room.residents().is_empty() && room.state() != RoomState::Ready;
+        let running = room.is_powered()
+            && !room.residents().is_empty()
+            && room.state() != RoomState::Ready
+            && !production::is_blocked_by_incident(state, registry, room.id());
         let Some(production) = registry
             .room(room.def())
             .and_then(|d| d.production.as_ref())

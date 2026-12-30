@@ -80,6 +80,23 @@ fn scenario() -> Vec<TimedCommand> {
         (Ms::from_seconds(1_505), Command::Rush { room: RoomId(9) }),
         (Ms::from_seconds(1_510), Command::Rush { room: RoomId(9) }),
         (Ms::from_seconds(2_100), collect(9)),
+        // Incidents: a fire in the generator (2 modules, capacity 4, resident 4 inside),
+        // helpers above its capacity, a destruction refused.
+        (
+            Ms::from_seconds(2_200),
+            Command::TestStartIncident {
+                room: RoomId(9),
+                incident: id("test:fire"),
+            },
+        ),
+        (Ms::from_seconds(2_201), assign(5, Some(9))),
+        (Ms::from_seconds(2_202), assign(6, Some(9))),
+        (Ms::from_seconds(2_203), assign(7, Some(9))),
+        (Ms::from_seconds(2_204), assign(8, Some(9))),
+        (
+            Ms::from_seconds(2_205),
+            Command::DestroyRoom { room: RoomId(9) },
+        ),
         // Refused (unknown resource): must not change anything either.
         (Ms::from_seconds(1_200), adjust("test:gold", 1)),
         (Ms::from_seconds(3_000), adjust("test:power", 7)),
@@ -115,6 +132,9 @@ fn same_seed_and_commands_give_the_same_hash_after_one_hour() {
     assert!(worker.xp() > 0);
     // At least one rush was accepted.
     assert_ne!(a.state().room(RoomId(9)).unwrap().rushes(), &[]);
+    // Resident 5 joined the fight against the fire: it won the experience of the fire.
+    let helper = a.state().resident(ResidentId(5));
+    assert!(helper.is_none_or(|resident| resident.xp() > 0));
 }
 
 #[test]

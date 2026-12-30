@@ -140,8 +140,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
-- **Dernière tâche terminée :** T1.11 — Accélération de production
-- **Prochaine tâche :** T1.12 — Incidents de salle
+- **Dernière tâche terminée :** T1.12 — Incidents de salle
+- **Prochaine tâche :** T1.13 — Pillards
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
@@ -156,7 +156,9 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - Q-006 (valeurs du pack `base` non fixées par `GAME_RULES.md` : tables d'incidents, piles bonus, `xp_reward`, amélioration du sas) est ouverte ; le pack `base` applique les choix provisoires qu'elle décrit ;
   - les sprites de `packs/base/assets/` sont des placeholders générés : après un changement des chemins de sprites ou d'icônes dans les données, relancer `python3 tools/make_placeholders.py` ;
   - `crates/core/tests/fixtures/packs/test_unmergeable/` est une copie de `test_minimal` avec une salle `test:lounge` (`mergeable: false`) : à garder alignée sur `test_minimal` ;
-  - le refus de destruction pendant un incident (T1.04) et l'affectation au-delà de la capacité pendant un incident (T1.06) sont reportés à T1.12, qui crée les incidents ;
+  - Q-015 (détails des incidents de salle) est ouverte ; T1.12 applique les choix qu'elle décrit ;
+  - `Command::TestStartIncident` (et l'erreur `unknown_incident`) n'existe qu'avec la fonction `test-support`, comme `TestAdjustStock` ;
+  - le pack `test_minimal` n'a de table d'incidents aléatoires que pour le générateur : un test long qui ne veut pas d'incident aléatoire occupe une autre salle (la cuisine) ;
   - Q-010 (affectation explicite au sas) est ouverte ;
   - Q-009 (remboursement d'une salle de plusieurs modules, destruction des monte-charges) est ouverte ;
   - Q-008 (choix de fusion quand les trois salles dépassent 3 modules, salle conservée) est ouverte ;
@@ -165,7 +167,6 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - Q-011 (aptitude de fortune `rules.fortune_aptitude`, état de production à la fusion, arrondi de la fortune moyenne) est ouverte ; T1.07 applique les choix qu'elle décrit ;
   - Q-012 (détails de la pénurie d'énergie) est ouverte ; T1.08 applique les choix qu'elle décrit ; la faim et la soif (§ 2.4) n'agissent sur les résidents qu'avec T1.10 ;
   - `crates/core/tests/prop_invariants.rs` (256 cas de 200 commandes sur 1 h, environ 15 s en debug) : chaque nouvelle commande y est ajoutée ;
-  - le malus de moral « incident en cours » (§ 3.4) et l'arrêt de la régénération dans une salle en incident (§ 3.5, `systems/health.rs`) sont à ajouter par T1.12 ; de même, l'échec d'une accélération n'annonce que l'incident tiré (`RushFailed`) : T1.12 le démarre et refuse l'accélération pendant un incident ;
   - Q-014 (détails de l'accélération) est ouverte ; T1.11 applique les choix qu'elle décrit ;
   - Q-013 (régénération pendant la faim) est ouverte ; T1.10 applique le choix strict (pas de régénération) ;
   - la durée du cycle de production est recalculée à chaque pas (`systems/production.rs`) : la progression suit donc aussi les changements de moral ;

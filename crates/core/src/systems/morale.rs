@@ -18,6 +18,8 @@ const BEST_APTITUDE_BONUS: i32 = 20;
 const ASSIGNED_BONUS: i32 = 10;
 /// Malus during a food or water shortage.
 const SHORTAGE_MALUS: i32 = 20;
+/// Malus while an incident is in progress in the shelter.
+const INCIDENT_MALUS: i32 = 10;
 /// Highest morale.
 const MAX_MORALE: i32 = 100;
 
@@ -50,8 +52,8 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
 
 /// Target morale of `resident` (GAME_RULES § 3.4), 0 to 100: 50, + 20 if it works in a room
 /// whose main aptitude is its best aptitude (ties included), + 10 if it is assigned to a
-/// room, − 20 during a food or water shortage. The incident malus arrives with the
-/// incidents (T1.12); the radio and couple bonuses with phase 2.
+/// room, − 20 during a food or water shortage, − 10 while an incident is in progress in the
+/// shelter. The radio and couple bonuses arrive with phase 2.
 pub(crate) fn target(state: &GameState, registry: &Registry, resident: &Resident) -> u8 {
     let mut target = TARGET_BASE;
     if let Some(room) = resident.room().and_then(|id| state.room(id)) {
@@ -69,6 +71,9 @@ pub(crate) fn target(state: &GameState, registry: &Registry, resident: &Resident
         .any(|resource| state.stock(resource) <= crate::units::Milli::ZERO);
     if shortage {
         target -= SHORTAGE_MALUS;
+    }
+    if !state.incidents.is_empty() {
+        target -= INCIDENT_MALUS;
     }
     u8::try_from(target.clamp(0, MAX_MORALE)).unwrap_or(0)
 }
@@ -98,12 +103,12 @@ mod tests {
     use crate::test_support::{fixture_sim, id};
     use crate::units::{Milli, Ms};
 
-    /// New game with a generator (room 9). Resident 3 has every aptitude at 1 but
-    /// `vigor`, and morale 50.
-    fn sim_with_resident(vigor: u32) -> Simulation {
+    /// New game with a kitchen (room 9, no random incident in `test_minimal`). Resident 3
+    /// has every aptitude at 1 but `dexterity`, and morale 50.
+    fn sim_with_resident(dexterity: u32) -> Simulation {
         let mut sim = fixture_sim("test_minimal");
         sim.apply(Command::BuildRoom {
-            def: id("test:generator"),
+            def: id("test:kitchen"),
             floor: 0,
             column: 4,
         })
@@ -113,7 +118,7 @@ mod tests {
         for aptitude in aptitudes {
             resident.aptitudes.insert(aptitude, 1);
         }
-        resident.aptitudes.insert(id("test:vigor"), vigor);
+        resident.aptitudes.insert(id("test:dexterity"), dexterity);
         resident.morale = 50;
         sim
     }
@@ -140,14 +145,14 @@ mod tests {
         let mut sim = sim_with_resident(3);
         // In the entrance, unassigned: 50.
         assert_eq!(target_of(&sim), 50);
-        // In the generator, vigor 3 is the best aptitude: 50 + 20 + 10 = 80.
+        // In the kitchen, dexterity 3 is the best aptitude: 50 + 20 + 10 = 80.
         assign(&mut sim, Some(9));
         assert_eq!(target_of(&sim), 80);
         // A tie counts as the best aptitude.
         let resident = sim.state_mut().residents.get_mut(&ResidentId(3)).unwrap();
         resident.aptitudes.insert(id("test:fortune"), 3);
         assert_eq!(target_of(&sim), 80);
-        // Another aptitude above vigor: 50 + 10 = 60.
+        // Another aptitude above dexterity: 50 + 10 = 60.
         let resident = sim.state_mut().residents.get_mut(&ResidentId(3)).unwrap();
         resident.aptitudes.insert(id("test:fortune"), 4);
         assert_eq!(target_of(&sim), 60);
@@ -165,6 +170,27 @@ mod tests {
         assign(&mut sim, Some(9));
         // 50 + 20 + 10 − 20 = 60.
         assert_eq!(target_of(&sim), 60);
+    }
+
+    #[test]
+    fn incident_in_the_shelter_lowers_the_target() {
+        let mut sim = sim_with_resident(3);
+        assign(&mut sim, Some(9));
+        // A fire in the entrance, not in the kitchen: 50 + 20 + 10 − 10 = 70.
+        start_fire(&mut sim, 1);
+        assert_eq!(target_of(&sim), 70);
+        // Unassigned, with water at 0 too: 50 − 20 − 10 = 20.
+        assign(&mut sim, None);
+        sim.state_mut().stocks.insert(id("test:water"), Milli::ZERO);
+        assert_eq!(target_of(&sim), 20);
+    }
+
+    fn start_fire(sim: &mut Simulation, room: u32) {
+        sim.apply(Command::TestStartIncident {
+            room: RoomId(room),
+            incident: id("test:fire"),
+        })
+        .unwrap();
     }
 
     #[test]
@@ -191,16 +217,16 @@ mod tests {
     fn higher_morale_shortens_the_production_cycle() {
         let mut sim = sim_with_resident(3);
         assign(&mut sim, Some(9));
-        // Morale 50: factor 7 500; 3 × 10 × 7 500 / 10 000 = 22.5 → 22;
-        // 3 000 000 / 122 = 24 590.16 → 24 591 ms.
+        // Kitchen, base cycle 32 s. Morale 50: factor 7 500; 3 × 10 × 7 500 / 10 000 =
+        // 22.5 → 22; 3 200 000 / 122 = 26 229.5 → 26 230 ms.
         let room = sim.state().room(RoomId(9)).unwrap();
         let cycle = production::current_cycle(sim.state(), sim.registry(), room);
-        assert_eq!(cycle, Some(Ms::from_millis(24_591)));
+        assert_eq!(cycle, Some(Ms::from_millis(26_230)));
         sim.advance(Ms::from_seconds(30 * 60));
         // Morale 80: factor 5 000 + 80 × 50 = 9 000; 3 × 10 × 9 000 / 10 000 = 27;
-        // 3 000 000 / 127 = 23 622.05 → 23 623 ms.
+        // 3 200 000 / 127 = 25 196.85 → 25 197 ms.
         let room = sim.state().room(RoomId(9)).unwrap();
         let cycle = production::current_cycle(sim.state(), sim.registry(), room);
-        assert_eq!(cycle, Some(Ms::from_millis(23_623)));
+        assert_eq!(cycle, Some(Ms::from_millis(25_197)));
     }
 }

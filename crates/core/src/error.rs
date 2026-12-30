@@ -400,6 +400,13 @@ pub enum CommandError {
         /// The room.
         room: crate::ids::RoomId,
     },
+    /// An incident is in progress in the room: it cannot be destroyed nor rushed
+    /// (GAME_RULES § 1.4 and § 4.4).
+    #[error("an incident is in progress in room {room:?}")]
+    IncidentInProgress {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
     /// The player does not have enough currency.
     #[error("{needed:?} needed, {available:?} available")]
     NotEnoughCurrency {
@@ -414,6 +421,13 @@ pub enum CommandError {
     UnknownResource {
         /// Identifier of the resource.
         resource: crate::ids::ContentId,
+    },
+    /// The incident type is not defined by any loaded pack (test-only command).
+    #[cfg(any(test, feature = "test-support"))]
+    #[error("unknown incident `{incident}`")]
+    UnknownIncident {
+        /// Identifier of the incident type.
+        incident: crate::ids::ContentId,
     },
 }
 
@@ -440,8 +454,11 @@ impl CommandError {
             Self::NotReady { .. } => "not_ready",
             Self::NotRushable { .. } => "not_rushable",
             Self::NotProducing { .. } => "not_producing",
+            Self::IncidentInProgress { .. } => "incident_in_progress",
             #[cfg(any(test, feature = "test-support"))]
             Self::UnknownResource { .. } => "unknown_resource",
+            #[cfg(any(test, feature = "test-support"))]
+            Self::UnknownIncident { .. } => "unknown_incident",
         }
     }
 }

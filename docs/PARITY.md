@@ -30,8 +30,8 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 | P-015 | Bonheur | Happiness | Moral | T1.09 | done |
 | P-016 | Santé et radiation | Health, Radiation | Santé, radiation | T1.10 | done |
 | P-017 | Accélérer la production avec risque | Rush | Accélération | T1.11 | done |
-| P-018 | Incendie | Fire | Incendie | T1.12 | todo |
-| P-019 | Nuisibles | Radroaches, Mole rats | Rats | T1.12 | todo |
+| P-018 | Incendie | Fire | Incendie | T1.12 | done |
+| P-019 | Nuisibles | Radroaches, Mole rats | Rats | T1.12 | done |
 | P-020 | Pillards qui attaquent la porte | Raiders | Pillards | T1.13 | todo |
 | P-021 | Porte de l'abri | Vault Door | Porte du sas | T1.13 | todo |
 | P-022 | Déblocage des salles par population | Unlock by dwellers | Déblocage par population maximale | T1.14 | todo |

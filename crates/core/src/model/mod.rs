@@ -1,4 +1,4 @@
-//! Instances of a game: the grid, the rooms, the elevators, the residents
+//! Instances of a game: the grid, the rooms, the elevators, the residents, the incidents
 //! (docs/ARCHITECTURE.md § 4.3).
 //!
 //! An instance holds the identifier of its definition and its own state; it never copies
@@ -6,10 +6,12 @@
 
 mod elevator;
 mod grid;
+mod incident;
 mod resident;
 mod room;
 
 pub use elevator::Elevator;
 pub use grid::{Cell, Grid, Occupant};
+pub use incident::{Incident, IncidentOrigin};
 pub use resident::{Resident, Sex};
 pub use room::{MAX_MODULES, MODULE_COLUMNS, Room, RoomState};

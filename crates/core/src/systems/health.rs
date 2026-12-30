@@ -2,7 +2,7 @@
 //!
 //! Once per second of game time ([`HEALTH_PERIOD`]): residents lose health while food is at
 //! 0, gain radiation while water is at 0, and regain health when they are assigned to a
-//! room. Radiation lowers the effective maximum health. A resident at 0 health dies.
+//! room without incident. Radiation lowers the effective maximum health. A resident at 0 health dies.
 
 use crate::constants::HEALTH_PERIOD;
 use crate::data::Registry;
@@ -49,27 +49,40 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
             share(rules.regen_per_hour)
         },
     };
-    let mut dead: Vec<ResidentId> = Vec::new();
-    for resident in ctx.state.residents.values_mut() {
-        apply(ctx.registry, resident, &changes);
-        if resident.health <= Milli::ZERO {
-            dead.push(resident.id);
-        }
+    let state = &mut *ctx.state;
+    for resident in state.residents.values_mut() {
+        // GAME_RULES § 3.5: no regeneration in a room with an incident.
+        let regenerates = resident
+            .room
+            .is_some_and(|room| !state.incidents.contains_key(&room));
+        apply(ctx.registry, resident, &changes, regenerates);
     }
+    remove_dead(ctx);
+}
+
+/// Removes every resident at 0 health from the shelter (GAME_RULES § 3.5), each with a
+/// `ResidentDied` event.
+pub(crate) fn remove_dead(ctx: &mut TickContext<'_>) {
+    let dead: Vec<ResidentId> = ctx
+        .state
+        .residents()
+        .filter(|resident| resident.health <= Milli::ZERO)
+        .map(Resident::id)
+        .collect();
     for resident in dead {
         ctx.state.remove_resident(resident);
         ctx.events.push(SimEvent::ResidentDied { resident });
     }
 }
 
-/// Applies `changes` to `resident`: radiation up to the maximum health, then health bounded
-/// between 0 and the effective maximum (`max_health − radiation`).
-fn apply(registry: &Registry, resident: &mut Resident, changes: &Changes) {
+/// Applies `changes` to `resident` (the regeneration only if `regenerates`: assigned to a
+/// room without incident): radiation up to the maximum health, then health bounded between
+/// 0 and the effective maximum (`max_health − radiation`).
+fn apply(registry: &Registry, resident: &mut Resident, changes: &Changes, regenerates: bool) {
     let max_health = max_health(registry);
     resident.radiation = (resident.radiation + changes.radiation).min(max_health);
     let mut health = resident.health - changes.starvation;
-    // Regeneration needs a room; incidents (which stop it) arrive with T1.12.
-    if resident.room.is_some() {
+    if regenerates {
         health += changes.regeneration;
     }
     let effective_max = (max_health - resident.radiation).max(Milli::ZERO);

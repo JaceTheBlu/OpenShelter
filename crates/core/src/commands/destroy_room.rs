@@ -11,9 +11,9 @@ use crate::queries;
 use crate::state::GameState;
 use crate::systems::TickContext;
 
-/// Checks, in this order: the room exists, its type can be destroyed, it holds no
-/// resident, and every other room and elevator stays linked to the entrance without it.
-/// Incidents (which also forbid destruction) arrive with T1.12.
+/// Checks, in this order: the room exists, its type can be destroyed, no incident is in
+/// progress in it, it holds no resident, and every other room and elevator stays linked to
+/// the entrance without it.
 pub(crate) fn validate(
     state: &GameState,
     registry: &Registry,
@@ -27,6 +27,9 @@ pub(crate) fn validate(
         .is_some_and(|def| def.destructible);
     if !destructible {
         return Err(CommandError::NotDestructible { room });
+    }
+    if state.has_incident(room) {
+        return Err(CommandError::IncidentInProgress { room });
     }
     if !instance.residents().is_empty() {
         return Err(CommandError::RoomNotEmpty { room });
@@ -210,6 +213,20 @@ mod tests {
         let error = sim.apply(destroy(9)).unwrap_err();
         assert_eq!(error, CommandError::RoomNotEmpty { room: RoomId(9) });
         assert_eq!(error.code(), "room_not_empty");
+    }
+
+    #[test]
+    fn room_with_an_incident_cannot_be_destroyed() {
+        let mut sim = fixture_sim("test_minimal");
+        build(&mut sim, "test:generator", 4, 0); // room 9, empty
+        sim.apply(Command::TestStartIncident {
+            room: RoomId(9),
+            incident: id("test:fire"),
+        })
+        .unwrap();
+        let error = sim.apply(destroy(9)).unwrap_err();
+        assert_eq!(error, CommandError::IncidentInProgress { room: RoomId(9) });
+        assert_eq!(error.code(), "incident_in_progress");
     }
 
     #[test]

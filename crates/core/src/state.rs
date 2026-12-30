@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::data::Registry;
 use crate::error::{DataError, DataErrorKind};
 use crate::ids::{ContentId, ElevatorId, ResidentId, RoomId};
-use crate::model::{Cell, Elevator, Grid, Occupant, Resident, Room};
+use crate::model::{Cell, Elevator, Grid, Incident, Occupant, Resident, Room};
 use crate::units::{Milli, Ms};
 
 mod cache;
@@ -48,6 +48,8 @@ pub struct GameState {
     pub(crate) residents: BTreeMap<ResidentId, Resident>,
     /// Highest population the shelter has had (GAME_RULES § 7).
     pub(crate) max_population_reached: u32,
+    /// Incidents in progress, by room: at most one per room (GAME_RULES § 6).
+    pub(crate) incidents: BTreeMap<RoomId, Incident>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
@@ -79,6 +81,7 @@ impl GameState {
             elevators: BTreeMap::new(),
             residents: BTreeMap::new(),
             max_population_reached: 0,
+            incidents: BTreeMap::new(),
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());
@@ -242,6 +245,25 @@ impl GameState {
         self.max_population_reached
     }
 
+    /// Every incident in progress, by room.
+    pub fn incidents(&self) -> impl Iterator<Item = (RoomId, &Incident)> {
+        self.incidents
+            .iter()
+            .map(|(room, incident)| (*room, incident))
+    }
+
+    /// Incident in progress in `room`, if any.
+    #[must_use]
+    pub fn incident(&self, room: RoomId) -> Option<&Incident> {
+        self.incidents.get(&room)
+    }
+
+    /// True if an incident is in progress in `room`.
+    #[must_use]
+    pub fn has_incident(&self, room: RoomId) -> bool {
+        self.incidents.contains_key(&room)
+    }
+
     /// Removes `cost` from the currency; the caller checked that the player can pay.
     pub(crate) fn pay(&mut self, registry: &Registry, cost: Milli) {
         let currency = &registry.rules().currency;
@@ -393,7 +415,7 @@ mod tests {
                 r#""rooms":{"1":{"id":1,"def":"test:entrance","floor":0,"column":0,"#,
                 r#""modules":1,"level":1,"state":"idle","powered":true,"residents":[],"rushes":[]}},"#,
                 r#""elevators":{"2":{"id":2,"floor":0,"column":3}},"residents":{},"#,
-                r#""max_population_reached":0}"#
+                r#""max_population_reached":0,"incidents":{}}"#
             )
         );
     }

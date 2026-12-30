@@ -1,8 +1,8 @@
 //! `Command`: the actions of the player (docs/ARCHITECTURE.md § 3.4).
 //!
 //! Each variant has its module with `validate` (reads only) and `execute` (assumes
-//! `validate` passed). A refused command changes nothing. `TestAdjustStock` exists only
-//! for the tests, behind the `test-support` feature.
+//! `validate` passed). A refused command changes nothing. `TestAdjustStock` and
+//! `TestStartIncident` exist only for the tests, behind the `test-support` feature.
 
 use serde::{Deserialize, Serialize};
 
@@ -21,6 +21,8 @@ mod merge;
 mod rush;
 #[cfg(any(test, feature = "test-support"))]
 mod test_adjust_stock;
+#[cfg(any(test, feature = "test-support"))]
+mod test_start_incident;
 mod upgrade_room;
 
 /// An action of the player, serialized with a `type` field in `snake_case`
@@ -80,6 +82,14 @@ pub enum Command {
         /// Amount added.
         amount: crate::units::Milli,
     },
+    /// Test only: starts an incident of type `incident` in `room`, as a failed rush would.
+    #[cfg(any(test, feature = "test-support"))]
+    TestStartIncident {
+        /// Room.
+        room: RoomId,
+        /// Incident type.
+        incident: crate::ids::ContentId,
+    },
 }
 
 /// Checks that `command` can be applied to `state`. Changes nothing.
@@ -108,6 +118,10 @@ pub(crate) fn validate(
         Command::TestAdjustStock { ref resource, .. } => {
             test_adjust_stock::validate(state, registry, resource)
         }
+        #[cfg(any(test, feature = "test-support"))]
+        Command::TestStartIncident { room, ref incident } => {
+            test_start_incident::validate(state, registry, room, incident)
+        }
     }
 }
 
@@ -126,6 +140,10 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { resource, amount } => {
             test_adjust_stock::execute(ctx, resource, amount);
+        }
+        #[cfg(any(test, feature = "test-support"))]
+        Command::TestStartIncident { room, incident } => {
+            test_start_incident::execute(ctx, room, &incident);
         }
     }
 }

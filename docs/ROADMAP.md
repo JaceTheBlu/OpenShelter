@@ -135,7 +135,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.09 | Moral | T1.08 | done |
 | T1.10 | Santé, radiation, mort (sans réanimation) | T1.08 | done |
 | T1.11 | Accélération de production | T1.07 | done |
-| T1.12 | Incidents de salle (feu, rats) | T1.10, T1.11 | todo |
+| T1.12 | Incidents de salle (feu, rats) | T1.10, T1.11 | done |
 | T1.13 | Pillards | T1.12 | todo |
 | T1.14 | Déblocages par population | T1.02 | todo |
 | T1.15 | Sauvegarde et chargement | T1.13, T1.14 | todo |
@@ -214,6 +214,8 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 ### T1.12 — Incidents de salle
 - **Fichiers :** `systems/incidents.rs`, `systems/combat.rs`, `model/incident.rs` + tests.
 - **Acceptation :** § 6.1 et 6.2 pour `kind: room` ; extension aux salles adjacentes ; délai de grâce ; un seul incident aléatoire à la fois ; XP à la résolution ; destruction refusée pendant un incident (reporté de T1.04) ; affectation au-delà de la capacité pendant un incident (reporté de T1.06) ; incident démarré par l'échec d'une accélération et accélération refusée pendant un incident (reporté de T1.11) ; malus de moral et arrêt de la régénération pendant un incident (reportés de T1.09 et T1.10).
+
+- **Réalisé :** `model/incident.rs` (`Incident`, `IncidentOrigin`), `GameState::incidents` (un par salle), systèmes `incidents` (tirage aléatoire, extension) et `combat` (une fois par seconde), erreur `incident_in_progress` (destruction et accélération), événements `IncidentStarted`, `IncidentSpread`, `IncidentResolved` ; commande de test `TestStartIncident` ; choix non spécifiés dans Q-015.
 
 ### T1.13 — Pillards
 - **Acceptation :** § 6.3 ; porte avec santé ; déplacement de salle en salle ; vol de piles ; tests d'un raid repoussé et d'un raid non repoussé.

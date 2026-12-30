@@ -10,8 +10,8 @@ use crate::state::GameState;
 use crate::systems::TickContext;
 
 /// Checks, in this order: the resident exists, the room exists, the room has a free place
-/// (the resident's own place counts as free). Going above the capacity during an incident
-/// (GAME_RULES § 6.2) arrives with the incidents (T1.12).
+/// (the resident's own place counts as free). A room with an incident in progress takes
+/// residents above its capacity (GAME_RULES § 6.2).
 pub(crate) fn validate(
     state: &GameState,
     registry: &Registry,
@@ -27,6 +27,9 @@ pub(crate) fn validate(
     let Some(instance) = state.room(room) else {
         return Err(CommandError::UnknownRoom { room });
     };
+    if state.has_incident(room) {
+        return Ok(());
+    }
     let capacity = queries::room_capacity(state, registry, room).unwrap_or(0);
     let others = instance
         .residents()
@@ -137,6 +140,29 @@ mod tests {
         // A resident already there keeps its place.
         sim.apply(assign(4, Some(9))).unwrap();
         assert_eq!(residents_of(&sim, 9), [ResidentId(3), ResidentId(4)]);
+    }
+
+    #[test]
+    fn room_with_an_incident_takes_residents_above_its_capacity() {
+        let mut sim = sim_with_generator();
+        sim.apply(assign(3, Some(9))).unwrap();
+        sim.apply(assign(4, Some(9))).unwrap();
+        sim.apply(Command::TestStartIncident {
+            room: RoomId(9),
+            incident: id("test:fire"),
+        })
+        .unwrap();
+        // Capacity 2, but the fire lets helpers in (GAME_RULES § 6.2).
+        sim.apply(assign(5, Some(9))).unwrap();
+        sim.apply(assign(6, Some(9))).unwrap();
+        assert_eq!(
+            residents_of(&sim, 9),
+            [ResidentId(3), ResidentId(4), ResidentId(5), ResidentId(6)]
+        );
+        // Once the fire is over, the room is full again: nobody else gets in.
+        sim.state_mut().incidents.clear();
+        let error = sim.apply(assign(7, Some(9))).unwrap_err();
+        assert_eq!(error, CommandError::RoomFull { room: RoomId(9) });
     }
 
     #[test]

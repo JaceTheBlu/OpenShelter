@@ -5,14 +5,14 @@ use crate::data::Registry;
 use crate::error::CommandError;
 use crate::events::SimEvent;
 use crate::ids::RoomId;
-use crate::model::RoomState;
+use crate::model::{IncidentOrigin, RoomState};
 use crate::queries;
 use crate::state::GameState;
-use crate::systems::TickContext;
+use crate::systems::{TickContext, incidents};
 
 /// Checks, in this order: the room exists, its type can be rushed (production and a
-/// non-empty `rush_incidents` table), a cycle is in progress and the room is not disabled.
-/// The incident in progress (which also forbids the rush) arrives with T1.12.
+/// non-empty `rush_incidents` table), no incident is in progress in it, a cycle is in
+/// progress and the room is not disabled.
 pub(crate) fn validate(
     state: &GameState,
     registry: &Registry,
@@ -27,6 +27,9 @@ pub(crate) fn validate(
     if !rushable {
         return Err(CommandError::NotRushable { room });
     }
+    if state.has_incident(room) {
+        return Err(CommandError::IncidentInProgress { room });
+    }
     let producing = matches!(instance.state(), RoomState::Producing { .. });
     if !producing || !instance.is_powered() {
         return Err(CommandError::NotProducing { room });
@@ -35,7 +38,7 @@ pub(crate) fn validate(
 }
 
 /// Draws the failure with [`queries::rush_fail_chance`], records the rush for the heat,
-/// then ends the cycle (success) or reports the incident drawn (failure).
+/// then ends the cycle (success) or starts the incident drawn (failure).
 pub(crate) fn execute(ctx: &mut TickContext<'_>, room: RoomId) {
     let chance = queries::rush_fail_chance(ctx.state, ctx.registry, room).unwrap_or_default();
     let now = ctx.state.time;
@@ -68,7 +71,8 @@ fn succeed(ctx: &mut TickContext<'_>, room: RoomId) {
     ctx.events.push(SimEvent::RoomReady { room });
 }
 
-/// Failure: an incident is drawn in the `rush_incidents` table of the room.
+/// Failure: an incident is drawn in the `rush_incidents` table of the room and starts there;
+/// the cycle goes on (it is paused if the incident blocks the production).
 fn fail(ctx: &mut TickContext<'_>, room: RoomId) {
     let Some(def) = ctx
         .state
@@ -85,7 +89,11 @@ fn fail(ctx: &mut TickContext<'_>, room: RoomId) {
         return;
     };
     let incident = entry.incident.clone();
-    ctx.events.push(SimEvent::RushFailed { room, incident });
+    ctx.events.push(SimEvent::RushFailed {
+        room,
+        incident: incident.clone(),
+    });
+    incidents::start(ctx, room, &incident, IncidentOrigin::Rush);
 }
 
 #[cfg(test)]
@@ -144,8 +152,8 @@ mod tests {
         rush_fail_chance(sim.state(), sim.registry(), RoomId(9)).unwrap()
     }
 
-    /// Rushes room 9 again and again (the cycle restarted each time) until `wanted`
-    /// happens; returns the events of that rush.
+    /// Rushes room 9 again and again (the cycle restarted and the incident removed each
+    /// time) until `wanted` happens; returns the events of that rush.
     fn rush_until(sim: &mut Simulation, wanted: fn(&SimEvent) -> bool) -> Vec<SimEvent> {
         for _ in 0..200 {
             let room = sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap();
@@ -154,6 +162,7 @@ mod tests {
                 cycle: Ms::from_seconds(30),
             };
             room.rushes.clear();
+            sim.state_mut().incidents.clear();
             sim.apply(rush(9)).unwrap();
             let events = sim.drain_events();
             if events.iter().any(wanted) {
@@ -271,20 +280,45 @@ mod tests {
     }
 
     #[test]
-    fn failed_rush_draws_an_incident_of_the_room() {
+    fn failed_rush_starts_an_incident_of_the_room() {
         let mut sim = producing_generator(1);
         let events = rush_until(&mut sim, |e| matches!(e, SimEvent::RushFailed { .. }));
         // The generator of test_minimal has only fire in its rush table.
         assert_eq!(
             events,
-            [SimEvent::RushFailed {
-                room: RoomId(9),
-                incident: id("test:fire")
-            }]
+            [
+                SimEvent::RushFailed {
+                    room: RoomId(9),
+                    incident: id("test:fire")
+                },
+                SimEvent::IncidentStarted {
+                    room: RoomId(9),
+                    incident: id("test:fire")
+                }
+            ]
         );
-        // The cycle goes on.
+        // Fire: health 60 × 1 module, started by the rush.
+        let incident = sim.state().incident(RoomId(9)).unwrap();
+        assert_eq!(incident.health(), units(60));
+        assert_eq!(incident.origin(), crate::model::IncidentOrigin::Rush);
+        // The cycle is kept (paused by the fire, which blocks the production).
         let state = sim.state().room(RoomId(9)).unwrap().state();
         assert!(matches!(state, RoomState::Producing { .. }));
+    }
+
+    #[test]
+    fn rush_is_refused_during_an_incident() {
+        let mut sim = producing_generator(1);
+        sim.apply(Command::TestStartIncident {
+            room: RoomId(9),
+            incident: id("test:rats"),
+        })
+        .unwrap();
+        let before = sim.state().hash();
+        let error = sim.apply(rush(9)).unwrap_err();
+        assert_eq!(error, CommandError::IncidentInProgress { room: RoomId(9) });
+        assert_eq!(error.code(), "incident_in_progress");
+        assert_eq!(sim.state().hash(), before);
     }
 
     #[test]

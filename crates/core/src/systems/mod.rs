@@ -12,8 +12,10 @@ use crate::units::{Milli, Ms};
 /// One hour of game time: the period of the hourly rates of GAME_RULES § 2.3 and § 3.5.
 pub(crate) const HOUR: Ms = Ms::from_seconds(3_600);
 
+mod combat;
 mod consumption;
 mod health;
+pub(crate) mod incidents;
 mod morale;
 pub(crate) mod production;
 pub(crate) mod resident_factory;
@@ -42,6 +44,8 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     storage::tick(ctx);
     morale::tick(ctx);
     health::tick(ctx);
+    incidents::tick(ctx);
+    combat::tick(ctx);
 }
 
 /// Share of `rate_per_hour` that falls in the `period` ending at the game time `now`:

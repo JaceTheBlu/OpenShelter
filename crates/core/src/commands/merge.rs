@@ -49,7 +49,9 @@ fn mergeable_neighbor(
     let mergeable = registry.room(this.def()).is_some_and(|def| def.mergeable);
     let fits = this.modules().saturating_add(other_room.modules()) <= MAX_MODULES;
     let same = other_room.def() == this.def() && other_room.level() == this.level();
-    (mergeable && fits && same).then_some(other)
+    // A room with an incident does not merge (docs/QUESTIONS.md Q-015).
+    let calm = !state.has_incident(room) && !state.has_incident(other);
+    (mergeable && fits && same && calm).then_some(other)
 }
 
 /// Merges `a` and `b` (adjacent, checked by the caller) into the older one; returns it.
@@ -63,9 +65,10 @@ fn merge(ctx: &mut TickContext<'_>, a: RoomId, b: RoomId) -> RoomId {
     };
     room.column = room.column.min(gone.column);
     room.modules = room.modules.saturating_add(gone.modules);
-    // INVARIANT: each room holds at most its capacity (`residents_per_module × modules`),
-    // so the union fits in the capacity of the merged room (sum of both). Rooms above
-    // their capacity during an incident arrive with T1.12 (see docs/QUESTIONS.md Q-008).
+    // Each room holds at most its capacity (`residents_per_module × modules`) except during
+    // an incident, and rooms with an incident do not merge: the union fits in the capacity
+    // of the merged room (sum of both). A room left above its capacity by an incident
+    // keeps everyone (docs/QUESTIONS.md Q-008 and Q-015).
     room.residents.extend(gone.residents.iter().copied());
     for resident in &gone.residents {
         if let Some(resident) = ctx.state.residents.get_mut(resident) {
