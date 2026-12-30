@@ -68,6 +68,11 @@ pub enum SimEvent {
         /// Resource.
         resource: crate::ids::ContentId,
     },
+    /// `resident` died and left the shelter (GAME_RULES § 3.5; revival arrives in phase 2).
+    ResidentDied {
+        /// The resident, which no longer exists.
+        resident: crate::ids::ResidentId,
+    },
     /// `room` was disabled by a power shortage: it neither produces nor consumes
     /// (GAME_RULES § 2.4).
     RoomDisabled {

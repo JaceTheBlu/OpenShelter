@@ -104,6 +104,14 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-013 — Régénération pendant la faim, salle de la régénération
+- Statut : open
+- Posée par : T1.10 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 3.5 donne la régénération (`regen_per_hour`, 10) à « un résident affecté à une salle sans incident », et § 2.4 la perte de santé par la faim (`starvation_damage_per_hour`, 5), sans dire si les deux s'appliquent ensemble : un résident affecté gagnerait alors de la santé en pleine famine. Le texte ne dit pas non plus si le sas compte comme une salle (Q-010). T1.10 applique le choix le plus strict : pas de régénération tant que la nourriture est à 0 ; le sas (affectation explicite) compte comme une salle, un résident non affecté ne régénère pas. La radiation de la soif n'empêche pas la régénération (elle baisse seulement la santé maximale).
+- Options envisagées : A. Pas de régénération pendant la faim (choix actuel) / B. Les deux s'additionnent / C. Pas de régénération pendant toute pénurie (faim ou soif)
+- Réponse :
+- Reporté dans :
+
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
 - Statut : answered
 - Posée par : T0.10 (2026-12-30)

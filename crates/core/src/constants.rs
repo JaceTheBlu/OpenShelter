@@ -9,6 +9,10 @@ pub const TICK: Ms = Ms::from_millis(100);
 /// (GAME_RULES § 3.4), so the system runs once a minute (docs/PERFORMANCE.md § 4.4).
 pub const MORALE_PERIOD: Ms = Ms::from_seconds(60);
 
+/// Period of the health system (damage, radiation, regeneration): once per second of game
+/// time (docs/PERFORMANCE.md § 4.4).
+pub const HEALTH_PERIOD: Ms = Ms::from_seconds(1);
+
 /// Shortest production cycle (GAME_RULES § 0: cycle durations are rounded up, minimum
 /// 1 000 ms).
 pub const MIN_CYCLE: Ms = Ms::from_millis(1_000);

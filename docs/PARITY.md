@@ -24,11 +24,11 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 | P-009 | Collecte manuelle de la production | Collect | Collecte, piles bonus | T1.07 | done |
 | P-010 | Stockage limité | Storage Room | Entrepôt | T1.08 | done |
 | P-011 | Pénurie d'énergie qui éteint des salles | Power shortage | Désactivation par distance | T1.08 | done |
-| P-012 | Pénurie de nourriture (santé) et d'eau (radiation) | Food / Water shortage | Pareil | T1.08, T1.10 | todo |
+| P-012 | Pénurie de nourriture (santé) et d'eau (radiation) | Food / Water shortage | Pareil | T1.08, T1.10 | done |
 | P-013 | Sept statistiques | S.P.E.C.I.A.L. | Sept aptitudes (vigor, acuity, stamina, charm, knowledge, dexterity, fortune) | T1.05 | done |
 | P-014 | Affectation par glisser-déposer | Drag & drop | Affectation | T1.06, T1.24 | todo |
 | P-015 | Bonheur | Happiness | Moral | T1.09 | done |
-| P-016 | Santé et radiation | Health, Radiation | Santé, radiation | T1.10 | todo |
+| P-016 | Santé et radiation | Health, Radiation | Santé, radiation | T1.10 | done |
 | P-017 | Accélérer la production avec risque | Rush | Accélération | T1.11 | todo |
 | P-018 | Incendie | Fire | Incendie | T1.12 | todo |
 | P-019 | Nuisibles | Radroaches, Mole rats | Rats | T1.12 | todo |

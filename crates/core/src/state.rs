@@ -219,6 +219,12 @@ impl GameState {
         }
     }
 
+    /// Removes `resident` from the shelter and from its room.
+    pub(crate) fn remove_resident(&mut self, resident: ResidentId) {
+        self.assign(resident, None);
+        self.residents.remove(&resident);
+    }
+
     /// Adds `resident` and raises the highest population reached if needed.
     pub(crate) fn add_resident(&mut self, resident: Resident) {
         self.residents.insert(resident.id, resident);

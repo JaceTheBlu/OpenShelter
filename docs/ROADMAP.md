@@ -133,7 +133,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.07 | Cycle de production et collecte | T1.06 | done |
 | T1.08 | Consommation, stockage, pénuries + premiers tests de propriété | T1.07 | done |
 | T1.09 | Moral | T1.08 | done |
-| T1.10 | Santé, radiation, mort (sans réanimation) | T1.08 | todo |
+| T1.10 | Santé, radiation, mort (sans réanimation) | T1.08 | done |
 | T1.11 | Accélération de production | T1.07 | todo |
 | T1.12 | Incidents de salle (feu, rats) | T1.10, T1.11 | todo |
 | T1.13 | Pillards | T1.12 | todo |
@@ -200,6 +200,9 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 
 ### T1.10 — Santé et radiation
 - **Acceptation :** § 3.5 ; dégâts de faim, radiation de déshydratation, régénération ; mort à 0 avec événement et retrait de l'abri.
+
+- **Réalisé :** `systems/health.rs` (une fois par seconde, `constants::HEALTH_PERIOD`), faim et soif de § 2.4 comprises, événement `ResidentDied` ; régénération pendant la faim : voir Q-013.
+- **Note :** l'arrêt de la régénération dans une salle en incident est ajouté par T1.12.
 
 ### T1.11 — Accélération
 - **Fichiers :** `commands/rush.rs` + tests.

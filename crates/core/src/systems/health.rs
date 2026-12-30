@@ -1,0 +1,203 @@
+//! Health and radiation of the residents, and their death (GAME_RULES § 2.4 and § 3.5).
+//!
+//! Once per second of game time ([`HEALTH_PERIOD`]): residents lose health while food is at
+//! 0, gain radiation while water is at 0, and regain health when they are assigned to a
+//! room. Radiation lowers the effective maximum health. A resident at 0 health dies.
+
+use crate::constants::HEALTH_PERIOD;
+use crate::data::Registry;
+use crate::events::SimEvent;
+use crate::ids::ResidentId;
+use crate::model::Resident;
+use crate::systems::{TickContext, share_of_hour};
+use crate::units::Milli;
+
+/// Changes of one period, the same for every resident.
+struct Changes {
+    /// Health lost by everyone (food at 0).
+    starvation: Milli,
+    /// Radiation gained by everyone (water at 0).
+    radiation: Milli,
+    /// Health regained by the residents assigned to a room (food not at 0).
+    regeneration: Milli,
+}
+
+/// Applies one second of damage, radiation and regeneration, then removes the dead.
+pub(crate) fn tick(ctx: &mut TickContext<'_>) {
+    let now = ctx.state.time;
+    if !now.as_millis().is_multiple_of(HEALTH_PERIOD.as_millis()) {
+        return;
+    }
+    let rules = ctx.registry.rules();
+    let starving = ctx.state.stock(&rules.food_resource) <= Milli::ZERO;
+    let thirsty = ctx.state.stock(&rules.water_resource) <= Milli::ZERO;
+    let share = |rate| share_of_hour(rate, now, HEALTH_PERIOD);
+    let changes = Changes {
+        starvation: if starving {
+            share(rules.starvation_damage_per_hour)
+        } else {
+            Milli::ZERO
+        },
+        radiation: if thirsty {
+            share(rules.dehydration_rad_per_hour)
+        } else {
+            Milli::ZERO
+        },
+        regeneration: if starving {
+            Milli::ZERO
+        } else {
+            share(rules.regen_per_hour)
+        },
+    };
+    let mut dead: Vec<ResidentId> = Vec::new();
+    for resident in ctx.state.residents.values_mut() {
+        apply(ctx.registry, resident, &changes);
+        if resident.health <= Milli::ZERO {
+            dead.push(resident.id);
+        }
+    }
+    for resident in dead {
+        ctx.state.remove_resident(resident);
+        ctx.events.push(SimEvent::ResidentDied { resident });
+    }
+}
+
+/// Applies `changes` to `resident`: radiation up to the maximum health, then health bounded
+/// between 0 and the effective maximum (`max_health − radiation`).
+fn apply(registry: &Registry, resident: &mut Resident, changes: &Changes) {
+    let max_health = max_health(registry);
+    resident.radiation = (resident.radiation + changes.radiation).min(max_health);
+    let mut health = resident.health - changes.starvation;
+    // Regeneration needs a room; incidents (which stop it) arrive with T1.12.
+    if resident.room.is_some() {
+        health += changes.regeneration;
+    }
+    let effective_max = (max_health - resident.radiation).max(Milli::ZERO);
+    resident.health = health.clamp(Milli::ZERO, effective_max);
+}
+
+/// Maximum health of a resident (GAME_RULES § 3.5): `base_max_health` in phase 1 (the gains
+/// per level arrive with phase 2).
+fn max_health(registry: &Registry) -> Milli {
+    registry.rules().base_max_health
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::Command;
+    use crate::events::SimEvent;
+    use crate::ids::{ResidentId, RoomId};
+    use crate::simulation::Simulation;
+    use crate::systems::HOUR;
+    use crate::test_support::{fixture_sim, id, units};
+    use crate::units::{Milli, Ms};
+
+    fn resident(sim: &mut Simulation, id: u32) -> &mut crate::model::Resident {
+        sim.state_mut().residents.get_mut(&ResidentId(id)).unwrap()
+    }
+
+    fn health_of(sim: &Simulation, id: u32) -> Milli {
+        sim.state().resident(ResidentId(id)).unwrap().health()
+    }
+
+    /// Food or water kept at 0 (the consumption leaves it there).
+    fn empty(sim: &mut Simulation, resource: &str) {
+        sim.state_mut().stocks.insert(id(resource), Milli::ZERO);
+    }
+
+    #[test]
+    fn hunger_costs_health_at_its_hourly_rate() {
+        let mut sim = fixture_sim("test_minimal");
+        empty(&mut sim, "test:food");
+        sim.advance(HOUR);
+        // Unassigned, starting at 100: 100 − 5 = 95 after one hour.
+        assert_eq!(health_of(&sim, 3), units(95));
+    }
+
+    #[test]
+    fn thirst_gives_radiation_which_lowers_the_maximum_health() {
+        let mut sim = fixture_sim("test_minimal");
+        empty(&mut sim, "test:water");
+        sim.advance(HOUR);
+        // 5 radiation in one hour: the effective maximum is 100 − 5 = 95.
+        let resident = sim.state().resident(ResidentId(3)).unwrap();
+        assert_eq!(resident.radiation(), units(5));
+        assert_eq!(resident.health(), units(95));
+    }
+
+    #[test]
+    fn radiation_up_to_the_maximum_health_kills() {
+        let mut sim = fixture_sim("test_minimal");
+        empty(&mut sim, "test:water");
+        resident(&mut sim, 3).radiation = Milli::from_millis(99_999);
+        // + 1 milli-point at 1 s (5 000 × 1 000 / 3 600 000 = 1.39 → 1): radiation 100, the
+        // maximum; the effective maximum health is 0.
+        sim.advance(Ms::from_seconds(1));
+        assert!(sim.state().resident(ResidentId(3)).is_none());
+    }
+
+    #[test]
+    fn assigned_resident_regenerates_up_to_the_effective_maximum() {
+        let mut sim = fixture_sim("test_minimal");
+        sim.apply(Command::AssignResident {
+            resident: ResidentId(3),
+            room: Some(RoomId(1)),
+        })
+        .unwrap();
+        resident(&mut sim, 3).health = units(50);
+        resident(&mut sim, 4).health = units(50);
+        sim.advance(HOUR);
+        // Assigned: 50 + 10 = 60; unassigned: no regeneration.
+        assert_eq!(health_of(&sim, 3), units(60));
+        assert_eq!(health_of(&sim, 4), units(50));
+        // Radiation 30: maximum 70. From 65, +10 per hour stops at 70.
+        resident(&mut sim, 3).radiation = units(30);
+        resident(&mut sim, 3).health = units(65);
+        sim.advance(HOUR);
+        assert_eq!(health_of(&sim, 3), units(70));
+    }
+
+    #[test]
+    fn no_regeneration_during_a_food_shortage() {
+        let mut sim = fixture_sim("test_minimal");
+        sim.apply(Command::AssignResident {
+            resident: ResidentId(3),
+            room: Some(RoomId(1)),
+        })
+        .unwrap();
+        resident(&mut sim, 3).health = units(50);
+        empty(&mut sim, "test:food");
+        sim.advance(HOUR);
+        // docs/QUESTIONS.md Q-013: 50 − 5 = 45, no + 10.
+        assert_eq!(health_of(&sim, 3), units(45));
+    }
+
+    #[test]
+    fn resident_at_zero_health_dies_and_leaves_the_shelter() {
+        let mut sim = fixture_sim("test_minimal");
+        sim.apply(Command::AssignResident {
+            resident: ResidentId(3),
+            room: Some(RoomId(1)),
+        })
+        .unwrap();
+        sim.drain_events();
+        resident(&mut sim, 3).health = Milli::from_millis(2);
+        empty(&mut sim, "test:food");
+        // 5 000 milli-points per hour: 5 000 × 1 000 / 3 600 000 = 1.39 → 1 at 1 s, then
+        // 2.78 → 2, so 2 − 1 = 1 at 2 s: 2 − 1 − 1 = 0, dead at 2 s.
+        sim.advance(Ms::from_seconds(1));
+        assert_eq!(health_of(&sim, 3), Milli::from_millis(1));
+        sim.advance(Ms::from_seconds(1));
+        assert!(sim.state().resident(ResidentId(3)).is_none());
+        assert!(sim.state().room(RoomId(1)).unwrap().residents().is_empty());
+        assert_eq!(
+            sim.drain_events(),
+            [SimEvent::ResidentDied {
+                resident: ResidentId(3)
+            }]
+        );
+        // 6 − 1 = 5 residents; the highest population reached stays 6.
+        assert_eq!(sim.state().population(), 5);
+        assert_eq!(sim.state().max_population_reached(), 6);
+    }
+}

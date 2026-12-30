@@ -13,6 +13,7 @@ use crate::units::{Milli, Ms};
 pub(crate) const HOUR: Ms = Ms::from_seconds(3_600);
 
 mod consumption;
+mod health;
 mod morale;
 pub(crate) mod production;
 pub(crate) mod resident_factory;
@@ -40,6 +41,7 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     consumption::tick(ctx);
     storage::tick(ctx);
     morale::tick(ctx);
+    health::tick(ctx);
 }
 
 /// Share of `rate_per_hour` that falls in the `period` ending at the game time `now`:
