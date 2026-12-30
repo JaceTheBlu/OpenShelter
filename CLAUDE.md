@@ -137,8 +137,9 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 0 — Fondations
-- **Dernière tâche terminée :** aucune (dépôt initialisé avec la documentation)
-- **Prochaine tâche :** T0.01 — Initialiser le workspace Cargo
+- **Dernière tâche terminée :** T0.01 — Initialiser le workspace Cargo
+- **Prochaine tâche :** T0.02 — Lints, formatage, `cargo-deny`
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
-  - les versions exactes de Rust, Godot et godot-rust sont figées en T0.01 et T0.11 (ADR-001, ADR-010).
+  - Rust est figé en 1.100.1 (ADR-001) ; les versions de Godot et godot-rust seront figées en T0.11 (ADR-001, ADR-010) ;
+  - `cargo` 1.100 signale les dépendances inutilisées (`cargo::unused_dependencies`) : `cli` et `godot` lient le core par `use openshelter_core as _;` jusqu'à ce qu'ils l'utilisent.

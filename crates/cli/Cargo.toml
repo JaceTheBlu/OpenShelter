@@ -1,0 +1,15 @@
+[package]
+name = "openshelter-cli"
+description = "Command-line tool of OpenShelter: pack validation, schemas, headless simulation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+openshelter-core.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,13 @@
+OpenShelter — license placeholder
+
+The license of this repository is not final yet (docs/DECISIONS.md, ADR-005;
+docs/QUESTIONS.md, Q-001). Until the project owner confirms it:
+
+- code (crates/, godot/, tools/): proposed GNU General Public License,
+  version 3 or (at your option) any later version (SPDX: GPL-3.0-or-later);
+- content of the base pack (packs/base/): proposed Creative Commons
+  Attribution-ShareAlike 4.0 International (SPDX: CC-BY-SA-4.0);
+- third-party assets: their own license, listed in CREDITS.md.
+
+The full license texts will replace this file once ADR-005 is accepted,
+before the first public release.

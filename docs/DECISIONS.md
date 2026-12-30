@@ -13,7 +13,7 @@ Un agent peut **proposer** un ADR (statut `proposed`). Seul un humain le passe �
   - l'affichage et l'interface sont faits dans **Godot 4** (GDScript typé), qui charge la simulation par **GDExtension** (`openshelter-godot`, godot-rust) ;
   - un outil en ligne de commande (`openshelter-cli`) valide les packs et simule sans affichage.
 - **Pourquoi :** le compilateur Rust et clippy bloquent beaucoup d'erreurs avant l'exécution ; le core est réutilisable (serveur, outils de modding, WebAssembly) ; Godot reste le plus efficace pour l'interface. Écarté : tout Godot (moins de garanties, simulation liée au moteur), tout Rust avec Bevy (interface laborieuse, API instable).
-- **Versions :** Rust stable figé dans `rust-toolchain.toml` (T0.01) ; Godot 4 stable figé dans `.godot-version` (T0.11). Toute montée de version = ADR dédié + PR qui ne fait que ça.
+- **Versions :** Rust stable **1.100.1** figé dans `rust-toolchain.toml` (T0.01, édition 2024, `rust-version = "1.100.1"`) ; Godot 4 stable figé dans `.godot-version` (T0.11). Toute montée de version = ADR dédié + PR qui ne fait que ça.
 
 ## ADR-002 — Contenu en JSON, schémas générés
 - **Statut :** accepted

@@ -1,0 +1,18 @@
+[package]
+name = "openshelter-godot"
+description = "GDExtension bridge between the OpenShelter core and Godot."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+openshelter-core.workspace = true
+
+[lints]
+workspace = true
