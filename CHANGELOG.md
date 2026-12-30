@@ -20,6 +20,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Sous-commande `openshelter-cli simulate` (résumé de l'état après N heures), `tools/make_placeholders.py` (sprites placeholders générés depuis les données du pack, bibliothèque standard Python uniquement), pack de test `test_minimal`, test de déterminisme sur 1 heure (T0.10).
 - Modèle de la partie : grille (`Grid`, index des cellules occupées dans le cache non sauvegardé), salles (`Room`), monte-charges (`Elevator`), identifiants `RoomId`, `ElevatorId`, `ResidentId` ; `new_game` place le sas et le premier monte-charge ; requêtes `is_cell_free`, `room_at`, `neighbors` ; validation de la taille minimale de la grille (T1.01).
 - Commandes `BuildRoom` et `BuildElevator` (placement, adjacence, coût croissant, déblocage), erreurs `unknown_room_type`, `not_buildable`, `room_locked`, `out_of_grid`, `cell_occupied`, `not_adjacent`, `not_enough_currency`, événements `RoomBuilt` et `ElevatorBuilt`, requêtes `queries::build_cost`, `elevator_cost`, `room_placements`, `elevator_placements`, population maximale atteinte dans l'état (T1.02).
+- Fusion automatique des salles adjacentes du même type et du même niveau (jusqu'à 3 modules) après une construction, événement `RoomMerged`, fixture `test_unmergeable` (T1.03).
 
 ### Données
 - Pack `base` de la phase 1 (`packs/base/`) : manifeste et `rules`, 4 ressources, 7 aptitudes, 6 salles et 3 incidents selon `docs/GAME_RULES.md` § 5 et § 6, noms (58 prénoms par liste, 105 noms de famille), localisation fr/en, sprites placeholders (T0.10).

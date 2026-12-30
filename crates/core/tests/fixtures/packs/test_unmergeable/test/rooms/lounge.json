@@ -1,0 +1,32 @@
+{
+  "id": "lounge",
+  "name_key": "room.lounge.name",
+  "description_key": "room.lounge.description",
+  "category": "special",
+  "unlock_population": 0,
+  "mergeable": false,
+  "residents_per_module": 2,
+  "build_cost_base": 100,
+  "build_cost_step": 25,
+  "upgrade_cost": [
+    0,
+    400,
+    1200
+  ],
+  "power_per_hour": [
+    2,
+    2,
+    3
+  ],
+  "sprites": {
+    "1": [
+      "assets/rooms/lounge_l1.png"
+    ],
+    "2": [
+      "assets/rooms/lounge_l2.png"
+    ],
+    "3": [
+      "assets/rooms/lounge_l3.png"
+    ]
+  }
+}

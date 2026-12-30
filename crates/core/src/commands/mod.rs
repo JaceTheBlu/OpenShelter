@@ -14,6 +14,7 @@ use crate::systems::TickContext;
 
 pub(crate) mod build_elevator;
 pub(crate) mod build_room;
+mod merge;
 #[cfg(any(test, feature = "test-support"))]
 mod test_adjust_stock;
 

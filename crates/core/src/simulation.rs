@@ -100,6 +100,11 @@ impl Simulation {
 
 #[cfg(test)]
 impl Simulation {
+    /// Test only: the state, to set up a situation directly.
+    pub(crate) const fn state_mut(&mut self) -> &mut GameState {
+        &mut self.state
+    }
+
     /// Test only: runs one system on the current state.
     pub(crate) fn run_system(&mut self, system: fn(&mut TickContext<'_>)) {
         let mut ctx = self.context();

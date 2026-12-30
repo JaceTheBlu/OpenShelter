@@ -64,6 +64,14 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-008 — Détails de la fusion des salles
+- Statut : open
+- Posée par : T1.03 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 1.3 ne dit pas (1) avec quelle voisine fusionne une salle construite entre deux salles du même type et du même niveau quand les trois ensemble dépassent 3 modules (ex. 2 à gauche, 1 au milieu, 1 à droite), (2) quelle salle garde son identifiant, (3) que faire des résidents en trop si une salle est au-delà de sa capacité pendant un incident (§ 6.2). T1.03 applique : (1) fusion avec la voisine de gauche d'abord, puis avec celle de droite si la largeur le permet ; (2) la salle d'identifiant le plus petit (la plus ancienne) est conservée ; (3) les résidents des deux salles sont tous gardés (hors incident, ils tiennent toujours dans la capacité de la salle fusionnée ; le cas de l'incident sera traité en T1.12).
+- Options envisagées : (1) A. Gauche d'abord / B. La fusion qui donne la plus grande salle / C. Pas de fusion ; (2) A. La plus ancienne / B. Celle de gauche ; (3) A. Tout garder / B. Désaffecter l'excédent
+- Réponse :
+- Reporté dans :
+
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
 - Statut : answered
 - Posée par : T0.10 (2026-12-30)

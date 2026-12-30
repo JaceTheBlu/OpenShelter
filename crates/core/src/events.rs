@@ -14,6 +14,13 @@ pub enum SimEvent {
         /// The new room.
         room: crate::ids::RoomId,
     },
+    /// Two adjacent rooms merged into `room`; `absorbed` no longer exists (GAME_RULES § 1.3).
+    RoomMerged {
+        /// The room kept, now wider.
+        room: crate::ids::RoomId,
+        /// The room merged into it.
+        absorbed: crate::ids::RoomId,
+    },
     /// An elevator was built (GAME_RULES § 1.2).
     ElevatorBuilt {
         /// The new elevator.

@@ -41,6 +41,7 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, def: ContentId, column: u8, flo
         .insert(room, Room::new(room, def, column, floor));
     ctx.state.rebuild_cache(ctx.registry);
     ctx.events.push(SimEvent::RoomBuilt { room });
+    super::merge::merge_around(ctx, room);
 }
 
 /// The room type `def`, if it exists and is not the entrance (created with the game).

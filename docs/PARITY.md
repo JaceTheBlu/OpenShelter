@@ -16,7 +16,7 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 | P-001 | Grille en vue en coupe | Grille de l'abri | Grille de 27 × 24 cellules | T1.01 | done |
 | P-002 | Construire une salle | Construction | `BuildRoomCommand` | T1.02 | done |
 | P-003 | Ascenseurs | Elevator | Monte-charge | T1.02 | done |
-| P-004 | Fusion jusqu'à 3 de large | Merge | Fusion 1 à 3 modules | T1.03 | todo |
+| P-004 | Fusion jusqu'à 3 de large | Merge | Fusion 1 à 3 modules | T1.03 | done |
 | P-005 | 3 niveaux d'amélioration | Upgrade | 3 niveaux | T1.04 | todo |
 | P-006 | Détruire une salle | Destroy | Destruction avec remboursement | T1.04 | todo |
 | P-007 | Trois ressources vitales | Power, Water, Food | Énergie, eau, nourriture | T1.07 | todo |

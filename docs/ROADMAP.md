@@ -123,7 +123,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 |---|---|---|---|
 | T1.01 | Modèle de la grille et des salles | T0.09 | done |
 | T1.02 | Construire une salle et un monte-charge | T1.01, T0.10 | done |
-| T1.03 | Fusion des salles | T1.02 | todo |
+| T1.03 | Fusion des salles | T1.02 | done |
 | T1.04 | Améliorer et détruire une salle | T1.03 | todo |
 | T1.05 | Modèle des résidents et génération | T0.09, T0.10 | todo |
 | T1.06 | Affectation des résidents | T1.02, T1.05 | todo |
@@ -161,6 +161,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 
 ### T1.03 — Fusion
 - **Acceptation :** règles de § 1.3, y compris la fusion déclenchée par une amélioration ; tests pour 1+1, 2+1, 1+1+1 (salle construite au milieu), refus au-delà de 3 modules, refus si `mergeable: false`, refus si niveaux différents ; les résidents sont conservés ; événement `RoomMerged`.
+- **Note :** la commande d'amélioration arrive en T1.04 ; T1.03 teste la fusion après un changement de niveau en modifiant l'état directement, T1.04 ajoute le test de bout en bout.
 
 ### T1.04 — Améliorer et détruire
 - **Acceptation :** coût par module (§ 1.4) ; niveau max 3 ; destruction avec remboursement, refusée si résidents, incident ou si elle coupe l'abri en deux (parcours en largeur, test dédié).

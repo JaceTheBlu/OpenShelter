@@ -1,0 +1,49 @@
+{
+  "id": "storage",
+  "name_key": "room.storage.name",
+  "description_key": "room.storage.description",
+  "category": "storage",
+  "unlock_population": 10,
+  "residents_per_module": 2,
+  "build_cost_base": 250,
+  "build_cost_step": 50,
+  "upgrade_cost": [
+    0,
+    400,
+    1200
+  ],
+  "power_per_hour": [
+    2,
+    2,
+    3
+  ],
+  "storage_bonus": {
+    "resources": [
+      "power",
+      "water",
+      "food"
+    ],
+    "amount": [
+      50,
+      75,
+      100
+    ]
+  },
+  "sprites": {
+    "1": [
+      "assets/rooms/storage_l1_w1.png",
+      "assets/rooms/storage_l1_w2.png",
+      "assets/rooms/storage_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/storage_l2_w1.png",
+      "assets/rooms/storage_l2_w2.png",
+      "assets/rooms/storage_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/storage_l3_w1.png",
+      "assets/rooms/storage_l3_w2.png",
+      "assets/rooms/storage_l3_w3.png"
+    ]
+  }
+}
