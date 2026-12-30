@@ -56,6 +56,14 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-007 — Construction du sas et refus de construction
+- Statut : open
+- Posée par : T1.02 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 1.1 dit que le sas est présent au début et unique (`DATA_FORMAT.md` § 5), sans dire si `BuildRoom` peut viser le type de catégorie `entrance`, ni dans quel ordre vérifier les règles de § 1.2 quand plusieurs sont violées. T1.02 applique : `BuildRoom` sur le sas est refusé (`not_buildable`) ; ordre des vérifications : type inconnu (`unknown_room_type`), sas, déblocage, grille, cellules occupées, adjacence, monnaie. La requête « emplacements valides » ne vérifie que la grille, l'occupation et l'adjacence (le coût et le déblocage sont affichés à part).
+- Options envisagées : A. Choix actuel / B. Autre ordre, ou requête qui filtre aussi le coût et le déblocage
+- Réponse :
+- Reporté dans :
+
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
 - Statut : answered
 - Posée par : T0.10 (2026-12-30)

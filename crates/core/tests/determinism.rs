@@ -19,9 +19,28 @@ fn adjust(resource: &str, amount: i64) -> Command {
     }
 }
 
+fn build(def: &str, column: u8, floor: u8) -> Command {
+    Command::BuildRoom {
+        def: id(def),
+        floor,
+        column,
+    }
+}
+
 fn scenario() -> Vec<TimedCommand> {
     vec![
         (Ms::ZERO, adjust("test:food", 10)),
+        (Ms::from_seconds(10), build("test:generator", 4, 0)),
+        (
+            Ms::from_seconds(20),
+            Command::BuildElevator {
+                floor: 1,
+                column: 3,
+            },
+        ),
+        (Ms::from_seconds(30), build("test:kitchen", 4, 1)),
+        // Refused (not adjacent).
+        (Ms::from_seconds(40), build("test:kitchen", 20, 5)),
         (Ms::from_seconds(90), adjust("test:water", -5)),
         (Ms::from_seconds(600), adjust("test:cells", 100)),
         // Refused (unknown resource): must not change anything either.

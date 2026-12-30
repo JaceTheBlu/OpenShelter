@@ -40,6 +40,9 @@ pub struct GameState {
     pub(crate) rooms: BTreeMap<RoomId, Room>,
     /// Elevators.
     pub(crate) elevators: BTreeMap<ElevatorId, Elevator>,
+    /// Highest population the shelter has had (GAME_RULES § 7). The residents arrive
+    /// with T1.05; until then it stays at 0.
+    pub(crate) max_population_reached: u32,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
@@ -77,6 +80,7 @@ impl GameState {
             stocks,
             rooms: BTreeMap::new(),
             elevators: BTreeMap::new(),
+            max_population_reached: 0,
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());
@@ -188,6 +192,19 @@ impl GameState {
             .flatten()
             .filter_map(|column| self.cache.grid.occupant(Cell::new(column, room.floor)))
             .collect()
+    }
+
+    /// Highest population the shelter has had (GAME_RULES § 7).
+    #[must_use]
+    pub const fn max_population_reached(&self) -> u32 {
+        self.max_population_reached
+    }
+
+    /// Removes `cost` from the currency; the caller checked that the player can pay.
+    pub(crate) fn pay(&mut self, registry: &Registry, cost: Milli) {
+        let currency = &registry.rules().currency;
+        let stock = self.stocks.entry(currency.clone()).or_insert(Milli::ZERO);
+        *stock -= cost;
     }
 
     /// Hands out a new instance identifier: strictly increasing, never reused.
@@ -302,7 +319,7 @@ mod tests {
                 r#"{"time":0,"next_id":3,"stocks":{"test:food":1000,"test:water":2000},"#,
                 r#""rooms":{"1":{"id":1,"def":"test:entrance","floor":0,"column":0,"#,
                 r#""modules":1,"level":1,"state":"idle","residents":[]}},"#,
-                r#""elevators":{"2":{"id":2,"floor":0,"column":3}}}"#
+                r#""elevators":{"2":{"id":2,"floor":0,"column":3}},"max_population_reached":0}"#
             )
         );
     }

@@ -190,7 +190,14 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, /* champs */);                 
 
 `Simulation::apply()` appelle `validate()` puis `execute()`. Une commande refusée ne modifie **rien**.
 
-Dans le code, `commands::validate(&Command, &GameState, &Registry)` et `commands::execute(Command, &mut TickContext)` aiguillent vers le module de la variante. Tant que les commandes de jeu n'existent pas (phase 1), la seule variante est `Command::TestAdjustStock { resource, amount }` (`"type": "test_adjust_stock"`), avec l'événement `SimEvent::TestStockAdjusted` et l'erreur `CommandError::UnknownResource` (`unknown_resource`) : ils ne sont compilés qu'avec la fonction Cargo `test-support` (ou en test) et servent aux tests de la boucle et du déterminisme. Sans cette fonction, `Command`, `SimEvent` et `CommandError` n'ont encore aucune variante.
+Dans le code, `commands::validate(&Command, &GameState, &Registry)` et `commands::execute(Command, &mut TickContext)` aiguillent vers le module de la variante. `Command::TestAdjustStock { resource, amount }` (`"type": "test_adjust_stock"`), avec l'événement `SimEvent::TestStockAdjusted` et l'erreur `CommandError::UnknownResource` (`unknown_resource`), n'est compilée qu'avec la fonction Cargo `test-support` (ou en test) : elle sert aux tests (stocks arbitraires).
+
+Commandes de jeu implémentées :
+
+| Commande | Module | Erreurs (dans l'ordre des vérifications) | Événements |
+|---|---|---|---|
+| `BuildRoom { def, floor, column }` | `build_room.rs` | `unknown_room_type`, `not_buildable` (sas), `room_locked`, `out_of_grid`, `cell_occupied`, `not_adjacent`, `not_enough_currency` | `RoomBuilt { room }` |
+| `BuildElevator { floor, column }` | `build_elevator.rs` | `out_of_grid`, `cell_occupied`, `not_adjacent`, `not_enough_currency` | `ElevatorBuilt { elevator }` |
 `CommandError` est un enum (`thiserror`) avec une variante par cause (`CellOccupied`, `NotAdjacent`, `NotEnoughCurrency`, `RoomLocked`…). Chaque variante a un code stable en `snake_case` (méthode `code() -> &'static str`), traduit côté Godot (`error.<code>`).
 
 ### 3.5 Événements
@@ -241,9 +248,11 @@ Noms au passé. Le pont les convertit en `Dictionary` (`{"type": "room_built", "
 ### 3.10 Requêtes pour l'interface
 Les calculs dont l'UI a besoin (coût d'une construction, emplacements valides, risque d'accélération, temps restant) sont des **fonctions de requête** du core, dans `simulation.rs` ou `queries.rs`, en lecture seule. L'UI ne recalcule jamais une règle.
 
+`queries.rs` (fonctions publiques sur `&GameState` et `&Registry`) : `build_cost(state, registry, def)` (coût de la prochaine salle du type, § 1.4), `elevator_cost(registry)`, `room_placements(state)` et `elevator_placements(state)` (cellules où une salle d'un module, par sa cellule de gauche, ou un monte-charge peut être placé selon les règles de placement de § 1.2 ; le coût et le déblocage ne sont pas vérifiés, l'UI les affiche à part). Les commandes utilisent les mêmes fonctions de placement (une règle à un seul endroit).
+
 ### 3.11 Modèle de la partie (`model/`, `state.rs`)
 
-- `GameState` contient, en plus du temps, du compteur d'identifiants et des stocks : `rooms: BTreeMap<RoomId, Room>` (sas compris) et `elevators: BTreeMap<ElevatorId, Elevator>`. Les identifiants d'instances (`RoomId`, `ElevatorId`, `ResidentId`, `ids.rs`) sont des `u32` sérialisés comme des entiers, tirés d'un seul compteur (`next_id`).
+- `GameState` contient, en plus du temps, du compteur d'identifiants et des stocks : `rooms: BTreeMap<RoomId, Room>` (sas compris) et `elevators: BTreeMap<ElevatorId, Elevator>`, ainsi que `max_population_reached` (population maximale atteinte, § 7 de `GAME_RULES.md`, comparée à `unlock_population`). Les identifiants d'instances (`RoomId`, `ElevatorId`, `ResidentId`, `ids.rs`) sont des `u32` sérialisés comme des entiers, tirés d'un seul compteur (`next_id`).
 - `Room` (`model/room.rs`) : `id`, `def` (identifiant du type), `floor`, `column` (colonne la plus à gauche), `modules` (1 à 3, `MODULE_COLUMNS` = 3 colonnes chacun, `MAX_MODULES` = 3), `level` (1 à 3), `state` (`RoomState`, pour l'instant `idle` seulement ; les états de production arrivent en T1.07, la pénurie d'énergie en T1.08), `residents` (`BTreeSet<ResidentId>`). Lecture par accesseurs (`width()` = colonnes occupées).
 - `Elevator` (`model/elevator.rs`) : `id`, `floor`, `column` ; occupe une cellule.
 - `Grid` (`model/grid.rs`) : taille lue dans `rules` (`grid_columns`, `grid_floors`) et index `Cell -> Occupant` (`Occupant::Room` ou `Occupant::Elevator`). Elle est dans `GameState::cache` (`#[serde(skip)]`, non sauvegardé), reconstruite par `GameState::rebuild_cache(&Registry)` après chaque changement de salles et au chargement.

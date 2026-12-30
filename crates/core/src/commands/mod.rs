@@ -1,17 +1,19 @@
 //! `Command`: the actions of the player (docs/ARCHITECTURE.md § 3.4).
 //!
 //! Each variant has its module with `validate` (reads only) and `execute` (assumes
-//! `validate` passed). A refused command changes nothing. The gameplay commands arrive
-//! with their tasks (phase 1); until then only a test command exists, behind the
-//! `test-support` feature.
+//! `validate` passed). A refused command changes nothing. `TestAdjustStock` exists only
+//! for the tests, behind the `test-support` feature.
 
 use serde::{Deserialize, Serialize};
 
 use crate::data::Registry;
 use crate::error::CommandError;
+use crate::ids::ContentId;
 use crate::state::GameState;
 use crate::systems::TickContext;
 
+pub(crate) mod build_elevator;
+pub(crate) mod build_room;
 #[cfg(any(test, feature = "test-support"))]
 mod test_adjust_stock;
 
@@ -20,6 +22,23 @@ mod test_adjust_stock;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Command {
+    /// Builds a room of one module of type `def`, whose leftmost cell is `column` on
+    /// `floor` (GAME_RULES § 1.2).
+    BuildRoom {
+        /// Room type.
+        def: ContentId,
+        /// Floor.
+        floor: u8,
+        /// Leftmost column.
+        column: u8,
+    },
+    /// Builds an elevator on `column` of `floor` (GAME_RULES § 1.2).
+    BuildElevator {
+        /// Floor.
+        floor: u8,
+        /// Column.
+        column: u8,
+    },
     /// Test only: adds `amount` (negative: removes) to the stock of `resource`.
     #[cfg(any(test, feature = "test-support"))]
     TestAdjustStock {
@@ -36,9 +55,15 @@ pub(crate) fn validate(
     state: &GameState,
     registry: &Registry,
 ) -> Result<(), CommandError> {
-    // Until the gameplay commands exist (phase 1), only the test command reads them.
-    let _ = (state, registry);
     match *command {
+        Command::BuildRoom {
+            ref def,
+            floor,
+            column,
+        } => build_room::validate(state, registry, def, column, floor),
+        Command::BuildElevator { floor, column } => {
+            build_elevator::validate(state, registry, column, floor)
+        }
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { ref resource, .. } => {
             test_adjust_stock::validate(state, registry, resource)
@@ -47,13 +72,10 @@ pub(crate) fn validate(
 }
 
 /// Applies `command`, which [`validate`] accepted.
-// Without the `test-support` feature, `Command` has no variant yet, so clippy sees a value
-// that is never consumed; the commands of phase 1 consume it.
-#[allow(clippy::needless_pass_by_value)]
 pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
-    // Until the gameplay commands exist (phase 1), only the test command uses it.
-    let _ = &ctx;
     match command {
+        Command::BuildRoom { def, floor, column } => build_room::execute(ctx, def, column, floor),
+        Command::BuildElevator { floor, column } => build_elevator::execute(ctx, column, floor),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { resource, amount } => {
             test_adjust_stock::execute(ctx, resource, amount);
@@ -78,6 +100,20 @@ mod tests {
             r#"{"type":"test_adjust_stock","resource":"test:food","amount":-2000}"#
         );
         assert_eq!(serde_json::from_str::<Command>(&json).unwrap(), command);
+    }
+
+    #[test]
+    fn build_room_reads_the_documented_json() {
+        // Format of docs/ARCHITECTURE.md § 6.
+        let json = r#"{"type": "build_room", "def": "base:generator", "floor": 2, "column": 4}"#;
+        assert_eq!(
+            serde_json::from_str::<Command>(json).unwrap(),
+            Command::BuildRoom {
+                def: id("base:generator"),
+                floor: 2,
+                column: 4
+            }
+        );
     }
 
     #[test]
