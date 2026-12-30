@@ -1,0 +1,206 @@
+//! Morale of the residents (GAME_RULES § 3.4).
+//!
+//! Once per minute of game time ([`MORALE_PERIOD`]), the morale of each resident moves by
+//! one point toward its target. The morale factor used by the production is
+//! `Resident::morale_factor`.
+
+use crate::constants::MORALE_PERIOD;
+use crate::data::Registry;
+use crate::model::Resident;
+use crate::state::GameState;
+use crate::systems::TickContext;
+
+/// Target without any bonus or malus.
+const TARGET_BASE: i32 = 50;
+/// Bonus when the main aptitude of the room is the best aptitude of the resident.
+const BEST_APTITUDE_BONUS: i32 = 20;
+/// Bonus when the resident is assigned to a room.
+const ASSIGNED_BONUS: i32 = 10;
+/// Malus during a food or water shortage.
+const SHORTAGE_MALUS: i32 = 20;
+/// Highest morale.
+const MAX_MORALE: i32 = 100;
+
+/// Moves the morale of each resident one point toward its target, once per minute.
+pub(crate) fn tick(ctx: &mut TickContext<'_>) {
+    if !ctx
+        .state
+        .time
+        .as_millis()
+        .is_multiple_of(MORALE_PERIOD.as_millis())
+    {
+        return;
+    }
+    let targets: Vec<_> = ctx
+        .state
+        .residents()
+        .map(|resident| (resident.id(), target(ctx.state, ctx.registry, resident)))
+        .collect();
+    for (id, target) in targets {
+        let Some(resident) = ctx.state.residents.get_mut(&id) else {
+            continue;
+        };
+        resident.morale = match resident.morale.cmp(&target) {
+            std::cmp::Ordering::Less => resident.morale.saturating_add(1),
+            std::cmp::Ordering::Greater => resident.morale.saturating_sub(1),
+            std::cmp::Ordering::Equal => target,
+        };
+    }
+}
+
+/// Target morale of `resident` (GAME_RULES § 3.4), 0 to 100: 50, + 20 if it works in a room
+/// whose main aptitude is its best aptitude (ties included), + 10 if it is assigned to a
+/// room, − 20 during a food or water shortage. The incident malus arrives with the
+/// incidents (T1.12); the radio and couple bonuses with phase 2.
+pub(crate) fn target(state: &GameState, registry: &Registry, resident: &Resident) -> u8 {
+    let mut target = TARGET_BASE;
+    if let Some(room) = resident.room().and_then(|id| state.room(id)) {
+        target += ASSIGNED_BONUS;
+        let aptitude = registry
+            .room(room.def())
+            .and_then(|def| def.aptitude.as_ref());
+        if aptitude.is_some_and(|aptitude| is_best_aptitude(registry, resident, aptitude)) {
+            target += BEST_APTITUDE_BONUS;
+        }
+    }
+    let rules = registry.rules();
+    let shortage = [&rules.food_resource, &rules.water_resource]
+        .into_iter()
+        .any(|resource| state.stock(resource) <= crate::units::Milli::ZERO);
+    if shortage {
+        target -= SHORTAGE_MALUS;
+    }
+    u8::try_from(target.clamp(0, MAX_MORALE)).unwrap_or(0)
+}
+
+/// True if no aptitude of `resident` is above `aptitude` (effective values).
+fn is_best_aptitude(
+    registry: &Registry,
+    resident: &Resident,
+    aptitude: &crate::ids::ContentId,
+) -> bool {
+    let Some(bounds) = registry.aptitude_bounds() else {
+        return false;
+    };
+    let value = resident.effective_aptitude(aptitude, bounds);
+    registry
+        .aptitudes()
+        .all(|other| resident.effective_aptitude(&other.id, bounds) <= value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Command;
+    use crate::ids::{ResidentId, RoomId};
+    use crate::simulation::Simulation;
+    use crate::systems::production;
+    use crate::test_support::{fixture_sim, id};
+    use crate::units::{Milli, Ms};
+
+    /// New game with a generator (room 9). Resident 3 has every aptitude at 1 but
+    /// `vigor`, and morale 50.
+    fn sim_with_resident(vigor: u32) -> Simulation {
+        let mut sim = fixture_sim("test_minimal");
+        sim.apply(Command::BuildRoom {
+            def: id("test:generator"),
+            floor: 0,
+            column: 4,
+        })
+        .unwrap();
+        let aptitudes: Vec<_> = sim.registry().aptitudes().map(|a| a.id.clone()).collect();
+        let resident = sim.state_mut().residents.get_mut(&ResidentId(3)).unwrap();
+        for aptitude in aptitudes {
+            resident.aptitudes.insert(aptitude, 1);
+        }
+        resident.aptitudes.insert(id("test:vigor"), vigor);
+        resident.morale = 50;
+        sim
+    }
+
+    fn assign(sim: &mut Simulation, room: Option<u32>) {
+        sim.apply(Command::AssignResident {
+            resident: ResidentId(3),
+            room: room.map(RoomId),
+        })
+        .unwrap();
+    }
+
+    fn target_of(sim: &Simulation) -> u8 {
+        let resident = sim.state().resident(ResidentId(3)).unwrap();
+        target(sim.state(), sim.registry(), resident)
+    }
+
+    fn morale_of(sim: &Simulation) -> u8 {
+        sim.state().resident(ResidentId(3)).unwrap().morale()
+    }
+
+    #[test]
+    fn target_follows_the_assignment_and_the_aptitudes() {
+        let mut sim = sim_with_resident(3);
+        // In the entrance, unassigned: 50.
+        assert_eq!(target_of(&sim), 50);
+        // In the generator, vigor 3 is the best aptitude: 50 + 20 + 10 = 80.
+        assign(&mut sim, Some(9));
+        assert_eq!(target_of(&sim), 80);
+        // A tie counts as the best aptitude.
+        let resident = sim.state_mut().residents.get_mut(&ResidentId(3)).unwrap();
+        resident.aptitudes.insert(id("test:fortune"), 3);
+        assert_eq!(target_of(&sim), 80);
+        // Another aptitude above vigor: 50 + 10 = 60.
+        let resident = sim.state_mut().residents.get_mut(&ResidentId(3)).unwrap();
+        resident.aptitudes.insert(id("test:fortune"), 4);
+        assert_eq!(target_of(&sim), 60);
+        // Explicitly in the entrance, which has no aptitude: 50 + 10 = 60.
+        assign(&mut sim, Some(1));
+        assert_eq!(target_of(&sim), 60);
+    }
+
+    #[test]
+    fn shortage_of_food_or_water_lowers_the_target() {
+        let mut sim = sim_with_resident(3);
+        sim.state_mut().stocks.insert(id("test:water"), Milli::ZERO);
+        // 50 − 20 = 30.
+        assert_eq!(target_of(&sim), 30);
+        assign(&mut sim, Some(9));
+        // 50 + 20 + 10 − 20 = 60.
+        assert_eq!(target_of(&sim), 60);
+    }
+
+    #[test]
+    fn morale_moves_one_point_per_minute_toward_the_target() {
+        let mut sim = sim_with_resident(3);
+        assign(&mut sim, Some(9));
+        // 59 s: not yet; at 60 s: 51.
+        sim.advance(Ms::from_seconds(59));
+        assert_eq!(morale_of(&sim), 50);
+        sim.advance(Ms::from_seconds(1));
+        assert_eq!(morale_of(&sim), 51);
+        // After 30 minutes: 50 + 30 = 80, the target; it stays there.
+        sim.advance(Ms::from_seconds(29 * 60));
+        assert_eq!(morale_of(&sim), 80);
+        sim.advance(Ms::from_seconds(10 * 60));
+        assert_eq!(morale_of(&sim), 80);
+        // Unassigned: target 50, it goes down by 1 per minute.
+        assign(&mut sim, None);
+        sim.advance(Ms::from_seconds(60));
+        assert_eq!(morale_of(&sim), 79);
+    }
+
+    #[test]
+    fn higher_morale_shortens_the_production_cycle() {
+        let mut sim = sim_with_resident(3);
+        assign(&mut sim, Some(9));
+        // Morale 50: factor 7 500; 3 × 10 × 7 500 / 10 000 = 22.5 → 22;
+        // 3 000 000 / 122 = 24 590.16 → 24 591 ms.
+        let room = sim.state().room(RoomId(9)).unwrap();
+        let cycle = production::current_cycle(sim.state(), sim.registry(), room);
+        assert_eq!(cycle, Some(Ms::from_millis(24_591)));
+        sim.advance(Ms::from_seconds(30 * 60));
+        // Morale 80: factor 5 000 + 80 × 50 = 9 000; 3 × 10 × 9 000 / 10 000 = 27;
+        // 3 000 000 / 127 = 23 622.05 → 23 623 ms.
+        let room = sim.state().room(RoomId(9)).unwrap();
+        let cycle = production::current_cycle(sim.state(), sim.registry(), room);
+        assert_eq!(cycle, Some(Ms::from_millis(23_623)));
+    }
+}

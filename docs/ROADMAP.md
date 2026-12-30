@@ -132,7 +132,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.06 | Affectation des résidents | T1.02, T1.05 | done |
 | T1.07 | Cycle de production et collecte | T1.06 | done |
 | T1.08 | Consommation, stockage, pénuries + premiers tests de propriété | T1.07 | done |
-| T1.09 | Moral | T1.08 | todo |
+| T1.09 | Moral | T1.08 | done |
 | T1.10 | Santé, radiation, mort (sans réanimation) | T1.08 | todo |
 | T1.11 | Accélération de production | T1.07 | todo |
 | T1.12 | Incidents de salle (feu, rats) | T1.10, T1.11 | todo |
@@ -194,6 +194,9 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 
 ### T1.09 — Moral
 - **Acceptation :** cible § 3.4, évolution de 1 point par minute vers la cible ; facteur de moral en `Bp` utilisé par la production.
+
+- **Réalisé :** `systems/morale.rs` (une fois par minute, `constants::MORALE_PERIOD`) ; le facteur de moral existe depuis T1.07.
+- **Note :** le malus « incident en cours dans l'abri » (− 10) est ajouté par T1.12, avec les incidents.
 
 ### T1.10 — Santé et radiation
 - **Acceptation :** § 3.5 ; dégâts de faim, radiation de déshydratation, régénération ; mort à 0 avec événement et retrait de l'abri.

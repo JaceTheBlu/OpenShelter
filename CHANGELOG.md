@@ -29,6 +29,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Commande `AssignResident` (affectation dans la limite de la capacité, désaffectation avec `room: null`), erreurs `unknown_resident` et `room_full`, événement `ResidentAssigned`, requête `queries::room_capacity` ; les résidents d'une salle absorbée par une fusion suivent la salle conservée (T1.06).
 - Cycle de production (`systems/production.rs`) : durée selon les aptitudes et le moral des résidents, en entiers, progression gardée en proportion quand les résidents changent, pause sans résident, état `ready` et événement `RoomReady` ; commande `Collect` (stock plafonné, piles bonus selon la fortune, expérience), erreur `not_ready`, événements `ProductionCollected` et `StorageFull` ; capacité de stockage en cache (T1.07).
 - Consommation de nourriture, d'eau et d'énergie répartie à chaque pas (`systems/consumption.rs`), pénurie d'énergie (salles désactivées par distance au générateur, réactivées au-dessus de 5 %, événements `RoomDisabled` et `RoomEnabled`), plafonnement des stocks (`systems/storage.rs`), premiers tests de propriété (`crates/core/tests/prop_invariants.rs`, dépendance de test `proptest`) (T1.08).
+- Moral des résidents (`systems/morale.rs`) : cible selon l'affectation, la meilleure aptitude et les pénuries, évolution d'un point par minute de jeu, facteur de moral utilisé par la production (T1.09).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).
