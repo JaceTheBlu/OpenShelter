@@ -19,6 +19,8 @@ serde_json = { version = "=1.0.158", features = ["arbitrary_precision"] }
 thiserror = "=2.0.27"
 rand_core = "=0.10.1"
 rand_chacha = { version = "=0.10.1", default-features = false }
+clap = { version = "=4.6.10", features = ["derive"] }
+anyhow = "=1.0.105"
 
 [workspace.lints.rust]
 missing_docs = "warn"

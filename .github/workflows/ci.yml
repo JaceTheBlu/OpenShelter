@@ -49,6 +49,9 @@ jobs:
       - name: 3. Dependencies (licenses, sources, advisories)
         run: cargo deny check
 
+      - name: 4. Forbidden terms
+        run: cargo run --quiet -p openshelter-cli -- forbidden
+
       - name: 5. Schemas up to date
         if: hashFiles('schemas/**') != ''
         run: cargo run --quiet -p openshelter-cli -- schema --check

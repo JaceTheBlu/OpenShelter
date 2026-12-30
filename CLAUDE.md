@@ -18,7 +18,7 @@ Plan complet : `docs/ROADMAP.md`. État de la parité : `docs/PARITY.md`.
 
 1. **Aucun contenu de Fallout Shelter ni de la licence Fallout.** Interdits dans le code, les données, les noms de fichiers, les commentaires, les commits, les assets et les textes du jeu :
    `Fallout`, `Vault` (au sens abri), `Vault-Tec`, `Vault Boy`, `Pip-Boy`, `S.P.E.C.I.A.L.` (et l'acronyme `SPECIAL`), `Nuka`, `Quantum`, `caps`/`capsules` (comme monnaie), `Stimpak`, `RadAway`, `Mr Handy`, `lunchbox`, `Deathclaw`, `ghoul`, `radroach`, `molerat`, `Brotherhood`, `Overseer`, `dweller`, et tout nom de personnage, lieu, objet ou quête de la licence.
-   Ces noms ne peuvent apparaître **que dans la documentation** (`CLAUDE.md`, `README.md`, `docs/`), pour décrire la parité ou les interdits. La CI les cherche dans tout le reste du dépôt (`openshelter-cli forbidden`).
+   Ces noms ne peuvent apparaître **que dans la documentation** (`CLAUDE.md`, `README.md`, `docs/`), pour décrire la parité ou les interdits. La CI les cherche dans tout le reste du dépôt (`openshelter-cli forbidden`, règles dans `tools/forbidden_terms.txt`, dont l'en-tête décrit le format ; tout terme ajouté ici y est ajouté aussi). Les tests de cet outil utilisent des mots inventés, jamais les vrais termes.
    Aucune valeur d'équilibrage copiée depuis des wikis ou du datamining : nos valeurs sont dans `docs/GAME_RULES.md`.
    Aucun asset (image, son, police) qui ne soit pas sous licence compatible (CC0, CC-BY, CC-BY-SA, OFL) et listé dans `CREDITS.md`.
 2. **Séparation des couches.**
@@ -139,8 +139,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 0 — Fondations
-- **Dernière tâche terminée :** T0.05 — `SimRng` déterministe
-- **Prochaine tâche :** T0.06 — CLI : squelette et termes interdits
+- **Dernière tâche terminée :** T0.06 — CLI : squelette et termes interdits
+- **Prochaine tâche :** T0.07 — Format des packs : structures `Raw*` et génération des schémas
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - Rust est figé en 1.100.1 (ADR-001) ; les versions de Godot et godot-rust seront figées en T0.11 (ADR-001, ADR-010) ;

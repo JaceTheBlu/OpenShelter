@@ -25,7 +25,7 @@ Objectif : un dépôt où l'on peut écrire du Rust testé, charger un pack, fai
 | T0.03 | CI GitHub Actions (partie Rust) | T0.02 | done |
 | T0.04 | Types de base : unités, identifiants, erreurs, constantes | T0.02 | done |
 | T0.05 | `SimRng` déterministe | T0.04 | done |
-| T0.06 | CLI : squelette et termes interdits | T0.03 | todo |
+| T0.06 | CLI : squelette et termes interdits | T0.03 | done |
 | T0.07 | Format des packs : structures `Raw*` et génération des schémas | T0.04 | todo |
 | T0.08 | Chargement, conversion, validation, `Registry` | T0.07 | todo |
 | T0.09 | `GameState`, `Simulation` vide, boucle de pas, `Command`, `SimEvent` | T0.05, T0.08 | todo |

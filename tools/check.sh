@@ -33,6 +33,9 @@ step "cargo deny check"
 require cargo-deny "Install it with: cargo install cargo-deny --locked"
 cargo deny check
 
+step "openshelter-cli forbidden"
+cargo run --quiet -p openshelter-cli -- forbidden
+
 if [[ -d schemas ]]; then
     step "openshelter-cli schema --check"
     cargo run --quiet -p openshelter-cli -- schema --check

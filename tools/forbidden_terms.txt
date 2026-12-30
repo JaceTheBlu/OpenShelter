@@ -1,0 +1,34 @@
+# Terms that must not appear outside the documentation (CLAUDE.md § 2).
+# Checked by `openshelter-cli forbidden` on file contents and file names.
+#
+# Format: one rule per line, `<mode> <term>`. Empty lines and lines starting with `#` are ignored.
+#   word       case-insensitive, whole word; a plural `s` or `es` also matches. Letters
+#              around the match break it, except a camelCase boundary (`myTermName`);
+#              digits, `_`, `-` and punctuation do not (`term_id` matches).
+#   exact      like `word`, but case-sensitive.
+#   substring  case-insensitive, anywhere, even inside a word.
+# In a term, a space, `-` or `_` also matches the other two separators or no separator at
+# all (`pip-boy` matches `pip boy`, `pip_boy` and `pipboy`).
+
+word fallout
+word vault
+word vault-tec
+word vault boy
+word pip-boy
+substring s.p.e.c.i.a.l
+exact SPECIAL
+word nuka
+word quantum
+word caps
+word capsule
+word stimpak
+word radaway
+word mr handy
+word lunchbox
+word deathclaw
+word ghoul
+word radroach
+word molerat
+word brotherhood
+word overseer
+word dweller
