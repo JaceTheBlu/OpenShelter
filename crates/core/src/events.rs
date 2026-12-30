@@ -9,6 +9,44 @@ use serde::Serialize;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum SimEvent {
+    /// A room was built (GAME_RULES § 1.2).
+    RoomBuilt {
+        /// The new room.
+        room: crate::ids::RoomId,
+    },
+    /// Two adjacent rooms merged into `room`; `absorbed` no longer exists (GAME_RULES § 1.3).
+    RoomMerged {
+        /// The room kept, now wider.
+        room: crate::ids::RoomId,
+        /// The room merged into it.
+        absorbed: crate::ids::RoomId,
+    },
+    /// A room was raised to `level` (GAME_RULES § 1.5).
+    RoomUpgraded {
+        /// The room.
+        room: crate::ids::RoomId,
+        /// Its new level.
+        level: u8,
+    },
+    /// A room was destroyed and `refund` given back (GAME_RULES § 1.4).
+    RoomDestroyed {
+        /// The room, which no longer exists.
+        room: crate::ids::RoomId,
+        /// Currency refunded.
+        refund: crate::units::Milli,
+    },
+    /// A resident was assigned to `room`; `None`: sent back to the entrance (GAME_RULES § 3.3).
+    ResidentAssigned {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+        /// Its room, or `None`.
+        room: Option<crate::ids::RoomId>,
+    },
+    /// An elevator was built (GAME_RULES § 1.2).
+    ElevatorBuilt {
+        /// The new elevator.
+        elevator: crate::ids::ElevatorId,
+    },
     /// A stock was changed by the test-only command `Command::TestAdjustStock`.
     #[cfg(any(test, feature = "test-support"))]
     TestStockAdjusted {
@@ -23,6 +61,17 @@ pub enum SimEvent {
 mod tests {
     use super::*;
     use crate::test_support::{id, units};
+
+    #[test]
+    fn gameplay_events_serialize_with_their_identifiers() {
+        let event = SimEvent::RoomBuilt {
+            room: crate::ids::RoomId(12),
+        };
+        assert_eq!(
+            serde_json::to_string(&event).unwrap(),
+            r#"{"type":"room_built","room":12}"#
+        );
+    }
 
     #[test]
     fn event_serializes_with_a_snake_case_type() {

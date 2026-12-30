@@ -1,4 +1,5 @@
-//! Typed identifiers: content identifiers read from the packs (`pack_id:thing_id`).
+//! Typed identifiers: content identifiers read from the packs (`pack_id:thing_id`) and
+//! identifiers of the instances of a game (`RoomId`, `ElevatorId`, `ResidentId`).
 //!
 //! See docs/CONVENTIONS.md § 2.4.
 
@@ -94,6 +95,21 @@ impl<'de> Deserialize<'de> for ContentId {
         Self::parse(&text).map_err(serde::de::Error::custom)
     }
 }
+
+/// Identifier of a room of a game: handed out by `GameState::next_id`, never reused.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct RoomId(pub u32);
+
+/// Identifier of an elevator of a game: handed out by `GameState::next_id`, never reused.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct ElevatorId(pub u32);
+
+/// Identifier of a resident of a game: handed out by `GameState::next_id`, never reused.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct ResidentId(pub u32);
 
 /// True if `pack` is a valid pack identifier: `[a-z][a-z0-9_]*`, 3 to 32 characters.
 #[must_use]
@@ -241,6 +257,16 @@ mod tests {
         let a = ContentId::parse("base:a").unwrap();
         let b = ContentId::parse("base:b").unwrap();
         assert!(a < b);
+    }
+
+    #[test]
+    fn instance_identifiers_serialize_as_integers() {
+        assert_eq!(serde_json::to_string(&RoomId(12)).unwrap(), "12");
+        assert_eq!(
+            serde_json::from_str::<ElevatorId>("3").unwrap(),
+            ElevatorId(3)
+        );
+        assert_eq!(serde_json::to_string(&ResidentId(7)).unwrap(), "7");
     }
 
     #[test]

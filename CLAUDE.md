@@ -140,8 +140,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
-- **Dernière tâche terminée :** T0.13 — Scène principale, écran d'erreurs de données
-- **Prochaine tâche :** T1.01 — Modèle de la grille et des salles (et les tâches de phase 1 dont les dépendances sont faites)
+- **Dernière tâche terminée :** T1.06 — Affectation des résidents (et T0.13)
+- **Prochaine tâche :** T1.07 — Cycle de production et collecte
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
@@ -155,7 +155,15 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - Q-004 (défaut de `bonus_cells`) et Q-005 (contenu défini par plusieurs packs) sont ouvertes ; le chargeur applique le choix strict ;
   - Q-006 (valeurs du pack `base` non fixées par `GAME_RULES.md` : tables d'incidents, piles bonus, `xp_reward`, amélioration du sas) est ouverte ; le pack `base` applique les choix provisoires qu'elle décrit ;
   - les sprites de `packs/base/assets/` sont des placeholders générés : après un changement des chemins de sprites ou d'icônes dans les données, relancer `python3 tools/make_placeholders.py` ;
+  - `crates/core/tests/fixtures/packs/test_unmergeable/` est une copie de `test_minimal` avec une salle `test:lounge` (`mergeable: false`) : à garder alignée sur `test_minimal` ;
+  - le refus de destruction pendant un incident (T1.04) et l'affectation au-delà de la capacité pendant un incident (T1.06) sont reportés à T1.12, qui crée les incidents ;
+  - Q-010 (affectation explicite au sas) est ouverte ;
+  - Q-009 (remboursement d'une salle de plusieurs modules, destruction des monte-charges) est ouverte ;
+  - Q-008 (choix de fusion quand les trois salles dépassent 3 modules, salle conservée) est ouverte ;
   - `crates/core/tests/fixtures/packs/test_minimal/` est le pack de test de référence des tests du core (identifiants `test:*`, mêmes valeurs que `base` à sa création, mais indépendant de l'équilibrage) ;
-  - `Command`, `SimEvent` et `CommandError` n'ont pour l'instant qu'une variante de test (`TestAdjustStock`…), compilée avec la fonction `test-support` ; la première vraie commande (T1.02) retire les `let _ = …` et `#[allow(…)]` provisoires de `commands/mod.rs`, `systems/mod.rs` et `state.rs` ;
+  - `Command::TestAdjustStock` (et son événement et son erreur) n'existe qu'avec la fonction `test-support` ; il reste un `#[allow(dead_code)]` provisoire sur `TickContext::rng` (`systems/mod.rs`), à retirer par le premier tirage d'un système ou d'une commande (T1.07) ;
+  - `GameState::max_population_reached` existe depuis T1.02 (déblocage des salles) et suit la population depuis T1.05 ;
+  - `new_game` crée `starting_population` résidents juste après le sas (identifiant 1) et le premier monte-charge (2) : dans `test_minimal`, les résidents ont les identifiants 3 à 8 et la première salle construite le 9 ;
   - `Simulation::from_save`, `to_save` et `catch_up` arrivent en T1.15 et T1.16 ;
+  - `GameState` change à chaque tâche de la phase 1 (salles, monte-charges…) sans migration : aucune sauvegarde n'existe avant T1.15, `save_version` restera 1 jusque-là. `GameState::cache` (grille…) n'est pas sauvegardé et doit être reconstruit au chargement (`rebuild_cache`) ;
   - les fixtures de packs (`crates/core/tests/fixtures/packs/`) sont des dossiers de packs : chacun contient un ou plusieurs packs (`valid_single/test/pack.json`).

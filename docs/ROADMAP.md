@@ -124,12 +124,12 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
-| T1.01 | Modèle de la grille et des salles | T0.09 | todo |
-| T1.02 | Construire une salle et un monte-charge | T1.01, T0.10 | todo |
-| T1.03 | Fusion des salles | T1.02 | todo |
-| T1.04 | Améliorer et détruire une salle | T1.03 | todo |
-| T1.05 | Modèle des résidents et génération | T0.09, T0.10 | todo |
-| T1.06 | Affectation des résidents | T1.02, T1.05 | todo |
+| T1.01 | Modèle de la grille et des salles | T0.09 | done |
+| T1.02 | Construire une salle et un monte-charge | T1.01, T0.10 | done |
+| T1.03 | Fusion des salles | T1.02 | done |
+| T1.04 | Améliorer et détruire une salle | T1.03 | done |
+| T1.05 | Modèle des résidents et génération | T0.09, T0.10 | done |
+| T1.06 | Affectation des résidents | T1.02, T1.05 | done |
 | T1.07 | Cycle de production et collecte | T1.06 | todo |
 | T1.08 | Consommation, stockage, pénuries + premiers tests de propriété | T1.07 | todo |
 | T1.09 | Moral | T1.08 | todo |
@@ -164,9 +164,11 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 
 ### T1.03 — Fusion
 - **Acceptation :** règles de § 1.3, y compris la fusion déclenchée par une amélioration ; tests pour 1+1, 2+1, 1+1+1 (salle construite au milieu), refus au-delà de 3 modules, refus si `mergeable: false`, refus si niveaux différents ; les résidents sont conservés ; événement `RoomMerged`.
+- **Note :** la commande d'amélioration arrive en T1.04 ; T1.03 teste la fusion après un changement de niveau en modifiant l'état directement, T1.04 ajoute le test de bout en bout.
 
 ### T1.04 — Améliorer et détruire
 - **Acceptation :** coût par module (§ 1.4) ; niveau max 3 ; destruction avec remboursement, refusée si résidents, incident ou si elle coupe l'abri en deux (parcours en largeur, test dédié).
+- **Note :** les incidents n'existent qu'à partir de T1.12 : le refus « incident en cours » (avec sa variante de `CommandError` et son test) est ajouté par T1.12.
 
 ### T1.05 — Résidents
 - **Fichiers :** `model/resident.rs`, `systems/resident_factory.rs` + tests.
@@ -175,6 +177,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 ### T1.06 — Affectation
 - **Fichiers :** `commands/assign_resident.rs` + tests.
 - **Acceptation :** capacité respectée (sauf incident en cours, § 6.2) ; désaffectation (`room: None`) ; événement `ResidentAssigned`.
+- **Note :** l'exception « incident en cours » est reportée à T1.12 (les incidents n'existent pas encore).
 
 ### T1.07 — Production
 - **Fichiers :** `systems/production.rs`, `commands/collect.rs` + tests.
@@ -196,7 +199,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 
 ### T1.12 — Incidents de salle
 - **Fichiers :** `systems/incidents.rs`, `systems/combat.rs`, `model/incident.rs` + tests.
-- **Acceptation :** § 6.1 et 6.2 pour `kind: room` ; extension aux salles adjacentes ; délai de grâce ; un seul incident aléatoire à la fois ; XP à la résolution.
+- **Acceptation :** § 6.1 et 6.2 pour `kind: room` ; extension aux salles adjacentes ; délai de grâce ; un seul incident aléatoire à la fois ; XP à la résolution ; destruction refusée pendant un incident (reporté de T1.04) ; affectation au-delà de la capacité pendant un incident (reporté de T1.06).
 
 ### T1.13 — Pillards
 - **Acceptation :** § 6.3 ; porte avec santé ; déplacement de salle en salle ; vol de piles ; tests d'un raid repoussé et d'un raid non repoussé.

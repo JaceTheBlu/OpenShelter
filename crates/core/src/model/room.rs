@@ -1,0 +1,123 @@
+//! A room of the shelter: an instance of a room type, 1 to 3 modules wide (GAME_RULES § 1).
+
+use std::collections::BTreeSet;
+
+use serde::{Deserialize, Serialize};
+
+use crate::ids::{ContentId, ResidentId, RoomId};
+
+/// Columns of one module (GAME_RULES § 1.1). A structure of the grid, not a content value.
+pub const MODULE_COLUMNS: u8 = 3;
+/// Most modules of one room (GAME_RULES § 1.1 and § 1.3).
+pub const MAX_MODULES: u8 = 3;
+
+/// State of a room.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RoomState {
+    /// Nothing in progress. The production states arrive with T1.07, the power shortage
+    /// with T1.08.
+    Idle,
+}
+
+/// A room of the shelter (the entrance included).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Room {
+    pub(crate) id: RoomId,
+    pub(crate) def: ContentId,
+    pub(crate) floor: u8,
+    /// Leftmost column.
+    pub(crate) column: u8,
+    pub(crate) modules: u8,
+    pub(crate) level: u8,
+    pub(crate) state: RoomState,
+    pub(crate) residents: BTreeSet<ResidentId>,
+}
+
+impl Room {
+    /// New empty room of 1 module, at level 1.
+    pub(crate) const fn new(id: RoomId, def: ContentId, column: u8, floor: u8) -> Self {
+        Self {
+            id,
+            def,
+            floor,
+            column,
+            modules: 1,
+            level: 1,
+            state: RoomState::Idle,
+            residents: BTreeSet::new(),
+        }
+    }
+
+    /// Identifier.
+    #[must_use]
+    pub const fn id(&self) -> RoomId {
+        self.id
+    }
+
+    /// Identifier of the room type.
+    #[must_use]
+    pub const fn def(&self) -> &ContentId {
+        &self.def
+    }
+
+    /// Floor.
+    #[must_use]
+    pub const fn floor(&self) -> u8 {
+        self.floor
+    }
+
+    /// Leftmost column.
+    #[must_use]
+    pub const fn column(&self) -> u8 {
+        self.column
+    }
+
+    /// Number of modules (1 to 3).
+    #[must_use]
+    pub const fn modules(&self) -> u8 {
+        self.modules
+    }
+
+    /// Width in columns: [`MODULE_COLUMNS`] per module.
+    #[must_use]
+    pub const fn width(&self) -> u8 {
+        self.modules.saturating_mul(MODULE_COLUMNS)
+    }
+
+    /// Level (1 to 3).
+    #[must_use]
+    pub const fn level(&self) -> u8 {
+        self.level
+    }
+
+    /// State.
+    #[must_use]
+    pub const fn state(&self) -> RoomState {
+        self.state
+    }
+
+    /// Residents assigned to the room, by identifier.
+    #[must_use]
+    pub const fn residents(&self) -> &BTreeSet<ResidentId> {
+        &self.residents
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::id;
+
+    #[test]
+    fn new_room_has_one_module_at_level_one() {
+        let room = Room::new(RoomId(4), id("test:generator"), 6, 2);
+        assert_eq!(room.modules(), 1);
+        assert_eq!(room.width(), 3);
+        assert_eq!(room.level(), 1);
+        assert_eq!(room.state(), RoomState::Idle);
+        assert!(room.residents().is_empty());
+        assert_eq!((room.column(), room.floor()), (6, 2));
+    }
+}

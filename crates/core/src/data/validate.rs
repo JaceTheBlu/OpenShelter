@@ -11,6 +11,7 @@ use crate::data::defs::{LEVEL_COUNT, RoomCategory, RoomDef};
 use crate::data::loader::{Sourced, WHOLE_FILE};
 use crate::error::{DataError, DataErrorKind, DataWarning};
 use crate::ids::ContentId;
+use crate::model::MODULE_COLUMNS;
 
 mod localization;
 
@@ -200,6 +201,27 @@ fn check_rules(
         let field = format!("rules.starting_stock.{}", id.thing());
         check_ref(&known.resources, "resource", id, file, &field, errors);
     }
+    check_grid(def, file, errors);
+}
+
+/// The grid holds the entrance (one module) and the first elevator side by side on floor 0
+/// (GAME_RULES § 1.1).
+fn check_grid(def: &crate::data::defs::RulesDef, file: &str, errors: &mut Vec<DataError>) {
+    let min_columns = MODULE_COLUMNS.saturating_add(1);
+    let min_floors = 1;
+    if def.grid_columns >= min_columns && def.grid_floors >= min_floors {
+        return;
+    }
+    errors.push(DataError {
+        file: file.to_owned(),
+        field: "rules".to_owned(),
+        kind: DataErrorKind::GridTooSmall {
+            columns: def.grid_columns,
+            floors: def.grid_floors,
+            min_columns,
+            min_floors,
+        },
+    });
 }
 
 /// Exactly one room type of category `entrance` among the loaded packs.

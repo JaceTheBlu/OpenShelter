@@ -202,6 +202,21 @@ pub enum DataErrorKind {
         /// Number of entrance room types.
         found: usize,
     },
+    /// The grid of `rules` cannot hold the entrance and the first elevator on floor 0.
+    #[error(
+        "a grid of {columns} × {floors} is too small (at least {min_columns} columns and \
+         {min_floors} floor)"
+    )]
+    GridTooSmall {
+        /// Columns read.
+        columns: u8,
+        /// Floors read.
+        floors: u8,
+        /// Fewest columns accepted.
+        min_columns: u8,
+        /// Fewest floors accepted.
+        min_floors: u8,
+    },
     /// No loaded pack defines `rules`.
     #[error("no loaded pack defines `rules`")]
     MissingRules,
@@ -273,6 +288,106 @@ pub enum DataWarningKind {
 /// (`error.<code>`). The gameplay variants arrive with their commands (phase 1).
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum CommandError {
+    /// No loaded pack defines this room type.
+    #[error("unknown room type `{def}`")]
+    UnknownRoomType {
+        /// Identifier of the room type.
+        def: crate::ids::ContentId,
+    },
+    /// This room type cannot be built by the player (the entrance).
+    #[error("room type `{def}` cannot be built")]
+    NotBuildable {
+        /// Identifier of the room type.
+        def: crate::ids::ContentId,
+    },
+    /// The room type needs a higher population (GAME_RULES § 7).
+    #[error("room type `{def}` needs a population of {unlock_population}")]
+    RoomLocked {
+        /// Identifier of the room type.
+        def: crate::ids::ContentId,
+        /// Highest population needed.
+        unlock_population: u32,
+    },
+    /// A cell of the placement is outside the grid.
+    #[error("column {column} of floor {floor} is outside the grid")]
+    OutOfGrid {
+        /// Column asked.
+        column: u8,
+        /// Floor asked.
+        floor: u8,
+    },
+    /// A cell of the placement is already occupied.
+    #[error("column {column} of floor {floor} is occupied")]
+    CellOccupied {
+        /// Column asked.
+        column: u8,
+        /// Floor asked.
+        floor: u8,
+    },
+    /// The placement touches nothing it can be attached to (GAME_RULES § 1.2).
+    #[error("column {column} of floor {floor} touches nothing")]
+    NotAdjacent {
+        /// Column asked.
+        column: u8,
+        /// Floor asked.
+        floor: u8,
+    },
+    /// No room of the shelter has this identifier.
+    #[error("unknown room {room:?}")]
+    UnknownRoom {
+        /// Identifier asked.
+        room: crate::ids::RoomId,
+    },
+    /// The room cannot be upgraded (the entrance in phase 1, GAME_RULES § 5.x).
+    #[error("room {room:?} cannot be upgraded")]
+    NotUpgradable {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// The room is already at the last level (GAME_RULES § 1.5).
+    #[error("room {room:?} is at the last level")]
+    MaxLevel {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// The room type cannot be destroyed (`destructible: false`).
+    #[error("room {room:?} cannot be destroyed")]
+    NotDestructible {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// The room still holds residents (GAME_RULES § 1.4).
+    #[error("room {room:?} still holds residents")]
+    RoomNotEmpty {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// Without the room, part of the shelter would be cut off from the entrance.
+    #[error("destroying room {room:?} would cut the shelter in two")]
+    WouldDisconnect {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// No resident of the shelter has this identifier.
+    #[error("unknown resident {resident:?}")]
+    UnknownResident {
+        /// Identifier asked.
+        resident: crate::ids::ResidentId,
+    },
+    /// The room has no free place (GAME_RULES § 3.3).
+    #[error("room {room:?} is full")]
+    RoomFull {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// The player does not have enough currency.
+    #[error("{needed:?} needed, {available:?} available")]
+    NotEnoughCurrency {
+        /// Cost.
+        needed: crate::units::Milli,
+        /// Currency held.
+        available: crate::units::Milli,
+    },
     /// The resource is not defined by any loaded pack (test-only command).
     #[cfg(any(test, feature = "test-support"))]
     #[error("unknown resource `{resource}`")]
@@ -287,6 +402,21 @@ impl CommandError {
     #[must_use]
     pub const fn code(&self) -> &'static str {
         match *self {
+            Self::UnknownRoomType { .. } => "unknown_room_type",
+            Self::NotBuildable { .. } => "not_buildable",
+            Self::RoomLocked { .. } => "room_locked",
+            Self::OutOfGrid { .. } => "out_of_grid",
+            Self::CellOccupied { .. } => "cell_occupied",
+            Self::NotAdjacent { .. } => "not_adjacent",
+            Self::NotEnoughCurrency { .. } => "not_enough_currency",
+            Self::UnknownRoom { .. } => "unknown_room",
+            Self::UnknownResident { .. } => "unknown_resident",
+            Self::RoomFull { .. } => "room_full",
+            Self::NotUpgradable { .. } => "not_upgradable",
+            Self::MaxLevel { .. } => "max_level",
+            Self::NotDestructible { .. } => "not_destructible",
+            Self::RoomNotEmpty { .. } => "room_not_empty",
+            Self::WouldDisconnect { .. } => "would_disconnect",
             #[cfg(any(test, feature = "test-support"))]
             Self::UnknownResource { .. } => "unknown_resource",
         }

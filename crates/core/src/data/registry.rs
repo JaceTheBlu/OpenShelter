@@ -7,7 +7,8 @@ use std::collections::BTreeMap;
 
 use crate::data::convert::PackContent;
 use crate::data::defs::{
-    AptitudeBounds, AptitudeDef, IncidentDef, NamePool, PackDef, ResourceDef, RoomDef, RulesDef,
+    AptitudeBounds, AptitudeDef, IncidentDef, NamePool, PackDef, ResourceDef, RoomCategory,
+    RoomDef, RulesDef,
 };
 use crate::ids::ContentId;
 
@@ -121,6 +122,14 @@ impl Registry {
     /// Every room type, by identifier.
     pub fn rooms(&self) -> impl Iterator<Item = &RoomDef> {
         self.rooms.values()
+    }
+
+    /// The room type of category `entrance`. The loader guarantees exactly one.
+    #[must_use]
+    pub fn entrance(&self) -> Option<&RoomDef> {
+        self.rooms
+            .values()
+            .find(|room| room.category == RoomCategory::Entrance)
     }
 
     /// Incident type `id`.

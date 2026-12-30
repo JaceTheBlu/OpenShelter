@@ -9,8 +9,17 @@ use std::io;
 use serde::{Deserialize, Serialize};
 
 use crate::data::Registry;
-use crate::ids::ContentId;
+use crate::error::{DataError, DataErrorKind};
+use crate::ids::{ContentId, ElevatorId, ResidentId, RoomId};
+use crate::model::{Cell, Elevator, Grid, Occupant, Resident, Room};
 use crate::units::{Milli, Ms};
+
+/// Floor of the entrance (GAME_RULES § 1.1).
+const ENTRANCE_FLOOR: u8 = 0;
+/// Leftmost column of the entrance (GAME_RULES § 1.1).
+const ENTRANCE_COLUMN: u8 = 0;
+/// Column of the elevator placed at the start of a game (GAME_RULES § 1.1).
+const FIRST_ELEVATOR_COLUMN: u8 = 3;
 
 /// FNV-1a 64-bit offset basis.
 const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
@@ -27,19 +36,127 @@ pub struct GameState {
     pub(crate) next_id: u32,
     /// Stock of each resource; a resource absent from the map has a stock of 0.
     pub(crate) stocks: BTreeMap<ContentId, Milli>,
+    /// Rooms, the entrance included.
+    pub(crate) rooms: BTreeMap<RoomId, Room>,
+    /// Elevators.
+    pub(crate) elevators: BTreeMap<ElevatorId, Elevator>,
+    /// Residents.
+    pub(crate) residents: BTreeMap<ResidentId, Resident>,
+    /// Highest population the shelter has had (GAME_RULES § 7).
+    pub(crate) max_population_reached: u32,
+    /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
+    #[serde(skip)]
+    pub(crate) cache: Cache,
+}
+
+/// Indexes and values computed from the state, rebuilt by [`GameState::rebuild_cache`]
+/// when the rooms change and after loading.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct Cache {
+    /// Occupant of each cell.
+    pub grid: Grid,
+    /// Population capacity (GAME_RULES § 3.3 and § 5): `starting_population_capacity` plus
+    /// `population_bonus(level) × modules` of each housing room.
+    pub population_capacity: u32,
 }
 
 impl GameState {
-    /// State at the start of a game: starting stocks and currency (GAME_RULES § 5).
-    pub(crate) fn new(registry: &Registry) -> Self {
+    /// State at the start of a game (GAME_RULES § 1.1 and § 5): starting stocks and
+    /// currency, the entrance on columns 0 to 2 of floor 0 and an elevator in column 3.
+    ///
+    /// # Errors
+    /// Returns a [`DataError`] if `registry` has no entrance room type (the loader refuses
+    /// such packs, so this does not happen with loaded content).
+    pub(crate) fn new(registry: &Registry) -> Result<Self, DataError> {
         let rules = registry.rules();
         let mut stocks = rules.starting_stock.clone();
         stocks.insert(rules.currency.clone(), rules.starting_cells);
-        Self {
+        let Some(entrance) = registry.entrance() else {
+            return Err(DataError {
+                file: crate::data::PACKS_DIR.to_owned(),
+                field: crate::data::WHOLE_FILE.to_owned(),
+                kind: DataErrorKind::EntranceCount { found: 0 },
+            });
+        };
+        let mut state = Self {
             time: Ms::ZERO,
             next_id: 1,
             stocks,
+            rooms: BTreeMap::new(),
+            elevators: BTreeMap::new(),
+            residents: BTreeMap::new(),
+            max_population_reached: 0,
+            cache: Cache::default(),
+        };
+        let room = RoomId(state.next_id());
+        let entrance = Room::new(room, entrance.id.clone(), ENTRANCE_COLUMN, ENTRANCE_FLOOR);
+        state.rooms.insert(room, entrance);
+        let elevator = ElevatorId(state.next_id());
+        state.elevators.insert(
+            elevator,
+            Elevator {
+                id: elevator,
+                floor: ENTRANCE_FLOOR,
+                column: FIRST_ELEVATOR_COLUMN,
+            },
+        );
+        state.rebuild_cache(registry);
+        Ok(state)
+    }
+
+    /// Rebuilds the cache from the rooms and the elevators.
+    pub(crate) fn rebuild_cache(&mut self, registry: &Registry) {
+        let rules = registry.rules();
+        let mut grid = Grid::new(rules.grid_columns, rules.grid_floors);
+        for room in self.rooms.values() {
+            grid.occupy(
+                room.column,
+                room.floor,
+                room.width(),
+                Occupant::Room(room.id),
+            );
         }
+        for elevator in self.elevators.values() {
+            let occupant = Occupant::Elevator(elevator.id);
+            grid.occupy(elevator.column, elevator.floor, 1, occupant);
+        }
+        let population_capacity = self
+            .rooms
+            .values()
+            .filter_map(|room| {
+                let bonus = registry.room(&room.def)?.population_bonus.as_ref()?;
+                Some(
+                    bonus
+                        .get(room.level)?
+                        .saturating_mul(u32::from(room.modules)),
+                )
+            })
+            .fold(rules.starting_population_capacity, u32::saturating_add);
+        self.cache = Cache {
+            grid,
+            population_capacity,
+        };
+    }
+
+    /// Moves `resident` to `room` (`None`: the entrance), keeping `Resident::room` and
+    /// `Room::residents` in step. The caller checked the resident and the room.
+    pub(crate) fn assign(&mut self, resident: ResidentId, room: Option<RoomId>) {
+        let Some(instance) = self.residents.get_mut(&resident) else {
+            return;
+        };
+        let previous = std::mem::replace(&mut instance.room, room);
+        if let Some(old) = previous.and_then(|id| self.rooms.get_mut(&id)) {
+            old.residents.remove(&resident);
+        }
+        if let Some(new) = room.and_then(|id| self.rooms.get_mut(&id)) {
+            new.residents.insert(resident);
+        }
+    }
+
+    /// Adds `resident` and raises the highest population reached if needed.
+    pub(crate) fn add_resident(&mut self, resident: Resident) {
+        self.residents.insert(resident.id, resident);
+        self.max_population_reached = self.max_population_reached.max(self.population());
     }
 
     /// Game time elapsed since the start of the game.
@@ -59,9 +176,109 @@ impl GameState {
         self.stocks.iter().map(|(id, stock)| (id, *stock))
     }
 
+    /// Every room, the entrance included, by identifier.
+    pub fn rooms(&self) -> impl Iterator<Item = &Room> {
+        self.rooms.values()
+    }
+
+    /// Room `id`.
+    #[must_use]
+    pub fn room(&self, id: RoomId) -> Option<&Room> {
+        self.rooms.get(&id)
+    }
+
+    /// Every elevator, by identifier.
+    pub fn elevators(&self) -> impl Iterator<Item = &Elevator> {
+        self.elevators.values()
+    }
+
+    /// Elevator `id`.
+    #[must_use]
+    pub fn elevator(&self, id: ElevatorId) -> Option<&Elevator> {
+        self.elevators.get(&id)
+    }
+
+    /// The grid and the occupant of each cell.
+    #[must_use]
+    pub const fn grid(&self) -> &Grid {
+        &self.cache.grid
+    }
+
+    /// True if the cell of `column` on `floor` is inside the grid and free.
+    #[must_use]
+    pub fn is_cell_free(&self, column: u8, floor: u8) -> bool {
+        self.cache.grid.is_cell_free(Cell::new(column, floor))
+    }
+
+    /// Room that covers the cell of `column` on `floor`, if any.
+    #[must_use]
+    pub fn room_at(&self, column: u8, floor: u8) -> Option<&Room> {
+        match self.cache.grid.occupant(Cell::new(column, floor))? {
+            Occupant::Room(id) => self.rooms.get(&id),
+            Occupant::Elevator(_) => None,
+        }
+    }
+
+    /// What touches room `room` on its floor: the occupant of the cell just left of it,
+    /// then of the cell just right of it. Empty for an unknown room.
+    #[must_use]
+    pub fn neighbors(&self, room: RoomId) -> Vec<Occupant> {
+        let Some(room) = self.rooms.get(&room) else {
+            return Vec::new();
+        };
+        let left = room.column.checked_sub(1);
+        let right = room.column.checked_add(room.width());
+        [left, right]
+            .into_iter()
+            .flatten()
+            .filter_map(|column| self.cache.grid.occupant(Cell::new(column, room.floor)))
+            .collect()
+    }
+
+    /// Every resident, by identifier.
+    pub fn residents(&self) -> impl Iterator<Item = &Resident> {
+        self.residents.values()
+    }
+
+    /// Resident `id`.
+    #[must_use]
+    pub fn resident(&self, id: ResidentId) -> Option<&Resident> {
+        self.residents.get(&id)
+    }
+
+    /// Number of residents of the shelter.
+    #[must_use]
+    pub fn population(&self) -> u32 {
+        u32::try_from(self.residents.len()).unwrap_or(u32::MAX)
+    }
+
+    /// Population capacity (cached, GAME_RULES § 3.3).
+    #[must_use]
+    pub const fn population_capacity(&self) -> u32 {
+        self.cache.population_capacity
+    }
+
+    /// Highest population the shelter has had (GAME_RULES § 7).
+    #[must_use]
+    pub const fn max_population_reached(&self) -> u32 {
+        self.max_population_reached
+    }
+
+    /// Removes `cost` from the currency; the caller checked that the player can pay.
+    pub(crate) fn pay(&mut self, registry: &Registry, cost: Milli) {
+        let currency = &registry.rules().currency;
+        let stock = self.stocks.entry(currency.clone()).or_insert(Milli::ZERO);
+        *stock -= cost;
+    }
+
+    /// Adds `amount` to the currency.
+    pub(crate) fn earn(&mut self, registry: &Registry, amount: Milli) {
+        let currency = &registry.rules().currency;
+        let stock = self.stocks.entry(currency.clone()).or_insert(Milli::ZERO);
+        *stock += amount;
+    }
+
     /// Hands out a new instance identifier: strictly increasing, never reused.
-    // Called by the creation of rooms and residents (T1.01, T1.05); only tested until then.
-    #[allow(dead_code)]
     pub(crate) fn next_id(&mut self) -> u32 {
         let id = self.next_id;
         // INVARIANT: 4 billion instances are never created in one game; saturating keeps
@@ -106,7 +323,12 @@ mod tests {
     use std::io::Write;
 
     use super::*;
+    use crate::model::RoomState;
     use crate::test_support::{fixture_registry, id, units};
+
+    fn new_state(fixture: &str) -> GameState {
+        GameState::new(&fixture_registry(fixture)).unwrap()
+    }
 
     fn fnv(bytes: &[u8]) -> u64 {
         let mut hasher = Fnv1a(FNV_OFFSET_BASIS);
@@ -124,7 +346,7 @@ mod tests {
 
     #[test]
     fn new_state_holds_the_starting_stocks_and_currency() {
-        let state = GameState::new(&fixture_registry("valid_single"));
+        let state = new_state("valid_single");
         assert_eq!(state.time(), Ms::ZERO);
         assert_eq!(state.stock(&id("test:food")), units(20));
         assert_eq!(state.stock(&id("test:cells")), units(500));
@@ -133,14 +355,15 @@ mod tests {
 
     #[test]
     fn next_id_is_strictly_increasing() {
-        let mut state = GameState::new(&fixture_registry("valid_single"));
+        let mut state = new_state("valid_single");
+        // 1 and 2 are the entrance and the first elevator.
         let ids: Vec<u32> = (0..5).map(|_| state.next_id()).collect();
-        assert_eq!(ids, [1, 2, 3, 4, 5]);
+        assert_eq!(ids, [3, 4, 5, 6, 7]);
     }
 
     #[test]
     fn hash_is_the_fnv1a_of_the_json_serialization() {
-        let state = GameState::new(&fixture_registry("valid_single"));
+        let state = new_state("valid_single");
         let json = serde_json::to_vec(&state).unwrap();
         assert_eq!(state.hash(), fnv(&json));
         assert_eq!(state.clone().hash(), state.hash());
@@ -148,7 +371,7 @@ mod tests {
 
     #[test]
     fn hash_changes_with_the_state() {
-        let state = GameState::new(&fixture_registry("valid_single"));
+        let state = new_state("valid_single");
         let mut other = state.clone();
         other.time = Ms::from_millis(100);
         assert_ne!(state.hash(), other.hash());
@@ -156,14 +379,120 @@ mod tests {
 
     #[test]
     fn serialization_is_canonical_json() {
-        let mut state = GameState::new(&fixture_registry("valid_single"));
+        let mut state = new_state("valid_single");
         state.stocks.clear();
         state.stocks.insert(id("test:water"), units(2));
         state.stocks.insert(id("test:food"), units(1));
         let json = serde_json::to_string(&state).unwrap();
         assert_eq!(
             json,
-            r#"{"time":0,"next_id":1,"stocks":{"test:food":1000,"test:water":2000}}"#
+            concat!(
+                r#"{"time":0,"next_id":3,"stocks":{"test:food":1000,"test:water":2000},"#,
+                r#""rooms":{"1":{"id":1,"def":"test:entrance","floor":0,"column":0,"#,
+                r#""modules":1,"level":1,"state":"idle","residents":[]}},"#,
+                r#""elevators":{"2":{"id":2,"floor":0,"column":3}},"residents":{},"#,
+                r#""max_population_reached":0}"#
+            )
         );
+    }
+
+    #[test]
+    fn new_game_has_a_grid_of_the_size_of_the_rules() {
+        let state = new_state("test_minimal");
+        // test_minimal: grid_columns 27, grid_floors 24.
+        assert_eq!(state.grid().columns(), 27);
+        assert_eq!(state.grid().floors(), 24);
+        assert!(state.is_cell_free(26, 23));
+        assert!(!state.is_cell_free(27, 0));
+        assert!(!state.is_cell_free(0, 24));
+    }
+
+    #[test]
+    fn new_game_places_the_entrance_and_the_first_elevator() {
+        let state = new_state("test_minimal");
+        let entrance = state.room_at(0, 0).unwrap();
+        assert_eq!(entrance.def(), &id("test:entrance"));
+        assert_eq!(
+            (entrance.column(), entrance.floor(), entrance.width()),
+            (0, 0, 3)
+        );
+        assert_eq!(entrance.level(), 1);
+        assert_eq!(entrance.state(), RoomState::Idle);
+        // Columns 0 to 2 are the entrance, column 3 the elevator, column 4 is free.
+        assert_eq!(state.room_at(2, 0).map(Room::id), Some(entrance.id()));
+        assert_eq!(state.room_at(3, 0), None);
+        let elevator = state.elevators().next().unwrap();
+        assert_eq!((elevator.column(), elevator.floor()), (3, 0));
+        assert_eq!(state.elevator(elevator.id()), Some(elevator));
+        assert_eq!(
+            state.grid().occupant(Cell::new(3, 0)),
+            Some(Occupant::Elevator(elevator.id()))
+        );
+        assert!(state.is_cell_free(4, 0));
+        assert!(!state.is_cell_free(1, 0));
+        assert_eq!(state.rooms().count(), 1);
+    }
+
+    #[test]
+    fn neighbors_are_the_occupants_left_and_right_on_the_floor() {
+        let state = new_state("test_minimal");
+        let entrance = state.room_at(0, 0).unwrap().id();
+        let elevator = state.elevators().next().unwrap().id();
+        // Nothing left of column 0; the elevator is right of column 2.
+        assert_eq!(state.neighbors(entrance), [Occupant::Elevator(elevator)]);
+        assert_eq!(state.neighbors(RoomId(99)), []);
+        assert_eq!(state.room(RoomId(99)), None);
+    }
+
+    #[test]
+    fn population_capacity_grows_with_the_housing_rooms() {
+        use crate::Command;
+        let mut sim = crate::test_support::fixture_sim("test_minimal");
+        // starting_population_capacity 8.
+        assert_eq!(sim.state().population_capacity(), 8);
+        let dormitory = |column| Command::BuildRoom {
+            def: id("test:dormitory"),
+            floor: 0,
+            column,
+        };
+        sim.apply(dormitory(4)).unwrap(); // room 9
+        // 8 + 6 (level 1) × 1 module = 14.
+        assert_eq!(sim.state().population_capacity(), 14);
+        sim.apply(dormitory(7)).unwrap(); // merged into room 9
+        // 8 + 6 × 2 modules = 20.
+        assert_eq!(sim.state().population_capacity(), 20);
+        let resource = id("test:cells");
+        let amount = units(1_000);
+        sim.apply(Command::TestAdjustStock { resource, amount })
+            .unwrap();
+        sim.apply(Command::UpgradeRoom { room: RoomId(9) }).unwrap();
+        // 8 + 8 (level 2) × 2 modules = 24.
+        assert_eq!(sim.state().population_capacity(), 24);
+        // Other rooms add nothing.
+        sim.apply(Command::BuildElevator {
+            floor: 0,
+            column: 10,
+        })
+        .unwrap();
+        assert_eq!(sim.state().population_capacity(), 24);
+    }
+
+    #[test]
+    fn residents_are_listed_and_counted() {
+        let sim = crate::test_support::fixture_sim("test_minimal");
+        assert_eq!(sim.state().population(), 6);
+        assert_eq!(sim.state().residents().count(), 6);
+        assert!(sim.state().resident(ResidentId(3)).is_some());
+        assert_eq!(sim.state().resident(ResidentId(1)), None);
+    }
+
+    #[test]
+    fn rebuilt_cache_matches_the_cache_kept_up_to_date() {
+        let registry = fixture_registry("test_minimal");
+        let state = GameState::new(&registry).unwrap();
+        let mut rebuilt = state.clone();
+        rebuilt.cache = Cache::default();
+        rebuilt.rebuild_cache(&registry);
+        assert_eq!(rebuilt, state);
     }
 }

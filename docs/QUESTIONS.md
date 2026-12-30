@@ -56,6 +56,38 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-007 — Construction du sas et refus de construction
+- Statut : open
+- Posée par : T1.02 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 1.1 dit que le sas est présent au début et unique (`DATA_FORMAT.md` § 5), sans dire si `BuildRoom` peut viser le type de catégorie `entrance`, ni dans quel ordre vérifier les règles de § 1.2 quand plusieurs sont violées. T1.02 applique : `BuildRoom` sur le sas est refusé (`not_buildable`) ; ordre des vérifications : type inconnu (`unknown_room_type`), sas, déblocage, grille, cellules occupées, adjacence, monnaie. La requête « emplacements valides » ne vérifie que la grille, l'occupation et l'adjacence (le coût et le déblocage sont affichés à part).
+- Options envisagées : A. Choix actuel / B. Autre ordre, ou requête qui filtre aussi le coût et le déblocage
+- Réponse :
+- Reporté dans :
+
+## Q-008 — Détails de la fusion des salles
+- Statut : open
+- Posée par : T1.03 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 1.3 ne dit pas (1) avec quelle voisine fusionne une salle construite entre deux salles du même type et du même niveau quand les trois ensemble dépassent 3 modules (ex. 2 à gauche, 1 au milieu, 1 à droite), (2) quelle salle garde son identifiant, (3) que faire des résidents en trop si une salle est au-delà de sa capacité pendant un incident (§ 6.2). T1.03 applique : (1) fusion avec la voisine de gauche d'abord, puis avec celle de droite si la largeur le permet ; (2) la salle d'identifiant le plus petit (la plus ancienne) est conservée ; (3) les résidents des deux salles sont tous gardés (hors incident, ils tiennent toujours dans la capacité de la salle fusionnée ; le cas de l'incident sera traité en T1.12).
+- Options envisagées : (1) A. Gauche d'abord / B. La fusion qui donne la plus grande salle / C. Pas de fusion ; (2) A. La plus ancienne / B. Celle de gauche ; (3) A. Tout garder / B. Désaffecter l'excédent
+- Réponse :
+- Reporté dans :
+
+## Q-009 — Remboursement d'une salle de plusieurs modules, destruction des monte-charges
+- Statut : open
+- Posée par : T1.04 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 1.4 rembourse « `refund_percent` du coût de construction actuel du module », sans préciser le cas d'une salle de 2 ou 3 modules, ni si les monte-charges peuvent être détruits (aucune commande prévue par `docs/ARCHITECTURE.md` § 3.4). T1.04 applique : remboursement = `refund_percent` × coût actuel d'un module du type (`build_cost_base + build_cost_step × modules existants`, la salle détruite comprise) × nombre de modules, arrondi à l'unité inférieure ; pas de destruction de monte-charge.
+- Options envisagées : (1) A. Choix actuel / B. Somme des coûts des modules comme s'ils étaient retirés un par un / C. Un seul module remboursé ; (2) A. Pas de destruction / B. Commande `DestroyElevator` avec les mêmes règles de connexité
+- Réponse :
+- Reporté dans :
+
+## Q-010 — Affectation explicite au sas
+- Statut : open
+- Posée par : T1.06 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 3.3 dit qu'un résident non affecté « se trouve dans le sas », et § 5 donne au sas une capacité de 2 (défense contre les pillards, § 6.3). Il ne dit pas si un résident peut être affecté explicitement au sas, ni si ces deux états diffèrent. T1.06 applique : `AssignResident` vers le sas est permis dans la limite de sa capacité (2 par module) et donne `room: Some(sas)`, distinct de `room: None` (non affecté, sans limite) ; réaffecter un résident à sa propre salle est accepté et produit l'événement.
+- Options envisagées : A. Choix actuel / B. Le sas refuse les affectations explicites (seul `None`) / C. Les non-affectés comptent dans la capacité du sas
+- Réponse :
+- Reporté dans :
+
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
 - Statut : answered
 - Posée par : T0.10 (2026-12-30)

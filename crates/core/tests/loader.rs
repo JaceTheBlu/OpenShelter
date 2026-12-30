@@ -322,6 +322,19 @@ fn value_too_large_for_its_type_is_an_error() {
 }
 
 #[test]
+fn grid_too_small_for_the_entrance_and_the_first_elevator_is_an_error() {
+    let errors = load_invalid("invalid_grid_too_small");
+    // Entrance (3 columns) + elevator (1 column) on floor 0: at least 4 × 1.
+    let kind = DataErrorKind::GridTooSmall {
+        columns: 3,
+        floors: 0,
+        min_columns: 4,
+        min_floors: 1,
+    };
+    assert_errors(&errors, &[error("test/pack.json", "rules", kind)]);
+}
+
+#[test]
 fn per_level_array_must_have_three_values() {
     let errors = load_invalid("invalid_level_count");
     let kind = DataErrorKind::WrongLevelCount {

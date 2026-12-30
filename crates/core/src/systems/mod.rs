@@ -8,17 +8,18 @@ use crate::events::SimEvent;
 use crate::rng::SimRng;
 use crate::state::GameState;
 
+pub(crate) mod resident_factory;
 mod time;
 
 /// What a system or a command can read and change during one step.
-// `registry` and `rng` are read by the systems of phase 1 (T1.x); only `time` exists yet.
-#[allow(dead_code)]
 pub(crate) struct TickContext<'a> {
     /// State of the game.
     pub state: &'a mut GameState,
     /// Loaded content.
     pub registry: &'a Registry,
     /// The only random generator.
+    // Read by the first random rule of a step or a command (collection bonus, T1.07).
+    #[allow(dead_code)]
     pub rng: &'a mut SimRng,
     /// Events produced during the step.
     pub events: &'a mut Vec<SimEvent>,
