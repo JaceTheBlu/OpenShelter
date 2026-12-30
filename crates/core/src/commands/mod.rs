@@ -8,10 +8,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::Registry;
 use crate::error::CommandError;
-use crate::ids::{ContentId, RoomId};
+use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::state::GameState;
 use crate::systems::TickContext;
 
+mod assign_resident;
 pub(crate) mod build_elevator;
 pub(crate) mod build_room;
 mod destroy_room;
@@ -52,6 +53,13 @@ pub enum Command {
         /// Room.
         room: RoomId,
     },
+    /// Assigns `resident` to `room`; `None` sends it back to the entrance (GAME_RULES § 3.3).
+    AssignResident {
+        /// Resident.
+        resident: ResidentId,
+        /// Room, or `None` to unassign.
+        room: Option<RoomId>,
+    },
     /// Test only: adds `amount` (negative: removes) to the stock of `resource`.
     #[cfg(any(test, feature = "test-support"))]
     TestAdjustStock {
@@ -79,6 +87,9 @@ pub(crate) fn validate(
         }
         Command::UpgradeRoom { room } => upgrade_room::validate(state, registry, room),
         Command::DestroyRoom { room } => destroy_room::validate(state, registry, room),
+        Command::AssignResident { resident, room } => {
+            assign_resident::validate(state, registry, resident, room)
+        }
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { ref resource, .. } => {
             test_adjust_stock::validate(state, registry, resource)
@@ -93,6 +104,9 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::BuildElevator { floor, column } => build_elevator::execute(ctx, column, floor),
         Command::UpgradeRoom { room } => upgrade_room::execute(ctx, room),
         Command::DestroyRoom { room } => destroy_room::execute(ctx, room),
+        Command::AssignResident { resident, room } => {
+            assign_resident::execute(ctx, resident, room);
+        }
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { resource, amount } => {
             test_adjust_stock::execute(ctx, resource, amount);
@@ -129,6 +143,18 @@ mod tests {
                 def: id("base:generator"),
                 floor: 2,
                 column: 4
+            }
+        );
+    }
+
+    #[test]
+    fn assign_resident_reads_a_null_room() {
+        let json = r#"{"type": "assign_resident", "resident": 4, "room": null}"#;
+        assert_eq!(
+            serde_json::from_str::<Command>(json).unwrap(),
+            Command::AssignResident {
+                resident: ResidentId(4),
+                room: None
             }
         );
     }

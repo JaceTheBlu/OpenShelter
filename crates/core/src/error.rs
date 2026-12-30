@@ -368,6 +368,18 @@ pub enum CommandError {
         /// The room.
         room: crate::ids::RoomId,
     },
+    /// No resident of the shelter has this identifier.
+    #[error("unknown resident {resident:?}")]
+    UnknownResident {
+        /// Identifier asked.
+        resident: crate::ids::ResidentId,
+    },
+    /// The room has no free place (GAME_RULES § 3.3).
+    #[error("room {room:?} is full")]
+    RoomFull {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
     /// The player does not have enough currency.
     #[error("{needed:?} needed, {available:?} available")]
     NotEnoughCurrency {
@@ -398,6 +410,8 @@ impl CommandError {
             Self::NotAdjacent { .. } => "not_adjacent",
             Self::NotEnoughCurrency { .. } => "not_enough_currency",
             Self::UnknownRoom { .. } => "unknown_room",
+            Self::UnknownResident { .. } => "unknown_resident",
+            Self::RoomFull { .. } => "room_full",
             Self::NotUpgradable { .. } => "not_upgradable",
             Self::MaxLevel { .. } => "max_level",
             Self::NotDestructible { .. } => "not_destructible",

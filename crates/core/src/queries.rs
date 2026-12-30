@@ -51,6 +51,18 @@ pub fn destroy_refund(state: &GameState, registry: &Registry, room: RoomId) -> O
     Some(Milli::from_units(total.whole_units()))
 }
 
+/// Number of residents `room` can hold (GAME_RULES § 3.3): `residents_per_module × modules`.
+/// `None` for an unknown room.
+#[must_use]
+pub fn room_capacity(state: &GameState, registry: &Registry, room: RoomId) -> Option<u32> {
+    let instance = state.room(room)?;
+    let def = registry.room(instance.def())?;
+    Some(
+        def.residents_per_module
+            .saturating_mul(u32::from(instance.modules())),
+    )
+}
+
 /// Effective value of `aptitude` for `resident` (GAME_RULES § 3.1): base plus bonus, each
 /// bounded by `aptitudes.json`. `None` for an unknown resident or aptitude.
 #[must_use]
@@ -166,6 +178,17 @@ mod tests {
         );
         sim.state_mut().rooms.get_mut(&room).unwrap().level = 3;
         assert_eq!(upgrade_cost(sim.state(), sim.registry(), room), None);
+    }
+
+    #[test]
+    fn room_capacity_is_two_per_module() {
+        let sim = fixture_sim("test_minimal");
+        // The entrance: residents_per_module 2 × 1 module.
+        assert_eq!(
+            room_capacity(sim.state(), sim.registry(), RoomId(1)),
+            Some(2)
+        );
+        assert_eq!(room_capacity(sim.state(), sim.registry(), RoomId(99)), None);
     }
 
     #[test]

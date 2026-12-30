@@ -35,6 +35,13 @@ pub enum SimEvent {
         /// Currency refunded.
         refund: crate::units::Milli,
     },
+    /// A resident was assigned to `room`; `None`: sent back to the entrance (GAME_RULES § 3.3).
+    ResidentAssigned {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+        /// Its room, or `None`.
+        room: Option<crate::ids::RoomId>,
+    },
     /// An elevator was built (GAME_RULES § 1.2).
     ElevatorBuilt {
         /// The new elevator.

@@ -126,7 +126,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.03 | Fusion des salles | T1.02 | done |
 | T1.04 | Améliorer et détruire une salle | T1.03 | done |
 | T1.05 | Modèle des résidents et génération | T0.09, T0.10 | done |
-| T1.06 | Affectation des résidents | T1.02, T1.05 | todo |
+| T1.06 | Affectation des résidents | T1.02, T1.05 | done |
 | T1.07 | Cycle de production et collecte | T1.06 | todo |
 | T1.08 | Consommation, stockage, pénuries + premiers tests de propriété | T1.07 | todo |
 | T1.09 | Moral | T1.08 | todo |
@@ -174,6 +174,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 ### T1.06 — Affectation
 - **Fichiers :** `commands/assign_resident.rs` + tests.
 - **Acceptation :** capacité respectée (sauf incident en cours, § 6.2) ; désaffectation (`room: None`) ; événement `ResidentAssigned`.
+- **Note :** l'exception « incident en cours » est reportée à T1.12 (les incidents n'existent pas encore).
 
 ### T1.07 — Production
 - **Fichiers :** `systems/production.rs`, `commands/collect.rs` + tests.

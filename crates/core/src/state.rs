@@ -138,6 +138,21 @@ impl GameState {
         };
     }
 
+    /// Moves `resident` to `room` (`None`: the entrance), keeping `Resident::room` and
+    /// `Room::residents` in step. The caller checked the resident and the room.
+    pub(crate) fn assign(&mut self, resident: ResidentId, room: Option<RoomId>) {
+        let Some(instance) = self.residents.get_mut(&resident) else {
+            return;
+        };
+        let previous = std::mem::replace(&mut instance.room, room);
+        if let Some(old) = previous.and_then(|id| self.rooms.get_mut(&id)) {
+            old.residents.remove(&resident);
+        }
+        if let Some(new) = room.and_then(|id| self.rooms.get_mut(&id)) {
+            new.residents.insert(resident);
+        }
+    }
+
     /// Adds `resident` and raises the highest population reached if needed.
     pub(crate) fn add_resident(&mut self, resident: Resident) {
         self.residents.insert(resident.id, resident);

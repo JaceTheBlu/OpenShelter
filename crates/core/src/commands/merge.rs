@@ -66,7 +66,12 @@ fn merge(ctx: &mut TickContext<'_>, a: RoomId, b: RoomId) -> RoomId {
     // INVARIANT: each room holds at most its capacity (`residents_per_module × modules`),
     // so the union fits in the capacity of the merged room (sum of both). Rooms above
     // their capacity during an incident arrive with T1.12 (see docs/QUESTIONS.md Q-008).
-    room.residents.extend(gone.residents);
+    room.residents.extend(gone.residents.iter().copied());
+    for resident in &gone.residents {
+        if let Some(resident) = ctx.state.residents.get_mut(resident) {
+            resident.room = Some(kept);
+        }
+    }
     ctx.state.rebuild_cache(ctx.registry);
     ctx.events.push(SimEvent::RoomMerged {
         room: kept,

@@ -80,6 +80,14 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-010 — Affectation explicite au sas
+- Statut : open
+- Posée par : T1.06 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 3.3 dit qu'un résident non affecté « se trouve dans le sas », et § 5 donne au sas une capacité de 2 (défense contre les pillards, § 6.3). Il ne dit pas si un résident peut être affecté explicitement au sas, ni si ces deux états diffèrent. T1.06 applique : `AssignResident` vers le sas est permis dans la limite de sa capacité (2 par module) et donne `room: Some(sas)`, distinct de `room: None` (non affecté, sans limite) ; réaffecter un résident à sa propre salle est accepté et produit l'événement.
+- Options envisagées : A. Choix actuel / B. Le sas refuse les affectations explicites (seul `None`) / C. Les non-affectés comptent dans la capacité du sas
+- Réponse :
+- Reporté dans :
+
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
 - Statut : answered
 - Posée par : T0.10 (2026-12-30)

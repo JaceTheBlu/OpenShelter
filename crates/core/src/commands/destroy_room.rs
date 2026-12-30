@@ -203,8 +203,10 @@ mod tests {
     fn room_with_residents_cannot_be_destroyed() {
         let mut sim = fixture_sim("test_minimal");
         build(&mut sim, "test:generator", 4, 0); // room 9
-        let room = sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap();
-        room.residents.insert(ResidentId(100));
+        let resident = ResidentId(3);
+        let room = Some(RoomId(9));
+        sim.apply(Command::AssignResident { resident, room })
+            .unwrap();
         let error = sim.apply(destroy(9)).unwrap_err();
         assert_eq!(error, CommandError::RoomNotEmpty { room: RoomId(9) });
         assert_eq!(error.code(), "room_not_empty");

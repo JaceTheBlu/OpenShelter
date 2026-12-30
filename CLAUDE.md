@@ -140,8 +140,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 0 — Fondations (T0.11 à T0.13) et Phase 1 — Le cœur (en parallèle)
-- **Dernière tâche terminée :** T1.05 — Modèle des résidents et génération
-- **Prochaine tâche :** T1.06 — Affectation des résidents (T0.11 en parallèle)
+- **Dernière tâche terminée :** T1.06 — Affectation des résidents
+- **Prochaine tâche :** T1.07 — Cycle de production et collecte (T0.11 en parallèle)
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - Rust est figé en 1.100.1 (ADR-001) ; les versions de Godot et godot-rust seront figées en T0.11 (ADR-001, ADR-010) ;
@@ -153,6 +153,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - les sprites de `packs/base/assets/` sont des placeholders générés : après un changement des chemins de sprites ou d'icônes dans les données, relancer `python3 tools/make_placeholders.py` ;
   - `crates/core/tests/fixtures/packs/test_unmergeable/` est une copie de `test_minimal` avec une salle `test:lounge` (`mergeable: false`) : à garder alignée sur `test_minimal` ;
   - le refus de destruction pendant un incident (T1.04) et l'affectation au-delà de la capacité pendant un incident (T1.06) sont reportés à T1.12, qui crée les incidents ;
+  - Q-010 (affectation explicite au sas) est ouverte ;
   - Q-009 (remboursement d'une salle de plusieurs modules, destruction des monte-charges) est ouverte ;
   - Q-008 (choix de fusion quand les trois salles dépassent 3 modules, salle conservée) est ouverte ;
   - `crates/core/tests/fixtures/packs/test_minimal/` est le pack de test de référence des tests du core (identifiants `test:*`, mêmes valeurs que `base` à sa création, mais indépendant de l'équilibrage) ;
