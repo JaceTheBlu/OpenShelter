@@ -57,7 +57,7 @@ Format :
 - Reporté dans :
 
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
-- Statut : open
+- Statut : answered
 - Posée par : T0.10 (2026-12-30)
 - Contexte : `docs/GAME_RULES.md` § 5 et § 6 ne donnent pas toutes les valeurs des fichiers du pack `base`. Choix provisoires de T0.10, à confirmer ou corriger :
   1. Tables `random_incidents` et `rush_incidents` : seul le générateur en a, reprises de l'exemple de `docs/DATA_FORMAT.md` § 5 (aléatoire : incendie 3, rats 1 ; accélération : incendie 1). Station d'eau, cuisine, dortoir, entrepôt et sas n'en ont pas : aucun incident aléatoire n'y démarre, et la station d'eau et la cuisine ne peuvent pas être accélérées (table d'accélération vide).
@@ -67,5 +67,5 @@ Format :
   5. `steal_per_second` des pillards : 2, comme `rules.raid_steal_per_second` ; la même valeur est donc à deux endroits. Laquelle fait foi ?
   6. Pas d'effet sonore (`sound`) pour les incidents : aucun son n'existe encore.
 - Options envisagées : compléter `docs/GAME_RULES.md` § 5 et § 6 avec ces valeurs (ou d'autres), et supprimer le doublon du point 5.
-- Réponse :
-- Reporté dans :
+- Réponse : tranché par la conception, voir le document cité.
+- Reporté dans : `docs/GAME_RULES.md` § 5.x

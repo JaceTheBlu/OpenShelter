@@ -239,6 +239,15 @@ Les salles des phases suivantes (infirmerie, laboratoire, radio, entraînement, 
 
 ---
 
+### 5.x Compléments du pack `base` (réponse à Q-006)
+- **Incidents aléatoires** (poids) : générateur, station d'eau et cuisine : incendie 2, rats 2 (générateur : incendie 3, rats 1) ; dortoir et entrepôt : rats 3, incendie 1 ; sas : aucun (il ne reçoit que les pillards).
+- **Incidents d'accélération** (poids) : générateur : incendie 1 ; station d'eau et cuisine : incendie 1, rats 1. Les salles sans production ne s'accélèrent pas.
+- **Piles bonus à la collecte** (`bonus_cells`) : `[5, 8, 12]` pour les trois salles de production.
+- **Expérience** (`xp_reward`) : incendie 20, rats 15, pillards 30.
+- **Sas** : non améliorable en phase 1 (les améliorations de la porte arrivent en phase 5). `UpgradeRoom` sur une salle de catégorie `entrance` est refusé avec `not_upgradable` ; son `upgrade_cost` est ignoré.
+- **Vol des pillards** : la valeur qui fait foi est `steal_per_second` de l'incident. `rules.raid_steal_per_second` est supprimé du format (à faire en T1.13).
+- **Sons d'incident** : facultatifs, aucun en phase 1.
+
 ## 6. Incidents — SPÉCIFIÉ (feu, nuisibles, pillards), À SPÉCIFIER (autres)
 
 ### 6.1 Déclenchement

@@ -30,7 +30,12 @@
       30,
       28
     ],
-    "aptitude_weight": 10
+    "aptitude_weight": 10,
+    "bonus_cells": [
+      5,
+      8,
+      12
+    ]
   },
   "sprites": {
     "1": [
@@ -48,5 +53,25 @@
       "assets/rooms/kitchen_l3_w2.png",
       "assets/rooms/kitchen_l3_w3.png"
     ]
-  }
+  },
+  "random_incidents": [
+    {
+      "incident": "fire",
+      "weight": 2
+    },
+    {
+      "incident": "rats",
+      "weight": 2
+    }
+  ],
+  "rush_incidents": [
+    {
+      "incident": "fire",
+      "weight": 1
+    },
+    {
+      "incident": "rats",
+      "weight": 1
+    }
+  ]
 }

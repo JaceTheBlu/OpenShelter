@@ -45,5 +45,15 @@
       "assets/rooms/storage_l3_w2.png",
       "assets/rooms/storage_l3_w3.png"
     ]
-  }
+  },
+  "random_incidents": [
+    {
+      "incident": "rats",
+      "weight": 3
+    },
+    {
+      "incident": "fire",
+      "weight": 1
+    }
+  ]
 }
