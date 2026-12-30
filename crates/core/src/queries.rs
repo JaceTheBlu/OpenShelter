@@ -8,7 +8,7 @@ use crate::error::CommandError;
 use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::Cell;
 use crate::state::GameState;
-use crate::units::Milli;
+use crate::units::{Bp, Milli, Ms};
 
 /// Cost of the next room of type `def` (GAME_RULES § 1.4):
 /// `build_cost_base + build_cost_step × modules of this type already built`.
@@ -79,6 +79,70 @@ pub fn effective_aptitude(
             .resident(resident)?
             .effective_aptitude(aptitude, bounds),
     )
+}
+
+/// Lowest failure chance of a rush: 5 % (GAME_RULES § 4.4).
+const RUSH_MIN_FAIL: Bp = Bp::from_bp(500);
+/// Highest failure chance of a rush: 95 % (GAME_RULES § 4.4).
+const RUSH_MAX_FAIL: Bp = Bp::from_bp(9_500);
+/// Basis points in one percent.
+const BP_PER_PERCENT: u32 = 100;
+
+/// Number of rushes of `room` in the last `rules.rush_heat_window` of game time (GAME_RULES
+/// § 4.4): rushes less than the window ago. 0 for an unknown room.
+#[must_use]
+pub fn rush_heat(state: &GameState, registry: &Registry, room: RoomId) -> u32 {
+    let Some(instance) = state.room(room) else {
+        return 0;
+    };
+    let window = registry.rules().rush_heat_window;
+    let recent = instance
+        .rushes()
+        .iter()
+        .filter(|at| state.time().checked_sub(**at).unwrap_or(Ms::ZERO) < window)
+        .count();
+    u32::try_from(recent).unwrap_or(u32::MAX)
+}
+
+/// Failure chance of a rush of `room` now (GAME_RULES § 4.4):
+/// `rush_base_fail + heat × rush_heat_fail − average fortune × rush_fortune_reduction`,
+/// bounded to 5 %…95 %. The fortune term is `Σ fortune × reduction / residents`, rounded
+/// down (0 without resident). `None` for an unknown room or one without production.
+#[must_use]
+pub fn rush_fail_chance(state: &GameState, registry: &Registry, room: RoomId) -> Option<Bp> {
+    let instance = state.room(room)?;
+    registry.room(instance.def())?.production.as_ref()?;
+    let rules = registry.rules();
+    let heat = rush_heat(state, registry, room);
+    let (fortune, present) = fortune_of(state, registry, room);
+    Some(fail_chance(
+        rules.rush_base_fail,
+        rules.rush_heat_fail.as_bp().saturating_mul(heat),
+        fortune.saturating_mul(u64::from(rules.rush_fortune_reduction.as_bp())),
+        present,
+    ))
+}
+
+/// Failure chance of a rush of `room` as shown to the player: [`rush_fail_chance`] rounded
+/// to the nearest percent (half up).
+#[must_use]
+pub fn rush_fail_percent(state: &GameState, registry: &Registry, room: RoomId) -> Option<u32> {
+    let chance = rush_fail_chance(state, registry, room)?.as_bp();
+    Some(chance.saturating_add(BP_PER_PERCENT / 2) / BP_PER_PERCENT)
+}
+
+/// `base + heat − fortune / present`, bounded to [`RUSH_MIN_FAIL`]…[`RUSH_MAX_FAIL`]; `heat`
+/// and `fortune` are already multiplied by their factors, in basis points.
+fn fail_chance(base: Bp, heat: u32, fortune: u64, present: u64) -> Bp {
+    let reduction = i64::try_from(fortune.checked_div(present).unwrap_or(0)).unwrap_or(i64::MAX);
+    let chance = i64::from(base.as_bp())
+        .saturating_add(i64::from(heat))
+        .saturating_sub(reduction);
+    let bounded = chance.clamp(
+        i64::from(RUSH_MIN_FAIL.as_bp()),
+        i64::from(RUSH_MAX_FAIL.as_bp()),
+    );
+    Bp::from_bp(u32::try_from(bounded).unwrap_or(RUSH_MAX_FAIL.as_bp()))
 }
 
 /// Total effective fortune (`rules.fortune_aptitude`) of the residents of `room`, and
@@ -202,6 +266,22 @@ mod tests {
         );
         sim.state_mut().rooms.get_mut(&room).unwrap().level = 3;
         assert_eq!(upgrade_cost(sim.state(), sim.registry(), room), None);
+    }
+
+    #[test]
+    fn rush_fail_chance_is_bounded_to_five_and_ninety_five_percent() {
+        // 500 − 10 × 200 / 1 = −1 500, bounded to 500.
+        assert_eq!(fail_chance(Bp::from_bp(500), 0, 2_000, 1), Bp::from_bp(500));
+        // 9 000 + 1 200 = 10 200, bounded to 9 500.
+        assert_eq!(
+            fail_chance(Bp::from_bp(9_000), 1_200, 0, 0),
+            Bp::from_bp(9_500)
+        );
+        // Inside the bounds: 4 000 + 0 − 600 / 2 = 3 700.
+        assert_eq!(
+            fail_chance(Bp::from_bp(4_000), 0, 600, 2),
+            Bp::from_bp(3_700)
+        );
     }
 
     #[test]

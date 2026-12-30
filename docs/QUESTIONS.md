@@ -112,6 +112,14 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-014 — Détails de l'accélération
+- Statut : open
+- Posée par : T1.11 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 4.4 ne dit pas (1) si une accélération est permise dans une salle désactivée par une pénurie ou dont le cycle est en pause faute de résident, (2) si l'accélération qui échoue compte dans la chaleur, (3) si une accélération faite il y a exactement 10 minutes compte encore, (4) comment arrondir « au pourcent » le risque affiché, (5) ce que devient le cycle après un échec. T1.11 applique : (1) refus dans une salle désactivée ou sans cycle en cours (`not_producing`, choix strict) ; permis dans un cycle en pause sans résident (fortune nulle) ; (2) oui, réussie ou non ; (3) non : seules celles de moins de `rush_heat_window` comptent ; (4) au plus proche, moitié vers le haut (`rush_fail_percent`) ; (5) le cycle continue là où il en était, l'incident tiré démarre dans la salle (T1.12).
+- Options envisagées : (1) A. Choix actuel / B. Permis tant que l'état n'est pas `ready` ; (4) A. Au plus proche / B. Vers le bas
+- Réponse :
+- Reporté dans :
+
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
 - Statut : answered
 - Posée par : T0.10 (2026-12-30)

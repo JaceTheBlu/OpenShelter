@@ -134,7 +134,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.08 | Consommation, stockage, pénuries + premiers tests de propriété | T1.07 | done |
 | T1.09 | Moral | T1.08 | done |
 | T1.10 | Santé, radiation, mort (sans réanimation) | T1.08 | done |
-| T1.11 | Accélération de production | T1.07 | todo |
+| T1.11 | Accélération de production | T1.07 | done |
 | T1.12 | Incidents de salle (feu, rats) | T1.10, T1.11 | todo |
 | T1.13 | Pillards | T1.12 | todo |
 | T1.14 | Déblocages par population | T1.02 | todo |
@@ -208,9 +208,12 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 - **Fichiers :** `commands/rush.rs` + tests.
 - **Acceptation :** formule § 4.4 en `Bp` ; chaleur sur 10 minutes glissantes ; réussite et échec ; requête `rush_fail_chance(room) -> Bp` pour l'UI.
 
+- **Réalisé :** commande `Rush` (erreurs `not_rushable`, `not_producing`), événements `RushSucceeded` et `RushFailed`, `Room::rushes` (chaleur), requêtes `rush_heat`, `rush_fail_chance`, `rush_fail_percent` ; détails dans Q-014.
+- **Note :** un échec annonce l'incident tiré (`RushFailed`) ; le démarrage de cet incident dans la salle, et le refus d'accélérer pendant un incident, sont ajoutés par T1.12.
+
 ### T1.12 — Incidents de salle
 - **Fichiers :** `systems/incidents.rs`, `systems/combat.rs`, `model/incident.rs` + tests.
-- **Acceptation :** § 6.1 et 6.2 pour `kind: room` ; extension aux salles adjacentes ; délai de grâce ; un seul incident aléatoire à la fois ; XP à la résolution ; destruction refusée pendant un incident (reporté de T1.04) ; affectation au-delà de la capacité pendant un incident (reporté de T1.06).
+- **Acceptation :** § 6.1 et 6.2 pour `kind: room` ; extension aux salles adjacentes ; délai de grâce ; un seul incident aléatoire à la fois ; XP à la résolution ; destruction refusée pendant un incident (reporté de T1.04) ; affectation au-delà de la capacité pendant un incident (reporté de T1.06) ; incident démarré par l'échec d'une accélération et accélération refusée pendant un incident (reporté de T1.11) ; malus de moral et arrêt de la régénération pendant un incident (reportés de T1.09 et T1.10).
 
 ### T1.13 — Pillards
 - **Acceptation :** § 6.3 ; porte avec santé ; déplacement de salle en salle ; vol de piles ; tests d'un raid repoussé et d'un raid non repoussé.

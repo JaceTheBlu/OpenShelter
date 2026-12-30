@@ -386,6 +386,20 @@ pub enum CommandError {
         /// The room.
         room: crate::ids::RoomId,
     },
+    /// The room type cannot be rushed: no production or an empty `rush_incidents` table
+    /// (GAME_RULES § 4.4 and § 5.x).
+    #[error("room {room:?} cannot be rushed")]
+    NotRushable {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// The room has no production cycle in progress: idle, ready or disabled by a power
+    /// shortage (GAME_RULES § 4.4).
+    #[error("room {room:?} is not producing")]
+    NotProducing {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
     /// The player does not have enough currency.
     #[error("{needed:?} needed, {available:?} available")]
     NotEnoughCurrency {
@@ -424,6 +438,8 @@ impl CommandError {
             Self::RoomNotEmpty { .. } => "room_not_empty",
             Self::WouldDisconnect { .. } => "would_disconnect",
             Self::NotReady { .. } => "not_ready",
+            Self::NotRushable { .. } => "not_rushable",
+            Self::NotProducing { .. } => "not_producing",
             #[cfg(any(test, feature = "test-support"))]
             Self::UnknownResource { .. } => "unknown_resource",
         }

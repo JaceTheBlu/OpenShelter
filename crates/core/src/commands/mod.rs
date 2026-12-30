@@ -18,6 +18,7 @@ pub(crate) mod build_room;
 mod collect;
 mod destroy_room;
 mod merge;
+mod rush;
 #[cfg(any(test, feature = "test-support"))]
 mod test_adjust_stock;
 mod upgrade_room;
@@ -66,6 +67,11 @@ pub enum Command {
         /// Room.
         room: RoomId,
     },
+    /// Tries to end the cycle of `room` at once, with a risk of incident (GAME_RULES § 4.4).
+    Rush {
+        /// Room.
+        room: RoomId,
+    },
     /// Test only: adds `amount` (negative: removes) to the stock of `resource`.
     #[cfg(any(test, feature = "test-support"))]
     TestAdjustStock {
@@ -97,6 +103,7 @@ pub(crate) fn validate(
             assign_resident::validate(state, registry, resident, room)
         }
         Command::Collect { room } => collect::validate(state, registry, room),
+        Command::Rush { room } => rush::validate(state, registry, room),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { ref resource, .. } => {
             test_adjust_stock::validate(state, registry, resource)
@@ -115,6 +122,7 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
             assign_resident::execute(ctx, resident, room);
         }
         Command::Collect { room } => collect::execute(ctx, room),
+        Command::Rush { room } => rush::execute(ctx, room),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { resource, amount } => {
             test_adjust_stock::execute(ctx, resource, amount);
@@ -173,6 +181,15 @@ mod tests {
         assert_eq!(
             serde_json::from_str::<Command>(json).unwrap(),
             Command::Collect { room: RoomId(9) }
+        );
+    }
+
+    #[test]
+    fn rush_reads_the_documented_json() {
+        let json = r#"{"type": "rush", "room": 9}"#;
+        assert_eq!(
+            serde_json::from_str::<Command>(json).unwrap(),
+            Command::Rush { room: RoomId(9) }
         );
     }
 

@@ -68,6 +68,22 @@ pub enum SimEvent {
         /// Resource.
         resource: crate::ids::ContentId,
     },
+    /// The rush of `room` succeeded: its cycle is over and `cells` were won (GAME_RULES
+    /// § 4.4). Followed by `RoomReady`.
+    RushSucceeded {
+        /// The room.
+        room: crate::ids::RoomId,
+        /// Currency won: `rush_success_cells × level`.
+        cells: crate::units::Milli,
+    },
+    /// The rush of `room` failed: `incident`, drawn in its `rush_incidents` table, starts
+    /// there (GAME_RULES § 4.4; the incident itself arrives with T1.12).
+    RushFailed {
+        /// The room.
+        room: crate::ids::RoomId,
+        /// Incident type drawn.
+        incident: crate::ids::ContentId,
+    },
     /// `resident` died and left the shelter (GAME_RULES § 3.5; revival arrives in phase 2).
     ResidentDied {
         /// The resident, which no longer exists.

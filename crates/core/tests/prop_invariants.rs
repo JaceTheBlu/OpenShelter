@@ -50,7 +50,9 @@ fn command() -> impl Strategy<Value = Command> {
                 room: room.map(RoomId),
             }
         }),
-        room.prop_map(|room| Command::Collect { room: RoomId(room) }),
+        room.clone()
+            .prop_map(|room| Command::Collect { room: RoomId(room) }),
+        room.prop_map(|room| Command::Rush { room: RoomId(room) }),
         // Currency only: the other stocks change by the rules alone.
         (0..2_000_i64).prop_map(|amount| Command::TestAdjustStock {
             resource: id("test:cells"),

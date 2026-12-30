@@ -47,6 +47,9 @@ pub struct Room {
     /// False while the room is disabled by a power shortage (GAME_RULES § 2.4).
     pub(crate) powered: bool,
     pub(crate) residents: BTreeSet<ResidentId>,
+    /// Game times of the recent rushes, oldest first (GAME_RULES § 4.4). Older ones are
+    /// dropped at the next rush.
+    pub(crate) rushes: Vec<Ms>,
 }
 
 impl Room {
@@ -62,6 +65,7 @@ impl Room {
             state: RoomState::Idle,
             powered: true,
             residents: BTreeSet::new(),
+            rushes: Vec::new(),
         }
     }
 
@@ -125,6 +129,13 @@ impl Room {
     #[must_use]
     pub const fn is_powered(&self) -> bool {
         self.powered
+    }
+
+    /// Game times of the rushes kept for the heat (GAME_RULES § 4.4), oldest first. Some
+    /// may be older than the window: see `queries::rush_fail_chance`.
+    #[must_use]
+    pub fn rushes(&self) -> &[Ms] {
+        &self.rushes
     }
 
     /// Residents assigned to the room, by identifier.

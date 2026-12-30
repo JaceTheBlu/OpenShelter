@@ -72,7 +72,13 @@ fn scenario() -> Vec<TimedCommand> {
         (Ms::from_seconds(300), collect(9)),
         (Ms::from_seconds(600), adjust("test:cells", 100)),
         (Ms::from_seconds(900), collect(9)),
+        // Rushes: drawn with the generator of the simulation, one refused (not rushable).
+        (Ms::from_seconds(905), Command::Rush { room: RoomId(9) }),
+        (Ms::from_seconds(910), Command::Rush { room: RoomId(1) }),
+        (Ms::from_seconds(1_200), Command::Rush { room: RoomId(9) }),
         (Ms::from_seconds(1_500), collect(9)),
+        (Ms::from_seconds(1_505), Command::Rush { room: RoomId(9) }),
+        (Ms::from_seconds(1_510), Command::Rush { room: RoomId(9) }),
         (Ms::from_seconds(2_100), collect(9)),
         // Refused (unknown resource): must not change anything either.
         (Ms::from_seconds(1_200), adjust("test:gold", 1)),
@@ -107,6 +113,8 @@ fn same_seed_and_commands_give_the_same_hash_after_one_hour() {
     // The generator produced and was collected: its resident gained experience.
     let worker = a.state().resident(ResidentId(4)).unwrap();
     assert!(worker.xp() > 0);
+    // At least one rush was accepted.
+    assert_ne!(a.state().room(RoomId(9)).unwrap().rushes(), &[]);
 }
 
 #[test]
