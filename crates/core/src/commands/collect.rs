@@ -1,0 +1,276 @@
+//! `Collect`: takes the production of a ready room (GAME_RULES § 4.2 and § 4.3).
+
+use crate::data::Registry;
+use crate::error::CommandError;
+use crate::events::SimEvent;
+use crate::ids::RoomId;
+use crate::model::RoomState;
+use crate::queries;
+use crate::state::GameState;
+use crate::systems::TickContext;
+use crate::systems::production;
+use crate::units::{Bp, Milli, Ms};
+
+/// Chance of bonus currency per point of average fortune: 1 % (GAME_RULES § 4.3).
+const BONUS_CHANCE_PER_FORTUNE: u64 = 100;
+
+/// Checks, in this order: the room exists, it is ready.
+pub(crate) fn validate(
+    state: &GameState,
+    _registry: &Registry,
+    room: RoomId,
+) -> Result<(), CommandError> {
+    let Some(instance) = state.room(room) else {
+        return Err(CommandError::UnknownRoom { room });
+    };
+    if instance.state() != RoomState::Ready {
+        return Err(CommandError::NotReady { room });
+    }
+    Ok(())
+}
+
+/// Adds `output(level) × modules` to the stock (capped, the rest is lost), draws the bonus
+/// currency, gives `xp_per_collect` to each resident present and starts a new cycle.
+pub(crate) fn execute(ctx: &mut TickContext<'_>, room: RoomId) {
+    let Some(instance) = ctx.state.room(room) else {
+        return;
+    };
+    let Some(def) = ctx.registry.room(instance.def()) else {
+        return;
+    };
+    let Some(production) = def.production.as_ref() else {
+        return;
+    };
+    let level = instance.level();
+    let output = production.output.get(level).copied().unwrap_or_default();
+    let produced = output * i64::from(instance.modules());
+    let resource = production.resource.clone();
+    let bonus_cells = production
+        .bonus_cells
+        .get(level)
+        .copied()
+        .unwrap_or_default();
+    let chance = bonus_chance(ctx.state, ctx.registry, room);
+    let bonus = if ctx.rng.roll_bp(chance) {
+        bonus_cells
+    } else {
+        Milli::ZERO
+    };
+    let amount = ctx.state.store(&resource, produced);
+    ctx.state.earn(ctx.registry, bonus);
+    let xp = ctx.registry.rules().xp_per_collect;
+    ctx.state.give_xp(room, xp);
+    restart(ctx, room);
+    ctx.events.push(SimEvent::ProductionCollected {
+        room,
+        resource: resource.clone(),
+        amount,
+        bonus,
+    });
+    if amount < produced {
+        ctx.events.push(SimEvent::StorageFull { resource });
+    }
+}
+
+/// Chance of bonus currency at a collection of `room` (GAME_RULES § 4.3): average
+/// effective fortune of the residents present × 1 %, computed as
+/// `Σ fortune × 100 / residents` (rounded down). 0 without resident.
+pub(crate) fn bonus_chance(state: &GameState, registry: &Registry, room: RoomId) -> Bp {
+    let (fortune, present) = queries::fortune_of(state, registry, room);
+    let chance = fortune
+        .saturating_mul(BONUS_CHANCE_PER_FORTUNE)
+        .checked_div(present)
+        .unwrap_or(0);
+    Bp::from_bp(u32::try_from(chance).unwrap_or(u32::MAX))
+}
+
+/// Starts a new cycle of `room`, with the duration given by its current residents.
+fn restart(ctx: &mut TickContext<'_>, room: RoomId) {
+    let cycle = ctx
+        .state
+        .room(room)
+        .and_then(|r| production::current_cycle(ctx.state, ctx.registry, r));
+    if let (Some(cycle), Some(instance)) = (cycle, ctx.state.rooms.get_mut(&room)) {
+        instance.state = RoomState::Producing {
+            elapsed: Ms::ZERO,
+            cycle,
+        };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::bonus_chance;
+    use crate::Command;
+    use crate::error::CommandError;
+    use crate::events::SimEvent;
+    use crate::ids::{ResidentId, RoomId};
+    use crate::model::RoomState;
+    use crate::simulation::Simulation;
+    use crate::test_support::{fixture_sim, id, units};
+    use crate::units::{Bp, Milli, Ms};
+
+    /// New game with a generator (room 9, 1 module) and resident 3 in it, ready to collect.
+    /// Resident 3 has a vigor of 1 and a fortune of `fortune`.
+    fn ready_generator(fortune: u32) -> Simulation {
+        let mut sim = fixture_sim("test_minimal");
+        sim.apply(Command::BuildRoom {
+            def: id("test:generator"),
+            floor: 0,
+            column: 4,
+        })
+        .unwrap();
+        let resident = sim.state_mut().residents.get_mut(&ResidentId(3)).unwrap();
+        resident.aptitudes.insert(id("test:vigor"), 1);
+        resident.aptitudes.insert(id("test:fortune"), fortune);
+        resident.morale = 50;
+        sim.apply(assign(3, Some(9))).unwrap();
+        sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap().state = RoomState::Ready;
+        sim.drain_events();
+        sim
+    }
+
+    fn assign(resident: u32, room: Option<u32>) -> Command {
+        Command::AssignResident {
+            resident: ResidentId(resident),
+            room: room.map(RoomId),
+        }
+    }
+
+    fn collect(room: u32) -> Command {
+        Command::Collect { room: RoomId(room) }
+    }
+
+    #[test]
+    fn collection_adds_the_output_and_restarts_the_cycle() {
+        let mut sim = ready_generator(0);
+        // Starting power 50; level 1 output 10 × 1 module = 10.
+        sim.apply(collect(9)).unwrap();
+        assert_eq!(sim.state().stock(&id("test:power")), units(60));
+        // Vigor 1 at morale 50: 28 038 ms (systems/production.rs).
+        assert_eq!(
+            sim.state().room(RoomId(9)).unwrap().state(),
+            RoomState::Producing {
+                elapsed: Ms::ZERO,
+                cycle: Ms::from_millis(28_038)
+            }
+        );
+        // Fortune 0: chance 0, no bonus; currency unchanged (1 000 − 100 = 900).
+        assert_eq!(sim.state().stock(&id("test:cells")), units(900));
+        assert_eq!(
+            sim.drain_events(),
+            [SimEvent::ProductionCollected {
+                room: RoomId(9),
+                resource: id("test:power"),
+                amount: units(10),
+                bonus: Milli::ZERO
+            }]
+        );
+    }
+
+    #[test]
+    fn output_grows_with_the_level_and_the_modules() {
+        let mut sim = ready_generator(0);
+        let room = sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap();
+        room.level = 2;
+        room.modules = 3;
+        sim.state_mut().stocks.insert(id("test:power"), Milli::ZERO);
+        // Level 2 output 13 × 3 modules = 39.
+        sim.apply(collect(9)).unwrap();
+        assert_eq!(sim.state().stock(&id("test:power")), units(39));
+    }
+
+    #[test]
+    fn residents_present_gain_experience() {
+        let mut sim = ready_generator(0);
+        // xp_per_collect 10.
+        sim.apply(collect(9)).unwrap();
+        assert_eq!(sim.state().resident(ResidentId(3)).unwrap().xp(), 10);
+        assert_eq!(sim.state().resident(ResidentId(4)).unwrap().xp(), 0);
+    }
+
+    #[test]
+    fn production_above_the_capacity_is_lost() {
+        let mut sim = ready_generator(0);
+        // Capacity of power: 100. 95 + 10 = 105: 5 stored, 5 lost.
+        sim.state_mut().stocks.insert(id("test:power"), units(95));
+        sim.apply(collect(9)).unwrap();
+        assert_eq!(sim.state().stock(&id("test:power")), units(100));
+        assert_eq!(
+            sim.drain_events(),
+            [
+                SimEvent::ProductionCollected {
+                    room: RoomId(9),
+                    resource: id("test:power"),
+                    amount: units(5),
+                    bonus: Milli::ZERO
+                },
+                SimEvent::StorageFull {
+                    resource: id("test:power")
+                }
+            ]
+        );
+    }
+
+    #[test]
+    fn bonus_chance_is_one_percent_per_point_of_average_fortune() {
+        let mut sim = ready_generator(3);
+        // One resident, fortune 3: 3 × 100 / 1 = 300 bp.
+        assert_eq!(
+            bonus_chance(sim.state(), sim.registry(), RoomId(9)),
+            Bp::from_bp(300)
+        );
+        let resident = sim.state_mut().residents.get_mut(&ResidentId(4)).unwrap();
+        resident.aptitudes.insert(id("test:fortune"), 4);
+        sim.apply(assign(4, Some(9))).unwrap();
+        // Fortunes 3 and 4: (3 + 4) × 100 / 2 = 350 bp.
+        assert_eq!(
+            bonus_chance(sim.state(), sim.registry(), RoomId(9)),
+            Bp::from_bp(350)
+        );
+        // Nobody: 0.
+        sim.apply(assign(3, None)).unwrap();
+        sim.apply(assign(4, None)).unwrap();
+        assert_eq!(
+            bonus_chance(sim.state(), sim.registry(), RoomId(9)),
+            Bp::ZERO
+        );
+    }
+
+    #[test]
+    fn won_bonus_gives_the_bonus_currency_of_the_level() {
+        // Fortune 10: chance 10 %. Collect until a bonus is won (fixed seed).
+        let mut sim = ready_generator(10);
+        let mut bonuses = Vec::new();
+        for _ in 0..100 {
+            let before = sim.state().stock(&id("test:cells"));
+            sim.apply(collect(9)).unwrap();
+            let gained = sim.state().stock(&id("test:cells")) - before;
+            bonuses.push(gained);
+            sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap().state = RoomState::Ready;
+        }
+        // Level 1 bonus: 5 cells, or nothing; 100 draws at 10 % win at least once.
+        assert!(bonuses.iter().all(|b| *b == units(5) || *b == Milli::ZERO));
+        let won = bonuses.iter().filter(|b| **b == units(5)).count();
+        assert!(won > 0 && won < 50, "{won}");
+        let events = sim.drain_events();
+        assert!(events.iter().any(|e| matches!(
+            e,
+            SimEvent::ProductionCollected { bonus, .. } if *bonus == units(5)
+        )));
+    }
+
+    #[test]
+    fn idle_or_producing_room_cannot_be_collected() {
+        let mut sim = ready_generator(0);
+        sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap().state = RoomState::Idle;
+        let error = sim.apply(collect(9)).unwrap_err();
+        assert_eq!(error, CommandError::NotReady { room: RoomId(9) });
+        assert_eq!(error.code(), "not_ready");
+        // The entrance never produces.
+        let error = sim.apply(collect(1)).unwrap_err();
+        assert_eq!(error, CommandError::NotReady { room: RoomId(1) });
+        let error = sim.apply(collect(99)).unwrap_err();
+        assert_eq!(error, CommandError::UnknownRoom { room: RoomId(99) });
+    }
+}

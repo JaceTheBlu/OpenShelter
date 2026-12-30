@@ -5,19 +5,30 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 
 use crate::ids::{ContentId, ResidentId, RoomId};
+use crate::units::Ms;
 
 /// Columns of one module (GAME_RULES § 1.1). A structure of the grid, not a content value.
 pub const MODULE_COLUMNS: u8 = 3;
 /// Most modules of one room (GAME_RULES § 1.1 and § 1.3).
 pub const MAX_MODULES: u8 = 3;
 
-/// State of a room.
+/// State of a room (GAME_RULES § 4.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RoomState {
-    /// Nothing in progress. The production states arrive with T1.07, the power shortage
-    /// with T1.08.
+    /// No cycle in progress: a room without production, or a production room whose first
+    /// cycle has not started (no resident yet).
     Idle,
+    /// A production cycle is in progress: `elapsed` of `cycle` done. `cycle` is the duration
+    /// computed at the last step; when it changes, `elapsed` is scaled in proportion.
+    Producing {
+        /// Time of the cycle already done.
+        elapsed: Ms,
+        /// Duration of the cycle (GAME_RULES § 4.1).
+        cycle: Ms,
+    },
+    /// The cycle is over: the production waits for the collection (GAME_RULES § 4.3).
+    Ready,
 }
 
 /// A room of the shelter (the entrance included).

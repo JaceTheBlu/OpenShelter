@@ -27,8 +27,10 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Commandes `UpgradeRoom` (coût par module, niveau 3 au plus, sas non améliorable, fusion après amélioration) et `DestroyRoom` (remboursement, refus si résidents, si le type est indestructible ou si l'abri serait coupé en deux), erreurs `unknown_room`, `not_upgradable`, `max_level`, `not_destructible`, `room_not_empty`, `would_disconnect`, événements `RoomUpgraded` et `RoomDestroyed`, requêtes `queries::upgrade_cost` et `destroy_refund` (T1.04).
 - Résidents (`Resident` : nom, sexe, niveau, expérience, aptitudes, moral, santé, radiation, salle), génération avec `SimRng` (`systems/resident_factory.rs`), population de départ créée par `new_game` dans le sas, capacité de population en cache (base + dortoirs), requête `queries::effective_aptitude` (T1.05).
 - Commande `AssignResident` (affectation dans la limite de la capacité, désaffectation avec `room: null`), erreurs `unknown_resident` et `room_full`, événement `ResidentAssigned`, requête `queries::room_capacity` ; les résidents d'une salle absorbée par une fusion suivent la salle conservée (T1.06).
+- Cycle de production (`systems/production.rs`) : durée selon les aptitudes et le moral des résidents, en entiers, progression gardée en proportion quand les résidents changent, pause sans résident, état `ready` et événement `RoomReady` ; commande `Collect` (stock plafonné, piles bonus selon la fortune, expérience), erreur `not_ready`, événements `ProductionCollected` et `StorageFull` ; capacité de stockage en cache (T1.07).
 
 ### Données
+- `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).
 - Pack `base` de la phase 1 (`packs/base/`) : manifeste et `rules`, 4 ressources, 7 aptitudes, 6 salles et 3 incidents selon `docs/GAME_RULES.md` § 5 et § 6, noms (58 prénoms par liste, 105 noms de famille), localisation fr/en, sprites placeholders (T0.10).
 
 ### Modifié

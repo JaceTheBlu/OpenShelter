@@ -30,6 +30,7 @@
     "food_resource": "food",
     "water_resource": "water",
     "power_resource": "power",
+    "fortune_aptitude": "fortune",
     "food_per_resident_per_hour": 3,
     "water_per_resident_per_hour": 3,
     "starvation_damage_per_hour": 5,

@@ -8,6 +8,7 @@ use crate::events::SimEvent;
 use crate::rng::SimRng;
 use crate::state::GameState;
 
+pub(crate) mod production;
 pub(crate) mod resident_factory;
 mod time;
 
@@ -18,8 +19,6 @@ pub(crate) struct TickContext<'a> {
     /// Loaded content.
     pub registry: &'a Registry,
     /// The only random generator.
-    // Read by the first random rule of a step or a command (collection bonus, T1.07).
-    #[allow(dead_code)]
     pub rng: &'a mut SimRng,
     /// Events produced during the step.
     pub events: &'a mut Vec<SimEvent>,
@@ -30,4 +29,5 @@ pub(crate) struct TickContext<'a> {
 /// Only the systems that exist are called; the next ones take their place in the order.
 pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     time::tick(ctx);
+    production::tick(ctx);
 }

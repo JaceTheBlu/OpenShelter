@@ -35,6 +35,10 @@ fn assign(resident: u32, room: Option<u32>) -> Command {
     }
 }
 
+fn collect(room: u32) -> Command {
+    Command::Collect { room: RoomId(room) }
+}
+
 fn scenario() -> Vec<TimedCommand> {
     vec![
         (Ms::ZERO, adjust("test:food", 10)),
@@ -62,7 +66,14 @@ fn scenario() -> Vec<TimedCommand> {
         (Ms::from_seconds(85), assign(4, Some(9))),
         (Ms::from_seconds(88), assign(3, None)),
         (Ms::from_seconds(90), adjust("test:water", -5)),
+        // Refused (the generator is not ready yet).
+        (Ms::from_seconds(95), collect(9)),
+        // Production of the generator, with resident 4: collected now and then.
+        (Ms::from_seconds(300), collect(9)),
         (Ms::from_seconds(600), adjust("test:cells", 100)),
+        (Ms::from_seconds(900), collect(9)),
+        (Ms::from_seconds(1_500), collect(9)),
+        (Ms::from_seconds(2_100), collect(9)),
         // Refused (unknown resource): must not change anything either.
         (Ms::from_seconds(1_200), adjust("test:gold", 1)),
         (Ms::from_seconds(3_000), adjust("test:power", 7)),
@@ -93,6 +104,9 @@ fn same_seed_and_commands_give_the_same_hash_after_one_hour() {
     assert_eq!(a.state().hash(), b.state().hash());
     assert_eq!(a.state(), b.state());
     assert_eq!(a.rng(), b.rng());
+    // The generator produced and was collected: its resident gained experience.
+    let worker = a.state().resident(ResidentId(4)).unwrap();
+    assert!(worker.xp() > 0);
 }
 
 #[test]

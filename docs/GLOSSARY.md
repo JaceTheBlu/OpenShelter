@@ -20,6 +20,7 @@ Vocabulaire du projet : terme français utilisé dans la documentation et le jeu
 | Amélioration | `upgrade` | |
 | Accélération | `rush` | |
 | Collecte | `collect` | |
+| Cycle de production | `cycle` | Une salle prête (`ready`) attend la collecte |
 | Moral | `morale` | Équivalent du bonheur |
 | Sexe | `sex` (`female`, `male`) | Tiré à 50/50 à la génération |
 | Capacité de population | `population_capacity` | Base + dortoirs |

@@ -15,6 +15,7 @@ use crate::systems::TickContext;
 mod assign_resident;
 pub(crate) mod build_elevator;
 pub(crate) mod build_room;
+mod collect;
 mod destroy_room;
 mod merge;
 #[cfg(any(test, feature = "test-support"))]
@@ -60,6 +61,11 @@ pub enum Command {
         /// Room, or `None` to unassign.
         room: Option<RoomId>,
     },
+    /// Collects the production of the ready `room` (GAME_RULES § 4.3).
+    Collect {
+        /// Room.
+        room: RoomId,
+    },
     /// Test only: adds `amount` (negative: removes) to the stock of `resource`.
     #[cfg(any(test, feature = "test-support"))]
     TestAdjustStock {
@@ -90,6 +96,7 @@ pub(crate) fn validate(
         Command::AssignResident { resident, room } => {
             assign_resident::validate(state, registry, resident, room)
         }
+        Command::Collect { room } => collect::validate(state, registry, room),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { ref resource, .. } => {
             test_adjust_stock::validate(state, registry, resource)
@@ -107,6 +114,7 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::AssignResident { resident, room } => {
             assign_resident::execute(ctx, resident, room);
         }
+        Command::Collect { room } => collect::execute(ctx, room),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { resource, amount } => {
             test_adjust_stock::execute(ctx, resource, amount);
@@ -156,6 +164,15 @@ mod tests {
                 resident: ResidentId(4),
                 room: None
             }
+        );
+    }
+
+    #[test]
+    fn collect_reads_the_documented_json() {
+        let json = r#"{"type": "collect", "room": 9}"#;
+        assert_eq!(
+            serde_json::from_str::<Command>(json).unwrap(),
+            Command::Collect { room: RoomId(9) }
         );
     }
 

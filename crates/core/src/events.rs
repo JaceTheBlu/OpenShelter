@@ -47,6 +47,27 @@ pub enum SimEvent {
         /// The new elevator.
         elevator: crate::ids::ElevatorId,
     },
+    /// The production cycle of `room` is over: it waits for the collection (GAME_RULES § 4.1).
+    RoomReady {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// The production of `room` was collected (GAME_RULES § 4.3).
+    ProductionCollected {
+        /// The room.
+        room: crate::ids::RoomId,
+        /// Resource produced.
+        resource: crate::ids::ContentId,
+        /// Quantity added to the stock (what did not fit is lost).
+        amount: crate::units::Milli,
+        /// Bonus currency won (0 if none).
+        bonus: crate::units::Milli,
+    },
+    /// The stock of `resource` reached its capacity and some of it was lost (GAME_RULES § 2.2).
+    StorageFull {
+        /// Resource.
+        resource: crate::ids::ContentId,
+    },
     /// A stock was changed by the test-only command `Command::TestAdjustStock`.
     #[cfg(any(test, feature = "test-support"))]
     TestStockAdjusted {

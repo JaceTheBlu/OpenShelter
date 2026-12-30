@@ -92,6 +92,10 @@ fn rules_are_converted_to_simulation_units() {
     assert_eq!(rules.max_offline, Ms::from_millis(86_400_000));
     assert_eq!(rules.incident_check_interval, Ms::from_millis(600_000));
     assert_eq!((rules.grid_columns, rules.grid_floors), (27, 24));
+    // `fortune_aptitude` is absent from valid_single: no luck.
+    assert_eq!(rules.fortune_aptitude, None);
+    let minimal = load_valid("test_minimal").registry;
+    assert_eq!(minimal.rules().fortune_aptitude, Some(id("test:fortune")));
 }
 
 #[test]
@@ -412,10 +416,17 @@ fn unknown_incident_is_an_error() {
 }
 
 #[test]
-fn unknown_resource_in_the_rules_is_an_error() {
+fn unknown_resource_or_aptitude_in_the_rules_is_an_error() {
     let errors = load_invalid("invalid_rules_reference");
-    let kind = unknown("resource", "test:coins");
-    assert_errors(&errors, &[error("test/pack.json", "rules.currency", kind)]);
+    let coins = unknown("resource", "test:coins");
+    let luck = unknown("aptitude", "test:luck");
+    assert_errors(
+        &errors,
+        &[
+            error("test/pack.json", "rules.currency", coins),
+            error("test/pack.json", "rules.fortune_aptitude", luck),
+        ],
+    );
 }
 
 #[test]

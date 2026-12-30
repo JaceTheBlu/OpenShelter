@@ -380,6 +380,12 @@ pub enum CommandError {
         /// The room.
         room: crate::ids::RoomId,
     },
+    /// The room has no production waiting for the collection (GAME_RULES § 4.3).
+    #[error("room {room:?} has nothing to collect")]
+    NotReady {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
     /// The player does not have enough currency.
     #[error("{needed:?} needed, {available:?} available")]
     NotEnoughCurrency {
@@ -417,6 +423,7 @@ impl CommandError {
             Self::NotDestructible { .. } => "not_destructible",
             Self::RoomNotEmpty { .. } => "room_not_empty",
             Self::WouldDisconnect { .. } => "would_disconnect",
+            Self::NotReady { .. } => "not_ready",
             #[cfg(any(test, feature = "test-support"))]
             Self::UnknownResource { .. } => "unknown_resource",
         }

@@ -19,9 +19,9 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 | P-004 | Fusion jusqu'à 3 de large | Merge | Fusion 1 à 3 modules | T1.03 | done |
 | P-005 | 3 niveaux d'amélioration | Upgrade | 3 niveaux | T1.04 | done |
 | P-006 | Détruire une salle | Destroy | Destruction avec remboursement | T1.04 | done |
-| P-007 | Trois ressources vitales | Power, Water, Food | Énergie, eau, nourriture | T1.07 | todo |
-| P-008 | Monnaie | Caps | Piles | T1.07 | todo |
-| P-009 | Collecte manuelle de la production | Collect | Collecte, piles bonus | T1.07 | todo |
+| P-007 | Trois ressources vitales | Power, Water, Food | Énergie, eau, nourriture | T1.07 | done |
+| P-008 | Monnaie | Caps | Piles | T1.07 | done |
+| P-009 | Collecte manuelle de la production | Collect | Collecte, piles bonus | T1.07 | done |
 | P-010 | Stockage limité | Storage Room | Entrepôt | T1.08 | todo |
 | P-011 | Pénurie d'énergie qui éteint des salles | Power shortage | Désactivation par distance | T1.08 | todo |
 | P-012 | Pénurie de nourriture (santé) et d'eau (radiation) | Food / Water shortage | Pareil | T1.08 | todo |

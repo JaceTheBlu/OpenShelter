@@ -201,6 +201,10 @@ fn check_rules(
         let field = format!("rules.starting_stock.{}", id.thing());
         check_ref(&known.resources, "resource", id, file, &field, errors);
     }
+    if let Some(aptitude) = &def.fortune_aptitude {
+        let field = "rules.fortune_aptitude";
+        check_ref(&known.aptitudes, "aptitude", aptitude, file, field, errors);
+    }
     check_grid(def, file, errors);
 }
 

@@ -26,6 +26,10 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         ctx.fraction("rules.rush_fortune_reduction", &raw.rush_fortune_reduction);
     let incident_chance = ctx.fraction("rules.incident_chance", &raw.incident_chance);
     let raid_chance = ctx.fraction("rules.raid_chance", &raw.raid_chance);
+    let fortune_aptitude = raw
+        .fortune_aptitude
+        .as_deref()
+        .map(|text| ctx.id("rules.fortune_aptitude", text));
     let grid_columns = ctx.small("rules.grid_columns", raw.grid_columns);
     let grid_floors = ctx.small("rules.grid_floors", raw.grid_floors);
     let resources = resources?;
@@ -38,6 +42,11 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         food_resource: resources.food,
         water_resource: resources.water,
         power_resource: resources.power,
+        // A present but invalid identifier was recorded: no rules.
+        fortune_aptitude: match fortune_aptitude {
+            Some(id) => Some(id?),
+            None => None,
+        },
         food_per_resident_per_hour: units(raw.food_per_resident_per_hour),
         water_per_resident_per_hour: units(raw.water_per_resident_per_hour),
         starvation_damage_per_hour: units(raw.starvation_damage_per_hour),

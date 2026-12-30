@@ -117,6 +117,8 @@ pub struct RulesDef {
     pub water_resource: ContentId,
     /// Resource consumed by the rooms.
     pub power_resource: ContentId,
+    /// Aptitude of the luck rules (collection bonus, rush); `None`: no luck at all.
+    pub fortune_aptitude: Option<ContentId>,
     /// Food eaten by each resident per hour.
     pub food_per_resident_per_hour: Milli,
     /// Water drunk by each resident per hour.

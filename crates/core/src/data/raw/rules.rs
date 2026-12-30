@@ -30,6 +30,10 @@ pub struct RawRules {
     pub water_resource: String,
     /// Resource consumed by the rooms.
     pub power_resource: String,
+    /// Aptitude of the luck rules: collection bonus and rush (GAME_RULES § 4.3 and § 4.4).
+    /// Absent: no resident has any luck.
+    #[serde(default)]
+    pub fortune_aptitude: Option<String>,
     /// Food eaten by each resident per hour.
     pub food_per_resident_per_hour: u32,
     /// Water drunk by each resident per hour.

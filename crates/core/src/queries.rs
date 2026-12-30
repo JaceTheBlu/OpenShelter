@@ -81,6 +81,30 @@ pub fn effective_aptitude(
     )
 }
 
+/// Total effective fortune (`rules.fortune_aptitude`) of the residents of `room`, and
+/// their number (GAME_RULES § 4.3 and § 4.4). The total is 0 without a fortune aptitude.
+pub(crate) fn fortune_of(state: &GameState, registry: &Registry, room: RoomId) -> (u64, u64) {
+    let Some(instance) = state.room(room) else {
+        return (0, 0);
+    };
+    let fortune = registry.rules().fortune_aptitude.as_ref();
+    let bounds = registry.aptitude_bounds();
+    let mut total: u64 = 0;
+    let mut present: u64 = 0;
+    for resident in instance
+        .residents()
+        .iter()
+        .filter_map(|id| state.resident(*id))
+    {
+        if let (Some(fortune), Some(bounds)) = (fortune, bounds) {
+            let value = resident.effective_aptitude(fortune, bounds);
+            total = total.saturating_add(u64::from(value));
+        }
+        present = present.saturating_add(1);
+    }
+    (total, present)
+}
+
 /// Cells where a room of one module can start (leftmost cell), following the placement
 /// rules of GAME_RULES § 1.2 (free cells inside the grid, touching something on the floor).
 /// The cost and the unlocking are not checked here: see [`build_cost`].

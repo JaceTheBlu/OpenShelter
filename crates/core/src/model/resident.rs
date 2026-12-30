@@ -6,7 +6,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::defs::AptitudeBounds;
 use crate::ids::{ContentId, ResidentId, RoomId};
-use crate::units::Milli;
+use crate::units::{Bp, Milli};
+
+/// Morale factor of a resident at morale 0 (GAME_RULES § 3.4: `0.5 + morale / 200`).
+const MORALE_FACTOR_AT_ZERO: Bp = Bp::from_bp(5_000);
+/// Morale factor added by each point of morale: 1 / 200 = 50 basis points.
+const MORALE_FACTOR_PER_POINT: u32 = 50;
 
 /// Sex of a resident, drawn 50/50 (GAME_RULES § 3.2; used by the couples of phase 2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -101,6 +106,14 @@ impl Resident {
         self.morale
     }
 
+    /// Morale factor used by the production (GAME_RULES § 3.4): `0.5 + morale / 200`,
+    /// from 5 000 to 10 000 basis points. Exact in basis points.
+    #[must_use]
+    pub fn morale_factor(&self) -> Bp {
+        let points = u32::from(self.morale).saturating_mul(MORALE_FACTOR_PER_POINT);
+        MORALE_FACTOR_AT_ZERO + Bp::from_bp(points)
+    }
+
     /// Health, in milli-points.
     #[must_use]
     pub const fn health(&self) -> Milli {
@@ -117,5 +130,29 @@ impl Resident {
     #[must_use]
     pub const fn room(&self) -> Option<RoomId> {
         self.room
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::fixture_sim;
+
+    #[test]
+    fn morale_factor_goes_from_one_half_to_one() {
+        let sim = fixture_sim("test_minimal");
+        let mut resident = sim.state().resident(ResidentId(3)).unwrap().clone();
+        // 0.5 + 0 / 200 = 0.5 = 5 000 bp.
+        resident.morale = 0;
+        assert_eq!(resident.morale_factor(), Bp::from_bp(5_000));
+        // 0.5 + 50 / 200 = 0.75 = 7 500 bp.
+        resident.morale = 50;
+        assert_eq!(resident.morale_factor(), Bp::from_bp(7_500));
+        // 0.5 + 37 / 200 = 0.685 = 6 850 bp.
+        resident.morale = 37;
+        assert_eq!(resident.morale_factor(), Bp::from_bp(6_850));
+        // 0.5 + 100 / 200 = 1.0 = 10 000 bp.
+        resident.morale = 100;
+        assert_eq!(resident.morale_factor(), Bp::ONE);
     }
 }

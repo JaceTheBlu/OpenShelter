@@ -58,6 +58,10 @@ pub(crate) struct Cache {
     /// Population capacity (GAME_RULES § 3.3 and § 5): `starting_population_capacity` plus
     /// `population_bonus(level) × modules` of each housing room.
     pub population_capacity: u32,
+    /// Storage capacity of each limited resource (GAME_RULES § 2.2): `base_capacity` plus
+    /// `storage_bonus.amount(level) × modules` of each room that stores it. A resource
+    /// absent from the map is unlimited.
+    pub storage_capacity: BTreeMap<ContentId, Milli>,
 }
 
 impl GameState {
@@ -132,10 +136,38 @@ impl GameState {
                 )
             })
             .fold(rules.starting_population_capacity, u32::saturating_add);
+        let storage_capacity = self.compute_storage_capacity(registry);
         self.cache = Cache {
             grid,
             population_capacity,
+            storage_capacity,
         };
+    }
+
+    /// Capacity of each limited resource (see [`Cache::storage_capacity`]).
+    fn compute_storage_capacity(&self, registry: &Registry) -> BTreeMap<ContentId, Milli> {
+        let mut capacity: BTreeMap<ContentId, Milli> = registry
+            .resources()
+            .filter_map(|resource| Some((resource.id.clone(), resource.base_capacity?)))
+            .collect();
+        for room in self.rooms.values() {
+            let Some(bonus) = registry
+                .room(&room.def)
+                .and_then(|d| d.storage_bonus.as_ref())
+            else {
+                continue;
+            };
+            let Some(amount) = bonus.amount.get(room.level) else {
+                continue;
+            };
+            let added = *amount * i64::from(room.modules);
+            for resource in &bonus.resources {
+                if let Some(total) = capacity.get_mut(resource) {
+                    *total += added;
+                }
+            }
+        }
+        capacity
     }
 
     /// Moves `resident` to `room` (`None`: the entrance), keeping `Resident::room` and
@@ -258,6 +290,12 @@ impl GameState {
         self.cache.population_capacity
     }
 
+    /// Storage capacity of `resource` (cached, GAME_RULES § 2.2); `None`: unlimited.
+    #[must_use]
+    pub fn storage_capacity(&self, resource: &ContentId) -> Option<Milli> {
+        self.cache.storage_capacity.get(resource).copied()
+    }
+
     /// Highest population the shelter has had (GAME_RULES § 7).
     #[must_use]
     pub const fn max_population_reached(&self) -> u32 {
@@ -269,6 +307,30 @@ impl GameState {
         let currency = &registry.rules().currency;
         let stock = self.stocks.entry(currency.clone()).or_insert(Milli::ZERO);
         *stock -= cost;
+    }
+
+    /// Adds `amount` to the stock of `resource`, up to its storage capacity (GAME_RULES
+    /// § 2.2); returns what was added (the rest is lost). Never lowers a stock.
+    pub(crate) fn store(&mut self, resource: &ContentId, amount: Milli) -> Milli {
+        let capacity = self.storage_capacity(resource);
+        let stock = self.stocks.entry(resource.clone()).or_insert(Milli::ZERO);
+        let room = capacity.map_or(amount, |capacity| {
+            (capacity - *stock).max(Milli::ZERO).min(amount)
+        });
+        *stock += room;
+        room
+    }
+
+    /// Gives `xp` experience points to each resident of `room`.
+    pub(crate) fn give_xp(&mut self, room: RoomId, xp: u32) {
+        let Some(instance) = self.rooms.get(&room) else {
+            return;
+        };
+        for id in &instance.residents {
+            if let Some(resident) = self.residents.get_mut(id) {
+                resident.xp = resident.xp.saturating_add(xp);
+            }
+        }
     }
 
     /// Adds `amount` to the currency.
@@ -475,6 +537,53 @@ mod tests {
         })
         .unwrap();
         assert_eq!(sim.state().population_capacity(), 24);
+    }
+
+    #[test]
+    fn storage_capacity_grows_with_the_storage_rooms() {
+        use crate::Command;
+        let mut sim = crate::test_support::fixture_sim("test_minimal");
+        let (power, cells) = (id("test:power"), id("test:cells"));
+        // base_capacity 100; the currency is unlimited.
+        assert_eq!(sim.state().storage_capacity(&power), Some(units(100)));
+        assert_eq!(sim.state().storage_capacity(&cells), None);
+        // The storage room needs a population of 10.
+        sim.state_mut().max_population_reached = 10;
+        let storage = Command::BuildRoom {
+            def: id("test:storage"),
+            floor: 0,
+            column: 4,
+        };
+        sim.apply(storage).unwrap(); // room 9
+        // 100 + 50 (level 1) × 1 module = 150, for power, water and food.
+        assert_eq!(sim.state().storage_capacity(&power), Some(units(150)));
+        assert_eq!(
+            sim.state().storage_capacity(&id("test:food")),
+            Some(units(150))
+        );
+        sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap().level = 3;
+        let registry = fixture_registry("test_minimal");
+        sim.state_mut().rebuild_cache(&registry);
+        // 100 + 100 (level 3) × 1 module = 200.
+        assert_eq!(sim.state().storage_capacity(&power), Some(units(200)));
+    }
+
+    #[test]
+    fn store_adds_up_to_the_capacity() {
+        let mut state = new_state("test_minimal");
+        let (power, cells) = (id("test:power"), id("test:cells"));
+        // Power 50 of 100: 30 fit; then 20 of 40 fit; then nothing.
+        assert_eq!(state.store(&power, units(30)), units(30));
+        assert_eq!(state.store(&power, units(40)), units(20));
+        assert_eq!(state.store(&power, units(1)), Milli::ZERO);
+        assert_eq!(state.stock(&power), units(100));
+        // Above the capacity, the stock is not lowered.
+        state.stocks.insert(power.clone(), units(120));
+        assert_eq!(state.store(&power, units(1)), Milli::ZERO);
+        assert_eq!(state.stock(&power), units(120));
+        // Unlimited currency: 1 000 + 5 000.
+        assert_eq!(state.store(&cells, units(5_000)), units(5_000));
+        assert_eq!(state.stock(&cells), units(6_000));
     }
 
     #[test]

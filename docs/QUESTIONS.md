@@ -88,6 +88,14 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-011 — Production : aptitude de fortune, fusion d'une salle en production, arrondis
+- Statut : open
+- Posée par : T1.07 (2026-12-30)
+- Contexte : (1) `docs/GAME_RULES.md` § 4.3 et § 4.4 utilisent la « fortune » des résidents, mais `docs/DATA_FORMAT.md` § 4 interdit de nommer une aptitude dans le code : rien dans les données ne dit quelle aptitude est la fortune. (2) § 1.3 ne dit pas ce que devient l'état de production (cycle en cours, production prête) quand deux salles fusionnent. (3) § 4.3 ne dit pas si `fortune_moyenne` est arrondie avant d'être multipliée par 1 %. T1.07 applique : (1) nouveau champ facultatif `rules.fortune_aptitude` (`"fortune"` dans `base` et `test_minimal`) ; absent, la fortune vaut 0 ; (2) la salle conservée (la plus ancienne) garde son état, celui de la salle absorbée est perdu (une production prête de la salle absorbée est perdue) ; (3) la moyenne n'est pas arrondie à part : chance = `Σ fortune × 100 / résidents` en `Bp`, arrondie vers le bas une seule fois (même principe pour le risque d'accélération, T1.11). Le tirage de piles bonus est fait à chaque collecte, même à chance nulle.
+- Options envisagées : (1) A. Champ `rules.fortune_aptitude` / B. Marqueur dans `aptitudes.json` ; (2) A. État de la salle conservée / B. L'état le plus avancé des deux / C. Cycle remis à zéro ; (3) A. Arrondi unique / B. Moyenne arrondie d'abord
+- Réponse :
+- Reporté dans :
+
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
 - Statut : answered
 - Posée par : T0.10 (2026-12-30)

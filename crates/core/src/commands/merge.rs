@@ -121,6 +121,19 @@ mod tests {
     }
 
     #[test]
+    fn kept_room_keeps_its_production_state() {
+        use crate::model::RoomState;
+        let mut sim = fixture_sim("test_minimal");
+        build(&mut sim, "test:generator", 4); // id 9
+        sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap().state = RoomState::Ready;
+        build(&mut sim, "test:generator", 7); // id 10, absorbed by 9 (docs/QUESTIONS.md Q-011)
+        assert_eq!(
+            sim.state().room(RoomId(9)).unwrap().state(),
+            RoomState::Ready
+        );
+    }
+
+    #[test]
     fn room_of_two_modules_and_one_module_merge_into_three() {
         let mut sim = fixture_sim("test_minimal");
         build(&mut sim, "test:generator", 4);

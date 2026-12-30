@@ -192,6 +192,14 @@
           "description": "Resource eaten by the residents.",
           "type": "string"
         },
+        "fortune_aptitude": {
+          "description": "Aptitude of the luck rules: collection bonus and rush (GAME_RULES § 4.3 and § 4.4).\nAbsent: no resident has any luck.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
         "grid_columns": {
           "description": "Number of columns of the grid.",
           "type": "integer",
