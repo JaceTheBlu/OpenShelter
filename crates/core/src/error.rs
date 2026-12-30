@@ -55,3 +55,213 @@ pub enum IdError {
         text: String,
     },
 }
+
+/// A problem found while loading the packs: where it is, and what it is.
+///
+/// Loading collects every problem before giving up (docs/ARCHITECTURE.md § 4.1).
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+#[error("{file}: {field}: {kind}")]
+pub struct DataError {
+    /// File, relative to the packs directory, with `/` separators (`base/rooms/generator.json`).
+    pub file: String,
+    /// Path of the field in the file (`production.output`); `-` for the whole file.
+    pub field: String,
+    /// What is wrong.
+    pub kind: DataErrorKind,
+}
+
+/// What is wrong in a pack (`docs/DATA_FORMAT.md`).
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+pub enum DataErrorKind {
+    /// A file or directory cannot be read.
+    #[error("cannot be read: {message}")]
+    Unreadable {
+        /// Message of the system.
+        message: String,
+    },
+    /// The file is not valid JSON or does not match its format (unknown field, wrong type…).
+    #[error("invalid format: {message}")]
+    InvalidJson {
+        /// Message of the JSON reader, with line and column.
+        message: String,
+    },
+    /// A directory of the packs directory has no `pack.json`.
+    #[error("no pack.json manifest")]
+    MissingManifest,
+    /// The pack is written for another version of the format.
+    #[error("schema_version {found} is not supported (expected {supported})")]
+    UnsupportedSchemaVersion {
+        /// Version of the pack.
+        found: u32,
+        /// Version supported by the engine.
+        supported: u32,
+    },
+    /// The pack identifier is not `[a-z][a-z0-9_]{2,31}`.
+    #[error("`{id}` is not a valid pack identifier")]
+    InvalidPackId {
+        /// Identifier read.
+        id: String,
+    },
+    /// A version is not `MAJOR.MINOR.PATCH`.
+    #[error("`{version}` is not a MAJOR.MINOR.PATCH version")]
+    InvalidVersion {
+        /// Version read.
+        version: String,
+    },
+    /// Two packs have the same identifier.
+    #[error("pack `{id}` is defined twice")]
+    DuplicatePack {
+        /// Pack identifier.
+        id: String,
+    },
+    /// A required pack is not loaded.
+    #[error("required pack `{id}` is not loaded")]
+    MissingDependency {
+        /// Identifier of the required pack.
+        id: String,
+    },
+    /// A required pack is older than the minimum version.
+    #[error("pack `{id}` {found} is older than the required {required}")]
+    DependencyTooOld {
+        /// Identifier of the required pack.
+        id: String,
+        /// Minimum version.
+        required: String,
+        /// Loaded version.
+        found: String,
+    },
+    /// Packs depend on each other in a cycle.
+    #[error("dependency cycle between packs {}", packs.join(", "))]
+    DependencyCycle {
+        /// Packs of the cycle, sorted.
+        packs: Vec<String>,
+    },
+    /// A content identifier is invalid.
+    #[error(transparent)]
+    InvalidId(#[from] IdError),
+    /// A decimal number is invalid.
+    #[error(transparent)]
+    InvalidDecimal(#[from] DecimalError),
+    /// A "per level" array does not have one value per level.
+    #[error("expected {expected} values (one per level), found {found}")]
+    WrongLevelCount {
+        /// Number of levels.
+        expected: usize,
+        /// Number of values read.
+        found: usize,
+    },
+    /// A value does not fit in its type.
+    #[error("{value} is out of range (maximum {max})")]
+    OutOfRange {
+        /// Value read.
+        value: u64,
+        /// Largest accepted value.
+        max: u64,
+    },
+    /// The file name is not `<id>.json`.
+    #[error("file name `{file_name}` does not match the identifier `{id}`")]
+    FileNameMismatch {
+        /// Identifier read in the file.
+        id: String,
+        /// File name.
+        file_name: String,
+    },
+    /// Two definitions of the same kind have the same identifier.
+    #[error("`{id}` is defined twice")]
+    DuplicateId {
+        /// Complete identifier.
+        id: String,
+    },
+    /// A reference names content that no loaded pack defines.
+    #[error("unknown {kind} `{id}`")]
+    UnknownReference {
+        /// Kind of content (`resource`, `aptitude`, `incident`).
+        kind: &'static str,
+        /// Complete identifier.
+        id: String,
+    },
+    /// The `sprites` of a room do not have the expected levels and widths.
+    #[error("expected {expected} sprite(s) for level `{level}`, found {found}")]
+    WrongSpriteCount {
+        /// Level key (`"1"`, `"2"`, `"3"`).
+        level: String,
+        /// Number of widths expected.
+        expected: usize,
+        /// Number of sprites read (0 if the level is missing).
+        found: usize,
+    },
+    /// The `sprites` of a room have a key that is not a level.
+    #[error("`{level}` is not a level (expected \"1\", \"2\" or \"3\")")]
+    UnknownSpriteLevel {
+        /// Key read.
+        level: String,
+    },
+    /// The loaded packs do not define exactly one room of category `entrance`.
+    #[error("expected exactly one entrance room type, found {found}")]
+    EntranceCount {
+        /// Number of entrance room types.
+        found: usize,
+    },
+    /// No loaded pack defines `rules`.
+    #[error("no loaded pack defines `rules`")]
+    MissingRules,
+    /// More than one loaded pack defines `rules`.
+    #[error("`rules` is defined by several packs: {}", packs.join(", "))]
+    MultipleRules {
+        /// Packs that define `rules`.
+        packs: Vec<String>,
+    },
+    /// `base_min` is greater than `base_max`.
+    #[error("base_min {base_min} is greater than base_max {base_max}")]
+    InvalidAptitudeBounds {
+        /// Lowest base value.
+        base_min: u32,
+        /// Highest base value.
+        base_max: u32,
+    },
+    /// Two packs give different aptitude bounds.
+    #[error("aptitude bounds differ from those of pack `{pack}`")]
+    ConflictingAptitudeBounds {
+        /// Pack that defined the bounds first.
+        pack: String,
+    },
+    /// A localization key is missing in English.
+    #[error("localization key `{key}` is missing in `en`")]
+    MissingEnglishText {
+        /// Localization key.
+        key: String,
+    },
+    /// Two packs define the same localization key in the same language.
+    #[error("localization key `{key}` is defined twice in `{language}`")]
+    DuplicateText {
+        /// Language.
+        language: String,
+        /// Localization key.
+        key: String,
+    },
+}
+
+/// A problem that does not prevent the game from starting, reported at load time.
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+#[error("{file}: {field}: {kind}")]
+pub struct DataWarning {
+    /// File, relative to the packs directory.
+    pub file: String,
+    /// Path of the field in the file.
+    pub field: String,
+    /// What is wrong.
+    pub kind: DataWarningKind,
+}
+
+/// Kind of a [`DataWarning`].
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+pub enum DataWarningKind {
+    /// A localization key is missing in a language other than English; English is used.
+    #[error("localization key `{key}` is missing in `{language}`")]
+    MissingText {
+        /// Language.
+        language: String,
+        /// Localization key.
+        key: String,
+    },
+}

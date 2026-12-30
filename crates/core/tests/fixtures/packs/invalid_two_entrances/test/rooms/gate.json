@@ -1,0 +1,20 @@
+{
+  "id": "gate",
+  "name_key": "room.gate.name",
+  "description_key": "room.gate.description",
+  "category": "entrance",
+  "mergeable": false,
+  "destructible": false,
+  "residents_per_module": 2,
+  "sprites": {
+    "1": [
+      "assets/rooms/entrance_l1.png"
+    ],
+    "2": [
+      "assets/rooms/entrance_l2.png"
+    ],
+    "3": [
+      "assets/rooms/entrance_l3.png"
+    ]
+  }
+}

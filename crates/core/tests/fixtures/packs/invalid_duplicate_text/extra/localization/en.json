@@ -1,0 +1,8 @@
+{
+  "pack.extra.name": "Extra pack",
+  "pack.extra.description": "Depends on the test pack.",
+  "room.oven.name": "Oven",
+  "room.oven.description": "Makes food.",
+  "incident.mold.name": "Mold",
+  "room.generator.name": "Power plant"
+}

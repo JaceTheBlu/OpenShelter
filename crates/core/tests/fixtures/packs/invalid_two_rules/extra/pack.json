@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "extra",
+  "version": "0.1.0",
+  "name_key": "pack.extra.name",
+  "description_key": "pack.extra.description",
+  "authors": [
+    "OpenShelter contributors"
+  ],
+  "license": "CC0-1.0",
+  "depends_on": [
+    {
+      "id": "test",
+      "version": "0.1.0"
+    }
+  ],
+  "files": {
+    "rooms": "rooms/",
+    "incidents": "incidents/",
+    "localization": "localization/"
+  },
+  "rules": {
+    "starting_cells": 500,
+    "starting_population": 2,
+    "starting_population_capacity": 4,
+    "starting_stock": {
+      "test:power": 20,
+      "test:water": 20,
+      "test:food": 20
+    },
+    "currency": "test:cells",
+    "food_resource": "test:food",
+    "water_resource": "test:water",
+    "power_resource": "test:power",
+    "food_per_resident_per_hour": 3,
+    "water_per_resident_per_hour": 3,
+    "starvation_damage_per_hour": 5,
+    "dehydration_rad_per_hour": 5,
+    "base_max_health": 100,
+    "regen_per_hour": 10,
+    "elevator_cost": 50,
+    "refund_percent": 50,
+    "max_offline_hours": 24,
+    "xp_per_collect": 10,
+    "xp_per_rush": 25,
+    "rush_success_cells": 20,
+    "rush_base_fail": 0.40,
+    "rush_heat_fail": 0.12,
+    "rush_fortune_reduction": 0.02,
+    "rush_heat_window_seconds": 600,
+    "incident_check_interval_seconds": 600,
+    "incident_chance": 0.15,
+    "incident_grace_seconds": 600,
+    "raid_check_interval_seconds": 1800,
+    "raid_chance": 0.10,
+    "raid_min_population": 12,
+    "door_health": 300,
+    "raid_steal_per_second": 2,
+    "grid_columns": 27,
+    "grid_floors": 24
+  }
+}

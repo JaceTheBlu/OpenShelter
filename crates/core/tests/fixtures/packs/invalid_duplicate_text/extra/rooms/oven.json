@@ -1,0 +1,49 @@
+{
+  "id": "oven",
+  "name_key": "room.oven.name",
+  "description_key": "room.oven.description",
+  "category": "production",
+  "residents_per_module": 2,
+  "aptitude": "test:vigor",
+  "production": {
+    "resource": "test:food",
+    "output": [
+      9,
+      12,
+      15
+    ],
+    "base_cycle_seconds": [
+      32,
+      30,
+      28
+    ],
+    "aptitude_weight": 10
+  },
+  "random_incidents": [
+    {
+      "incident": "mold",
+      "weight": 2
+    },
+    {
+      "incident": "test:fire",
+      "weight": 1
+    }
+  ],
+  "sprites": {
+    "1": [
+      "assets/rooms/oven_l1_w1.png",
+      "assets/rooms/oven_l1_w2.png",
+      "assets/rooms/oven_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/oven_l2_w1.png",
+      "assets/rooms/oven_l2_w2.png",
+      "assets/rooms/oven_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/oven_l3_w1.png",
+      "assets/rooms/oven_l3_w2.png",
+      "assets/rooms/oven_l3_w3.png"
+    ]
+  }
+}

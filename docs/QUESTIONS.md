@@ -47,3 +47,11 @@ Format :
 - Options envisagées : A. Défaut `[0,0,0]` / B. Champ obligatoire
 - Réponse :
 - Reporté dans :
+
+## Q-005 — Contenu défini par plusieurs packs (bornes d'aptitudes, textes)
+- Statut : open
+- Posée par : T0.08 (2026-12-30)
+- Contexte : `docs/DATA_FORMAT.md` ne dit pas quoi faire si deux packs chargés ont chacun un `aptitudes.json` (avec `base_min`, `base_max`, `bonus_max`), ni si deux packs définissent la même clé de localisation dans la même langue. T0.08 applique la règle la plus stricte : bornes identiques obligatoires, clé en double refusée (erreurs). Les surcharges de contenu sont prévues pour l'étape 2 (modding).
+- Options envisagées : A. Erreur (choix actuel) / B. Le dernier pack dans l'ordre de chargement l'emporte / C. Bornes uniquement dans `rules`
+- Réponse :
+- Reporté dans :

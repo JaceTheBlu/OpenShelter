@@ -1,0 +1,157 @@
+//! The loaded content: an immutable registry of definitions, read by identifier.
+//!
+//! Built once by the loader from valid packs, then shared by `Arc` (docs/ARCHITECTURE.md
+//! § 4.1). Iteration follows the identifier order, so it is stable.
+
+use std::collections::BTreeMap;
+
+use crate::data::convert::PackContent;
+use crate::data::defs::{
+    AptitudeBounds, AptitudeDef, IncidentDef, NamePool, PackDef, ResourceDef, RoomDef, RulesDef,
+};
+use crate::ids::ContentId;
+
+/// Every definition of the loaded packs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Registry {
+    packs: Vec<PackDef>,
+    rules: RulesDef,
+    resources: BTreeMap<ContentId, ResourceDef>,
+    aptitudes: BTreeMap<ContentId, AptitudeDef>,
+    aptitude_bounds: Option<AptitudeBounds>,
+    rooms: BTreeMap<ContentId, RoomDef>,
+    incidents: BTreeMap<ContentId, IncidentDef>,
+    names: NamePool,
+    texts: BTreeMap<String, BTreeMap<String, String>>,
+}
+
+impl Registry {
+    /// Assembles validated packs, in load order; `None` if no pack defines `rules`.
+    pub(crate) fn from_contents(contents: Vec<PackContent>) -> Option<Self> {
+        let rules = contents.iter().find_map(|c| c.rules.clone())?.value;
+        let mut registry = Self {
+            packs: Vec::new(),
+            rules,
+            resources: BTreeMap::new(),
+            aptitudes: BTreeMap::new(),
+            aptitude_bounds: None,
+            rooms: BTreeMap::new(),
+            incidents: BTreeMap::new(),
+            names: NamePool::default(),
+            texts: BTreeMap::new(),
+        };
+        for content in contents {
+            registry.add(content);
+        }
+        Some(registry)
+    }
+
+    /// Adds the content of one pack.
+    fn add(&mut self, content: PackContent) {
+        self.packs.push(content.pack.value);
+        for r in content.resources {
+            self.resources.insert(r.value.id.clone(), r.value);
+        }
+        for a in content.aptitudes {
+            self.aptitudes.insert(a.value.id.clone(), a.value);
+        }
+        if self.aptitude_bounds.is_none() {
+            self.aptitude_bounds = content.aptitude_bounds.map(|b| b.value);
+        }
+        for r in content.rooms {
+            self.rooms.insert(r.value.id.clone(), r.value);
+        }
+        for i in content.incidents {
+            self.incidents.insert(i.value.id.clone(), i.value);
+        }
+        self.names.female.extend(content.names.female);
+        self.names.male.extend(content.names.male);
+        self.names.last.extend(content.names.last);
+        for (language, file) in content.localization {
+            self.texts.entry(language).or_default().extend(file.value);
+        }
+    }
+
+    /// Loaded packs, in load order (dependencies first).
+    #[must_use]
+    pub fn packs(&self) -> &[PackDef] {
+        &self.packs
+    }
+
+    /// Global parameters.
+    #[must_use]
+    pub const fn rules(&self) -> &RulesDef {
+        &self.rules
+    }
+
+    /// Resource `id`.
+    #[must_use]
+    pub fn resource(&self, id: &ContentId) -> Option<&ResourceDef> {
+        self.resources.get(id)
+    }
+
+    /// Every resource, by identifier.
+    pub fn resources(&self) -> impl Iterator<Item = &ResourceDef> {
+        self.resources.values()
+    }
+
+    /// Aptitude `id`.
+    #[must_use]
+    pub fn aptitude(&self, id: &ContentId) -> Option<&AptitudeDef> {
+        self.aptitudes.get(id)
+    }
+
+    /// Every aptitude, by identifier.
+    pub fn aptitudes(&self) -> impl Iterator<Item = &AptitudeDef> {
+        self.aptitudes.values()
+    }
+
+    /// Bounds of the aptitude values, if a pack defines aptitudes.
+    #[must_use]
+    pub const fn aptitude_bounds(&self) -> Option<&AptitudeBounds> {
+        self.aptitude_bounds.as_ref()
+    }
+
+    /// Room type `id`.
+    #[must_use]
+    pub fn room(&self, id: &ContentId) -> Option<&RoomDef> {
+        self.rooms.get(id)
+    }
+
+    /// Every room type, by identifier.
+    pub fn rooms(&self) -> impl Iterator<Item = &RoomDef> {
+        self.rooms.values()
+    }
+
+    /// Incident type `id`.
+    #[must_use]
+    pub fn incident(&self, id: &ContentId) -> Option<&IncidentDef> {
+        self.incidents.get(id)
+    }
+
+    /// Every incident type, by identifier.
+    pub fn incidents(&self) -> impl Iterator<Item = &IncidentDef> {
+        self.incidents.values()
+    }
+
+    /// Names of the residents.
+    #[must_use]
+    pub const fn names(&self) -> &NamePool {
+        &self.names
+    }
+
+    /// Text of `key` in `language`, or in English if the language lacks it.
+    #[must_use]
+    pub fn text(&self, language: &str, key: &str) -> Option<&str> {
+        let in_language = self.texts.get(language).and_then(|keys| keys.get(key));
+        let reference = crate::data::validate::REFERENCE_LANGUAGE;
+        in_language
+            .or_else(|| self.texts.get(reference).and_then(|keys| keys.get(key)))
+            .map(String::as_str)
+    }
+
+    /// Languages that have at least one text, sorted.
+    pub fn languages(&self) -> impl Iterator<Item = &str> {
+        self.texts.keys().map(String::as_str)
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "pack.test.name": "Test pack",
+  "pack.test.description": "Small pack for the tests.",
+  "resource.power.name": "Power",
+  "resource.water.name": "Water",
+  "resource.food.name": "Food",
+  "resource.cells.name": "Cells",
+  "aptitude.vigor.name": "Vigor",
+  "aptitude.vigor.short": "VIG",
+  "aptitude.fortune.name": "Fortune",
+  "aptitude.fortune.short": "FOR",
+  "room.entrance.name": "Entrance",
+  "room.entrance.description": "Way in.",
+  "room.generator.name": "Générateur",
+  "room.generator.description": "Makes power."
+}

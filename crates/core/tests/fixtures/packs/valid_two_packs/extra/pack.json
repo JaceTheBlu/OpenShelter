@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "extra",
+  "version": "0.1.0",
+  "name_key": "pack.extra.name",
+  "description_key": "pack.extra.description",
+  "authors": [
+    "OpenShelter contributors"
+  ],
+  "license": "CC0-1.0",
+  "depends_on": [
+    {
+      "id": "test",
+      "version": "0.1.0"
+    }
+  ],
+  "files": {
+    "rooms": "rooms/",
+    "incidents": "incidents/",
+    "localization": "localization/"
+  }
+}

@@ -95,6 +95,12 @@ impl<'de> Deserialize<'de> for ContentId {
     }
 }
 
+/// True if `pack` is a valid pack identifier: `[a-z][a-z0-9_]*`, 3 to 32 characters.
+#[must_use]
+pub fn is_valid_pack_id(pack: &str) -> bool {
+    check_pack_id(pack).is_ok()
+}
+
 /// Checks a pack identifier: `[a-z][a-z0-9_]*`, 3 to 32 characters.
 fn check_pack_id(pack: &str) -> Result<(), IdError> {
     let is_valid_len = (PACK_ID_MIN_LEN..=PACK_ID_MAX_LEN).contains(&pack.len());
@@ -209,6 +215,15 @@ mod tests {
                 "{text}"
             );
         }
+    }
+
+    #[test]
+    fn pack_identifier_is_checked_alone() {
+        assert!(is_valid_pack_id("base"));
+        assert!(is_valid_pack_id("my_pack_2"));
+        assert!(!is_valid_pack_id("ab"));
+        assert!(!is_valid_pack_id("Base"));
+        assert!(!is_valid_pack_id(&"a".repeat(33)));
     }
 
     #[test]

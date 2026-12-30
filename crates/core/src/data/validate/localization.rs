@@ -1,0 +1,120 @@
+//! Localization checks (`docs/DATA_FORMAT.md` § 8).
+//!
+//! A key is required if a definition names it or if any language defines it. A required key
+//! missing in English is an error; missing in another language, a warning.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::data::convert::PackContent;
+use crate::error::{DataError, DataErrorKind, DataWarning, DataWarningKind};
+
+/// Language that must define every key.
+pub(crate) const REFERENCE_LANGUAGE: &str = "en";
+
+/// Where a key is first required: file and field.
+type Origin = (String, String);
+
+/// Checks the texts of every pack.
+pub(super) fn check(
+    contents: &[PackContent],
+    errors: &mut Vec<DataError>,
+    warnings: &mut Vec<DataWarning>,
+) {
+    let texts = merge(contents, errors);
+    let mut required = referenced_keys(contents);
+    for (key, file) in texts.values().flatten() {
+        required
+            .entry(key.clone())
+            .or_insert_with(|| (file.clone(), key.clone()));
+    }
+    let mut languages: BTreeSet<&str> = texts.keys().map(String::as_str).collect();
+    languages.insert(REFERENCE_LANGUAGE);
+    for (key, (file, field)) in &required {
+        for &language in &languages {
+            let is_defined = texts
+                .get(language)
+                .is_some_and(|keys| keys.contains_key(key));
+            if is_defined {
+                continue;
+            }
+            let (file, field, key) = (file.clone(), field.clone(), key.clone());
+            if language == REFERENCE_LANGUAGE {
+                let kind = DataErrorKind::MissingEnglishText { key };
+                errors.push(DataError { file, field, kind });
+            } else {
+                let language = language.to_owned();
+                let kind = DataWarningKind::MissingText { language, key };
+                warnings.push(DataWarning { file, field, kind });
+            }
+        }
+    }
+}
+
+/// Keys defined by every pack, by language, with the file that defines each.
+///
+/// A key defined twice in the same language is reported.
+fn merge(
+    contents: &[PackContent],
+    errors: &mut Vec<DataError>,
+) -> BTreeMap<String, BTreeMap<String, String>> {
+    let mut texts: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+    for (language, file) in contents.iter().flat_map(|c| &c.localization) {
+        let keys = texts.entry(language.clone()).or_default();
+        for key in file.value.keys() {
+            if keys.contains_key(key) {
+                errors.push(DataError {
+                    file: file.file.clone(),
+                    field: key.clone(),
+                    kind: DataErrorKind::DuplicateText {
+                        language: language.clone(),
+                        key: key.clone(),
+                    },
+                });
+            } else {
+                keys.insert(key.clone(), file.file.clone());
+            }
+        }
+    }
+    texts
+}
+
+/// Keys named by the definitions, with the first file and field that name each.
+fn referenced_keys(contents: &[PackContent]) -> BTreeMap<String, Origin> {
+    let mut keys = BTreeMap::new();
+    let mut add = |key: &str, file: &str, field: &str| {
+        keys.entry(key.to_owned())
+            .or_insert_with(|| (file.to_owned(), field.to_owned()));
+    };
+    for content in contents {
+        let pack = &content.pack;
+        add(&pack.value.name_key, &pack.file, "name_key");
+        add(&pack.value.description_key, &pack.file, "description_key");
+        for (index, r) in content.resources.iter().enumerate() {
+            add(
+                &r.value.name_key,
+                &r.file,
+                &format!("resources[{index}].name_key"),
+            );
+        }
+        for (index, a) in content.aptitudes.iter().enumerate() {
+            add(
+                &a.value.name_key,
+                &a.file,
+                &format!("aptitudes[{index}].name_key"),
+            );
+            add(
+                &a.value.short_key,
+                &a.file,
+                &format!("aptitudes[{index}].short_key"),
+            );
+        }
+        for r in &content.rooms {
+            add(&r.value.name_key, &r.file, "name_key");
+            add(&r.value.description_key, &r.file, "description_key");
+        }
+        for i in &content.incidents {
+            add(&i.value.name_key, &i.file, "name_key");
+        }
+    }
+    keys
+}

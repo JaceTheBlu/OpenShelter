@@ -1,0 +1,160 @@
+//! Converts the room types of a pack (`docs/DATA_FORMAT.md` § 5).
+
+use crate::data::convert::{Ctx, category, seconds, units};
+use crate::data::defs::{
+    ByLevel, LEVEL_COUNT, ProductionDef, RoomDef, StorageBonusDef, WeightedIncident,
+};
+use crate::data::loader::Sourced;
+use crate::data::raw::{RawProduction, RawRoom, RawStorageBonus, RawWeightedIncident};
+use crate::error::{DataError, DataErrorKind};
+
+/// Level keys of `sprites`, in order.
+const SPRITE_LEVELS: [&str; LEVEL_COUNT] = ["1", "2", "3"];
+
+/// Converts the files of `rooms/`.
+pub(super) fn convert_all(
+    pack: &str,
+    files: &[Sourced<RawRoom>],
+    errors: &mut Vec<DataError>,
+) -> Vec<Sourced<RoomDef>> {
+    files
+        .iter()
+        .filter_map(|file| {
+            let mut ctx = Ctx {
+                pack,
+                file: &file.file,
+                errors: &mut *errors,
+            };
+            let value = convert(&mut ctx, &file.value)?;
+            Some(Sourced {
+                file: file.file.clone(),
+                value,
+            })
+        })
+        .collect()
+}
+
+/// Converts one room type.
+fn convert(ctx: &mut Ctx<'_>, raw: &RawRoom) -> Option<RoomDef> {
+    ctx.file_named_after(&raw.id);
+    let id = ctx.id("id", &raw.id);
+    let upgrade_cost = ctx.levels("upgrade_cost", &raw.upgrade_cost, units);
+    let power_per_hour = ctx.levels("power_per_hour", &raw.power_per_hour, units);
+    let aptitude = raw.aptitude.as_ref().map(|a| ctx.id("aptitude", a));
+    let production = raw.production.as_ref().map(|p| production(ctx, p));
+    let storage_bonus = raw.storage_bonus.as_ref().map(|s| storage_bonus(ctx, s));
+    let population_bonus = raw
+        .population_bonus
+        .as_ref()
+        .map(|values| ctx.levels("population_bonus", values, |v| v));
+    let random_incidents = incidents(ctx, "random_incidents", &raw.random_incidents);
+    let rush_incidents = incidents(ctx, "rush_incidents", &raw.rush_incidents);
+    let sprites = sprites(ctx, raw);
+    Some(RoomDef {
+        id: id?,
+        name_key: raw.name_key.clone(),
+        description_key: raw.description_key.clone(),
+        category: category(raw.category),
+        unlock_population: raw.unlock_population,
+        mergeable: raw.mergeable,
+        destructible: raw.destructible,
+        residents_per_module: raw.residents_per_module,
+        build_cost_base: units(raw.build_cost_base),
+        build_cost_step: units(raw.build_cost_step),
+        upgrade_cost: upgrade_cost?,
+        power_per_hour: power_per_hour?,
+        aptitude: aptitude.map_or(Some(None), |a| a.map(Some))?,
+        production: production.map_or(Some(None), |p| p.map(Some))?,
+        storage_bonus: storage_bonus.map_or(Some(None), |s| s.map(Some))?,
+        population_bonus: population_bonus.map_or(Some(None), |p| p.map(Some))?,
+        random_incidents: random_incidents?,
+        rush_incidents: rush_incidents?,
+        sprites: sprites?,
+    })
+}
+
+/// Converts the production of a room.
+fn production(ctx: &mut Ctx<'_>, raw: &RawProduction) -> Option<ProductionDef> {
+    let resource = ctx.id("production.resource", &raw.resource);
+    let output = ctx.levels("production.output", &raw.output, units);
+    let base_cycle = ctx.levels(
+        "production.base_cycle_seconds",
+        &raw.base_cycle_seconds,
+        seconds,
+    );
+    let bonus_cells = ctx.levels("production.bonus_cells", &raw.bonus_cells, units);
+    Some(ProductionDef {
+        resource: resource?,
+        output: output?,
+        base_cycle: base_cycle?,
+        aptitude_weight: raw.aptitude_weight,
+        bonus_cells: bonus_cells?,
+    })
+}
+
+/// Converts the storage bonus of a room.
+fn storage_bonus(ctx: &mut Ctx<'_>, raw: &RawStorageBonus) -> Option<StorageBonusDef> {
+    let resources: Vec<_> = raw
+        .resources
+        .iter()
+        .enumerate()
+        .map(|(index, r)| ctx.id(&format!("storage_bonus.resources[{index}]"), r))
+        .collect();
+    let amount = ctx.levels("storage_bonus.amount", &raw.amount, units);
+    Some(StorageBonusDef {
+        resources: resources.into_iter().collect::<Option<_>>()?,
+        amount: amount?,
+    })
+}
+
+/// Converts a weighted incident table.
+fn incidents(
+    ctx: &mut Ctx<'_>,
+    field: &str,
+    raw: &[RawWeightedIncident],
+) -> Option<Vec<WeightedIncident>> {
+    let entries: Vec<_> = raw
+        .iter()
+        .enumerate()
+        .map(|(index, entry)| {
+            let incident = ctx.id(&format!("{field}[{index}].incident"), &entry.incident)?;
+            Some(WeightedIncident {
+                incident,
+                weight: entry.weight,
+            })
+        })
+        .collect();
+    entries.into_iter().collect()
+}
+
+/// Reads the sprites: exactly the levels `"1"`, `"2"` and `"3"`.
+///
+/// The number of sprites per level is checked by the validation.
+fn sprites(ctx: &mut Ctx<'_>, raw: &RawRoom) -> Option<ByLevel<Vec<String>>> {
+    let mut is_valid = true;
+    for level in raw.sprites.keys() {
+        if !SPRITE_LEVELS.contains(&level.as_str()) {
+            let level = level.clone();
+            ctx.error(
+                &format!("sprites.{level}"),
+                DataErrorKind::UnknownSpriteLevel { level },
+            );
+            is_valid = false;
+        }
+    }
+    let mut levels = SPRITE_LEVELS.map(|level| raw.sprites.get(level).cloned());
+    for (level, sprites) in SPRITE_LEVELS.iter().zip(&levels) {
+        if sprites.is_none() {
+            let kind = DataErrorKind::WrongSpriteCount {
+                level: (*level).to_owned(),
+                expected: if raw.mergeable { LEVEL_COUNT } else { 1 },
+                found: 0,
+            };
+            ctx.error(&format!("sprites.{level}"), kind);
+            is_valid = false;
+        }
+    }
+    let [one, two, three] = &mut levels;
+    let levels = [one.take()?, two.take()?, three.take()?];
+    is_valid.then(|| ByLevel::new(levels))
+}

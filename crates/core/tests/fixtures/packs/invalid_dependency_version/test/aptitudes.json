@@ -1,0 +1,19 @@
+{
+  "aptitudes": [
+    {
+      "id": "vigor",
+      "name_key": "aptitude.vigor.name",
+      "short_key": "aptitude.vigor.short",
+      "icon": "assets/ui/apt_vigor.png"
+    },
+    {
+      "id": "fortune",
+      "name_key": "aptitude.fortune.name",
+      "short_key": "aptitude.fortune.short",
+      "icon": "assets/ui/apt_fortune.png"
+    }
+  ],
+  "base_min": 1,
+  "base_max": 10,
+  "bonus_max": 5
+}

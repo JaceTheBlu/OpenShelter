@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "test",
+  "version": "0.1.0",
+  "name_key": "pack.test.name",
+  "description_key": "pack.test.description",
+  "authors": [
+    "OpenShelter contributors"
+  ],
+  "license": "CC0-1.0",
+  "depends_on": [],
+  "files": {
+    "resources": "resources.json",
+    "aptitudes": "aptitudes.json",
+    "rooms": "rooms/",
+    "incidents": "incidents/",
+    "names": "names.json",
+    "localization": "localization/"
+  }
+}

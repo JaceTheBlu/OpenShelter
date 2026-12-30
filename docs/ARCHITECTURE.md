@@ -61,9 +61,12 @@ openshelter/
 │   │   │   ├── model/            Room, Resident, Grid, Incident…
 │   │   │   ├── systems/          un module par système de règles
 │   │   │   ├── data/
+│   │   │   │   ├── mod.rs        load_packs() : enchaîne les étapes ci-dessous
 │   │   │   │   ├── raw.rs        structures serde = format JSON des packs
 │   │   │   │   ├── defs.rs       définitions validées (RoomDef…)
-│   │   │   │   ├── loader.rs     lecture des packs, conversion raw -> defs
+│   │   │   │   ├── loader.rs     lecture des packs sur le disque (seul accès disque du core)
+│   │   │   │   ├── order.rs      tri des packs par dépendances
+│   │   │   │   ├── convert.rs    conversion raw -> defs (unités, identifiants)
 │   │   │   │   ├── validate.rs   règles de validation croisées
 │   │   │   │   └── registry.rs   contenu chargé, accès par identifiant
 │   │   │   └── save/
@@ -242,6 +245,12 @@ Les calculs dont l'UI a besoin (coût d'une construction, emplacements valides, 
 5. Le tout est rangé dans un `Registry` immuable, partagé par `Arc`.
 
 Toutes les erreurs sont **collectées** (`Vec<DataError>` avec fichier, chemin du champ, message) avant d'abandonner. Le jeu ne démarre jamais avec des données invalides.
+
+Point d'entrée : `data::load_packs(&Path) -> Result<LoadedPacks, Vec<DataError>>`. `LoadedPacks` contient le `Registry` et les avertissements (`Vec<DataWarning>`, traductions manquantes hors `en`). `DataError { file, field, kind }` : `file` est relatif au dossier des packs (séparateurs `/`), `field` est le chemin du champ (`-` pour le fichier entier), `kind` est un `DataErrorKind` (une variante par règle de `docs/DATA_FORMAT.md` § 11).
+
+`Registry` (immuable, construit seulement par le chargeur) : `packs()` (ordre de chargement), `rules()`, `resource(&id)` / `resources()`, `aptitude(&id)` / `aptitudes()`, `aptitude_bounds()`, `room(&id)` / `rooms()`, `incident(&id)` / `incidents()`, `names()`, `text(langue, clé)` (repli sur `en`), `languages()`. Les itérations suivent l'ordre des identifiants. Les définitions (`defs.rs`) gardent les chemins d'assets relatifs à leur pack ; les tableaux « par niveau » sont des `ByLevel<T>` lus par `get(niveau)` (1 à 3).
+
+Conversions : unités → `Milli` (× 1 000), secondes → `Ms`, heures (`max_offline_hours`) → `Ms`, pourcentages (`refund_percent`) → `Bp` (× 100), fractions → `Bp`. Santé, dégâts et radiation sont en milli-points (`Milli`).
 
 Les décimaux du JSON (ex. `0.15`) sont convertis en entiers **au chargement** à partir du texte (pas de passage par `f64` qui arrondirait différemment selon la plateforme) : on utilise `serde_json` avec la fonction `arbitrary_precision` et un parseur décimal dans `units.rs`. Dans les structures `raw`, un tel nombre est un `RawDecimal`, qui garde le texte exact du JSON ; les champs entiers sont des `u32`. Plus de 3 décimales pour une quantité, ou plus de 4 pour une fraction, est une erreur.
 

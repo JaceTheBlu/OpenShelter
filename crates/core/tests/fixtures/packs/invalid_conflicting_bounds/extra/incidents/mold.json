@@ -1,0 +1,8 @@
+{
+  "id": "mold",
+  "name_key": "incident.mold.name",
+  "kind": "room",
+  "health": 40,
+  "damage_per_second": 1,
+  "resolve_aptitude": "test:vigor"
+}

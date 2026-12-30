@@ -243,8 +243,10 @@ Le pack `base` en définit exactement 7 : `vigor`, `acuity`, `stamina`, `charm`,
 Règles de validation supplémentaires (dans `crates/core/src/data/validate.rs`, exécutées au chargement et par `openshelter-cli validate`) :
 - les tableaux « par niveau » ont exactement 3 valeurs ;
 - toute référence (`aptitude`, `resource`, `incident`) existe dans un pack chargé ;
-- `sprites` contient 3 niveaux × 3 largeurs si `mergeable`, sinon 3 niveaux × 1 largeur ;
-- un seul type de salle a `category: "entrance"`.
+- `sprites` contient 3 niveaux × 3 largeurs si `mergeable`, sinon 3 niveaux × 1 largeur ; les seules clés admises sont `"1"`, `"2"` et `"3"` ;
+- un seul type de salle a `category: "entrance"` : exactement un parmi tous les packs chargés (aucun est aussi une erreur, le sas est créé au début de chaque partie).
+
+Les règles communes à tous les fichiers sont au § 11.
 
 ---
 
@@ -323,3 +325,19 @@ Au moins 50 prénoms par liste et 100 noms de famille dans le pack `base`. Les n
 ## 10. Fichiers des phases suivantes
 
 `items/`, `recipes/`, `pets/`, `quests/`, `locations/`, `loot_tables/`, `objectives/` : leur format sera spécifié ici avant leur phase (voir `docs/ROADMAP.md`). Ne pas les créer avant.
+
+## 11. Chargement et validation
+
+`openshelter_core::data::load_packs(dossier)` (et `openshelter-cli validate <dossier>`) applique ces règles, en plus de celles des sections précédentes. Toutes les erreurs sont collectées ; chacune donne le fichier (relatif au dossier des packs, séparateurs `/`), le chemin du champ (`production.output`, `random_incidents[0].incident`, `-` pour le fichier entier) et le problème.
+
+- **Dossier des packs** : un sous-dossier par pack, lus dans l'ordre alphabétique ; les fichiers posés directement dans le dossier sont ignorés. Un sous-dossier sans `pack.json` est une erreur.
+- **Manifeste** : `schema_version` égale à la version du moteur (sinon le pack n'est pas lu plus loin) ; `id` au format `[a-z][a-z0-9_]{2,31}` ; `version` et `depends_on[].version` au format `MAJOR.MINOR.PATCH` (chiffres seulement, sans suffixe) ; deux packs avec le même `id` sont une erreur.
+- **Dépendances** : un pack requis doit être chargé, dans une version supérieure ou égale à la version demandée ; un cycle est une erreur. Ordre de chargement : un pack vient après tous ceux dont il dépend, à égalité par ordre alphabétique d'identifiant.
+- **Fichiers** : les dossiers `rooms/`, `incidents/` et `localization/` sont lus dans l'ordre alphabétique, seuls les fichiers `.json` comptent. Un fichier de `rooms/` ou d'`incidents/` porte le nom de son identifiant (`rooms/generator.json` contient `"id": "generator"`). La langue d'un fichier de `localization/` est son nom sans extension.
+- **Identifiants** : `thing_id` au format `[a-z][a-z0-9_]*` (voir `docs/QUESTIONS.md` Q-003) ; un même identifiant complet défini deux fois (ressource, aptitude, salle ou incident) est une erreur.
+- **Nombres** : un entier trop grand pour sa grandeur est une erreur (`grid_columns` et `grid_floors` : 255 au plus) ; `damage_per_second` ne peut pas être négatif.
+- **`rules`** : exactement un pack chargé définit `rules` (aucun est aussi une erreur) ; `currency`, `food_resource`, `water_resource`, `power_resource` et les clés de `starting_stock` sont des ressources existantes.
+- **Aptitudes** : `base_min` ≤ `base_max` ; si plusieurs packs ont un fichier d'aptitudes, leurs bornes (`base_min`, `base_max`, `bonus_max`) sont identiques (voir Q-005).
+- **Localisation** : une clé est requise si une définition la nomme (`name_key`, `description_key`, `short_key`) ou si une langue la définit. Absente en `en` : erreur ; absente dans une autre langue : avertissement (le texte `en` est utilisé). Une même clé définie par deux packs dans la même langue est une erreur (voir Q-005).
+
+Les avertissements n'empêchent pas le chargement ; `openshelter-cli validate` les affiche avec le préfixe `warning:`.

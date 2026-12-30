@@ -1,0 +1,10 @@
+{
+  "id": "fire",
+  "name_key": "incident.fire.name",
+  "kind": "room",
+  "health": 60,
+  "damage_per_second": 1.5,
+  "resolve_aptitude": "nerve",
+  "spread_after_seconds": 20,
+  "xp_reward": 20
+}

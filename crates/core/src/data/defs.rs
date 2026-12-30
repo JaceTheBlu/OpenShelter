@@ -1,0 +1,398 @@
+//! Validated definitions: the immutable content of the packs, in simulation units.
+//!
+//! Built by the loader from the `Raw*` structures (docs/ARCHITECTURE.md § 4.1): quantities
+//! are in `Milli`, durations in `Ms`, chances in `Bp`, identifiers complete.
+
+use std::collections::BTreeMap;
+use std::fmt;
+
+use crate::ids::ContentId;
+use crate::units::{Bp, Milli, Ms};
+
+/// Number of levels of a room (GAME_RULES § 1.5).
+pub const LEVEL_COUNT: usize = 3;
+
+/// One value per room level; level 1 is the first.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ByLevel<T>([T; LEVEL_COUNT]);
+
+impl<T> ByLevel<T> {
+    /// Builds from the values of levels 1, 2 and 3.
+    #[must_use]
+    pub const fn new(values: [T; LEVEL_COUNT]) -> Self {
+        Self(values)
+    }
+
+    /// Value of `level` (1 to 3), or `None` for another level.
+    #[must_use]
+    pub fn get(&self, level: u8) -> Option<&T> {
+        let index = usize::from(level).checked_sub(1)?;
+        self.0.get(index)
+    }
+
+    /// Values of levels 1, 2 and 3, in order.
+    pub fn iter(&self) -> impl Iterator<Item = &T> {
+        self.0.iter()
+    }
+}
+
+/// Semantic version of a pack (`MAJOR.MINOR.PATCH`), ordered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct PackVersion {
+    /// Major version.
+    pub major: u64,
+    /// Minor version.
+    pub minor: u64,
+    /// Patch version.
+    pub patch: u64,
+}
+
+impl PackVersion {
+    /// Reads `MAJOR.MINOR.PATCH` (three runs of ASCII digits); `None` otherwise.
+    #[must_use]
+    pub fn parse(text: &str) -> Option<Self> {
+        let mut parts = text.split('.').map(|part| {
+            let is_digits = !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit());
+            if is_digits { part.parse().ok() } else { None }
+        });
+        let version = Self {
+            major: parts.next()??,
+            minor: parts.next()??,
+            patch: parts.next()??,
+        };
+        parts.next().is_none().then_some(version)
+    }
+}
+
+impl fmt::Display for PackVersion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}.{}.{}", self.major, self.minor, self.patch)
+    }
+}
+
+/// A loaded pack (manifest).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PackDef {
+    /// Identifier.
+    pub id: String,
+    /// Version.
+    pub version: PackVersion,
+    /// Localization key of the name.
+    pub name_key: String,
+    /// Localization key of the description.
+    pub description_key: String,
+    /// Authors.
+    pub authors: Vec<String>,
+    /// SPDX license identifier.
+    pub license: String,
+    /// Required packs.
+    pub depends_on: Vec<PackDependency>,
+}
+
+/// A pack required by another one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PackDependency {
+    /// Identifier of the required pack.
+    pub id: String,
+    /// Minimum version.
+    pub min_version: PackVersion,
+}
+
+/// Global parameters of the game (`rules` of `pack.json`, GAME_RULES § 5 and § 6).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RulesDef {
+    /// Currency at the start of a game.
+    pub starting_cells: Milli,
+    /// Residents at the start of a game.
+    pub starting_population: u32,
+    /// Population capacity without any housing room.
+    pub starting_population_capacity: u32,
+    /// Stock of each resource at the start of a game.
+    pub starting_stock: BTreeMap<ContentId, Milli>,
+    /// Resource used as currency.
+    pub currency: ContentId,
+    /// Resource eaten by the residents.
+    pub food_resource: ContentId,
+    /// Resource drunk by the residents.
+    pub water_resource: ContentId,
+    /// Resource consumed by the rooms.
+    pub power_resource: ContentId,
+    /// Food eaten by each resident per hour.
+    pub food_per_resident_per_hour: Milli,
+    /// Water drunk by each resident per hour.
+    pub water_per_resident_per_hour: Milli,
+    /// Health lost per hour when food is at 0, in milli-points.
+    pub starvation_damage_per_hour: Milli,
+    /// Radiation gained per hour when water is at 0, in milli-points.
+    pub dehydration_rad_per_hour: Milli,
+    /// Maximum health of a new resident, in milli-points.
+    pub base_max_health: Milli,
+    /// Health regained per hour, in milli-points.
+    pub regen_per_hour: Milli,
+    /// Cost of an elevator.
+    pub elevator_cost: Milli,
+    /// Share of the build cost refunded on destruction.
+    pub refund: Bp,
+    /// Cap of the offline progression.
+    pub max_offline: Ms,
+    /// Experience gained by each resident at a collection.
+    pub xp_per_collect: u32,
+    /// Experience gained by each resident at a successful rush.
+    pub xp_per_rush: u32,
+    /// Currency gained per room level at a successful rush.
+    pub rush_success_cells: Milli,
+    /// Base failure chance of a rush.
+    pub rush_base_fail: Bp,
+    /// Failure chance added by each recent rush.
+    pub rush_heat_fail: Bp,
+    /// Failure chance removed by each point of average fortune.
+    pub rush_fortune_reduction: Bp,
+    /// Window during which a rush counts as recent.
+    pub rush_heat_window: Ms,
+    /// Interval between two random incident checks.
+    pub incident_check_interval: Ms,
+    /// Chance of a random incident at each check.
+    pub incident_chance: Bp,
+    /// Time without random incident at the start of a game.
+    pub incident_grace: Ms,
+    /// Interval between two raid checks.
+    pub raid_check_interval: Ms,
+    /// Chance of a raid at each check.
+    pub raid_chance: Bp,
+    /// Population needed for raids.
+    pub raid_min_population: u32,
+    /// Health of the entrance door, in milli-points.
+    pub door_health: Milli,
+    /// Currency stolen per second by raiders in a production room.
+    pub raid_steal_per_second: Milli,
+    /// Number of columns of the grid.
+    pub grid_columns: u8,
+    /// Number of floors of the grid.
+    pub grid_floors: u8,
+}
+
+/// A resource.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResourceDef {
+    /// Identifier.
+    pub id: ContentId,
+    /// Localization key of the name.
+    pub name_key: String,
+    /// Icon, relative to its pack.
+    pub icon: String,
+    /// Capacity without storage room; `None` means unlimited.
+    pub base_capacity: Option<Milli>,
+    /// Shown in the top bar.
+    pub shown_in_hud: bool,
+}
+
+/// An aptitude.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AptitudeDef {
+    /// Identifier.
+    pub id: ContentId,
+    /// Localization key of the full name.
+    pub name_key: String,
+    /// Localization key of the abbreviation.
+    pub short_key: String,
+    /// Icon, relative to its pack.
+    pub icon: String,
+}
+
+/// Bounds of the aptitude values (`aptitudes.json`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AptitudeBounds {
+    /// Lowest base value.
+    pub base_min: u32,
+    /// Highest base value.
+    pub base_max: u32,
+    /// Highest equipment bonus.
+    pub bonus_max: u32,
+}
+
+/// Category of a room type.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum RoomCategory {
+    /// Entrance of the shelter.
+    Entrance,
+    /// Produces a resource.
+    Production,
+    /// Adds population capacity.
+    Housing,
+    /// Adds storage capacity.
+    Storage,
+    /// Trains an aptitude.
+    Training,
+    /// Crafts items.
+    Crafting,
+    /// Any other room.
+    Special,
+}
+
+/// A room type.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RoomDef {
+    /// Identifier.
+    pub id: ContentId,
+    /// Localization key of the name.
+    pub name_key: String,
+    /// Localization key of the description.
+    pub description_key: String,
+    /// Category.
+    pub category: RoomCategory,
+    /// Highest population reached needed to build it.
+    pub unlock_population: u32,
+    /// Can merge with an adjacent room of the same type and level.
+    pub mergeable: bool,
+    /// Can be destroyed.
+    pub destructible: bool,
+    /// Residents per module.
+    pub residents_per_module: u32,
+    /// Build cost of the first room of this type.
+    pub build_cost_base: Milli,
+    /// Build cost added by each existing module of this type.
+    pub build_cost_step: Milli,
+    /// Cost per module to reach each level.
+    pub upgrade_cost: ByLevel<Milli>,
+    /// Power consumed per module and per hour.
+    pub power_per_hour: ByLevel<Milli>,
+    /// Main aptitude.
+    pub aptitude: Option<ContentId>,
+    /// Production, for production rooms.
+    pub production: Option<ProductionDef>,
+    /// Storage capacity added per module.
+    pub storage_bonus: Option<StorageBonusDef>,
+    /// Population capacity added per module.
+    pub population_bonus: Option<ByLevel<u32>>,
+    /// Weighted table of the random incidents.
+    pub random_incidents: Vec<WeightedIncident>,
+    /// Weighted table of the incidents of a failed rush; empty means no rush.
+    pub rush_incidents: Vec<WeightedIncident>,
+    /// Sprites, relative to their pack: per level, one per width (1 to 3 modules).
+    pub sprites: ByLevel<Vec<String>>,
+}
+
+/// Production of a room.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProductionDef {
+    /// Produced resource.
+    pub resource: ContentId,
+    /// Quantity per cycle and per module.
+    pub output: ByLevel<Milli>,
+    /// Base duration of a cycle.
+    pub base_cycle: ByLevel<Ms>,
+    /// Weight of the aptitude in the cycle formula.
+    pub aptitude_weight: u32,
+    /// Bonus currency possibly won at a collection.
+    pub bonus_cells: ByLevel<Milli>,
+}
+
+/// Storage capacity added by a room.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StorageBonusDef {
+    /// Resources whose capacity grows.
+    pub resources: Vec<ContentId>,
+    /// Capacity added per module.
+    pub amount: ByLevel<Milli>,
+}
+
+/// An entry of a weighted incident table.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WeightedIncident {
+    /// Incident type.
+    pub incident: ContentId,
+    /// Weight in the table.
+    pub weight: u32,
+}
+
+/// Kind of an incident.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum IncidentKind {
+    /// Stays in its room and spreads.
+    Room,
+    /// Enters through the entrance and moves.
+    Invader,
+}
+
+/// An incident type.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IncidentDef {
+    /// Identifier.
+    pub id: ContentId,
+    /// Localization key of the name.
+    pub name_key: String,
+    /// Kind.
+    pub kind: IncidentKind,
+    /// Health per room module, in milli-points.
+    pub health: Milli,
+    /// Damage per second to each resident present, in milli-points.
+    pub damage_per_second: Milli,
+    /// Aptitude that raises the damage dealt to the incident.
+    pub resolve_aptitude: ContentId,
+    /// Delay before spreading; `None` means no spreading.
+    pub spread_after: Option<Ms>,
+    /// Delay before moving to the next room.
+    pub move_after: Option<Ms>,
+    /// Pauses the production of the room.
+    pub blocks_production: bool,
+    /// Population needed to appear at random.
+    pub min_population: u32,
+    /// Experience gained by each resident present at the resolution.
+    pub xp_reward: u32,
+    /// Currency stolen per second.
+    pub steal_per_second: Milli,
+    /// Visual effect asset, relative to its pack.
+    pub effect: Option<String>,
+    /// Sound asset, relative to its pack.
+    pub sound: Option<String>,
+}
+
+/// Names of the residents, from every loaded pack in load order.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NamePool {
+    /// Female first names.
+    pub female: Vec<String>,
+    /// Male first names.
+    pub male: Vec<String>,
+    /// Last names.
+    pub last: Vec<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn by_level_is_read_from_level_one() {
+        let values = ByLevel::new([10, 13, 16]);
+        assert_eq!(values.get(1), Some(&10));
+        assert_eq!(values.get(3), Some(&16));
+        assert_eq!(values.get(0), None);
+        assert_eq!(values.get(4), None);
+        assert_eq!(values.iter().copied().collect::<Vec<_>>(), [10, 13, 16]);
+    }
+
+    #[test]
+    fn version_is_parsed_and_ordered() {
+        let v010 = PackVersion::parse("0.1.0").unwrap();
+        let v0100 = PackVersion::parse("0.10.0").unwrap();
+        assert!(v010 < v0100);
+        assert_eq!(v0100.to_string(), "0.10.0");
+    }
+
+    #[test]
+    fn invalid_versions_are_refused() {
+        for text in [
+            "",
+            "1",
+            "1.2",
+            "1.2.3.4",
+            "1.x.3",
+            "1..3",
+            "1.2.3-beta",
+            "+1.2.3",
+        ] {
+            assert_eq!(PackVersion::parse(text), None, "{text}");
+        }
+    }
+}

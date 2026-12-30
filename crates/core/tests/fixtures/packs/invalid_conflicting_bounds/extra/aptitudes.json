@@ -1,0 +1,13 @@
+{
+  "aptitudes": [
+    {
+      "id": "grit",
+      "name_key": "aptitude.grit.name",
+      "short_key": "aptitude.grit.short",
+      "icon": "assets/ui/apt_grit.png"
+    }
+  ],
+  "base_min": 1,
+  "base_max": 12,
+  "bonus_max": 5
+}

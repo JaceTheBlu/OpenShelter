@@ -6,6 +6,7 @@
 
 mod forbidden;
 mod schema;
+mod validate;
 
 use std::fs;
 use std::path::PathBuf;
@@ -48,12 +49,18 @@ enum Command {
         #[arg(long)]
         check: bool,
     },
+    /// Loads a packs directory and lists every problem (`docs/DATA_FORMAT.md`). Fails on error.
+    Validate {
+        /// Packs directory (one sub-directory per pack).
+        dir: PathBuf,
+    },
 }
 
 fn main() -> Result<ExitCode> {
     match Cli::parse().command {
         Command::Forbidden { root, terms } => run_forbidden(&root, terms),
         Command::Schema { dir, check } => run_schema(&dir, check),
+        Command::Validate { dir } => Ok(validate::run(&dir)),
     }
 }
 
