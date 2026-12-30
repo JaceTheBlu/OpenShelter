@@ -139,8 +139,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 0 — Fondations
-- **Dernière tâche terminée :** T0.04 — Types de base : unités, identifiants, erreurs, constantes
-- **Prochaine tâche :** T0.05 — `SimRng` déterministe
+- **Dernière tâche terminée :** T0.05 — `SimRng` déterministe
+- **Prochaine tâche :** T0.06 — CLI : squelette et termes interdits
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - Rust est figé en 1.100.1 (ADR-001) ; les versions de Godot et godot-rust seront figées en T0.11 (ADR-001, ADR-010) ;

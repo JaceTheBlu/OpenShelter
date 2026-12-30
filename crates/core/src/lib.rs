@@ -17,4 +17,5 @@
 pub mod constants;
 pub mod error;
 pub mod ids;
+pub mod rng;
 pub mod units;

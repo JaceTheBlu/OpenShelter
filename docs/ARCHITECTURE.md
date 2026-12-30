@@ -202,7 +202,9 @@ Noms au passé. Le pont les convertit en `Dictionary` (`{"type": "room_built", "
 
 ### 3.6 Aléatoire
 - `SimRng` encapsule un `rand_chacha::ChaCha8Rng` (graine et position sérialisables). **C'est le seul générateur autorisé** dans le core ; `rand::thread_rng()`, `rand::random()` et toute source d'entropie système sont interdits (`clippy.toml`, `disallowed-methods`).
-- Méthodes : `range(min, max_exclusive) -> i64`, `roll_bp(chance: Bp) -> bool` (chance en points de base, 0 à 10 000), `pick<T>(&[T]) -> &T`, `pick_weighted(&[u32]) -> usize`.
+- Méthodes : `SimRng::from_seed(u64)`, `range(min, max_exclusive) -> i64`, `roll_bp(chance: Bp) -> bool` (chance en points de base, 0 à 10 000), `pick<T>(&[T]) -> Option<&T>`, `pick_weighted(&[u32]) -> Option<usize>`.
+- Détails fixés en T0.05 : `range` tire sans biais (rejet sur `next_u64`) et renvoie `min` sans consommer de tirage si l'intervalle est vide ; `roll_bp` consomme toujours exactement un tirage ; `pick` et `pick_weighted` renvoient `None` pour une liste vide ou des poids tous nuls (pas de panic) ; un poids nul n'est jamais tiré.
+- État sérialisé : `{ "seed": u64, "word_pos": u128 }` (position dans le flux ChaCha8, en mots de 32 bits). Les 5 premiers tirages de la graine 42 sont figés dans un test : les changer (algorithme, version de `rand_chacha`) casse les sauvegardes et les rejeux, et demande un ADR.
 
 ### 3.7 Nombres et types
 - Quantités de ressources : `Milli(i64)` (1 unité = 1 000).
