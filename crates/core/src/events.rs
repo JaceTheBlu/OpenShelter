@@ -21,6 +21,20 @@ pub enum SimEvent {
         /// The room merged into it.
         absorbed: crate::ids::RoomId,
     },
+    /// A room was raised to `level` (GAME_RULES § 1.5).
+    RoomUpgraded {
+        /// The room.
+        room: crate::ids::RoomId,
+        /// Its new level.
+        level: u8,
+    },
+    /// A room was destroyed and `refund` given back (GAME_RULES § 1.4).
+    RoomDestroyed {
+        /// The room, which no longer exists.
+        room: crate::ids::RoomId,
+        /// Currency refunded.
+        refund: crate::units::Milli,
+    },
     /// An elevator was built (GAME_RULES § 1.2).
     ElevatorBuilt {
         /// The new elevator.

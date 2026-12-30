@@ -207,6 +207,13 @@ impl GameState {
         *stock -= cost;
     }
 
+    /// Adds `amount` to the currency.
+    pub(crate) fn earn(&mut self, registry: &Registry, amount: Milli) {
+        let currency = &registry.rules().currency;
+        let stock = self.stocks.entry(currency.clone()).or_insert(Milli::ZERO);
+        *stock += amount;
+    }
+
     /// Hands out a new instance identifier: strictly increasing, never reused.
     pub(crate) fn next_id(&mut self) -> u32 {
         let id = self.next_id;

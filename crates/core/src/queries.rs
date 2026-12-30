@@ -5,7 +5,7 @@
 use crate::commands::{build_elevator, build_room};
 use crate::data::Registry;
 use crate::error::CommandError;
-use crate::ids::ContentId;
+use crate::ids::{ContentId, RoomId};
 use crate::model::Cell;
 use crate::state::GameState;
 use crate::units::Milli;
@@ -28,6 +28,27 @@ pub fn build_cost(state: &GameState, registry: &Registry, def: &ContentId) -> Op
 #[must_use]
 pub fn elevator_cost(registry: &Registry) -> Milli {
     registry.rules().elevator_cost
+}
+
+/// Cost of raising `room` to its next level (GAME_RULES § 1.4):
+/// `upgrade_cost(next level) × modules`. `None` for an unknown room or one at the last level.
+#[must_use]
+pub fn upgrade_cost(state: &GameState, registry: &Registry, room: RoomId) -> Option<Milli> {
+    let instance = state.room(room)?;
+    let def = registry.room(instance.def())?;
+    let per_module = *def.upgrade_cost.get(instance.level().checked_add(1)?)?;
+    Some(per_module * i64::from(instance.modules()))
+}
+
+/// Currency given back when `room` is destroyed (GAME_RULES § 1.4): `refund_percent` of the
+/// current build cost of a module of its type ([`build_cost`]), times its modules, rounded
+/// down to a whole unit (see docs/QUESTIONS.md Q-009). `None` for an unknown room.
+#[must_use]
+pub fn destroy_refund(state: &GameState, registry: &Registry, room: RoomId) -> Option<Milli> {
+    let instance = state.room(room)?;
+    let module_cost = build_cost(state, registry, instance.def())?;
+    let total = (module_cost * i64::from(instance.modules())).scale_bp(registry.rules().refund);
+    Some(Milli::from_units(total.whole_units()))
 }
 
 /// Cells where a room of one module can start (leftmost cell), following the placement
@@ -98,6 +119,35 @@ mod tests {
             None
         );
         assert_eq!(elevator_cost(sim.registry()), units(50));
+    }
+
+    #[test]
+    fn upgrade_cost_and_refund_of_a_room() {
+        let mut sim = fixture_sim("test_minimal");
+        sim.apply(Command::BuildRoom {
+            def: id("test:generator"),
+            floor: 0,
+            column: 4,
+        })
+        .unwrap();
+        let room = RoomId(3);
+        // Level 1 to 2: 400 × 1 module.
+        assert_eq!(
+            upgrade_cost(sim.state(), sim.registry(), room),
+            Some(units(400))
+        );
+        // 50 % of (100 + 25 × 1) = 62.5, rounded down to 62.
+        assert_eq!(
+            destroy_refund(sim.state(), sim.registry(), room),
+            Some(units(62))
+        );
+        assert_eq!(upgrade_cost(sim.state(), sim.registry(), RoomId(99)), None);
+        assert_eq!(
+            destroy_refund(sim.state(), sim.registry(), RoomId(99)),
+            None
+        );
+        sim.state_mut().rooms.get_mut(&room).unwrap().level = 3;
+        assert_eq!(upgrade_cost(sim.state(), sim.registry(), room), None);
     }
 
     #[test]

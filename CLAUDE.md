@@ -140,8 +140,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 0 — Fondations (T0.11 à T0.13) et Phase 1 — Le cœur (en parallèle)
-- **Dernière tâche terminée :** T1.03 — Fusion des salles
-- **Prochaine tâche :** T1.04 — Améliorer et détruire une salle (T0.11 en parallèle)
+- **Dernière tâche terminée :** T1.04 — Améliorer et détruire une salle
+- **Prochaine tâche :** T1.05 — Modèle des résidents et génération (T0.11 en parallèle)
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - Rust est figé en 1.100.1 (ADR-001) ; les versions de Godot et godot-rust seront figées en T0.11 (ADR-001, ADR-010) ;
@@ -152,6 +152,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - Q-006 (valeurs du pack `base` non fixées par `GAME_RULES.md` : tables d'incidents, piles bonus, `xp_reward`, amélioration du sas) est ouverte ; le pack `base` applique les choix provisoires qu'elle décrit ;
   - les sprites de `packs/base/assets/` sont des placeholders générés : après un changement des chemins de sprites ou d'icônes dans les données, relancer `python3 tools/make_placeholders.py` ;
   - `crates/core/tests/fixtures/packs/test_unmergeable/` est une copie de `test_minimal` avec une salle `test:lounge` (`mergeable: false`) : à garder alignée sur `test_minimal` ;
+  - le refus de destruction pendant un incident (T1.04) et l'affectation au-delà de la capacité pendant un incident (T1.06) sont reportés à T1.12, qui crée les incidents ;
+  - Q-009 (remboursement d'une salle de plusieurs modules, destruction des monte-charges) est ouverte ;
   - Q-008 (choix de fusion quand les trois salles dépassent 3 modules, salle conservée) est ouverte ;
   - `crates/core/tests/fixtures/packs/test_minimal/` est le pack de test de référence des tests du core (identifiants `test:*`, mêmes valeurs que `base` à sa création, mais indépendant de l'équilibrage) ;
   - `Command::TestAdjustStock` (et son événement et son erreur) n'existe qu'avec la fonction `test-support` ; il reste un `#[allow(dead_code)]` provisoire sur `TickContext::rng` (`systems/mod.rs`), à retirer par le premier tirage d'un système ou d'une commande (T1.07) ;

@@ -2,6 +2,7 @@
 //!
 //! Enriched at each phase with the new commands and systems (docs/QUALITY.md § 2).
 
+use openshelter_core::ids::RoomId;
 use openshelter_core::test_support::{fixture_registry, id, units};
 use openshelter_core::units::Ms;
 use openshelter_core::{Command, Simulation};
@@ -41,6 +42,15 @@ fn scenario() -> Vec<TimedCommand> {
         (Ms::from_seconds(30), build("test:kitchen", 4, 1)),
         // Refused (not adjacent).
         (Ms::from_seconds(40), build("test:kitchen", 20, 5)),
+        (Ms::from_seconds(50), build("test:generator", 7, 0)),
+        (
+            Ms::from_seconds(60),
+            Command::UpgradeRoom { room: RoomId(3) },
+        ),
+        (
+            Ms::from_seconds(70),
+            Command::DestroyRoom { room: RoomId(5) },
+        ),
         (Ms::from_seconds(90), adjust("test:water", -5)),
         (Ms::from_seconds(600), adjust("test:cells", 100)),
         // Refused (unknown resource): must not change anything either.

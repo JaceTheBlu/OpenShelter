@@ -72,6 +72,14 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-009 — Remboursement d'une salle de plusieurs modules, destruction des monte-charges
+- Statut : open
+- Posée par : T1.04 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 1.4 rembourse « `refund_percent` du coût de construction actuel du module », sans préciser le cas d'une salle de 2 ou 3 modules, ni si les monte-charges peuvent être détruits (aucune commande prévue par `docs/ARCHITECTURE.md` § 3.4). T1.04 applique : remboursement = `refund_percent` × coût actuel d'un module du type (`build_cost_base + build_cost_step × modules existants`, la salle détruite comprise) × nombre de modules, arrondi à l'unité inférieure ; pas de destruction de monte-charge.
+- Options envisagées : (1) A. Choix actuel / B. Somme des coûts des modules comme s'ils étaient retirés un par un / C. Un seul module remboursé ; (2) A. Pas de destruction / B. Commande `DestroyElevator` avec les mêmes règles de connexité
+- Réponse :
+- Reporté dans :
+
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
 - Statut : answered
 - Posée par : T0.10 (2026-12-30)

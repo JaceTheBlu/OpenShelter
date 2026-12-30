@@ -8,15 +8,17 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::Registry;
 use crate::error::CommandError;
-use crate::ids::ContentId;
+use crate::ids::{ContentId, RoomId};
 use crate::state::GameState;
 use crate::systems::TickContext;
 
 pub(crate) mod build_elevator;
 pub(crate) mod build_room;
+mod destroy_room;
 mod merge;
 #[cfg(any(test, feature = "test-support"))]
 mod test_adjust_stock;
+mod upgrade_room;
 
 /// An action of the player, serialized with a `type` field in `snake_case`
 /// (`{"type": "build_room", "def": "base:generator", "floor": 2, "column": 4}`).
@@ -39,6 +41,16 @@ pub enum Command {
         floor: u8,
         /// Column.
         column: u8,
+    },
+    /// Raises `room` by one level (GAME_RULES § 1.4 and § 1.5).
+    UpgradeRoom {
+        /// Room.
+        room: RoomId,
+    },
+    /// Destroys `room` with a partial refund (GAME_RULES § 1.4).
+    DestroyRoom {
+        /// Room.
+        room: RoomId,
     },
     /// Test only: adds `amount` (negative: removes) to the stock of `resource`.
     #[cfg(any(test, feature = "test-support"))]
@@ -65,6 +77,8 @@ pub(crate) fn validate(
         Command::BuildElevator { floor, column } => {
             build_elevator::validate(state, registry, column, floor)
         }
+        Command::UpgradeRoom { room } => upgrade_room::validate(state, registry, room),
+        Command::DestroyRoom { room } => destroy_room::validate(state, registry, room),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { ref resource, .. } => {
             test_adjust_stock::validate(state, registry, resource)
@@ -77,6 +91,8 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
     match command {
         Command::BuildRoom { def, floor, column } => build_room::execute(ctx, def, column, floor),
         Command::BuildElevator { floor, column } => build_elevator::execute(ctx, column, floor),
+        Command::UpgradeRoom { room } => upgrade_room::execute(ctx, room),
+        Command::DestroyRoom { room } => destroy_room::execute(ctx, room),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { resource, amount } => {
             test_adjust_stock::execute(ctx, resource, amount);

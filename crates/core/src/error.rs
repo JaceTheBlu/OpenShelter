@@ -332,6 +332,42 @@ pub enum CommandError {
         /// Floor asked.
         floor: u8,
     },
+    /// No room of the shelter has this identifier.
+    #[error("unknown room {room:?}")]
+    UnknownRoom {
+        /// Identifier asked.
+        room: crate::ids::RoomId,
+    },
+    /// The room cannot be upgraded (the entrance in phase 1, GAME_RULES § 5.x).
+    #[error("room {room:?} cannot be upgraded")]
+    NotUpgradable {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// The room is already at the last level (GAME_RULES § 1.5).
+    #[error("room {room:?} is at the last level")]
+    MaxLevel {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// The room type cannot be destroyed (`destructible: false`).
+    #[error("room {room:?} cannot be destroyed")]
+    NotDestructible {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// The room still holds residents (GAME_RULES § 1.4).
+    #[error("room {room:?} still holds residents")]
+    RoomNotEmpty {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// Without the room, part of the shelter would be cut off from the entrance.
+    #[error("destroying room {room:?} would cut the shelter in two")]
+    WouldDisconnect {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
     /// The player does not have enough currency.
     #[error("{needed:?} needed, {available:?} available")]
     NotEnoughCurrency {
@@ -361,6 +397,12 @@ impl CommandError {
             Self::CellOccupied { .. } => "cell_occupied",
             Self::NotAdjacent { .. } => "not_adjacent",
             Self::NotEnoughCurrency { .. } => "not_enough_currency",
+            Self::UnknownRoom { .. } => "unknown_room",
+            Self::NotUpgradable { .. } => "not_upgradable",
+            Self::MaxLevel { .. } => "max_level",
+            Self::NotDestructible { .. } => "not_destructible",
+            Self::RoomNotEmpty { .. } => "room_not_empty",
+            Self::WouldDisconnect { .. } => "would_disconnect",
             #[cfg(any(test, feature = "test-support"))]
             Self::UnknownResource { .. } => "unknown_resource",
         }

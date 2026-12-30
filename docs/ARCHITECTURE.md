@@ -198,6 +198,8 @@ Commandes de jeu implémentées :
 |---|---|---|---|
 | `BuildRoom { def, floor, column }` | `build_room.rs` | `unknown_room_type`, `not_buildable` (sas), `room_locked`, `out_of_grid`, `cell_occupied`, `not_adjacent`, `not_enough_currency` | `RoomBuilt { room }` |
 | (fusion, `merge.rs`) | appelée après `BuildRoom` (et `UpgradeRoom`) | — | `RoomMerged { room, absorbed }` |
+| `UpgradeRoom { room }` | `upgrade_room.rs` | `unknown_room`, `not_upgradable` (sas, § 5.x), `max_level`, `not_enough_currency` | `RoomUpgraded { room, level }`, puis `RoomMerged` éventuel |
+| `DestroyRoom { room }` | `destroy_room.rs` | `unknown_room`, `not_destructible`, `room_not_empty`, `would_disconnect` (l'incident en cours arrive en T1.12) | `RoomDestroyed { room, refund }` |
 | `BuildElevator { floor, column }` | `build_elevator.rs` | `out_of_grid`, `cell_occupied`, `not_adjacent`, `not_enough_currency` | `ElevatorBuilt { elevator }` |
 `CommandError` est un enum (`thiserror`) avec une variante par cause (`CellOccupied`, `NotAdjacent`, `NotEnoughCurrency`, `RoomLocked`…). Chaque variante a un code stable en `snake_case` (méthode `code() -> &'static str`), traduit côté Godot (`error.<code>`).
 
@@ -249,9 +251,11 @@ Noms au passé. Le pont les convertit en `Dictionary` (`{"type": "room_built", "
 ### 3.10 Requêtes pour l'interface
 Les calculs dont l'UI a besoin (coût d'une construction, emplacements valides, risque d'accélération, temps restant) sont des **fonctions de requête** du core, dans `simulation.rs` ou `queries.rs`, en lecture seule. L'UI ne recalcule jamais une règle.
 
-`queries.rs` (fonctions publiques sur `&GameState` et `&Registry`) : `build_cost(state, registry, def)` (coût de la prochaine salle du type, § 1.4), `elevator_cost(registry)`, `room_placements(state)` et `elevator_placements(state)` (cellules où une salle d'un module, par sa cellule de gauche, ou un monte-charge peut être placé selon les règles de placement de § 1.2 ; le coût et le déblocage ne sont pas vérifiés, l'UI les affiche à part). Les commandes utilisent les mêmes fonctions de placement (une règle à un seul endroit).
+`queries.rs` (fonctions publiques sur `&GameState` et `&Registry`) : `build_cost(state, registry, def)` (coût de la prochaine salle du type, § 1.4), `elevator_cost(registry)`, `upgrade_cost(state, registry, room)` (coût du niveau suivant × modules, `None` au niveau 3), `destroy_refund(state, registry, room)`, `room_placements(state)` et `elevator_placements(state)` (cellules où une salle d'un module, par sa cellule de gauche, ou un monte-charge peut être placé selon les règles de placement de § 1.2 ; le coût et le déblocage ne sont pas vérifiés, l'UI les affiche à part). Les commandes utilisent les mêmes fonctions de placement (une règle à un seul endroit).
 
 Fusion (`commands/merge.rs`, § 1.3) : après une construction ou une amélioration, la salle fusionne avec sa voisine de gauche, puis avec celle de droite, si elles ont le même type, le même niveau, un type `mergeable` et 3 modules au plus ensemble. La salle d'identifiant le plus petit (la plus ancienne) est conservée : elle prend la colonne de gauche, la somme des modules et les résidents des deux ; l'autre disparaît (voir Q-008).
+
+Destruction (`commands/destroy_room.rs`) : la connexité est vérifiée par un parcours en largeur des occupants de la grille depuis le sas, sans la salle à détruire. Une salle est reliée à ce qui la touche sur son étage ; un monte-charge aussi aux monte-charges juste au-dessus et au-dessous (pas à une salle qui couvre sa colonne à l'étage voisin). Remboursement : `refund_percent` × coût actuel d'un module du type × modules, arrondi à l'unité inférieure (Q-009).
 
 ### 3.11 Modèle de la partie (`model/`, `state.rs`)
 

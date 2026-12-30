@@ -124,7 +124,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.01 | Modèle de la grille et des salles | T0.09 | done |
 | T1.02 | Construire une salle et un monte-charge | T1.01, T0.10 | done |
 | T1.03 | Fusion des salles | T1.02 | done |
-| T1.04 | Améliorer et détruire une salle | T1.03 | todo |
+| T1.04 | Améliorer et détruire une salle | T1.03 | done |
 | T1.05 | Modèle des résidents et génération | T0.09, T0.10 | todo |
 | T1.06 | Affectation des résidents | T1.02, T1.05 | todo |
 | T1.07 | Cycle de production et collecte | T1.06 | todo |
@@ -165,6 +165,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 
 ### T1.04 — Améliorer et détruire
 - **Acceptation :** coût par module (§ 1.4) ; niveau max 3 ; destruction avec remboursement, refusée si résidents, incident ou si elle coupe l'abri en deux (parcours en largeur, test dédié).
+- **Note :** les incidents n'existent qu'à partir de T1.12 : le refus « incident en cours » (avec sa variante de `CommandError` et son test) est ajouté par T1.12.
 
 ### T1.05 — Résidents
 - **Fichiers :** `model/resident.rs`, `systems/resident_factory.rs` + tests.
@@ -194,7 +195,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 
 ### T1.12 — Incidents de salle
 - **Fichiers :** `systems/incidents.rs`, `systems/combat.rs`, `model/incident.rs` + tests.
-- **Acceptation :** § 6.1 et 6.2 pour `kind: room` ; extension aux salles adjacentes ; délai de grâce ; un seul incident aléatoire à la fois ; XP à la résolution.
+- **Acceptation :** § 6.1 et 6.2 pour `kind: room` ; extension aux salles adjacentes ; délai de grâce ; un seul incident aléatoire à la fois ; XP à la résolution ; destruction refusée pendant un incident (reporté de T1.04) ; affectation au-delà de la capacité pendant un incident (reporté de T1.06).
 
 ### T1.13 — Pillards
 - **Acceptation :** § 6.3 ; porte avec santé ; déplacement de salle en salle ; vol de piles ; tests d'un raid repoussé et d'un raid non repoussé.

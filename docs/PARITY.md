@@ -17,8 +17,8 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 | P-002 | Construire une salle | Construction | `BuildRoomCommand` | T1.02 | done |
 | P-003 | Ascenseurs | Elevator | Monte-charge | T1.02 | done |
 | P-004 | Fusion jusqu'à 3 de large | Merge | Fusion 1 à 3 modules | T1.03 | done |
-| P-005 | 3 niveaux d'amélioration | Upgrade | 3 niveaux | T1.04 | todo |
-| P-006 | Détruire une salle | Destroy | Destruction avec remboursement | T1.04 | todo |
+| P-005 | 3 niveaux d'amélioration | Upgrade | 3 niveaux | T1.04 | done |
+| P-006 | Détruire une salle | Destroy | Destruction avec remboursement | T1.04 | done |
 | P-007 | Trois ressources vitales | Power, Water, Food | Énergie, eau, nourriture | T1.07 | todo |
 | P-008 | Monnaie | Caps | Piles | T1.07 | todo |
 | P-009 | Collecte manuelle de la production | Collect | Collecte, piles bonus | T1.07 | todo |
