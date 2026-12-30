@@ -6,4 +6,4 @@ Licences acceptées : CC0, CC-BY, CC-BY-SA, OFL (polices). Voir `docs/CONVENTION
 
 | Fichier ou dossier | Auteur | Licence | Source |
 |---|---|---|---|
-| (aucun asset pour l'instant) | | | |
+| `packs/base/assets/` (sprites placeholders : salles, icônes de ressources et d'aptitudes, effets d'incidents) | Contributeurs OpenShelter | CC0 1.0 | Générés par `tools/make_placeholders.py` |

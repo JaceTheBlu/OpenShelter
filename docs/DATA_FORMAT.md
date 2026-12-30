@@ -31,6 +31,7 @@ packs/base/
 │   └── en.json
 └── assets/
     ├── rooms/
+    ├── incidents/
     ├── residents/
     └── ui/
 ```

@@ -1,0 +1,52 @@
+{
+  "id": "water_plant",
+  "name_key": "room.water_plant.name",
+  "description_key": "room.water_plant.description",
+  "category": "production",
+  "unlock_population": 0,
+  "residents_per_module": 2,
+  "build_cost_base": 100,
+  "build_cost_step": 25,
+  "upgrade_cost": [
+    0,
+    400,
+    1200
+  ],
+  "power_per_hour": [
+    3,
+    4,
+    5
+  ],
+  "aptitude": "acuity",
+  "production": {
+    "resource": "water",
+    "output": [
+      9,
+      12,
+      15
+    ],
+    "base_cycle_seconds": [
+      32,
+      30,
+      28
+    ],
+    "aptitude_weight": 10
+  },
+  "sprites": {
+    "1": [
+      "assets/rooms/water_plant_l1_w1.png",
+      "assets/rooms/water_plant_l1_w2.png",
+      "assets/rooms/water_plant_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/water_plant_l2_w1.png",
+      "assets/rooms/water_plant_l2_w2.png",
+      "assets/rooms/water_plant_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/water_plant_l3_w1.png",
+      "assets/rooms/water_plant_l3_w2.png",
+      "assets/rooms/water_plant_l3_w3.png"
+    ]
+  }
+}

@@ -17,6 +17,10 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Structures `Raw*` du format des packs (`crates/core/src/data/raw.rs`, champs inconnus refusés, décimaux gardés sous forme de texte), sous-commande `openshelter-cli schema` (et `--check`), schémas JSON générés dans `schemas/` (T0.07).
 - Chargement des packs (`data::load_packs`) : lecture, tri par dépendances, conversion en définitions (`Milli`, `Ms`, `Bp`, identifiants complétés), validation croisée avec erreurs regroupées (`DataError`), avertissements de traduction, `Registry` immuable ; sous-commande `openshelter-cli validate` ; fixtures `valid_*` et `invalid_*` (une par règle) (T0.08).
 - `GameState` (temps, identifiants croissants, stocks, hash FNV-1a de la sérialisation JSON canonique), `Simulation` (`new_game`, `advance` par pas de 100 ms, `apply`, `drain_events`, `state`), `Command` et `SimEvent` sérialisés avec `type` en `snake_case`, `CommandError::code()`, systèmes (`TickContext`, système `time`), utilitaires de test (fonction `test-support`) (T0.09).
+- Sous-commande `openshelter-cli simulate` (résumé de l'état après N heures), `tools/make_placeholders.py` (sprites placeholders générés depuis les données du pack, bibliothèque standard Python uniquement), pack de test `test_minimal`, test de déterminisme sur 1 heure (T0.10).
+
+### Données
+- Pack `base` de la phase 1 (`packs/base/`) : manifeste et `rules`, 4 ressources, 7 aptitudes, 6 salles et 3 incidents selon `docs/GAME_RULES.md` § 5 et § 6, noms (58 prénoms par liste, 105 noms de famille), localisation fr/en, sprites placeholders (T0.10).
 
 ### Modifié
 - Architecture : simulation en Rust (`openshelter-core`) et affichage en Godot 4 via GDExtension (godot-rust), à la place du tout GDScript. Conventions, qualité, performance, décisions (ADR-001, 008, 010, 011) et phase 0 du plan de dev mis à jour.

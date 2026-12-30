@@ -55,3 +55,17 @@ Format :
 - Options envisagées : A. Erreur (choix actuel) / B. Le dernier pack dans l'ordre de chargement l'emporte / C. Bornes uniquement dans `rules`
 - Réponse :
 - Reporté dans :
+
+## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
+- Statut : open
+- Posée par : T0.10 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 5 et § 6 ne donnent pas toutes les valeurs des fichiers du pack `base`. Choix provisoires de T0.10, à confirmer ou corriger :
+  1. Tables `random_incidents` et `rush_incidents` : seul le générateur en a, reprises de l'exemple de `docs/DATA_FORMAT.md` § 5 (aléatoire : incendie 3, rats 1 ; accélération : incendie 1). Station d'eau, cuisine, dortoir, entrepôt et sas n'en ont pas : aucun incident aléatoire n'y démarre, et la station d'eau et la cuisine ne peuvent pas être accélérées (table d'accélération vide).
+  2. `bonus_cells` : `[5, 8, 12]` pour le générateur (exemple de `DATA_FORMAT.md`), absent (donc `[0, 0, 0]`, Q-004) pour la station d'eau et la cuisine.
+  3. `xp_reward` : 20 pour l'incendie (exemple de `DATA_FORMAT.md`), 0 (défaut) pour les rats et les pillards.
+  4. `upgrade_cost` du sas : `[0, 400, 1200]`, en lisant « pour toutes les salles ci-dessus » de § 5 au pied de la lettre, alors que la colonne « coût » du sas est « — ».
+  5. `steal_per_second` des pillards : 2, comme `rules.raid_steal_per_second` ; la même valeur est donc à deux endroits. Laquelle fait foi ?
+  6. Pas d'effet sonore (`sound`) pour les incidents : aucun son n'existe encore.
+- Options envisagées : compléter `docs/GAME_RULES.md` § 5 et § 6 avec ces valeurs (ou d'autres), et supprimer le doublon du point 5.
+- Réponse :
+- Reporté dans :

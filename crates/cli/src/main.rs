@@ -6,6 +6,7 @@
 
 mod forbidden;
 mod schema;
+mod simulate;
 mod validate;
 
 use std::fs;
@@ -17,6 +18,8 @@ use clap::{Parser, Subcommand};
 
 /// Default location of the terms file, relative to the scanned root.
 const DEFAULT_TERMS_FILE: &str = "tools/forbidden_terms.txt";
+/// Default packs directory.
+const DEFAULT_PACKS_DIR: &str = "packs";
 /// Default directory of the generated JSON Schemas.
 const DEFAULT_SCHEMA_DIR: &str = "schemas";
 
@@ -49,6 +52,18 @@ enum Command {
         #[arg(long)]
         check: bool,
     },
+    /// Simulates a new game without display and prints a summary of the state.
+    Simulate {
+        /// Game hours to simulate.
+        #[arg(long, default_value_t = 1)]
+        hours: u64,
+        /// Random seed of the game.
+        #[arg(long, default_value_t = 0)]
+        seed: u64,
+        /// Packs directory.
+        #[arg(long, default_value = DEFAULT_PACKS_DIR)]
+        packs: PathBuf,
+    },
     /// Loads a packs directory and lists every problem (`docs/DATA_FORMAT.md`). Fails on error.
     Validate {
         /// Packs directory (one sub-directory per pack).
@@ -61,6 +76,7 @@ fn main() -> Result<ExitCode> {
         Command::Forbidden { root, terms } => run_forbidden(&root, terms),
         Command::Schema { dir, check } => run_schema(&dir, check),
         Command::Validate { dir } => Ok(validate::run(&dir)),
+        Command::Simulate { hours, seed, packs } => simulate::run(&packs, hours, seed),
     }
 }
 

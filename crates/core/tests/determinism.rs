@@ -1,0 +1,74 @@
+//! Same seed, same pack and same timed commands give the same state, byte for byte.
+//!
+//! Enriched at each phase with the new commands and systems (docs/QUALITY.md § 2).
+
+use openshelter_core::test_support::{fixture_registry, id, units};
+use openshelter_core::units::Ms;
+use openshelter_core::{Command, Simulation};
+
+/// One hour of game time.
+const ONE_HOUR: Ms = Ms::from_seconds(3_600);
+
+/// A command and the game time at which it is applied.
+type TimedCommand = (Ms, Command);
+
+fn adjust(resource: &str, amount: i64) -> Command {
+    Command::TestAdjustStock {
+        resource: id(resource),
+        amount: units(amount),
+    }
+}
+
+fn scenario() -> Vec<TimedCommand> {
+    vec![
+        (Ms::ZERO, adjust("test:food", 10)),
+        (Ms::from_seconds(90), adjust("test:water", -5)),
+        (Ms::from_seconds(600), adjust("test:cells", 100)),
+        // Refused (unknown resource): must not change anything either.
+        (Ms::from_seconds(1_200), adjust("test:gold", 1)),
+        (Ms::from_seconds(3_000), adjust("test:power", 7)),
+    ]
+}
+
+/// Runs one hour on the `test_minimal` fixture, advancing by `frame` at a time and
+/// applying each command as soon as its time is reached.
+fn run(seed: u64, commands: &[TimedCommand], frame: Ms) -> Simulation {
+    let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed).unwrap();
+    let mut pending = commands.iter().peekable();
+    while sim.state().time() < ONE_HOUR {
+        while let Some((_, command)) = pending.next_if(|(at, _)| *at <= sim.state().time()) {
+            let _ = sim.apply(command.clone());
+        }
+        sim.advance(frame);
+        sim.drain_events();
+    }
+    sim
+}
+
+#[test]
+fn same_seed_and_commands_give_the_same_hash_after_one_hour() {
+    let frame = Ms::from_millis(16);
+    let a = run(42, &scenario(), frame);
+    let b = run(42, &scenario(), frame);
+    assert!(a.state().time() >= ONE_HOUR);
+    assert_eq!(a.state().hash(), b.state().hash());
+    assert_eq!(a.state(), b.state());
+    assert_eq!(a.rng(), b.rng());
+}
+
+#[test]
+fn frame_length_does_not_change_the_result() {
+    let a = run(42, &scenario(), Ms::from_millis(16));
+    let b = run(42, &scenario(), Ms::from_millis(100));
+    assert_eq!(a.state().hash(), b.state().hash());
+}
+
+#[test]
+fn other_commands_give_another_hash() {
+    let frame = Ms::from_millis(100);
+    let mut commands = scenario();
+    commands.push((Ms::from_seconds(3_500), adjust("test:food", 1)));
+    let a = run(42, &scenario(), frame);
+    let b = run(42, &commands, frame);
+    assert_ne!(a.state().hash(), b.state().hash());
+}
