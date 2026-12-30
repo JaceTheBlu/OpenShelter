@@ -91,6 +91,7 @@ openshelter/
 │   ├── openshelter.gdextension   chemins vers les bibliothèques compilées
 │   ├── addons/gut/               GUT, version figée (ADR-010), non modifié
 │   ├── main.tscn / main.gd       possède le SimulationBridge, boucle principale
+│   ├── game_events.gd            bus de signaux (autoload GameEvents)
 │   ├── shelter_view/             rendu de l'abri
 │   ├── ui/                       écrans, panneaux, menus
 │   ├── camera/, audio/
@@ -320,6 +321,12 @@ Les JSON Schema de `schemas/` sont **générés** depuis les structures `raw` av
 - Une `RoomView` est liée à un identifiant de salle, pas à un objet.
 - Toute chaîne visible passe par `tr()`.
 - Les écrans (`ui/`) sont ouverts par un `ScreenManager`.
+- État d'implémentation (T0.13) :
+  - `main.tscn` / `main.gd` (classe `Main`) : au démarrage, `load_packs` sur `packs_path` (propriété exportée, défaut `res://../packs`, le dossier `packs/` du dépôt) ; en cas d'erreur, `ui/data_error_screen.tscn` (`DataErrorScreen`) liste chaque erreur (`fichier: champ: message`, messages du core non traduits) et la boucle ne tourne pas ; sinon `new_game` avec une graine tirée par `RandomNumberGenerator.randomize()` (le menu de partie arrive en T1.26), puis à chaque frame `advance()` avec le temps réel converti en millisecondes entières (la fraction de milliseconde est gardée pour la frame suivante), `drain_events()` et l'affichage du temps de jeu (`HH:MM:SS`, clé `ui.main.game_time`) ;
+  - le temps de jeu est lu dans `get_snapshot()` à chaque frame : permis tant que l'instantané ne contient ni salles ni résidents ; T1.17 le remplace par l'instantané incrémental (`docs/PERFORMANCE.md` § 5) ;
+  - `game_events.gd` (autoload `GameEvents`) : signaux `packs_load_failed(errors)`, `game_started`, `sim_event_received(event)`, émis seulement par `main.gd` ;
+  - il n'y a pas encore de `ScreenManager` : `main.gd` ajoute lui-même l'écran d'erreurs ;
+  - textes de l'interface : `godot/localization/ui.csv` (colonnes `keys,en,fr`), importé par Godot en `ui.en.translation` et `ui.fr.translation` (versionnés, déclarés dans `project.godot`).
 - GDScript entièrement typé (warnings `untyped_declaration`, `inferred_declaration`, `unsafe_*` en erreur dans `project.godot` ; les addons en sont exclus par Godot).
 
 ## 8. Compilation et plateformes

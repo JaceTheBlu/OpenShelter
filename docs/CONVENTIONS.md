@@ -70,7 +70,7 @@ La documentation en français n'utilise pas l'écriture inclusive (pas de point 
 
 - Format : `domaine.objet.champ` en `snake_case`.
 - Exemples : `room.generator.name`, `ui.build_menu.title`, `error.not_adjacent`.
-- Les clés de contenu sont déclarées dans le pack ; les clés de l'interface dans `godot/localization/`.
+- Les clés de contenu sont déclarées dans le pack ; les clés de l'interface dans `godot/localization/ui.csv` (une ligne par clé, colonnes `keys,en,fr`). Après un changement de ce fichier, l'import de Godot régénère `ui.en.translation` et `ui.fr.translation`, versionnés avec lui.
 - Chaque code d'erreur de commande (`CommandError::code()`) a une clé `error.<code>`.
 
 ## 3. Style Rust

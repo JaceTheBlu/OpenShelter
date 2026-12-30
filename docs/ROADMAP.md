@@ -32,7 +32,7 @@ Objectif : un dépôt où l'on peut écrire du Rust testé, charger un pack, fai
 | T0.10 | Pack `base` minimal, pack de test, test de déterminisme | T0.09 | done |
 | T0.11 | Projet Godot et pont GDExtension | T0.09 | done |
 | T0.12 | CI complète (pont multi-plateforme, Godot, GUT) | T0.11, T0.06 | done |
-| T0.13 | Scène principale, écran d'erreurs de données | T0.11, T0.10 | todo |
+| T0.13 | Scène principale, écran d'erreurs de données | T0.11, T0.10 | done |
 
 ### T0.01 — Workspace Cargo
 - **Fichiers :** `Cargo.toml` (workspace, `resolver = "2"`, `[workspace.package]`, `[workspace.lints]`, profils), `rust-toolchain.toml`, `crates/core`, `crates/cli`, `crates/godot` (squelettes vides qui compilent), `.gitignore` (`target/`, `godot/.godot/`), `.gitattributes`, `LICENSE` (placeholder selon ADR-005).
@@ -112,6 +112,7 @@ Objectif : un dépôt où l'on peut écrire du Rust testé, charger un pack, fai
 ### T0.13 — Scène principale
 - **Fichiers :** `godot/main.tscn`, `godot/main.gd`, `godot/game_events.gd` (autoload), `godot/ui/data_error_screen.tscn/.gd`.
 - **Acceptation :** au lancement, chargement des packs ; en cas d'erreur, écran listant les erreurs ; sinon, une scène vide qui appelle `advance()` à chaque frame et affiche le temps de jeu écoulé.
+- **Réalisé :** en plus, `godot/localization/ui.csv` (textes de l'interface en et fr) et le test GUT `godot/tests/test_main_scene.gd`.
 
 ---
 

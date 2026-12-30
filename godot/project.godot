@@ -7,6 +7,11 @@ config_version=5
 
 config/name="OpenShelter"
 config/features=PackedStringArray("4.8")
+run/main_scene="res://main.tscn"
+
+[autoload]
+
+GameEvents="*res://game_events.gd"
 
 [debug]
 
@@ -16,3 +21,12 @@ gdscript/warnings/unsafe_property_access=2
 gdscript/warnings/unsafe_method_access=2
 gdscript/warnings/unsafe_cast=2
 gdscript/warnings/unsafe_call_argument=2
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://localization/ui.en.translation", "res://localization/ui.fr.translation")

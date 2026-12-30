@@ -139,14 +139,16 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 
 > À mettre à jour à la fin de chaque tâche.
 
-- **Phase en cours :** Phase 0 — Fondations
-- **Dernière tâche terminée :** T0.12 — CI complète
-- **Prochaine tâche :** T0.13 — Scène principale, écran d'erreurs de données
+- **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
+- **Dernière tâche terminée :** T0.13 — Scène principale, écran d'erreurs de données
+- **Prochaine tâche :** T1.01 — Modèle de la grille et des salles (et les tâches de phase 1 dont les dépendances sont faites)
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
   - le pont (`crates/godot`) : `session.rs` est testé par `cargo test`, `bridge.rs` et la partie `Variant` de `convert.rs` seulement par GUT (`./tools/test_godot.sh`, qui exige Godot : variable `GODOT` ou `godot` dans le `PATH`) ;
   - sans la fonction `test-support`, `Command` n'a encore aucune variante : jusqu'à T1.02, toute commande envoyée par Godot est refusée (`malformed_command`) ; les tests Rust du pont activent `test-support` (dépendance de développement) ;
+  - `main.gd` lit le temps de jeu dans `get_snapshot()` à chaque frame : à remplacer par l'instantané incrémental en T1.17 ; il charge `res://../packs` (dossier du dépôt), le chemin des packs d'un jeu exporté reste à décider (T1.28 et suivantes) ;
+  - textes de l'interface dans `godot/localization/ui.csv` ; les fichiers `.translation` générés à côté sont versionnés (relancer l'import de Godot après une modification) ;
   - `godot/addons/gut/` est gardé tel que publié : exclu de gdformat et gdlint, warnings GDScript des addons ignorés par Godot ;
   - la CI (`.github/workflows/ci.yml`, jobs `rust`, `bridge` sur trois systèmes, `godot`) n'a pas encore tourné sur GitHub : seule sa syntaxe YAML a été validée (le téléchargement de Godot et la vérification SHA-512 ont été essayés à la main) ;
   - `schemas/` est généré : après tout changement d'une structure `Raw*`, lancer `cargo run -p openshelter-cli -- schema` ;
