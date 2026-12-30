@@ -1,0 +1,2 @@
+# Python development tools (docs/DECISIONS.md ADR-011). Install: pip install -r requirements-dev.txt
+gdtoolkit==4.8.0

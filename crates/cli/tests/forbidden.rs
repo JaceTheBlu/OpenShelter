@@ -93,11 +93,27 @@ fn documentation_and_generated_paths_are_excluded() {
         "docs/PARITY.md",
         "target/debug/out.txt",
         ".git/config",
+        "godot/.godot/editor/cache.cfg",
+        "godot/addons/gut/fonts/OFL.txt",
     ] {
         write(&root, excluded, b"zorblax\n");
     }
     let (success, stdout) = run(&root);
     assert!(success, "{stdout}");
+}
+
+#[test]
+fn rest_of_the_godot_addons_is_scanned() {
+    let root = fresh_dir("forbidden_addons");
+    write(&root, "tools/forbidden_terms.txt", TERMS.as_bytes());
+    write(&root, "godot/addons/gut/fonts/OFL.txt", b"zorblax\n");
+    write(&root, "godot/addons/gut/gut.gd", b"zorblax\n");
+    let (success, stdout) = run(&root);
+    assert!(!success);
+    assert_eq!(
+        stdout.lines().next(),
+        Some("godot/addons/gut/gut.gd:1: forbidden term `zorblax`")
+    );
 }
 
 #[test]

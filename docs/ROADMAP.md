@@ -30,7 +30,7 @@ Objectif : un dépôt où l'on peut écrire du Rust testé, charger un pack, fai
 | T0.08 | Chargement, conversion, validation, `Registry` | T0.07 | done |
 | T0.09 | `GameState`, `Simulation` vide, boucle de pas, `Command`, `SimEvent` | T0.05, T0.08 | done |
 | T0.10 | Pack `base` minimal, pack de test, test de déterminisme | T0.09 | done |
-| T0.11 | Projet Godot et pont GDExtension | T0.09 | todo |
+| T0.11 | Projet Godot et pont GDExtension | T0.09 | done |
 | T0.12 | CI complète (pont multi-plateforme, Godot, GUT) | T0.11, T0.06 | todo |
 | T0.13 | Scène principale, écran d'erreurs de données | T0.11, T0.10 | todo |
 
@@ -97,6 +97,7 @@ Objectif : un dépôt où l'on peut écrire du Rust testé, charger un pack, fai
 
 ### T0.11 — Projet Godot et pont
 - **Fichiers :** `godot/project.godot`, `.godot-version`, `godot/openshelter.gdextension`, `crates/godot/src/{lib.rs, bridge.rs, convert.rs}`, `tools/build.sh`, `godot/addons/gut/` (version figée), `tools/test_godot.sh`, `godot/tests/test_bridge_smoke.gd`, `gdlintrc`, `requirements-dev.txt` (gdtoolkit).
+- **Réalisé :** en plus, `crates/godot/src/session.rs` (partie du pont sans type Godot, testable par `cargo test`) et `gdformatrc` (exclusion des addons).
 - **Acceptation :**
   - Version de Godot et version exacte du crate `godot` figées et notées dans ADR-001 et ADR-010.
   - Warnings GDScript `untyped_declaration`, `inferred_declaration`, `unsafe_*` réglés sur Error.

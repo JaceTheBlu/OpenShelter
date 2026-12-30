@@ -12,7 +12,15 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+# `api-4-7`: newest API level of this godot-rust version; an extension built for it runs
+# on later Godot 4 minor versions (forward compatibility, ADR-010).
+godot = { workspace = true, features = ["api-4-7"] }
 openshelter-core.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+openshelter-core = { path = "../core", features = ["test-support"] }
 
 [lints]
 workspace = true

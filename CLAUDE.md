@@ -18,7 +18,7 @@ Plan complet : `docs/ROADMAP.md`. État de la parité : `docs/PARITY.md`.
 
 1. **Aucun contenu de Fallout Shelter ni de la licence Fallout.** Interdits dans le code, les données, les noms de fichiers, les commentaires, les commits, les assets et les textes du jeu :
    `Fallout`, `Vault` (au sens abri), `Vault-Tec`, `Vault Boy`, `Pip-Boy`, `S.P.E.C.I.A.L.` (et l'acronyme `SPECIAL`), `Nuka`, `Quantum`, `caps`/`capsules` (comme monnaie), `Stimpak`, `RadAway`, `Mr Handy`, `lunchbox`, `Deathclaw`, `ghoul`, `radroach`, `molerat`, `Brotherhood`, `Overseer`, `dweller`, et tout nom de personnage, lieu, objet ou quête de la licence.
-   Ces noms ne peuvent apparaître **que dans la documentation** (`CLAUDE.md`, `README.md`, `docs/`), pour décrire la parité ou les interdits. La CI les cherche dans tout le reste du dépôt (`openshelter-cli forbidden`, règles dans `tools/forbidden_terms.txt`, dont l'en-tête décrit le format ; tout terme ajouté ici y est ajouté aussi). Les tests de cet outil utilisent des mots inventés, jamais les vrais termes.
+   Ces noms ne peuvent apparaître **que dans la documentation** (`CLAUDE.md`, `README.md`, `docs/`), pour décrire la parité ou les interdits. Seule autre exception : le texte de licence d'une police tierce, non modifiable (`godot/addons/gut/fonts/OFL.txt`, dont le texte juridique contient un mot de la liste) ; le reste des addons est vérifié. La CI les cherche dans tout le reste du dépôt (`openshelter-cli forbidden`, règles dans `tools/forbidden_terms.txt`, dont l'en-tête décrit le format ; tout terme ajouté ici y est ajouté aussi). Les tests de cet outil utilisent des mots inventés, jamais les vrais termes.
    Aucune valeur d'équilibrage copiée depuis des wikis ou du datamining : nos valeurs sont dans `docs/GAME_RULES.md`.
    Aucun asset (image, son, police) qui ne soit pas sous licence compatible (CC0, CC-BY, CC-BY-SA, OFL) et listé dans `CREDITS.md`.
 2. **Séparation des couches.**
@@ -63,7 +63,7 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 
 ## 5. Commandes
 
-> Rust : la version de `rust-toolchain.toml` est installée automatiquement par `rustup`. Godot : commande `godot`, version de `.godot-version`.
+> Rust : la version de `rust-toolchain.toml` est installée automatiquement par `rustup`. Godot : commande `godot`, version de `.godot-version` (build officiel, depuis les releases GitHub de Godot) ; si l'exécutable n'est pas dans le `PATH` sous ce nom, le désigner par la variable `GODOT` (`GODOT=/chemin/vers/godot ./tools/check.sh`). Outils Python : `pip install -r requirements-dev.txt`.
 
 | Action | Commande |
 |---|---|
@@ -78,13 +78,13 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 | Simuler sans affichage | `cargo run -p openshelter-cli -- simulate --hours 2 --seed 42` (option `--packs <dossier>`, défaut `packs`) |
 | Régénérer les sprites placeholders | `python3 tools/make_placeholders.py [dossier_du_pack]` (défaut `packs/base`) |
 | Compiler le pont pour Godot | `./tools/build.sh debug` |
-| Tests Godot (fumée) | `./tools/test_godot.sh` |
+| Tests Godot (fumée, headless) | `./tools/test_godot.sh` (exécutable : `$GODOT`, sinon `godot`) |
 | Lint GDScript | `gdformat --check godot && gdlint godot` |
 | Contrôle complet (avant chaque commit) | `./tools/check.sh` |
 | Lancer le jeu | `./tools/build.sh debug && godot --path godot` |
 | Benchmarks | `cargo bench -p openshelter-core` |
 
-`tools/check.sh` = `cargo fmt --check` + clippy + tests Rust + `cargo deny check` + validation des packs + schémas à jour + termes interdits + build du pont + lint GDScript + tests Godot. Si un de ces scripts n'existe pas encore, c'est que la tâche T0.x correspondante n'est pas faite : `check.sh` saute alors l'étape avec un message `--> skipped: …` qui nomme la tâche. Un outil manquant pour une étape qui existe (`cargo-deny`, `gdformat`…) est une erreur.
+`tools/check.sh` = `cargo fmt --check` + clippy + tests Rust + `cargo deny check` + validation des packs + schémas à jour + termes interdits + build du pont + lint GDScript + tests Godot. Si un de ces scripts n'existe pas encore, c'est que la tâche T0.x correspondante n'est pas faite : `check.sh` saute alors l'étape avec un message `--> skipped: …` qui nomme la tâche. Un outil manquant pour une étape qui existe (`cargo-deny`, `gdformat`, Godot…) est une erreur.
 
 Installer `cargo-deny` : `cargo install cargo-deny --locked`. `cargo deny check` télécharge la base d'avis de sécurité RustSec (accès réseau nécessaire).
 
@@ -140,13 +140,15 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 0 — Fondations
-- **Dernière tâche terminée :** T0.10 — Pack `base` minimal, pack de test, test de déterminisme
-- **Prochaine tâche :** T0.11 — Projet Godot et pont GDExtension
+- **Dernière tâche terminée :** T0.11 — Projet Godot et pont GDExtension
+- **Prochaine tâche :** T0.12 — CI complète
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
-  - Rust est figé en 1.100.1 (ADR-001) ; les versions de Godot et godot-rust seront figées en T0.11 (ADR-001, ADR-010) ;
+  - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
+  - le pont (`crates/godot`) : `session.rs` est testé par `cargo test`, `bridge.rs` et la partie `Variant` de `convert.rs` seulement par GUT (`./tools/test_godot.sh`, qui exige Godot : variable `GODOT` ou `godot` dans le `PATH`) ;
+  - sans la fonction `test-support`, `Command` n'a encore aucune variante : jusqu'à T1.02, toute commande envoyée par Godot est refusée (`malformed_command`) ; les tests Rust du pont activent `test-support` (dépendance de développement) ;
+  - `godot/addons/gut/` est gardé tel que publié : exclu de gdformat et gdlint, warnings GDScript des addons ignorés par Godot ;
   - la CI (`.github/workflows/ci.yml`) n'a pas encore tourné sur GitHub : seule sa syntaxe YAML a été validée ;
-  - `cargo` 1.100 signale les dépendances inutilisées (`cargo::unused_dependencies`) : `godot` lie le core par `use openshelter_core as _;` jusqu'à ce qu'il l'utilise ;
   - `schemas/` est généré : après tout changement d'une structure `Raw*`, lancer `cargo run -p openshelter-cli -- schema` ;
   - Q-004 (défaut de `bonus_cells`) et Q-005 (contenu défini par plusieurs packs) sont ouvertes ; le chargeur applique le choix strict ;
   - Q-006 (valeurs du pack `base` non fixées par `GAME_RULES.md` : tables d'incidents, piles bonus, `xp_reward`, amélioration du sas) est ouverte ; le pack `base` applique les choix provisoires qu'elle décrit ;

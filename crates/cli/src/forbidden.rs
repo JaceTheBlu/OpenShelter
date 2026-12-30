@@ -9,14 +9,18 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 
-/// Paths, relative to the root, that are never scanned.
-const EXCLUDED: [&str; 6] = [
+/// Paths, relative to the root, that are never scanned: the documentation, generated
+/// directories, and the unmodified license text of a third-party font (its legal wording
+/// contains a forbidden word).
+const EXCLUDED: [&str; 8] = [
     "CLAUDE.md",
     "README.md",
     "docs",
     "tools/forbidden_terms.txt",
     "target",
     ".git",
+    "godot/.godot",
+    "godot/addons/gut/fonts/OFL.txt",
 ];
 /// Characters of a term that also match the other separators, or no separator at all.
 const SEPARATORS: [&str; 4] = [" ", "-", "_", ""];

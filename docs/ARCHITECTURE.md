@@ -44,6 +44,8 @@ openshelter/
 ├── rustfmt.toml
 ├── deny.toml                     licences et sources autorisées (cargo-deny)
 ├── .godot-version                version exacte de Godot
+├── gdlintrc, gdformatrc          configuration de gdtoolkit (addons exclus)
+├── requirements-dev.txt          outils Python figés (gdtoolkit)
 ├── crates/
 │   ├── core/                     openshelter-core (bibliothèque)
 │   │   ├── Cargo.toml
@@ -82,10 +84,12 @@ openshelter/
 │       └── src/
 │           ├── lib.rs            point d'entrée de l'extension
 │           ├── bridge.rs         classe SimulationBridge exposée à Godot
+│           ├── session.rs        état du pont et appels au core, sans type Godot
 │           └── convert.rs        conversions Dictionary <-> types core
 ├── godot/                        projet Godot
 │   ├── project.godot
 │   ├── openshelter.gdextension   chemins vers les bibliothèques compilées
+│   ├── addons/gut/               GUT, version figée (ADR-010), non modifié
 │   ├── main.tscn / main.gd       possède le SimulationBridge, boucle principale
 │   ├── shelter_view/             rendu de l'abri
 │   ├── ui/                       écrans, panneaux, menus
@@ -299,16 +303,28 @@ Les JSON Schema de `schemas/` sont **générés** depuis les structures `raw` av
 - Le pont ne contient **aucune règle de jeu**.
 - Quantités converties pour l'affichage : `Milli` → `float` en unités, `Ms` → `int` en millisecondes.
 
+État d'implémentation (T0.11) :
+- Méthodes exposées : `load_packs`, `new_game`, `advance`, `apply`, `drain_events`, `get_snapshot`. Les autres arrivent avec leurs tâches (T1.15 à T1.17).
+- Organisation : `session.rs` (`Session`, Rust pur, sans type Godot, testé par `cargo test`) fait les appels au core ; `bridge.rs` (`SimulationBridge`) ne fait que convertir les valeurs Godot et appeler la `Session` ; `convert.rs` contient les conversions core ↔ JSON (testées en Rust) et JSON ↔ `Variant` (testées par GUT).
+- Chaque méthode passe par `session::guarded` (`std::panic::catch_unwind`) : un panic devient l'erreur `internal_error` et la partie en cours est abandonnée (elle peut être à moitié modifiée) ; les packs chargés sont gardés.
+- `load_packs(path)` reçoit un chemin du système de fichiers (`ProjectSettings.globalize_path()` côté Godot) ; chaque erreur est un `Dictionary` `{"file", "field", "message"}` ; les avertissements (traductions manquantes) vont dans la sortie Godot (`push_warning`). Charger des packs termine la partie en cours ; un échec ne laisse aucun contenu chargé.
+- `new_game(seed)` : les 64 bits de l'`int` Godot sont la graine (tout entier est valide). `advance(delta_ms)` refuse une durée négative. Ces méthodes sans valeur de retour signalent une erreur par `push_error`.
+- Codes d'erreur propres au pont (en plus de ceux de `CommandError::code()`) : `no_packs`, `no_game`, `malformed_command`, `invalid_argument`, `internal_error`.
+- `apply` convertit le `Dictionary` en arbre `serde_json::Value` (sans texte JSON) puis en `Command` ; clés texte uniquement, `float` non fini refusé ; un `float` n'est pas accepté là où la commande attend un entier.
+- `get_snapshot()` : `{"time_ms": int, "stocks": {"<ressource>": float}}` (`{}` sans partie). Il s'enrichit avec les salles, résidents et incidents de la phase 1 (T1.17).
+- `drain_events()` : les événements gardent leur forme `serde` ; une quantité `Milli` d'un événement y reste un entier de milli-unités (la conversion en unités n'est faite que dans l'instantané).
+
 ## 7. L'affichage (`godot/`)
 - `main.gd` possède le `SimulationBridge`. Il est le seul à l'appeler ; il diffuse les événements par un bus de signaux (`game_events.gd`, autoload).
 - Les vues lisent l'instantané ou réagissent aux événements, sans garder de copie de l'état.
 - Une `RoomView` est liée à un identifiant de salle, pas à un objet.
 - Toute chaîne visible passe par `tr()`.
 - Les écrans (`ui/`) sont ouverts par un `ScreenManager`.
-- GDScript entièrement typé (warnings `untyped_declaration`, `unsafe_*` en erreur).
+- GDScript entièrement typé (warnings `untyped_declaration`, `inferred_declaration`, `unsafe_*` en erreur dans `project.godot` ; les addons en sont exclus par Godot).
 
 ## 8. Compilation et plateformes
-- `tools/build.sh [debug|release]` compile `openshelter-godot` ; `godot/openshelter.gdextension` pointe vers `../target/<profil>/`.
+- `tools/build.sh [debug|release]` compile `openshelter-godot` ; `godot/openshelter.gdextension` pointe vers `../target/<profil>/` (`linux`, `windows`, `macos`, profils `debug` et `release`). L'éditeur et les tests headless chargent la bibliothèque `debug`.
+- `tools/test_godot.sh` importe le projet en headless (`--import`), puis lance les tests GUT de `godot/tests/` ; il vérifie la version de Godot (`.godot-version`) et qu'au moins un test a réussi. Exécutable : variable `GODOT`, sinon `godot` dans le `PATH`.
 - Bureau (Windows, Linux, macOS) : compilation native.
 - Android : compilation croisée de la bibliothèque (`cargo-ndk`), tâche dédiée en phase 1 (T1.28).
 - Web : hors périmètre de la 1.0 (possible plus tard via WebAssembly).

@@ -2,7 +2,8 @@
 # Full local check, to run before every commit (CLAUDE.md § 5, docs/QUALITY.md § 3).
 # Same steps and order as the CI. The first failing step stops the script.
 # A step whose prerequisite does not exist yet (its ROADMAP task is not done) is
-# skipped with a message; a missing tool for an existing step is an error.
+# skipped with a message; a missing tool for an existing step is an error (Godot included:
+# set GODOT to its executable if it is not in the PATH as `godot`).
 
 set -euo pipefail
 
@@ -74,7 +75,7 @@ else
 fi
 
 if [[ -x tools/test_godot.sh ]]; then
-    step "tools/test_godot.sh"
+    step "tools/test_godot.sh (Godot: \$GODOT, else godot from the PATH)"
     ./tools/test_godot.sh
 else
     skip "Godot smoke tests (no tools/test_godot.sh yet, task T0.11)"

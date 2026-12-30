@@ -13,7 +13,7 @@ Un agent peut **proposer** un ADR (statut `proposed`). Seul un humain le passe �
   - l'affichage et l'interface sont faits dans **Godot 4** (GDScript typé), qui charge la simulation par **GDExtension** (`openshelter-godot`, godot-rust) ;
   - un outil en ligne de commande (`openshelter-cli`) valide les packs et simule sans affichage.
 - **Pourquoi :** le compilateur Rust et clippy bloquent beaucoup d'erreurs avant l'exécution ; le core est réutilisable (serveur, outils de modding, WebAssembly) ; Godot reste le plus efficace pour l'interface. Écarté : tout Godot (moins de garanties, simulation liée au moteur), tout Rust avec Bevy (interface laborieuse, API instable).
-- **Versions :** Rust stable **1.100.1** figé dans `rust-toolchain.toml` (T0.01, édition 2024, `rust-version = "1.100.1"`) ; Godot 4 stable figé dans `.godot-version` (T0.11). Toute montée de version = ADR dédié + PR qui ne fait que ça.
+- **Versions :** Rust stable **1.100.1** figé dans `rust-toolchain.toml` (T0.01, édition 2024, `rust-version = "1.100.1"`) ; Godot **4.8** stable (build officiel `4.8.stable.official.6b1d9928d`) figé dans `.godot-version` (T0.11) ; `tools/test_godot.sh` refuse un autre Godot. Toute montée de version = ADR dédié + PR qui ne fait que ça.
 
 ## ADR-002 — Contenu en JSON, schémas générés
 - **Statut :** accepted
@@ -62,6 +62,8 @@ Un agent peut **proposer** un ADR (statut `proposed`). Seul un humain le passe �
 - **Contexte :** godot-rust (crate `godot`) est la liaison Rust officieuse de référence pour Godot 4. Elle est encore en version 0.x : l'API change entre versions mineures.
 - **Décision :**
   - version exacte figée dans `Cargo.toml` (`godot = "=0.x.y"`, T0.11), compatible avec la version de Godot de `.godot-version` ;
+  - **figé en T0.11 : `godot = "=0.5.6"`** avec la fonction `api-4-7` (niveau d'API le plus récent livré par cette version ; une extension compilée pour l'API 4.7 tourne sur Godot 4.8 par compatibilité ascendante, vérifié par les tests GUT : `API v4.7, runtime v4.8`). `godot/openshelter.gdextension` déclare `compatibility_minimum = 4.7` ;
+  - outils Godot figés en T0.11 : **GUT 9.7.1** (`godot/addons/gut/`, copié tel quel depuis le tag `v9.7.1` de `github.com/bitwes/Gut`, licence MIT ; GUT n'a pas encore de version pour Godot 4.8, la 9.7.1 vise 4.7 et passe sur 4.8 ; seuls ses fichiers `.import` ont été réécrits par l'import de Godot 4.8) et **gdtoolkit 4.8.0** (`requirements-dev.txt`) ;
   - le pont expose **une seule classe** (`SimulationBridge`) et des types Godot simples (`int`, `String`, `Dictionary`, `Array`) ; les commandes et événements passent par leur sérialisation `serde` ;
   - toute la surface godot-rust est confinée dans `crates/godot`, pour qu'une montée de version ne touche que ce crate.
 - **Conséquences :** si godot-rust devient inutilisable, le pont peut être remplacé (par exemple par un échange JSON via une API C) sans toucher au core.

@@ -177,7 +177,7 @@ mod tests {
 
 ## 4. Style GDScript
 
-- Formatage `gdformat`, lint `gdlint` (gdtoolkit, version figée). Lignes de 100 caractères. Tabulations.
+- Formatage `gdformat`, lint `gdlint` (gdtoolkit, version figée dans `requirements-dev.txt`, configuration dans `gdformatrc` et `gdlintrc` à la racine). Lignes de 100 caractères. Tabulations. Les addons tiers (`godot/addons/`) et `godot/.godot/` sont exclus : un addon est gardé tel qu'il est publié.
 - **Typage statique partout** ; warnings `untyped_declaration`, `inferred_declaration` et `unsafe_*` réglés sur Error.
 - Une classe par fichier ; ordre : `class_name`, `extends`, docstring `##`, signaux, enums, constantes, `@export`, variables publiques, privées, `_ready`, méthodes publiques, privées.
 - Fonctions de 40 lignes maximum.
@@ -208,6 +208,8 @@ mod tests {
 
 ### 6.2 Godot
 - GUT, tests de fumée seulement (`godot/tests/`) : la scène principale se charge, le pont répond, une commande passe, l'instantané a la forme attendue.
+- Fichiers `godot/tests/test_*.gd`, classe qui étend `GutTest`. Lancés par `./tools/test_godot.sh` (headless). Avec les warnings `unsafe_*` en erreur, une valeur lue dans un `Dictionary` est d'abord rangée dans une variable typée avant d'être passée à une assertion.
+- Les fichiers `.uid` et `.import` produits par Godot sont versionnés.
 
 ## 7. Git
 
