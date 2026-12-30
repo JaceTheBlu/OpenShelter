@@ -139,9 +139,10 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 0 — Fondations
-- **Dernière tâche terminée :** T0.02 — Lints, formatage, `cargo-deny`
-- **Prochaine tâche :** T0.03 — CI GitHub Actions (partie Rust)
+- **Dernière tâche terminée :** T0.03 — CI GitHub Actions (partie Rust)
+- **Prochaine tâche :** T0.04 — Types de base : unités, identifiants, erreurs, constantes
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - Rust est figé en 1.100.1 (ADR-001) ; les versions de Godot et godot-rust seront figées en T0.11 (ADR-001, ADR-010) ;
+  - la CI (`.github/workflows/ci.yml`) n'a pas encore tourné sur GitHub : seule sa syntaxe YAML a été validée ; ses étapes « schémas » et « packs » ne s'exécutent que si `schemas/` et `packs/` existent ;
   - `cargo` 1.100 signale les dépendances inutilisées (`cargo::unused_dependencies`) : `cli` et `godot` lient le core par `use openshelter_core as _;` jusqu'à ce qu'ils l'utilisent.

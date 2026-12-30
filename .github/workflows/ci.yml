@@ -1,0 +1,66 @@
+# Continuous integration, Rust part (docs/QUALITY.md § 3, steps 1 to 8).
+# The steps and their order match tools/check.sh. The Godot steps (9 to 11) come with T0.12.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  rust:
+    name: Rust (Ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install the toolchain of rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustc --version
+          cargo --version
+
+      - name: Cache compilation
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+
+      - name: 1. Format
+        run: cargo fmt --all --check
+
+      - name: 2. Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: 3. Dependencies (licenses, sources, advisories)
+        run: cargo deny check
+
+      - name: 5. Schemas up to date
+        if: hashFiles('schemas/**') != ''
+        run: cargo run --quiet -p openshelter-cli -- schema --check
+
+      - name: 6. Validate packs
+        if: hashFiles('packs/**') != ''
+        run: cargo run --quiet -p openshelter-cli -- validate packs
+
+      - name: 7. Tests
+        run: cargo test --workspace
+
+      - name: 8. Documentation without warning
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+        run: cargo doc --workspace --no-deps

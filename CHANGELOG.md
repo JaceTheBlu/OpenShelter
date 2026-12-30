@@ -10,6 +10,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Documentation initiale : CLAUDE.md, vision, architecture, conventions, format des packs, règles de jeu, plan de développement, matrice de parité, qualité, performance, décisions, glossaire, questions ouvertes, prompts de passation.
 - Workspace Cargo (`openshelter-core`, `openshelter-cli`, `openshelter-godot`), Rust 1.100.1 figé dans `rust-toolchain.toml`, profil release, `.gitignore`, `.gitattributes`, `LICENSE` provisoire (T0.01).
 - `rustfmt.toml`, `clippy.toml` (types et méthodes interdits pour le déterminisme), lints du core, `deny.toml` (licences, sources, avis de sécurité), `tools/check.sh` (T0.02).
+- CI GitHub Actions, partie Rust (`.github/workflows/ci.yml`) : formatage, clippy, `cargo deny`, schémas et packs (dès qu'ils existent), tests, documentation, avec cache de compilation (T0.03).
 
 ### Modifié
 - Architecture : simulation en Rust (`openshelter-core`) et affichage en Godot 4 via GDExtension (godot-rust), à la place du tout GDScript. Conventions, qualité, performance, décisions (ADR-001, 008, 010, 011) et phase 0 du plan de dev mis à jour.
