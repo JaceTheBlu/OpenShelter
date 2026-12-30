@@ -121,7 +121,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
-| T1.01 | Modèle de la grille et des salles | T0.09 | todo |
+| T1.01 | Modèle de la grille et des salles | T0.09 | done |
 | T1.02 | Construire une salle et un monte-charge | T1.01, T0.10 | todo |
 | T1.03 | Fusion des salles | T1.02 | todo |
 | T1.04 | Améliorer et détruire une salle | T1.03 | todo |

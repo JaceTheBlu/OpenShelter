@@ -31,11 +31,11 @@ impl Simulation {
     /// Starts a new game with the content of `registry` and the random seed `seed`.
     ///
     /// # Errors
-    /// Returns a [`DataError`] if the content cannot start a game. Loaded packs are
-    /// already valid, so no error is possible yet.
+    /// Returns a [`DataError`] if the content cannot start a game (no entrance room type).
+    /// Loaded packs are already checked, so this does not happen with them.
     pub fn new_game(registry: Arc<Registry>, seed: u64) -> Result<Self, DataError> {
         Ok(Self {
-            state: GameState::new(&registry),
+            state: GameState::new(&registry)?,
             registry,
             rng: SimRng::from_seed(seed),
             events: Vec::new(),

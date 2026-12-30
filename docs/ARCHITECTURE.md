@@ -241,6 +241,15 @@ Noms au passé. Le pont les convertit en `Dictionary` (`{"type": "room_built", "
 ### 3.10 Requêtes pour l'interface
 Les calculs dont l'UI a besoin (coût d'une construction, emplacements valides, risque d'accélération, temps restant) sont des **fonctions de requête** du core, dans `simulation.rs` ou `queries.rs`, en lecture seule. L'UI ne recalcule jamais une règle.
 
+### 3.11 Modèle de la partie (`model/`, `state.rs`)
+
+- `GameState` contient, en plus du temps, du compteur d'identifiants et des stocks : `rooms: BTreeMap<RoomId, Room>` (sas compris) et `elevators: BTreeMap<ElevatorId, Elevator>`. Les identifiants d'instances (`RoomId`, `ElevatorId`, `ResidentId`, `ids.rs`) sont des `u32` sérialisés comme des entiers, tirés d'un seul compteur (`next_id`).
+- `Room` (`model/room.rs`) : `id`, `def` (identifiant du type), `floor`, `column` (colonne la plus à gauche), `modules` (1 à 3, `MODULE_COLUMNS` = 3 colonnes chacun, `MAX_MODULES` = 3), `level` (1 à 3), `state` (`RoomState`, pour l'instant `idle` seulement ; les états de production arrivent en T1.07, la pénurie d'énergie en T1.08), `residents` (`BTreeSet<ResidentId>`). Lecture par accesseurs (`width()` = colonnes occupées).
+- `Elevator` (`model/elevator.rs`) : `id`, `floor`, `column` ; occupe une cellule.
+- `Grid` (`model/grid.rs`) : taille lue dans `rules` (`grid_columns`, `grid_floors`) et index `Cell -> Occupant` (`Occupant::Room` ou `Occupant::Elevator`). Elle est dans `GameState::cache` (`#[serde(skip)]`, non sauvegardé), reconstruite par `GameState::rebuild_cache(&Registry)` après chaque changement de salles et au chargement.
+- `new_game` place le sas (le type de salle de catégorie `entrance`, `Registry::entrance()`) sur les colonnes 0 à 2 de l'étage 0 (identifiant 1) et un monte-charge en colonne 3 de l'étage 0 (identifiant 2). Le chargeur refuse une grille trop petite pour les contenir (`DataErrorKind::GridTooSmall`).
+- Requêtes en lecture sur `GameState` : `rooms()`, `room(id)`, `elevators()`, `elevator(id)`, `grid()`, `is_cell_free(column, floor)`, `room_at(column, floor)`, `neighbors(room)` (occupants des cellules juste à gauche puis juste à droite de la salle, sur son étage).
+
 ## 4. Les données
 
 ### 4.1 Chargement

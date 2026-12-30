@@ -20,6 +20,7 @@ pub mod data;
 pub mod error;
 pub mod events;
 pub mod ids;
+pub mod model;
 pub mod rng;
 pub mod simulation;
 pub mod state;

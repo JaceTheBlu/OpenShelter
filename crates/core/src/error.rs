@@ -202,6 +202,21 @@ pub enum DataErrorKind {
         /// Number of entrance room types.
         found: usize,
     },
+    /// The grid of `rules` cannot hold the entrance and the first elevator on floor 0.
+    #[error(
+        "a grid of {columns} × {floors} is too small (at least {min_columns} columns and \
+         {min_floors} floor)"
+    )]
+    GridTooSmall {
+        /// Columns read.
+        columns: u8,
+        /// Floors read.
+        floors: u8,
+        /// Fewest columns accepted.
+        min_columns: u8,
+        /// Fewest floors accepted.
+        min_floors: u8,
+    },
     /// No loaded pack defines `rules`.
     #[error("no loaded pack defines `rules`")]
     MissingRules,

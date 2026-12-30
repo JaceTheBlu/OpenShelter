@@ -15,7 +15,9 @@ mod registry;
 mod validate;
 
 pub use loader::SUPPORTED_SCHEMA_VERSION;
+pub(crate) use loader::WHOLE_FILE;
 pub use registry::Registry;
+pub(crate) use validate::PACKS_DIR;
 
 /// Packs loaded without error, with the warnings found on the way.
 #[derive(Debug, Clone)]

@@ -13,7 +13,7 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 
 | ID | Mécanique | Référence FS | Équivalent OpenShelter | Tâche | Statut |
 |---|---|---|---|---|---|
-| P-001 | Grille en vue en coupe | Grille de l'abri | Grille de 27 × 24 cellules | T1.01 | todo |
+| P-001 | Grille en vue en coupe | Grille de l'abri | Grille de 27 × 24 cellules | T1.01 | done |
 | P-002 | Construire une salle | Construction | `BuildRoomCommand` | T1.02 | todo |
 | P-003 | Ascenseurs | Elevator | Monte-charge | T1.02 | todo |
 | P-004 | Fusion jusqu'à 3 de large | Merge | Fusion 1 à 3 modules | T1.03 | todo |
