@@ -254,12 +254,6 @@
           "format": "uint32",
           "minimum": 0
         },
-        "raid_steal_per_second": {
-          "description": "Currency stolen per second by raiders in a production room.",
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        },
         "refund_percent": {
           "description": "Percentage of the build cost refunded on destruction.",
           "type": "integer",
@@ -385,7 +379,6 @@
         "raid_chance",
         "raid_min_population",
         "door_health",
-        "raid_steal_per_second",
         "grid_columns",
         "grid_floors"
       ]

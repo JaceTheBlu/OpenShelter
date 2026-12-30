@@ -128,6 +128,14 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-016 — Détails des pillards
+- Statut : open
+- Posée par : T1.13 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 6.1 et § 6.3 ne précisent pas plusieurs points. T1.13 applique : (1) le délai de grâce des incidents vaut aussi pour les raids ; un seul raid à la fois ; pas de raid si le sas a déjà un incident ; (2) le type est tiré uniformément parmi les incidents `invader` dont `min_population` ≤ population ; (3) la porte repart à `door_health` à chaque raid ; les pillards lui infligent leurs `damage_per_second` ; tant qu'elle tient, les résidents du sas ne combattent pas et ne sont pas blessés ; (4) « la salle la plus proche » après la porte est le sas lui-même ; (5) « toutes les 15 s si personne ne les arrête » : ils changent de salle quand ils y ont passé `move_after_seconds` (comptées depuis leur entrée, ou depuis la destruction de la porte) et qu'aucun résident n'y est présent ; (6) « la salle adjacente suivante » : la salle non visitée, sans incident, la plus proche du sas en cellules parcourues (monte-charges compris), à égalité l'identifiant le plus petit ; quand toutes les salles atteignables sont visitées, ils restent dans la dernière jusqu'à être vaincus ; (7) leur santé est `health × modules` du sas au départ et ne se recharge pas d'une salle à l'autre ; (8) le vol a lieu à chaque seconde passée dans une salle qui a une production, combat ou pas, dès la seconde de leur arrivée, au plus le stock de monnaie.
+- Options envisagées : (3) A. Porte neuve à chaque raid / B. Dégâts gardés ; (5) A. Salle vide / B. Toutes les 15 s même en combat ; (6) A. Ordre de distance au sas / B. Voisine directe seulement ; quand tout est visité : A. Restent / B. Repartent (fin du raid sans expérience)
+- Réponse :
+- Reporté dans :
+
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
 - Statut : answered
 - Posée par : T0.10 (2026-12-30)

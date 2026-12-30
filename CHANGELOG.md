@@ -33,10 +33,17 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Santé et radiation (`systems/health.rs`) : perte de santé pendant la faim, radiation pendant la soif (qui baisse la santé maximale), régénération des résidents affectés, mort à 0 avec l'événement `ResidentDied` et retrait de l'abri (T1.10).
 - Commande `Rush` (accélération) : risque selon la chaleur des 10 dernières minutes et la fortune, borné à 5 %…95 %, réussite (salle prête, piles, expérience) ou échec (incident tiré dans la table de la salle), erreurs `not_rushable` et `not_producing`, événements `RushSucceeded` et `RushFailed`, requêtes `queries::rush_heat`, `rush_fail_chance` et `rush_fail_percent` (T1.11).
 - Incidents de salle (incendie, rats) : tirage aléatoire après le délai de grâce (un seul d'origine aléatoire à la fois), démarrage à l'échec d'une accélération, extension aux salles voisines, combat une fois par seconde (dégâts selon l'aptitude, expérience à la résolution, morts), production en pause, malus de moral, pas de régénération dans la salle, affectation au-delà de la capacité, destruction et accélération refusées (`incident_in_progress`), événements `IncidentStarted`, `IncidentSpread`, `IncidentResolved`, commande de test `TestStartIncident` (T1.12).
+- Pillards : tirage toutes les 30 minutes au-delà de la population minimale, porte du sas avec santé, combat, vol de monnaie dans les salles de production, passage de salle en salle, événements `DoorDestroyed`, `RaidersMoved` et `CurrencyStolen` (T1.13).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).
 - Pack `base` de la phase 1 (`packs/base/`) : manifeste et `rules`, 4 ressources, 7 aptitudes, 6 salles et 3 incidents selon `docs/GAME_RULES.md` § 5 et § 6, noms (58 prénoms par liste, 105 noms de famille), localisation fr/en, sprites placeholders (T0.10).
+
+### Supprimé
+- `rules.raid_steal_per_second` : le vol des pillards est `steal_per_second` de leur incident (T1.13).
+
+### Format
+- `schema_version` 2 : suppression de `rules.raid_steal_per_second` ; tous les packs du dépôt passent à la version 2 (T1.13).
 
 ### Modifié
 - `openshelter-cli forbidden` ignore aussi `godot/.godot/` (généré) et le texte de licence `godot/addons/gut/fonts/OFL.txt` (T0.11).

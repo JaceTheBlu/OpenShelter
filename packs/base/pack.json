@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "id": "base",
   "version": "0.1.0",
   "name_key": "pack.base.name",
@@ -54,7 +54,6 @@
     "raid_chance": 0.10,
     "raid_min_population": 12,
     "door_health": 300,
-    "raid_steal_per_second": 2,
     "grid_columns": 27,
     "grid_floors": 24
   }

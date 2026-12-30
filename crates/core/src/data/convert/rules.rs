@@ -70,7 +70,6 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         raid_chance: raid_chance?,
         raid_min_population: raw.raid_min_population,
         door_health: units(raw.door_health),
-        raid_steal_per_second: units(raw.raid_steal_per_second),
         grid_columns: grid_columns?,
         grid_floors: grid_floors?,
     })

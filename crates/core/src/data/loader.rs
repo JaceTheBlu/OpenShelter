@@ -14,7 +14,7 @@ use crate::data::raw::{
 use crate::error::{DataError, DataErrorKind};
 
 /// Version of the pack format supported by the engine (`docs/DATA_FORMAT.md` § 9).
-pub const SUPPORTED_SCHEMA_VERSION: u32 = 1;
+pub const SUPPORTED_SCHEMA_VERSION: u32 = 2;
 /// Name of the manifest of a pack.
 const MANIFEST: &str = "pack.json";
 /// Extension of the data files.

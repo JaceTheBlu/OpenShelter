@@ -1,7 +1,7 @@
 //! Incidents of the rooms: the random check and the spreading (GAME_RULES § 6.1 and § 6.2).
 //!
 //! The fight against an incident is the `combat` system. An incident also starts when a
-//! rush fails (`commands/rush.rs`, through [`start`]).
+//! rush fails (`commands/rush.rs`, through [`start`]). Raids: `systems/raids.rs`.
 
 use crate::data::Registry;
 use crate::data::defs::{IncidentKind, WeightedIncident};
@@ -9,12 +9,15 @@ use crate::events::SimEvent;
 use crate::ids::{ContentId, RoomId};
 use crate::model::{Incident, IncidentOrigin, Occupant};
 use crate::state::GameState;
-use crate::systems::TickContext;
+use crate::systems::{TickContext, raids};
 
-/// Runs the random check when it is due, then spreads the incidents whose delay is over.
+/// Runs the random and raid checks when they are due, then spreads the incidents whose
+/// delay is over and moves the raiders.
 pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     random_check(ctx);
+    raids::check(ctx);
     spread(ctx);
+    raids::advance(ctx);
 }
 
 /// Starts an incident of type `def` in `room` and reports it (`IncidentStarted`). Does
@@ -33,7 +36,8 @@ pub(crate) fn start(
 }
 
 /// Puts a new incident in `room`: health `health × modules` (GAME_RULES § 6.2), started
-/// now. Returns false (and changes nothing) if the room is unknown, already has an
+/// now. Raiders (kind `invader`) always have the origin `raid` and attack the door first
+/// if `room` is the entrance (GAME_RULES § 6.3). Returns false (and changes nothing) if the room is unknown, already has an
 /// incident, or `def` is unknown.
 fn insert(
     state: &mut GameState,
@@ -49,12 +53,20 @@ fn insert(
         return false;
     }
     let health = incident.health * i64::from(instance.modules());
+    let (origin, raid) = match incident.kind {
+        IncidentKind::Room => (origin, None),
+        IncidentKind::Invader => (
+            IncidentOrigin::Raid,
+            Some(raids::new_raid(state, registry, room)),
+        ),
+    };
     let incident = Incident {
         def: def.clone(),
         origin,
         health,
         started: state.time,
         spread: false,
+        raid,
     };
     state.incidents.insert(room, incident);
     true
@@ -263,6 +275,7 @@ mod tests {
             health: units(60),
             started: Ms::ZERO,
             spread: false,
+            raid: None,
         };
         sim.state_mut().incidents.insert(RoomId(9), fire.clone());
         assert_eq!(random_starts(&mut sim, 3 * 3_600), []);

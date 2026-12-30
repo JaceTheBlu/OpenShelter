@@ -27,7 +27,7 @@ const ROOM_TYPES: [&str; 6] = [
 ];
 
 /// Incident types of the `test_minimal` fixture, and one unknown (refused).
-const INCIDENT_TYPES: [&str; 3] = ["test:fire", "test:rats", "test:flood"];
+const INCIDENT_TYPES: [&str; 4] = ["test:fire", "test:rats", "test:raiders", "test:flood"];
 
 /// Any command of the player, on small coordinates and identifiers so that many of them
 /// are accepted.
@@ -73,7 +73,7 @@ fn command() -> impl Strategy<Value = Command> {
 
 /// No stock below 0 nor above its capacity; each resident in at most one room, listed by it;
 /// radiation at most `max_health`, health between 0 and `max_health − radiation`; each
-/// incident in an existing room, with health left.
+/// incident in an existing room, with health left; raiders have been in their room.
 fn check_invariants(state: &GameState, max_health: Milli) -> Result<(), TestCaseError> {
     for (resource, stock) in state.stocks() {
         prop_assert!(stock >= Milli::ZERO, "{resource} is negative: {stock:?}");
@@ -99,6 +99,10 @@ fn check_invariants(state: &GameState, max_health: Milli) -> Result<(), TestCase
             "incident in unknown room {room:?}"
         );
         prop_assert!(incident.health() > Milli::ZERO);
+        if let Some(raid) = incident.raid() {
+            prop_assert!(raid.visited().contains(&room));
+            prop_assert!(raid.door() >= Milli::ZERO);
+        }
     }
     Ok(())
 }

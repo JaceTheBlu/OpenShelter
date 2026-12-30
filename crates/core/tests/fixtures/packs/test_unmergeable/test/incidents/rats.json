@@ -8,5 +8,6 @@
   "spread_after_seconds": 25,
   "blocks_production": true,
   "min_population": 0,
-  "effect": "assets/incidents/rats.png"
+  "effect": "assets/incidents/rats.png",
+  "xp_reward": 15
 }

@@ -109,6 +109,28 @@ pub enum SimEvent {
         /// Incident type.
         incident: crate::ids::ContentId,
     },
+    /// The raiders destroyed the door of the entrance `room` and are inside (GAME_RULES
+    /// § 6.3).
+    DoorDestroyed {
+        /// The entrance.
+        room: crate::ids::RoomId,
+    },
+    /// The raiders of `from` went on to `room` (GAME_RULES § 6.3).
+    RaidersMoved {
+        /// The room they entered.
+        room: crate::ids::RoomId,
+        /// The room they left.
+        from: crate::ids::RoomId,
+        /// Incident type.
+        incident: crate::ids::ContentId,
+    },
+    /// Raiders in the production `room` took `amount` of the currency (GAME_RULES § 6.3).
+    CurrencyStolen {
+        /// The room.
+        room: crate::ids::RoomId,
+        /// Currency taken.
+        amount: crate::units::Milli,
+    },
     /// `resident` died and left the shelter (GAME_RULES § 3.5; revival arrives in phase 2).
     ResidentDied {
         /// The resident, which no longer exists.

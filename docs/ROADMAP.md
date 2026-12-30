@@ -136,7 +136,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.10 | Santé, radiation, mort (sans réanimation) | T1.08 | done |
 | T1.11 | Accélération de production | T1.07 | done |
 | T1.12 | Incidents de salle (feu, rats) | T1.10, T1.11 | done |
-| T1.13 | Pillards | T1.12 | todo |
+| T1.13 | Pillards | T1.12 | done |
 | T1.14 | Déblocages par population | T1.02 | todo |
 | T1.15 | Sauvegarde et chargement | T1.13, T1.14 | todo |
 | T1.16 | Progression hors ligne | T1.15 | todo |
@@ -219,6 +219,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 
 ### T1.13 — Pillards
 - **Acceptation :** § 6.3 ; porte avec santé ; déplacement de salle en salle ; vol de piles ; tests d'un raid repoussé et d'un raid non repoussé.
+- **Réalisé :** `systems/raids.rs` (tirage, porte, vol, déplacement), `model::Raid`, origine `raid`, événements `DoorDestroyed`, `RaidersMoved`, `CurrencyStolen` ; `rules.raid_steal_per_second` supprimé (§ 5.x), donc `schema_version` 2 ; `xp_reward` des rats et des pillards ajouté à `test_minimal` (et `test_unmergeable`) comme dans `base` ; choix non spécifiés dans Q-016.
 
 ### T1.14 — Déblocages
 - **Fichiers :** `systems/unlocks.rs` + tests.

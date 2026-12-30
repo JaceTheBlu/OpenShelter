@@ -97,6 +97,14 @@ fn scenario() -> Vec<TimedCommand> {
             Ms::from_seconds(2_205),
             Command::DestroyRoom { room: RoomId(9) },
         ),
+        // Raiders at the entrance: they break the door, then go through the shelter.
+        (
+            Ms::from_seconds(2_300),
+            Command::TestStartIncident {
+                room: RoomId(1),
+                incident: id("test:raiders"),
+            },
+        ),
         // Refused (unknown resource): must not change anything either.
         (Ms::from_seconds(1_200), adjust("test:gold", 1)),
         (Ms::from_seconds(3_000), adjust("test:power", 7)),
@@ -127,9 +135,10 @@ fn same_seed_and_commands_give_the_same_hash_after_one_hour() {
     assert_eq!(a.state().hash(), b.state().hash());
     assert_eq!(a.state(), b.state());
     assert_eq!(a.rng(), b.rng());
-    // The generator produced and was collected: its resident gained experience.
-    let worker = a.state().resident(ResidentId(4)).unwrap();
-    assert!(worker.xp() > 0);
+    // The generator produced and was collected: its resident gained experience (unless
+    // the raiders killed it).
+    let worker = a.state().resident(ResidentId(4));
+    assert!(worker.is_none_or(|resident| resident.xp() > 0));
     // At least one rush was accepted.
     assert_ne!(a.state().room(RoomId(9)).unwrap().rushes(), &[]);
     // Resident 5 joined the fight against the fire: it won the experience of the fire.

@@ -1,6 +1,6 @@
 # Format des packs
 
-Version du format : **`schema_version: 1`**
+Version du format : **`schema_version: 2`** (la version 1 avait `rules.raid_steal_per_second`, supprimé par T1.13 : le vol des pillards est `steal_per_second` de l'incident)
 
 Ce document décrit tous les fichiers d'un pack. Chaque type de fichier correspond à une structure `Raw*` de `crates/core/src/data/raw.rs`, dont le JSON Schema est **généré** dans `schemas/` par `openshelter-cli schema` : `pack.schema.json`, `resources.schema.json`, `aptitudes.schema.json`, `room.schema.json` (un fichier de `rooms/`), `incident.schema.json` (un fichier de `incidents/`), `names.schema.json`, `localization.schema.json` (un fichier de `localization/`). `openshelter-cli schema --check` échoue si un schéma versionné est absent, différent ou en trop. `openshelter-cli validate packs` vérifie tous les packs en CI. Toute modification d'un champ met à jour ce document, la structure `Raw*`, les schémas régénérés et, en cas de rupture, `schema_version`.
 
@@ -42,7 +42,7 @@ packs/base/
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "id": "base",
   "version": "0.1.0",
   "name_key": "pack.base.name",
@@ -91,7 +91,6 @@ packs/base/
     "raid_chance": 0.10,
     "raid_min_population": 12,
     "door_health": 300,
-    "raid_steal_per_second": 2,
     "grid_columns": 27,
     "grid_floors": 24
   }

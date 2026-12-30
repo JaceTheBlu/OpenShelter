@@ -281,7 +281,7 @@ Les résidents d'autres salles peuvent être déplacés par le joueur dans la sa
 | `base:rats` | Rats | 80 | 1,5 | vigor | 25 | 0 |
 | `base:raiders` | Pillards | 150 | 3 | dexterity | (se déplacent) | 12 |
 
-Pillards : ils attaquent d'abord la porte du sas (santé de la porte : `door_health`, pack `base` : 300). Une fois la porte détruite, ils entrent dans la salle la plus proche, combattent, puis passent à la salle adjacente suivante toutes les 15 s si personne ne les arrête. Chaque seconde dans une salle de production, ils retirent `raid_steal_per_second` (pack `base` : 2 piles).
+Pillards : ils attaquent d'abord la porte du sas (santé de la porte : `door_health`, pack `base` : 300). Une fois la porte détruite, ils entrent dans la salle la plus proche, combattent, puis passent à la salle adjacente suivante toutes les 15 s si personne ne les arrête. Chaque seconde dans une salle de production, ils retirent `steal_per_second` de l'incident (pack `base` : 2 piles ; voir § 5.x).
 
 ---
 

@@ -80,8 +80,6 @@ pub struct RawRules {
     pub raid_min_population: u32,
     /// Health of the entrance door.
     pub door_health: u32,
-    /// Currency stolen per second by raiders in a production room.
-    pub raid_steal_per_second: u32,
     /// Number of columns of the grid.
     pub grid_columns: u32,
     /// Number of floors of the grid.

@@ -1,15 +1,17 @@
 //! The fight of the residents against the incidents of their room (GAME_RULES § 6.2).
 //!
 //! Once per second of game time ([`COMBAT_PERIOD`]): in each room with an incident, the
-//! residents present strike first; if the incident is still there, it hurts each of them.
-//! An incident at 0 health is resolved and its `xp_reward` given to the residents present.
+//! residents present strike first; if the incident is still there, it hurts each of them
+//! (and raiders steal, `systems/raids.rs`). An incident at 0 health is resolved and its
+//! `xp_reward` given to the residents present. Raiders at the door only hit the door.
 
 use crate::constants::COMBAT_PERIOD;
 use crate::data::Registry;
 use crate::events::SimEvent;
 use crate::ids::RoomId;
+use crate::model::Incident;
 use crate::state::GameState;
-use crate::systems::{TickContext, health};
+use crate::systems::{TickContext, health, raids};
 use crate::units::Milli;
 
 /// Damage per second of a resident without aptitude nor weapon: 1 (GAME_RULES § 6.2).
@@ -44,6 +46,10 @@ fn fight(ctx: &mut TickContext<'_>, room: RoomId) {
     else {
         return;
     };
+    if ctx.state.incident(room).is_some_and(Incident::is_at_door) {
+        raids::hit_door(ctx, room, def.damage_per_second);
+        return;
+    }
     let dealt = damage_dealt(ctx.state, registry, room, &def.resolve_aptitude);
     let Some(incident) = ctx.state.incidents.get_mut(&room) else {
         return;
@@ -66,6 +72,7 @@ fn fight(ctx: &mut TickContext<'_>, room: RoomId) {
             resident.health = (resident.health - def.damage_per_second).max(Milli::ZERO);
         }
     }
+    raids::steal(ctx, room, def);
 }
 
 /// Damage dealt in one second by the residents of `room` (GAME_RULES § 6.2): the sum of

@@ -165,8 +165,6 @@ pub struct RulesDef {
     pub raid_min_population: u32,
     /// Health of the entrance door, in milli-points.
     pub door_health: Milli,
-    /// Currency stolen per second by raiders in a production room.
-    pub raid_steal_per_second: Milli,
     /// Number of columns of the grid.
     pub grid_columns: u8,
     /// Number of floors of the grid.

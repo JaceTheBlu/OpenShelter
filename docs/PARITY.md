@@ -32,8 +32,8 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 | P-017 | Accélérer la production avec risque | Rush | Accélération | T1.11 | done |
 | P-018 | Incendie | Fire | Incendie | T1.12 | done |
 | P-019 | Nuisibles | Radroaches, Mole rats | Rats | T1.12 | done |
-| P-020 | Pillards qui attaquent la porte | Raiders | Pillards | T1.13 | todo |
-| P-021 | Porte de l'abri | Vault Door | Porte du sas | T1.13 | todo |
+| P-020 | Pillards qui attaquent la porte | Raiders | Pillards | T1.13 | done |
+| P-021 | Porte de l'abri | Vault Door | Porte du sas | T1.13 | done |
 | P-022 | Déblocage des salles par population | Unlock by dwellers | Déblocage par population maximale | T1.14 | todo |
 | P-023 | Logement et limite de population | Living Quarters | Dortoir | T1.05 | done |
 | P-024 | Sauvegarde | Save | Sauvegarde JSON | T1.15 | todo |

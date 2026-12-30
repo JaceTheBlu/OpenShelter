@@ -182,8 +182,8 @@ fn unknown_field_is_an_error() {
 fn unsupported_schema_version_is_an_error() {
     let errors = load_invalid("invalid_schema_version");
     let kind = DataErrorKind::UnsupportedSchemaVersion {
-        found: 2,
-        supported: 1,
+        found: 3,
+        supported: 2,
     };
     assert_has(&errors, &error("test/pack.json", "schema_version", kind));
 }
