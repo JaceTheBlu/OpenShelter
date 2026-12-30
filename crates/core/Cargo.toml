@@ -26,3 +26,4 @@ test-support = []
 
 [dev-dependencies]
 openshelter-core = { path = ".", features = ["test-support"] }
+proptest.workspace = true

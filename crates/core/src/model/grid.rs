@@ -3,7 +3,7 @@
 //! The grid is rebuilt from the rooms and the elevators: it lives in the cache of the state
 //! (docs/PERFORMANCE.md § 4), not in the saved game.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 
 use crate::ids::{ElevatorId, RoomId};
 
@@ -93,6 +93,52 @@ impl Grid {
             self.cells.insert(Cell::new(c, floor), occupant);
         }
     }
+
+    /// Distance, in cells walked inside the shelter, from the nearest of `sources` to each
+    /// occupied cell reachable from them (breadth-first search). A step goes to the occupied
+    /// cell just left or right on the same floor, or up and down between two elevator
+    /// cells; a source cell is at distance 0.
+    #[must_use]
+    pub fn distances_from(&self, sources: impl IntoIterator<Item = Cell>) -> BTreeMap<Cell, u32> {
+        let mut distances = BTreeMap::new();
+        let mut queue = VecDeque::new();
+        for cell in sources {
+            if self.cells.contains_key(&cell) && distances.insert(cell, 0).is_none() {
+                queue.push_back(cell);
+            }
+        }
+        while let Some(cell) = queue.pop_front() {
+            let next = distances
+                .get(&cell)
+                .map_or(0, |d: &u32| d.saturating_add(1));
+            for neighbor in self.walkable_neighbors(cell) {
+                if let std::collections::btree_map::Entry::Vacant(entry) = distances.entry(neighbor)
+                {
+                    entry.insert(next);
+                    queue.push_back(neighbor);
+                }
+            }
+        }
+        distances
+    }
+
+    /// Occupied cells one step away from `cell` (see [`Grid::distances_from`]).
+    fn walkable_neighbors(&self, cell: Cell) -> impl Iterator<Item = Cell> + '_ {
+        let is_elevator = matches!(self.occupant(cell), Some(Occupant::Elevator(_)));
+        let beside = [cell.column.checked_sub(1), cell.column.checked_add(1)]
+            .into_iter()
+            .flatten()
+            .map(move |column| Cell::new(column, cell.floor));
+        let stacked = [cell.floor.checked_sub(1), cell.floor.checked_add(1)]
+            .into_iter()
+            .flatten()
+            .filter(move |_| is_elevator)
+            .map(move |floor| Cell::new(cell.column, floor))
+            .filter(|next| matches!(self.occupant(*next), Some(Occupant::Elevator(_))));
+        beside
+            .filter(|next| self.cells.contains_key(next))
+            .chain(stacked)
+    }
 }
 
 /// Columns `column` to `column + width - 1`; `None` for a column past `u8::MAX`.
@@ -125,6 +171,29 @@ mod tests {
         assert!(grid.is_cell_free(Cell::new(7, 1)));
         assert!(!grid.is_span_free(2, 1, 3));
         assert!(grid.is_span_free(7, 1, 3));
+    }
+
+    #[test]
+    fn distances_count_the_cells_walked_through_rooms_and_elevators() {
+        let mut grid = Grid::new(27, 24);
+        let (a, b) = (Occupant::Room(RoomId(1)), Occupant::Room(RoomId(2)));
+        // Floor 0: room a on columns 0 to 2, elevator on 3; floor 1: elevator on 3, room b
+        // on 4 to 6. A free cell (column 9 of floor 0) is never reached.
+        grid.occupy(0, 0, 3, a);
+        grid.occupy(3, 0, 1, Occupant::Elevator(ElevatorId(3)));
+        grid.occupy(3, 1, 1, Occupant::Elevator(ElevatorId(4)));
+        grid.occupy(4, 1, 3, b);
+        let distances = grid.distances_from([Cell::new(0, 0), Cell::new(9, 0)]);
+        // 0 → 1 → 2 → elevator (3) → down (4) → 4 (5) → 5 (6) → 6 (7).
+        assert_eq!(distances.get(&Cell::new(2, 0)), Some(&2));
+        assert_eq!(distances.get(&Cell::new(3, 1)), Some(&4));
+        assert_eq!(distances.get(&Cell::new(6, 1)), Some(&7));
+        assert_eq!(distances.get(&Cell::new(9, 0)), None);
+        // A room touching an elevator from below is not reached through the shaft.
+        grid.occupy(0, 2, 3, Occupant::Room(RoomId(5)));
+        let distances = grid.distances_from([Cell::new(3, 1)]);
+        assert_eq!(distances.get(&Cell::new(3, 2)), None);
+        assert_eq!(distances.get(&Cell::new(0, 2)), None);
     }
 
     #[test]

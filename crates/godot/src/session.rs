@@ -256,12 +256,13 @@ mod tests {
     fn new_game_then_one_second_gives_the_expected_snapshot() {
         let mut session = running_session();
         session.advance(Ms::from_millis(1_000)).unwrap();
-        // test_minimal: starting stocks 50 of power, water and food, 1000 cells.
+        // test_minimal: starting stocks 50 of power, water and food, 1000 cells; in 1 s,
+        // 6 residents × 3 per hour eat and drink 18 000 × 1 000 / 3 600 000 = 5 milli-units.
         assert_eq!(
             session.snapshot().unwrap(),
             json!({
                 "time_ms": 1000,
-                "stocks": {"test:cells": 1000.0, "test:food": 50.0, "test:power": 50.0, "test:water": 50.0}
+                "stocks": {"test:cells": 1000.0, "test:food": 49.995, "test:power": 50.0, "test:water": 49.995}
             })
         );
     }

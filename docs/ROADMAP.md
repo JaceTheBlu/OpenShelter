@@ -131,7 +131,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.05 | Modèle des résidents et génération | T0.09, T0.10 | done |
 | T1.06 | Affectation des résidents | T1.02, T1.05 | done |
 | T1.07 | Cycle de production et collecte | T1.06 | done |
-| T1.08 | Consommation, stockage, pénuries + premiers tests de propriété | T1.07 | todo |
+| T1.08 | Consommation, stockage, pénuries + premiers tests de propriété | T1.07 | done |
 | T1.09 | Moral | T1.08 | todo |
 | T1.10 | Santé, radiation, mort (sans réanimation) | T1.08 | todo |
 | T1.11 | Accélération de production | T1.07 | todo |
@@ -188,6 +188,9 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 ### T1.08 — Consommation et pénuries
 - **Fichiers :** `systems/consumption.rs`, `systems/storage.rs`, `crates/core/tests/prop_invariants.rs` + tests.
 - **Acceptation :** § 2.2 à 2.4 ; ordre de désactivation par distance au générateur (abri de test à 3 étages) ; réactivation au-dessus de 5 % ; test de propriété : sur 256 suites aléatoires de 200 commandes et 1 h de jeu, aucun stock négatif ni au-dessus de la capacité, aucun panic.
+
+- **Réalisé :** systèmes `consumption` et `storage`, champ `Room::powered`, distance au générateur en cache, événements `RoomDisabled` et `RoomEnabled`, `crates/core/tests/prop_invariants.rs` (`proptest`, sans les fonctions `fork` et `timeout`) ; détails de la pénurie dans Q-012.
+- **Note :** la perte de santé (nourriture à 0) et la radiation (eau à 0) de § 2.4 demandent la santé des résidents : elles sont faites en T1.10.
 
 ### T1.09 — Moral
 - **Acceptation :** cible § 3.4, évolution de 1 point par minute vers la cible ; facteur de moral en `Bp` utilisé par la production.

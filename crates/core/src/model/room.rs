@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 
 use crate::ids::{ContentId, ResidentId, RoomId};
+use crate::model::Cell;
 use crate::units::Ms;
 
 /// Columns of one module (GAME_RULES § 1.1). A structure of the grid, not a content value.
@@ -43,6 +44,8 @@ pub struct Room {
     pub(crate) modules: u8,
     pub(crate) level: u8,
     pub(crate) state: RoomState,
+    /// False while the room is disabled by a power shortage (GAME_RULES § 2.4).
+    pub(crate) powered: bool,
     pub(crate) residents: BTreeSet<ResidentId>,
 }
 
@@ -57,6 +60,7 @@ impl Room {
             modules: 1,
             level: 1,
             state: RoomState::Idle,
+            powered: true,
             residents: BTreeSet::new(),
         }
     }
@@ -97,6 +101,13 @@ impl Room {
         self.modules.saturating_mul(MODULE_COLUMNS)
     }
 
+    /// Cells covered by the room, left to right.
+    pub fn cells(&self) -> impl Iterator<Item = Cell> + use<> {
+        let (column, floor) = (self.column, self.floor);
+        (0..self.width())
+            .filter_map(move |offset| Some(Cell::new(column.checked_add(offset)?, floor)))
+    }
+
     /// Level (1 to 3).
     #[must_use]
     pub const fn level(&self) -> u8 {
@@ -107,6 +118,13 @@ impl Room {
     #[must_use]
     pub const fn state(&self) -> RoomState {
         self.state
+    }
+
+    /// False while the room is disabled by a power shortage: it neither produces nor
+    /// consumes (GAME_RULES § 2.4).
+    #[must_use]
+    pub const fn is_powered(&self) -> bool {
+        self.powered
     }
 
     /// Residents assigned to the room, by identifier.
@@ -129,6 +147,7 @@ mod tests {
         assert_eq!(room.level(), 1);
         assert_eq!(room.state(), RoomState::Idle);
         assert!(room.residents().is_empty());
+        assert!(room.is_powered());
         assert_eq!((room.column(), room.floor()), (6, 2));
     }
 }

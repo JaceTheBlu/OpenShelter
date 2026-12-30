@@ -1,0 +1,101 @@
+//! Property tests: invariants of the state under random sequences of commands
+//! (docs/QUALITY.md § 2). Enriched at each phase with the new commands.
+
+use openshelter_core::ids::{ResidentId, RoomId};
+use openshelter_core::test_support::{fixture_registry, id, units};
+use openshelter_core::units::{Milli, Ms};
+use openshelter_core::{Command, GameState, Simulation};
+use proptest::prelude::*;
+
+/// Random cases per property.
+const CASES: u32 = 256;
+/// Commands per case.
+const COMMANDS: usize = 200;
+/// Game time covered by a case.
+const DURATION: Ms = Ms::from_seconds(3_600);
+/// Longest wait after a command: 200 waits of less than 18 s fit in one hour.
+const MAX_WAIT_MS: u64 = 18_000;
+
+/// Room types of the `test_minimal` fixture, the entrance included (refused).
+const ROOM_TYPES: [&str; 6] = [
+    "test:entrance",
+    "test:dormitory",
+    "test:generator",
+    "test:kitchen",
+    "test:storage",
+    "test:water_plant",
+];
+
+/// Any command of the player, on small coordinates and identifiers so that many of them
+/// are accepted.
+fn command() -> impl Strategy<Value = Command> {
+    let room = 1..40_u32;
+    let resident = 1..12_u32;
+    prop_oneof![
+        (0..ROOM_TYPES.len(), 0..4_u8, 0..27_u8).prop_map(|(def, floor, column)| {
+            Command::BuildRoom {
+                def: id(ROOM_TYPES[def]),
+                floor,
+                column,
+            }
+        }),
+        (0..4_u8, 0..27_u8).prop_map(|(floor, column)| Command::BuildElevator { floor, column }),
+        room.clone()
+            .prop_map(|room| Command::UpgradeRoom { room: RoomId(room) }),
+        room.clone()
+            .prop_map(|room| Command::DestroyRoom { room: RoomId(room) }),
+        (resident, proptest::option::of(room.clone())).prop_map(|(resident, room)| {
+            Command::AssignResident {
+                resident: ResidentId(resident),
+                room: room.map(RoomId),
+            }
+        }),
+        room.prop_map(|room| Command::Collect { room: RoomId(room) }),
+        // Currency only: the other stocks change by the rules alone.
+        (0..2_000_i64).prop_map(|amount| Command::TestAdjustStock {
+            resource: id("test:cells"),
+            amount: units(amount),
+        }),
+    ]
+}
+
+/// No stock below 0 nor above its capacity; each resident in at most one room, listed by it.
+fn check_invariants(state: &GameState) -> Result<(), TestCaseError> {
+    for (resource, stock) in state.stocks() {
+        prop_assert!(stock >= Milli::ZERO, "{resource} is negative: {stock:?}");
+        if let Some(capacity) = state.storage_capacity(resource) {
+            prop_assert!(stock <= capacity, "{resource}: {stock:?} > {capacity:?}");
+        }
+    }
+    for resident in state.residents() {
+        let listed: Vec<RoomId> = state
+            .rooms()
+            .filter(|room| room.residents().contains(&resident.id()))
+            .map(openshelter_core::model::Room::id)
+            .collect();
+        let expected: Vec<RoomId> = resident.room().into_iter().collect();
+        prop_assert_eq!(listed, expected);
+    }
+    Ok(())
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(CASES))]
+
+    #[test]
+    fn random_commands_keep_the_stocks_within_bounds(
+        seed in any::<u64>(),
+        steps in proptest::collection::vec((command(), 100..MAX_WAIT_MS), COMMANDS),
+    ) {
+        let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed).unwrap();
+        for (command, wait) in steps {
+            let _ = sim.apply(command);
+            sim.advance(Ms::from_millis(wait));
+            sim.drain_events();
+            check_invariants(sim.state())?;
+        }
+        let rest = DURATION.checked_sub(sim.state().time()).unwrap_or(Ms::ZERO);
+        sim.advance(rest);
+        check_invariants(sim.state())?;
+    }
+}

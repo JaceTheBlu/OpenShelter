@@ -25,8 +25,8 @@ fn one_hour_is_simulated_and_summarized() {
     assert!(text.contains("Packs: test"), "{text}");
     assert!(text.contains("Seed: 42"), "{text}");
     assert!(text.contains("Game time: 3600 s"), "{text}");
-    // Starting stocks of the fixture: 50 food, 1 000 cells.
-    assert!(text.contains("test:food: 50.000"), "{text}");
+    // Starting stocks of the fixture: 50 food, 1 000 cells; 6 residents eat 3 per hour.
+    assert!(text.contains("test:food: 32.000"), "{text}");
     assert!(text.contains("test:cells: 1000.000"), "{text}");
     assert!(text.contains("State hash: "), "{text}");
 }

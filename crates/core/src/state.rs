@@ -62,6 +62,10 @@ pub(crate) struct Cache {
     /// `storage_bonus.amount(level) × modules` of each room that stores it. A resource
     /// absent from the map is unlimited.
     pub storage_capacity: BTreeMap<ContentId, Milli>,
+    /// Distance of each room to the nearest room producing power, in cells walked
+    /// ([`Grid::distances_from`], GAME_RULES § 2.4). A room absent from the map cannot
+    /// reach any.
+    pub generator_distance: BTreeMap<RoomId, u32>,
 }
 
 impl GameState {
@@ -137,11 +141,41 @@ impl GameState {
             })
             .fold(rules.starting_population_capacity, u32::saturating_add);
         let storage_capacity = self.compute_storage_capacity(registry);
+        let generator_distance = self.compute_generator_distance(registry, &grid);
         self.cache = Cache {
             grid,
             population_capacity,
             storage_capacity,
+            generator_distance,
         };
+    }
+
+    /// Distance of each room to the nearest power room (see [`Cache::generator_distance`]).
+    fn compute_generator_distance(
+        &self,
+        registry: &Registry,
+        grid: &Grid,
+    ) -> BTreeMap<RoomId, u32> {
+        let power = &registry.rules().power_resource;
+        let is_generator = |room: &Room| {
+            registry
+                .room(&room.def)
+                .and_then(|def| def.production.as_ref())
+                .is_some_and(|production| &production.resource == power)
+        };
+        let sources = self
+            .rooms
+            .values()
+            .filter(|room| is_generator(room))
+            .flat_map(Room::cells);
+        let distances = grid.distances_from(sources);
+        self.rooms
+            .values()
+            .filter_map(|room| {
+                let nearest = room.cells().filter_map(|c| distances.get(&c)).min()?;
+                Some((room.id, *nearest))
+            })
+            .collect()
     }
 
     /// Capacity of each limited resource (see [`Cache::storage_capacity`]).
@@ -288,6 +322,13 @@ impl GameState {
     #[must_use]
     pub const fn population_capacity(&self) -> u32 {
         self.cache.population_capacity
+    }
+
+    /// Distance of `room` to the nearest room producing power, in cells walked (cached,
+    /// GAME_RULES § 2.4); `None` if it cannot reach any.
+    #[must_use]
+    pub fn generator_distance(&self, room: RoomId) -> Option<u32> {
+        self.cache.generator_distance.get(&room).copied()
     }
 
     /// Storage capacity of `resource` (cached, GAME_RULES § 2.2); `None`: unlimited.
@@ -451,7 +492,7 @@ mod tests {
             concat!(
                 r#"{"time":0,"next_id":3,"stocks":{"test:food":1000,"test:water":2000},"#,
                 r#""rooms":{"1":{"id":1,"def":"test:entrance","floor":0,"column":0,"#,
-                r#""modules":1,"level":1,"state":"idle","residents":[]}},"#,
+                r#""modules":1,"level":1,"state":"idle","powered":true,"residents":[]}},"#,
                 r#""elevators":{"2":{"id":2,"floor":0,"column":3}},"residents":{},"#,
                 r#""max_population_reached":0}"#
             )

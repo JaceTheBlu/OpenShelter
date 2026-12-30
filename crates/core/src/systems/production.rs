@@ -44,10 +44,11 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
 }
 
 /// Duration of the cycle of `room` if it advances during this step: a production room,
-/// with at least one resident. `None` otherwise (the cycle is paused).
+/// enabled (GAME_RULES § 2.4), with at least one resident. `None` otherwise (the cycle is
+/// paused).
 fn running_cycle(state: &GameState, registry: &Registry, room: RoomId) -> Option<Ms> {
     let instance = state.room(room)?;
-    if instance.residents().is_empty() {
+    if instance.residents().is_empty() || !instance.is_powered() {
         return None;
     }
     current_cycle(state, registry, instance)

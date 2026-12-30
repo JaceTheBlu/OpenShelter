@@ -7,9 +7,15 @@ use crate::data::Registry;
 use crate::events::SimEvent;
 use crate::rng::SimRng;
 use crate::state::GameState;
+use crate::units::{Milli, Ms};
 
+/// One hour of game time: the period of the hourly rates of GAME_RULES § 2.3 and § 3.5.
+pub(crate) const HOUR: Ms = Ms::from_seconds(3_600);
+
+mod consumption;
 pub(crate) mod production;
 pub(crate) mod resident_factory;
+mod storage;
 mod time;
 
 /// What a system or a command can read and change during one step.
@@ -30,4 +36,46 @@ pub(crate) struct TickContext<'a> {
 pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     time::tick(ctx);
     production::tick(ctx);
+    consumption::tick(ctx);
+    storage::tick(ctx);
+}
+
+/// Share of `rate_per_hour` that falls in the `period` ending at the game time `now`:
+/// `rate × now / 1 h − rate × (now − period) / 1 h`, each rounded down. Applied period after
+/// period, the shares add up to the exact hourly rate (the rounding never accumulates).
+pub(crate) fn share_of_hour(rate_per_hour: Milli, now: Ms, period: Ms) -> Milli {
+    let rate = i128::from(rate_per_hour.as_millis());
+    let hour = i128::from(HOUR.as_millis());
+    let end = i128::from(now.as_millis());
+    let start = i128::from(now.checked_sub(period).unwrap_or(Ms::ZERO).as_millis());
+    let share = (rate * end).div_euclid(hour) - (rate * start).div_euclid(hour);
+    Milli::from_millis(i64::try_from(share).unwrap_or(i64::MAX))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::constants::TICK;
+
+    #[test]
+    fn shares_of_an_hour_add_up_to_the_rate() {
+        // 18 000 milli-units per hour over steps of 100 ms: 0.5 per step, so the shares
+        // alternate 0 (0 − 0 at 100 ms) and 1 (1 − 0 at 200 ms).
+        let rate = Milli::from_millis(18_000);
+        assert_eq!(share_of_hour(rate, Ms::from_millis(100), TICK), Milli::ZERO);
+        assert_eq!(
+            share_of_hour(rate, Ms::from_millis(200), TICK),
+            Milli::from_millis(1)
+        );
+        // Over one hour of steps: exactly 18 000.
+        let mut total = Milli::ZERO;
+        let mut now = Ms::ZERO;
+        while now < HOUR {
+            now += TICK;
+            total += share_of_hour(rate, now, TICK);
+        }
+        assert_eq!(total, rate);
+        // A rate of 0 gives nothing.
+        assert_eq!(share_of_hour(Milli::ZERO, HOUR, HOUR), Milli::ZERO);
+    }
 }

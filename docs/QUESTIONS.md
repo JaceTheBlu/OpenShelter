@@ -96,6 +96,14 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-012 — Détails de la pénurie d'énergie
+- Statut : open
+- Posée par : T1.08 (2026-12-30)
+- Contexte : `docs/GAME_RULES.md` § 2.4 ne dit pas (1) ce qu'est la « production » comparée à la consommation alors que la production arrive par collectes manuelles, (2) qui est « le générateur » ni ce que vaut la distance d'une salle qui n'en atteint aucun, (3) l'ordre à égalité de distance, (4) si une salle qui ne consomme pas d'énergie (le sas) est désactivée, (5) si la réactivation se fait d'un coup ou une salle à la fois, et le seuil d'une énergie sans plafond. T1.08 applique : (1) un taux horaire : Σ `output × modules × 1 h / cycle` des salles d'énergie actives dont le cycle avance (résidents présents, pas `ready`) ; (2) toute salle dont la production est `rules.power_resource`, distance en cellules parcourues dans l'abri (salles voisines sur l'étage, monte-charges entre étages) ; sans générateur atteignable, la salle est la plus éloignée ; (3) l'identifiant le plus grand (la plus récente) d'abord ; (4) non, seules les salles qui consomment sont désactivées ; (5) toutes les salles désactivées sont réactivées au même pas, la plus proche d'abord, dès que le stock dépasse 5 % de la capacité (au-dessus de 0 si la capacité est illimitée). Les effets de la faim et de la soif sur les résidents (§ 2.4) sont faits avec la santé, en T1.10.
+- Options envisagées : (1) A. Taux des cycles en cours / B. Stock seulement (désactiver tant que le stock est à 0) ; (5) A. Toutes d'un coup / B. Une par pas
+- Réponse :
+- Reporté dans :
+
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
 - Statut : answered
 - Posée par : T0.10 (2026-12-30)

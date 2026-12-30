@@ -140,8 +140,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
-- **Dernière tâche terminée :** T1.07 — Cycle de production et collecte
-- **Prochaine tâche :** T1.08 — Consommation, stockage, pénuries
+- **Dernière tâche terminée :** T1.08 — Consommation, stockage, pénuries
+- **Prochaine tâche :** T1.09 — Moral
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
@@ -163,6 +163,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - `crates/core/tests/fixtures/packs/test_minimal/` est le pack de test de référence des tests du core (identifiants `test:*`, mêmes valeurs que `base` à sa création, mais indépendant de l'équilibrage) ;
   - `Command::TestAdjustStock` (et son événement et son erreur) n'existe qu'avec la fonction `test-support` ;
   - Q-011 (aptitude de fortune `rules.fortune_aptitude`, état de production à la fusion, arrondi de la fortune moyenne) est ouverte ; T1.07 applique les choix qu'elle décrit ;
+  - Q-012 (détails de la pénurie d'énergie) est ouverte ; T1.08 applique les choix qu'elle décrit ; la faim et la soif (§ 2.4) n'agissent sur les résidents qu'avec T1.10 ;
+  - `crates/core/tests/prop_invariants.rs` (256 cas de 200 commandes sur 1 h, environ 15 s en debug) : chaque nouvelle commande y est ajoutée ;
   - la durée du cycle de production est recalculée à chaque pas (`systems/production.rs`) : la progression suit donc aussi les changements de moral ;
   - `GameState::max_population_reached` existe depuis T1.02 (déblocage des salles) et suit la population depuis T1.05 ;
   - `new_game` crée `starting_population` résidents juste après le sas (identifiant 1) et le premier monte-charge (2) : dans `test_minimal`, les résidents ont les identifiants 3 à 8 et la première salle construite le 9 ;

@@ -68,6 +68,17 @@ pub enum SimEvent {
         /// Resource.
         resource: crate::ids::ContentId,
     },
+    /// `room` was disabled by a power shortage: it neither produces nor consumes
+    /// (GAME_RULES § 2.4).
+    RoomDisabled {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// `room`, disabled by a power shortage, works again (GAME_RULES § 2.4).
+    RoomEnabled {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
     /// A stock was changed by the test-only command `Command::TestAdjustStock`.
     #[cfg(any(test, feature = "test-support"))]
     TestStockAdjusted {

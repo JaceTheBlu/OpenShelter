@@ -24,10 +24,11 @@ func test_one_second_of_a_new_game_gives_the_expected_snapshot() -> void:
 	var time_ms: int = snapshot.get("time_ms")
 	assert_eq(time_ms, 1000)
 	var stocks: Dictionary = snapshot.get("stocks")
-	# test_minimal: 50 units of food at the start, 1000 cells.
+	# test_minimal: 50 units of food at the start, 1000 cells; in 1 s, 6 residents eat
+	# 6 × 3 per hour × 1 / 3600 = 0.005 unit.
 	var food: float = stocks.get("test:food")
 	var cells: float = stocks.get("test:cells")
-	assert_almost_eq(food, 50.0, 0.001)
+	assert_almost_eq(food, 49.995, 0.0001)
 	assert_almost_eq(cells, 1000.0, 0.001)
 	assert_eq(_bridge.drain_events().size(), 0)
 
