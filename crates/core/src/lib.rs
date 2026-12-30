@@ -13,3 +13,8 @@
 )]
 // docs/CONVENTIONS.md § 3.9: the core writes nothing to the standard streams.
 #![deny(clippy::print_stderr, clippy::dbg_macro)]
+
+pub mod constants;
+pub mod error;
+pub mod ids;
+pub mod units;

@@ -212,6 +212,9 @@ Noms au passé. Le pont les convertit en `Dictionary` (`{"type": "room_built", "
 - **Aucun `f32`/`f64` dans le core.** Les flottants sont tolérés uniquement dans le pont (affichage) et dans Godot.
 - Les opérations qui peuvent déborder utilisent `saturating_*` ou `checked_*` ; `overflow-checks = true` aussi en release.
 - Newtypes : on ne mélange jamais un `Ms` et un `Milli`. Pas de `.0` en dehors de `units.rs`.
+- API de `units.rs` (T0.04) : le champ interne est privé, on construit avec `Milli::from_millis` / `from_units`, `Ms::from_millis` / `from_seconds`, `Bp::from_bp` (fonctions `const` : `const TICK: Ms = Ms::from_millis(100);`) et on lit avec `as_millis()`, `whole_units()`, `as_bp()`. Opérateurs `+`, `-`, `* entier` saturants ; `checked_add` / `checked_sub` quand un débordement est une erreur. `scale_bp` arrondit vers le bas ; `Ms::scale_bp_ceil` arrondit vers le haut (durées de cycle, le minimum de 1 000 ms est appliqué par l'appelant) ; `Bp::mul_bp` multiplie deux facteurs (vers le bas).
+- Lecture des décimaux depuis le texte : `Milli::parse_units` (3 décimales, négatif accepté), `Ms::parse_seconds` (3 décimales, négatif refusé), `Bp::parse_fraction` (4 décimales, négatif refusé). Syntaxe acceptée : `-` facultatif, chiffres, puis éventuellement `.` et des chiffres ; exposant, `+`, espaces et parties vides refusés (`DecimalError`).
+- Identifiants de contenu (`ids.rs`) : `ContentId::parse("base:generator")` (forme complète), `ContentId::parse_in_pack("generator", "base")` (préfixe complété) ; erreurs `IdError`. Sérialisé comme une chaîne.
 
 ### 3.8 Collections et déterminisme
 - **`std::collections::HashMap` et `HashSet` sont interdits dans le core** (ordre d'itération variable). Utiliser `BTreeMap`, `BTreeSet` ou `Vec`. Règle appliquée par `clippy.toml` (`disallowed-types`).

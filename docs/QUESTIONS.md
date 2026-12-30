@@ -24,6 +24,14 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-003 — Longueur et premier caractère de la partie `thing_id` d'un identifiant
+- Statut : open
+- Posée par : T0.04 (2026-12-30)
+- Contexte : `docs/CONVENTIONS.md` § 2.4 fixe 3 à 32 caractères `[a-z][a-z0-9_]*` pour `pack_id`, mais pour `thing_id` seulement « `snake_case` ASCII ». T0.04 applique `[a-z][a-z0-9_]*` (commence par une lettre), sans longueur maximale.
+- Options envisagées : A. Garder `[a-z][a-z0-9_]*` sans maximum / B. Même borne que `pack_id` (32) / C. Autre borne (64…)
+- Réponse :
+- Reporté dans :
+
 ## Q-002 — Collecte manuelle ou automatique en jeu actif
 - Statut : open
 - Posée par : initialisation (2026-12-30)

@@ -13,6 +13,10 @@ publish = false
 
 [workspace.dependencies]
 openshelter-core = { path = "crates/core" }
+# Allowed crates only (docs/DECISIONS.md ADR-011), exact versions.
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = { version = "=1.0.158", features = ["arbitrary_precision"] }
+thiserror = "=2.0.27"
 
 [workspace.lints.rust]
 missing_docs = "warn"
