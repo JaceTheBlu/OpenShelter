@@ -140,15 +140,15 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 0 — Fondations
-- **Dernière tâche terminée :** T0.11 — Projet Godot et pont GDExtension
-- **Prochaine tâche :** T0.12 — CI complète
+- **Dernière tâche terminée :** T0.12 — CI complète
+- **Prochaine tâche :** T0.13 — Scène principale, écran d'erreurs de données
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
   - le pont (`crates/godot`) : `session.rs` est testé par `cargo test`, `bridge.rs` et la partie `Variant` de `convert.rs` seulement par GUT (`./tools/test_godot.sh`, qui exige Godot : variable `GODOT` ou `godot` dans le `PATH`) ;
   - sans la fonction `test-support`, `Command` n'a encore aucune variante : jusqu'à T1.02, toute commande envoyée par Godot est refusée (`malformed_command`) ; les tests Rust du pont activent `test-support` (dépendance de développement) ;
   - `godot/addons/gut/` est gardé tel que publié : exclu de gdformat et gdlint, warnings GDScript des addons ignorés par Godot ;
-  - la CI (`.github/workflows/ci.yml`) n'a pas encore tourné sur GitHub : seule sa syntaxe YAML a été validée ;
+  - la CI (`.github/workflows/ci.yml`, jobs `rust`, `bridge` sur trois systèmes, `godot`) n'a pas encore tourné sur GitHub : seule sa syntaxe YAML a été validée (le téléchargement de Godot et la vérification SHA-512 ont été essayés à la main) ;
   - `schemas/` est généré : après tout changement d'une structure `Raw*`, lancer `cargo run -p openshelter-cli -- schema` ;
   - Q-004 (défaut de `bonus_cells`) et Q-005 (contenu défini par plusieurs packs) sont ouvertes ; le chargeur applique le choix strict ;
   - Q-006 (valeurs du pack `base` non fixées par `GAME_RULES.md` : tables d'incidents, piles bonus, `xp_reward`, amélioration du sas) est ouverte ; le pack `base` applique les choix provisoires qu'elle décrit ;

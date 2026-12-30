@@ -1,5 +1,7 @@
-# Continuous integration, Rust part (docs/QUALITY.md § 3, steps 1 to 8).
-# The steps and their order match tools/check.sh. The Godot steps (9 to 11) come with T0.12.
+# Continuous integration (docs/QUALITY.md § 3, steps 1 to 11).
+# The steps and their order match tools/check.sh: `rust` (steps 1 to 8), then `bridge`
+# (step 9, Linux, Windows, macOS), then `godot` (steps 10 and 11, Linux). A failing job
+# stops the jobs that follow. Step 12 (benchmarks) comes with T1.27.
 name: CI
 
 on:
@@ -67,3 +69,109 @@ jobs:
         env:
           RUSTDOCFLAGS: "-D warnings"
         run: cargo doc --workspace --no-deps
+
+  bridge:
+    name: Bridge (${{ matrix.name }})
+    needs: rust
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-latest
+            library: target/release/libopenshelter_godot.so
+          - name: Windows
+            os: windows-latest
+            library: target/release/openshelter_godot.dll
+          - name: macOS
+            os: macos-latest
+            library: target/release/libopenshelter_godot.dylib
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install the toolchain of rust-toolchain.toml
+        shell: bash
+        run: |
+          rustup toolchain install
+          rustc --version
+
+      - name: Cache compilation
+        uses: Swatinem/rust-cache@v2
+
+      - name: 9. Build the bridge (release)
+        shell: bash
+        run: ./tools/build.sh release
+
+      - name: Keep the library
+        uses: actions/upload-artifact@v4
+        with:
+          name: openshelter-godot-${{ matrix.name }}
+          path: ${{ matrix.library }}
+          if-no-files-found: error
+          retention-days: 7
+
+  godot:
+    name: Godot (Linux, headless)
+    needs: bridge
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install the toolchain of rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustc --version
+
+      - name: Cache compilation
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install gdtoolkit (requirements-dev.txt)
+        run: pip install -r requirements-dev.txt
+
+      - name: 10. GDScript format and lint
+        run: |
+          gdformat --check godot
+          gdlint godot
+
+      - name: Read the Godot version
+        id: godot-version
+        run: echo "version=$(tr -d '[:space:]' < .godot-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ steps.godot-version.outputs.version }}-linux-x86_64
+
+      - name: Install Godot ${{ steps.godot-version.outputs.version }} (official build)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        env:
+          VERSION: ${{ steps.godot-version.outputs.version }}
+        run: |
+          archive="Godot_v${VERSION}-stable_linux.x86_64.zip"
+          base="https://github.com/godotengine/godot/releases/download/${VERSION}-stable"
+          mkdir -p ~/godot
+          cd ~/godot
+          curl --fail --location --silent --show-error --output "$archive" "$base/$archive"
+          curl --fail --location --silent --show-error --output SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          grep " $archive\$" SHA512-SUMS.txt | sha512sum --check -
+          unzip -q "$archive"
+          rm "$archive" SHA512-SUMS.txt
+          mv "Godot_v${VERSION}-stable_linux.x86_64" godot
+          chmod +x godot
+
+      - name: Build the bridge (debug, loaded by the tests)
+        run: ./tools/build.sh debug
+
+      - name: 11. Import the project headless and run the GUT tests
+        run: GODOT="$HOME/godot/godot" ./tools/test_godot.sh

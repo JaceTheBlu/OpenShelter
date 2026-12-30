@@ -31,7 +31,7 @@ Objectif : un dépôt où l'on peut écrire du Rust testé, charger un pack, fai
 | T0.09 | `GameState`, `Simulation` vide, boucle de pas, `Command`, `SimEvent` | T0.05, T0.08 | done |
 | T0.10 | Pack `base` minimal, pack de test, test de déterminisme | T0.09 | done |
 | T0.11 | Projet Godot et pont GDExtension | T0.09 | done |
-| T0.12 | CI complète (pont multi-plateforme, Godot, GUT) | T0.11, T0.06 | todo |
+| T0.12 | CI complète (pont multi-plateforme, Godot, GUT) | T0.11, T0.06 | done |
 | T0.13 | Scène principale, écran d'erreurs de données | T0.11, T0.10 | todo |
 
 ### T0.01 — Workspace Cargo
@@ -107,6 +107,7 @@ Objectif : un dépôt où l'on peut écrire du Rust testé, charger un pack, fai
 
 ### T0.12 — CI complète
 - **Acceptation :** étapes 9 à 11 de `docs/QUALITY.md` § 3 ; le pont est compilé sur Linux, Windows et macOS ; Godot headless installé à la version de `.godot-version` ; artefacts de build conservés 7 jours.
+- **Réalisé :** trois jobs enchaînés dans `.github/workflows/ci.yml` : `rust` (étapes 1 à 8), `bridge` (étape 9, matrice Linux, Windows, macOS, bibliothèque `release` gardée 7 jours), `godot` (étapes 10 et 11 sur Linux : gdtoolkit de `requirements-dev.txt`, build officiel de Godot téléchargé depuis les releases GitHub, empreinte SHA-512 vérifiée, mis en cache). Seule la syntaxe YAML a été validée hors GitHub.
 
 ### T0.13 — Scène principale
 - **Fichiers :** `godot/main.tscn`, `godot/main.gd`, `godot/game_events.gd` (autoload), `godot/ui/data_error_screen.tscn/.gd`.

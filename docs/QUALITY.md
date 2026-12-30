@@ -63,6 +63,7 @@ Une tâche est `done` seulement si **toutes** ces cases sont vraies :
 12. Benchmarks (`cargo bench`, en avertissement jusqu'à T1.27, puis bloquants)
 
 Le cache de compilation (`Swatinem/rust-cache` ou équivalent) est activé pour garder la CI sous 10 minutes.
+Dans `.github/workflows/ci.yml`, les étapes sont réparties en trois jobs enchaînés (`needs`) : `rust` (1 à 8, Ubuntu), `bridge` (9, Linux, Windows et macOS ; bibliothèques conservées 7 jours en artefacts) et `godot` (10 et 11, Ubuntu ; Godot de `.godot-version` téléchargé depuis les releases GitHub officielles, empreinte SHA-512 vérifiée, mis en cache).
 La branche `main` est protégée : fusion uniquement par PR, CI verte obligatoire.
 
 ## 4. Revue de code
