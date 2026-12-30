@@ -1,0 +1,310 @@
+# Architecture
+
+## 1. Vue d'ensemble
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ godot/  Projet Godot : scènes, UI, rendu, entrées, audio     │
+│         GDScript typé. Aucune règle de jeu.                  │
+│   lit des instantanés ──────┐        envoie des commandes    │
+└─────────────────────────────│────────────────────│───────────┘
+                              ▼                    ▼
+┌──────────────────────────────────────────────────────────────┐
+│ crates/godot  openshelter-godot (GDExtension, godot-rust)    │
+│   Pont fin : traduit Dictionary <-> types Rust. Aucune règle.│
+└─────────────────────────────│────────────────────────────────┘
+                              ▼
+┌──────────────────────────────────────────────────────────────┐
+│ crates/core  openshelter-core (Rust pur, déterministe)       │
+│   Simulation ── GameState ── systems ── SimRng ── Registry   │
+└─────────────────────────────▲────────────────────────────────┘
+                              │ chargement et validation
+┌─────────────────────────────┴────────────────────────────────┐
+│ packs/  JSON + assets          schemas/ générés depuis Rust  │
+└──────────────────────────────────────────────────────────────┘
+        crates/cli  openshelter-cli : valide les packs, génère
+        les schémas, simule sans affichage, cherche les termes interdits
+```
+
+Trois règles structurent tout le projet :
+1. **`openshelter-core` ne dépend pas de Godot.** Il compile et se teste avec `cargo test`, sans moteur, sans fenêtre.
+2. **Godot ne contient aucune règle de jeu.** Il envoie des commandes et affiche ce que la simulation renvoie.
+3. **Le contenu vient des packs.** Le code manipule des identifiants (`base:generator`), jamais des noms en dur.
+
+## 2. Arborescence
+
+```
+openshelter/
+├── CLAUDE.md                     règles pour les agents
+├── README.md, CHANGELOG.md, CREDITS.md, LICENSE
+├── Cargo.toml                    workspace Cargo
+├── Cargo.lock                    versionné
+├── rust-toolchain.toml           version exacte de Rust
+├── clippy.toml                   types interdits (HashMap…), seuils
+├── rustfmt.toml
+├── deny.toml                     licences et sources autorisées (cargo-deny)
+├── .godot-version                version exacte de Godot
+├── crates/
+│   ├── core/                     openshelter-core (bibliothèque)
+│   │   ├── Cargo.toml
+│   │   ├── src/
+│   │   │   ├── lib.rs            exports publics, attributs de lint
+│   │   │   ├── simulation.rs     point d'entrée : advance(), apply(), drain_events()
+│   │   │   ├── state.rs          GameState : tout l'état sauvegardable
+│   │   │   ├── rng.rs            SimRng (ChaCha8, état sérialisable)
+│   │   │   ├── units.rs          types Milli, Ms, Bp et leurs opérations
+│   │   │   ├── ids.rs            ContentId, RoomId, ResidentId…
+│   │   │   ├── constants.rs      constantes techniques (pas de gameplay)
+│   │   │   ├── events.rs         enum SimEvent
+│   │   │   ├── error.rs          CommandError, DataError, SaveError (thiserror)
+│   │   │   ├── commands/         enum Command + un module par commande
+│   │   │   ├── model/            Room, Resident, Grid, Incident…
+│   │   │   ├── systems/          un module par système de règles
+│   │   │   ├── data/
+│   │   │   │   ├── raw.rs        structures serde = format JSON des packs
+│   │   │   │   ├── defs.rs       définitions validées (RoomDef…)
+│   │   │   │   ├── loader.rs     lecture des packs, conversion raw -> defs
+│   │   │   │   ├── validate.rs   règles de validation croisées
+│   │   │   │   └── registry.rs   contenu chargé, accès par identifiant
+│   │   │   └── save/
+│   │   │       ├── codec.rs      GameState <-> JSON
+│   │   │       └── migrations.rs montée de version des sauvegardes
+│   │   ├── tests/                tests d'intégration (scénarios, déterminisme)
+│   │   │   └── fixtures/packs/   petits packs de test
+│   │   └── benches/              benchmarks criterion
+│   ├── cli/                      openshelter-cli (binaire)
+│   │   └── src/main.rs           sous-commandes : validate, schema, simulate, forbidden
+│   └── godot/                    openshelter-godot (cdylib GDExtension)
+│       └── src/
+│           ├── lib.rs            point d'entrée de l'extension
+│           ├── bridge.rs         classe SimulationBridge exposée à Godot
+│           └── convert.rs        conversions Dictionary <-> types core
+├── godot/                        projet Godot
+│   ├── project.godot
+│   ├── openshelter.gdextension   chemins vers les bibliothèques compilées
+│   ├── main.tscn / main.gd       possède le SimulationBridge, boucle principale
+│   ├── shelter_view/             rendu de l'abri
+│   ├── ui/                       écrans, panneaux, menus
+│   ├── camera/, audio/
+│   ├── platform/                 sauvegarde disque, notifications, temps réel
+│   ├── localization/             textes de l'interface
+│   └── tests/                    tests GUT de fumée (affichage)
+├── packs/
+│   └── base/                     contenu provisoire neutre
+├── schemas/                      JSON Schema générés (ne pas éditer à la main)
+├── tools/                        check.sh, test.sh, build.sh, bench.sh
+└── docs/
+```
+
+Un nouveau crate ou un nouveau dossier de premier niveau exige un ADR.
+
+## 3. La simulation (`openshelter-core`)
+
+### 3.1 API publique
+
+```rust
+pub struct Simulation { /* registry, state, rng, events, accumulator */ }
+
+impl Simulation {
+    pub fn new_game(registry: Arc<Registry>, seed: u64) -> Result<Self, DataError>;
+    pub fn from_save(registry: Arc<Registry>, save: SaveFile) -> Result<Self, SaveError>;
+    pub fn advance(&mut self, delta: Ms);                         // fait avancer le temps
+    pub fn apply(&mut self, command: Command) -> Result<(), CommandError>;
+    pub fn drain_events(&mut self) -> Vec<SimEvent>;             // récupère et vide les événements
+    pub fn state(&self) -> &GameState;                           // lecture seule
+    pub fn catch_up(&mut self, offline: Ms) -> OfflineReport;    // progression hors ligne
+    pub fn to_save(&self) -> SaveFile;
+}
+```
+
+Le pont Godot n'appelle **que** ces méthodes (et les fonctions de requête de § 3.10). Les systèmes ne sont pas publics hors du crate.
+
+### 3.2 Le pas de simulation
+- Pas fixe de **100 ms** (`constants::TICK`).
+- `advance(delta)` accumule le temps, exécute autant de pas que nécessaire, garde le reste.
+- Godot appelle `advance()` depuis `_process()`, avec le temps réel écoulé converti en millisecondes entières.
+- Vitesse du jeu (pause, x2 pour le débogage) : appliquée côté Godot, en multipliant `delta`.
+
+### 3.3 Ordre des systèmes à chaque pas
+
+Ordre **fixe**. Le changer est une décision (ADR).
+
+1. `time` — horloge du jeu
+2. `construction` — chantiers en cours (phases futures)
+3. `production` — cycles de production
+4. `consumption` — consommation par les résidents et les salles
+5. `storage` — plafonnement des stocks
+6. `residents` — moral, santé, radiation, enfants
+7. `training` — progression des aptitudes
+8. `incidents` — apparition, propagation, résolution
+9. `combat` — dégâts dans les salles en combat
+10. `exploration` — résidents dehors
+11. `quests` — équipes en quête
+12. `objectives` — objectifs quotidiens
+13. `unlocks` — déblocages par population
+
+Chaque système est un module avec une fonction libre :
+
+```rust
+pub(crate) fn tick(ctx: &mut TickContext<'_>);
+
+pub(crate) struct TickContext<'a> {
+    pub state: &'a mut GameState,
+    pub registry: &'a Registry,
+    pub rng: &'a mut SimRng,
+    pub events: &'a mut Vec<SimEvent>,
+}
+```
+
+Un système **ne garde aucun état propre** (pas de `static`, pas de champ caché). Tout l'état est dans `GameState`.
+
+### 3.4 Commandes
+
+```rust
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum Command {
+    BuildRoom { def: ContentId, floor: u8, column: u8 },
+    BuildElevator { floor: u8, column: u8 },
+    UpgradeRoom { room: RoomId },
+    DestroyRoom { room: RoomId },
+    AssignResident { resident: ResidentId, room: Option<RoomId> },
+    Collect { room: RoomId },
+    Rush { room: RoomId },
+    // … une variante par action joueur
+}
+```
+
+Chaque variante a son module dans `commands/` avec deux fonctions :
+
+```rust
+pub(crate) fn validate(state: &GameState, registry: &Registry, /* champs */) -> Result<(), CommandError>; // ne modifie rien
+pub(crate) fn execute(ctx: &mut TickContext<'_>, /* champs */);                                         // suppose validate() OK
+```
+
+`Simulation::apply()` appelle `validate()` puis `execute()`. Une commande refusée ne modifie **rien**.
+`CommandError` est un enum (`thiserror`) avec une variante par cause (`CellOccupied`, `NotAdjacent`, `NotEnoughCurrency`, `RoomLocked`…). Chaque variante a un code stable en `snake_case` (méthode `code() -> &'static str`), traduit côté Godot (`error.<code>`).
+
+### 3.5 Événements
+
+```rust
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum SimEvent {
+    RoomBuilt { room: RoomId },
+    RoomMerged { room: RoomId, absorbed: RoomId },
+    IncidentStarted { room: RoomId, incident: ContentId },
+    // …
+}
+```
+
+Noms au passé. Le pont les convertit en `Dictionary` (`{"type": "room_built", "room": 12}`).
+
+### 3.6 Aléatoire
+- `SimRng` encapsule un `rand_chacha::ChaCha8Rng` (graine et position sérialisables). **C'est le seul générateur autorisé** dans le core ; `rand::thread_rng()`, `rand::random()` et toute source d'entropie système sont interdits (`clippy.toml`, `disallowed-methods`).
+- Méthodes : `range(min, max_exclusive) -> i64`, `roll_bp(chance: Bp) -> bool` (chance en points de base, 0 à 10 000), `pick<T>(&[T]) -> &T`, `pick_weighted(&[u32]) -> usize`.
+
+### 3.7 Nombres et types
+- Quantités de ressources : `Milli(i64)` (1 unité = 1 000).
+- Durées et instants : `Ms(u64)`.
+- Probabilités et facteurs : `Bp(u32)`, points de base (10 000 = 100 %).
+- Les formules de `docs/GAME_RULES.md` sont écrites avec des décimaux pour la lisibilité ; elles sont **implémentées en arithmétique entière** selon les règles d'arrondi de `docs/GAME_RULES.md` § 0.
+- **Aucun `f32`/`f64` dans le core.** Les flottants sont tolérés uniquement dans le pont (affichage) et dans Godot.
+- Les opérations qui peuvent déborder utilisent `saturating_*` ou `checked_*` ; `overflow-checks = true` aussi en release.
+- Newtypes : on ne mélange jamais un `Ms` et un `Milli`. Pas de `.0` en dehors de `units.rs`.
+
+### 3.8 Collections et déterminisme
+- **`std::collections::HashMap` et `HashSet` sont interdits dans le core** (ordre d'itération variable). Utiliser `BTreeMap`, `BTreeSet` ou `Vec`. Règle appliquée par `clippy.toml` (`disallowed-types`).
+- Aucun thread, aucun `rayon`, aucune horloge système (`std::time::Instant`, `SystemTime`) dans le core.
+- Test de déterminisme : même graine + mêmes commandes = même `GameState::hash()` (hash stable, calculé sur la sérialisation JSON canonique).
+
+### 3.9 Progression hors ligne
+`catch_up(offline)` :
+1. plafonne à `rules.max_offline_hours` ;
+2. avance en **mode grossier** : pas de 60 s, sans incidents ni combats ;
+3. renvoie un `OfflineReport` (ressources gagnées et perdues, événements notables) affiché par Godot.
+
+### 3.10 Requêtes pour l'interface
+Les calculs dont l'UI a besoin (coût d'une construction, emplacements valides, risque d'accélération, temps restant) sont des **fonctions de requête** du core, dans `simulation.rs` ou `queries.rs`, en lecture seule. L'UI ne recalcule jamais une règle.
+
+## 4. Les données
+
+### 4.1 Chargement
+1. `loader` lit `packs/*/pack.json`, trie les packs par dépendances.
+2. Chaque fichier est désérialisé en structures `raw` (`serde`, `#[serde(deny_unknown_fields)]`).
+3. `raw` est converti en définitions `defs` : unités → `Milli`, secondes → `Ms`, fractions → `Bp`, identifiants complétés avec le préfixe du pack.
+4. `validate` vérifie les références croisées et les règles de `docs/DATA_FORMAT.md`.
+5. Le tout est rangé dans un `Registry` immuable, partagé par `Arc`.
+
+Toutes les erreurs sont **collectées** (`Vec<DataError>` avec fichier, chemin du champ, message) avant d'abandonner. Le jeu ne démarre jamais avec des données invalides.
+
+Les décimaux du JSON (ex. `0.15`) sont convertis en entiers **au chargement** à partir du texte (pas de passage par `f64` qui arrondirait différemment selon la plateforme) : on utilise `serde_json` avec la fonction `arbitrary_precision` et un parseur décimal dans `units.rs`. Plus de 3 décimales pour une quantité, ou plus de 4 pour une fraction, est une erreur.
+
+### 4.2 Schémas
+Les JSON Schema de `schemas/` sont **générés** depuis les structures `raw` avec `schemars` (`openshelter-cli schema`). Ils servent aux moddeurs et aux éditeurs de texte. La CI vérifie que les schémas versionnés correspondent au code (`openshelter-cli schema --check`). On ne les édite jamais à la main.
+
+### 4.3 Définitions et instances
+- **Définition** (`RoomDef`) : immuable, dans le `Registry`.
+- **Instance** (`Room`) : un exemplaire dans `GameState`, avec l'identifiant de sa définition et son propre état. Une instance ne copie jamais les valeurs de sa définition.
+
+## 5. Sauvegarde
+- `SaveFile { save_version, packs: Vec<PackRef>, rng, state }`, sérialisé en JSON par `serde`.
+- Écriture sur disque côté Godot (`godot/platform/save_storage.gd`, dossier `user://saves/`), atomique (fichier temporaire puis renommage) avec copie de secours. Le core ne touche pas au disque pour les sauvegardes.
+- Sauvegarde automatique : toutes les 60 s de jeu et à la mise en arrière-plan.
+- Changement de format = `save_version` + 1, migration dans `save/migrations.rs` (transformation de `serde_json::Value`, une fonction par version), test de migration avec un fichier de sauvegarde de l'ancienne version versionné dans `crates/core/tests/fixtures/saves/`.
+
+## 6. Le pont Godot (`openshelter-godot`)
+
+- Construit avec le crate `godot` (godot-rust / gdext), version figée (ADR-010).
+- Expose **une seule classe** à Godot : `SimulationBridge` (hérite de `RefCounted`).
+- Méthodes exposées (toutes en types Godot simples) :
+
+| Méthode | Rôle |
+|---|---|
+| `load_packs(path: String) -> Array` | Charge les packs, renvoie la liste des erreurs (vide si OK) |
+| `new_game(seed: int) -> void` | |
+| `load_save(json: String) -> Dictionary` | `{ "ok": bool, "error": String }` |
+| `save() -> String` | JSON de sauvegarde |
+| `advance(delta_ms: int) -> void` | |
+| `apply(command: Dictionary) -> Dictionary` | `{ "ok": true }` ou `{ "ok": false, "error": "not_adjacent" }` |
+| `drain_events() -> Array` | Tableau de `Dictionary` |
+| `catch_up(offline_ms: int) -> Dictionary` | Rapport hors ligne |
+| `get_snapshot() -> Dictionary` | Instantané pour l'affichage (salles, résidents, stocks, incidents) |
+| `get_room(room_id: int) -> Dictionary` | Détail d'une salle |
+| `query(name: String, args: Dictionary) -> Dictionary` | Fonctions de requête de § 3.10 |
+| `get_definitions() -> Dictionary` | Définitions utiles à l'UI (salles constructibles, coûts, clés de texte, sprites) |
+
+- Format des commandes : `{"type": "build_room", "def": "base:generator", "floor": 2, "column": 4}`. C'est la sérialisation `serde` de `Command` : le pont convertit le `Dictionary` en JSON puis le désérialise, ce qui évite d'écrire une conversion par commande.
+- Une commande mal formée renvoie `{"ok": false, "error": "malformed_command"}`, jamais un plantage. **Aucun `panic!` ne doit traverser le pont** : chaque méthode exposée est protégée.
+- Le pont ne contient **aucune règle de jeu**.
+- Quantités converties pour l'affichage : `Milli` → `float` en unités, `Ms` → `int` en millisecondes.
+
+## 7. L'affichage (`godot/`)
+- `main.gd` possède le `SimulationBridge`. Il est le seul à l'appeler ; il diffuse les événements par un bus de signaux (`game_events.gd`, autoload).
+- Les vues lisent l'instantané ou réagissent aux événements, sans garder de copie de l'état.
+- Une `RoomView` est liée à un identifiant de salle, pas à un objet.
+- Toute chaîne visible passe par `tr()`.
+- Les écrans (`ui/`) sont ouverts par un `ScreenManager`.
+- GDScript entièrement typé (warnings `untyped_declaration`, `unsafe_*` en erreur).
+
+## 8. Compilation et plateformes
+- `tools/build.sh [debug|release]` compile `openshelter-godot` ; `godot/openshelter.gdextension` pointe vers `../target/<profil>/`.
+- Bureau (Windows, Linux, macOS) : compilation native.
+- Android : compilation croisée de la bibliothèque (`cargo-ndk`), tâche dédiée en phase 1 (T1.28).
+- Web : hors périmètre de la 1.0 (possible plus tard via WebAssembly).
+- iOS : hors périmètre de la 1.0.
+
+## 9. Glossaire technique
+
+| Terme | Sens |
+|---|---|
+| Crate | Paquet Rust (bibliothèque ou binaire) |
+| Workspace | Ensemble des crates du dépôt, compilés ensemble |
+| GDExtension | Mécanisme de Godot pour charger du code natif |
+| Pont | `openshelter-godot`, la couche entre Godot et le core |
+| Pack | Dossier de contenu dans `packs/` |
+| Définition (`*Def`) | Objet immuable décrivant un type de contenu |
+| Instance | Exemplaire d'une définition dans une partie |
+| Pas (tick) | Avance élémentaire de 100 ms |
+| Instantané (snapshot) | Copie en lecture de l'état, envoyée à Godot |
+| Points de base (`Bp`) | 1/10 000 ; 10 000 Bp = 100 % |

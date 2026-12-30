@@ -1,0 +1,13 @@
+# Changelog
+
+Toutes les évolutions notables du projet. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement sémantique.
+
+Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Ajouté, Modifié, Corrigé, Supprimé, Données, Format (changement de `schema_version` ou de `save_version`).
+
+## [Non publié]
+
+### Ajouté
+- Documentation initiale : CLAUDE.md, vision, architecture, conventions, format des packs, règles de jeu, plan de développement, matrice de parité, qualité, performance, décisions, glossaire, questions ouvertes, prompts de passation.
+
+### Modifié
+- Architecture : simulation en Rust (`openshelter-core`) et affichage en Godot 4 via GDExtension (godot-rust), à la place du tout GDScript. Conventions, qualité, performance, décisions (ADR-001, 008, 010, 011) et phase 0 du plan de dev mis à jour.

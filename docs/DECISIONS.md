@@ -1,0 +1,87 @@
+# Décisions techniques (ADR)
+
+Chaque décision structurante est notée ici. Format : contexte, décision, conséquences, statut (`proposed`, `accepted`, `superseded by ADR-xxx`).
+Un agent peut **proposer** un ADR (statut `proposed`). Seul un humain le passe à `accepted`. Un ADR `proposed` ne doit pas être appliqué dans le code.
+
+---
+
+## ADR-001 — Simulation en Rust, affichage en Godot 4
+- **Statut :** accepted (remplace la version « tout GDScript » du 2026-12-30)
+- **Contexte :** les modèles d'IA qui écriront la majorité du code commettent des erreurs de typage, d'état partagé et de logique. Le jeu est très chargé en interface (menus, listes, panneaux).
+- **Décision :**
+  - la simulation est une bibliothèque **Rust** pure (`openshelter-core`), compilée et testée sans Godot ;
+  - l'affichage et l'interface sont faits dans **Godot 4** (GDScript typé), qui charge la simulation par **GDExtension** (`openshelter-godot`, godot-rust) ;
+  - un outil en ligne de commande (`openshelter-cli`) valide les packs et simule sans affichage.
+- **Pourquoi :** le compilateur Rust et clippy bloquent beaucoup d'erreurs avant l'exécution ; le core est réutilisable (serveur, outils de modding, WebAssembly) ; Godot reste le plus efficace pour l'interface. Écarté : tout Godot (moins de garanties, simulation liée au moteur), tout Rust avec Bevy (interface laborieuse, API instable).
+- **Versions :** Rust stable figé dans `rust-toolchain.toml` (T0.01) ; Godot 4 stable figé dans `.godot-version` (T0.11). Toute montée de version = ADR dédié + PR qui ne fait que ça.
+
+## ADR-002 — Contenu en JSON, schémas générés
+- **Statut :** accepted
+- **Contexte :** les moddeurs doivent pouvoir écrire du contenu sans outil ni connaissance de Rust ou de Godot.
+- **Décision :** fichiers JSON dans `packs/`, lus par `serde` (`deny_unknown_fields`). Les JSON Schema de `schemas/` sont **générés** depuis les structures Rust (`schemars`), jamais écrits à la main ; la CI vérifie qu'ils sont à jour. Validation complète par `openshelter-cli validate`.
+- **Conséquences :** une seule source de vérité pour le format (le code), documentée dans `docs/DATA_FORMAT.md`. Pas de commentaires dans le JSON.
+
+## ADR-003 — Séparation core / pont / affichage
+- **Statut :** accepted
+- **Décision :** voir `docs/ARCHITECTURE.md` § 1. Le core ne connaît pas Godot ; le pont ne contient aucune règle ; Godot ne contient aucune règle.
+- **Conséquences :** le pont est un peu verbeux (conversions), en échange de tests simples et d'un moteur réutilisable.
+
+## ADR-004 — Entiers pour les quantités, le temps et les probabilités
+- **Statut :** accepted
+- **Décision :** `Milli(i64)`, `Ms(u64)`, `Bp(u32)` ; aucun flottant dans le core ; règles d'arrondi dans `docs/GAME_RULES.md` § 0.
+- **Pourquoi :** déterminisme sur toutes les plateformes (y compris pour un futur multijoueur), pas d'erreurs d'arrondi accumulées.
+
+## ADR-005 — Licences
+- **Statut :** proposed (à confirmer par le porteur du projet)
+- **Contexte :** OpenTTD est sous GPL-2.0, ce qui garantit que les forks restent libres.
+- **Décision proposée :** code sous GPL-3.0-or-later ; contenu du pack de base sous CC-BY-SA 4.0 ; assets tiers acceptés en CC0, CC-BY, CC-BY-SA, OFL.
+- **Alternative :** code sous MIT ou MIT/Apache-2.0 (usage courant en Rust, autorise des forks fermés).
+- **Conséquences :** `cargo deny` vérifie que les dépendances sont compatibles avec la licence choisie. À trancher avant la première release publique.
+
+## ADR-006 — Langues du projet
+- **Statut :** accepted
+- **Décision :** code, commentaires et commits en anglais ; documentation en français ; textes du jeu localisés (fr, en au minimum).
+
+## ADR-007 — Parité de gameplay sans contenu de la licence
+- **Statut :** accepted
+- **Décision :** toutes les mécaniques de Fallout Shelter sont reproduites avec des noms, textes, graphismes, sons et valeurs originaux. Liste des termes interdits dans `CLAUDE.md` § 2, vérifiée automatiquement en CI (`openshelter-cli forbidden`, T0.06).
+
+## ADR-008 — Outils de qualité
+- **Statut :** accepted
+- **Décision :**
+  - Rust : `rustfmt`, `clippy` (`-D warnings`, `pedantic`), `cargo test`, `cargo-deny` (licences, sources, doublons), `cargo-llvm-cov` (couverture, informatif) ;
+  - Godot : GUT (tests de fumée), gdtoolkit (`gdformat`, `gdlint`), versions figées ;
+  - CI : GitHub Actions.
+
+## ADR-009 — Pas de simulation fixe de 100 ms
+- **Statut :** accepted
+- **Décision :** pas fixe de 100 ms de jeu, accumulateur dans `Simulation::advance()`, ordre des systèmes figé (`docs/ARCHITECTURE.md` § 3.3). Les systèmes lents tournent tous les N pas (constantes dans `constants.rs`).
+
+## ADR-010 — Pont GDExtension avec godot-rust (gdext)
+- **Statut :** accepted
+- **Contexte :** godot-rust (crate `godot`) est la liaison Rust officieuse de référence pour Godot 4. Elle est encore en version 0.x : l'API change entre versions mineures.
+- **Décision :**
+  - version exacte figée dans `Cargo.toml` (`godot = "=0.x.y"`, T0.11), compatible avec la version de Godot de `.godot-version` ;
+  - le pont expose **une seule classe** (`SimulationBridge`) et des types Godot simples (`int`, `String`, `Dictionary`, `Array`) ; les commandes et événements passent par leur sérialisation `serde` ;
+  - toute la surface godot-rust est confinée dans `crates/godot`, pour qu'une montée de version ne touche que ce crate.
+- **Conséquences :** si godot-rust devient inutilisable, le pont peut être remplacé (par exemple par un échange JSON via une API C) sans toucher au core.
+
+## ADR-011 — Dépendances autorisées
+- **Statut :** accepted
+- **Règle :** seules ces dépendances sont autorisées. Toute autre exige un nouvel ADR.
+
+| Crate | Où | Usage |
+|---|---|---|
+| `serde`, `serde_json` (feature `arbitrary_precision`) | core, cli, pont | Données, sauvegardes, commandes |
+| `schemars` | core | Génération des JSON Schema |
+| `thiserror` | core, pont | Enums d'erreur |
+| `rand_core`, `rand_chacha` | core | Générateur `SimRng` |
+| `log` | core, cli, pont | Journalisation |
+| `godot` (gdext) | pont uniquement | GDExtension |
+| `clap` | cli | Arguments en ligne de commande |
+| `anyhow` | cli uniquement | Erreurs du binaire |
+| `env_logger` | cli | Sortie des journaux |
+| `proptest`, `insta` | dev | Tests de propriété, snapshots |
+| `criterion` | dev | Benchmarks |
+
+Addons Godot : GUT uniquement. Outils : `cargo-deny`, `cargo-llvm-cov`, `cargo-ndk` (Android), gdtoolkit.

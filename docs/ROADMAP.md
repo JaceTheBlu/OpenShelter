@@ -1,0 +1,326 @@
+# Plan de développement
+
+## Comment utiliser ce document
+
+- Chaque tâche a un identifiant `T<phase>.<numéro>`, des dépendances, les fichiers concernés et des **critères d'acceptation** vérifiables.
+- Une tâche ne démarre que si toutes ses dépendances sont `done`.
+- Statuts : `todo`, `in_progress`, `done`, `blocked` (avec la raison).
+- Les tâches marquées **[CONCEPTION]** demandent un humain ou un modèle de conception expérimenté : elles écrivent la spécification, pas le code. Les autres sont des tâches d'implémentation, faites pour un agent qui suit `CLAUDE.md` à la lettre.
+- Une tâche trop grosse (plus de 400 lignes de code hors tests et données) est découpée en `T1.06a`, `T1.06b`…, et le découpage est noté ici.
+- Quand une tâche est terminée : statut `done`, et mise à jour de `CLAUDE.md` § 9.
+
+Critères communs à **toutes** les tâches d'implémentation, non répétés ensuite (voir `docs/QUALITY.md`, définition de « terminé ») :
+`./tools/check.sh` passe ; nouveaux tests présents et verts ; zéro warning clippy ; documentation mise à jour selon `CLAUDE.md` § 6 ; aucun mot interdit.
+
+---
+
+## Phase 0 — Fondations
+
+Objectif : un dépôt où l'on peut écrire du Rust testé, charger un pack, faire tourner une simulation vide et l'afficher dans Godot.
+
+| ID | Tâche | Dépend de | Statut |
+|---|---|---|---|
+| T0.01 | Initialiser le workspace Cargo | — | todo |
+| T0.02 | Lints, formatage, `cargo-deny` | T0.01 | todo |
+| T0.03 | CI GitHub Actions (partie Rust) | T0.02 | todo |
+| T0.04 | Types de base : unités, identifiants, erreurs, constantes | T0.02 | todo |
+| T0.05 | `SimRng` déterministe | T0.04 | todo |
+| T0.06 | CLI : squelette et termes interdits | T0.03 | todo |
+| T0.07 | Format des packs : structures `Raw*` et génération des schémas | T0.04 | todo |
+| T0.08 | Chargement, conversion, validation, `Registry` | T0.07 | todo |
+| T0.09 | `GameState`, `Simulation` vide, boucle de pas, `Command`, `SimEvent` | T0.05, T0.08 | todo |
+| T0.10 | Pack `base` minimal, pack de test, test de déterminisme | T0.09 | todo |
+| T0.11 | Projet Godot et pont GDExtension | T0.09 | todo |
+| T0.12 | CI complète (pont multi-plateforme, Godot, GUT) | T0.11, T0.06 | todo |
+| T0.13 | Scène principale, écran d'erreurs de données | T0.11, T0.10 | todo |
+
+### T0.01 — Workspace Cargo
+- **Fichiers :** `Cargo.toml` (workspace, `resolver = "2"`, `[workspace.package]`, `[workspace.lints]`, profils), `rust-toolchain.toml`, `crates/core`, `crates/cli`, `crates/godot` (squelettes vides qui compilent), `.gitignore` (`target/`, `godot/.godot/`), `.gitattributes`, `LICENSE` (placeholder selon ADR-005).
+- **Acceptation :**
+  - `cargo build --workspace` et `cargo test --workspace` passent.
+  - `rust-toolchain.toml` fixe une version stable exacte (ex. `1.xx.0`), avec `rustfmt` et `clippy` ; ADR-001 mis à jour avec cette version.
+  - Profil release conforme à `docs/PERFORMANCE.md` § 4.8.
+  - `crates/core` ne dépend d'aucun autre crate du workspace ; `crates/cli` et `crates/godot` dépendent de `core`.
+
+### T0.02 — Lints et outils
+- **Fichiers :** `rustfmt.toml`, `clippy.toml`, attributs en tête de `crates/core/src/lib.rs` (`docs/CONVENTIONS.md` § 3.1), `deny.toml`, `tools/check.sh` (partie Rust).
+- **Acceptation :**
+  - Un test de compilation négatif montre que `HashMap` et `rand::thread_rng` dans le core font échouer clippy (vérifié une fois à la main, procédure notée dans la PR).
+  - `cargo deny check` passe et refuse les licences hors liste.
+  - `./tools/check.sh` exécute `fmt --check`, clippy, tests, deny.
+
+### T0.03 — CI Rust
+- **Fichiers :** `.github/workflows/ci.yml`.
+- **Acceptation :** à chaque push et PR, sur Ubuntu : étapes 1 à 8 de `docs/QUALITY.md` § 3 (celles qui existent) ; cache de compilation ; durée < 10 min.
+
+### T0.04 — Types de base
+- **Fichiers :** `crates/core/src/units.rs`, `ids.rs`, `error.rs`, `constants.rs` + tests.
+- **Acceptation :**
+  - `Milli`, `Ms`, `Bp` avec `serde`, `Ord`, `Copy`, les opérations listées dans `docs/CONVENTIONS.md` § 3.3, toutes saturantes ou vérifiées.
+  - `Milli::scale_bp(Bp)` et `Ms::scale_bp(Bp)` arrondis selon `docs/GAME_RULES.md` § 0, avec tests sur des valeurs calculées à la main.
+  - Parseur décimal depuis le texte : `"0.15"` → `Bp(1500)`, `"2.5"` → `Milli(2500)`, refus de `"0.12345"` pour un `Bp`, refus des nombres négatifs là où ils n'ont pas de sens ; tests de chaque cas.
+  - `ContentId` : parse `pack:thing`, complète un identifiant sans préfixe, refuse les formats invalides.
+  - `constants::TICK == Ms(100)`.
+
+### T0.05 — `SimRng`
+- **Fichiers :** `crates/core/src/rng.rs` + tests.
+- **Acceptation :** méthodes de `docs/ARCHITECTURE.md` § 3.6 ; sérialisation de l'état (graine + position du flux) ; deux instances avec la même graine produisent les mêmes 10 000 tirages ; après désérialisation, la suite reprend à l'identique ; `pick_weighted` respecte les poids sur 100 000 tirages (écart < 1 %) ; `roll_bp(Bp(0))` toujours faux, `roll_bp(Bp(10_000))` toujours vrai. Une valeur de référence figée (les 5 premiers tirages de la graine 42) détecte tout changement de l'algorithme.
+
+### T0.06 — CLI et termes interdits
+- **Fichiers :** `crates/cli/src/main.rs` (sous-commandes avec `clap`), `crates/cli/src/forbidden.rs`, `tools/forbidden_terms.txt` + tests.
+- **Acceptation :** `openshelter-cli forbidden` cherche (insensible à la casse, mot entier quand pertinent) chaque terme de `CLAUDE.md` § 2 dans tout le dépôt sauf `CLAUDE.md`, `README.md`, `docs/`, `tools/forbidden_terms.txt`, `target/` et `.git/` : code, données, schémas, tests, noms de fichiers, textes de localisation. Code de sortie non nul et liste `fichier:ligne` si un terme est trouvé. Un test l'exerce sur un dossier temporaire. Étape ajoutée à `check.sh` et à la CI.
+
+### T0.07 — Structures `Raw*` et schémas
+- **Fichiers :** `crates/core/src/data/raw.rs`, `crates/cli/src/schema.rs`, `schemas/*.schema.json` (générés).
+- **Acceptation :** une structure par type de fichier de `docs/DATA_FORMAT.md` (pack, ressources, aptitudes, salle, incident, noms, localisation), `deny_unknown_fields`, `schemars::JsonSchema` ; `openshelter-cli schema` écrit les schémas ; `openshelter-cli schema --check` échoue si un schéma n'est pas à jour ; les exemples complets de `docs/DATA_FORMAT.md` se désérialisent (un test par exemple).
+
+### T0.08 — Chargement des packs
+- **Fichiers :** `crates/core/src/data/loader.rs`, `defs.rs`, `validate.rs`, `registry.rs`, `crates/cli/src/validate.rs` + tests et fixtures (`crates/core/tests/fixtures/packs/valid_*`, `invalid_*`).
+- **Acceptation :**
+  - Chargement d'un dossier de packs, tri par dépendances (cycle = erreur), conversion `Raw*` → `*Def` (unités → `Milli`, secondes → `Ms`, fractions → `Bp`), résolution des identifiants sans préfixe.
+  - Toutes les règles de validation de `docs/DATA_FORMAT.md`, une fixture invalide et un test par règle.
+  - Erreurs regroupées (`Vec<DataError>` avec fichier, chemin du champ, message), sans arrêt au premier problème.
+  - `Registry` immuable : `room(&ContentId) -> Option<&RoomDef>`, `rooms()` en ordre stable, etc.
+  - `openshelter-cli validate <dossier>` affiche les erreurs et renvoie un code non nul s'il y en a.
+
+### T0.09 — État et simulation
+- **Fichiers :** `crates/core/src/state.rs`, `simulation.rs`, `commands/mod.rs`, `events.rs`, `systems/mod.rs` (`TickContext`, ordre des systèmes), `systems/time.rs`, `test_support.rs` + tests.
+- **Acceptation :** API de `docs/ARCHITECTURE.md` § 3.1 ; `advance(Ms(250))` exécute 2 pas et garde 50 ms ; `GameState::next_id()` croissant ; une commande invalide ne modifie pas l'état (test qui compare le hash avant et après) ; `GameState::hash()` stable (hash d'une sérialisation JSON canonique) ; `Command` et `SimEvent` sérialisables avec `type` en `snake_case`.
+
+### T0.10 — Packs de départ et déterminisme
+- **Fichiers :** `packs/base/` (manifeste, ressources, aptitudes, salles et incidents de la phase 1 selon `docs/GAME_RULES.md` § 5 et § 6, noms, localisation fr/en), `tools/make_placeholders.py` + sprites placeholders, `crates/core/tests/fixtures/packs/test_minimal/`, `crates/core/tests/determinism.rs`.
+- **Acceptation :**
+  - Les deux packs passent `openshelter-cli validate`.
+  - Sprites placeholders : rectangles de couleur unie avec le nom, générés par script, listés dans `CREDITS.md` (CC0, contributeurs OpenShelter).
+  - Test de déterminisme : deux simulations avec la même graine, le même pack et la même liste de commandes horodatées ont le même hash après 1 heure simulée. Ce test est enrichi à chaque phase.
+  - `openshelter-cli simulate --hours 1 --seed 42` affiche un résumé de l'état.
+
+### T0.11 — Projet Godot et pont
+- **Fichiers :** `godot/project.godot`, `.godot-version`, `godot/openshelter.gdextension`, `crates/godot/src/{lib.rs, bridge.rs, convert.rs}`, `tools/build.sh`, `godot/addons/gut/` (version figée), `tools/test_godot.sh`, `godot/tests/test_bridge_smoke.gd`, `gdlintrc`, `requirements-dev.txt` (gdtoolkit).
+- **Acceptation :**
+  - Version de Godot et version exacte du crate `godot` figées et notées dans ADR-001 et ADR-010.
+  - Warnings GDScript `untyped_declaration`, `inferred_declaration`, `unsafe_*` réglés sur Error.
+  - `SimulationBridge` expose `load_packs`, `new_game`, `advance`, `apply`, `drain_events`, `get_snapshot` (les autres méthodes de `docs/ARCHITECTURE.md` § 6 arrivent avec leurs tâches).
+  - Chaque méthode exposée attrape les panics (`std::panic::catch_unwind`) et renvoie une erreur ; un test Rust le vérifie avec une commande mal formée.
+  - Test GUT : charger le pack de test, créer une partie, avancer de 1 s, recevoir au moins l'instantané attendu.
+
+### T0.12 — CI complète
+- **Acceptation :** étapes 9 à 11 de `docs/QUALITY.md` § 3 ; le pont est compilé sur Linux, Windows et macOS ; Godot headless installé à la version de `.godot-version` ; artefacts de build conservés 7 jours.
+
+### T0.13 — Scène principale
+- **Fichiers :** `godot/main.tscn`, `godot/main.gd`, `godot/game_events.gd` (autoload), `godot/ui/data_error_screen.tscn/.gd`.
+- **Acceptation :** au lancement, chargement des packs ; en cas d'erreur, écran listant les erreurs ; sinon, une scène vide qui appelle `advance()` à chaque frame et affiche le temps de jeu écoulé.
+
+---
+
+## Phase 1 — Le cœur
+
+Objectif : un jeu jouable. On construit, on affecte des résidents, on produit, on gère les pénuries et les incidents, on sauvegarde.
+
+Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les commandes dans `crates/core/src/commands/<nom>.rs`, le modèle dans `crates/core/src/model/`, l'interface dans `godot/`.
+
+| ID | Tâche | Dépend de | Statut |
+|---|---|---|---|
+| T1.01 | Modèle de la grille et des salles | T0.09 | todo |
+| T1.02 | Construire une salle et un monte-charge | T1.01, T0.10 | todo |
+| T1.03 | Fusion des salles | T1.02 | todo |
+| T1.04 | Améliorer et détruire une salle | T1.03 | todo |
+| T1.05 | Modèle des résidents et génération | T0.09, T0.10 | todo |
+| T1.06 | Affectation des résidents | T1.02, T1.05 | todo |
+| T1.07 | Cycle de production et collecte | T1.06 | todo |
+| T1.08 | Consommation, stockage, pénuries + premiers tests de propriété | T1.07 | todo |
+| T1.09 | Moral | T1.08 | todo |
+| T1.10 | Santé, radiation, mort (sans réanimation) | T1.08 | todo |
+| T1.11 | Accélération de production | T1.07 | todo |
+| T1.12 | Incidents de salle (feu, rats) | T1.10, T1.11 | todo |
+| T1.13 | Pillards | T1.12 | todo |
+| T1.14 | Déblocages par population | T1.02 | todo |
+| T1.15 | Sauvegarde et chargement | T1.13, T1.14 | todo |
+| T1.16 | Progression hors ligne | T1.15 | todo |
+| T1.17 | Pont : méthodes complètes et instantané incrémental | T1.16, T0.11 | todo |
+| T1.18 | Vue de l'abri (rendu des salles) | T1.17, T0.13 | todo |
+| T1.19 | Caméra (déplacement, zoom) | T1.18 | todo |
+| T1.20 | Rendu et déplacement des résidents | T1.18 | todo |
+| T1.21 | Barre de ressources | T1.18 | todo |
+| T1.22 | Menu de construction | T1.18 | todo |
+| T1.23 | Panneau de salle (infos, améliorer, accélérer, détruire) | T1.22 | todo |
+| T1.24 | Glisser-déposer des résidents et liste des résidents | T1.20 | todo |
+| T1.25 | Affichage des incidents et notifications | T1.20 | todo |
+| T1.26 | Écran de rapport hors ligne, sauvegarde auto, menu pause | T1.21 | todo |
+| T1.27 | Benchmarks de la phase 1 | T1.16 | todo |
+| T1.28 | Build Android | T1.17 | todo |
+| T1.29 | Playtest et équilibrage de la phase 1 [CONCEPTION] | T1.26 | todo |
+
+### T1.01 — Grille et salles
+- **Fichiers :** `model/grid.rs`, `model/room.rs`, `model/elevator.rs` + tests.
+- **Acceptation :** grille de `grid_columns × grid_floors` ; occupation des cellules (index par cellule) ; `Room` (id, def, étage, colonne de départ, modules, niveau, état, résidents) ; sas et premier monte-charge créés par `new_game` ; requêtes `is_cell_free`, `room_at(column, floor)`, `neighbors(room)`.
+
+### T1.02 — Construire
+- **Fichiers :** `commands/build_room.rs`, `commands/build_elevator.rs`, `queries.rs` (emplacements valides, coût) + tests.
+- **Acceptation :** toutes les règles de `GAME_RULES.md` § 1.2 et le coût § 1.4 ; une variante de `CommandError` par cause (`CellOccupied`, `NotAdjacent`, `NotEnoughCurrency`, `RoomLocked`, `OutOfGrid`) ; événements `RoomBuilt`, `ElevatorBuilt` ; requête « emplacements valides » pour l'UI.
+
+### T1.03 — Fusion
+- **Acceptation :** règles de § 1.3, y compris la fusion déclenchée par une amélioration ; tests pour 1+1, 2+1, 1+1+1 (salle construite au milieu), refus au-delà de 3 modules, refus si `mergeable: false`, refus si niveaux différents ; les résidents sont conservés ; événement `RoomMerged`.
+
+### T1.04 — Améliorer et détruire
+- **Acceptation :** coût par module (§ 1.4) ; niveau max 3 ; destruction avec remboursement, refusée si résidents, incident ou si elle coupe l'abri en deux (parcours en largeur, test dédié).
+
+### T1.05 — Résidents
+- **Fichiers :** `model/resident.rs`, `systems/resident_factory.rs` + tests.
+- **Acceptation :** génération selon § 3.2 avec `SimRng` ; population de départ ; capacité de population (base + dortoirs, en cache) ; `effective_aptitude(id)` (base + bonus, bornée).
+
+### T1.06 — Affectation
+- **Fichiers :** `commands/assign_resident.rs` + tests.
+- **Acceptation :** capacité respectée (sauf incident en cours, § 6.2) ; désaffectation (`room: None`) ; événement `ResidentAssigned`.
+
+### T1.07 — Production
+- **Fichiers :** `systems/production.rs`, `commands/collect.rs` + tests.
+- **Acceptation :** formule § 4.1 en arithmétique entière (§ 0), test avec valeurs calculées à la main ; état `Ready` ; collecte § 4.3 (stock, piles bonus, XP) ; progression conservée en proportion quand les résidents changent.
+
+### T1.08 — Consommation et pénuries
+- **Fichiers :** `systems/consumption.rs`, `systems/storage.rs`, `crates/core/tests/prop_invariants.rs` + tests.
+- **Acceptation :** § 2.2 à 2.4 ; ordre de désactivation par distance au générateur (abri de test à 3 étages) ; réactivation au-dessus de 5 % ; test de propriété : sur 256 suites aléatoires de 200 commandes et 1 h de jeu, aucun stock négatif ni au-dessus de la capacité, aucun panic.
+
+### T1.09 — Moral
+- **Acceptation :** cible § 3.4, évolution de 1 point par minute vers la cible ; facteur de moral en `Bp` utilisé par la production.
+
+### T1.10 — Santé et radiation
+- **Acceptation :** § 3.5 ; dégâts de faim, radiation de déshydratation, régénération ; mort à 0 avec événement et retrait de l'abri.
+
+### T1.11 — Accélération
+- **Fichiers :** `commands/rush.rs` + tests.
+- **Acceptation :** formule § 4.4 en `Bp` ; chaleur sur 10 minutes glissantes ; réussite et échec ; requête `rush_fail_chance(room) -> Bp` pour l'UI.
+
+### T1.12 — Incidents de salle
+- **Fichiers :** `systems/incidents.rs`, `systems/combat.rs`, `model/incident.rs` + tests.
+- **Acceptation :** § 6.1 et 6.2 pour `kind: room` ; extension aux salles adjacentes ; délai de grâce ; un seul incident aléatoire à la fois ; XP à la résolution.
+
+### T1.13 — Pillards
+- **Acceptation :** § 6.3 ; porte avec santé ; déplacement de salle en salle ; vol de piles ; tests d'un raid repoussé et d'un raid non repoussé.
+
+### T1.14 — Déblocages
+- **Fichiers :** `systems/unlocks.rs` + tests.
+- **Acceptation :** § 7 ; population maximale atteinte stockée dans l'état ; événement `RoomUnlocked`.
+
+### T1.15 — Sauvegarde
+- **Fichiers :** `save/codec.rs`, `save/migrations.rs`, `godot/platform/save_storage.gd`, `crates/core/tests/save_roundtrip.rs`, `crates/core/tests/fixtures/saves/v1_*.json`.
+- **Acceptation :** aller-retour → même hash (aussi en test de propriété) ; cache reconstruit au chargement ; refus explicite d'une version future ; packs manquants ou de version différente signalés ; écriture atomique et copie de secours côté Godot.
+
+### T1.16 — Hors ligne
+- **Acceptation :** § 8 ; `OfflineReport` ; snapshot `insta` du rapport sur un scénario fixe ; 24 h simulées dans le budget de `docs/PERFORMANCE.md`.
+
+### T1.17 — Pont complet
+- **Fichiers :** `crates/godot/src/*`.
+- **Acceptation :** toutes les méthodes de `docs/ARCHITECTURE.md` § 6 ; instantané incrémental (`docs/PERFORMANCE.md` § 5) ; tests Rust des conversions pour chaque `Command` et chaque `SimEvent` ; test GUT de chaque méthode.
+
+### T1.18 à T1.26 — Interface
+Critères communs : aucune règle de jeu dans `godot/` (uniquement des appels au pont), tous les textes via `tr()`, utilisable à la souris et au toucher, checklist `docs/QUALITY.md` § 5.
+- **T1.18** : chaque salle est dessinée à sa position avec le sprite de son niveau et de sa largeur ; mise à jour sur `room_built`, `room_merged`, `room_upgraded`, `room_destroyed`.
+- **T1.19** : déplacement par glisser, zoom à la molette et au pincement, bornes de la grille.
+- **T1.20** : résidents dessinés dans leur salle, qui marchent d'un bout à l'autre ; pool d'objets.
+- **T1.21** : ressources avec stock et capacité ; alerte visuelle en pénurie.
+- **T1.22** : salles débloquées avec coût ; aperçu des emplacements valides (requête du pont) ; construction au clic ; erreurs traduites.
+- **T1.23** : infos de la salle, résidents, production, boutons améliorer, accélérer (risque affiché via requête), détruire (avec confirmation).
+- **T1.24** : glisser un résident d'une salle à l'autre ; liste triable (nom, niveau, aptitudes, moral, santé).
+- **T1.25** : effet visuel et sonore par incident ; notifications (incident, mort, déblocage, stockage plein).
+- **T1.26** : rapport au retour ; sauvegarde auto toutes les 60 s et à la mise en arrière-plan ; menu pause (reprendre, sauvegarder, quitter).
+
+### T1.27 — Benchmarks
+- **Fichiers :** `crates/core/benches/*.rs`, `crates/core/benches/fixtures/reference_save.json`.
+- **Acceptation :** chaque budget de `docs/PERFORMANCE.md` § 3 vérifiable automatiquement a son benchmark ; étape CI bloquante.
+
+### T1.28 — Android
+- **Acceptation :** compilation du pont pour `aarch64-linux-android` et `armv7-linux-androideabi` (`cargo-ndk`) ; export Godot Android en CI ; l'APK démarre sur un émulateur et affiche l'abri ; taille de la bibliothèque dans le budget.
+
+### T1.29 — Playtest [CONCEPTION]
+- **Acceptation :** 3 sessions d'au moins 1 heure ; valeurs du pack `base` ajustées ; changements reportés dans `docs/GAME_RULES.md` § 5 et § 6.
+
+**Fin de phase 1 :** toutes les lignes « Phase 1 » de `docs/PARITY.md` sont `done`. Tag `v0.1.0`.
+
+---
+
+## Phase 2 — La vie de l'abri
+
+| ID | Tâche | Dépend de | Statut |
+|---|---|---|---|
+| T2.00 | Spécifier les règles de la phase 2 (`GAME_RULES.md` § 9) [CONCEPTION] | phase 1 | todo |
+| T2.01 | Expérience et niveaux, santé par niveau | T2.00 | todo |
+| T2.02 | Rareté des résidents | T2.00 | todo |
+| T2.03 | Salles d'entraînement | T2.01 | todo |
+| T2.04 | Couples, grossesse, enfants | T2.02 | todo |
+| T2.05 | Radio : recrutement et bonus de moral | T2.02 | todo |
+| T2.06 | Résidents errants au sas | T2.02 | todo |
+| T2.07 | Infirmerie, laboratoire, trousses de soin et anti-rad | T2.01 | todo |
+| T2.08 | Réanimation | T2.07 | todo |
+| T2.09 | Expulsion d'un résident | T2.01 | todo |
+| T2.10 | Interface phase 2 (fiche résident, entraînement, couples, radio) | T2.01 à T2.09 | todo |
+| T2.11 | Migration de sauvegarde (`save_version` 1 → 2) | T2.01 à T2.09 | todo |
+| T2.12 | Playtest et équilibrage [CONCEPTION] | T2.10 | todo |
+
+Tag de fin : `v0.2.0`.
+
+## Phase 3 — L'équipement
+
+| ID | Tâche | Dépend de | Statut |
+|---|---|---|---|
+| T3.00 | Spécifier les règles et les formats (`items/`, `recipes/`) [CONCEPTION] | phase 2 | todo |
+| T3.01 | Objets, inventaire, capacité | T3.00 | todo |
+| T3.02 | Équiper armes et tenues, effets sur les aptitudes et le combat | T3.01 | todo |
+| T3.03 | Ferraille et recyclage | T3.01 | todo |
+| T3.04 | Ateliers et fabrication | T3.03 | todo |
+| T3.05 | Plans | T3.04 | todo |
+| T3.06 | Thèmes de salles (atelier de thèmes) | T3.04 | todo |
+| T3.07 | Interface phase 3 (inventaire, ateliers) | T3.01 à T3.06 | todo |
+| T3.08 | Migration de sauvegarde, playtest [CONCEPTION] | T3.07 | todo |
+
+Tag de fin : `v0.3.0`.
+
+## Phase 4 — L'extérieur
+
+| ID | Tâche | Dépend de | Statut |
+|---|---|---|---|
+| T4.00 | Spécifier exploration, quêtes, combat, formats [CONCEPTION] | phase 3 | todo |
+| T4.01 | Exploration : départ, déroulé, rencontres, retour | T4.00 | todo |
+| T4.02 | Journal d'exploration (modèles de phrases) | T4.01 | todo |
+| T4.03 | Tables de butin | T4.01 | todo |
+| T4.04 | Bureau du responsable et déblocage des quêtes | T4.00 | todo |
+| T4.05 | Carte et lieux de quête, déplacement des équipes | T4.04 | todo |
+| T4.06 | Combat de quête et coup critique | T4.05 | todo |
+| T4.07 | Accélérateur (terminer une attente) | T4.01 | todo |
+| T4.08 | Interface phase 4 (exploration, carte, combat) | T4.01 à T4.07 | todo |
+| T4.09 | Migration, playtest [CONCEPTION] | T4.08 | todo |
+
+Tag de fin : `v0.4.0`.
+
+## Phase 5 — Les compléments
+
+| ID | Tâche | Dépend de | Statut |
+|---|---|---|---|
+| T5.00 | Spécifier les compléments [CONCEPTION] | phase 4 | todo |
+| T5.01 | Animaux | T5.00 | todo |
+| T5.02 | Robots de service | T5.00 | todo |
+| T5.03 | Caisses de ravitaillement | T5.00 | todo |
+| T5.04 | Objectifs quotidiens et succès | T5.00 | todo |
+| T5.05 | Mode Survie | T5.00 | todo |
+| T5.06 | Visiteur rare | T5.00 | todo |
+| T5.07 | Améliorations de la porte | T5.00 | todo |
+| T5.08 | Events saisonniers | T5.00 | todo |
+| T5.09 | Notifications système (mobile) | T5.00 | todo |
+| T5.10 | Interface phase 5 | T5.01 à T5.09 | todo |
+| T5.11 | Audit de parité complet [CONCEPTION] | T5.10 | todo |
+
+**Fin de la parité :** toutes les lignes de `docs/PARITY.md` sont `verified`. Tag `v1.0.0`.
+
+---
+
+## Étape 2 — Modding (esquisse, à planifier après la 1.0)
+- Stabiliser et documenter l'API des packs (version 2 du format).
+- Plusieurs packs de `rules` combinables, surcharges de contenu.
+- Scripts Lua (sandbox, API limitée, via `mlua` sous ADR) pour events et règles, exécutés par le core avec un budget d'instructions pour rester déterministe.
+- Gestionnaire de mods en jeu, compatibilité des versions.
+- Documentation et exemples pour les moddeurs.
+
+## Étape 3 — Pack « Europe 1987 » (esquisse)
+- Direction artistique, univers, textes, sons.
+- Remplacement complet du pack provisoire.
+- Ressources et menaces spécifiques (filtres, retombées, hiver nucléaire).

@@ -1,0 +1,144 @@
+# CLAUDE.md — OpenShelter
+
+Ce fichier est lu en premier par tout agent IA qui travaille sur le dépôt. Il est **la source de vérité sur la façon de travailler**. Il doit rester à jour : toute nouvelle convention, commande ou règle décidée pendant une tâche est ajoutée ici dans la même PR.
+
+---
+
+## 1. Le projet en 5 lignes
+
+OpenShelter est un **moteur open source de jeu de gestion d'abri souterrain**, moddable, sur le modèle d'OpenTTD.
+**Objectif actuel : la parité de gameplay avec Fallout Shelter** (toutes ses mécaniques), avec **100 % de contenu original**.
+**Simulation en Rust** (`crates/core`, sans Godot), **affichage en Godot 4** (`godot/`, GDScript typé), reliés par un pont GDExtension (`crates/godot`, godot-rust).
+Contenu : **fichiers JSON** dans `packs/`.
+Plan complet : `docs/ROADMAP.md`. État de la parité : `docs/PARITY.md`.
+
+---
+
+## 2. Règles absolues (ne jamais enfreindre)
+
+1. **Aucun contenu de Fallout Shelter ni de la licence Fallout.** Interdits dans le code, les données, les noms de fichiers, les commentaires, les commits, les assets et les textes du jeu :
+   `Fallout`, `Vault` (au sens abri), `Vault-Tec`, `Vault Boy`, `Pip-Boy`, `S.P.E.C.I.A.L.` (et l'acronyme `SPECIAL`), `Nuka`, `Quantum`, `caps`/`capsules` (comme monnaie), `Stimpak`, `RadAway`, `Mr Handy`, `lunchbox`, `Deathclaw`, `ghoul`, `radroach`, `molerat`, `Brotherhood`, `Overseer`, `dweller`, et tout nom de personnage, lieu, objet ou quête de la licence.
+   Ces noms ne peuvent apparaître **que dans la documentation** (`CLAUDE.md`, `README.md`, `docs/`), pour décrire la parité ou les interdits. La CI les cherche dans tout le reste du dépôt (`openshelter-cli forbidden`).
+   Aucune valeur d'équilibrage copiée depuis des wikis ou du datamining : nos valeurs sont dans `docs/GAME_RULES.md`.
+   Aucun asset (image, son, police) qui ne soit pas sous licence compatible (CC0, CC-BY, CC-BY-SA, OFL) et listé dans `CREDITS.md`.
+2. **Séparation des couches.**
+   - `crates/core` ne dépend **jamais** de Godot ni du crate `godot`, et ne touche ni au disque (sauf `data/loader.rs` pour lire les packs), ni au réseau, ni à l'horloge système.
+   - `crates/godot` (le pont) ne contient **aucune règle de jeu** : il convertit et transmet.
+   - `godot/` (GDScript) ne contient **aucune règle de jeu** : il envoie des commandes, lit des instantanés, affiche.
+   Voir `docs/ARCHITECTURE.md`.
+3. **Aucun contenu de jeu codé en dur.** Salles, ressources, aptitudes, incidents, objets, noms : tout vient des packs JSON. Le code ne connaît que des identifiants lus dans les données.
+4. **Déterminisme.** Dans `crates/core` : aléatoire uniquement via `SimRng` ; temps uniquement via le paramètre `delta` ; **pas de `f32`/`f64`** ; **pas de `HashMap`/`HashSet`** (utiliser `BTreeMap`, `BTreeSet`, `Vec`) ; pas de threads. Même graine + mêmes commandes = même état, octet pour octet.
+5. **Pas de `unsafe`** dans `crates/core` et `crates/cli` (`#![forbid(unsafe_code)]`). Pas de `unwrap()`, `expect()` ni `panic!` dans le code hors tests, sauf invariant prouvé et commenté (`// INVARIANT: …`). Aucun panic ne doit traverser le pont vers Godot.
+6. **Pas de nouvelle dépendance** (crate, addon Godot, outil) sans ADR validé par un humain. La liste autorisée est dans `docs/DECISIONS.md` (ADR-011).
+7. **Une tâche = une branche = une PR.** Ne jamais mélanger deux tâches de la ROADMAP.
+8. **Si une règle de jeu n'est pas spécifiée dans `docs/GAME_RULES.md`, ne pas l'inventer.** Ajouter la question dans `docs/QUESTIONS.md` et s'arrêter sur cette partie.
+9. **Ne jamais désactiver, supprimer, ignorer (`#[ignore]`) ou affaiblir un test pour faire passer la CI.** Ne jamais ajouter `#[allow(clippy::…)]` pour faire taire un lint sans justification écrite à côté.
+
+---
+
+## 3. Ordre de lecture avant toute tâche
+
+1. Ce fichier en entier.
+2. `docs/ROADMAP.md` : trouver la tâche, ses dépendances et ses critères d'acceptation.
+3. Les documents cités par la tâche (au minimum `docs/CONVENTIONS.md`, `docs/ARCHITECTURE.md`).
+4. `docs/GAME_RULES.md` et `docs/DATA_FORMAT.md` si la tâche touche au gameplay ou aux données.
+5. La section « État actuel » ci-dessous.
+
+---
+
+## 4. Déroulé d'une tâche (obligatoire)
+
+1. **Vérifier** que toutes les dépendances de la tâche sont au statut `done` dans `docs/ROADMAP.md`. Sinon, s'arrêter et le signaler.
+2. **Créer la branche** `task/<ID>-<slug>` (ex. `task/T1.04-room-merge`).
+3. **Écrire les tests d'abord**, à partir des critères d'acceptation. Ils doivent échouer.
+4. **Implémenter** le minimum pour faire passer les tests, en respectant `docs/CONVENTIONS.md`.
+5. **Lancer les contrôles** (section 5). Tout doit passer.
+6. **Mettre à jour la documentation** (section 6).
+7. **Commit** au format de `docs/CONVENTIONS.md` § 7, puis PR avec le template.
+8. **Mettre à jour la section « État actuel »** de ce fichier.
+
+Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. Si la tâche est plus grosse, la découper et le noter dans `docs/ROADMAP.md`.
+
+---
+
+## 5. Commandes
+
+> Rust : la version de `rust-toolchain.toml` est installée automatiquement par `rustup`. Godot : commande `godot`, version de `.godot-version`.
+
+| Action | Commande |
+|---|---|
+| Tests Rust (tout le workspace) | `cargo test --workspace` |
+| Un test précis | `cargo test -p openshelter-core rush_failure` |
+| Formater | `cargo fmt --all` |
+| Lint Rust | `cargo clippy --workspace --all-targets -- -D warnings` |
+| Dépendances (licences, doublons) | `cargo deny check` |
+| Valider les packs | `cargo run -p openshelter-cli -- validate packs` |
+| Régénérer les schémas JSON | `cargo run -p openshelter-cli -- schema` |
+| Chercher les termes interdits | `cargo run -p openshelter-cli -- forbidden` |
+| Simuler sans affichage | `cargo run -p openshelter-cli -- simulate --hours 2 --seed 42` |
+| Compiler le pont pour Godot | `./tools/build.sh debug` |
+| Tests Godot (fumée) | `./tools/test_godot.sh` |
+| Lint GDScript | `gdformat --check godot && gdlint godot` |
+| Contrôle complet (avant chaque commit) | `./tools/check.sh` |
+| Lancer le jeu | `./tools/build.sh debug && godot --path godot` |
+| Benchmarks | `cargo bench -p openshelter-core` |
+
+`tools/check.sh` = `cargo fmt --check` + clippy + tests Rust + `cargo deny check` + validation des packs + schémas à jour + termes interdits + build du pont + lint GDScript + tests Godot. Si un de ces scripts n'existe pas encore, c'est que la tâche T0.x correspondante n'est pas faite.
+
+---
+
+## 6. Documentation constante : quoi mettre à jour, quand
+
+| Si la tâche… | Mettre à jour |
+|---|---|
+| termine une tâche de la ROADMAP | `docs/ROADMAP.md` (statut), section « État actuel » ici, `CHANGELOG.md` |
+| implémente une mécanique de parité | `docs/PARITY.md` (statut de la ligne) |
+| ajoute ou modifie un champ JSON | `docs/DATA_FORMAT.md` + régénérer `schemas/` + `schema_version` si rupture |
+| ajoute un module, un type central, un système | `docs/ARCHITECTURE.md` |
+| ajoute une méthode au pont | `docs/ARCHITECTURE.md` § 6 |
+| prend une décision technique, ajoute une dépendance | `docs/DECISIONS.md` (nouvel ADR) |
+| crée une convention ou une commande | ce fichier + `docs/CONVENTIONS.md` |
+| rencontre une règle de jeu manquante | `docs/QUESTIONS.md` |
+| ajoute un asset | `CREDITS.md` (auteur, licence, source) |
+| ajoute un terme du jeu | `docs/GLOSSARY.md` |
+| change `GameState` | migration + `save_version` (voir `docs/ARCHITECTURE.md` § 5) |
+
+Règle : **une PR qui change le comportement sans changer la doc associée est incomplète.**
+
+Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque module a un `//!` en tête. `cargo doc` ne doit produire aucun warning (`#![warn(missing_docs)]`).
+
+---
+
+## 7. Conventions en bref (détail : `docs/CONVENTIONS.md`)
+
+- Code, identifiants, commentaires, messages de commit : **anglais**. Documentation dans `docs/` : **français**.
+- Rust : `snake_case` (fonctions, modules, fichiers), `PascalCase` (types, variantes), `SCREAMING_SNAKE_CASE` (constantes). Formaté par `rustfmt`, zéro warning clippy (`pedantic` activé).
+- Erreurs : `Result<T, E>` avec des enums d'erreur `thiserror`, jamais de `String` comme erreur.
+- Unités : `Milli` (quantités, 1 unité = 1 000), `Ms` (temps), `Bp` (probabilités, 10 000 = 100 %). Jamais d'entier nu pour ces grandeurs dans une signature.
+- GDScript : entièrement typé, `snake_case`, `class_name` en `PascalCase`, signaux au passé.
+- Identifiants de contenu : `pack_id:thing_id` en `snake_case` (ex. `base:generator`).
+- Pas de nombre magique : toute valeur de gameplay vient des données ; les constantes techniques sont dans `crates/core/src/constants.rs`.
+
+---
+
+## 8. Quand on ne sait pas
+
+- Règle de jeu absente : `docs/QUESTIONS.md`, ne pas inventer.
+- Choix technique non couvert : proposer un ADR dans `docs/DECISIONS.md` avec le statut `proposed`, ne pas l'appliquer.
+- Erreur du compilateur incomprise : relire le message entier (il donne souvent la correction), puis `rustc --explain EXXXX`. Ne pas contourner le borrow checker avec des `clone()` en série, `Rc<RefCell<…>>` ou `unsafe` : restructurer (voir `docs/CONVENTIONS.md` § 3.6).
+- API de godot-rust incertaine : se fier à la version figée dans `Cargo.lock` et à sa documentation locale (`cargo doc -p godot --open`), pas au souvenir d'une autre version. Même règle pour Godot.
+- Test impossible à faire passer sans enfreindre une règle : s'arrêter, décrire le blocage dans la PR.
+- Doute sur un nom (risque de ressemblance avec Fallout) : choisir un nom plus générique et le noter dans `docs/GLOSSARY.md`.
+
+---
+
+## 9. État actuel
+
+> À mettre à jour à la fin de chaque tâche.
+
+- **Phase en cours :** Phase 0 — Fondations
+- **Dernière tâche terminée :** aucune (dépôt initialisé avec la documentation)
+- **Prochaine tâche :** T0.01 — Initialiser le workspace Cargo
+- **Points d'attention :**
+  - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
+  - les versions exactes de Rust, Godot et godot-rust sont figées en T0.01 et T0.11 (ADR-001, ADR-010).
