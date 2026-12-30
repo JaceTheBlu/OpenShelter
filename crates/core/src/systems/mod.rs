@@ -8,6 +8,7 @@ use crate::events::SimEvent;
 use crate::rng::SimRng;
 use crate::state::GameState;
 
+pub(crate) mod resident_factory;
 mod time;
 
 /// What a system or a command can read and change during one step.

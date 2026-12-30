@@ -128,18 +128,18 @@ mod tests {
     #[test]
     fn destroyed_room_is_removed_and_half_of_its_current_cost_refunded() {
         let mut sim = fixture_sim("test_minimal");
-        build(&mut sim, "test:generator", 4, 0); // room 3: 1 000 − 100 = 900
+        build(&mut sim, "test:generator", 4, 0); // room 9: 1 000 − 100 = 900
         sim.drain_events();
-        sim.apply(destroy(3)).unwrap();
+        sim.apply(destroy(9)).unwrap();
         // Current cost of a generator module: 100 + 25 × 1 = 125; 50 % of 125 = 62.5,
         // rounded down to 62. 900 + 62 = 962.
         assert_eq!(cells(&sim), units(962));
-        assert_eq!(sim.state().room(RoomId(3)), None);
+        assert_eq!(sim.state().room(RoomId(9)), None);
         assert!(sim.state().is_cell_free(4, 0));
         assert_eq!(
             sim.drain_events(),
             [SimEvent::RoomDestroyed {
-                room: RoomId(3),
+                room: RoomId(9),
                 refund: units(62)
             }]
         );
@@ -148,9 +148,9 @@ mod tests {
     #[test]
     fn destroyed_room_of_two_modules_refunds_each_module() {
         let mut sim = fixture_sim("test_minimal");
-        build(&mut sim, "test:generator", 4, 0); // 100
-        build(&mut sim, "test:generator", 7, 0); // 125, merged into room 3: 775 left
-        sim.apply(destroy(3)).unwrap();
+        build(&mut sim, "test:generator", 4, 0); // 106
+        build(&mut sim, "test:generator", 7, 0); // 125, merged into room 9: 775 left
+        sim.apply(destroy(9)).unwrap();
         // Current cost of a module: 100 + 25 × 2 = 150; 150 × 2 modules × 50 % = 150.
         // 775 + 150 = 925.
         assert_eq!(cells(&sim), units(925));
@@ -159,54 +159,54 @@ mod tests {
     #[test]
     fn room_that_links_another_room_cannot_be_destroyed() {
         let mut sim = fixture_sim("test_minimal");
-        build(&mut sim, "test:generator", 4, 0); // room 3, columns 4 to 6
-        build(&mut sim, "test:kitchen", 7, 0); // room 4, only linked through room 3
-        let error = sim.apply(destroy(3)).unwrap_err();
-        assert_eq!(error, CommandError::WouldDisconnect { room: RoomId(3) });
+        build(&mut sim, "test:generator", 4, 0); // room 9, columns 4 to 6
+        build(&mut sim, "test:kitchen", 7, 0); // room 10, only linked through room 9
+        let error = sim.apply(destroy(9)).unwrap_err();
+        assert_eq!(error, CommandError::WouldDisconnect { room: RoomId(9) });
         assert_eq!(error.code(), "would_disconnect");
         // The kitchen, at the end, can go.
-        sim.apply(destroy(4)).unwrap();
+        sim.apply(destroy(10)).unwrap();
     }
 
     #[test]
     fn room_with_another_path_around_it_can_be_destroyed() {
         let mut sim = fixture_sim("test_minimal");
-        // Floor 0: entrance, elevator 3, generator 4 to 6, elevator 7.
-        // Floor 1: elevator 3, kitchen 4 to 6, elevator 7: a loop around the generator.
-        elevator(&mut sim, 3, 1); // 3
-        build(&mut sim, "test:kitchen", 4, 1); // 4
-        build(&mut sim, "test:generator", 4, 0); // 5
-        elevator(&mut sim, 7, 0); // 6
-        elevator(&mut sim, 7, 1); // 7
-        sim.apply(destroy(5)).unwrap();
+        // Floor 0: entrance, elevator in column 3, generator 4 to 6, elevator in column 7.
+        // Floor 1: elevators in columns 3 and 7, kitchen 4 to 6: a loop around the generator.
+        elevator(&mut sim, 3, 1); // 9
+        build(&mut sim, "test:kitchen", 4, 1); // 10
+        build(&mut sim, "test:generator", 4, 0); // 11
+        elevator(&mut sim, 7, 0); // 12
+        elevator(&mut sim, 7, 1); // 13
+        sim.apply(destroy(11)).unwrap();
         // The kitchen now links everything on its own.
-        let error = sim.apply(destroy(4)).unwrap_err();
-        assert_eq!(error, CommandError::WouldDisconnect { room: RoomId(4) });
+        let error = sim.apply(destroy(10)).unwrap_err();
+        assert_eq!(error, CommandError::WouldDisconnect { room: RoomId(10) });
     }
 
     #[test]
     fn room_above_an_elevator_does_not_link_to_it() {
         let mut sim = fixture_sim("test_minimal");
-        // Floor 1: elevator 3, kitchen 4 to 6 (room 4), elevator 7 (5).
-        // Floor 0: generator 4 to 6 (6), water plant 7 to 9 (7), right above elevator 5.
-        elevator(&mut sim, 3, 1); // 3
-        build(&mut sim, "test:kitchen", 4, 1); // 4
-        elevator(&mut sim, 7, 1); // 5
-        build(&mut sim, "test:generator", 4, 0); // 6
-        build(&mut sim, "test:water_plant", 7, 0); // 7
-        // Without the kitchen, elevator 5 only has a room above it: not a link.
-        let error = sim.apply(destroy(4)).unwrap_err();
-        assert_eq!(error, CommandError::WouldDisconnect { room: RoomId(4) });
+        // Floor 1: elevator in column 3, kitchen 4 to 6 (room 10), elevator in column 7 (11).
+        // Floor 0: generator 4 to 6 (12), water plant 7 to 9 (13), right above elevator 11.
+        elevator(&mut sim, 3, 1); // 9
+        build(&mut sim, "test:kitchen", 4, 1); // 10
+        elevator(&mut sim, 7, 1); // 11
+        build(&mut sim, "test:generator", 4, 0); // 12
+        build(&mut sim, "test:water_plant", 7, 0); // 13
+        // Without the kitchen, elevator 11 only has a room above it: not a link.
+        let error = sim.apply(destroy(10)).unwrap_err();
+        assert_eq!(error, CommandError::WouldDisconnect { room: RoomId(10) });
     }
 
     #[test]
     fn room_with_residents_cannot_be_destroyed() {
         let mut sim = fixture_sim("test_minimal");
-        build(&mut sim, "test:generator", 4, 0); // room 3
-        let room = sim.state_mut().rooms.get_mut(&RoomId(3)).unwrap();
+        build(&mut sim, "test:generator", 4, 0); // room 9
+        let room = sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap();
         room.residents.insert(ResidentId(100));
-        let error = sim.apply(destroy(3)).unwrap_err();
-        assert_eq!(error, CommandError::RoomNotEmpty { room: RoomId(3) });
+        let error = sim.apply(destroy(9)).unwrap_err();
+        assert_eq!(error, CommandError::RoomNotEmpty { room: RoomId(9) });
         assert_eq!(error.code(), "room_not_empty");
     }
 

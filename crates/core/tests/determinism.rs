@@ -45,11 +45,11 @@ fn scenario() -> Vec<TimedCommand> {
         (Ms::from_seconds(50), build("test:generator", 7, 0)),
         (
             Ms::from_seconds(60),
-            Command::UpgradeRoom { room: RoomId(3) },
+            Command::UpgradeRoom { room: RoomId(9) },
         ),
         (
             Ms::from_seconds(70),
-            Command::DestroyRoom { room: RoomId(5) },
+            Command::DestroyRoom { room: RoomId(11) },
         ),
         (Ms::from_seconds(90), adjust("test:water", -5)),
         (Ms::from_seconds(600), adjust("test:cells", 100)),

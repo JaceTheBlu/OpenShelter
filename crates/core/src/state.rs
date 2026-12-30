@@ -10,8 +10,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::Registry;
 use crate::error::{DataError, DataErrorKind};
-use crate::ids::{ContentId, ElevatorId, RoomId};
-use crate::model::{Cell, Elevator, Grid, Occupant, Room};
+use crate::ids::{ContentId, ElevatorId, ResidentId, RoomId};
+use crate::model::{Cell, Elevator, Grid, Occupant, Resident, Room};
 use crate::units::{Milli, Ms};
 
 /// Floor of the entrance (GAME_RULES § 1.1).
@@ -40,8 +40,9 @@ pub struct GameState {
     pub(crate) rooms: BTreeMap<RoomId, Room>,
     /// Elevators.
     pub(crate) elevators: BTreeMap<ElevatorId, Elevator>,
-    /// Highest population the shelter has had (GAME_RULES § 7). The residents arrive
-    /// with T1.05; until then it stays at 0.
+    /// Residents.
+    pub(crate) residents: BTreeMap<ResidentId, Resident>,
+    /// Highest population the shelter has had (GAME_RULES § 7).
     pub(crate) max_population_reached: u32,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
@@ -54,6 +55,9 @@ pub struct GameState {
 pub(crate) struct Cache {
     /// Occupant of each cell.
     pub grid: Grid,
+    /// Population capacity (GAME_RULES § 3.3 and § 5): `starting_population_capacity` plus
+    /// `population_bonus(level) × modules` of each housing room.
+    pub population_capacity: u32,
 }
 
 impl GameState {
@@ -80,6 +84,7 @@ impl GameState {
             stocks,
             rooms: BTreeMap::new(),
             elevators: BTreeMap::new(),
+            residents: BTreeMap::new(),
             max_population_reached: 0,
             cache: Cache::default(),
         };
@@ -115,7 +120,28 @@ impl GameState {
             let occupant = Occupant::Elevator(elevator.id);
             grid.occupy(elevator.column, elevator.floor, 1, occupant);
         }
-        self.cache = Cache { grid };
+        let population_capacity = self
+            .rooms
+            .values()
+            .filter_map(|room| {
+                let bonus = registry.room(&room.def)?.population_bonus.as_ref()?;
+                Some(
+                    bonus
+                        .get(room.level)?
+                        .saturating_mul(u32::from(room.modules)),
+                )
+            })
+            .fold(rules.starting_population_capacity, u32::saturating_add);
+        self.cache = Cache {
+            grid,
+            population_capacity,
+        };
+    }
+
+    /// Adds `resident` and raises the highest population reached if needed.
+    pub(crate) fn add_resident(&mut self, resident: Resident) {
+        self.residents.insert(resident.id, resident);
+        self.max_population_reached = self.max_population_reached.max(self.population());
     }
 
     /// Game time elapsed since the start of the game.
@@ -192,6 +218,29 @@ impl GameState {
             .flatten()
             .filter_map(|column| self.cache.grid.occupant(Cell::new(column, room.floor)))
             .collect()
+    }
+
+    /// Every resident, by identifier.
+    pub fn residents(&self) -> impl Iterator<Item = &Resident> {
+        self.residents.values()
+    }
+
+    /// Resident `id`.
+    #[must_use]
+    pub fn resident(&self, id: ResidentId) -> Option<&Resident> {
+        self.residents.get(&id)
+    }
+
+    /// Number of residents of the shelter.
+    #[must_use]
+    pub fn population(&self) -> u32 {
+        u32::try_from(self.residents.len()).unwrap_or(u32::MAX)
+    }
+
+    /// Population capacity (cached, GAME_RULES § 3.3).
+    #[must_use]
+    pub const fn population_capacity(&self) -> u32 {
+        self.cache.population_capacity
     }
 
     /// Highest population the shelter has had (GAME_RULES § 7).
@@ -326,7 +375,8 @@ mod tests {
                 r#"{"time":0,"next_id":3,"stocks":{"test:food":1000,"test:water":2000},"#,
                 r#""rooms":{"1":{"id":1,"def":"test:entrance","floor":0,"column":0,"#,
                 r#""modules":1,"level":1,"state":"idle","residents":[]}},"#,
-                r#""elevators":{"2":{"id":2,"floor":0,"column":3}},"max_population_reached":0}"#
+                r#""elevators":{"2":{"id":2,"floor":0,"column":3}},"residents":{},"#,
+                r#""max_population_reached":0}"#
             )
         );
     }
@@ -377,6 +427,48 @@ mod tests {
         assert_eq!(state.neighbors(entrance), [Occupant::Elevator(elevator)]);
         assert_eq!(state.neighbors(RoomId(99)), []);
         assert_eq!(state.room(RoomId(99)), None);
+    }
+
+    #[test]
+    fn population_capacity_grows_with_the_housing_rooms() {
+        use crate::Command;
+        let mut sim = crate::test_support::fixture_sim("test_minimal");
+        // starting_population_capacity 8.
+        assert_eq!(sim.state().population_capacity(), 8);
+        let dormitory = |column| Command::BuildRoom {
+            def: id("test:dormitory"),
+            floor: 0,
+            column,
+        };
+        sim.apply(dormitory(4)).unwrap(); // room 9
+        // 8 + 6 (level 1) × 1 module = 14.
+        assert_eq!(sim.state().population_capacity(), 14);
+        sim.apply(dormitory(7)).unwrap(); // merged into room 9
+        // 8 + 6 × 2 modules = 20.
+        assert_eq!(sim.state().population_capacity(), 20);
+        let resource = id("test:cells");
+        let amount = units(1_000);
+        sim.apply(Command::TestAdjustStock { resource, amount })
+            .unwrap();
+        sim.apply(Command::UpgradeRoom { room: RoomId(9) }).unwrap();
+        // 8 + 8 (level 2) × 2 modules = 24.
+        assert_eq!(sim.state().population_capacity(), 24);
+        // Other rooms add nothing.
+        sim.apply(Command::BuildElevator {
+            floor: 0,
+            column: 10,
+        })
+        .unwrap();
+        assert_eq!(sim.state().population_capacity(), 24);
+    }
+
+    #[test]
+    fn residents_are_listed_and_counted() {
+        let sim = crate::test_support::fixture_sim("test_minimal");
+        assert_eq!(sim.state().population(), 6);
+        assert_eq!(sim.state().residents().count(), 6);
+        assert!(sim.state().resident(ResidentId(3)).is_some());
+        assert_eq!(sim.state().resident(ResidentId(1)), None);
     }
 
     #[test]

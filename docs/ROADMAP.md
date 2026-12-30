@@ -125,7 +125,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.02 | Construire une salle et un monte-charge | T1.01, T0.10 | done |
 | T1.03 | Fusion des salles | T1.02 | done |
 | T1.04 | Améliorer et détruire une salle | T1.03 | done |
-| T1.05 | Modèle des résidents et génération | T0.09, T0.10 | todo |
+| T1.05 | Modèle des résidents et génération | T0.09, T0.10 | done |
 | T1.06 | Affectation des résidents | T1.02, T1.05 | todo |
 | T1.07 | Cycle de production et collecte | T1.06 | todo |
 | T1.08 | Consommation, stockage, pénuries + premiers tests de propriété | T1.07 | todo |

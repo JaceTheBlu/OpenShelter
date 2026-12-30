@@ -101,16 +101,16 @@ mod tests {
     #[test]
     fn two_rooms_of_one_module_merge_into_two_modules() {
         let mut sim = fixture_sim("test_minimal");
-        build(&mut sim, "test:generator", 4); // id 3
-        build(&mut sim, "test:generator", 7); // id 4, absorbed by 3
-        assert_eq!(modules_at(&sim, 8), (RoomId(3), 4, 2));
-        assert_eq!(sim.state().room(RoomId(4)), None);
+        build(&mut sim, "test:generator", 4); // id 9
+        build(&mut sim, "test:generator", 7); // id 10, absorbed by 9
+        assert_eq!(modules_at(&sim, 8), (RoomId(9), 4, 2));
+        assert_eq!(sim.state().room(RoomId(10)), None);
         let events = sim.drain_events();
         assert_eq!(
             events.last(),
             Some(&SimEvent::RoomMerged {
-                room: RoomId(3),
-                absorbed: RoomId(4)
+                room: RoomId(9),
+                absorbed: RoomId(10)
             })
         );
     }
@@ -122,7 +122,7 @@ mod tests {
         build(&mut sim, "test:generator", 7);
         build(&mut sim, "test:generator", 10);
         // 2 + 1 = 3 modules, columns 4 to 12.
-        assert_eq!(modules_at(&sim, 12), (RoomId(3), 4, 3));
+        assert_eq!(modules_at(&sim, 12), (RoomId(9), 4, 3));
         assert_eq!(sim.state().rooms().count(), 2);
     }
 
@@ -135,9 +135,9 @@ mod tests {
             floor: 1,
             column: 3,
         })
-        .unwrap(); // id 3
+        .unwrap(); // id 9
         for column in [4, 7, 10] {
-            let def = id("test:kitchen"); // ids 4, 5, 6: merged into 4
+            let def = id("test:kitchen"); // ids 10, 11, 12: merged into 10
             sim.apply(Command::BuildRoom {
                 def,
                 floor: 1,
@@ -149,29 +149,29 @@ mod tests {
             floor: 1,
             column: 13,
         })
-        .unwrap(); // id 7
+        .unwrap(); // id 13
         sim.apply(Command::BuildElevator {
             floor: 0,
             column: 13,
         })
-        .unwrap(); // id 8
-        build(&mut sim, "test:generator", 4); // id 9, columns 4 to 6
-        build(&mut sim, "test:generator", 10); // id 10, columns 10 to 12
+        .unwrap(); // id 14
+        build(&mut sim, "test:generator", 4); // id 15, columns 4 to 6
+        build(&mut sim, "test:generator", 10); // id 16, columns 10 to 12
         sim.drain_events();
-        build(&mut sim, "test:generator", 7); // id 11, in the middle
-        // 11 merges with 9 on its left (9 is kept), then 9 with 10 on its right.
-        assert_eq!(modules_at(&sim, 7), (RoomId(9), 4, 3));
+        build(&mut sim, "test:generator", 7); // id 17, in the middle
+        // 17 merges with 15 on its left (15 is kept), then 15 with 16 on its right.
+        assert_eq!(modules_at(&sim, 7), (RoomId(15), 4, 3));
         assert_eq!(
             sim.drain_events(),
             [
-                SimEvent::RoomBuilt { room: RoomId(11) },
+                SimEvent::RoomBuilt { room: RoomId(17) },
                 SimEvent::RoomMerged {
-                    room: RoomId(9),
-                    absorbed: RoomId(11)
+                    room: RoomId(15),
+                    absorbed: RoomId(17)
                 },
                 SimEvent::RoomMerged {
-                    room: RoomId(9),
-                    absorbed: RoomId(10)
+                    room: RoomId(15),
+                    absorbed: RoomId(16)
                 },
             ]
         );
@@ -184,8 +184,8 @@ mod tests {
             build(&mut sim, "test:generator", column);
         }
         // 3 modules on columns 4 to 12; the fourth module stays a room of its own.
-        assert_eq!(modules_at(&sim, 4), (RoomId(3), 4, 3));
-        assert_eq!(modules_at(&sim, 13), (RoomId(6), 13, 1));
+        assert_eq!(modules_at(&sim, 4), (RoomId(9), 4, 3));
+        assert_eq!(modules_at(&sim, 13), (RoomId(12), 13, 1));
     }
 
     #[test]
@@ -193,8 +193,8 @@ mod tests {
         let mut sim = fixture_sim("test_unmergeable");
         build(&mut sim, "test:lounge", 4);
         build(&mut sim, "test:lounge", 7);
-        assert_eq!(modules_at(&sim, 4), (RoomId(3), 4, 1));
-        assert_eq!(modules_at(&sim, 7), (RoomId(4), 7, 1));
+        assert_eq!(modules_at(&sim, 4), (RoomId(9), 4, 1));
+        assert_eq!(modules_at(&sim, 7), (RoomId(10), 7, 1));
     }
 
     #[test]
@@ -208,23 +208,23 @@ mod tests {
     #[test]
     fn rooms_of_different_levels_merge_once_they_have_the_same_level() {
         let mut sim = fixture_sim("test_minimal");
-        build(&mut sim, "test:generator", 4); // id 3
-        sim.state_mut().rooms.get_mut(&RoomId(3)).unwrap().level = 2;
-        build(&mut sim, "test:generator", 7); // id 4, level 1: no merge
-        assert_eq!(modules_at(&sim, 7), (RoomId(4), 7, 1));
+        build(&mut sim, "test:generator", 4); // id 9
+        sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap().level = 2;
+        build(&mut sim, "test:generator", 7); // id 10, level 1: no merge
+        assert_eq!(modules_at(&sim, 7), (RoomId(10), 7, 1));
         let state = sim.state_mut();
         state
             .rooms
-            .get_mut(&RoomId(3))
+            .get_mut(&RoomId(9))
             .unwrap()
             .residents
             .insert(ResidentId(100));
-        let room = state.rooms.get_mut(&RoomId(4)).unwrap();
+        let room = state.rooms.get_mut(&RoomId(10)).unwrap();
         room.residents.insert(ResidentId(101));
-        // What an upgrade of room 4 to level 2 does (T1.04).
+        // What an upgrade of room 10 to level 2 does (T1.04).
         room.level = 2;
-        sim.run_system(|ctx| merge_around(ctx, RoomId(4)));
-        let merged = sim.state().room(RoomId(3)).unwrap();
+        sim.run_system(|ctx| merge_around(ctx, RoomId(10)));
+        let merged = sim.state().room(RoomId(9)).unwrap();
         assert_eq!((merged.modules(), merged.level()), (2, 2));
         let residents: Vec<_> = merged.residents().iter().copied().collect();
         assert_eq!(residents, [ResidentId(100), ResidentId(101)]);

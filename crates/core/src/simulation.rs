@@ -28,16 +28,20 @@ pub struct Simulation {
 }
 
 impl Simulation {
-    /// Starts a new game with the content of `registry` and the random seed `seed`.
+    /// Starts a new game with the content of `registry` and the random seed `seed`: the
+    /// entrance, the first elevator and `rules.starting_population` residents.
     ///
     /// # Errors
     /// Returns a [`DataError`] if the content cannot start a game (no entrance room type).
     /// Loaded packs are already checked, so this does not happen with them.
     pub fn new_game(registry: Arc<Registry>, seed: u64) -> Result<Self, DataError> {
+        let mut state = GameState::new(&registry)?;
+        let mut rng = SimRng::from_seed(seed);
+        systems::resident_factory::populate(&mut state, &registry, &mut rng);
         Ok(Self {
-            state: GameState::new(&registry)?,
+            state,
             registry,
-            rng: SimRng::from_seed(seed),
+            rng,
             events: Vec::new(),
             accumulator: Ms::ZERO,
         })

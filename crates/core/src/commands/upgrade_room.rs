@@ -41,6 +41,7 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, room: RoomId) {
     };
     instance.level = instance.level.saturating_add(1);
     let level = instance.level;
+    ctx.state.rebuild_cache(ctx.registry);
     ctx.events.push(SimEvent::RoomUpgraded { room, level });
     super::merge::merge_around(ctx, room);
 }
@@ -83,17 +84,17 @@ mod tests {
     fn upgrade_raises_the_level_and_costs_per_module() {
         let mut sim = fixture_sim("test_minimal");
         build(&mut sim, 4); // 100
-        build(&mut sim, 7); // 125, merged into room 3 (2 modules)
+        build(&mut sim, 7); // 125, merged into room 9 (2 modules)
         add_cells(&mut sim, 25); // 1 000 − 100 − 125 + 25 = 800
         sim.drain_events();
-        sim.apply(upgrade(3)).unwrap();
+        sim.apply(upgrade(9)).unwrap();
         // upgrade_cost[2] = 400 per module × 2 modules = 800; 800 − 800 = 0.
         assert_eq!(cells(&sim), units(0));
-        assert_eq!(sim.state().room(RoomId(3)).unwrap().level(), 2);
+        assert_eq!(sim.state().room(RoomId(9)).unwrap().level(), 2);
         assert_eq!(
             sim.drain_events(),
             [SimEvent::RoomUpgraded {
-                room: RoomId(3),
+                room: RoomId(9),
                 level: 2
             }]
         );
@@ -104,12 +105,12 @@ mod tests {
         let mut sim = fixture_sim("test_minimal");
         build(&mut sim, 4); // 1 000 − 100 = 900
         add_cells(&mut sim, 1_000); // 1 900
-        sim.apply(upgrade(3)).unwrap(); // − 400 = 1 500
-        sim.apply(upgrade(3)).unwrap(); // − 1 200 = 300
+        sim.apply(upgrade(9)).unwrap(); // − 400 = 1 500
+        sim.apply(upgrade(9)).unwrap(); // − 1 200 = 300
         assert_eq!(cells(&sim), units(300));
-        assert_eq!(sim.state().room(RoomId(3)).unwrap().level(), 3);
-        let error = sim.apply(upgrade(3)).unwrap_err();
-        assert_eq!(error, CommandError::MaxLevel { room: RoomId(3) });
+        assert_eq!(sim.state().room(RoomId(9)).unwrap().level(), 3);
+        let error = sim.apply(upgrade(9)).unwrap_err();
+        assert_eq!(error, CommandError::MaxLevel { room: RoomId(9) });
         assert_eq!(error.code(), "max_level");
     }
 
@@ -126,7 +127,7 @@ mod tests {
         let mut sim = fixture_sim("test_minimal");
         build(&mut sim, 4); // 900
         add_cells(&mut sim, -600); // 300
-        let error = sim.apply(upgrade(3)).unwrap_err();
+        let error = sim.apply(upgrade(9)).unwrap_err();
         assert_eq!(
             error,
             CommandError::NotEnoughCurrency {
@@ -139,26 +140,26 @@ mod tests {
     #[test]
     fn upgrade_to_the_level_of_a_neighbor_merges_them() {
         let mut sim = fixture_sim("test_minimal");
-        build(&mut sim, 4); // room 3: 1 000 − 100 = 900
-        sim.apply(upgrade(3)).unwrap(); // level 2: 900 − 400 = 500
-        build(&mut sim, 7); // room 4, level 1, not merged: 500 − 125 = 375
+        build(&mut sim, 4); // room 9: 1 000 − 100 = 900
+        sim.apply(upgrade(9)).unwrap(); // level 2: 900 − 400 = 500
+        build(&mut sim, 7); // room 10, level 1, not merged: 500 − 125 = 375
         assert_eq!(sim.state().rooms().count(), 3);
         add_cells(&mut sim, 100); // 475
         sim.drain_events();
-        sim.apply(upgrade(4)).unwrap(); // level 2: 475 − 400 = 75
+        sim.apply(upgrade(10)).unwrap(); // level 2: 475 − 400 = 75
         assert_eq!(cells(&sim), units(75));
-        let merged = sim.state().room(RoomId(3)).unwrap();
+        let merged = sim.state().room(RoomId(9)).unwrap();
         assert_eq!((merged.modules(), merged.level()), (2, 2));
         assert_eq!(
             sim.drain_events(),
             [
                 SimEvent::RoomUpgraded {
-                    room: RoomId(4),
+                    room: RoomId(10),
                     level: 2
                 },
                 SimEvent::RoomMerged {
-                    room: RoomId(3),
-                    absorbed: RoomId(4)
+                    room: RoomId(9),
+                    absorbed: RoomId(10)
                 },
             ]
         );

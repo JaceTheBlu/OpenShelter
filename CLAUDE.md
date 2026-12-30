@@ -140,8 +140,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 0 — Fondations (T0.11 à T0.13) et Phase 1 — Le cœur (en parallèle)
-- **Dernière tâche terminée :** T1.04 — Améliorer et détruire une salle
-- **Prochaine tâche :** T1.05 — Modèle des résidents et génération (T0.11 en parallèle)
+- **Dernière tâche terminée :** T1.05 — Modèle des résidents et génération
+- **Prochaine tâche :** T1.06 — Affectation des résidents (T0.11 en parallèle)
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - Rust est figé en 1.100.1 (ADR-001) ; les versions de Godot et godot-rust seront figées en T0.11 (ADR-001, ADR-010) ;
@@ -157,7 +157,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - Q-008 (choix de fusion quand les trois salles dépassent 3 modules, salle conservée) est ouverte ;
   - `crates/core/tests/fixtures/packs/test_minimal/` est le pack de test de référence des tests du core (identifiants `test:*`, mêmes valeurs que `base` à sa création, mais indépendant de l'équilibrage) ;
   - `Command::TestAdjustStock` (et son événement et son erreur) n'existe qu'avec la fonction `test-support` ; il reste un `#[allow(dead_code)]` provisoire sur `TickContext::rng` (`systems/mod.rs`), à retirer par le premier tirage d'un système ou d'une commande (T1.07) ;
-  - `GameState::max_population_reached` existe depuis T1.02 (déblocage des salles) ; les résidents (T1.05) le mettent à jour ;
+  - `GameState::max_population_reached` existe depuis T1.02 (déblocage des salles) et suit la population depuis T1.05 ;
+  - `new_game` crée `starting_population` résidents juste après le sas (identifiant 1) et le premier monte-charge (2) : dans `test_minimal`, les résidents ont les identifiants 3 à 8 et la première salle construite le 9 ;
   - `Simulation::from_save`, `to_save` et `catch_up` arrivent en T1.15 et T1.16 ;
   - `GameState` change à chaque tâche de la phase 1 (salles, monte-charges…) sans migration : aucune sauvegarde n'existe avant T1.15, `save_version` restera 1 jusque-là. `GameState::cache` (grille…) n'est pas sauvegardé et doit être reconstruit au chargement (`rebuild_cache`) ;
   - les fixtures de packs (`crates/core/tests/fixtures/packs/`) sont des dossiers de packs : chacun contient un ou plusieurs packs (`valid_single/test/pack.json`).

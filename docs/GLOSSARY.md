@@ -21,6 +21,9 @@ Vocabulaire du projet : terme français utilisé dans la documentation et le jeu
 | Accélération | `rush` | |
 | Collecte | `collect` | |
 | Moral | `morale` | Équivalent du bonheur |
+| Sexe | `sex` (`female`, `male`) | Tiré à 50/50 à la génération |
+| Capacité de population | `population_capacity` | Base + dortoirs |
+| Population maximale atteinte | `max_population_reached` | Sert aux déblocages |
 | Santé | `health` | |
 | Radiation | `radiation` | |
 | Aptitude | `aptitude` | Jamais « stat » ni « special » dans les noms |

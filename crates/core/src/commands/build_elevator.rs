@@ -91,14 +91,14 @@ mod tests {
         sim.apply(elevator(3, 1)).unwrap();
         assert_eq!(
             sim.state().grid().occupant(Cell::new(3, 1)),
-            Some(Occupant::Elevator(ElevatorId(3)))
+            Some(Occupant::Elevator(ElevatorId(9)))
         );
         // Cost: elevator_cost 50; 1 000 − 50 = 950.
         assert_eq!(sim.state().stock(&id("test:cells")), units(950));
         assert_eq!(
             sim.drain_events(),
             [SimEvent::ElevatorBuilt {
-                elevator: ElevatorId(3)
+                elevator: ElevatorId(9)
             }]
         );
         // And the next floor down, below the new one.

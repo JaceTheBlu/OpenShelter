@@ -5,7 +5,7 @@
 use crate::commands::{build_elevator, build_room};
 use crate::data::Registry;
 use crate::error::CommandError;
-use crate::ids::{ContentId, RoomId};
+use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::Cell;
 use crate::state::GameState;
 use crate::units::Milli;
@@ -49,6 +49,24 @@ pub fn destroy_refund(state: &GameState, registry: &Registry, room: RoomId) -> O
     let module_cost = build_cost(state, registry, instance.def())?;
     let total = (module_cost * i64::from(instance.modules())).scale_bp(registry.rules().refund);
     Some(Milli::from_units(total.whole_units()))
+}
+
+/// Effective value of `aptitude` for `resident` (GAME_RULES § 3.1): base plus bonus, each
+/// bounded by `aptitudes.json`. `None` for an unknown resident or aptitude.
+#[must_use]
+pub fn effective_aptitude(
+    state: &GameState,
+    registry: &Registry,
+    resident: ResidentId,
+    aptitude: &ContentId,
+) -> Option<u32> {
+    registry.aptitude(aptitude)?;
+    let bounds = registry.aptitude_bounds()?;
+    Some(
+        state
+            .resident(resident)?
+            .effective_aptitude(aptitude, bounds),
+    )
 }
 
 /// Cells where a room of one module can start (leftmost cell), following the placement
@@ -130,7 +148,7 @@ mod tests {
             column: 4,
         })
         .unwrap();
-        let room = RoomId(3);
+        let room = RoomId(9);
         // Level 1 to 2: 400 × 1 module.
         assert_eq!(
             upgrade_cost(sim.state(), sim.registry(), room),
@@ -148,6 +166,44 @@ mod tests {
         );
         sim.state_mut().rooms.get_mut(&room).unwrap().level = 3;
         assert_eq!(upgrade_cost(sim.state(), sim.registry(), room), None);
+    }
+
+    #[test]
+    fn effective_aptitude_is_the_bounded_base_value() {
+        let mut sim = fixture_sim("test_minimal");
+        let vigor = id("test:vigor");
+        let resident = ResidentId(3);
+        let base = sim
+            .state()
+            .resident(resident)
+            .unwrap()
+            .base_aptitude(&vigor);
+        // No equipment in phase 1: effective = base (1 to 3).
+        let value = effective_aptitude(sim.state(), sim.registry(), resident, &vigor);
+        assert_eq!(value, Some(base));
+        // Bounds of test_minimal: base 1 to 10, bonus up to 5.
+        let aptitudes = &mut sim
+            .state_mut()
+            .residents
+            .get_mut(&resident)
+            .unwrap()
+            .aptitudes;
+        aptitudes.insert(vigor.clone(), 12);
+        let value = effective_aptitude(sim.state(), sim.registry(), resident, &vigor);
+        assert_eq!(value, Some(10));
+        let aptitudes = &mut sim
+            .state_mut()
+            .residents
+            .get_mut(&resident)
+            .unwrap()
+            .aptitudes;
+        aptitudes.insert(vigor.clone(), 0);
+        let value = effective_aptitude(sim.state(), sim.registry(), resident, &vigor);
+        assert_eq!(value, Some(1));
+        let unknown = effective_aptitude(sim.state(), sim.registry(), resident, &id("test:luck"));
+        assert_eq!(unknown, None);
+        let nobody = effective_aptitude(sim.state(), sim.registry(), ResidentId(99), &vigor);
+        assert_eq!(nobody, None);
     }
 
     #[test]

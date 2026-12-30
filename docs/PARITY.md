@@ -25,7 +25,7 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 | P-010 | Stockage limité | Storage Room | Entrepôt | T1.08 | todo |
 | P-011 | Pénurie d'énergie qui éteint des salles | Power shortage | Désactivation par distance | T1.08 | todo |
 | P-012 | Pénurie de nourriture (santé) et d'eau (radiation) | Food / Water shortage | Pareil | T1.08 | todo |
-| P-013 | Sept statistiques | S.P.E.C.I.A.L. | Sept aptitudes (vigor, acuity, stamina, charm, knowledge, dexterity, fortune) | T1.05 | todo |
+| P-013 | Sept statistiques | S.P.E.C.I.A.L. | Sept aptitudes (vigor, acuity, stamina, charm, knowledge, dexterity, fortune) | T1.05 | done |
 | P-014 | Affectation par glisser-déposer | Drag & drop | Affectation | T1.06, T1.24 | todo |
 | P-015 | Bonheur | Happiness | Moral | T1.09 | todo |
 | P-016 | Santé et radiation | Health, Radiation | Santé, radiation | T1.10 | todo |
@@ -35,7 +35,7 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 | P-020 | Pillards qui attaquent la porte | Raiders | Pillards | T1.13 | todo |
 | P-021 | Porte de l'abri | Vault Door | Porte du sas | T1.13 | todo |
 | P-022 | Déblocage des salles par population | Unlock by dwellers | Déblocage par population maximale | T1.14 | todo |
-| P-023 | Logement et limite de population | Living Quarters | Dortoir | T1.05 | todo |
+| P-023 | Logement et limite de population | Living Quarters | Dortoir | T1.05 | done |
 | P-024 | Sauvegarde | Save | Sauvegarde JSON | T1.15 | todo |
 | P-025 | Progression hors ligne | Offline | Rattrapage plafonné | T1.16 | todo |
 

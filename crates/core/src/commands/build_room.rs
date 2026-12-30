@@ -110,8 +110,8 @@ mod tests {
     fn room_next_to_the_first_elevator_is_built_and_paid() {
         let mut sim = fixture_sim("test_minimal");
         sim.apply(build("test:generator", 4, 0)).unwrap();
-        // Identifiers 1 and 2 are the entrance and the elevator.
-        let room = sim.state().room(RoomId(3)).unwrap();
+        // Identifiers 1 and 2 are the entrance and the elevator, 3 to 8 the residents.
+        let room = sim.state().room(RoomId(9)).unwrap();
         assert_eq!(room.def(), &id("test:generator"));
         assert_eq!((room.column(), room.floor(), room.modules()), (4, 0, 1));
         for column in 4..7 {
@@ -119,14 +119,14 @@ mod tests {
                 sim.state()
                     .grid()
                     .occupant(crate::model::Cell::new(column, 0)),
-                Some(Occupant::Room(RoomId(3)))
+                Some(Occupant::Room(RoomId(9)))
             );
         }
         // Cost 100 + 25 × 0 existing modules = 100; 1 000 − 100 = 900.
         assert_eq!(cells(&sim), units(900));
         assert_eq!(
             sim.drain_events(),
-            [SimEvent::RoomBuilt { room: RoomId(3) }]
+            [SimEvent::RoomBuilt { room: RoomId(9) }]
         );
     }
 
