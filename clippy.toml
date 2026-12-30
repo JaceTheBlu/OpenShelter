@@ -1,0 +1,24 @@
+# Clippy configuration, read by every crate of the workspace (docs/CONVENTIONS.md § 3.1).
+# The bans below protect the determinism of the core (docs/ARCHITECTURE.md § 3.6 and § 3.8).
+# They apply to the whole workspace: the CLI and the bridge do not need these types either.
+
+doc-valid-idents = ["OpenShelter", "GDExtension", "GDScript", ".."]
+
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "iteration order is not deterministic: use BTreeMap or Vec" },
+    { path = "std::collections::HashSet", reason = "iteration order is not deterministic: use BTreeSet or Vec" },
+    { path = "std::time::Instant", reason = "the simulation only knows time through `delta`" },
+    { path = "std::time::SystemTime", reason = "the simulation only knows time through `delta`" },
+]
+
+disallowed-methods = [
+    { path = "rand::thread_rng", reason = "use SimRng, the only allowed random generator", allow-invalid = true },
+    { path = "rand::rng", reason = "use SimRng, the only allowed random generator", allow-invalid = true },
+    { path = "rand::random", reason = "use SimRng, the only allowed random generator", allow-invalid = true },
+]
+
+# docs/CONVENTIONS.md § 3.1: in tests, `unwrap()`, `expect()`, `panic!` and direct indexing are allowed.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true

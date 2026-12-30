@@ -83,7 +83,9 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 | Lancer le jeu | `./tools/build.sh debug && godot --path godot` |
 | Benchmarks | `cargo bench -p openshelter-core` |
 
-`tools/check.sh` = `cargo fmt --check` + clippy + tests Rust + `cargo deny check` + validation des packs + schémas à jour + termes interdits + build du pont + lint GDScript + tests Godot. Si un de ces scripts n'existe pas encore, c'est que la tâche T0.x correspondante n'est pas faite.
+`tools/check.sh` = `cargo fmt --check` + clippy + tests Rust + `cargo deny check` + validation des packs + schémas à jour + termes interdits + build du pont + lint GDScript + tests Godot. Si un de ces scripts n'existe pas encore, c'est que la tâche T0.x correspondante n'est pas faite : `check.sh` saute alors l'étape avec un message `--> skipped: …` qui nomme la tâche. Un outil manquant pour une étape qui existe (`cargo-deny`, `gdformat`…) est une erreur.
+
+Installer `cargo-deny` : `cargo install cargo-deny --locked`. `cargo deny check` télécharge la base d'avis de sécurité RustSec (accès réseau nécessaire).
 
 ---
 
@@ -137,8 +139,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 0 — Fondations
-- **Dernière tâche terminée :** T0.01 — Initialiser le workspace Cargo
-- **Prochaine tâche :** T0.02 — Lints, formatage, `cargo-deny`
+- **Dernière tâche terminée :** T0.02 — Lints, formatage, `cargo-deny`
+- **Prochaine tâche :** T0.03 — CI GitHub Actions (partie Rust)
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - Rust est figé en 1.100.1 (ADR-001) ; les versions de Godot et godot-rust seront figées en T0.11 (ADR-001, ADR-010) ;

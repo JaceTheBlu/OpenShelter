@@ -1,4 +1,4 @@
-//! `GDExtension` bridge between the simulation core and Godot.
+//! GDExtension bridge between the OpenShelter core and Godot.
 //!
 //! Contains no game rule: it only converts and forwards. See `docs/ARCHITECTURE.md` § 6.
 

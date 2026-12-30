@@ -21,7 +21,7 @@ Objectif : un dépôt où l'on peut écrire du Rust testé, charger un pack, fai
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
 | T0.01 | Initialiser le workspace Cargo | — | done |
-| T0.02 | Lints, formatage, `cargo-deny` | T0.01 | todo |
+| T0.02 | Lints, formatage, `cargo-deny` | T0.01 | done |
 | T0.03 | CI GitHub Actions (partie Rust) | T0.02 | todo |
 | T0.04 | Types de base : unités, identifiants, erreurs, constantes | T0.02 | todo |
 | T0.05 | `SimRng` déterministe | T0.04 | todo |

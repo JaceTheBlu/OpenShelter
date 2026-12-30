@@ -91,6 +91,9 @@ La documentation en français n'utilise pas l'écriture inclusive (pas de point 
 - `clippy.toml` interdit, dans le core :
   - les types `std::collections::HashMap`, `std::collections::HashSet`, `std::time::Instant`, `std::time::SystemTime` ;
   - les méthodes `rand::thread_rng`, `rand::random`.
+- Le `clippy.toml` racine s'applique à **tout le workspace** (core, CLI, pont) : clippy ne lit qu'un seul fichier de configuration par crate. Il déclare aussi les identifiants admis sans backticks dans la doc (`doc-valid-idents`) et autorise `unwrap`, `expect`, `panic!` et l'indexation directe dans les tests (`allow-*-in-tests`).
+- Le core interdit aussi `eprintln!` et `dbg!` (`clippy::print_stderr`, `clippy::dbg_macro`), voir § 3.9.
+- Vérification des interdits de `clippy.toml` (faite à la main en T0.02) : ajouter temporairement dans `crates/core/src/lib.rs` une fonction qui utilise `std::collections::HashMap` ou `std::time::Instant`, ou, avec une dépendance `rand` temporaire, `rand::thread_rng()` / `rand::random()` ; `cargo clippy -p openshelter-core -- -D warnings` doit échouer (`use of a disallowed type/method`). Annuler ensuite les changements, `Cargo.lock` compris.
 - Les lints `pedantic` peuvent être désactivés **un par un**, au niveau du crate, avec un commentaire qui explique pourquoi (ex. `module_name_repetitions`).
 - Dans les tests (`#[cfg(test)]`), `unwrap()` et l'indexation directe sont autorisés.
 
