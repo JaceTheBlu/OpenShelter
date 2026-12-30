@@ -18,3 +18,11 @@ thiserror.workspace = true
 
 [lints]
 workspace = true
+
+[features]
+# Test helpers (src/test_support.rs) and test-only commands, for the integration tests and
+# the other crates' tests. Never enabled in a release build.
+test-support = []
+
+[dev-dependencies]
+openshelter-core = { path = ".", features = ["test-support"] }

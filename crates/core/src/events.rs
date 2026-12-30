@@ -1,0 +1,38 @@
+//! `SimEvent`: what happened in the simulation, for the interface (docs/ARCHITECTURE.md § 3.5).
+//!
+//! Names are in the past tense. Serialized with a `type` field in `snake_case`
+//! (`{"type": "room_built", "room": 12}`). The gameplay events arrive with their systems.
+
+use serde::Serialize;
+
+/// An event produced by a command or a simulation step.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum SimEvent {
+    /// A stock was changed by the test-only command `Command::TestAdjustStock`.
+    #[cfg(any(test, feature = "test-support"))]
+    TestStockAdjusted {
+        /// Resource.
+        resource: crate::ids::ContentId,
+        /// Amount added (negative: removed).
+        amount: crate::units::Milli,
+    },
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::{id, units};
+
+    #[test]
+    fn event_serializes_with_a_snake_case_type() {
+        let event = SimEvent::TestStockAdjusted {
+            resource: id("test:food"),
+            amount: units(5),
+        };
+        assert_eq!(
+            serde_json::to_string(&event).unwrap(),
+            r#"{"type":"test_stock_adjusted","resource":"test:food","amount":5000}"#
+        );
+    }
+}

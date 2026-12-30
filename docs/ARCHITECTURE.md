@@ -57,6 +57,7 @@ openshelter/
 │   │   │   ├── constants.rs      constantes techniques (pas de gameplay)
 │   │   │   ├── events.rs         enum SimEvent
 │   │   │   ├── error.rs          CommandError, DataError, SaveError (thiserror)
+│   │   │   ├── test_support.rs   utilitaires de test (fonction Cargo `test-support`)
 │   │   │   ├── commands/         enum Command + un module par commande
 │   │   │   ├── model/            Room, Resident, Grid, Incident…
 │   │   │   ├── systems/          un module par système de règles
@@ -122,6 +123,8 @@ impl Simulation {
 
 Le pont Godot n'appelle **que** ces méthodes (et les fonctions de requête de § 3.10). Les systèmes ne sont pas publics hors du crate.
 
+État d'implémentation (T0.09) : `new_game`, `advance`, `apply`, `drain_events` et `state` existent, ainsi que les accesseurs en lecture `registry()` et `rng()`. `from_save` et `to_save` (avec `SaveFile` et `SaveError`) arrivent en T1.15, `catch_up` (avec `OfflineReport`) en T1.16. `new_game` crée un `GameState` avec le temps à 0, les stocks de `rules.starting_stock` et `rules.starting_cells` dans la ressource `rules.currency` ; il ne peut pas encore échouer (le `Result` est gardé pour les tâches suivantes). Le reste de temps de `advance` (moins d'un pas) est gardé dans `Simulation`, hors de `GameState`.
+
 ### 3.2 Le pas de simulation
 - Pas fixe de **100 ms** (`constants::TICK`).
 - `advance(delta)` accumule le temps, exécute autant de pas que nécessaire, garde le reste.
@@ -186,6 +189,8 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, /* champs */);                 
 ```
 
 `Simulation::apply()` appelle `validate()` puis `execute()`. Une commande refusée ne modifie **rien**.
+
+Dans le code, `commands::validate(&Command, &GameState, &Registry)` et `commands::execute(Command, &mut TickContext)` aiguillent vers le module de la variante. Tant que les commandes de jeu n'existent pas (phase 1), la seule variante est `Command::TestAdjustStock { resource, amount }` (`"type": "test_adjust_stock"`), avec l'événement `SimEvent::TestStockAdjusted` et l'erreur `CommandError::UnknownResource` (`unknown_resource`) : ils ne sont compilés qu'avec la fonction Cargo `test-support` (ou en test) et servent aux tests de la boucle et du déterminisme. Sans cette fonction, `Command`, `SimEvent` et `CommandError` n'ont encore aucune variante.
 `CommandError` est un enum (`thiserror`) avec une variante par cause (`CellOccupied`, `NotAdjacent`, `NotEnoughCurrency`, `RoomLocked`…). Chaque variante a un code stable en `snake_case` (méthode `code() -> &'static str`), traduit côté Godot (`error.<code>`).
 
 ### 3.5 Événements
@@ -225,6 +230,7 @@ Noms au passé. Le pont les convertit en `Dictionary` (`{"type": "room_built", "
 - **`std::collections::HashMap` et `HashSet` sont interdits dans le core** (ordre d'itération variable). Utiliser `BTreeMap`, `BTreeSet` ou `Vec`. Règle appliquée par `clippy.toml` (`disallowed-types`).
 - Aucun thread, aucun `rayon`, aucune horloge système (`std::time::Instant`, `SystemTime`) dans le core.
 - Test de déterminisme : même graine + mêmes commandes = même `GameState::hash()` (hash stable, calculé sur la sérialisation JSON canonique).
+- `GameState::hash()` : FNV-1a 64 bits des octets de `serde_json::to_writer(&state)`. Les champs sont sérialisés dans l'ordre de la structure et les collections sont des `BTreeMap`, donc le JSON est canonique. Changer la forme de `GameState` change les hash (et demande une migration, § 5).
 
 ### 3.9 Progression hors ligne
 `catch_up(offline)` :

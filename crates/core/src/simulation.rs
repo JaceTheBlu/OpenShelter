@@ -1,0 +1,183 @@
+//! `Simulation`: the entry point of the core (docs/ARCHITECTURE.md § 3.1).
+//!
+//! It owns the registry, the state, the random generator and the pending events, and
+//! advances time by fixed steps of [`TICK`].
+
+use std::mem;
+use std::sync::Arc;
+
+use crate::commands::{self, Command};
+use crate::constants::TICK;
+use crate::data::Registry;
+use crate::error::{CommandError, DataError};
+use crate::events::SimEvent;
+use crate::rng::SimRng;
+use crate::state::GameState;
+use crate::systems::{self, TickContext};
+use crate::units::Ms;
+
+/// A running game.
+#[derive(Debug, Clone)]
+pub struct Simulation {
+    registry: Arc<Registry>,
+    state: GameState,
+    rng: SimRng,
+    events: Vec<SimEvent>,
+    /// Time received by [`Simulation::advance`] and not yet run (less than one step).
+    accumulator: Ms,
+}
+
+impl Simulation {
+    /// Starts a new game with the content of `registry` and the random seed `seed`.
+    ///
+    /// # Errors
+    /// Returns a [`DataError`] if the content cannot start a game. Loaded packs are
+    /// already valid, so no error is possible yet.
+    pub fn new_game(registry: Arc<Registry>, seed: u64) -> Result<Self, DataError> {
+        Ok(Self {
+            state: GameState::new(&registry),
+            registry,
+            rng: SimRng::from_seed(seed),
+            events: Vec::new(),
+            accumulator: Ms::ZERO,
+        })
+    }
+
+    /// Advances the game by `delta`: runs as many steps as fit, keeps the rest for later.
+    pub fn advance(&mut self, delta: Ms) {
+        self.accumulator += delta;
+        while let Some(rest) = self.accumulator.checked_sub(TICK) {
+            self.accumulator = rest;
+            let mut ctx = self.context();
+            systems::run_step(&mut ctx);
+        }
+    }
+
+    /// Applies a command of the player; a refused command changes nothing.
+    ///
+    /// # Errors
+    /// Returns the [`CommandError`] that explains why the command is refused.
+    pub fn apply(&mut self, command: Command) -> Result<(), CommandError> {
+        commands::validate(&command, &self.state, &self.registry)?;
+        let mut ctx = self.context();
+        commands::execute(command, &mut ctx);
+        Ok(())
+    }
+
+    /// Returns the events produced since the last call, and forgets them.
+    pub fn drain_events(&mut self) -> Vec<SimEvent> {
+        mem::take(&mut self.events)
+    }
+
+    /// State of the game, read-only.
+    #[must_use]
+    pub const fn state(&self) -> &GameState {
+        &self.state
+    }
+
+    /// Loaded content.
+    #[must_use]
+    pub fn registry(&self) -> &Registry {
+        &self.registry
+    }
+
+    /// Random generator, read-only (its position is part of a saved game).
+    #[must_use]
+    pub const fn rng(&self) -> &SimRng {
+        &self.rng
+    }
+
+    /// Borrows everything a system or a command needs.
+    fn context(&mut self) -> TickContext<'_> {
+        TickContext {
+            state: &mut self.state,
+            registry: &self.registry,
+            rng: &mut self.rng,
+            events: &mut self.events,
+        }
+    }
+}
+
+#[cfg(test)]
+impl Simulation {
+    /// Test only: runs one system on the current state.
+    pub(crate) fn run_system(&mut self, system: fn(&mut TickContext<'_>)) {
+        let mut ctx = self.context();
+        system(&mut ctx);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ids::ContentId;
+    use crate::test_support::{fixture_sim, id, units};
+
+    fn adjust(resource: &str, amount: i64) -> Command {
+        Command::TestAdjustStock {
+            resource: ContentId::parse(resource).unwrap(),
+            amount: units(amount),
+        }
+    }
+
+    #[test]
+    fn advance_runs_whole_steps_and_keeps_the_rest() {
+        let mut sim = fixture_sim("valid_single");
+        // 250 ms = 2 steps of 100 ms + 50 ms kept.
+        sim.advance(Ms::from_millis(250));
+        assert_eq!(sim.state().time(), Ms::from_millis(200));
+        assert_eq!(sim.accumulator, Ms::from_millis(50));
+        // 50 + 50 = 100 ms: one more step, nothing kept.
+        sim.advance(Ms::from_millis(50));
+        assert_eq!(sim.state().time(), Ms::from_millis(300));
+        assert_eq!(sim.accumulator, Ms::ZERO);
+    }
+
+    #[test]
+    fn advance_by_less_than_a_step_runs_nothing() {
+        let mut sim = fixture_sim("valid_single");
+        sim.advance(Ms::from_millis(99));
+        assert_eq!(sim.state().time(), Ms::ZERO);
+    }
+
+    #[test]
+    fn valid_command_changes_the_state_and_produces_an_event() {
+        let mut sim = fixture_sim("valid_single");
+        sim.apply(adjust("test:food", 5)).unwrap();
+        assert_eq!(sim.state().stock(&id("test:food")), units(25));
+        let events = sim.drain_events();
+        assert_eq!(
+            events,
+            [SimEvent::TestStockAdjusted {
+                resource: id("test:food"),
+                amount: units(5)
+            }]
+        );
+        assert_eq!(sim.drain_events(), Vec::new());
+    }
+
+    #[test]
+    fn refused_command_changes_nothing() {
+        let mut sim = fixture_sim("valid_single");
+        sim.advance(Ms::from_millis(1_000));
+        let before = sim.state().hash();
+        let error = sim.apply(adjust("test:gold", 5)).unwrap_err();
+        assert_eq!(
+            error,
+            CommandError::UnknownResource {
+                resource: id("test:gold")
+            }
+        );
+        assert_eq!(error.code(), "unknown_resource");
+        assert_eq!(sim.state().hash(), before);
+        assert_eq!(sim.drain_events(), Vec::new());
+    }
+
+    #[test]
+    fn same_seed_gives_the_same_generator() {
+        let a = fixture_sim("valid_single");
+        let b = fixture_sim("valid_single");
+        assert_eq!(a.rng(), b.rng());
+        assert_eq!(a.registry().rules(), b.registry().rules());
+    }
+}

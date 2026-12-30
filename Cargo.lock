@@ -153,6 +153,7 @@ dependencies = [
 name = "openshelter-core"
 version = "0.0.1"
 dependencies = [
+ "openshelter-core",
  "rand_chacha",
  "rand_core",
  "schemars",

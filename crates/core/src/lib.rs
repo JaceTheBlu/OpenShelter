@@ -14,9 +14,21 @@
 // docs/CONVENTIONS.md § 3.9: the core writes nothing to the standard streams.
 #![deny(clippy::print_stderr, clippy::dbg_macro)]
 
+pub mod commands;
 pub mod constants;
 pub mod data;
 pub mod error;
+pub mod events;
 pub mod ids;
 pub mod rng;
+pub mod simulation;
+pub mod state;
+mod systems;
+#[cfg(any(test, feature = "test-support"))]
+pub mod test_support;
 pub mod units;
+
+pub use commands::Command;
+pub use events::SimEvent;
+pub use simulation::Simulation;
+pub use state::GameState;

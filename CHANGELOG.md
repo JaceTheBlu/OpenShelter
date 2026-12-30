@@ -16,6 +16,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - `openshelter-cli` (clap) avec la sous-commande `forbidden` : recherche des termes interdits de `tools/forbidden_terms.txt` dans le contenu et les noms des fichiers, hors documentation ; étape ajoutée à `tools/check.sh` et à la CI (T0.06).
 - Structures `Raw*` du format des packs (`crates/core/src/data/raw.rs`, champs inconnus refusés, décimaux gardés sous forme de texte), sous-commande `openshelter-cli schema` (et `--check`), schémas JSON générés dans `schemas/` (T0.07).
 - Chargement des packs (`data::load_packs`) : lecture, tri par dépendances, conversion en définitions (`Milli`, `Ms`, `Bp`, identifiants complétés), validation croisée avec erreurs regroupées (`DataError`), avertissements de traduction, `Registry` immuable ; sous-commande `openshelter-cli validate` ; fixtures `valid_*` et `invalid_*` (une par règle) (T0.08).
+- `GameState` (temps, identifiants croissants, stocks, hash FNV-1a de la sérialisation JSON canonique), `Simulation` (`new_game`, `advance` par pas de 100 ms, `apply`, `drain_events`, `state`), `Command` et `SimEvent` sérialisés avec `type` en `snake_case`, `CommandError::code()`, systèmes (`TickContext`, système `time`), utilitaires de test (fonction `test-support`) (T0.09).
 
 ### Modifié
 - Architecture : simulation en Rust (`openshelter-core`) et affichage en Godot 4 via GDExtension (godot-rust), à la place du tout GDScript. Conventions, qualité, performance, décisions (ADR-001, 008, 010, 011) et phase 0 du plan de dev mis à jour.

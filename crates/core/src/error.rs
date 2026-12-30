@@ -265,3 +265,30 @@ pub enum DataWarningKind {
         key: String,
     },
 }
+
+/// A command refused by the simulation (docs/ARCHITECTURE.md § 3.4). A refused command
+/// changes nothing.
+///
+/// Each variant has a stable code ([`CommandError::code`]) translated by the interface
+/// (`error.<code>`). The gameplay variants arrive with their commands (phase 1).
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+pub enum CommandError {
+    /// The resource is not defined by any loaded pack (test-only command).
+    #[cfg(any(test, feature = "test-support"))]
+    #[error("unknown resource `{resource}`")]
+    UnknownResource {
+        /// Identifier of the resource.
+        resource: crate::ids::ContentId,
+    },
+}
+
+impl CommandError {
+    /// Stable `snake_case` code of the error, used for the `error.<code>` texts.
+    #[must_use]
+    pub const fn code(&self) -> &'static str {
+        match *self {
+            #[cfg(any(test, feature = "test-support"))]
+            Self::UnknownResource { .. } => "unknown_resource",
+        }
+    }
+}

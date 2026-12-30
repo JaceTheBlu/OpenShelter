@@ -199,7 +199,8 @@ mod tests {
 - Tests d'intégration (plusieurs systèmes, scénarios, déterminisme, sauvegardes) dans `crates/core/tests/`.
 - Nom : phrase décrivant le comportement, en `snake_case`, sans préfixe `test_` (`fire_spreads_to_adjacent_room_after_delay`).
 - Structure : préparer, agir, vérifier. Une idée par test.
-- Utilitaires dans `crates/core/src/test_support.rs` (feature `test-support`) : simulation à partir d'une fixture, raccourcis d'unités, recherche d'événements.
+- Utilitaires dans `crates/core/src/test_support.rs` (feature `test-support`) : simulation à partir d'une fixture, raccourcis d'unités, recherche d'événements. Le core se déclare lui-même en dépendance de développement avec cette fonction (`[dev-dependencies] openshelter-core = { path = ".", features = ["test-support"] }`), pour que ses tests d'intégration y aient accès ; un autre crate l'active de la même façon dans ses `[dev-dependencies]`. Ce qui n'existe que pour les tests (commande `TestAdjustStock`…) est marqué `#[cfg(any(test, feature = "test-support"))]`.
+- Une fixture est un dossier de packs (un sous-dossier par pack) : `fixture_registry("valid_single")`, `fixture_sim("valid_single")` (graine `FIXTURE_SEED` = 42).
 - Fixtures : petits packs dans `crates/core/tests/fixtures/packs/`, jamais `packs/base/` (qui change avec l'équilibrage).
 - Graine fixe dans chaque test qui utilise l'aléatoire.
 - Tests de propriété avec `proptest` pour les invariants (stocks jamais négatifs ni au-dessus de la capacité, déterminisme, aller-retour de sauvegarde).
