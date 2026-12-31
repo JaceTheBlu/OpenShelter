@@ -7,6 +7,8 @@ extends RefCounted
 ## directory of their pack (`dir` of the definitions). A missing asset gives `null`: the views
 ## draw a plain placeholder instead. Contains no game rule.
 
+const THEME_ICONS: String = "res://icons/themes"
+
 var definitions: Dictionary = {}
 var rules: Dictionary = {}
 ## Items, recipes and room themes (phase 3).
@@ -141,11 +143,38 @@ func room_texture(id: String, level: int, modules: int, theme: String = "") -> T
 	return result
 
 
-## Icon of a definition (its `icon` path in its pack); `null` if missing.
+## Icon of a definition (its `icon` path in its pack, or the one of a theme); `null` if missing.
 func icon(def: Dictionary) -> Texture2D:
+	if def.has("rooms"):
+		return _theme_icon(def)
 	var pack: String = def.get("pack", "")
 	var path: String = def.get("icon", "")
 	return texture(pack, path)
+
+
+## Icon of the room theme `def`: the one of the interface (`res://icons/themes/`, drawn by
+## `tools/art.py`, a theme having no icon in the format of the packs), else the middle of the
+## first room it dresses; `null` if neither can be read.
+func _theme_icon(def: Dictionary) -> Texture2D:
+	var id: String = def.get("id", "")
+	var path: String = "%s/%s.png" % [THEME_ICONS, id.replace(":", "/")]
+	if ResourceLoader.exists(path):
+		var drawn: Texture2D = load(path)
+		return drawn
+	var rooms: Dictionary = def.get("rooms", {})
+	var names: Array = rooms.keys()
+	names.sort()
+	if names.is_empty():
+		return null
+	var room: String = names[0]
+	var sprite: Texture2D = room_texture(room, 1, 1, id)
+	if sprite == null:
+		return null
+	var side: float = minf(sprite.get_width(), sprite.get_height())
+	var middle: AtlasTexture = AtlasTexture.new()
+	middle.atlas = sprite
+	middle.region = Rect2((sprite.get_size() - Vector2(side, side)) / 2.0, Vector2(side, side))
+	return middle
 
 
 ## Asset path `field` of `def` (`""` if absent or `null`).

@@ -13,6 +13,7 @@ const GAUGE_SIZE: Vector2 = Vector2(0, 10)
 
 var resident_id: int = -1
 
+var _panel: PanelContainer = UiStyle.panel()
 var _game: Main
 var _screens: ScreenManager
 var _since_refresh: float = 0.0
@@ -38,7 +39,6 @@ var _evict_reason: Label = UiStyle.label("ui.sheet.cannot_evict", UiStyle.MUTED)
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var panel: PanelContainer = UiStyle.panel()
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	column.add_child(_build_header())
@@ -50,8 +50,8 @@ func _init() -> void:
 	column.add_child(_equipment)
 	column.add_child(_build_actions())
 	column.add_child(_evict_reason)
-	panel.add_child(column)
-	add_child(panel)
+	_panel.add_child(column)
+	add_child(_panel)
 
 
 func _ready() -> void:
@@ -109,6 +109,11 @@ func evict() -> ConfirmDialog:
 	dialog.confirmed.connect(_send.bind("evict_resident"))
 	dialog.ask(_screens, tr("ui.sheet.evict_confirm") % _name.text)
 	return dialog
+
+
+## Screen area of the panel of the sheet, where an item can be dropped (T1.54).
+func panel_rect() -> Rect2:
+	return _panel.get_global_rect()
 
 
 ## Weapon and outfit of the resident (for the tests).

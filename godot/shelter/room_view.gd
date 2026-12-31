@@ -26,6 +26,8 @@ const PROGRESS_SPEED: float = 0.6
 const PULSE_SCALE: float = 1.25
 const PULSE_HALF: float = 0.45
 const FONT_SIZE: int = 15
+## Smallest size of a long room name.
+const MIN_FONT_SIZE: int = 9
 const PLATE_COLOR: Color = Color(0.05, 0.07, 0.1, 0.72)
 const READY_SIZE: float = 34.0
 
@@ -342,6 +344,29 @@ func _layout_plate() -> void:
 	_count_label.position = Vector2(size.x - PADDING - COUNT_WIDTH - 4.0, top - 1.0)
 	_name_label.position = Vector2(PADDING + 6.0, top - 1.0)
 	_name_label.size = Vector2(size.x - 2.0 * PADDING - COUNT_WIDTH - 10.0, height)
+	_fit_name()
+
+
+## A long name is written smaller rather than cut (English and French names differ in length).
+func _fit_name() -> void:
+	var font: Font = _name_label.get_theme_font("font")
+	var needed: float = (
+		font.get_string_size(_name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	)
+	var fit: int = FONT_SIZE
+	if needed > _name_label.size.x and needed > 0.0:
+		fit = maxi(floori(FONT_SIZE * _name_label.size.x / needed), MIN_FONT_SIZE)
+	_name_label.add_theme_font_size_override("font_size", fit)
+
+
+## `true` if the name of the room is written whole (for the tests).
+func is_name_whole() -> bool:
+	var font: Font = _name_label.get_theme_font("font")
+	var font_size: int = _name_label.get_theme_font_size("font_size")
+	var needed: float = (
+		font.get_string_size(_name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	)
+	return needed <= _name_label.size.x
 
 
 func _build_ready_marker() -> void:

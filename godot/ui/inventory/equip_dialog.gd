@@ -2,11 +2,32 @@ class_name EquipDialog
 extends ListScreen
 ## Choice of an equipment (docs/ROADMAP.md T3.11): the stored items of a slot of a resident, or
 ## the residents who can take an item. Each choice shows the aptitudes before and after
-## (`equip_preview` of the bridge); choosing sends `equip_item` and closes the dialog.
+## (`equip_preview` of the bridge); choosing sends `equip_item` and closes the dialog. The
+## residents are asked in one query (`equip_candidates`, T1.51), the best gain first: only the
+## `BEST` ones are listed until "See all".
+
+## Residents listed before "See all".
+const BEST: int = 20
 
 var _resident: int = -1
 var _slot: String = ""
 var _item: int = -1
+var _show_all: bool = false
+## Per resident who can take the item: `{"after", "gain"}`.
+var _candidates: Dictionary = {}
+var _more: HBoxContainer = HBoxContainer.new()
+var _count: Label = ItemFormat.text_label("", UiStyle.MUTED)
+var _all: Button = UiStyle.button("ui.equip.see_all")
+
+
+func _init() -> void:
+	super()
+	_more.add_theme_constant_override("separation", 12)
+	_more.add_child(_count)
+	_all.pressed.connect(see_all)
+	_more.add_child(_all)
+	_more.visible = false
+	_top.add_child(_more)
 
 
 ## Opens the items that resident `resident` can put in `slot` (`"weapon"` or `"outfit"`).
@@ -29,9 +50,22 @@ func choose(resident: int, item: int) -> void:
 		_close()
 
 
+## Lists every resident, not only the best ones.
+func see_all() -> void:
+	_show_all = true
+	_refresh()
+
+
+## Residents listed, best gain first (for the tests).
+func listed_residents() -> Array[int]:
+	var ids: Array[int] = []
+	ids.assign(_list.shown_keys())
+	return ids
+
+
 func _refresh() -> void:
-	ItemFormat.clear(_list)
 	if _item < 0:
+		ItemFormat.clear(_list)
 		_show_items()
 	else:
 		_show_residents()
@@ -51,7 +85,11 @@ func _show_items() -> void:
 			ItemFormat.name_label(_game.content, def),
 			ItemFormat.text_label(ItemFormat.effect(_game.content, def)),
 		]
-		_add_comparison(lines, _resident, id)
+		var after: Variant = _game.ask("equip_preview", {"resident": _resident, "item": id})
+		if after is Dictionary:
+			var resident: Dictionary = _game.store.residents.get(_resident, {})
+			var values: Dictionary = after
+			_add_comparison(lines, resident, values)
 		var icon: TextureRect = ItemFormat.icon_rect(_game.content, def)
 		_list.add_child(ItemFormat.card(icon, lines, [_equip_button(_resident, id)]))
 	if _list.get_child_count() == 0:
@@ -59,22 +97,90 @@ func _show_items() -> void:
 
 
 func _show_residents() -> void:
-	var entry: Dictionary = _game.store.items.get(_item, {})
-	var def: Dictionary = _game.content.equipment.item(str(entry.get("def", "")))
+	var def: Dictionary = _item_def(_item)
 	_title.text = tr("ui.equip.residents_for") % _game.content.display_name(def)
-	var slot: String = def.get("kind", "")
-	var ids: Array = _game.store.residents.keys()
-	ids.sort()
-	for id: int in ids:
-		var resident: Dictionary = _game.store.residents[id]
-		if resident.get("stage", "") == "child":
+	_read_candidates(def)
+	var ids: Array = _candidates.keys()
+	ids.sort_custom(_better)
+	var total: int = ids.size()
+	_more.visible = total > BEST and not _show_all
+	_count.text = tr("ui.equip.best") % [BEST, total]
+	if not _show_all:
+		ids = ids.slice(0, BEST)
+	_list.show_cards(ids, _signature, _card)
+
+
+## Asks once what every resident would become with the item, and keeps those who can take it.
+func _read_candidates(def: Dictionary) -> void:
+	_candidates.clear()
+	var answer: Variant = _game.ask("equip_candidates", {"item": _item})
+	var list: Array = answer if answer is Array else []
+	for entry: Dictionary in list:
+		var id: int = entry.get("resident", -1)
+		var resident: Dictionary = _game.store.residents.get(id, {})
+		if resident.is_empty() or resident.get("stage", "") == "child":
 			continue
-		var rarity: String = resident.get("rarity", "")
-		var name: Label = ItemFormat.text_label(ItemFormat.resident_name(_game.store, id))
-		name.add_theme_color_override("font_color", _game.content.rarity_color(rarity))
-		var lines: Array = [name, ItemFormat.text_label(_worn(resident, slot), UiStyle.MUTED)]
-		_add_comparison(lines, id, _item)
-		_list.add_child(ItemFormat.card(null, lines, [_equip_button(id, _item)]))
+		var after: Dictionary = entry.get("aptitudes", {})
+		_candidates[id] = {"after": after, "gain": _gain(resident, after, def)}
+
+
+## How much `resident` gains with the item `def`: the points of aptitude of an outfit, the mean
+## damage of a weapon beyond the one it holds. Only orders the list (docs/QUESTIONS.md Q-131).
+func _gain(resident: Dictionary, after: Dictionary, def: Dictionary) -> float:
+	if def.get("kind", "") == "weapon":
+		var old: Dictionary = {}
+		if resident.get("weapon") != null:
+			var held: int = resident.get("weapon")
+			old = _item_def(held)
+		return _mean_damage(def) - _mean_damage(old)
+	var before: Dictionary = resident.get("aptitudes", {})
+	var gain: float = 0.0
+	for aptitude: String in after:
+		var new: int = after[aptitude]
+		var previous: int = before.get(aptitude, new)
+		gain += new - previous
+	return gain
+
+
+func _mean_damage(def: Dictionary) -> float:
+	var damage: Variant = def.get("damage")
+	if not damage is Array:
+		return 0.0
+	var bounds: Array = damage
+	var low: float = bounds[0]
+	var high: float = bounds[1]
+	return (low + high) / 2.0
+
+
+## Highest gain first, then by identifier.
+func _better(a: int, b: int) -> bool:
+	var first: float = _candidates[a]["gain"]
+	var second: float = _candidates[b]["gain"]
+	return a < b if first == second else first > second
+
+
+func _signature(id: int) -> String:
+	var resident: Dictionary = _game.store.residents[id]
+	var slot: String = _item_def(_item).get("kind", "")
+	var parts: Array = [
+		ItemFormat.resident_name(_game.store, id),
+		_worn(resident, slot),
+		resident.get("aptitudes"),
+		_candidates[id]["after"],
+	]
+	return str(parts)
+
+
+func _card(id: int) -> PanelContainer:
+	var resident: Dictionary = _game.store.residents[id]
+	var slot: String = _item_def(_item).get("kind", "")
+	var rarity: String = resident.get("rarity", "")
+	var name: Label = ItemFormat.text_label(ItemFormat.resident_name(_game.store, id))
+	name.add_theme_color_override("font_color", _game.content.rarity_color(rarity))
+	var lines: Array = [name, ItemFormat.text_label(_worn(resident, slot), UiStyle.MUTED)]
+	var after: Dictionary = _candidates[id]["after"]
+	_add_comparison(lines, resident, after)
+	return ItemFormat.card(null, lines, [_equip_button(id, _item)])
 
 
 ## What `resident` has in `slot` now.
@@ -82,24 +188,24 @@ func _worn(resident: Dictionary, slot: String) -> String:
 	var worn: Variant = resident.get(slot)
 	if worn == null:
 		return tr("ui.equip.empty_" + slot)
-	var entry: Dictionary = _game.store.items.get(worn, {})
-	var def: Dictionary = _game.content.equipment.item(str(entry.get("def", "")))
+	var item: int = worn
+	var def: Dictionary = _item_def(item)
 	var effect: String = ItemFormat.effect(_game.content, def)
 	return "%s (%s)" % [_game.content.display_name(def), effect]
 
 
-func _add_comparison(lines: Array, resident: int, item: int) -> void:
-	var after: Variant = _game.ask("equip_preview", {"resident": resident, "item": item})
-	if not after is Dictionary:
-		return
-	var values: Dictionary = after
-	var entry: Dictionary = _game.store.residents.get(resident, {})
-	var before: Dictionary = entry.get("aptitudes", {})
-	var text: String = ItemFormat.comparison(_game.content, before, values)
+func _add_comparison(lines: Array, resident: Dictionary, after: Dictionary) -> void:
+	var before: Dictionary = resident.get("aptitudes", {})
+	var text: String = ItemFormat.comparison(_game.content, before, after)
 	if not text.is_empty():
 		var label: Label = ItemFormat.text_label(text)
 		label.add_theme_color_override("font_color", UiStyle.ACCENT)
 		lines.append(label)
+
+
+func _item_def(item: int) -> Dictionary:
+	var entry: Dictionary = _game.store.items.get(item, {})
+	return _game.content.equipment.item(str(entry.get("def", "")))
 
 
 func _equip_button(resident: int, item: int) -> Button:

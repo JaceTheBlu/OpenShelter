@@ -32,7 +32,7 @@ func _init() -> void:
 	close.pressed.connect(_close)
 	header.add_child(close)
 	box.add_child(header)
-	var scroll: ScrollContainer = ScrollContainer.new()
+	var scroll: ScrollContainer = TouchScroll.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -420,3 +420,38 @@ Format :
 - Options envisagées : (a) créer à l'échec une expédition `fallen` par tombé, qui porte la durée du retour ; (b) garder la durée dans `Fallen`.
 - Réponse : (a). Ces expéditions comptent dans `max_explorers`, comme toute expédition en `fallen`.
 - Reporté dans : `GAME_RULES.md` § 11.7.
+## Q-131 — Ordre de la liste « Qui prend cet objet ? »
+
+- Statut : open
+- Posée par : T1.51 (2026-12-31)
+- Contexte : la tâche demande un tri « par gain d'aptitude décroissant » ; une arme ne change aucune aptitude, et ni `GAME_RULES.md` § 10.3 ni le ROADMAP ne disent comment comparer deux gains répartis sur plusieurs aptitudes.
+- Options envisagées : (1) tenue : somme des points d'aptitude gagnés ; arme : dégâts moyens en plus de ceux de l'arme tenue ; (2) seulement l'aptitude de la salle du résident.
+- Réponse : provisoirement (1), à égalité par identifiant ; ordre d'affichage seulement, sans effet sur les règles.
+- Reporté dans : `godot/ui/inventory/equip_dialog.gd`
+
+## Q-132 — Icône d'un thème de salle
+
+- Statut : open
+- Posée par : T1.52 (2026-12-31)
+- Contexte : `docs/DATA_FORMAT.md` § 13 ne donne pas d'icône à un thème, alors que ses recettes et ses plans sont listés avec une icône.
+- Options envisagées : (1) champ `icon` dans le format des thèmes (rupture à décider, hors de cette tâche) ; (2) icônes dans l'interface pour les thèmes du pack `base`, et pour les autres une partie du décor.
+- Réponse : provisoirement (2) : `godot/icons/themes/base/<thème>.png`, dessinées par `tools/art.py` ; à déplacer dans le pack si le champ est ajouté.
+- Reporté dans : `godot/game/content.gd`, `tools/art.py`
+
+## Q-134 — Inventaire empilé : quel exemplaire reçoit l'action
+
+- Statut : open
+- Posée par : T1.50 (2026-12-31)
+- Contexte : une carte « ×N » réunit les exemplaires d'un même type ; ni le ROADMAP ni `GAME_RULES.md` ne disent lequel est équipé, recyclé ou retiré.
+- Options envisagées : (1) l'exemplaire rangé de plus petit identifiant ; retrait choisi dans la liste des porteurs ; (2) demander à chaque fois.
+- Réponse : provisoirement (1) ; les exemplaires d'un même type sont identiques pour les règles.
+- Reporté dans : `godot/ui/inventory/inventory_screen.gd`
+
+## Q-133 — Sens de « inactivité » pour les 30 images/s
+
+- Statut : open
+- Posée par : T1.56 (2026-12-31)
+- Contexte : `PERFORMANCE.md` § 6 place la baisse à 30 images/s après 30 s sans entrée sous « Mobile » ; la tâche ne dit pas si le PC est concerné.
+- Options envisagées : (1) mobile seulement ; (2) toutes les plateformes.
+- Réponse : provisoirement (1), comme le texte de `PERFORMANCE.md`.
+- Reporté dans : `godot/platform/options.gd`

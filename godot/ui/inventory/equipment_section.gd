@@ -30,6 +30,16 @@ func _init() -> void:
 		_remove[slot] = off
 		row.add_child(off)
 		add_child(row)
+	# The inventory opens above the sheet: an item can be dragged out of it on the sheet.
+	var inventory: Button = UiStyle.button("ui.inventory.open")
+	inventory.pressed.connect(open_inventory)
+	inventory.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	add_child(inventory)
+
+
+## Opens the inventory (T1.54).
+func open_inventory() -> void:
+	InventoryScreen.new().show_inventory(_game, _screens)
 
 
 ## Shows the equipment of the resident `resident` of `game`.

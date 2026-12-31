@@ -181,6 +181,25 @@ def images(pack_dir):
                 yield incident["effect"], ICON_SIZE, ICON_SIZE
 
 
+def theme_icons(pack_dir):
+    """Writes the icons of the themes of the pack in the interface (the format of the packs has
+    no icon for a theme). Returns the number of images written."""
+    manifest = json.loads((pack_dir / "pack.json").read_text(encoding="utf-8"))
+    themes = manifest["files"].get("themes")
+    if not themes:
+        return 0
+    count = 0
+    target = Path(__file__).resolve().parent.parent / "godot" / "icons" / "themes" / manifest["id"]
+    for theme_file in sorted((pack_dir / themes).glob("*.json")):
+        theme = json.loads(theme_file.read_text(encoding="utf-8"))
+        icon = art.theme_icon(theme["id"])
+        if icon:
+            target.mkdir(parents=True, exist_ok=True)
+            (target / f"{theme['id']}.png").write_bytes(icon)
+            count += 1
+    return count
+
+
 def main():
     pack_dir = Path(sys.argv[1] if len(sys.argv) > 1 else "packs/base")
     count = 0
@@ -191,6 +210,7 @@ def main():
         target.write_bytes(drawing or draw(width, height, label_of(relative)))
         count += 1
     print(f"{count} image(s) written in {pack_dir}")
+    print(f"{theme_icons(pack_dir)} theme icon(s) written in godot/icons/themes")
 
 
 if __name__ == "__main__":

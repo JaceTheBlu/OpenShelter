@@ -4,21 +4,25 @@ extends CenterContainer
 ## screens of the items, recipes, plans and themes (docs/ROADMAP.md T3.11 and T3.12).
 
 const WIDTH: float = 760.0
-## Height taken by the margins of the screen, the title and the filters.
-const CHROME: float = 200.0
+## Space left above and below the panel.
+const SCREEN_MARGIN: float = 16.0
+## Smallest height of the list.
+const MIN_LIST: float = 120.0
+## Distance from the end of the list at which the next cards are built.
+const GROW_MARGIN: float = 300.0
 
 var _game: Main
 var _screens: ScreenManager
+var _panel: PanelContainer = UiStyle.panel()
 var _title: Label = ItemFormat.text_label("", UiStyle.TITLE)
 var _top: VBoxContainer = VBoxContainer.new()
-var _list: VBoxContainer = VBoxContainer.new()
-var _scroll: ScrollContainer = ScrollContainer.new()
+var _list: CardList = CardList.new()
+var _scroll: ScrollContainer = TouchScroll.new()
 
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var panel: PanelContainer = UiStyle.panel()
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	column.custom_minimum_size.x = WIDTH
@@ -34,14 +38,24 @@ func _init() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_list)
+	_scroll.get_v_scroll_bar().value_changed.connect(_on_scrolled)
 	column.add_child(_scroll)
-	panel.add_child(column)
-	add_child(panel)
+	_panel.add_child(column)
+	add_child(_panel)
 
 
 func _ready() -> void:
-	_scroll.custom_minimum_size.y = maxf(get_viewport_rect().size.y - CHROME, 240.0)
 	GameEvents.changes_received.connect(_on_changes_received)
+	get_viewport().size_changed.connect(_fit_height)
+	_top.resized.connect(_fit_height, CONNECT_DEFERRED)
+	_fit_height.call_deferred()
+
+
+## The panel stays inside the screen: the list takes what the title and the fixed rows leave.
+func _fit_height() -> void:
+	var chrome: float = _panel.get_combined_minimum_size().y - _scroll.get_combined_minimum_size().y
+	var height: float = get_viewport_rect().size.y - chrome - SCREEN_MARGIN
+	_scroll.custom_minimum_size.y = maxf(height, MIN_LIST)
 
 
 ## Every text of the screen, one per line (for the tests).
@@ -62,6 +76,11 @@ func buttons(text: String) -> Array[Button]:
 		if button.atr(button.text) == text:
 			found.append(button)
 	return found
+
+
+## The list of the cards (for the tests).
+func card_list() -> CardList:
+	return _list
 
 
 ## Binds the screen to `game` and opens it in `screens`.
@@ -85,6 +104,13 @@ func _concerns(_changes: Dictionary) -> bool:
 func _on_changes_received(changes: Dictionary) -> void:
 	if _game != null and _concerns(changes):
 		_refresh()
+
+
+## Builds the next cards when the end of the list comes into view.
+func _on_scrolled(value: float) -> void:
+	var bar: VScrollBar = _scroll.get_v_scroll_bar()
+	if value + bar.page >= bar.max_value - GROW_MARGIN:
+		_list.grow()
 
 
 func _close() -> void:

@@ -7,6 +7,13 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Modifié
+- Inventaire : les objets identiques tiennent sur une carte « ×N » ; seules les cartes qui changent sont reconstruites, les longues listes sont construites par pages (T1.50).
+- « Qui prend cet objet ? » : une seule requête groupée du pont (`equip_candidates`), les résidents par gain décroissant, les 20 meilleurs puis « Voir tout » (T1.51).
+- Icônes des recettes de thèmes dans l'atelier et la liste des plans (T1.52).
+- Atelier plus lisible : coûts et ingrédients « possédés / requis » en vert ou en rouge, raison du refus sous chaque recette (T1.53).
+- Glisser-déposer d'un objet de l'inventaire sur un résident de l'abri ou sur sa fiche, avec l'aperçu du gain ; bouton « Inventaire » sur la fiche (T1.54).
+- Passe anglais : les noms de salles trop longs s'écrivent plus petits au lieu d'être coupés, les écrans en liste tiennent dans l'écran, la carte du glisser garde sa hauteur (T1.55).
+- Tactile et petit écran : listes défilables au doigt, cibles de 44 px au moins (rangées de la liste des résidents comprises), résidents plus faciles à toucher, nom des ressources au toucher, 30 images/s après 30 s sans entrée sur mobile (T1.56).
 - Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
 
 ### Ajouté

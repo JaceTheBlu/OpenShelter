@@ -59,6 +59,16 @@ func close(screen: Control) -> void:
 	screen_closed.emit(screen)
 
 
+## Lets what is below `screen` be seen (an item is dragged out of it, T1.54), or shows it again.
+## The screen still takes the input.
+func see_through(screen: Control, through: bool) -> void:
+	var alpha: float = 0.0 if through else 1.0
+	var dim: Control = _dims.get(screen)
+	for node: Control in [screen, dim]:
+		if node != null and _stack.has(screen):
+			node.modulate.a = alpha
+
+
 ## Closes the top screen, if any.
 func close_top() -> void:
 	var screen: Control = top()

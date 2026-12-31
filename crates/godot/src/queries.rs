@@ -21,7 +21,7 @@ use crate::snapshot::{item_to_json, optional, optional_units};
 mod life;
 
 /// Names of the queries, in the order of docs/ARCHITECTURE.md § 6.
-pub const QUERY_NAMES: [&str; 38] = [
+pub const QUERY_NAMES: [&str; 39] = [
     "build_cost",
     "is_room_unlocked",
     "elevator_cost",
@@ -60,6 +60,7 @@ pub const QUERY_NAMES: [&str; 38] = [
     "craft_options",
     "craft_status",
     "equip_preview",
+    "equip_candidates",
 ];
 
 /// Runs the query `name` with `args` (a JSON object). `state` is `None` when no game is
@@ -202,15 +203,39 @@ fn game_query(
             let resident = ResidentId(int_arg(args, "resident")?);
             let item = ItemId(int_arg(args, "item")?);
             let preview = queries::equip_preview(state, registry, resident, item);
-            Ok(preview.map_or(Value::Null, |aptitudes| {
-                let entries = aptitudes
-                    .into_iter()
-                    .map(|(id, value)| (id.as_str().to_owned(), Value::from(value)));
-                Value::Object(entries.collect())
-            }))
+            Ok(preview.map_or(Value::Null, aptitudes_to_json))
+        }
+        "equip_candidates" => {
+            expect(args, &["item"])?;
+            let item = ItemId(int_arg(args, "item")?);
+            Ok(equip_candidates(state, registry, item))
         }
         _ => room_query(name, args, registry, state),
     }
+}
+
+/// Effective aptitudes: `{"<aptitude>": int}`.
+fn aptitudes_to_json(aptitudes: Vec<(ContentId, u32)>) -> Value {
+    let entries = aptitudes
+        .into_iter()
+        .map(|(id, value)| (id.as_str().to_owned(), Value::from(value)));
+    Value::Object(entries.collect())
+}
+
+/// `equip_preview` of every resident for one item, so that the interface asks once:
+/// `[{"resident", "aptitudes"}]`, by resident identifier. Empty for an item that cannot be
+/// equipped.
+fn equip_candidates(state: &GameState, registry: &Registry, item: ItemId) -> Value {
+    state
+        .residents()
+        .filter_map(|resident| {
+            let preview = queries::equip_preview(state, registry, resident.id(), item)?;
+            let mut entry = Map::new();
+            entry.insert("resident".to_owned(), Value::from(resident.id().0));
+            entry.insert("aptitudes".to_owned(), aptitudes_to_json(preview));
+            Some(Value::Object(entry))
+        })
+        .collect()
 }
 
 /// Fit of a resident for a room: `{"aptitude": String | null, "value": int | null,
@@ -731,6 +756,7 @@ mod tests {
                 | "inventory"
                 | "inventory_capacity" => json!({}),
                 "equip_preview" => json!({"resident": 3, "item": 1}),
+                "equip_candidates" => json!({"item": 1}),
                 "build_cost" | "is_room_unlocked" | "is_room_buildable" | "room_build_options" => {
                     json!({"def": "test:generator"})
                 }

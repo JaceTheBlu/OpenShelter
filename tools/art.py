@@ -13,6 +13,7 @@ import struct
 import zlib
 
 SCALE = 2  # supersampling factor
+OUTLINE_DARK = (16, 18, 24)
 
 
 class Canvas:
@@ -1103,6 +1104,62 @@ def greenery(c, x, level):
         c.rect(x + left, 104, 16, 10, (170, 92, 60), radius=2)
         for dx, dy in ((4, 98), (12, 96), (8, 90)):
             c.ellipse(x + left + dx, dy, 6, 7, (96, 170, 90))
+
+
+def swatch(c, back):
+    """Framed square of wall, the base of a theme icon."""
+    c.rect(4, 4, 56, 56, OUTLINE_DARK, radius=9)
+    c.rect(7, 7, 50, 50, back, radius=7)
+
+
+def rustic_icon(c):
+    """A beam, its braces and a plank floor."""
+    swatch(c, (128, 94, 66))
+    c.rect(10, 11, 44, 7, (112, 74, 46))
+    for left in (13, 44):
+        c.rect(left, 14, 7, 33, (112, 74, 46))
+        c.rect(left + 2, 14, 2, 33, LIGHT_WOOD)
+    c.line(20, 30, 32, 18, 4, (112, 74, 46))
+    c.line(44, 30, 32, 18, 4, (112, 74, 46))
+    for i in range(3):
+        c.rect(9 + i * 16, 47, 14, 7, LIGHT_WOOD if i % 2 else (150, 98, 58))
+
+
+def neon_icon(c):
+    """Two glowing tubes around a zigzag."""
+    swatch(c, (34, 30, 58))
+    for y, color in ((15, (255, 70, 190)), (47, (70, 230, 255))):
+        c.rect(11, y - 3, 42, 9, color, 70)
+        c.rect(13, y, 38, 3, color)
+    c.line(17, 38, 26, 25, 4, (255, 240, 120))
+    c.line(26, 25, 35, 38, 4, (255, 240, 120))
+    c.line(35, 38, 46, 25, 4, (255, 240, 120))
+
+
+def greenery_icon(c):
+    """Vines hanging above a potted plant."""
+    swatch(c, (62, 96, 70))
+    for left, length in ((14, 22), (24, 12), (48, 26)):
+        c.line(left, 8, left + 2, 8 + length, 3, (40, 92, 44))
+        for y in range(14, 9 + length, 7):
+            c.ellipse(left + (y % 14) - 2, y, 5, 3, (140, 216, 100))
+    for dx, dy in ((27, 37), (37, 35), (32, 29)):
+        c.ellipse(dx, dy, 6, 8, (110, 196, 80))
+    c.polygon([(23, 42), (41, 42), (37, 55), (27, 55)], (190, 104, 66))
+    c.rect(21, 40, 22, 5, (214, 130, 84), radius=2)
+
+
+# Icons of the themes of the `base` pack, shown by the interface (workshop, plans).
+THEME_ICONS = {"rustic": rustic_icon, "neon": neon_icon, "greenery": greenery_icon}
+
+
+def theme_icon(theme):
+    """PNG of the 64 × 64 icon of `theme`, or `None` without a drawing."""
+    if theme not in THEME_ICONS:
+        return None
+    canvas = Canvas(64, 64)
+    THEME_ICONS[theme](canvas)
+    return canvas.png()
 
 
 # Back wall colour and decoration of each theme of the `base` pack.

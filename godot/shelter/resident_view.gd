@@ -54,6 +54,8 @@ var walk_left: float = 0.0
 var walk_right: float = 0.0
 ## The resident is being dragged (T1.24): it does not walk.
 var held: bool = false
+## An item is carried over the resident (T1.54): it stands still and is circled.
+var targeted: bool = false
 ## The room of the resident is producing: it works between two walks (T1.42).
 var working: bool = false
 
@@ -131,7 +133,12 @@ func place(new_room: int, left: float, right: float, floor_y: float) -> void:
 
 ## `true` if `point` (coordinates of the parent) is on the resident.
 func is_under(point: Vector2) -> bool:
-	return point.distance_to(position + Vector2(0, -BODY_SIZE.y / 2.0)) <= GRAB_RADIUS
+	return distance_to_body(point) <= GRAB_RADIUS
+
+
+## Distance from `point` (coordinates of the parent) to the middle of the body.
+func distance_to_body(point: Vector2) -> float:
+	return point.distance_to(position + Vector2(0, -BODY_SIZE.y / 2.0))
 
 
 ## A small hop with sparks, when the resident is dropped (T1.42).
@@ -147,7 +154,7 @@ func is_reacting() -> bool:
 
 ## Moves the resident towards its target, then waits and chooses another spot.
 func walk(delta: float) -> void:
-	if held:
+	if held or targeted:
 		return
 	if _pause > 0.0:
 		_pause -= delta
@@ -180,7 +187,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var walking: bool = _pause <= 0.0 and not held
+	var walking: bool = _pause <= 0.0 and not held and not targeted
 	var lift: float = 0.0
 	if _react > 0.0:
 		lift = sin(PI * _react / REACT_TIME) * REACT_HEIGHT
@@ -189,7 +196,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.3))
 	draw_circle(Vector2.ZERO, 11.0, SHADOW)
 	draw_set_transform(Vector2(0, -lift))
-	if held:
+	if held or targeted:
 		draw_circle(Vector2(0, -BODY_SIZE.y / 2.0), GRAB_RADIUS, HIGHLIGHT)
 	_draw_legs(walking)
 	_draw_body()

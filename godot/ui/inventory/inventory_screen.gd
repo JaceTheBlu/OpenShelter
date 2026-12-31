@@ -2,7 +2,9 @@ class_name InventoryScreen
 extends ListScreen
 ## The items of the shelter (docs/ROADMAP.md T3.11): the places taken, the items filtered by kind
 ## and rarity, with their effect and who wears them; equip, take off and recycle (after a
-## confirmation). The items are those of the snapshots.
+## confirmation). The items of the same type share one card "×N" (T1.50): equipping and
+## recycling act on one stored copy, taking off on one worn copy. A card is built again only when
+## its copies change. The items are those of the snapshots.
 
 const KINDS: Array[String] = ["", "weapon", "outfit", "junk"]
 
@@ -11,6 +13,8 @@ var _rarity: String = ""
 var _places: Label = ItemFormat.text_label("")
 var _kind_buttons: Dictionary = {}
 var _rarities: OptionButton = OptionButton.new()
+## Per type of item listed: `{"stored": [ids], "worn": [ids]}`, each in identifier order.
+var _stacks: Dictionary = {}
 
 
 func _init() -> void:
@@ -40,6 +44,7 @@ func _init() -> void:
 	plans.pressed.connect(open_plans)
 	summary.add_child(plans)
 	_top.add_child(summary)
+	_top.add_child(ItemFormat.text_label(tr("ui.drag.inventory"), UiStyle.MUTED))
 
 
 ## Opens the inventory of `game` in `screens`.
@@ -68,13 +73,24 @@ func filter_rarity(rarity: String) -> void:
 	_refresh()
 
 
-## Identifiers of the items listed, in order (for the tests).
+## Identifiers of the items listed, card after card: the stored copies, then the worn ones
+## (for the tests).
 func listed_items() -> Array[int]:
 	var ids: Array[int] = []
-	for card: Node in _list.get_children():
-		if card.has_meta("item"):
-			ids.append(card.get_meta("item"))
+	for def: String in _list.shown_keys():
+		var stack: Dictionary = _stacks[def]
+		var stored: Array = stack["stored"]
+		var worn: Array = stack["worn"]
+		ids.append_array(stored)
+		ids.append_array(worn)
 	return ids
+
+
+## Opens the list of the residents who wear the items of type `def`.
+func wearers(def: String) -> WearersDialog:
+	var dialog: WearersDialog = WearersDialog.new()
+	dialog.show_wearers(_game, _screens, def)
+	return dialog
 
 
 ## Opens the choice of the resident who takes the item `item`.
@@ -118,64 +134,118 @@ func _refresh() -> void:
 		tr("ui.inventory.places")
 		% [store.header.get("inventory_count", 0), store.header.get("inventory_capacity", 0)]
 	)
-	ItemFormat.clear(_list)
-	var ids: Array = store.items.keys()
-	ids.sort_custom(_before)
-	for id: int in ids:
-		var entry: Dictionary = store.items[id]
-		var def: Dictionary = _game.content.equipment.item(str(entry.get("def", "")))
-		if not _kind.is_empty() and def.get("kind", "") != _kind:
-			continue
-		if not _rarity.is_empty() and def.get("rarity", "") != _rarity:
-			continue
-		_list.add_child(_card(entry, def))
-	if _list.get_child_count() == 0:
+	_stacks = _stack_items()
+	var keys: Array = _stacks.keys()
+	keys.sort_custom(_before)
+	_list.show_cards(keys, _signature, _card)
+	if keys.is_empty():
 		_list.add_child(ItemFormat.text_label(tr("ui.inventory.empty"), UiStyle.MUTED))
 
 
-## Stored items first, then by type and identifier.
-func _before(a: int, b: int) -> bool:
-	var first: Dictionary = _game.store.items[a]
-	var second: Dictionary = _game.store.items[b]
-	var worn_a: bool = first.get("equipped_by") != null
-	var worn_b: bool = second.get("equipped_by") != null
-	if worn_a != worn_b:
-		return worn_b
-	var def_a: String = first.get("def", "")
-	var def_b: String = second.get("def", "")
-	return a < b if def_a == def_b else def_a < def_b
+## The items that pass the filters, by type.
+func _stack_items() -> Dictionary:
+	var stacks: Dictionary = {}
+	var ids: Array = _game.store.items.keys()
+	ids.sort()
+	for id: int in ids:
+		var entry: Dictionary = _game.store.items[id]
+		var type: String = entry.get("def", "")
+		if not stacks.has(type):
+			var def: Dictionary = _game.content.equipment.item(type)
+			if not _kind.is_empty() and def.get("kind", "") != _kind:
+				continue
+			if not _rarity.is_empty() and def.get("rarity", "") != _rarity:
+				continue
+			stacks[type] = {"stored": [], "worn": []}
+		var place: String = "stored" if entry.get("equipped_by") == null else "worn"
+		var list: Array = stacks[type][place]
+		list.append(id)
+	return stacks
 
 
-func _card(entry: Dictionary, def: Dictionary) -> PanelContainer:
-	var id: int = entry.get("id", 0)
+## Types with a stored copy first, then by identifier.
+func _before(a: String, b: String) -> bool:
+	var stored_a: Array = _stacks[a]["stored"]
+	var stored_b: Array = _stacks[b]["stored"]
+	if stored_a.is_empty() != stored_b.is_empty():
+		return stored_b.is_empty()
+	return a < b
+
+
+## What the card of type `type` shows: it is built again only when this changes.
+func _signature(type: String) -> String:
+	var stored: Array = _stacks[type]["stored"]
+	var worn: Array = _stacks[type]["worn"]
+	var first: int = stored[0] if not stored.is_empty() else -1
+	var only: String = ""
+	if worn.size() == 1:
+		var item: int = worn[0]
+		only = _wearer_line(item)
+	return "%d %d %d %s" % [stored.size(), first, worn.size(), only]
+
+
+## `"Worn by …"`, or `"Kept by … (fallen)"`, for the worn item `id`.
+func _wearer_line(id: int) -> String:
+	var wearer: int = _wearer_of(id)
+	var key: String = (
+		"ui.inventory.held_by_fallen" if _game.store.fallen.has(wearer) else "ui.inventory.worn_by"
+	)
+	return tr(key) % ItemFormat.resident_name(_game.store, wearer)
+
+
+## Resident who wears the item `id`.
+func _wearer_of(id: int) -> int:
+	var entry: Dictionary = _game.store.items[id]
+	return entry.get("equipped_by")
+
+
+func _card(type: String) -> PanelContainer:
 	var content: Content = _game.content
-	var lines: Array = [
-		ItemFormat.name_label(content, def),
-		ItemFormat.text_label(ItemFormat.effect(content, def)),
-	]
+	var def: Dictionary = content.equipment.item(type)
+	var stored: Array = _stacks[type]["stored"]
+	var worn: Array = _stacks[type]["worn"]
+	var title: Label = ItemFormat.name_label(content, def)
+	if stored.size() + worn.size() > 1:
+		title.text += "  ×%d" % (stored.size() + worn.size())
+	var lines: Array = [title, ItemFormat.text_label(ItemFormat.effect(content, def))]
+	if worn.size() > 0 and stored.size() + worn.size() > 1:
+		var parts: String = tr("ui.inventory.stack") % [stored.size(), worn.size()]
+		lines.append(ItemFormat.text_label(parts, UiStyle.MUTED))
+	if worn.size() == 1:
+		var item: int = worn[0]
+		lines.append(ItemFormat.text_label(_wearer_line(item), UiStyle.MUTED))
+	var icon: Control = ItemFormat.icon_rect(content, def)
+	# A stored item that can be worn is dragged by its icon (T1.54).
+	if not stored.is_empty() and def.get("kind", "") != "junk":
+		var one: int = stored[0]
+		icon = ItemDragHandle.new(_game.item_drag, self, one, icon)
+	var card: PanelContainer = ItemFormat.card(icon, lines, _actions(type, def, stored, worn))
+	card.set_meta("item_type", type)
+	return card
+
+
+func _actions(type: String, def: Dictionary, stored: Array, worn: Array) -> Array:
 	var actions: Array = []
-	var owner: Variant = entry.get("equipped_by")
-	if owner == null:
+	if not stored.is_empty():
+		var one: int = stored[0]
 		if def.get("kind", "") != "junk":
 			var wear: Button = UiStyle.button("ui.inventory.equip", UiStyle.PRIMARY)
-			wear.pressed.connect(equip.bind(id))
+			wear.pressed.connect(equip.bind(one))
 			actions.append(wear)
 		var recycle: Button = UiStyle.button("ui.inventory.scrap", UiStyle.DANGER)
-		recycle.pressed.connect(scrap.bind(id))
+		recycle.pressed.connect(scrap.bind(one))
 		actions.append(recycle)
-	else:
-		var wearer: int = owner
-		var fallen: bool = _game.store.fallen.has(wearer)
-		var key: String = "ui.inventory.held_by_fallen" if fallen else "ui.inventory.worn_by"
-		var name: String = ItemFormat.resident_name(_game.store, wearer)
-		lines.append(ItemFormat.text_label(tr(key) % name, UiStyle.MUTED))
-		if not fallen:
+	if worn.size() == 1:
+		var item: int = worn[0]
+		if not _game.store.fallen.has(_wearer_of(item)):
 			var off: Button = UiStyle.button("ui.inventory.unequip")
-			off.pressed.connect(unequip.bind(id))
+			off.pressed.connect(unequip.bind(item))
 			actions.append(off)
-	var card: PanelContainer = ItemFormat.card(ItemFormat.icon_rect(content, def), lines, actions)
-	card.set_meta("item", id)
-	return card
+	elif worn.size() > 1:
+		var list: Button = UiStyle.button("ui.inventory.wearers")
+		list.pressed.connect(wearers.bind(type))
+		actions.append(list)
+	return actions
 
 
 func _concerns(changes: Dictionary) -> bool:

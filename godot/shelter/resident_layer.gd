@@ -61,9 +61,24 @@ func resident_at(point: Vector2) -> int:
 	return -1
 
 
-## Starts dragging the resident under `point` (local coordinates); `false` if there is none.
-func begin_drag(point: Vector2) -> bool:
-	var id: int = resident_at(point)
+## Resident nearest to `point` (local coordinates) within `radius`, or `-1`.
+func resident_near(point: Vector2, radius: float) -> int:
+	var found: int = resident_at(point)
+	var best: float = radius
+	if found >= 0:
+		return found
+	for view: ResidentView in _active.values():
+		var distance: float = view.distance_to_body(point)
+		if view.visible and distance <= best:
+			best = distance
+			found = view.resident_id
+	return found
+
+
+## Starts dragging the resident under `point` (local coordinates), or within `radius` of it (a
+## finger on a small view); `false` if there is none.
+func begin_drag(point: Vector2, radius: float = 0.0) -> bool:
+	var id: int = resident_near(point, radius)
 	if id < 0:
 		return false
 	_held = id
@@ -220,6 +235,7 @@ func _release(id: int) -> void:
 	_active.erase(id)
 	view.hide()
 	view.held = false
+	view.targeted = false
 	view.working = false
 	view.resident_id = -1
 	_pool.append(view)
