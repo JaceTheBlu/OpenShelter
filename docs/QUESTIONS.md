@@ -258,3 +258,12 @@ Format :
 - Options envisagées : (1) même quantité pour toutes ; (2) champ facultatif de quantités par ressource ; (3) plusieurs bonus par salle.
 - Réponse : (2) `storage_bonus.extra_amounts`, facultatif, ajouté à la quantité commune : les packs existants restent valides et `schema_version` ne change pas.
 - Reporté dans : `data/raw.rs`, `state/cache.rs`, `packs/base/rooms/storage.json`
+
+## Q-090 — Choix d'affichage de la phase 2 non précisés
+
+- Statut : open
+- Posée par : T2.16 (2026-12-31)
+- Contexte : ni `GAME_RULES.md` § 9 ni le ROADMAP ne disent (1) si un stock de trousses ou d'anti-rad à 0 est une pénurie (la barre fait clignoter en rouge toute ressource limitée à 0, et ces deux stocks sont à 0 au début d'une partie) ; (2) si l'écran d'arrivée bloque le jeu ; (3) où toucher pour agir sur un tombé.
+- Options envisagées : (1) clignoter / ne pas clignoter ; (2) écran modal / carte non bloquante ; (3) toucher le corps / passer par le panneau de la salle.
+- Réponse : provisoirement, affichage seulement : (1) pas d'alerte pour les ressources de `rules.healing` ; (2) carte non bloquante, les arrivées de la partie en cours (naissances comprises) y sont listées ; (3) panneau de la salle (sas pour un tombé sans salle).
+- Reporté dans : —

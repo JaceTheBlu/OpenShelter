@@ -36,6 +36,16 @@ const EVENT_SOUNDS: Dictionary = {
 	"room_unlocked": "unlock",
 	"resident_died": "death",
 	"room_disabled": "power_down",
+	"resident_arrived": "arrival",
+	"resident_leveled_up": "level_up",
+	"aptitude_trained": "level_up",
+	"couple_formed": "family",
+	"pregnancy_started": "family",
+	"resident_grew_up": "family",
+	"medkit_used": "heal",
+	"antirad_used": "heal",
+	"resident_revived": "revive",
+	"resident_evicted": "close",
 }
 
 var _voices: Array[AudioStreamPlayer] = []

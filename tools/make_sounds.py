@@ -157,6 +157,11 @@ def effects(rng):
         "fire_loop": fire_loop(rng),
         "swarm_loop": swarm_loop(rng),
         "combat_loop": combat_loop(rng),
+        "arrival": notes([392, 523, 659, 523], 0.1, 0.35, 0.26),
+        "level_up": notes([659, 880, 1319], 0.07, 0.3, 0.25),
+        "family": notes([659, 784, 659, 988], 0.13, 0.45, 0.2),
+        "heal": notes([523, 784], 0.08, 0.3, 0.25, harmonics=((2, 0.1),)),
+        "revive": notes([262, 392, 523, 784], 0.12, 0.55, 0.24),
     }
 
 

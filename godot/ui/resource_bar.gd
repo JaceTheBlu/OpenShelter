@@ -3,11 +3,12 @@ extends PanelContainer
 ## Bar of the resources at the top of the screen: stock and capacity of each resource shown in
 ## the HUD (`shown_in_hud`), and the population (docs/ROADMAP.md T1.21).
 ##
-## A limited resource at 0 (a shortage, GAME_RULES § 2.4) is shown in red and blinks. Labels are
+## A limited resource at 0 (a shortage, GAME_RULES § 2.4) is shown in red and blinks, except
+## the medkits and anti-rads. Labels are
 ## rewritten only when their text changes (docs/PERFORMANCE.md § 6).
 
-const ICON_SIZE: Vector2 = Vector2(32, 32)
-const GAUGE_SIZE: Vector2 = Vector2(96, 8)
+const ICON_SIZE: Vector2 = Vector2(28, 28)
+const GAUGE_SIZE: Vector2 = Vector2(58, 8)
 const BLINK_PERIOD: float = 0.5
 ## Scale of the pop of a resource that is gained.
 const POP_SCALE: float = 1.15
@@ -24,7 +25,7 @@ var _counts: Dictionary = {}
 
 
 func _ready() -> void:
-	_row.add_theme_constant_override("separation", 12)
+	_row.add_theme_constant_override("separation", 4)
 	add_child(_row)
 	GameEvents.snapshot_received.connect(_on_changes)
 	GameEvents.changes_received.connect(_on_changes)
@@ -105,7 +106,16 @@ func _show_resource(id: String, item: Dictionary, stock: float, capacity: float)
 		gauge.max_value = maxf(capacity, 1.0)
 	item["capacity"] = capacity
 	_count_to(id, stock)
-	_set_alert(id, item, limited and stock <= 0.0)
+	_set_alert(id, item, limited and stock <= 0.0 and not _is_care(id))
+
+
+## A medkit or an anti-rad: an empty stock of care is not a shortage.
+func _is_care(id: String) -> bool:
+	var healing: Variant = _game.content.rules.get("healing")
+	if not healing is Dictionary:
+		return false
+	var rules: Dictionary = healing
+	return id == rules.get("medkit_resource") or id == rules.get("antirad_resource")
 
 
 ## A gain of at least one unit counts up with a pop; a spending is shown at once.

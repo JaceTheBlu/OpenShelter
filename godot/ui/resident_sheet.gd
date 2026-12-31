@@ -119,7 +119,7 @@ func shown_text() -> String:
 	for node: Node in find_children("*", "Label", true, false):
 		var label: Label = node
 		if label.visible:
-			lines.append(label.text)
+			lines.append(label.atr(label.text))
 	return "\n".join(lines)
 
 

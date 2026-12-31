@@ -19,6 +19,13 @@ const SHOWN_EVENTS: Dictionary = {
 	"room_unlocked": false,
 	"storage_full": false,
 	"room_disabled": true,
+	"resident_arrived": false,
+	"resident_leveled_up": false,
+	"aptitude_trained": false,
+	"couple_formed": false,
+	"pregnancy_started": false,
+	"resident_grew_up": false,
+	"resident_revived": false,
 }
 
 ## Last message shown (for the tests).
@@ -27,6 +34,8 @@ var last_text: String = ""
 var _game: Main
 ## Per message shown, its panel.
 var _shown: Dictionary = {}
+## Arrivals waiting for the snapshot that holds the new residents.
+var _arrivals: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -34,6 +43,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	GameEvents.command_failed.connect(_on_command_failed)
 	GameEvents.sim_event_received.connect(_on_sim_event)
+	GameEvents.changes_received.connect(_on_changes_received)
 
 
 ## Binds the feed to `game`, to name the rooms, residents and resources of the events.
@@ -84,12 +94,6 @@ func _message(event: Dictionary) -> String:
 	match type:
 		"incident_started", "incident_spread", "raiders_moved", "incident_resolved":
 			text = text % [_incident(event), _room(event)]
-		"resident_died":
-			var id: int = event.get("resident", -1)
-			var resident: Dictionary = _game.store.residents.get(id, {})
-			text = (
-				text % ("%s %s" % [resident.get("first_name", ""), resident.get("last_name", "")])
-			)
 		"room_unlocked":
 			var def: String = event.get("def", "")
 			text = text % _game.content.display_name(_game.content.room_def(def))
@@ -98,7 +102,37 @@ func _message(event: Dictionary) -> String:
 			text = text % _game.content.display_name(_game.content.resource_def(resource))
 		"room_disabled":
 			text = text % _room(event)
+		_:
+			text = _resident_message(event)
 	return text
+
+
+## Text of an event about one or two residents.
+func _resident_message(event: Dictionary) -> String:
+	var type: String = event.get("type", "")
+	var id: int = event.get("resident", event.get("female", -1))
+	var full_name: String = _resident_name(id)
+	match type:
+		"couple_formed":
+			var male: int = event.get("male", -1)
+			return tr("ui.notify.couple_formed") % [full_name, _resident_name(male)]
+		"resident_leveled_up":
+			return tr("ui.notify." + type) % [full_name, event.get("level", 0)]
+		"aptitude_trained":
+			var aptitude: String = event.get("aptitude", "")
+			var def: Dictionary = _game.content.aptitude_def(aptitude)
+			var trained: String = _game.content.display_name(def)
+			return tr("ui.notify." + type) % [full_name, trained, event.get("value", 0)]
+		"resident_arrived":
+			var born: bool = event.get("source", "") == "birth"
+			return tr("ui.notify.resident_born" if born else "ui.notify." + type) % full_name
+	return tr("ui.notify." + type) % full_name
+
+
+## Name of a resident, alive or fallen.
+func _resident_name(id: int) -> String:
+	var resident: Dictionary = _game.store.residents.get(id, _game.store.fallen.get(id, {}))
+	return "%s %s" % [resident.get("first_name", ""), resident.get("last_name", "")]
 
 
 func _incident(event: Dictionary) -> String:
@@ -117,9 +151,18 @@ func _on_sim_event(event: Dictionary) -> void:
 	if _game == null:
 		return
 	var type: String = event.get("type", "")
-	if SHOWN_EVENTS.has(type):
+	if type == "resident_arrived":
+		_arrivals.append(event)
+	elif SHOWN_EVENTS.has(type):
 		var alert: bool = SHOWN_EVENTS[type]
 		push(_message(event), alert)
+
+
+func _on_changes_received(_changes: Dictionary) -> void:
+	var pending: Array[Dictionary] = _arrivals.duplicate()
+	_arrivals.clear()
+	for event: Dictionary in pending:
+		push(_message(event), false)
 
 
 func _forget(text: String) -> void:

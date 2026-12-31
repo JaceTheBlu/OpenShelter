@@ -70,6 +70,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Format : `storage_bonus.extra_amounts`, quantités propres à une ressource (T2.12).
 - Pont de la phase 2 : instantané des résidents (rareté, expérience, étape de vie, grossesse, lien, entraînement), tombés, rapprochements, définitions et requêtes de la phase 2, rapport hors ligne avec les arrivées, textes des nouvelles erreurs (T2.14).
 - Fiche du résident : niveau, expérience, rareté, aptitudes, santé et radiation, trousse et anti-rad avec leur effet, renommage, expulsion confirmée ; on l'ouvre depuis la liste ou en touchant un résident ; liste avec colonne de rareté (T2.15).
+- Vie de l'abri à l'écran : progression de l'entraînement, couples, grossesses et enfants, radio, carte des nouvelles arrivées, messages, effets et sons, tombés visibles avec réanimation ou retrait, arrivées dans le rapport hors ligne, barre de ressources plus compacte (T2.16).
 
 ### Corrigé
 - Android : le bouton retour ferme l'écran du dessus ou ouvre la pause au lieu de quitter le jeu (T1.45).

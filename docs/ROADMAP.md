@@ -370,7 +370,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.13b | Performance hors ligne | T2.12, T2.13 | done |
 | T2.14 | Pont phase 2 (commandes, événements, instantané, requêtes) | T2.13 | done |
 | T2.15 | Interface : fiche du résident (niveau, rareté, soins, renommer, expulser) | T2.14 | done |
-| T2.16 | Interface : entraînement, couples, enfants, radio, arrivées, tombés | T2.14 | todo |
+| T2.16 | Interface : entraînement, couples, enfants, radio, arrivées, tombés | T2.14 | done |
 | T2.17 | Benchmarks de la phase 2 | T2.12, T2.13 | todo |
 | T2.18 | Playtest et équilibrage de la phase 2 [CONCEPTION] | T2.15, T2.16, T2.17 | todo |
 
@@ -458,6 +458,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.16 — Interface : vie de l'abri
 - **Fichiers :** `godot/shelter/*`, `godot/ui/*`, `godot/tests/test_family_and_training.gd`.
 - **Acceptation :** critères communs ; progression de l'entraînement dans le panneau de salle ; couples (cœur au-dessus de la salle), grossesse, enfants (sprite réduit) ; radio (cycle et bonus de moral) ; notification des arrivées, naissances, passages de niveau ; corps des tombés dans leur salle, avec réanimer (coût) et retirer.
+- **Réalisé :** `ui/room_life_section.gd` (entraînement, couple, radio, tombés dans le panneau de salle, qui défile), `shelter/room_marks.gd` (cœur, radio en attente d'une place), `shelter/fallen_layer.gd`, enfants réduits et grossesse dans `ResidentView`, `ui/arrival_screen.gd` et `ui/arrival_announcer.gd`, messages, textes flottants (`shelter/event_text.gd`) et cinq sons nouveaux, arrivées dans le rapport hors ligne ; une radio prête n'est plus collectée au toucher ; barre de ressources resserrée. Tests : `tests/test_family_and_training.gd`. Choix d'affichage notés en Q-090.
 
 ### T2.17 — Benchmarks de la phase 2
 - **Fichiers :** `crates/core/tests/reference_save.rs`, `crates/core/benches/*`, `docs/PERFORMANCE.md`.

@@ -43,6 +43,11 @@ func room_defs() -> Array:
 	return definitions.get("rooms", [])
 
 
+## `true` if room type `id` is a radio (it calls new residents; it is never collected).
+func is_radio(id: String) -> bool:
+	return room_def(id).get("recruitment") is Dictionary
+
+
 ## Definition of resource `id` (`{}` if unknown).
 func resource_def(id: String) -> Dictionary:
 	var index: Dictionary = _indexes.get("resources", {})

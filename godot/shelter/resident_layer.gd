@@ -161,6 +161,7 @@ func _on_rooms_updated(changes: Dictionary, full: bool) -> void:
 		if room_id != view.room_id or not view.visible:
 			view.bind(resident)
 			_place(view, room_id)
+		view.show_state(resident)
 	var rooms: Array = changes.get("rooms", [])
 	if not rooms.is_empty():
 		for view: ResidentView in _active.values():

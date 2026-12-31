@@ -183,3 +183,44 @@ ui.sheet.cannot_evict,A child or a pregnant resident cannot be evicted.,Impossib
 ui.rename.title,Rename the resident,Renommer le résident
 ui.rename.first,First name,Prénom
 ui.rename.last,Last name,Nom
+ui.resident.child,child,enfant
+ui.resident.pregnant,pregnant,enceinte
+ui.radio.waiting,Someone is waiting for a free place,Quelqu'un attend une place libre
+ui.radio.badge,Waiting for a place,Place attendue
+ui.radio.next,Next call in %s,Prochain appel dans %s
+ui.radio.morale,"Morale bonus: +%d per module (at most %d)","Bonus de moral : +%d par module (%d au plus)"
+ui.training.title,Training,Entraînement
+ui.training.line,%s · %s %d,%s · %s %d
+ui.training.remaining,Next point in %s,Prochain point dans %s
+ui.training.paused,Training paused,Entraînement en pause
+ui.couple.courting,%s and %s are getting to know each other,%s et %s font connaissance
+ui.fallen.title,Fallen,Tombés
+ui.fallen.revive,Revive (%d cells),Réanimer (%d piles)
+ui.fallen.dismiss,Remove,Retirer
+ui.fallen.dismiss_confirm,%s will be lost for good. Continue?,%s sera perdu pour toujours. Continuer ?
+ui.arrival.title,New arrival,Nouvelle arrivée
+ui.arrival.birth,Born in the shelter,Naissance à l'abri
+ui.arrival.radio,Answered the radio,A répondu à la radio
+ui.arrival.wanderer,A wanderer at the door,Personne de passage
+ui.arrival.welcome,Welcome,Bienvenue
+ui.offline.arrivals_birth,Births: %d,Naissances : %d
+ui.offline.arrivals_radio,Arrivals by radio: %d,Arrivées par la radio : %d
+ui.offline.arrivals_wanderer,Wanderers welcomed: %d,Personnes de passage accueillies : %d
+ui.notify.resident_arrived,%s joins the shelter,%s rejoint l'abri
+ui.notify.resident_born,%s is born,Naissance : %s
+ui.notify.resident_leveled_up,%s reaches level %d,%s atteint le niveau %d
+ui.notify.aptitude_trained,%s: %s is now %d,%s : %s passe à %d
+ui.notify.couple_formed,%s and %s are a couple,%s et %s sont en couple
+ui.notify.pregnancy_started,%s is expecting a child,%s attend un enfant
+ui.notify.resident_grew_up,%s is now an adult,%s atteint l'âge adulte
+ui.notify.resident_revived,%s is back on their feet,Réanimation réussie : %s
+ui.effect.level,Level %d,Niveau %d
+ui.effect.trained,+1 %s,+1 %s
+ui.effect.couple,A couple!,En couple !
+ui.effect.pregnancy,A child on the way,Enfant attendu
+ui.effect.grown,Adult,Adulte
+ui.effect.medkit,+%d health,+%d santé
+ui.effect.antirad,−%d radiation,−%d radiation
+ui.effect.revived,Revived,Debout !
+ui.effect.arrived,Welcome!,Bienvenue !
+ui.radio.calling,Calling,Appel en cours
