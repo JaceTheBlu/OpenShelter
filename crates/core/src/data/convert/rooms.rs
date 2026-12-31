@@ -1,6 +1,6 @@
 //! Converts the room types of a pack (`docs/DATA_FORMAT.md` § 5).
 
-use crate::data::convert::{Ctx, category, seconds, units};
+use crate::data::convert::{Ctx, category, equipment, seconds, units};
 use crate::data::defs::{
     ByLevel, LEVEL_COUNT, ProductionDef, RoomDef, RoomRecruitmentDef, StorageBonusDef, TrainingDef,
     WeightedIncident,
@@ -52,6 +52,11 @@ fn convert(ctx: &mut Ctx<'_>, raw: &RawRoom) -> Option<RoomDef> {
         .map(|values| ctx.levels("population_bonus", values, |v| v));
     let training = raw.training.as_ref().map(|t| training(ctx, t));
     let recruitment = raw.recruitment.as_ref().map(|r| recruitment(ctx, r));
+    let crafting = raw.crafting.as_ref().map(|c| equipment::crafting(ctx, c));
+    let inventory_bonus = raw
+        .inventory_bonus
+        .as_ref()
+        .map(|values| ctx.levels("inventory_bonus", values, |v| v));
     let random_incidents = incidents(ctx, "random_incidents", &raw.random_incidents);
     let rush_incidents = incidents(ctx, "rush_incidents", &raw.rush_incidents);
     let sprites = sprites(ctx, raw);
@@ -74,6 +79,8 @@ fn convert(ctx: &mut Ctx<'_>, raw: &RawRoom) -> Option<RoomDef> {
         population_bonus: population_bonus.map_or(Some(None), |p| p.map(Some))?,
         training: training.map_or(Some(None), |t| t.map(Some))?,
         recruitment: recruitment.map_or(Some(None), |r| r.map(Some))?,
+        crafting: crafting.map_or(Some(None), |c| c.map(Some))?,
+        inventory_bonus: inventory_bonus.map_or(Some(None), |b| b.map(Some))?,
         random_incidents: random_incidents?,
         rush_incidents: rush_incidents?,
         sprites: sprites?,

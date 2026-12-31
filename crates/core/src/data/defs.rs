@@ -9,6 +9,13 @@ use std::fmt;
 use crate::ids::ContentId;
 use crate::units::{Bp, Milli, Ms};
 
+mod equipment;
+
+pub use equipment::{
+    CraftKind, CraftingDef, EquipmentRulesDef, Ingredient, ItemData, ItemDef, ItemKind, RecipeDef,
+    ThemeDef,
+};
+
 /// Number of levels of a room (GAME_RULES § 1.5).
 pub const LEVEL_COUNT: usize = 3;
 
@@ -182,6 +189,8 @@ pub struct RulesDef {
     pub healing: Option<HealingDef>,
     /// Revival (§ 9.8); `None`: death is final.
     pub revive: Option<ReviveDef>,
+    /// Items and inventory (§ 10); `None`: no items.
+    pub equipment: Option<EquipmentRulesDef>,
 }
 
 /// `rules.progression` (GAME_RULES § 9.1).
@@ -378,6 +387,10 @@ pub struct RoomDef {
     pub training: Option<TrainingDef>,
     /// Recruitment of residents, for radios (GAME_RULES § 9.5).
     pub recruitment: Option<RoomRecruitmentDef>,
+    /// Workshop, for crafting rooms (GAME_RULES § 10.5).
+    pub crafting: Option<CraftingDef>,
+    /// Inventory places added per module (§ 10.2).
+    pub inventory_bonus: Option<ByLevel<u32>>,
     /// Weighted table of the random incidents.
     pub random_incidents: Vec<WeightedIncident>,
     /// Weighted table of the incidents of a failed rush; empty means no rush.

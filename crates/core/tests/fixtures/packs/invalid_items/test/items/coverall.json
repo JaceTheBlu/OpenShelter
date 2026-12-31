@@ -1,0 +1,15 @@
+{
+  "id": "coverall",
+  "name_key": "item.coverall.name",
+  "description_key": "item.coverall.description",
+  "kind": "outfit",
+  "rarity": "mythic",
+  "scrap_value": 4,
+  "outfit": {
+    "aptitude_bonus": {
+      "vigor": 6,
+      "luck": 1
+    }
+  },
+  "icon": "assets/items/coverall.png"
+}

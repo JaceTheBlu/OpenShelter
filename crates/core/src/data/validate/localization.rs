@@ -114,6 +114,13 @@ fn referenced_keys(contents: &[PackContent]) -> BTreeMap<String, Origin> {
                 add(&r.name_key, &file.file, &field);
             }
         }
+        for i in &content.items {
+            add(&i.value.name_key, &i.file, "name_key");
+            add(&i.value.description_key, &i.file, "description_key");
+        }
+        for t in &content.themes {
+            add(&t.value.name_key, &t.file, "name_key");
+        }
         for r in &content.rooms {
             add(&r.value.name_key, &r.file, "name_key");
             add(&r.value.description_key, &r.file, "description_key");

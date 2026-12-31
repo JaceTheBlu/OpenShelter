@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawRecipe",
+  "description": "`recipes/<id>.json`: a recipe (`docs/DATA_FORMAT.md` § 13.2).",
+  "type": "object",
+  "properties": {
+    "base_seconds": {
+      "description": "Base duration in seconds.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "cost": {
+      "description": "Resources paid at the start.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0
+      },
+      "default": {}
+    },
+    "id": {
+      "description": "Identifier; the file name is `<id>.json`.",
+      "type": "string"
+    },
+    "ingredients": {
+      "description": "Stored items used up.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawIngredient"
+      }
+    },
+    "kind": {
+      "description": "Kind of the result.",
+      "$ref": "#/$defs/RawCraftKind"
+    },
+    "requires_plan": {
+      "description": "Unknown without its plan.",
+      "type": "boolean",
+      "default": false
+    },
+    "result": {
+      "description": "Item or theme made.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "kind",
+    "result",
+    "base_seconds"
+  ],
+  "$defs": {
+    "RawCraftKind": {
+      "description": "What a workshop makes, and the kind of a recipe.",
+      "oneOf": [
+        {
+          "description": "Weapons.",
+          "type": "string",
+          "const": "weapon"
+        },
+        {
+          "description": "Outfits.",
+          "type": "string",
+          "const": "outfit"
+        },
+        {
+          "description": "Room themes.",
+          "type": "string",
+          "const": "theme"
+        }
+      ]
+    },
+    "RawIngredient": {
+      "description": "An ingredient of a recipe.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "description": "How many of it, at least 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "item": {
+          "description": "Item.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "item",
+        "count"
+      ]
+    }
+  }
+}

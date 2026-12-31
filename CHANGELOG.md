@@ -81,6 +81,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - `rules.raid_steal_per_second` : le vol des pillards est `steal_per_second` de leur incident (T1.13).
 
 ### Format
+- Phase 3 (T3.01) : dossiers facultatifs `items/`, `recipes/`, `themes/` (entrées `files.items`, `files.recipes`, `files.themes`), champs de salle `crafting` et `inventory_bonus`, `rules.equipment`, nouveaux schémas `item`, `recipe`, `theme` ; `schema_version` reste 2.
 - `save_version` 1 : premier format de sauvegarde (`SaveFile { save_version, packs, rng, state }`) (T1.15).
 - `save_version` 2 : état de la phase 2 (résidents, rapprochements, tombés) ; les sauvegardes de version 1 sont migrées au chargement (T2.13).
 - Rattrapage hors ligne : environ 18 % d'instructions en moins, sans changement de résultat (T2.13b).

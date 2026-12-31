@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawItem",
+  "description": "`items/<id>.json`: an item (`docs/DATA_FORMAT.md` § 13.1).",
+  "type": "object",
+  "properties": {
+    "description_key": {
+      "description": "Localization key of the description.",
+      "type": "string"
+    },
+    "icon": {
+      "description": "Icon, relative to the pack.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Identifier; the file name is `<id>.json`.",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind.",
+      "$ref": "#/$defs/RawItemKind"
+    },
+    "name_key": {
+      "description": "Localization key of the name.",
+      "type": "string"
+    },
+    "outfit": {
+      "description": "Outfit values; required for an outfit, refused otherwise.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawOutfit"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rarity": {
+      "description": "Rarity of `rarities.json`.",
+      "type": "string"
+    },
+    "scrap_value": {
+      "description": "Scrap given when the item is recycled.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 0,
+      "minimum": 0
+    },
+    "weapon": {
+      "description": "Weapon values; required for a weapon, refused otherwise.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawWeapon"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name_key",
+    "description_key",
+    "kind",
+    "rarity",
+    "icon"
+  ],
+  "$defs": {
+    "RawItemKind": {
+      "description": "Kind of an item.",
+      "oneOf": [
+        {
+          "description": "Weapon.",
+          "type": "string",
+          "const": "weapon"
+        },
+        {
+          "description": "Outfit.",
+          "type": "string",
+          "const": "outfit"
+        },
+        {
+          "description": "Junk, used as an ingredient.",
+          "type": "string",
+          "const": "junk"
+        }
+      ]
+    },
+    "RawOutfit": {
+      "description": "`outfit` of an item.",
+      "type": "object",
+      "properties": {
+        "aptitude_bonus": {
+          "description": "Bonus of each aptitude, from 1 to `bonus_max`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "sprite": {
+          "description": "Sprite of a resident wearing it, relative to the pack.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "aptitude_bonus"
+      ]
+    },
+    "RawWeapon": {
+      "description": "`weapon` of an item.",
+      "type": "object",
+      "properties": {
+        "damage": {
+          "description": "Damage `[min, max]`.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "damage"
+      ]
+    }
+  }
+}

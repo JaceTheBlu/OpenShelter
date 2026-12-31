@@ -258,3 +258,21 @@ Format :
 - Options envisagées : (1) même quantité pour toutes ; (2) champ facultatif de quantités par ressource ; (3) plusieurs bonus par salle.
 - Réponse : (2) `storage_bonus.extra_amounts`, facultatif, ajouté à la quantité commune : les packs existants restent valides et `schema_version` ne change pas.
 - Reporté dans : `data/raw.rs`, `state/cache.rs`, `packs/base/rooms/storage.json`
+
+## Q-100 — Contenu de phase 3 dans `test_minimal`
+
+- Statut : open
+- Posée par : T3.01 (2026-12-31)
+- Contexte : La fiche T3.01 demande d'ajouter à `test_minimal` un atelier et des objets ; les tests du pont et les tests GUT comptent les salles de `test_minimal`, et `godot/` ne devait pas être modifié (un autre travail y est en cours).
+- Options envisagées : (1) compléter `test_minimal` et modifier les tests de `godot/` ; (2) pack de test séparé, copie de `test_minimal` complétée.
+- Réponse : (2) `test_equipment` ; à fusionner dans `test_minimal` avec le pont (T3.10) si souhaité.
+- Reporté dans : `crates/core/tests/fixtures/packs/test_equipment/`
+
+## Q-101 — Fonctions d'un atelier et ordre de `max_rank`
+
+- Statut : open
+- Posée par : T3.01 (2026-12-31)
+- Contexte : `DATA_FORMAT.md` § 13.4 ne dit pas si un atelier peut aussi produire, entraîner ou recruter, ni si « croissant » interdit deux rangs égaux.
+- Options envisagées : (1) cumul permis / refusé ; (2) strictement croissant / non décroissant.
+- Réponse : Une salle a au plus une fonction parmi production, entraînement, radio et atelier ; `max_rank` est non décroissant (un niveau peut ne rien ouvrir).
+- Reporté dans : `docs/DATA_FORMAT.md` § 13.4

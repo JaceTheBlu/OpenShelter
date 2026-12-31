@@ -13,6 +13,7 @@ use crate::error::{DataError, DataErrorKind, DataWarning};
 use crate::ids::ContentId;
 use crate::model::MODULE_COLUMNS;
 
+mod equipment;
 mod life;
 mod localization;
 
@@ -61,6 +62,7 @@ pub(crate) fn validate(
     check_single_rules(contents, errors);
     check_aptitude_bounds(contents, errors);
     life::check(contents, &known, errors, warnings);
+    equipment::check(contents, &known, errors);
     localization::check(contents, errors, warnings);
 }
 

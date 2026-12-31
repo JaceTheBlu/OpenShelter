@@ -150,6 +150,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 
 - **Phase en cours :** Phase 2 — La vie de l'abri (phases 0 et 1 terminées, playtest T1.29 reporté par le porteur du projet)
 - **Phase 2 faite :** T2.01 (format des données), T2.02 (expérience et niveaux), T2.03 (rareté et arrivées), T2.04 (entraînement), T2.05 (couples), T2.06 (grossesses et enfants), T2.07 (radio), T2.08 (errants), T2.09 (trousses et anti-rad), T2.10 (tombés et réanimation), T2.11 (expulsion et renommage), T2.12 (pack `base`), T2.13 (`save_version` 2), T2.13b (performance hors ligne)
+- **Phase 3 (avancée en parallèle du pont et de l'interface de la phase 2) :** T3.01 (format des données)
 - **Passe qualité :** T1.40 à T1.46 faites (`docs/ROADMAP.md`)
 - **Dernières tâches terminées :** T1.30 à T1.34 — retours de playtest (aptitudes visibles, réaffectation depuis la liste, échange par glisser-déposer, mode construction, zoom sur une salle)
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)

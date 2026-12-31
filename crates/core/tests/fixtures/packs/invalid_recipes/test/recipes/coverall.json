@@ -1,0 +1,16 @@
+{
+  "id": "coverall",
+  "kind": "outfit",
+  "result": "hat",
+  "cost": {
+    "cells": 50,
+    "scrap": 5
+  },
+  "ingredients": [
+    {
+      "item": "wire",
+      "count": 1
+    }
+  ],
+  "base_seconds": 0
+}

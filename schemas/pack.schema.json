@@ -95,6 +95,41 @@
         "version"
       ]
     },
+    "RawEquipmentRules": {
+      "description": "`rules.equipment`: items and inventory (GAME_RULES § 10).",
+      "type": "object",
+      "properties": {
+        "inventory_base_capacity": {
+          "description": "Inventory places without any storage room.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "plan_duplicate_scrap": {
+          "description": "Scrap given for a plan already known.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "scrap_resource": {
+          "description": "Resource of the scrap.",
+          "type": "string"
+        },
+        "xp_per_craft": {
+          "description": "Experience of each resident present when a workshop is collected.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "scrap_resource",
+        "inventory_base_capacity"
+      ]
+    },
     "RawFamily": {
       "description": "`rules.family`: couples, pregnancies and children (GAME_RULES § 9.4).",
       "type": "object",
@@ -193,6 +228,14 @@
           ],
           "default": null
         },
+        "items": {
+          "description": "Directory of the item files (phase 3).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
         "localization": {
           "description": "Directory of the localization files.",
           "type": [
@@ -217,6 +260,14 @@
           ],
           "default": null
         },
+        "recipes": {
+          "description": "Directory of the recipe files (phase 3).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
         "resources": {
           "description": "Resources file.",
           "type": [
@@ -227,6 +278,14 @@
         },
         "rooms": {
           "description": "Directory of the room files.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "themes": {
+          "description": "Directory of the theme files (phase 3).",
           "type": [
             "string",
             "null"
@@ -390,6 +449,17 @@
           "type": "integer",
           "format": "uint32",
           "minimum": 0
+        },
+        "equipment": {
+          "description": "Items and inventory (GAME_RULES § 10). Absent: no items.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawEquipmentRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "family": {
           "description": "Couples and children (§ 9.4). Absent: none.",

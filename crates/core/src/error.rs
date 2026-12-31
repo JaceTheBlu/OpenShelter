@@ -279,11 +279,11 @@ pub enum DataErrorKind {
         /// Text read.
         color: String,
     },
-    /// A room has more than one of production, training and recruitment.
-    #[error("a room has at most one of production, training and recruitment")]
+    /// A room has more than one of production, training, recruitment and crafting.
+    #[error("a room has at most one of production, training, recruitment and crafting")]
     ConflictingRoomFunctions,
-    /// A training or recruitment room has no main aptitude.
-    #[error("training and recruitment need an aptitude")]
+    /// A training, recruitment or crafting room has no main aptitude.
+    #[error("training, recruitment and crafting need an aptitude")]
     MissingAptitude,
     /// A duration or a level that must be at least 1 is 0.
     #[error("must be above 0")]
@@ -291,8 +291,8 @@ pub enum DataErrorKind {
     /// A room without production has a `rush_incidents` table.
     #[error("rush_incidents needs a production")]
     RushWithoutProduction,
-    /// `rules.recruitment` needs `rarities.json`.
-    #[error("recruitment needs a rarities.json")]
+    /// `rules.recruitment`, the items, recipes and themes need `rarities.json`.
+    #[error("a rarities.json is needed")]
     MissingRarities,
     /// The experience of the highest level does not fit.
     #[error("the experience of level {max_level} is out of range")]
@@ -300,6 +300,67 @@ pub enum DataErrorKind {
         /// Highest level asked.
         max_level: u32,
     },
+    /// An item of kind `weapon` or `outfit` has no block of its kind.
+    #[error("a {block} item needs a `{block}` object")]
+    MissingBlock {
+        /// Name of the block.
+        block: &'static str,
+    },
+    /// An item has the block of another kind.
+    #[error("`{block}` is only allowed for a {block} item")]
+    UnexpectedBlock {
+        /// Name of the block.
+        block: &'static str,
+    },
+    /// The lowest damage of a weapon is above the highest.
+    #[error("damage [{min}, {max}] has a minimum above the maximum")]
+    InvalidDamage {
+        /// Lowest damage.
+        min: u32,
+        /// Highest damage.
+        max: u32,
+    },
+    /// An outfit gives no bonus.
+    #[error("an outfit needs at least one aptitude bonus")]
+    NoBonus,
+    /// A bonus of an outfit is not between 1 and `bonus_max`.
+    #[error("bonus {value} is not between 1 and {max}")]
+    InvalidBonus {
+        /// Bonus read.
+        value: u32,
+        /// `bonus_max` of the aptitudes.
+        max: u32,
+    },
+    /// A workshop makes nothing.
+    #[error("`kinds` must not be empty")]
+    NoCraftKind,
+    /// A workshop names a kind twice.
+    #[error("a kind is listed twice")]
+    DuplicateCraftKind,
+    /// The ranks of a workshop decrease with the level.
+    #[error("`max_rank` must not decrease with the level")]
+    DecreasingRanks,
+    /// No rarity has this rank.
+    #[error("no rarity has rank {rank}")]
+    UnknownRank {
+        /// The rank.
+        rank: u32,
+    },
+    /// The result of a recipe is an item of another kind.
+    #[error("the result is not an item of the kind of the recipe")]
+    WrongResultKind,
+    /// A recipe lists an item twice among its ingredients.
+    #[error("ingredient `{id}` is listed twice")]
+    DuplicateIngredient {
+        /// The item.
+        id: String,
+    },
+    /// A theme applies to no room.
+    #[error("a theme needs at least one room")]
+    NoThemeRoom,
+    /// Items, recipes or themes without `rules.equipment`.
+    #[error("items, recipes and themes need `rules.equipment`")]
+    MissingEquipmentRules,
     /// Two packs define the same localization key in the same language.
     #[error("localization key `{key}` is defined twice in `{language}`")]
     DuplicateText {

@@ -1,0 +1,12 @@
+{
+  "id": "gear",
+  "name_key": "item.gear.name",
+  "description_key": "item.gear.description",
+  "kind": "outfit",
+  "rarity": "rare",
+  "scrap_value": 4,
+  "icon": "assets/items/gear.png",
+  "outfit": {
+    "aptitude_bonus": {}
+  }
+}

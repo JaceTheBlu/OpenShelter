@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawTheme",
+  "description": "`themes/<id>.json`: a room theme (`docs/DATA_FORMAT.md` § 13.3).",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Identifier; the file name is `<id>.json`.",
+      "type": "string"
+    },
+    "name_key": {
+      "description": "Localization key of the name.",
+      "type": "string"
+    },
+    "rarity": {
+      "description": "Rarity of `rarities.json`.",
+      "type": "string"
+    },
+    "rooms": {
+      "description": "Sprites of each room type it applies to, like `sprites` of a room.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name_key",
+    "rarity",
+    "rooms"
+  ]
+}

@@ -10,8 +10,8 @@ use crate::error::{DataError, DataErrorKind, DataWarning, DataWarningKind};
 use crate::ids::ContentId;
 use crate::units::Ms;
 
-/// Checks the functions of a room: at most one of production, training and recruitment,
-/// an aptitude for the last two, no zero duration, no rush without production.
+/// Checks the functions of a room: at most one of production, training, recruitment and
+/// crafting, an aptitude for the last three, no zero duration, no rush without production.
 pub(super) fn check_room(room: &Sourced<RoomDef>, errors: &mut Vec<DataError>) {
     let def = &room.value;
     let mut report = |field: &str, kind| {
@@ -25,11 +25,14 @@ pub(super) fn check_room(room: &Sourced<RoomDef>, errors: &mut Vec<DataError>) {
         def.production.is_some(),
         def.training.is_some(),
         def.recruitment.is_some(),
+        def.crafting.is_some(),
     ];
     if functions.into_iter().filter(|present| *present).count() > 1 {
         report(WHOLE_FILE, DataErrorKind::ConflictingRoomFunctions);
     }
-    if (def.training.is_some() || def.recruitment.is_some()) && def.aptitude.is_none() {
+    let needs_aptitude =
+        def.training.is_some() || def.recruitment.is_some() || def.crafting.is_some();
+    if needs_aptitude && def.aptitude.is_none() {
         report("aptitude", DataErrorKind::MissingAptitude);
     }
     let is_zero = |time: &Ms| *time == Ms::ZERO;

@@ -1,0 +1,17 @@
+{
+  "first_names": {
+    "female": [
+      "Ada",
+      "Mira"
+    ],
+    "male": [
+      "Odo",
+      "Tem"
+    ]
+  },
+  "last_names": [
+    "Brask",
+    "Lunde",
+    "Orvan"
+  ]
+}

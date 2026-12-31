@@ -641,7 +641,7 @@ Entrée `files.themes` (dossier).
 
 | Champ | Type | Défaut | Description |
 |---|---|---|---|
-| `crafting` | object ou null | `null` | Atelier : `kinds` (array d'enums `weapon`, `outfit`, `theme`, non vide, sans doublon), `max_rank` (array de 3 int, croissant), `aptitude_weight` (int) ; exige `aptitude` |
+| `crafting` | object ou null | `null` | Atelier : `kinds` (array d'enums `weapon`, `outfit`, `theme`, non vide, sans doublon), `max_rank` (array de 3 int, non décroissant), `aptitude_weight` (int) ; exige `aptitude` ; une salle a au plus un des champs `production`, `training`, `recruitment`, `crafting` |
 | `inventory_bonus` | array de 3 int ou null | `null` | Places d'inventaire ajoutées par module, par niveau |
 
 ### 13.5 `rules.equipment`

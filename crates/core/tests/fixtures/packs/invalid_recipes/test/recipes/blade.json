@@ -1,0 +1,28 @@
+{
+  "id": "blade",
+  "kind": "weapon",
+  "result": "coverall",
+  "cost": {
+    "gold": 1
+  },
+  "ingredients": [
+    {
+      "item": "wire",
+      "count": 1
+    },
+    {
+      "item": "wire",
+      "count": 1
+    },
+    {
+      "item": "plank",
+      "count": 1
+    },
+    {
+      "item": "gear",
+      "count": 0
+    }
+  ],
+  "base_seconds": 1800,
+  "requires_plan": true
+}

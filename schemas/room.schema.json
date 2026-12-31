@@ -30,6 +30,17 @@
       "description": "Category.",
       "$ref": "#/$defs/RawRoomCategory"
     },
+    "crafting": {
+      "description": "Workshop (crafting rooms).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawCrafting"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "description_key": {
       "description": "Localization key of the description.",
       "type": "string"
@@ -42,6 +53,19 @@
     "id": {
       "description": "Identifier; the file name is `<id>.json`.",
       "type": "string"
+    },
+    "inventory_bonus": {
+      "description": "Inventory places added per module, per level.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "default": null,
+      "items": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0
+      }
     },
     "mergeable": {
       "description": "Can merge with an adjacent room of the same type and level.",
@@ -185,6 +209,60 @@
     "sprites"
   ],
   "$defs": {
+    "RawCraftKind": {
+      "description": "What a workshop makes, and the kind of a recipe.",
+      "oneOf": [
+        {
+          "description": "Weapons.",
+          "type": "string",
+          "const": "weapon"
+        },
+        {
+          "description": "Outfits.",
+          "type": "string",
+          "const": "outfit"
+        },
+        {
+          "description": "Room themes.",
+          "type": "string",
+          "const": "theme"
+        }
+      ]
+    },
+    "RawCrafting": {
+      "description": "`crafting` of a room: a workshop (GAME_RULES § 10.5).",
+      "type": "object",
+      "properties": {
+        "aptitude_weight": {
+          "description": "Weight of the aptitude in the duration formula.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "kinds": {
+          "description": "What it makes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RawCraftKind"
+          }
+        },
+        "max_rank": {
+          "description": "Highest rank of the results, per level.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kinds",
+        "max_rank",
+        "aptitude_weight"
+      ]
+    },
     "RawProduction": {
       "description": "Production of a room.",
       "type": "object",

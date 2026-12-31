@@ -9,8 +9,8 @@ use std::path::Path;
 use serde::de::DeserializeOwned;
 
 use crate::data::raw::{
-    RawAptitudesFile, RawIncident, RawLocalization, RawNames, RawPack, RawRarities,
-    RawResourcesFile, RawRoom,
+    RawAptitudesFile, RawIncident, RawItem, RawLocalization, RawNames, RawPack, RawRarities,
+    RawRecipe, RawResourcesFile, RawRoom, RawTheme,
 };
 use crate::error::{DataError, DataErrorKind};
 
@@ -49,6 +49,12 @@ pub(crate) struct PackSource {
     pub names: Option<Sourced<RawNames>>,
     /// `rarities.json`, if the pack has one.
     pub rarities: Option<Sourced<RawRarities>>,
+    /// Files of `items/`, sorted by name.
+    pub items: Vec<Sourced<RawItem>>,
+    /// Files of `recipes/`, sorted by name.
+    pub recipes: Vec<Sourced<RawRecipe>>,
+    /// Files of `themes/`, sorted by name.
+    pub themes: Vec<Sourced<RawTheme>>,
     /// Files of `localization/`, sorted by language code (file name without extension).
     pub localization: Vec<(String, Sourced<RawLocalization>)>,
 }
@@ -106,6 +112,9 @@ fn read_pack(root: &Path, dir: &str, errors: &mut Vec<DataError>) -> Option<Pack
         incidents: read_all(root, file(files.incidents), errors),
         names: read_optional(root, file(files.names), errors),
         rarities: read_optional(root, file(files.rarities), errors),
+        items: read_all(root, file(files.items), errors),
+        recipes: read_all(root, file(files.recipes), errors),
+        themes: read_all(root, file(files.themes), errors),
         localization: read_languages(root, file(files.localization), errors),
         manifest: Sourced {
             file: manifest_file,

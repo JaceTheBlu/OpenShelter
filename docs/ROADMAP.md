@@ -473,7 +473,7 @@ Objectif : les résidents s'équipent d'armes et de tenues, l'abri recycle et fa
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
 | T3.00 | Spécifier les règles et les formats (`items/`, `recipes/`, `themes/`) [CONCEPTION] | phase 2 | done |
-| T3.01 | Format des données de la phase 3 | T3.00, T2.18 | todo |
+| T3.01 | Format des données de la phase 3 | T3.00, T2.18 | done |
 | T3.02 | Objets et inventaire (capacité, recevoir, rendre) | T3.01 | todo |
 | T3.03 | Équiper : tenues sur les aptitudes, armes au combat | T3.02 | todo |
 | T3.04 | Ferraille et recyclage | T3.02 | todo |

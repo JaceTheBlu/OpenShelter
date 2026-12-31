@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use crate::data::raw::RawDecimal;
+use crate::data::raw::{RawDecimal, RawEquipmentRules};
 
 /// `rules` of `pack.json`: global parameters (`docs/GAME_RULES.md` § 5 and § 6).
 ///
@@ -99,6 +99,9 @@ pub struct RawRules {
     /// Revival (§ 9.8). Absent: death is final.
     #[serde(default)]
     pub revive: Option<RawRevive>,
+    /// Items and inventory (GAME_RULES § 10). Absent: no items.
+    #[serde(default)]
+    pub equipment: Option<RawEquipmentRules>,
 }
 
 /// `rules.progression`: experience, levels and health per level (GAME_RULES § 9.1).

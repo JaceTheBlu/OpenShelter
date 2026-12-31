@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::data::convert::{Ctx, hours, percent, seconds, units};
+use crate::data::convert::{Ctx, equipment, hours, percent, seconds, units};
 use crate::data::defs::RulesDef;
 use crate::data::raw::RawRules;
 use crate::ids::ContentId;
@@ -39,6 +39,10 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
     let recruitment = raw.recruitment.as_ref().map(|r| life::recruitment(ctx, r));
     let healing = raw.healing.as_ref().map(|h| life::healing(ctx, h));
     let revive = raw.revive.as_ref().map(life::revive);
+    let equipment = raw
+        .equipment
+        .as_ref()
+        .map(|e| equipment::equipment_rules(ctx, e));
     let resources = resources?;
     Some(RulesDef {
         starting_cells: units(raw.starting_cells),
@@ -85,6 +89,7 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         recruitment: recruitment.map_or(Some(None), |r| r.map(Some))?,
         healing: healing.map_or(Some(None), |h| h.map(Some))?,
         revive,
+        equipment: equipment.map_or(Some(None), |e| e.map(Some))?,
     })
 }
 

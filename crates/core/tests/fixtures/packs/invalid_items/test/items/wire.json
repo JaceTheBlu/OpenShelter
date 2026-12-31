@@ -1,0 +1,15 @@
+{
+  "id": "wire",
+  "name_key": "item.wire.name",
+  "description_key": "item.wire.description",
+  "kind": "junk",
+  "rarity": "common",
+  "scrap_value": 2,
+  "icon": "assets/items/wire.png",
+  "weapon": {
+    "damage": [
+      1,
+      2
+    ]
+  }
+}

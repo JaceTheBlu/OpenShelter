@@ -4,8 +4,9 @@
 //! identifiers are completed with the pack prefix. Problems are collected.
 
 use crate::data::defs::{
-    AptitudeBounds, AptitudeDef, ByLevel, IncidentDef, IncidentKind, LEVEL_COUNT, NamePool,
-    PackDef, PackDependency, PackVersion, RarityDef, ResourceDef, RoomCategory, RoomDef,
+    AptitudeBounds, AptitudeDef, ByLevel, IncidentDef, IncidentKind, ItemDef, LEVEL_COUNT,
+    NamePool, PackDef, PackDependency, PackVersion, RarityDef, RecipeDef, ResourceDef,
+    RoomCategory, RoomDef, ThemeDef,
 };
 use crate::data::loader::{PackSource, Sourced, file_stem};
 use crate::data::raw::{
@@ -15,6 +16,7 @@ use crate::error::{DataError, DataErrorKind, DecimalError};
 use crate::ids::{ContentId, is_valid_pack_id};
 use crate::units::{Bp, Milli, Ms};
 
+mod equipment;
 mod rarities;
 mod rooms;
 mod rules;
@@ -45,6 +47,12 @@ pub(crate) struct PackContent {
     pub names: NamePool,
     /// Rarities of `rarities.json`, if the pack has the file.
     pub rarities: Option<Sourced<Rarities>>,
+    /// Items.
+    pub items: Vec<Sourced<ItemDef>>,
+    /// Recipes.
+    pub recipes: Vec<Sourced<RecipeDef>>,
+    /// Room themes.
+    pub themes: Vec<Sourced<ThemeDef>>,
     /// Texts, by language.
     pub localization: Vec<(String, Sourced<RawLocalization>)>,
 }
@@ -257,6 +265,9 @@ pub(crate) fn convert_content(
             .rarities
             .as_ref()
             .and_then(|file| rarities::convert(&id, file, errors)),
+        items: equipment::convert_all(&id, &source.items, errors, equipment::item),
+        recipes: equipment::convert_all(&id, &source.recipes, errors, equipment::recipe),
+        themes: equipment::convert_all(&id, &source.themes, errors, equipment::theme),
         pack,
     }
 }

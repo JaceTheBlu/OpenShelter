@@ -9,9 +9,14 @@ use std::collections::BTreeMap;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Deserializer};
 
+mod equipment;
 mod life;
 mod rules;
 
+pub use equipment::{
+    RawCraftKind, RawCrafting, RawEquipmentRules, RawIngredient, RawItem, RawItemKind, RawOutfit,
+    RawRecipe, RawTheme, RawWeapon,
+};
 pub use life::{RawRarities, RawRarity, RawRecruitment, RawTraining};
 pub use rules::{RawFamily, RawHealing, RawProgression, RawRecruitmentRules, RawRevive, RawRules};
 
@@ -119,6 +124,15 @@ pub struct RawPackFiles {
     /// Rarities file (phase 2).
     #[serde(default)]
     pub rarities: Option<String>,
+    /// Directory of the item files (phase 3).
+    #[serde(default)]
+    pub items: Option<String>,
+    /// Directory of the recipe files (phase 3).
+    #[serde(default)]
+    pub recipes: Option<String>,
+    /// Directory of the theme files (phase 3).
+    #[serde(default)]
+    pub themes: Option<String>,
 }
 
 /// `resources.json` (`docs/DATA_FORMAT.md` § 3).
@@ -250,6 +264,12 @@ pub struct RawRoom {
     /// Recruitment of residents (radio).
     #[serde(default)]
     pub recruitment: Option<RawRecruitment>,
+    /// Workshop (crafting rooms).
+    #[serde(default)]
+    pub crafting: Option<RawCrafting>,
+    /// Inventory places added per module, per level.
+    #[serde(default)]
+    pub inventory_bonus: Option<Vec<u32>>,
     /// Weighted table of the random incidents.
     #[serde(default)]
     pub random_incidents: Vec<RawWeightedIncident>,
@@ -409,6 +429,9 @@ pub fn schemas() -> Result<Vec<SchemaFile>, serde_json::Error> {
         ("incident.schema.json", schemars::schema_for!(RawIncident)),
         ("names.schema.json", schemars::schema_for!(RawNames)),
         ("rarities.schema.json", schemars::schema_for!(RawRarities)),
+        ("item.schema.json", schemars::schema_for!(RawItem)),
+        ("recipe.schema.json", schemars::schema_for!(RawRecipe)),
+        ("theme.schema.json", schemars::schema_for!(RawTheme)),
         (
             "localization.schema.json",
             schemars::schema_for!(RawLocalization),
@@ -498,6 +521,9 @@ mod tests {
                 "incident.schema.json",
                 "names.schema.json",
                 "rarities.schema.json",
+                "item.schema.json",
+                "recipe.schema.json",
+                "theme.schema.json",
                 "localization.schema.json",
             ]
         );

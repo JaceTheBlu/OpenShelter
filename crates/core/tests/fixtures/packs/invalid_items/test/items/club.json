@@ -1,0 +1,14 @@
+{
+  "id": "club",
+  "name_key": "item.blade.name",
+  "description_key": "item.blade.description",
+  "kind": "weapon",
+  "rarity": "rare",
+  "icon": "x.png",
+  "weapon": {
+    "damage": [
+      3,
+      2
+    ]
+  }
+}

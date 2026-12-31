@@ -1,0 +1,54 @@
+{
+  "id": "forge",
+  "name_key": "room.workshop.name",
+  "description_key": "room.workshop.description",
+  "category": "crafting",
+  "unlock_population": 0,
+  "residents_per_module": 2,
+  "build_cost_base": 100,
+  "build_cost_step": 25,
+  "upgrade_cost": [
+    0,
+    400,
+    1200
+  ],
+  "power_per_hour": [
+    2,
+    2,
+    3
+  ],
+  "aptitude": "dexterity",
+  "crafting": {
+    "kinds": [],
+    "max_rank": [
+      0,
+      1,
+      2
+    ],
+    "aptitude_weight": 10
+  },
+  "sprites": {
+    "1": [
+      "assets/rooms/workshop_l1_w1.png",
+      "assets/rooms/workshop_l1_w2.png",
+      "assets/rooms/workshop_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/workshop_l2_w1.png",
+      "assets/rooms/workshop_l2_w2.png",
+      "assets/rooms/workshop_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/workshop_l3_w1.png",
+      "assets/rooms/workshop_l3_w2.png",
+      "assets/rooms/workshop_l3_w3.png"
+    ]
+  },
+  "training": {
+    "seconds_per_point": [
+      60,
+      60,
+      60
+    ]
+  }
+}

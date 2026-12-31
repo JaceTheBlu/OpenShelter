@@ -180,6 +180,8 @@ Systèmes prévus par les phases 2 à 5 (`docs/GAME_RULES.md` § 9 à 12). Ils s
 
 Données de la phase 2 (T2.01) : `data/raw/life.rs`, `data/convert/rarities.rs`, `data/convert/rules/life.rs`, `data/validate/life.rs` ; définitions `RarityDef`, `TrainingDef`, `RoomRecruitmentDef`, `ProgressionDef` (seuils `seuil(n)` précalculés), `FamilyDef`, `RecruitmentRulesDef`, `HealingDef`, `ReviveDef` ; le registre garde les raretés par rang croissant.
 
+Données de la phase 3 (T3.01) : `data/raw/equipment.rs`, `data/convert/equipment.rs`, `data/validate/equipment.rs`, `data/defs/equipment.rs` (`ItemDef`, `RecipeDef`, `ThemeDef`, `CraftingDef`, `EquipmentRulesDef`) ; dossiers `items/`, `recipes/`, `themes/` du pack.
+
 Expérience (T2.02) : `systems/progression.rs` n'a pas de `tick` ; tout gain passe par `grant_xp`, qui monte les niveaux, ajoute la santé à `Resident::health_gained` et émet `ResidentLeveledUp`. Requête `xp_progress`. Les champs d'état de la phase 2 sont tous écrits depuis `save_version` 2 (T2.13).
 
 Arrivées (T2.03) : `resident_factory::arrive(source, rarity)` est le seul moyen d'ajouter un résident en cours de partie (place vérifiée avant tout tirage) ; `pick_rarity` tire une rareté par rang croissant. Requête `resident_rarity`.

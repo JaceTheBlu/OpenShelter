@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 
 use crate::data::convert::PackContent;
 use crate::data::defs::{
-    AptitudeBounds, AptitudeDef, IncidentDef, NamePool, PackDef, RarityDef, ResourceDef,
-    RoomCategory, RoomDef, RulesDef,
+    AptitudeBounds, AptitudeDef, IncidentDef, ItemData, ItemDef, NamePool, PackDef, RarityDef,
+    RecipeDef, ResourceDef, RoomCategory, RoomDef, RulesDef, ThemeDef,
 };
 use crate::ids::ContentId;
 
@@ -26,6 +26,9 @@ pub struct Registry {
     /// Rarities, by increasing rank.
     rarities: Vec<RarityDef>,
     default_rarity: Option<ContentId>,
+    items: BTreeMap<ContentId, ItemDef>,
+    recipes: BTreeMap<ContentId, RecipeDef>,
+    themes: BTreeMap<ContentId, ThemeDef>,
     texts: BTreeMap<String, BTreeMap<String, String>>,
 }
 
@@ -44,6 +47,9 @@ impl Registry {
             names: NamePool::default(),
             rarities: Vec::new(),
             default_rarity: None,
+            items: BTreeMap::new(),
+            recipes: BTreeMap::new(),
+            themes: BTreeMap::new(),
             texts: BTreeMap::new(),
         };
         for content in contents {
@@ -75,6 +81,17 @@ impl Registry {
         }
         for incident in self.incidents.values_mut() {
             shared(&mut incident.resolve_aptitude);
+        }
+        for item in self.items.values_mut() {
+            if let ItemData::Outfit { aptitude_bonus, .. } = &mut item.data {
+                *aptitude_bonus = std::mem::take(aptitude_bonus)
+                    .into_iter()
+                    .map(|(mut id, value)| {
+                        shared(&mut id);
+                        (id, value)
+                    })
+                    .collect();
+            }
         }
         self.rules.fortune_aptitude.as_mut().map(shared);
         if let Some(progression) = &mut self.rules.progression {
@@ -110,6 +127,15 @@ impl Registry {
             self.default_rarity = Some(file.value.default);
             self.rarities = file.value.rarities;
             self.rarities.sort_by_key(|rarity| rarity.rank);
+        }
+        for i in content.items {
+            self.items.insert(i.value.id.clone(), i.value);
+        }
+        for r in content.recipes {
+            self.recipes.insert(r.value.id.clone(), r.value);
+        }
+        for t in content.themes {
+            self.themes.insert(t.value.id.clone(), t.value);
         }
         for (language, file) in content.localization {
             self.texts.entry(language).or_default().extend(file.value);
@@ -207,6 +233,39 @@ impl Registry {
     #[must_use]
     pub fn default_rarity(&self) -> Option<&RarityDef> {
         self.rarity(self.default_rarity.as_ref()?)
+    }
+
+    /// Item `id`.
+    #[must_use]
+    pub fn item(&self, id: &ContentId) -> Option<&ItemDef> {
+        self.items.get(id)
+    }
+
+    /// Every item, by identifier.
+    pub fn items(&self) -> impl Iterator<Item = &ItemDef> {
+        self.items.values()
+    }
+
+    /// Recipe `id`.
+    #[must_use]
+    pub fn recipe(&self, id: &ContentId) -> Option<&RecipeDef> {
+        self.recipes.get(id)
+    }
+
+    /// Every recipe, by identifier.
+    pub fn recipes(&self) -> impl Iterator<Item = &RecipeDef> {
+        self.recipes.values()
+    }
+
+    /// Room theme `id`.
+    #[must_use]
+    pub fn theme(&self, id: &ContentId) -> Option<&ThemeDef> {
+        self.themes.get(id)
+    }
+
+    /// Every room theme, by identifier.
+    pub fn themes(&self) -> impl Iterator<Item = &ThemeDef> {
+        self.themes.values()
     }
 
     /// Text of `key` in `language`, or in English if the language lacks it.
