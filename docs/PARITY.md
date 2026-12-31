@@ -73,14 +73,14 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 
 | ID | Mécanique | Référence FS | Équivalent OpenShelter | Tâche | Statut |
 |---|---|---|---|---|---|
-| P-301 | Exploration solo | Wasteland exploration | Exploration | T4.04, T4.05 | todo |
-| P-302 | Journal d'exploration | Exploration log | Journal | T4.06 | todo |
-| P-303 | Butin | Loot | Tables de butin | T4.03 | todo |
-| P-304 | Bureau qui débloque les quêtes | Overseer's Office | Bureau du responsable | T4.07 | todo |
-| P-305 | Quêtes en équipe sur une carte | Quests | Quêtes | T4.08 | todo |
-| P-306 | Combat de quête | Quest combat | Combat de quête | T4.09 | todo |
-| P-307 | Coup critique | Critical hit | Coup critique | T4.09 | todo |
-| P-308 | Accélérer une attente | Nuka-Cola Quantum | Accélérateur | T4.10 | todo |
+| P-301 | Exploration solo | Wasteland exploration | Exploration | T4.04, T4.05 | done |
+| P-302 | Journal d'exploration | Exploration log | Journal | T4.06 | done |
+| P-303 | Butin | Loot | Tables de butin | T4.03 | done |
+| P-304 | Bureau qui débloque les quêtes | Overseer's Office | Bureau du responsable | T4.07 | done |
+| P-305 | Quêtes en équipe sur une carte | Quests | Quêtes | T4.08 | done |
+| P-306 | Combat de quête | Quest combat | Combat de quête | T4.09 | done |
+| P-307 | Coup critique | Critical hit | Coup critique | T4.09 | done |
+| P-308 | Accélérer une attente | Nuka-Cola Quantum | Accélérateur | T4.10 | done |
 
 ## Phase 5 — Les compléments
 
