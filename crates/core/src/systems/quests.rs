@@ -11,7 +11,8 @@ use crate::data::defs::{CheckDef, DialogueDef, EnemyCount, QuestDef, QuestEffect
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId, TeamId};
 use crate::model::{
-    FallenPlace, Foe, ItemSource, LootBag, QuestCombat, QuestOutcome, QuestPhase, QuestRecord,
+    Away, Expedition, ExpeditionPhase, FallenPlace, Foe, ItemSource, Journal, LootBag, QuestCombat,
+    QuestOutcome, QuestPhase, QuestRecord,
 };
 use crate::state::GameState;
 use crate::systems::{TickContext, loot, progression, quest_combat};
@@ -354,11 +355,27 @@ pub(crate) fn fail_if_decimated(ctx: &mut TickContext<'_>, id: TeamId) -> bool {
     let Some(team) = ctx.state.quest_teams.remove(&id) else {
         return false;
     };
+    // Each one revived comes home alone, without loot.
+    let way = ctx
+        .registry
+        .quest(&team.quest)
+        .map_or(Ms::ZERO, |quest| travel(ctx.registry, quest));
     for member in &team.members {
         if let Some(fallen) = ctx.state.fallen.get_mut(member)
             && fallen.place == Some(FallenPlace::Quest { team: id })
         {
             fallen.place = Some(FallenPlace::Outside);
+            let alone = Expedition {
+                resident: *member,
+                started: ctx.state.time,
+                rounds: 0,
+                medkits: 0,
+                antirads: 0,
+                phase: ExpeditionPhase::Fallen { return_after: way },
+                loot: LootBag::default(),
+                journal: Journal::default(),
+            };
+            ctx.state.expeditions.insert(*member, alone);
         }
     }
     ctx.events.push(SimEvent::QuestFailed {
@@ -366,6 +383,40 @@ pub(crate) fn fail_if_decimated(ctx: &mut TickContext<'_>, id: TeamId) -> bool {
         quest: team.quest,
     });
     true
+}
+
+/// A member revived while the team is on its quest joins it again; in a fight, it attacks
+/// one interval later.
+pub(crate) fn rejoin(ctx: &mut TickContext<'_>, id: TeamId, member: ResidentId) {
+    let registry = ctx.registry;
+    let now = ctx.state.time;
+    let next = rules(registry).and_then(|rules| {
+        let person = ctx.state.resident(member)?;
+        Some(now + quest_combat::attack_interval(registry, rules, person))
+    });
+    let Some(team) = ctx.state.quest_teams.get_mut(&id) else {
+        return;
+    };
+    if let Some(person) = ctx.state.residents.get_mut(&member) {
+        person.away = Some(Away::Quest { team: id });
+    }
+    let (QuestPhase::Combat(combat), Some(next)) = (&mut team.phase, next) else {
+        return;
+    };
+    if let Some(fighter) = combat.fighters.iter_mut().find(|f| f.resident == member) {
+        fighter.next = next;
+        return;
+    }
+    // Fallen before this fight: back in the order of the places.
+    let seat = |resident| team.members.iter().position(|&m| m == resident);
+    let at = combat
+        .fighters
+        .iter()
+        .take_while(|f| seat(f.resident) < seat(member))
+        .count();
+    combat
+        .fighters
+        .insert(at, quest_combat::fighter(member, next));
 }
 
 /// The team comes home: the living and the bodies to the entrance, the care to the stock,

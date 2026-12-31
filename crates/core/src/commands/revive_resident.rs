@@ -5,10 +5,10 @@ use crate::data::defs::ReviveDef;
 use crate::error::CommandError;
 use crate::events::SimEvent;
 use crate::ids::ResidentId;
-use crate::model::Fallen;
+use crate::model::{Fallen, FallenPlace};
 use crate::queries;
 use crate::state::GameState;
-use crate::systems::TickContext;
+use crate::systems::{TickContext, exploration, quests};
 use crate::units::{Milli, Ms};
 
 /// Checks, in this order: the resident is fallen, there is a free place
@@ -35,8 +35,10 @@ pub(crate) fn cost_of(revive: &ReviveDef, fallen: &Fallen) -> Milli {
     revive.cost_base + revive.cost_per_level * levels
 }
 
-/// Pays and puts the resident back at the entrance, healed, without radiation; level,
-/// experience, aptitudes, rarity, family and bond are kept.
+/// Pays and brings the resident back, healed, without radiation; level, experience,
+/// aptitudes, rarity, family and bond are kept. Fallen in the shelter (or its body brought
+/// back), it is at the entrance; fallen outside, it comes home; fallen in a team still on
+/// its quest, it joins it again (§ 11.0 and § 11.7).
 pub(crate) fn execute(ctx: &mut TickContext<'_>, resident: ResidentId) {
     let registry = ctx.registry;
     let Some(revive) = &registry.rules().revive else {
@@ -47,6 +49,7 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, resident: ResidentId) {
     };
     let cost = cost_of(revive, &fallen);
     ctx.state.pay(registry, cost);
+    let place = fallen.place;
     let mut person = fallen.resident;
     person.room = None;
     person.radiation = Milli::ZERO;
@@ -55,6 +58,11 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, resident: ResidentId) {
     ctx.state.add_resident(person);
     ctx.events
         .push(SimEvent::ResidentRevived { resident, cost });
+    match place {
+        Some(FallenPlace::Outside) => exploration::come_home(ctx, resident),
+        Some(FallenPlace::Quest { team }) => quests::rejoin(ctx, team, resident),
+        Some(FallenPlace::Room(_)) | None => {}
+    }
 }
 
 #[cfg(test)]
@@ -62,7 +70,6 @@ mod tests {
     use super::*;
     use crate::Command;
     use crate::ids::{ContentId, RoomId};
-    use crate::model::FallenPlace;
     use crate::queries::revive_cost;
     use crate::simulation::Simulation;
     use crate::systems::health;

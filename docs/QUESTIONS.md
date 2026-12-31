@@ -411,3 +411,12 @@ Format :
 - Options envisagées : (a) « Signal perdu » : parler (charme 8) ou forcer (défaut) ; « Dépôt scellé » : étudier les registres (savoir 9) ou passer (défaut) ; « Vannes » : une seule option, peser sur le volant (vigueur 10), par défaut, car une option gratuite rendrait le test inutile ; (b) une seconde option sans effet aux vannes.
 - Réponse : (a).
 - Reporté dans : `packs/base/quests/`.
+
+## Q-130 — Représentation des tombés d'une équipe décimée
+
+- Statut : open
+- Posée par : T4.12 (2026-12-31)
+- Contexte : § 11.7 fait rentrer seul, avec une expédition sans butin, un membre réanimé après l'échec ; l'équipe, donc sa quête et son trajet, n'existe plus alors.
+- Options envisagées : (a) créer à l'échec une expédition `fallen` par tombé, qui porte la durée du retour ; (b) garder la durée dans `Fallen`.
+- Réponse : (a). Ces expéditions comptent dans `max_explorers`, comme toute expédition en `fallen`.
+- Reporté dans : `GAME_RULES.md` § 11.7.

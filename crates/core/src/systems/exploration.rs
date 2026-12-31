@@ -10,7 +10,7 @@ use crate::data::defs::{
 };
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId};
-use crate::model::{EntryKind, ExpeditionPhase, ItemSource, Loot, Resident};
+use crate::model::{Away, EntryKind, ExpeditionPhase, ItemSource, Loot, Resident};
 use crate::systems::{HOUR, TickContext, health, journal, loot, progression};
 use crate::units::{Bp, Milli, Ms};
 
@@ -576,6 +576,23 @@ fn fall(ctx: &mut TickContext<'_>, rules: &OutsideRulesDef, resident: ResidentId
     }
     ctx.events.push(SimEvent::ResidentDied { resident });
     ctx.events.push(SimEvent::ExplorerFell { resident });
+}
+
+/// A revived explorer comes home, the way computed at its fall (§ 11.3.2).
+pub(crate) fn come_home(ctx: &mut TickContext<'_>, resident: ResidentId) {
+    let now = ctx.state.time;
+    let Some(expedition) = ctx.state.expeditions.get_mut(&resident) else {
+        return;
+    };
+    let ExpeditionPhase::Fallen { return_after } = expedition.phase else {
+        return;
+    };
+    expedition.phase = ExpeditionPhase::Returning {
+        arrives_at: now + return_after,
+    };
+    if let Some(person) = ctx.state.residents.get_mut(&resident) {
+        person.away = Some(Away::Exploring);
+    }
 }
 
 #[cfg(test)]

@@ -231,6 +231,8 @@ Combat de quête (T4.09) : `systems/quest_combat.rs` joue chaque attaque à son 
 
 Accélérateur (T4.10) : `commands/use_accelerator.rs` (`AcceleratorTarget`), requête `accelerator_cost`.
 
+Réanimation dehors (T4.12) : `revive_resident` passe par `exploration::come_home` ou `quests::rejoin` ; une équipe décimée laisse une expédition `fallen` sans butin à chacun de ses tombés.
+
 Nouveaux modules de la phase 4 : `model/expedition.rs`, `model/journal.rs`, `model/quest_team.rs` (`TeamId` dans `ids.rs`), `systems/loot.rs` (`roll`, `deliver`), `systems/exploration.rs`, `systems/quests.rs`, `systems/quest_combat.rs`, `queries/quests.rs`, `commands/{start_exploration,recall_explorer,clear_expedition_report,start_quest,quest_choose,quest_target,quest_use_medkit,quest_critical,abandon_quest,use_accelerator}.rs` ; données `enemies/`, `loot_tables/`, `locations/`, `quests/`, `exploration.json`, `journal.json`. Le core ne produit aucun texte : le journal garde des clés de localisation et des paramètres.
 
 Nouveaux modules de la phase 5 : `model/robot.rs` (`RobotId`), `model/objective.rs`, `systems/{pets,robots,crates,objectives,modes,visitor,seasons}.rs`, `queries/notifications.rs`, `commands/{place_robot,send_robot,recall_robot,repair_robot,open_crate,claim_objective,reroll_objective,catch_visitor,set_calendar_date}.rs` ; `Simulation::new_game(registry, seed, NewGameOptions)` (mode de jeu) ; `TickContext` garde l'indice du premier événement du pas (compteurs). La date du calendrier est une commande (`SetCalendarDate`) : le core n'a toujours aucune horloge.

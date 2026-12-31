@@ -1,7 +1,7 @@
 use super::*;
 use crate::Command;
 use crate::error::CommandError;
-use crate::model::{Away, Stage};
+use crate::model::{Away, Fighter, Stage};
 use crate::offline::{OfflineQuest, QuestResult};
 use crate::simulation::Simulation;
 use crate::test_support::{fixture_sim, id, units};
@@ -370,4 +370,87 @@ fn a_dialogue_can_skip_the_fight_or_add_enemies() {
             other => panic!("{other:?}"),
         }
     }
+}
+
+/// Pays the revival of `member`.
+fn revive(sim: &mut Simulation, member: ResidentId) {
+    sim.apply(Command::ReviveResident { resident: member })
+        .unwrap();
+}
+
+#[test]
+fn a_member_revived_after_a_lost_quest_comes_home_alone() {
+    let mut sim = at_the_door(1);
+    let team = team(&sim);
+    sim.apply(Command::QuestChoose { team, option: 1 }).unwrap();
+    revive(&mut sim, TEAM[0]);
+    let state = sim.state();
+    assert_eq!(
+        state.resident(TEAM[0]).unwrap().away(),
+        Some(Away::Exploring)
+    );
+    assert_eq!(state.resident(TEAM[0]).unwrap().health(), units(100));
+    // `near` is 90 s away, and the choice was made at 90 s.
+    let expedition = state.expedition(TEAM[0]).unwrap();
+    let arrives_at = Ms::from_seconds(180);
+    assert_eq!(
+        expedition.phase(),
+        ExpeditionPhase::Returning { arrives_at }
+    );
+    sim.drain_events();
+    seconds(&mut sim, 90);
+    let resident = TEAM[0];
+    assert!(
+        sim.drain_events()
+            .contains(&SimEvent::ExplorerReturned { resident })
+    );
+    assert_eq!(sim.state().resident(resident).unwrap().away(), None);
+    // The other body is withdrawn: nothing is left of it.
+    sim.apply(Command::DismissFallen { resident: TEAM[1] })
+        .unwrap();
+    assert_eq!(sim.state().expedition(TEAM[1]), None);
+}
+
+#[test]
+fn a_member_revived_during_the_quest_joins_it_again() {
+    let mut sim = sim();
+    start(&mut sim, "test:errand", 0).unwrap();
+    let id_of_team = team(&sim);
+    sim.run_system(|ctx| {
+        let team = ctx.state.quest_teams().next().unwrap().id();
+        hurt(ctx, team, TEAM[1], units(500));
+    });
+    revive(&mut sim, TEAM[1]);
+    let person = sim.state().resident(TEAM[1]).unwrap();
+    assert_eq!(person.away(), Some(Away::Quest { team: id_of_team }));
+    assert_eq!(person.health(), units(100));
+    assert_eq!(sim.state().away_count(), 2);
+}
+
+#[test]
+fn a_member_revived_in_a_fight_attacks_one_interval_later() {
+    let mut sim = sim();
+    sim.state_mut().max_population_reached = 8;
+    start(&mut sim, "test:errand", 0).unwrap();
+    let id_of_team = team(&sim);
+    // Fallen before the fight, so not among the fighters.
+    sim.run_system(|ctx| {
+        let team = ctx.state.quest_teams().next().unwrap().id();
+        hurt(ctx, team, TEAM[0], units(500));
+        let registry = ctx.registry;
+        let quest = registry.quest(&ContentId::parse("test:first").unwrap());
+        fight(ctx, team, quest.unwrap(), 0, &[], ctx.state.time);
+    });
+    revive(&mut sim, TEAM[0]);
+    let QuestPhase::Combat(combat) = phase(&sim) else {
+        panic!("{:?}", phase(&sim));
+    };
+    let order: Vec<ResidentId> = combat.fighters().iter().map(Fighter::resident).collect();
+    assert_eq!(order, TEAM);
+    let person = sim.state().resident(TEAM[0]).unwrap();
+    let registry = sim.registry();
+    let quests = registry.rules().quests.as_ref().unwrap();
+    let interval = quest_combat::attack_interval(registry, quests, person);
+    assert_eq!(combat.fighters()[0].next_attack(), interval);
+    assert_eq!(sim.state().quest_team(id_of_team).unwrap().members(), TEAM);
 }

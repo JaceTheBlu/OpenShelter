@@ -10,6 +10,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
 
 ### Ajouté
+- Réanimation dehors : retour d'un explorateur, membre qui rejoint son équipe ou rentre seul après une équipe décimée (T4.12).
 - Pack `base` de l'extérieur : ennemis, butin, exploration, journal, lieux, quêtes, bureau du responsable et accélérateur ; `simulate --explorers` (T4.11).
 - Accélérateur : fin immédiate d'un retour, d'un trajet, d'une marche ou d'un chantier (T4.10).
 - Combat de quête attaque par attaque, cible choisie et coup critique (T4.09).

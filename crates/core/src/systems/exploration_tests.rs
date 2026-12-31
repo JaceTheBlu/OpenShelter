@@ -465,3 +465,43 @@ fn a_new_departure_erases_the_previous_report() {
     start(&mut sim, 0, 0).unwrap();
     assert_eq!(phase(&sim), ExpeditionPhase::Outbound);
 }
+
+#[test]
+fn a_revived_explorer_comes_home_with_its_loot() {
+    let mut sim = fixture_sim("test_minimal");
+    sim.without_wanderers();
+    sim.rules_mut().incident_grace = Ms::from_seconds(1_000_000);
+    sim.state_mut()
+        .stocks
+        .insert(id("test:cells"), units(1_000));
+    let resident = ResidentId(3);
+    sim.apply(Command::StartExploration {
+        resident,
+        medkits: 0,
+        antirads: 0,
+    })
+    .unwrap();
+    sim.state_mut()
+        .residents
+        .get_mut(&resident)
+        .unwrap()
+        .radiation = units(100);
+    sim.advance(Ms::from_seconds(60));
+    // Fallen at the first round, 60 s out: half of it to come back.
+    let return_after = Ms::from_seconds(30);
+    let phase = sim.state().expedition(resident).unwrap().phase();
+    assert_eq!(phase, ExpeditionPhase::Fallen { return_after });
+    sim.advance(Ms::from_seconds(100));
+    sim.apply(Command::ReviveResident { resident }).unwrap();
+    let arrives_at = Ms::from_seconds(190);
+    let phase = sim.state().expedition(resident).unwrap().phase();
+    assert_eq!(phase, ExpeditionPhase::Returning { arrives_at });
+    assert_eq!(sim.state().away_count(), 1);
+    sim.drain_events();
+    sim.advance(Ms::from_seconds(30));
+    assert!(
+        sim.drain_events()
+            .contains(&SimEvent::ExplorerReturned { resident })
+    );
+    assert_eq!(sim.state().resident(resident).unwrap().away(), None);
+}

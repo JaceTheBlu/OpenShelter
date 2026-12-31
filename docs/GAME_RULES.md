@@ -786,7 +786,7 @@ Un explorateur à 0 tombe (`ResidentDied`, `place: outside`), l'expédition pass
   ```
   (meilleure valeur parmi les membres vivants), tirée par `roll_bp` ; sans test, réussite. Les effets de `success` ou `failure` s'appliquent : `skip_combat`, `add_enemies`, `resources`, `loot`, `xp` (par membre vivant), `damage` (par membre vivant, peut faire tomber). Événement `QuestDialogueResolved { team, option, success }`.
 - `AbandonQuest { team }` : passe à `returning { outcome: abandoned }` (durée `travel_seconds`) depuis n'importe quelle phase sauf le retour. Événement `QuestAbandoned` à l'arrivée.
-- **Équipe décimée** : si tous les membres sont tombés, la quête échoue aussitôt (`QuestFailed { team, quest }`), le butin est perdu, l'équipe est effacée ; les tombés restent dehors (`place: outside`) ; chacun, réanimé, rentre seul (`returning` de durée `travel_seconds`, expédition sans butin).
+- **Équipe décimée** : si tous les membres sont tombés, la quête échoue aussitôt (`QuestFailed { team, quest }`), le butin est perdu, l'équipe est effacée ; les tombés restent dehors (`place: outside`) ; chacun, réanimé, rentre seul (`returning` de durée `travel_seconds`, expédition sans butin ; cette expédition, en `fallen`, existe dès l'échec et compte dans `max_explorers`, Q-130).
 - Un membre tombé pendant la quête reste lié à l'équipe (`place: quest { team }`) ; réanimé pendant la quête, il la rejoint avec sa santé pleine (dans un combat, sa prochaine attaque est à `now + intervalle`).
 
 ### 11.8 Combat de quête et coup critique (P-306, P-307)
