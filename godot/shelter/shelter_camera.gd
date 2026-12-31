@@ -34,11 +34,11 @@ var _press_position: Vector2 = Vector2.ZERO
 var _touches: Dictionary = {}
 
 
-## Sets the bounds and shows their top-left corner (the entrance).
-func frame(new_bounds: Rect2) -> void:
+## Sets the bounds and puts `top_left` (world coordinates) in the top-left corner of the view.
+func frame(new_bounds: Rect2, top_left: Vector2) -> void:
 	bounds = new_bounds
 	zoom = Vector2.ONE
-	position = bounds.position + _view_size() / 2.0
+	position = top_left + _view_size() / 2.0
 	_clamp()
 
 

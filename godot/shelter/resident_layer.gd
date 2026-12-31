@@ -1,0 +1,125 @@
+class_name ResidentLayer
+extends Node2D
+## Residents of the cross-section view, drawn in their room (docs/ROADMAP.md T1.20).
+##
+## A `ResidentView` is taken from a pool for each resident and given back when the resident
+## disappears: views are reused, never freed (docs/PERFORMANCE.md § 6). Only the residents and
+## rooms listed in an incremental snapshot are touched. A resident without a room is shown in the
+## entrance.
+
+## Margin between the walls of a room and the walk of its residents, in pixels.
+const WALL_MARGIN: float = 18.0
+## Height of the floor line above the bottom of the room, in pixels.
+const FLOOR_OFFSET: float = 14.0
+
+var _game: Main
+var _shelter: ShelterView
+var _active: Dictionary = {}
+var _pool: Array[ResidentView] = []
+var _created: int = 0
+
+
+## Binds the layer to `game` and to the view of the rooms, which it follows: it is updated
+## right after the rooms (`ShelterView.rooms_updated`).
+func setup(game: Main, shelter: ShelterView) -> void:
+	_game = game
+	_shelter = shelter
+	shelter.rooms_updated.connect(_on_rooms_updated)
+
+
+## View of resident `resident_id`, or `null`.
+func resident_view(resident_id: int) -> ResidentView:
+	return _active.get(resident_id)
+
+
+## Number of views ever created (the pool reuses them).
+func created_count() -> int:
+	return _created
+
+
+## Number of residents shown.
+func shown_count() -> int:
+	return _active.size()
+
+
+## Resident under `point` (local coordinates), or `-1`.
+func resident_at(point: Vector2) -> int:
+	for view: ResidentView in _active.values():
+		if view.is_under(point):
+			return view.resident_id
+	return -1
+
+
+## Puts the view of `resident_id` back in its room (after a refused drag, T1.24).
+func replace(resident_id: int) -> void:
+	var view: ResidentView = _active.get(resident_id)
+	if view != null:
+		_place(view, view.room_id)
+
+
+func _on_rooms_updated(changes: Dictionary, full: bool) -> void:
+	if full:
+		for id: int in _active.keys():
+			_release(id)
+	for id: int in changes.get("removed_residents", []):
+		_release(id)
+	for resident: Dictionary in changes.get("residents", []):
+		var id: int = resident.get("id", 0)
+		var room: Variant = resident.get("room")
+		var room_id: int = -1
+		if room != null:
+			room_id = room
+		var view: ResidentView = _take(id)
+		if room_id != view.room_id or not view.visible:
+			view.bind(resident)
+			_place(view, room_id)
+	var rooms: Array = changes.get("rooms", [])
+	if not rooms.is_empty():
+		for view: ResidentView in _active.values():
+			_place(view, view.room_id)
+
+
+func _place(view: ResidentView, room_id: int) -> void:
+	var room: RoomView = _shelter.room_view(room_id if room_id >= 0 else _entrance_id())
+	if room == null:
+		view.hide()
+		return
+	var left: float = room.position.x + WALL_MARGIN
+	var right: float = room.position.x + room.size.x - WALL_MARGIN
+	view.place(room_id, left, right, room.position.y + room.size.y - FLOOR_OFFSET)
+
+
+func _entrance_id() -> int:
+	for room: Dictionary in _game.store.rooms.values():
+		var def_id: String = room.get("def", "")
+		var def: Dictionary = _game.content.room_def(def_id)
+		if def.get("category", "") == "entrance":
+			return room.get("id", -1)
+	return -1
+
+
+func _take(id: int) -> ResidentView:
+	if _active.has(id):
+		return _active[id]
+	var view: ResidentView
+	if _pool.is_empty():
+		view = ResidentView.new()
+		_created += 1
+		add_child(view)
+	else:
+		view = _pool.pop_back()
+	view.hide()
+	view.room_id = -2
+	_active[id] = view
+	return view
+
+
+func _release(id: int) -> void:
+	var view: ResidentView = _active.get(id)
+	if view == null:
+		return
+	_active.erase(id)
+	view.hide()
+	view.held = false
+	view.resident_id = -1
+	_pool.append(view)

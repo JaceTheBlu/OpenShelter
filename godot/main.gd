@@ -29,6 +29,7 @@ var _shown_seconds: int = -1
 
 @onready var _shelter: ShelterView = $World/Shelter
 @onready var _camera: ShelterCamera = $World/Camera
+@onready var _residents: ResidentLayer = $World/Shelter/Residents
 @onready var _game_time_label: Label = $Hud/GameTimeLabel
 
 
@@ -41,8 +42,9 @@ func _ready() -> void:
 	content = Content.new(_bridge.get_definitions(), packs_dir)
 	content.install_translations(_pack_texts())
 	_shelter.setup(self)
+	_residents.setup(self, _shelter)
 	_shelter.room_clicked.connect(_on_room_clicked)
-	_camera.frame(_shelter.view_bounds())
+	_camera.frame(_shelter.view_bounds(), _shelter.start_corner())
 	_camera.clicked.connect(_on_world_clicked)
 	_start_new_game()
 
@@ -99,6 +101,11 @@ func room_detail(room_id: int) -> Dictionary:
 ## View of the shelter (for the tests).
 func shelter() -> ShelterView:
 	return _shelter
+
+
+## Residents of the shelter view (for the tests).
+func residents() -> ResidentLayer:
+	return _residents
 
 
 ## Camera of the shelter view (for the tests).

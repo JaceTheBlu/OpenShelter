@@ -41,6 +41,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Requêtes pour l'interface (`queries/display.rs`) : salle constructible, options de construction (coût, déblocage, moyens, cellules valides), santé maximale des résidents, des incidents et de la porte, prochaine collecte et chance de bonus, état du cycle (en cours, prête, en pause et pourquoi), durée de cycle prévue avec un résident de plus, textes d'une langue ; dossier du pack (`PackDef::dir`) ; requêtes du pont correspondantes, nouveaux champs de l'instantané, du détail de salle et des définitions (T1.17b).
 - Vue en coupe de l'abri (`godot/shelter/`) : salles dessinées avec le sprite de leur niveau et de leur largeur, monte-charges, barres de cycle, production prête (clic : collecte), salles désactivées ; contenu des packs (`Content` : textures, textes traduits) et miroir des instantanés (`SnapshotStore`) (T1.18).
 - Caméra de l'abri : déplacement au glisser, zoom à la molette et au pincement, bornée à la grille ; mise à l'échelle de la fenêtre (`canvas_items`, `expand`) (T1.19).
+- Résidents dessinés dans leur salle (le sas sans affectation), qui marchent d'un bout à l'autre ; vues réutilisées (pool) (T1.20).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).

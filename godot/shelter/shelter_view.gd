@@ -10,6 +10,9 @@ extends Node2D
 
 ## The player clicked (or tapped) room `room_id` without dragging.
 signal room_clicked(room_id: int)
+## The rooms and elevators of `changes` are shown (`full`: a full snapshot); the layers drawn on
+## top of the rooms update themselves then.
+signal rooms_updated(changes: Dictionary, full: bool)
 
 ## Size of a grid cell in pixels: a module (3 columns) matches the 192 × 128 room sprites.
 const CELL: Vector2 = Vector2(64, 128)
@@ -53,6 +56,11 @@ func grid_rect() -> Rect2:
 ## Rectangle that the camera may show: the grid, the sky above it and a margin.
 func view_bounds() -> Rect2:
 	return grid_rect().grow_individual(MARGIN, SKY_HEIGHT, MARGIN, MARGIN)
+
+
+## Top-left corner of the first view: a strip of sky above the entrance.
+func start_corner() -> Vector2:
+	return Vector2(-CELL.x, -CELL.y * 0.75)
 
 
 ## View of room `room_id`, or `null`.
@@ -105,10 +113,14 @@ func _on_snapshot_received(snapshot: Dictionary) -> void:
 		view.queue_free()
 	_rooms.clear()
 	_elevators.clear()
-	_on_changes_received(snapshot)
+	_update(snapshot, true)
 
 
 func _on_changes_received(changes: Dictionary) -> void:
+	_update(changes, false)
+
+
+func _update(changes: Dictionary, full: bool) -> void:
 	if _game == null:
 		return
 	for room: Dictionary in changes.get("rooms", []):
@@ -122,6 +134,7 @@ func _on_changes_received(changes: Dictionary) -> void:
 	for id: int in changes.get("removed_elevators", []):
 		_remove(_elevators, id)
 	_show_progress()
+	rooms_updated.emit(changes, full)
 
 
 func _show_progress() -> void:
