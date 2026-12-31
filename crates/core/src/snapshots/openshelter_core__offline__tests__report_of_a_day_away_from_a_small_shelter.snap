@@ -47,5 +47,7 @@ expression: json
     }
   ],
   "arrivals": {},
-  "crafts_ready": []
+  "crafts_ready": [],
+  "explorers_returned": [],
+  "explorers_fallen": []
 }

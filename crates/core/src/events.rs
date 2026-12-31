@@ -219,6 +219,18 @@ pub enum SimEvent {
         /// The explorer.
         resident: crate::ids::ResidentId,
     },
+    /// The explorer `resident` was called back and arrives at `arrives_at` (§ 11.4).
+    ExplorerRecalled {
+        /// The explorer.
+        resident: crate::ids::ResidentId,
+        /// Game time of the arrival.
+        arrives_at: crate::units::Ms,
+    },
+    /// The explorer `resident` came home with its loot (§ 11.4).
+    ExplorerReturned {
+        /// The explorer.
+        resident: crate::ids::ResidentId,
+    },
     /// The explorer `resident` fell outside (§ 11.3.2); `ResidentDied` comes with it.
     ExplorerFell {
         /// The explorer.

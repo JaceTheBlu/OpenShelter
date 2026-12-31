@@ -233,6 +233,7 @@ impl Steady {
             match event {
                 SimEvent::ResidentDied { .. }
                 | SimEvent::ResidentArrived { .. }
+                | SimEvent::ExplorerReturned { .. }
                 | SimEvent::ResidentGrewUp { .. }
                 | SimEvent::AptitudeTrained { .. } => members = true,
                 SimEvent::CoupleFormed { .. } | SimEvent::PregnancyStarted { .. } => {

@@ -395,6 +395,12 @@ fn exploration_scenario() -> Vec<TimedCommand> {
             };
             (Ms::from_seconds(second), command)
         })
+        .chain([(
+            Ms::from_seconds(1_800),
+            Command::RecallExplorer {
+                resident: ResidentId(4),
+            },
+        )])
         .collect()
 }
 

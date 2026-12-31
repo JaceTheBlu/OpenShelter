@@ -676,6 +676,24 @@ pub enum CommandError {
         /// Resident.
         resident: crate::ids::ResidentId,
     },
+    /// The resident is not exploring.
+    #[error("resident {} is not exploring", resident.0)]
+    NotExploring {
+        /// Resident.
+        resident: crate::ids::ResidentId,
+    },
+    /// The explorer is already on its way back.
+    #[error("resident {} is already coming back", resident.0)]
+    AlreadyReturning {
+        /// Resident.
+        resident: crate::ids::ResidentId,
+    },
+    /// No report of a finished exploration to erase.
+    #[error("no exploration report of resident {}", resident.0)]
+    NoReport {
+        /// Resident.
+        resident: crate::ids::ResidentId,
+    },
     /// The packs have no exploration.
     #[error("no exploration in the loaded packs")]
     ExplorationDisabled,
@@ -941,6 +959,9 @@ impl CommandError {
             Self::ResidentIsChild { .. } => "resident_is_child",
             Self::ResidentPregnant { .. } => "resident_pregnant",
             Self::ResidentAway { .. } => "resident_away",
+            Self::NotExploring { .. } => "not_exploring",
+            Self::AlreadyReturning { .. } => "already_returning",
+            Self::NoReport { .. } => "no_report",
             Self::ExplorationDisabled => "exploration_disabled",
             Self::ExplorationLimit { .. } => "exploration_limit",
             Self::CarryLimit { .. } => "carry_limit",

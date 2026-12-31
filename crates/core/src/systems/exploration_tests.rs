@@ -373,3 +373,96 @@ fn rounds_are_the_same_in_game_and_offline() {
     };
     assert_eq!(play(false), play(true));
 }
+
+fn recall(sim: &mut Simulation) -> Result<(), CommandError> {
+    sim.apply(Command::RecallExplorer { resident: EXPLORER })
+}
+
+fn phase(sim: &Simulation) -> ExpeditionPhase {
+    sim.state().expedition(EXPLORER).unwrap().phase()
+}
+
+#[test]
+fn the_way_back_lasts_half_of_the_time_out() {
+    // 2 h 0 min 30 s out = 7 230 000 ms; × 0.5 = 3 615 000 ms.
+    let out = Ms::from_millis(7_230_000);
+    assert_eq!(
+        return_duration(out, Bp::from_bp(5_000)),
+        Ms::from_millis(3_615_000)
+    );
+    let mut sim = sim();
+    start(&mut sim, 2, 1).unwrap();
+    // Rounds up to the millisecond: 100 ms × 0.3333 = 33.33.
+    sim.rules_mut().outside.as_mut().unwrap().return_ratio = Bp::from_bp(3_333);
+    sim.advance(Ms::from_millis(100));
+    sim.drain_events();
+    recall(&mut sim).unwrap();
+    let arrives_at = Ms::from_millis(134);
+    assert_eq!(phase(&sim), ExpeditionPhase::Returning { arrives_at });
+    assert_eq!(
+        sim.drain_events(),
+        [SimEvent::ExplorerRecalled {
+            resident: EXPLORER,
+            arrives_at
+        }]
+    );
+    let error = recall(&mut sim).unwrap_err();
+    assert_eq!(error.code(), "already_returning");
+}
+
+#[test]
+fn an_explorer_comes_home_with_its_loot_and_care() {
+    let mut sim = sim();
+    start(&mut sim, 2, 1).unwrap();
+    let expedition = sim.state_mut().expeditions.get_mut(&EXPLORER).unwrap();
+    expedition.loot.add_resource(id("test:cells"), units(40));
+    // The inventory holds 4: the fifth item becomes scrap.
+    for _ in 0..5 {
+        expedition.loot.add(Loot::Item(id("test:wire")));
+    }
+    sim.advance(Ms::from_seconds(20));
+    recall(&mut sim).unwrap();
+    let cells = sim.state().stock(&id("test:cells"));
+    sim.drain_events();
+    // Back after 10 s, no round meanwhile.
+    sim.advance(Ms::from_seconds(10));
+    let events = sim.drain_events();
+    assert!(events.contains(&SimEvent::ExplorerReturned { resident: EXPLORER }));
+    assert!(
+        events
+            .iter()
+            .any(|e| matches!(e, SimEvent::ItemScrapped { .. }))
+    );
+    let state = sim.state();
+    assert_eq!(phase(&sim), ExpeditionPhase::Returned);
+    assert_eq!(state.resident(EXPLORER).unwrap().away(), None);
+    assert_eq!(state.resident(EXPLORER).unwrap().room(), None);
+    assert_eq!(state.stock(&id("test:cells")), cells + units(40));
+    assert_eq!(state.stock(&id("test:medkit")), units(10));
+    assert_eq!(state.stock(&id("test:antirad")), units(10));
+    assert_eq!(crate::queries::inventory(state).len(), 4);
+    assert_eq!(state.expedition(EXPLORER).unwrap().rounds(), 0);
+    assert_eq!(recall(&mut sim).unwrap_err().code(), "not_exploring");
+    // The report stays until it is cleared.
+    let clear = Command::ClearExpeditionReport { resident: EXPLORER };
+    sim.apply(clear.clone()).unwrap();
+    assert_eq!(sim.state().expedition(EXPLORER), None);
+    let error = sim.apply(clear).unwrap_err();
+    assert_eq!(error.code(), "no_report");
+    let error = sim.apply(Command::RecallExplorer {
+        resident: ResidentId(99),
+    });
+    assert_eq!(error.unwrap_err().code(), "unknown_resident");
+}
+
+#[test]
+fn a_new_departure_erases_the_previous_report() {
+    let mut sim = sim();
+    start(&mut sim, 0, 0).unwrap();
+    sim.advance(Ms::from_seconds(10));
+    recall(&mut sim).unwrap();
+    sim.advance(Ms::from_seconds(10));
+    assert_eq!(phase(&sim), ExpeditionPhase::Returned);
+    start(&mut sim, 0, 0).unwrap();
+    assert_eq!(phase(&sim), ExpeditionPhase::Outbound);
+}

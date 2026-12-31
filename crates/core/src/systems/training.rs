@@ -210,6 +210,7 @@ mod tests {
             step: TICK,
             offline: false,
             offline_xp: None,
+            offline_gains: None,
             steady: None,
         });
         events

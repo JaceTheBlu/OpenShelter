@@ -17,12 +17,14 @@ pub(crate) mod assign_resident;
 pub(crate) mod build_elevator;
 pub(crate) mod build_room;
 mod cancel_craft;
+mod clear_expedition_report;
 pub(crate) mod collect;
 mod destroy_room;
 mod dismiss_fallen;
 mod equip_item;
 mod evict_resident;
 mod merge;
+mod recall_explorer;
 mod rename_resident;
 pub(crate) mod revive_resident;
 mod rush;
@@ -192,6 +194,16 @@ pub enum Command {
         /// Anti-rads carried.
         antirads: u32,
     },
+    /// Calls the explorer `resident` back (GAME_RULES § 11.4).
+    RecallExplorer {
+        /// Resident.
+        resident: ResidentId,
+    },
+    /// Erases the report of the finished exploration of `resident`.
+    ClearExpeditionReport {
+        /// Resident.
+        resident: ResidentId,
+    },
     /// Test only: the shelter receives an item of type `def` (GAME_RULES § 10.2).
     #[cfg(any(test, feature = "test-support"))]
     TestGiveItem {
@@ -280,6 +292,10 @@ pub(crate) fn validate(
             medkits,
             antirads,
         } => start_exploration::validate(state, registry, resident, medkits, antirads),
+        Command::RecallExplorer { resident } => recall_explorer::validate(state, resident),
+        Command::ClearExpeditionReport { resident } => {
+            clear_expedition_report::validate(state, resident)
+        }
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGrantPlan { ref recipe } => test_grant_plan::validate(registry, recipe),
         #[cfg(any(test, feature = "test-support"))]
@@ -331,6 +347,10 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
             medkits,
             antirads,
         } => start_exploration::execute(ctx, resident, medkits, antirads),
+        Command::RecallExplorer { resident } => recall_explorer::execute(ctx, resident),
+        Command::ClearExpeditionReport { resident } => {
+            clear_expedition_report::execute(ctx, resident);
+        }
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGrantPlan { recipe } => test_grant_plan::execute(ctx, &recipe),
         #[cfg(any(test, feature = "test-support"))]

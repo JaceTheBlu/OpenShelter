@@ -99,6 +99,12 @@ fn equipment_command() -> impl Strategy<Value = Command> {
                 antirads,
             }
         }),
+        (1..12_u32).prop_map(|resident| Command::RecallExplorer {
+            resident: ResidentId(resident),
+        }),
+        (1..12_u32).prop_map(|resident| Command::ClearExpeditionReport {
+            resident: ResidentId(resident),
+        }),
         (0..LOOT_TABLES.len()).prop_map(|table| Command::TestRollLoot {
             table: id(LOOT_TABLES[table]),
         }),

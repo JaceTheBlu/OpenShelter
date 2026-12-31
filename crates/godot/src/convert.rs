@@ -215,6 +215,8 @@ mod tests {
             Command::TestGrantPlan { .. } => "test_grant_plan",
             Command::TestRollLoot { .. } => "test_roll_loot",
             Command::StartExploration { .. } => "start_exploration",
+            Command::RecallExplorer { .. } => "recall_explorer",
+            Command::ClearExpeditionReport { .. } => "clear_expedition_report",
             Command::SetRoomTheme { .. } => "set_room_theme",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
             Command::TestStartIncident { .. } => "test_start_incident",
@@ -288,6 +290,18 @@ mod tests {
                     resident: ResidentId(3),
                     medkits: 2,
                     antirads: 1,
+                },
+            ),
+            (
+                json!({"type": "recall_explorer", "resident": 3}),
+                Command::RecallExplorer {
+                    resident: ResidentId(3),
+                },
+            ),
+            (
+                json!({"type": "clear_expedition_report", "resident": 3}),
+                Command::ClearExpeditionReport {
+                    resident: ResidentId(3),
                 },
             ),
             (
@@ -723,18 +737,6 @@ mod tests {
                 json!({"type": "plan_duplicated", "recipe": "test:blade", "scrap": 15_000}),
             ),
             (
-                SimEvent::ExplorationStarted {
-                    resident: ResidentId(3),
-                },
-                json!({"type": "exploration_started", "resident": 3}),
-            ),
-            (
-                SimEvent::ExplorerFell {
-                    resident: ResidentId(3),
-                },
-                json!({"type": "explorer_fell", "resident": 3}),
-            ),
-            (
                 SimEvent::PlanLearned {
                     recipe: id("test:blade"),
                 },
@@ -801,6 +803,37 @@ mod tests {
         ]
     }
 
+    /// The events of the outside (phase 4).
+    fn outside_event_cases() -> Vec<(SimEvent, Value)> {
+        vec![
+            (
+                SimEvent::ExplorationStarted {
+                    resident: ResidentId(3),
+                },
+                json!({"type": "exploration_started", "resident": 3}),
+            ),
+            (
+                SimEvent::ExplorerRecalled {
+                    resident: ResidentId(3),
+                    arrives_at: Ms::from_millis(1_500),
+                },
+                json!({"type": "explorer_recalled", "resident": 3, "arrives_at": 1500}),
+            ),
+            (
+                SimEvent::ExplorerReturned {
+                    resident: ResidentId(3),
+                },
+                json!({"type": "explorer_returned", "resident": 3}),
+            ),
+            (
+                SimEvent::ExplorerFell {
+                    resident: ResidentId(3),
+                },
+                json!({"type": "explorer_fell", "resident": 3}),
+            ),
+        ]
+    }
+
     /// Every event with its expected JSON form; a new variant does not compile until it is
     /// added to [`event_type`], and the test fails until it has a case.
     #[test]
@@ -809,6 +842,7 @@ mod tests {
         cases.extend(other_event_cases());
         cases.extend(life_event_cases());
         cases.extend(equipment_event_cases());
+        cases.extend(outside_event_cases());
         let mut seen = std::collections::BTreeSet::new();
         for (event, expected) in &cases {
             seen.insert(event_type(event));
@@ -819,7 +853,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 48;
+    const EVENT_TYPES: usize = 50;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -853,6 +887,8 @@ mod tests {
             SimEvent::ResidentRevived { .. } => "resident_revived",
             SimEvent::ExplorationStarted { .. } => "exploration_started",
             SimEvent::ExplorerFell { .. } => "explorer_fell",
+            SimEvent::ExplorerRecalled { .. } => "explorer_recalled",
+            SimEvent::ExplorerReturned { .. } => "explorer_returned",
             SimEvent::FallenDismissed { .. } => "fallen_dismissed",
             SimEvent::ResidentEvicted { .. } => "resident_evicted",
             SimEvent::ResidentRenamed { .. } => "resident_renamed",
@@ -934,6 +970,9 @@ mod tests {
             CommandError::ResidentPregnant { .. } => "resident_pregnant",
             CommandError::ResidentAway { .. } => "resident_away",
             CommandError::ExplorationDisabled => "exploration_disabled",
+            CommandError::NotExploring { .. } => "not_exploring",
+            CommandError::AlreadyReturning { .. } => "already_returning",
+            CommandError::NoReport { .. } => "no_report",
             CommandError::ExplorationLimit { .. } => "exploration_limit",
             CommandError::CarryLimit { .. } => "carry_limit",
         }
@@ -995,6 +1034,9 @@ mod tests {
             CommandError::ResidentPregnant { resident },
             CommandError::ResidentAway { resident },
             CommandError::ExplorationDisabled,
+            CommandError::NotExploring { resident },
+            CommandError::AlreadyReturning { resident },
+            CommandError::NoReport { resident },
             CommandError::ExplorationLimit { max: 20 },
             CommandError::CarryLimit { max: 15 },
         ]

@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use crate::data::Registry;
 use crate::events::SimEvent;
-use crate::ids::RoomId;
+use crate::ids::{ContentId, RoomId};
 use crate::rng::SimRng;
 use crate::state::GameState;
 use crate::units::{Milli, Ms};
@@ -61,6 +61,9 @@ pub(crate) struct TickContext<'a> {
     /// meanwhile and nothing reads the experience (docs/PERFORMANCE.md § 4.2, measured by
     /// `bench_offline`). `None`: given at each collection.
     pub offline_xp: Option<&'a mut BTreeMap<RoomId, u32>>,
+    /// Offline: what entered the stocks from outside (loot, care brought back), for the
+    /// report. `None` in game.
+    pub offline_gains: Option<&'a mut BTreeMap<ContentId, Milli>>,
     /// Offline: values kept from one step to the next. `None`: read at each step.
     pub steady: Option<&'a mut steady::Steady>,
 }

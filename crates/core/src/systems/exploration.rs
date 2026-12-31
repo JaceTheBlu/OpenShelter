@@ -10,7 +10,7 @@ use crate::data::defs::{
 };
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId};
-use crate::model::{ExpeditionPhase, Loot, Resident};
+use crate::model::{ExpeditionPhase, ItemSource, Loot, Resident};
 use crate::systems::{HOUR, TickContext, health, loot, progression};
 use crate::units::{Bp, Milli, Ms};
 
@@ -37,14 +37,56 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
         .state
         .expeditions
         .values()
-        .filter(|e| {
-            e.phase == ExpeditionPhase::Outbound && next_round(e.started, e.rounds, def) <= now
+        .filter(|e| match e.phase {
+            ExpeditionPhase::Outbound => next_round(e.started, e.rounds, def) <= now,
+            ExpeditionPhase::Returning { arrives_at } => arrives_at <= now,
+            ExpeditionPhase::Returned | ExpeditionPhase::Fallen { .. } => false,
         })
         .map(|e| e.resident)
         .collect();
     for resident in due {
         while play_due_round(ctx, def, rules, resident) {}
+        arrive(ctx, resident);
     }
+}
+
+/// The explorer comes home if its way back is over (§ 11.4): the loot is received, the care
+/// left goes back to the stock and the report is kept.
+fn arrive(ctx: &mut TickContext<'_>, resident: ResidentId) {
+    let now = ctx.state.time;
+    let Some(expedition) = ctx.state.expeditions.get_mut(&resident) else {
+        return;
+    };
+    match expedition.phase {
+        ExpeditionPhase::Returning { arrives_at } if arrives_at <= now => {}
+        _ => return,
+    }
+    expedition.phase = ExpeditionPhase::Returned;
+    let (medkits, antirads) = (expedition.medkits, expedition.antirads);
+    let bag = expedition.loot.clone();
+    let registry = ctx.registry;
+    let source = ItemSource::Loot;
+    let mut stored = loot::deliver(ctx.state, registry, ctx.events, &bag, source);
+    if let Some(healing) = &registry.rules().healing {
+        let care = [
+            (&healing.medkit_resource, medkits),
+            (&healing.antirad_resource, antirads),
+        ];
+        for (resource, count) in care {
+            let amount = Milli::from_units(count.into());
+            let amount = ctx.state.store(resource, amount);
+            *stored.entry(resource.clone()).or_default() += amount;
+        }
+    }
+    if let Some(gains) = ctx.offline_gains.as_deref_mut() {
+        for (resource, amount) in stored {
+            *gains.entry(resource).or_default() += amount;
+        }
+    }
+    if let Some(person) = ctx.state.residents.get_mut(&resident) {
+        person.away = None;
+    }
+    ctx.events.push(SimEvent::ExplorerReturned { resident });
 }
 
 /// Game time of the round that follows `rounds` rounds.

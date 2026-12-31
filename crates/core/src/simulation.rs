@@ -74,6 +74,7 @@ impl Simulation {
         let currency = self.registry.rules().currency.clone();
         let pending = mem::take(&mut self.events);
         let mut offline_xp = BTreeMap::new();
+        let mut gains = BTreeMap::new();
         let mut remaining = duration;
         while remaining >= TICK {
             let aligned = self
@@ -91,6 +92,7 @@ impl Simulation {
             ctx.step = step;
             ctx.offline = true;
             ctx.offline_xp = Some(&mut offline_xp);
+            ctx.offline_gains = Some(&mut gains);
             ctx.steady = steady.as_mut();
             systems::run_step(&mut ctx);
             if let Some(steady) = &mut steady {
@@ -111,7 +113,7 @@ impl Simulation {
         }
         self.accumulator += remaining;
         self.events = pending;
-        report.finish(&self.state)
+        report.finish(&self.state, &gains, &self.registry.rules().currency)
     }
 
     /// Resumes a saved game with the content of `registry`: the state and the random
@@ -224,6 +226,7 @@ impl Simulation {
             step: TICK,
             offline: false,
             offline_xp: None,
+            offline_gains: None,
             steady: None,
         }
     }

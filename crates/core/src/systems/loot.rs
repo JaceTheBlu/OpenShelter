@@ -2,6 +2,8 @@
 //!
 //! Not a system of the tick: the exploration and the quests call it.
 
+use std::collections::BTreeMap;
+
 use crate::data::Registry;
 use crate::data::defs::{ItemKind, LootKind, LootTableDef};
 use crate::events::SimEvent;
@@ -121,23 +123,37 @@ fn rank_of(registry: &Registry, result: &LootKind) -> u32 {
 }
 
 /// Brings `bag` into the shelter: resources up to the capacity, items (scrap when the
-/// inventory is full), then plans (scrap when already known).
+/// inventory is full), then plans (scrap when already known). Returns the quantity of each
+/// resource stored (the scrap of the items and plans included).
 pub(crate) fn deliver(
     state: &mut GameState,
     registry: &Registry,
     events: &mut Vec<SimEvent>,
     bag: &LootBag,
     source: ItemSource,
-) {
+) -> BTreeMap<ContentId, Milli> {
+    let mut stored = BTreeMap::new();
     for (resource, &amount) in &bag.resources {
-        state.store(resource, amount);
+        stored.insert(resource.clone(), state.store(resource, amount));
     }
+    let first = events.len();
     for item in &bag.items {
         inventory::receive(state, registry, events, item, source);
     }
     for recipe in &bag.plans {
         crafting::grant_plan(state, registry, events, recipe);
     }
+    if let Some(rules) = &registry.rules().equipment {
+        for event in events.iter().skip(first) {
+            if let SimEvent::ItemScrapped { scrap, .. } | SimEvent::PlanDuplicated { scrap, .. } =
+                event
+            {
+                let total = stored.entry(rules.scrap_resource.clone()).or_default();
+                *total += *scrap;
+            }
+        }
+    }
+    stored
 }
 
 #[cfg(test)]
@@ -225,7 +241,7 @@ mod tests {
         }
         bag.add(Loot::Plan(id("test:blade")));
         let mut events = Vec::new();
-        deliver(
+        let stored = deliver(
             sim.state_mut(),
             &registry,
             &mut events,
@@ -235,6 +251,8 @@ mod tests {
         assert_eq!(sim.state().stock(&id("test:scrap")), units(200));
         assert_eq!(queries::inventory(sim.state()).len(), 4);
         assert_eq!(events.len(), 6);
+        // 200 of scrap at most: what the capacity leaves out is not counted.
+        assert_eq!(stored[&id("test:scrap")], units(200));
         assert!(matches!(events[4], SimEvent::ItemScrapped { .. }));
         assert!(matches!(events[5], SimEvent::PlanDuplicated { .. }));
     }

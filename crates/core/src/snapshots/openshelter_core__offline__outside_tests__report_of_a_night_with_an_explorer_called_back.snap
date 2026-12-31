@@ -1,0 +1,31 @@
+---
+source: crates/core/src/offline.rs
+expression: "serde_json::to_string_pretty(&report).unwrap()"
+---
+{
+  "duration": 28800000,
+  "produced": {},
+  "consumed": {
+    "test:food": 85000,
+    "test:water": 85000
+  },
+  "deaths": [],
+  "arrivals": {},
+  "crafts_ready": [],
+  "explorers_returned": [
+    {
+      "resident": 3,
+      "cells": 202950,
+      "items": [
+        "test:gear",
+        "test:wire",
+        "test:coverall",
+        "test:gear",
+        "test:wire",
+        "test:wire",
+        "test:wire"
+      ]
+    }
+  ],
+  "explorers_fallen": []
+}

@@ -27,6 +27,21 @@ pub struct OfflineReport {
     pub arrivals: BTreeMap<ArrivalSource, u32>,
     /// Workshops whose craft is ready on return (GAME_RULES § 10.5).
     pub crafts_ready: Vec<RoomId>,
+    /// Explorers who came home, in the order of their arrivals (§ 11.5).
+    pub explorers_returned: Vec<ReturnedExplorer>,
+    /// Explorers who fell outside, in the order of their falls.
+    pub explorers_fallen: Vec<ResidentId>,
+}
+
+/// An explorer who came home during the offline progression.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ReturnedExplorer {
+    /// Identifier of the resident.
+    pub resident: ResidentId,
+    /// Currency brought back.
+    pub cells: Milli,
+    /// Item types brought back.
+    pub items: Vec<ContentId>,
 }
 
 /// A resident who died during the offline progression.
@@ -73,6 +88,17 @@ impl ReportBuilder {
     /// Counts the collections and the arrivals among `events`, the events of one step.
     pub(crate) fn record(&mut self, events: &[SimEvent], currency: &ContentId) {
         for event in events {
+            if let SimEvent::ExplorerFell { resident } = event {
+                self.report.explorers_fallen.push(*resident);
+            }
+            if let SimEvent::ExplorerReturned { resident } = event {
+                // The loot is read at the end: nothing erases the report offline.
+                self.report.explorers_returned.push(ReturnedExplorer {
+                    resident: *resident,
+                    cells: Milli::ZERO,
+                    items: Vec::new(),
+                });
+            }
             if let SimEvent::ResidentArrived { source, .. } = event {
                 let count = self.report.arrivals.entry(*source).or_default();
                 *count = count.saturating_add(1);
@@ -102,11 +128,18 @@ impl ReportBuilder {
         }
     }
 
-    /// Ends the report with the state after the offline progression.
-    pub(crate) fn finish(self, state: &GameState) -> OfflineReport {
+    /// Ends the report with the state after the offline progression; `gains` is what
+    /// entered the stocks from outside.
+    pub(crate) fn finish(
+        self,
+        state: &GameState,
+        gains: &BTreeMap<ContentId, Milli>,
+        currency: &ContentId,
+    ) -> OfflineReport {
         let mut report = self.report;
         let mut resources: Vec<&ContentId> = self.stocks.keys().collect();
         resources.extend(report.produced.keys());
+        resources.extend(gains.keys());
         resources.sort();
         resources.dedup();
         let mut consumed = BTreeMap::new();
@@ -117,7 +150,8 @@ impl ReportBuilder {
                 .get(resource)
                 .copied()
                 .unwrap_or(Milli::ZERO);
-            let amount = before + produced - state.stock(resource);
+            let gained = gains.get(resource).copied().unwrap_or(Milli::ZERO);
+            let amount = before + produced + gained - state.stock(resource);
             if amount != Milli::ZERO {
                 consumed.insert(resource.clone(), amount);
             }
@@ -127,6 +161,13 @@ impl ReportBuilder {
             .crafts()
             .filter_map(|(room, craft)| craft.is_ready().then_some(room))
             .collect();
+        for returned in &mut report.explorers_returned {
+            if let Some(expedition) = state.expedition(returned.resident) {
+                let loot = expedition.loot();
+                returned.cells = loot.resources().get(currency).copied().unwrap_or_default();
+                returned.items = loot.items().to_vec();
+            }
+        }
         report.deaths = self
             .residents
             .into_iter()
@@ -216,6 +257,8 @@ mod tests {
                 deaths: Vec::new(),
                 arrivals: BTreeMap::new(),
                 crafts_ready: Vec::new(),
+                explorers_returned: Vec::new(),
+                explorers_fallen: Vec::new(),
             }
         );
         // 10 collections × 10 xp.
@@ -358,5 +401,37 @@ mod tests {
         let health = sim.state().resident(ResidentId(3)).unwrap().health();
         assert!(health > units(40), "{health:?}");
         assert_eq!(report.deaths, []);
+    }
+}
+#[cfg(test)]
+mod outside_tests {
+    use crate::Command;
+    use crate::ids::ResidentId;
+    use crate::test_support::{fixture_sim, id, units};
+    use crate::units::Ms;
+
+    #[test]
+    fn report_of_a_night_with_an_explorer_called_back() {
+        // Fixed scenario: `test_minimal`, seed 42, resident 3 out for 1 h then recalled; the
+        // 8 h night sees it come home (30 min of way back).
+        let mut sim = fixture_sim("test_minimal");
+        sim.without_wanderers();
+        sim.state_mut().stocks.insert(id("test:medkit"), units(5));
+        sim.state_mut().stocks.insert(id("test:food"), units(100));
+        sim.state_mut().stocks.insert(id("test:water"), units(100));
+        sim.apply(Command::StartExploration {
+            resident: ResidentId(3),
+            medkits: 3,
+            antirads: 0,
+        })
+        .unwrap();
+        sim.catch_up(Ms::from_seconds(3_600));
+        sim.apply(Command::RecallExplorer {
+            resident: ResidentId(3),
+        })
+        .unwrap();
+        let report = sim.catch_up(Ms::from_seconds(8 * 3_600));
+        assert_eq!(report.explorers_returned.len(), 1);
+        insta::assert_snapshot!(serde_json::to_string_pretty(&report).unwrap());
     }
 }
