@@ -15,7 +15,7 @@ const REBUILD_PERIOD: float = 0.5
 ## Background of the aptitude used by the room of the resident (the text takes `FitFormat`).
 const HIGHLIGHT_BACK: Color = Color(1.0, 1.0, 1.0, 0.12)
 ## Width of the numeric columns, in pixels.
-const NARROW_WIDTH: int = 64
+const NARROW_WIDTH: int = 52
 
 var _game: Main
 var _screens: ScreenManager
@@ -31,9 +31,9 @@ var _fits: Dictionary = {}
 
 func _init() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	offset_left = 48
+	offset_left = 16
 	offset_top = 80
-	offset_right = -48
+	offset_right = -16
 	offset_bottom = -32
 	var column: VBoxContainer = VBoxContainer.new()
 	var header: HBoxContainer = HBoxContainer.new()
@@ -89,12 +89,17 @@ func show_list(game: Main, screens: ScreenManager) -> void:
 	_tree.set_column_title(_morale_column() + 1, tr("ui.residents.health"))
 	_tree.set_column_title(_morale_column() + 2, tr("ui.residents.room"))
 	_tree.set_column_title(fit_column(), tr("ui.residents.fit"))
+	# The fixed widths follow the text size of the options.
+	var narrow: int = NARROW_WIDTH * _tree.get_theme_default_font_size() / UiTheme.FONT_SIZE
 	for column: int in _tree.columns:
 		var wide: bool = column in [COLUMN_NAME, _morale_column() + 2]
 		_tree.set_column_expand(column, wide)
-		_tree.set_column_custom_minimum_width(column, 0 if wide else NARROW_WIDTH)
-	_tree.set_column_custom_minimum_width(_morale_column() + 1, NARROW_WIDTH + 30)
-	_tree.set_column_custom_minimum_width(fit_column(), NARROW_WIDTH + 30)
+		var factor: float = 1.0
+		if wide:
+			factor = 3.0 if column == COLUMN_NAME else 2.5
+		_tree.set_column_custom_minimum_width(column, roundi(narrow * factor))
+	_tree.set_column_custom_minimum_width(_morale_column() + 1, narrow * 3 / 2)
+	_tree.set_column_custom_minimum_width(fit_column(), narrow * 3 / 2)
 	_tree.set_column_expand_ratio(COLUMN_NAME, 3)
 	_tree.set_column_expand_ratio(_morale_column() + 2, 2)
 	rebuild()

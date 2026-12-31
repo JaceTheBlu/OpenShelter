@@ -149,7 +149,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
-- **Passe qualité :** T1.40 à T1.45 faites, T1.46 à T1.46 à suivre (`docs/ROADMAP.md`)
+- **Passe qualité :** T1.40 à T1.46 faites, passe terminée (`docs/ROADMAP.md`)
 - **Dernières tâches terminées :** T1.30 à T1.34 — retours de playtest (aptitudes visibles, réaffectation depuis la liste, échange par glisser-déposer, mode construction, zoom sur une salle)
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
 - **Prochaine tâche :** T1.29 — Playtest et équilibrage de la phase 1

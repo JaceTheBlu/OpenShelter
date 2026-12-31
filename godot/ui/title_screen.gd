@@ -1,11 +1,12 @@
 class_name TitleScreen
 extends Control
-## Title screen (docs/ROADMAP.md T1.45): Continue (if there is a save), New game, Credits, and
-## Quit on desktop, over a drawing of the surface and of rooms of the loaded packs. It emits what
-## was chosen; `Main` does it. "Back" does not close it.
+## Title screen (docs/ROADMAP.md T1.45): Continue (if there is a save), New game, Options,
+## Credits, and Quit on desktop, over a drawing of the surface and of rooms of the loaded packs.
+## It emits what was chosen; `Main` does it. "Back" does not close it.
 
 signal continue_chosen
 signal new_chosen
+signal options_chosen
 signal credits_chosen
 signal quit_chosen
 
@@ -53,6 +54,7 @@ func show_menu(content: Content, has_save: bool, error: String = "") -> void:
 	if has_save:
 		_add_button("continue", continue_chosen, UiStyle.PRIMARY)
 	_add_button("new", new_chosen, &"" if has_save else UiStyle.PRIMARY)
+	_add_button("options", options_chosen)
 	_add_button("credits", credits_chosen)
 	if not OS.has_feature("mobile"):
 		_add_button("quit", quit_chosen)
@@ -64,7 +66,7 @@ func actions() -> Array:
 	return _buttons.keys()
 
 
-## Presses the button of `action` (`continue`, `new`, `credits`, `quit`).
+## Presses the button of `action` (`continue`, `new`, `options`, `credits`, `quit`).
 func press(action: String) -> void:
 	var button: Button = _buttons.get(action)
 	if button != null:

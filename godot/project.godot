@@ -15,6 +15,7 @@ config/icon="res://icons/icon.png"
 
 GameEvents="*res://game_events.gd"
 Audio="*res://audio/audio.gd"
+Options="*res://platform/options.gd"
 
 [debug]
 

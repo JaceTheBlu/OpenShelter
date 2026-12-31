@@ -323,7 +323,7 @@ Demandée par le porteur du projet : amener l'interface au niveau d'un jeu publi
 | T1.43 | Effets (particules, alertes, mode économie) | T1.42 | done |
 | T1.44 | Sons et musique | T1.43 | done |
 | T1.45 | Menus : écran titre, pause, crédits, confirmation | T1.44 | done |
-| T1.46 | Options | T1.45 | todo |
+| T1.46 | Options | T1.45 | done |
 
 - **T1.40 — Infrastructure de test.** `tools/test_godot.sh` échoue si un script de test GUT ne se compile pas, n'est pas chargé par GUT ou si une erreur de script est affichée ; `tools/test_godot_selftest.sh` le prouve avec des fichiers de test cassés dans un dossier temporaire.
 - **T1.41 — Thème.** Un `Theme` unique appliqué à toute l'interface (couleurs, boutons, panneaux à bords arrondis et ombres, cibles tactiles d'au moins 44 px), icônes de ressources lisibles.
@@ -339,6 +339,7 @@ Demandée par le porteur du projet : amener l'interface au niveau d'un jeu publi
 - **Réalisé T1.43 :** `Particles` (particules CPU, texture faite par code), `IncidentEffect` (flammes et fumée, rats qui courent, impacts des combats, teinte pulsée, figé hors écran), `IncidentStyle` + `effects/incident_styles.json` (Q-060), étincelles des salles sans énergie (`RoomAmbience`), repère de production prête qui bat, scintillement à la collecte (pool), cadre rouge clignotant des ressources en pénurie, vues d'incidents réutilisées ; mode réduit : un tiers des particules, sans fumée ni pulsation ; test `test_effects.gd`.
 - **Réalisé T1.44 :** `tools/make_sounds.py` (21 sons et boucles d'incidents, musique de 80 s, WAV 16 bits mono, graine fixe) dans `godot/audio/` ; autoload `Audio` (bus Music et Effects, 8 voix, pas de répétition d'un son en moins de 60 ms, boucles d'incidents, clic de tous les boutons, sons des événements de simulation et des refus) ; les packs gardent leur champ `sound` (prioritaire), aucun pack n'est modifié ; test `test_audio.gd`.
 - **Réalisé T1.45 :** `TitleScreen` (Continuer si une sauvegarde existe, Nouvelle partie avec confirmation, Crédits, Quitter sur PC ; décor dessiné avec des salles des packs), ouvert par `boot.tscn` (scène lancée par le projet : `main.tscn` avec `show_title`) ; `CreditsScreen` (liste traduite équivalente à `CREDITS.md`, licence du moteur) ; menu pause avec « Écran titre » ; `ConfirmDialog` réutilisé ; retour Android traité par le `ScreenManager` (`quit_on_go_back` désactivé) ; une sauvegarde illisible laisse le titre affiché avec le message ; test `test_menus.gd`.
+- **Réalisé T1.46 :** autoload `Options` (`platform/options.gd`, `user://settings.cfg` chargé au démarrage) et `OptionsScreen` (depuis l'écran titre et le menu pause) : volumes musique et effets (bus), langue appliquée à chaud, trois tailles de texte, vibrations (Android, permission `VIBRATE`), économie d'énergie (30 images/s, animations et particules réduites), plein écran (PC) ; interrupteurs redessinés dans le thème, colonnes de la liste des résidents proportionnelles au texte ; test `test_options.gd`.
 
 **Fin de phase 1 :** toutes les lignes « Phase 1 » de `docs/PARITY.md` sont `done`. Tag `v0.1.0`.
 

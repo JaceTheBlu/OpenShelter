@@ -147,6 +147,25 @@ static func _inputs(theme: Theme) -> void:
 		theme.set_color("font_hover_color", type, UiStyle.TEXT)
 		theme.set_color("font_hover_pressed_color", type, UiStyle.TEXT)
 	theme.set_constant("v_separation", "PopupMenu", 20)
+	for state: String in ["checked", "checked_disabled"]:
+		theme.set_icon(state, "CheckButton", _switch(true))
+	for state: String in ["unchecked", "unchecked_disabled"]:
+		theme.set_icon(state, "CheckButton", _switch(false))
+
+
+## The pill of a switch, 64 × 32 px: the knob on the right over the accent colour when on.
+static func _switch(on: bool) -> Texture2D:
+	var image: Image = Image.create_empty(64, 32, false, Image.FORMAT_RGBA8)
+	var back: Color = UiStyle.ACCENT if on else UiStyle.PANEL_BORDER
+	var knob: Vector2 = Vector2(47.5 if on else 15.5, 15.5)
+	for y: int in 32:
+		for x: int in 64:
+			var at: Vector2 = Vector2(x, y)
+			var nearest: Vector2 = Vector2(clampf(x, 15.5, 47.5), 15.5)
+			var color: Color = Color(back, clampf(16.0 - at.distance_to(nearest), 0.0, 1.0))
+			var on_knob: float = clampf(12.5 - at.distance_to(knob), 0.0, 1.0)
+			image.set_pixel(x, y, color.blend(Color(UiStyle.TEXT, on_knob)))
+	return ImageTexture.create_from_image(image)
 
 
 ## A round slider grabber of 30 px.

@@ -78,6 +78,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Effets visuels : particules d'incendie et de fumée, rats, impacts des pillards, étincelles sans énergie, scintillement de collecte, salle prête qui bat, alerte de pénurie encadrée (T1.43).
 - Sons et musique d'ambiance originaux, générés par `tools/make_sounds.py`, joués par l'autoload `Audio` (T1.44).
 - Écran titre, écran des crédits et retour à l'écran titre depuis le menu pause ; confirmation avant de remplacer un abri (T1.45).
+- Options : volume de la musique et des effets, langue (français, anglais) changée sans relancer, taille du texte, vibrations, économie d'énergie, plein écran (T1.46).
 
 ### Modifié
 - `openshelter-cli forbidden` ignore aussi `godot/android/` (modèle de build Android de Godot et sortie de Gradle) et `build/` (exports) (T1.28).

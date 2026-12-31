@@ -137,3 +137,16 @@ ui.credits.bridge,Simulation,Simulation
 ui.credits.bridge.text,Written in Rust and linked to Godot with godot-rust (MPL 2.0).,Écrite en Rust et reliée à Godot par godot-rust (MPL 2.0).
 ui.credits.font,Font,Police
 ui.credits.font.text,"Default font of the Godot engine (Open Sans, SIL Open Font License).","Police par défaut du moteur Godot (Open Sans, SIL Open Font License)."
+ui.title.options,Options,Options
+ui.pause.options,Options,Options
+ui.options.title,Options,Options
+ui.options.music_volume,Music volume,Volume de la musique
+ui.options.effects_volume,Effects volume,Volume des effets
+ui.options.language,Language,Langue
+ui.options.text_size,Text size,Taille du texte
+ui.options.text_normal,Normal,Normale
+ui.options.text_large,Large,Grande
+ui.options.text_huge,Very large,Très grande
+ui.options.vibration,Vibrate on touch,Vibrer au toucher
+ui.options.power_saving,"Energy saving (30 frames per second, fewer effects)","Économie d'énergie (30 images/s, moins d'effets)"
+ui.options.fullscreen,Full screen,Plein écran

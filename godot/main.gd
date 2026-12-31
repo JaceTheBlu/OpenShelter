@@ -76,7 +76,7 @@ var _background_since: float = -1.0
 
 
 func _ready() -> void:
-	UiTheme.apply(get_tree())
+	Options.changed.connect(_on_option_changed)
 	var packs_dir: String = _packs_dir()
 	var errors: Array = _bridge.load_packs(packs_dir)
 	if not errors.is_empty():
@@ -196,6 +196,7 @@ func open_pause_menu() -> void:
 	_screens.open(menu)
 	menu.show_menu(self, _screens)
 	menu.title_requested.connect(_back_to_title)
+	menu.options_requested.connect(_open_options)
 	_paused = true
 
 
@@ -351,6 +352,7 @@ func _open_title(error: String = "") -> void:
 	var title: TitleScreen = TitleScreen.new()
 	title.continue_chosen.connect(_continue_game.bind(title))
 	title.new_chosen.connect(_ask_new_game.bind(title))
+	title.options_chosen.connect(_open_options)
 	title.credits_chosen.connect(_open_credits)
 	title.quit_chosen.connect(quit)
 	_screens.open(title, false)
@@ -389,6 +391,20 @@ func _open_credits() -> void:
 	var credits: CreditsScreen = CreditsScreen.new()
 	credits.show_in(_screens)
 	_screens.open(credits)
+
+
+func _open_options() -> void:
+	var options: OptionsScreen = OptionsScreen.new()
+	options.show_in(_screens)
+	_screens.open(options)
+
+
+## A new language rewrites every text of the views (and a new level of detail every effect):
+## they are rebuilt from a full snapshot.
+func _on_option_changed(key: String) -> void:
+	if _has_game and key in ["language", "power_saving"]:
+		_shown_seconds = -1
+		_send_snapshot()
 
 
 ## Saves, closes every screen and shows the title screen.
