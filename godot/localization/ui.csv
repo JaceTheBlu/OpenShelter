@@ -103,3 +103,8 @@ ui.assign.places,%d/%d places,%d/%d places
 ui.assign.unassign,Unassign,Désaffecter
 ui.assign.no_room,No room has a free place.,Aucune salle n'a de place libre.
 ui.residents.hint,Select a resident to change its room.,Sélectionnez un résident pour changer sa salle.
+ui.swap.with,"Swaps with %s, who goes to: %s","Échange avec %s, qui part vers : %s"
+ui.swap.entrance,entrance,sas
+ui.assign.swap,Swap with %s,Échanger avec %s
+error.same_room,The resident is already in this room.,Le résident est déjà dans cette salle.
+error.room_not_full,This room has a free place: no swap needed.,Cette salle a une place libre : pas besoin d'échange.

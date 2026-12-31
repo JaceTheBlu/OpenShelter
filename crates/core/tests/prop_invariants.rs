@@ -55,11 +55,15 @@ fn command() -> impl Strategy<Value = Command> {
             .prop_map(|room| Command::UpgradeRoom { room: RoomId(room) }),
         room.clone()
             .prop_map(|room| Command::DestroyRoom { room: RoomId(room) }),
-        (resident, proptest::option::of(room.clone())).prop_map(|(resident, room)| {
+        (resident.clone(), proptest::option::of(room.clone())).prop_map(|(resident, room)| {
             Command::AssignResident {
                 resident: ResidentId(resident),
                 room: room.map(RoomId),
             }
+        }),
+        (resident, room.clone()).prop_map(|(resident, room)| Command::SwapResident {
+            resident: ResidentId(resident),
+            room: RoomId(room),
         }),
         room.clone()
             .prop_map(|room| Command::Collect { room: RoomId(room) }),

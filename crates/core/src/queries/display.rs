@@ -3,7 +3,7 @@
 //!
 //! Each one reuses the function of the rule it shows, so a rule stays in one place.
 
-use crate::commands::{assign_resident, build_elevator, build_room, collect};
+use crate::commands::{assign_resident, build_elevator, build_room, collect, swap_resident};
 use crate::data::Registry;
 use crate::data::defs::RoomCategory;
 use crate::ids::{ContentId, ResidentId, RoomId};
@@ -161,6 +161,22 @@ pub fn assignment_options(
             .then(a.room.cmp(&b.room))
     });
     options
+}
+
+/// What a drop of a resident on a full room would do (GAME_RULES § 3.3, « Échange »): who
+/// would leave the room and where it would go (docs/ROADMAP.md T1.32).
+pub type SwapPreview = swap_resident::Swap;
+
+/// The swap that `SwapResident` of `resident` into `room` would make now, or `None` if the
+/// command would be refused (no swap: free place, same room, unknown resident or room…).
+#[must_use]
+pub fn swap_preview(
+    state: &GameState,
+    registry: &Registry,
+    resident: ResidentId,
+    room: RoomId,
+) -> Option<SwapPreview> {
+    swap_resident::plan(state, registry, resident, room).ok()
 }
 
 /// True if the player can build rooms of type `def`: every type but the entrance, which is
@@ -421,6 +437,40 @@ mod tests {
             assignment_options(sim.state(), sim.registry(), ResidentId(99)),
             []
         );
+    }
+
+    #[test]
+    fn swap_preview_names_the_resident_who_would_leave() {
+        let mut sim = with_generator(); // room 9: vigor, 2 places
+        let aptitudes: Vec<_> = sim.registry().aptitudes().map(|a| a.id.clone()).collect();
+        for (resident, vigor) in [(3, 4), (4, 1), (5, 6)] {
+            let person = sim
+                .state_mut()
+                .residents
+                .get_mut(&ResidentId(resident))
+                .unwrap();
+            for aptitude in &aptitudes {
+                person.aptitudes.insert(aptitude.clone(), 1);
+            }
+            person.aptitudes.insert(id("test:vigor"), vigor);
+        }
+        // A free place: no swap.
+        assign(&mut sim, 3, 9);
+        assert_eq!(
+            swap_preview(sim.state(), sim.registry(), ResidentId(5), RoomId(9)),
+            None
+        );
+        assign(&mut sim, 4, 9);
+        let before = sim.state().hash();
+        // Resident 4 (vigor 1) would leave for the entrance (resident 5 has no room).
+        assert_eq!(
+            swap_preview(sim.state(), sim.registry(), ResidentId(5), RoomId(9)),
+            Some(SwapPreview {
+                evicted: ResidentId(4),
+                destination: None
+            })
+        );
+        assert_eq!(sim.state().hash(), before);
     }
 
     #[test]

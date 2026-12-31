@@ -24,22 +24,37 @@ pub(crate) fn validate(
     let Some(room) = room else {
         return Ok(());
     };
-    let Some(instance) = state.room(room) else {
+    if state.room(room).is_none() {
         return Err(CommandError::UnknownRoom { room });
+    }
+    if !has_place(state, registry, room, &[resident]) {
+        return Err(CommandError::RoomFull { room });
+    }
+    Ok(())
+}
+
+/// True if `room` has a free place once the residents of `leaving` are out of it: fewer
+/// other residents than its capacity, or an incident in progress, which lets residents in
+/// beyond the capacity (GAME_RULES § 3.3 and § 6.2). False for an unknown room.
+pub(crate) fn has_place(
+    state: &GameState,
+    registry: &Registry,
+    room: RoomId,
+    leaving: &[ResidentId],
+) -> bool {
+    let Some(instance) = state.room(room) else {
+        return false;
     };
     if state.has_incident(room) {
-        return Ok(());
+        return true;
     }
     let capacity = queries::room_capacity(state, registry, room).unwrap_or(0);
     let others = instance
         .residents()
         .iter()
-        .filter(|id| **id != resident)
+        .filter(|id| !leaving.contains(id))
         .count();
-    if u32::try_from(others).unwrap_or(u32::MAX) >= capacity {
-        return Err(CommandError::RoomFull { room });
-    }
-    Ok(())
+    u32::try_from(others).unwrap_or(u32::MAX) < capacity
 }
 
 /// Moves the resident and reports it.

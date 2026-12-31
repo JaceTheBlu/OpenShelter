@@ -42,6 +42,18 @@ pub enum SimEvent {
         /// Its room, or `None`.
         room: Option<crate::ids::RoomId>,
     },
+    /// `resident` was sent into the full `room` in place of `evicted`, who went to
+    /// `evicted_to` (`None`: the entrance) (GAME_RULES § 3.3, « Échange »).
+    ResidentsSwapped {
+        /// The resident sent into the room.
+        resident: crate::ids::ResidentId,
+        /// The room.
+        room: crate::ids::RoomId,
+        /// The resident who left the room.
+        evicted: crate::ids::ResidentId,
+        /// Its new room, or `None`.
+        evicted_to: Option<crate::ids::RoomId>,
+    },
     /// An elevator was built (GAME_RULES § 1.2).
     ElevatorBuilt {
         /// The new elevator.

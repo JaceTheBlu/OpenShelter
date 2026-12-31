@@ -4,6 +4,8 @@ extends CenterContainer
 ## T1.31): one button per room where the assignment is possible now (`assignment_options` of the
 ## bridge, best fit first), with its places, the aptitude it uses and the value of the resident;
 ## "Unassign" if the resident has a room. A choice sends `assign_resident` and closes the dialog.
+## The full rooms where a swap is possible follow (T1.32, `swap_preview`), with the resident who
+## would leave, best fit first; a choice sends `swap_resident`.
 
 ## Most room buttons shown at once (the list scrolls beyond).
 const LIST_HEIGHT: float = 380.0
@@ -38,7 +40,7 @@ func _init() -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.add_theme_constant_override("separation", 12)
-	_unassign.pressed.connect(_choose.bind(-1))
+	_unassign.pressed.connect(_choose.bind(-1, false))
 	row.add_child(_unassign)
 	var cancel: Button = UiStyle.button("ui.common.cancel")
 	cancel.pressed.connect(_close)
@@ -61,6 +63,7 @@ func show_for(game: Main, screens: ScreenManager, id: int) -> void:
 		var entries: Array = options
 		for option: Dictionary in entries:
 			_add_room(option)
+	_add_swaps()
 	if _buttons.is_empty():
 		_rooms.add_child(UiStyle.label("ui.assign.no_room"))
 	screens.open(self)
@@ -90,6 +93,40 @@ func press(room_id: int) -> void:
 		button.pressed.emit()
 
 
+## Adds the full rooms where `swap_resident` would be accepted, best fit first.
+func _add_swaps() -> void:
+	var swaps: Array[Dictionary] = []
+	for room_id: int in _game.store.rooms:
+		if _buttons.has(room_id):
+			continue
+		var swap: Dictionary = SwapFormat.preview(_game, resident_id, room_id)
+		if swap.is_empty():
+			continue
+		var option: Dictionary = _game.aptitude_fit(resident_id, room_id)
+		option["room"] = room_id
+		option["swap"] = swap
+		var room: Dictionary = _game.store.rooms[room_id]
+		var residents: Array = room.get("residents", [])
+		option["residents"] = residents.size()
+		option["capacity"] = room.get("capacity", 0)
+		swaps.append(option)
+	swaps.sort_custom(_better_fit)
+	for option: Dictionary in swaps:
+		_add_room(option)
+
+
+func _better_fit(first: Dictionary, second: Dictionary) -> bool:
+	var a: Variant = first.get("value")
+	var b: Variant = second.get("value")
+	var value_a: int = a if a is int else -1
+	var value_b: int = b if b is int else -1
+	if value_a != value_b:
+		return value_a > value_b
+	var room_a: int = first.get("room", 0)
+	var room_b: int = second.get("room", 0)
+	return room_a < room_b
+
+
 func _add_room(option: Dictionary) -> void:
 	var room_id: int = option.get("room", -1)
 	var room: Dictionary = _game.store.rooms.get(room_id, {})
@@ -105,6 +142,9 @@ func _add_room(option: Dictionary) -> void:
 	var fit_text: String = FitFormat.text(_game.content, option)
 	if not fit_text.is_empty():
 		text += "  —  " + fit_text
+	var swap: Dictionary = option.get("swap", {})
+	if not swap.is_empty():
+		text += "\n" + SwapFormat.text(_game, swap)
 	var button: Button = UiStyle.button("")
 	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -113,13 +153,15 @@ func _add_room(option: Dictionary) -> void:
 	if not fit_text.is_empty():
 		button.add_theme_color_override("font_color", FitFormat.color(option))
 		button.add_theme_color_override("font_hover_color", FitFormat.color(option))
-	button.pressed.connect(_choose.bind(room_id))
+	button.pressed.connect(_choose.bind(room_id, not swap.is_empty()))
 	_rooms.add_child(button)
 	_buttons[room_id] = button
 
 
-func _choose(room_id: int) -> void:
+func _choose(room_id: int, swap: bool = false) -> void:
 	var command: Dictionary = {"type": "assign_resident", "resident": resident_id, "room": null}
+	if swap:
+		command["type"] = "swap_resident"
 	if room_id >= 0:
 		command["room"] = room_id
 	_game.send_command(command)

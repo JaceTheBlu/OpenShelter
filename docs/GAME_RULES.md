@@ -125,6 +125,12 @@ Sept aptitudes, valeur de base 1 à 10, bonus d'équipement jusqu'à +5 (valeur 
 - Un résident est affecté à au plus une salle.
 - Capacité d'une salle : `residents_per_module × modules`.
 - Un résident non affecté se trouve dans le sas et ne produit rien.
+- **Échange** (commande `SwapResident`, glisser-déposer sur une salle pleine) : un résident R envoyé dans une salle S pleine prend la place du résident E de S le moins compatible, et E prend la place d'origine de R.
+  - S est pleine quand elle n'a pas de place libre pour R et pas d'incident en cours (pendant un incident, l'affectation au-delà de la capacité suffit, § 6.2).
+  - E est le résident de S qui a la plus faible valeur effective de l'aptitude principale de S ; à égalité, ou si S n'a pas d'aptitude principale, le plus petit identifiant (l'ordre d'affectation n'est pas gardé dans l'état : voir Q-050).
+  - E va dans la salle d'origine de R si R en avait une et si elle a une place pour E une fois R parti (ou un incident en cours) ; sinon E est désaffecté (sas).
+  - Refus (rien n'est modifié) : R déjà dans S (`same_room`) ; S a une place libre pour R ou un incident en cours (`room_not_full`, une affectation simple suffit) ; S n'a toujours pas de place pour R une fois E parti, ou n'a aucun résident (`room_full`).
+  - L'échange est atomique : tout est vérifié avant la moindre modification ; il produit l'événement `residents_swapped`.
 
 ### 3.4 Moral (0 à 100)
 Le moral tend vers une **valeur cible** à raison de 1 point par minute de jeu.

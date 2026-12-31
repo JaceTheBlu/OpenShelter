@@ -19,6 +19,7 @@ pub(crate) mod collect;
 mod destroy_room;
 mod merge;
 mod rush;
+pub(crate) mod swap_resident;
 #[cfg(any(test, feature = "test-support"))]
 mod test_adjust_stock;
 #[cfg(any(test, feature = "test-support"))]
@@ -63,6 +64,14 @@ pub enum Command {
         resident: ResidentId,
         /// Room, or `None` to unassign.
         room: Option<RoomId>,
+    },
+    /// Sends `resident` into the full `room` in place of its least fit resident, who takes the
+    /// original place of `resident` (GAME_RULES § 3.3, « Échange »).
+    SwapResident {
+        /// Resident.
+        resident: ResidentId,
+        /// Full room.
+        room: RoomId,
     },
     /// Collects the production of the ready `room` (GAME_RULES § 4.3).
     Collect {
@@ -112,6 +121,9 @@ pub(crate) fn validate(
         Command::AssignResident { resident, room } => {
             assign_resident::validate(state, registry, resident, room)
         }
+        Command::SwapResident { resident, room } => {
+            swap_resident::validate(state, registry, resident, room)
+        }
         Command::Collect { room } => collect::validate(state, registry, room),
         Command::Rush { room } => rush::validate(state, registry, room),
         #[cfg(any(test, feature = "test-support"))]
@@ -135,6 +147,7 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::AssignResident { resident, room } => {
             assign_resident::execute(ctx, resident, room);
         }
+        Command::SwapResident { resident, room } => swap_resident::execute(ctx, resident, room),
         Command::Collect { room } => collect::execute(ctx, room),
         Command::Rush { room } => rush::execute(ctx, room),
         #[cfg(any(test, feature = "test-support"))]
@@ -189,6 +202,18 @@ mod tests {
             Command::AssignResident {
                 resident: ResidentId(4),
                 room: None
+            }
+        );
+    }
+
+    #[test]
+    fn swap_resident_reads_the_documented_json() {
+        let json = r#"{"type": "swap_resident", "resident": 4, "room": 9}"#;
+        assert_eq!(
+            serde_json::from_str::<Command>(json).unwrap(),
+            Command::SwapResident {
+                resident: ResidentId(4),
+                room: RoomId(9)
             }
         );
     }

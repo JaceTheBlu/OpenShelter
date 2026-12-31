@@ -147,9 +147,9 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
-- **Dernières tâches terminées :** T1.30 — Aptitudes compatibles visibles ; T1.31 — Réaffecter depuis la liste des résidents (retours de playtest)
+- **Dernières tâches terminées :** T1.31 — Réaffecter depuis la liste des résidents ; T1.32 — Échange par glisser-déposer (retours de playtest)
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
-- **Prochaine tâche :** T1.32 à T1.34 — retours de playtest (échange par glisser-déposer, mode construction, zoom sur une salle), puis T1.29 — Playtest et équilibrage de la phase 1
+- **Prochaine tâche :** T1.33 et T1.34 — retours de playtest (mode construction, zoom sur une salle), puis T1.29 — Playtest et équilibrage de la phase 1
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
@@ -176,6 +176,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - `Command::TestStartIncident` (et l'erreur `unknown_incident`) n'existe qu'avec la fonction `test-support`, comme `TestAdjustStock` ;
   - le pack `test_minimal` n'a de table d'incidents aléatoires que pour le générateur : un test long qui ne veut pas d'incident aléatoire occupe une autre salle (la cuisine) ;
   - Q-010 (affectation explicite au sas) est ouverte ;
+  - Q-050 (départage des ex aequo d'un échange, T1.32) est ouverte : l'ordre d'affectation n'est pas dans l'état, le plus petit identifiant départage ;
   - Q-009 (remboursement d'une salle de plusieurs modules, destruction des monte-charges) est ouverte ;
   - Q-008 (choix de fusion quand les trois salles dépassent 3 modules, salle conservée) est ouverte ;
   - `crates/core/tests/fixtures/packs/test_minimal/` est le pack de test de référence des tests du core (identifiants `test:*`, mêmes valeurs que `base` à sa création, mais indépendant de l'équilibrage) ;

@@ -197,6 +197,7 @@ mod tests {
             Command::AssignResident { .. } => "assign_resident",
             Command::Collect { .. } => "collect",
             Command::Rush { .. } => "rush",
+            Command::SwapResident { .. } => "swap_resident",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
             Command::TestStartIncident { .. } => "test_start_incident",
         }
@@ -248,6 +249,13 @@ mod tests {
                 Command::AssignResident {
                     resident: ResidentId(3),
                     room: None,
+                },
+            ),
+            (
+                json!({"type": "swap_resident", "resident": 3, "room": 9}),
+                Command::SwapResident {
+                    resident: ResidentId(3),
+                    room: RoomId(9),
                 },
             ),
             (
@@ -344,6 +352,16 @@ mod tests {
                     room: None,
                 },
                 json!({"type": "resident_assigned", "resident": 3, "room": null}),
+            ),
+            (
+                SimEvent::ResidentsSwapped {
+                    resident: ResidentId(5),
+                    room: RoomId(9),
+                    evicted: ResidentId(4),
+                    evicted_to: None,
+                },
+                json!({"type": "residents_swapped", "resident": 5, "room": 9, "evicted": 4,
+                       "evicted_to": null}),
             ),
             (
                 SimEvent::ElevatorBuilt {
@@ -479,7 +497,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 22;
+    const EVENT_TYPES: usize = 23;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -489,6 +507,7 @@ mod tests {
             SimEvent::RoomDestroyed { .. } => "room_destroyed",
             SimEvent::ResidentAssigned { .. } => "resident_assigned",
             SimEvent::ElevatorBuilt { .. } => "elevator_built",
+            SimEvent::ResidentsSwapped { .. } => "residents_swapped",
             SimEvent::RoomReady { .. } => "room_ready",
             SimEvent::ProductionCollected { .. } => "production_collected",
             SimEvent::StorageFull { .. } => "storage_full",

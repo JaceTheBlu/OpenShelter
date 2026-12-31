@@ -18,7 +18,7 @@ use crate::session::BridgeError;
 use crate::snapshot::{optional, optional_units};
 
 /// Names of the queries, in the order of docs/ARCHITECTURE.md § 6.
-pub const QUERY_NAMES: [&str; 26] = [
+pub const QUERY_NAMES: [&str; 27] = [
     "build_cost",
     "is_room_unlocked",
     "elevator_cost",
@@ -45,6 +45,7 @@ pub const QUERY_NAMES: [&str; 26] = [
     "texts",
     "aptitude_fit",
     "assignment_options",
+    "swap_preview",
 ];
 
 /// Runs the query `name` with `args` (a JSON object). `state` is `None` when no game is
@@ -148,6 +149,48 @@ fn game_query(
                 state, registry,
             )))
         }
+        "resident_max_health" => {
+            expect(args, &["resident"])?;
+            let resident = ResidentId(int_arg(args, "resident")?);
+            Ok(optional_units(queries::resident_max_health(
+                state, registry, resident,
+            )))
+        }
+        "cycle_preview" => {
+            expect(args, &["room", "resident"])?;
+            let room = RoomId(int_arg(args, "room")?);
+            let resident = ResidentId(int_arg(args, "resident")?);
+            let cycle = queries::cycle_preview(state, registry, room, resident);
+            Ok(cycle.map_or(Value::Null, |ms| Value::from(ms_to_godot(ms))))
+        }
+        "aptitude_fit" | "assignment_options" | "swap_preview" => {
+            resident_query(name, args, registry, state)
+        }
+        _ => room_query(name, args, registry, state),
+    }
+}
+
+/// Fit of a resident for a room: `{"aptitude": String | null, "value": int | null,
+/// "best": bool}`.
+fn aptitude_fit_to_json(fit: &queries::AptitudeFit) -> Value {
+    let mut entry = Map::new();
+    entry.insert(
+        "aptitude".to_owned(),
+        optional(fit.aptitude.as_ref().map(ContentId::as_str)),
+    );
+    entry.insert("value".to_owned(), optional(fit.value));
+    entry.insert("best".to_owned(), Value::from(fit.best));
+    Value::Object(entry)
+}
+
+/// The queries about a resident and the rooms it could go to (T1.30 to T1.32).
+fn resident_query(
+    name: &str,
+    args: &Map<String, Value>,
+    registry: &Registry,
+    state: &GameState,
+) -> Result<Value, BridgeError> {
+    match name {
         "assignment_options" => {
             expect(args, &["resident"])?;
             let resident = ResidentId(int_arg(args, "resident")?);
@@ -166,20 +209,6 @@ fn game_query(
                 })
                 .collect())
         }
-        "resident_max_health" => {
-            expect(args, &["resident"])?;
-            let resident = ResidentId(int_arg(args, "resident")?);
-            Ok(optional_units(queries::resident_max_health(
-                state, registry, resident,
-            )))
-        }
-        "cycle_preview" => {
-            expect(args, &["room", "resident"])?;
-            let room = RoomId(int_arg(args, "room")?);
-            let resident = ResidentId(int_arg(args, "resident")?);
-            let cycle = queries::cycle_preview(state, registry, room, resident);
-            Ok(cycle.map_or(Value::Null, |ms| Value::from(ms_to_godot(ms))))
-        }
         "aptitude_fit" => {
             expect(args, &["resident", "room"])?;
             let resident = ResidentId(int_arg(args, "resident")?);
@@ -187,21 +216,29 @@ fn game_query(
             Ok(queries::aptitude_fit(state, registry, resident, room)
                 .map_or(Value::Null, |fit| aptitude_fit_to_json(&fit)))
         }
-        _ => room_query(name, args, registry, state),
+        "swap_preview" => {
+            expect(args, &["resident", "room"])?;
+            let resident = ResidentId(int_arg(args, "resident")?);
+            let room = RoomId(int_arg(args, "room")?);
+            Ok(
+                queries::swap_preview(state, registry, resident, room).map_or(
+                    Value::Null,
+                    |swap| {
+                        let mut entry = Map::new();
+                        entry.insert("evicted".to_owned(), Value::from(swap.evicted.0));
+                        entry.insert(
+                            "destination".to_owned(),
+                            optional(swap.destination.map(|room| room.0)),
+                        );
+                        Value::Object(entry)
+                    },
+                ),
+            )
+        }
+        _ => Err(BridgeError::UnknownQuery {
+            name: name.to_owned(),
+        }),
     }
-}
-
-/// Fit of a resident for a room: `{"aptitude": String | null, "value": int | null,
-/// "best": bool}`.
-fn aptitude_fit_to_json(fit: &queries::AptitudeFit) -> Value {
-    let mut entry = Map::new();
-    entry.insert(
-        "aptitude".to_owned(),
-        optional(fit.aptitude.as_ref().map(ContentId::as_str)),
-    );
-    entry.insert("value".to_owned(), optional(fit.value));
-    entry.insert("best".to_owned(), Value::from(fit.best));
-    Value::Object(entry)
 }
 
 /// The queries about one room (argument `room`).
@@ -567,6 +604,24 @@ mod tests {
     }
 
     #[test]
+    fn swap_preview_query() {
+        let mut sim = with_generator();
+        for resident in [3, 4] {
+            sim.apply(Command::AssignResident {
+                resident: ResidentId(resident),
+                room: Some(RoomId(9)),
+            })
+            .unwrap();
+        }
+        let swap = ask(&sim, "swap_preview", &json!({"resident": 5, "room": 9}));
+        // Resident 5 has no room: the resident who leaves goes to the entrance.
+        assert!(swap["evicted"] == json!(3) || swap["evicted"] == json!(4));
+        assert_eq!(swap["destination"], json!(null));
+        let none = ask(&sim, "swap_preview", &json!({"resident": 3, "room": 9}));
+        assert_eq!(none, json!(null));
+    }
+
+    #[test]
     fn every_listed_query_answers() {
         let sim = with_generator();
         for name in QUERY_NAMES {
@@ -583,7 +638,9 @@ mod tests {
                 "text" => json!({"language": "en", "key": "resource.food.name"}),
                 "texts" => json!({"language": "en"}),
                 "resident_max_health" | "assignment_options" => json!({"resident": 3}),
-                "cycle_preview" | "aptitude_fit" => json!({"room": 9, "resident": 3}),
+                "cycle_preview" | "aptitude_fit" | "swap_preview" => {
+                    json!({"room": 9, "resident": 3})
+                }
                 _ => json!({"room": 9}),
             };
             assert!(

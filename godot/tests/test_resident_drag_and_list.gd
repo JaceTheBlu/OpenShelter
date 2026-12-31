@@ -50,17 +50,40 @@ func test_drag_through_the_camera_assigns_the_resident() -> void:
 	assert_eq(room, 9)
 
 
-func test_refused_drop_puts_the_resident_back() -> void:
+func test_drop_on_a_full_room_swaps_with_the_least_fit_resident() -> void:
 	var layer: ResidentLayer = _main.residents()
 	for id: int in [3, 4]:
 		_main.send_command({"type": "assign_resident", "resident": id, "room": 9})
 	_main._process(0.0)
+	var swap: Dictionary = SwapFormat.preview(_main, 5, 9)
+	var evicted: int = swap.get("evicted", -1)
+	assert_true(evicted in [3, 4])
 	var view: ResidentView = layer.resident_view(5)
 	layer.begin_drag(view.position + Vector2(0, -10))
 	var target: Vector2 = Vector2(5.5, 0.5) * ShelterView.CELL
+	layer.drag_to(target)
+	# The card names the resident who would leave, and where it would go (the entrance).
+	assert_eq(
+		layer.card.extra_text(),
+		"Swaps with %s, who goes to: entrance" % SwapFormat.resident_name(_main, evicted)
+	)
 	layer.end_drag(target)
+	_main._process(0.0)
+	var moved: Dictionary = _main.store.residents[5]
+	var room: int = moved.get("room")
+	assert_eq(room, 9)
+	var left: Dictionary = _main.store.residents[evicted]
+	assert_true(left.get("room") == null)
+
+
+func test_drop_outside_a_room_puts_the_resident_back() -> void:
+	var layer: ResidentLayer = _main.residents()
+	var view: ResidentView = layer.resident_view(5)
+	layer.begin_drag(view.position + Vector2(0, -10))
+	layer.drag_to(Vector2(-500, -500))
+	layer.end_drag(Vector2(-500, -500))
 	assert_eq(view.room_id, -1)
-	assert_eq(_main.feed().last_text, "This room is full.")
+	assert_true(view.visible)
 
 
 func test_list_shows_every_resident_and_sorts() -> void:
@@ -126,6 +149,26 @@ func test_selecting_a_resident_in_the_list_reassigns_it() -> void:
 	_main._process(0.0)
 	resident = _main.store.residents[3]
 	assert_true(resident.get("room") == null)
+
+
+func test_dialog_offers_a_swap_with_a_full_room() -> void:
+	for id: int in [3, 4]:
+		_main.send_command({"type": "assign_resident", "resident": id, "room": 9})
+	_main._process(0.0)
+	_main.open_resident_list()
+	var list: ResidentList = _main.screens().find(ResidentList)
+	var dialog: AssignDialog = list.select_resident(5)
+	# The entrance has places; the full generator comes after, as a swap.
+	assert_eq(dialog.offered_rooms(), [1, 9])
+	var evicted: int = SwapFormat.preview(_main, 5, 9).get("evicted", -1)
+	assert_string_contains(
+		dialog.room_text(9), "Swaps with %s" % SwapFormat.resident_name(_main, evicted)
+	)
+	dialog.press(9)
+	_main._process(0.0)
+	var moved: Dictionary = _main.store.residents[5]
+	var room: int = moved.get("room")
+	assert_eq(room, 9)
 
 
 func _to_screen(camera: ShelterCamera, world: Vector2) -> Vector2:

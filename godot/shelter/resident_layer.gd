@@ -91,8 +91,9 @@ func hovered_room() -> int:
 	return _hover
 
 
-## Drops the dragged resident at `point`: assigns it to the room there (`assign_resident`),
-## else, or if the command is refused, puts it back in its room.
+## Drops the dragged resident at `point`: assigns it to the room there (`assign_resident`), or
+## swaps it with the least fit resident of a full room (`swap_resident`, T1.32, when
+## `swap_preview` names one); else, or if the command is refused, puts it back in its room.
 func end_drag(point: Vector2) -> void:
 	var view: ResidentView = _active.get(_held)
 	var id: int = _held
@@ -107,7 +108,10 @@ func end_drag(point: Vector2) -> void:
 	var room_id: int = _shelter.room_at(point)
 	var assigned: bool = false
 	if room_id >= 0 and room_id != view.room_id:
-		assigned = _game.send_command({"type": "assign_resident", "resident": id, "room": room_id})
+		var type: String = "assign_resident"
+		if not SwapFormat.preview(_game, id, room_id).is_empty():
+			type = "swap_resident"
+		assigned = _game.send_command({"type": type, "resident": id, "room": room_id})
 	if not assigned:
 		replace(id)
 
@@ -128,12 +132,16 @@ func _set_hover(room_id: int, view: ResidentView) -> void:
 	_hover = room_id
 	var target: int = room_id if room_id != view.room_id else -1
 	var room: RoomView = _shelter.room_view(target)
+	var swap: String = ""
 	if room != null:
 		var fit: Dictionary = _game.aptitude_fit(view.resident_id, target)
 		var text: String = FitFormat.text(_game.content, fit)
-		room.set_drop_hint(text, FitFormat.color(fit) if not text.is_empty() else UiStyle.TEXT)
+		swap = SwapFormat.text(_game, SwapFormat.preview(_game, view.resident_id, target))
+		room.set_drop_hint(
+			text, FitFormat.color(fit) if fit.get("aptitude") != null else UiStyle.TEXT
+		)
 	if card != null and _held >= 0:
-		card.show_for(_game, view.resident_id, room_id if room_id >= 0 else view.room_id)
+		card.show_for(_game, view.resident_id, room_id if room_id >= 0 else view.room_id, swap)
 
 
 func _on_rooms_updated(changes: Dictionary, full: bool) -> void:

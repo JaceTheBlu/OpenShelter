@@ -437,6 +437,19 @@ pub enum CommandError {
         /// The room.
         room: crate::ids::RoomId,
     },
+    /// The resident is already in the room it should be swapped into (GAME_RULES § 3.3).
+    #[error("the resident is already in room {room:?}")]
+    SameRoom {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// The room has a free place, or an incident lets residents in: a plain assignment is
+    /// enough, there is nothing to swap (GAME_RULES § 3.3).
+    #[error("room {room:?} is not full")]
+    RoomNotFull {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
     /// The room has no production waiting for the collection (GAME_RULES § 4.3).
     #[error("room {room:?} has nothing to collect")]
     NotReady {
@@ -503,6 +516,8 @@ impl CommandError {
             Self::UnknownRoom { .. } => "unknown_room",
             Self::UnknownResident { .. } => "unknown_resident",
             Self::RoomFull { .. } => "room_full",
+            Self::SameRoom { .. } => "same_room",
+            Self::RoomNotFull { .. } => "room_not_full",
             Self::NotUpgradable { .. } => "not_upgradable",
             Self::MaxLevel { .. } => "max_level",
             Self::NotDestructible { .. } => "not_destructible",

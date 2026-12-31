@@ -180,3 +180,11 @@ Format :
 - Options envisagées : confirmer, ou fixer d'autres valeurs (seuil du rapport, pause de la simulation, seuil d'alerte des ressources, plusieurs emplacements de sauvegarde).
 - Réponse :
 - Reporté dans :
+
+## Q-050 — Échange par glisser-déposer : départage des résidents ex aequo
+- Statut : open
+- Posée par : T1.32 (2026-12-31)
+- Contexte : la demande du porteur du projet pour T1.32 départage les résidents ex aequo d'une salle pleine (même valeur de l'aptitude de la salle) par « le plus récemment affecté, puis le plus petit identifiant ». L'état ne garde pas l'ordre ni l'heure des affectations (`Room::residents` est un ensemble trié par identifiant) : le garder ajouterait un champ à `GameState`, donc `save_version` 2, une migration et une fixture de sauvegarde. Choix provisoire appliqué (`docs/GAME_RULES.md` § 3.3) : à égalité, le plus petit identifiant seulement.
+- Options envisagées : garder ce choix ; ou enregistrer l'instant d'affectation de chaque résident (nouveau champ sauvegardé, `save_version` 2, migration qui met 0 aux résidents existants) pour départager par le plus récemment affecté.
+- Réponse :
+- Reporté dans :

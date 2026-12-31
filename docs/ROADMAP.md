@@ -156,7 +156,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.29 | Playtest et équilibrage de la phase 1 [CONCEPTION] | T1.26 | todo |
 | T1.30 | Aptitudes compatibles visibles (retour de playtest) | T1.24 | done |
 | T1.31 | Réaffecter depuis la liste des résidents (retour de playtest) | T1.30 | done |
-| T1.32 | Échange par glisser-déposer (retour de playtest) | T1.31 | todo |
+| T1.32 | Échange par glisser-déposer (retour de playtest) | T1.31 | done |
 | T1.33 | Menu de construction séparé (retour de playtest) | T1.22 | todo |
 | T1.34 | Clic sur une salle : zoom et infos (retour de playtest) | T1.23 | todo |
 
@@ -305,6 +305,8 @@ Demandés par le porteur du projet après l'essai de l'APK de T1.28. Critères c
 - **Réalisé T1.30 :** requête du core `queries::aptitude_fit` (aptitude principale de la salle, valeur effective du résident, meilleure aptitude au sens du moral, GAME_RULES § 3.4) et requête `aptitude_fit` du pont ; `FitFormat` (abréviation + valeur, vert si meilleure aptitude, ambre sinon) ; panneau de salle (ligne « Aptitude » et valeur de chaque résident), liste des résidents (aptitude de la salle mise en évidence, colonne « Poste » triable, légende), carte du résident pendant le glisser (`DragCard`, en bas au centre) et badge de la salle survolée (`RoomView.set_drop_hint`) ; tests Rust et GUT.
 
 - **Réalisé T1.31 :** requête du core `queries::assignment_options` (salles où `AssignResident` passerait maintenant, sauf la salle du résident, avec résidents, capacité et compatibilité ; meilleure valeur d'abord, une salle sans aptitude en dernier, puis meilleure aptitude, puis identifiant) et requête `assignment_options` du pont ; `AssignDialog` ouvert par la sélection d'une ligne de `ResidentList` (une salle par bouton, « Désaffecter », « Annuler ») ; tests Rust et GUT.
+
+- **Réalisé T1.32 :** règle dans `docs/GAME_RULES.md` § 3.3 (« Échange ») ; commande `SwapResident` (`commands/swap_resident.rs`, erreurs `same_room` et `room_not_full` en plus de `unknown_resident`, `unknown_room`, `room_full`, événement `ResidentsSwapped`), requête `queries::swap_preview` et requête du pont, conversions et test de propriété ; lâcher sur une salle pleine échange, la carte du glisser nomme le résident évincé et sa destination, `AssignDialog` propose les échanges ; départage des ex aequo par le plus petit identifiant seulement (l'ordre d'affectation n'est pas dans l'état, Q-050) ; tests Rust (valeurs à la main) et GUT.
 
 **Fin de phase 1 :** toutes les lignes « Phase 1 » de `docs/PARITY.md` sont `done`. Tag `v0.1.0`.
 
