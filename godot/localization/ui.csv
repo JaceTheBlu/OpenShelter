@@ -1,3 +1,5 @@
 keys,en,fr
 ui.main.game_time,Game time: %s,Temps de jeu : %s
 ui.data_error_screen.title,The content packs contain errors. Fix them and start the game again.,Les packs de contenu contiennent des erreurs. Corrigez-les puis relancez le jeu.
+ui.room.name_level,%s  L%d,%s  N%d
+ui.room.residents_count,%d/%d,%d/%d

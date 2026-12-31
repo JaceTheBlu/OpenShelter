@@ -1,0 +1,130 @@
+class_name Content
+extends RefCounted
+## Loaded content for the display: definitions (`SimulationBridge.get_definitions()`) indexed by
+## identifier, textures of the packs and translations of their texts.
+##
+## The assets are read from the packs directory on the disk (outside `res://`), relative to the
+## directory of their pack (`dir` of the definitions). A missing asset gives `null`: the views
+## draw a plain placeholder instead. Contains no game rule.
+
+var definitions: Dictionary = {}
+var rules: Dictionary = {}
+
+var _packs_dir: String = ""
+var _pack_dirs: Dictionary = {}
+## Definitions by identifier, for `rooms`, `resources` and `incidents`.
+var _indexes: Dictionary = {}
+var _textures: Dictionary = {}
+var _translations: Array[Translation] = []
+
+
+## Indexes `defs` (from `get_definitions()`); `packs_dir` is a file system path.
+func _init(defs: Dictionary, packs_dir: String) -> void:
+	definitions = defs
+	rules = defs.get("rules", {})
+	_packs_dir = packs_dir
+	for pack: Dictionary in defs.get("packs", []):
+		_pack_dirs[pack.get("id", "")] = pack.get("dir", "")
+	for kind: String in ["rooms", "resources", "incidents"]:
+		var index: Dictionary = {}
+		for entry: Dictionary in defs.get(kind, []):
+			index[entry.get("id", "")] = entry
+		_indexes[kind] = index
+
+
+## Definition of room type `id` (`{}` if unknown).
+func room_def(id: String) -> Dictionary:
+	var index: Dictionary = _indexes.get("rooms", {})
+	return index.get(id, {})
+
+
+## Room types, in identifier order.
+func room_defs() -> Array:
+	return definitions.get("rooms", [])
+
+
+## Definition of resource `id` (`{}` if unknown).
+func resource_def(id: String) -> Dictionary:
+	var index: Dictionary = _indexes.get("resources", {})
+	return index.get(id, {})
+
+
+## Resources, in identifier order.
+func resource_defs() -> Array:
+	return definitions.get("resources", [])
+
+
+## Aptitudes, in identifier order.
+func aptitude_defs() -> Array:
+	return definitions.get("aptitudes", [])
+
+
+## Definition of incident type `id` (`{}` if unknown).
+func incident_def(id: String) -> Dictionary:
+	var index: Dictionary = _indexes.get("incidents", {})
+	return index.get(id, {})
+
+
+## Translated name of a definition (its `name_key`), or its identifier without a key.
+func display_name(def: Dictionary) -> String:
+	var key: String = def.get("name_key", "")
+	if key.is_empty():
+		return def.get("id", "")
+	return TranslationServer.translate(key)
+
+
+## Sprite of room type `id` at `level` (1 to 3) and `modules` (1 to 3); `null` if missing.
+func room_texture(id: String, level: int, modules: int) -> Texture2D:
+	var def: Dictionary = room_def(id)
+	var by_level: Array = def.get("sprites", [])
+	if level < 1 or level > by_level.size():
+		return null
+	var by_width: Array = by_level[level - 1]
+	if by_width.is_empty():
+		return null
+	var path: String = by_width[clampi(modules, 1, by_width.size()) - 1]
+	var pack: String = def.get("pack", "")
+	return texture(pack, path)
+
+
+## Icon of a definition (its `icon` path in its pack); `null` if missing.
+func icon(def: Dictionary) -> Texture2D:
+	var pack: String = def.get("pack", "")
+	var path: String = def.get("icon", "")
+	return texture(pack, path)
+
+
+## Texture at `path`, relative to the directory of pack `pack`; `null` if it cannot be read.
+func texture(pack: String, path: String) -> Texture2D:
+	if path.is_empty():
+		return null
+	var pack_dir: String = _pack_dirs.get(pack, pack)
+	var full: String = _packs_dir.path_join(pack_dir).path_join(path)
+	if _textures.has(full):
+		return _textures[full]
+	var image: Image = Image.load_from_file(full) if FileAccess.file_exists(full) else null
+	var result: Texture2D = ImageTexture.create_from_image(image) if image != null else null
+	_textures[full] = result
+	return result
+
+
+## Adds the texts of the packs to the `TranslationServer`: `texts` maps each language to the
+## `{key: text}` dictionary of the `texts` query.
+func install_translations(texts: Dictionary) -> void:
+	remove_translations()
+	for language: String in texts:
+		var translation: Translation = Translation.new()
+		translation.locale = language
+		var entries: Dictionary = texts[language]
+		for key: String in entries:
+			var text: String = entries[key]
+			translation.add_message(key, text)
+		TranslationServer.add_translation(translation)
+		_translations.append(translation)
+
+
+## Removes the translations added by `install_translations`.
+func remove_translations() -> void:
+	for translation: Translation in _translations:
+		TranslationServer.remove_translation(translation)
+	_translations.clear()

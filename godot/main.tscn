@@ -1,11 +1,26 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1_script"]
+[ext_resource type="Script" path="res://shelter/shelter_view.gd" id="2_shelter"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
 
-[node name="GameTimeLabel" type="Label" parent="."]
+[node name="World" type="Node2D" parent="."]
+
+[node name="Shelter" type="Node2D" parent="World"]
+script = ExtResource("2_shelter")
+
+[node name="Rooms" type="Node2D" parent="World/Shelter"]
+
+[node name="Elevators" type="Node2D" parent="World/Shelter"]
+
+[node name="Camera" type="Camera2D" parent="World"]
+position = Vector2(640, 260)
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="GameTimeLabel" type="Label" parent="Hud"]
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 400.0

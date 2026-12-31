@@ -4,7 +4,8 @@ extends Node
 ##
 ## Loads the packs at start. On error, shows the data error screen; otherwise starts a game and
 ## sends its full snapshot, then every frame advances it, sends its events and the incremental
-## snapshot (docs/PERFORMANCE.md § 5) through `GameEvents`, and shows the elapsed game time.
+## snapshot (docs/PERFORMANCE.md § 5) through `GameEvents`. The views read the last snapshots in
+## `store` and act through `send_command`, `ask` and `room_detail`.
 
 const DATA_ERROR_SCREEN: PackedScene = preload("res://ui/data_error_screen.tscn")
 const MS_PER_SECOND: int = 1000
@@ -13,27 +14,39 @@ const SECONDS_PER_HOUR: int = 3600
 
 ## Directory of the packs (one sub-directory per pack), as a `res://` or file system path.
 @export var packs_path: String = "res://../packs"
+## Seed of a new game; a negative value draws one at random.
+@export var game_seed: int = -1
+
+## Loaded content (definitions, textures, texts); `null` if the packs could not be loaded.
+var content: Content
+## Last snapshots received from the bridge.
+var store: SnapshotStore = SnapshotStore.new()
 
 var _bridge: SimulationBridge = SimulationBridge.new()
 ## Real time not yet sent to the simulation (less than a millisecond).
 var _pending_ms: float = 0.0
 var _shown_seconds: int = -1
 
-@onready var _game_time_label: Label = $GameTimeLabel
+@onready var _shelter: ShelterView = $World/Shelter
+@onready var _game_time_label: Label = $Hud/GameTimeLabel
 
 
 func _ready() -> void:
-	var errors: Array = _bridge.load_packs(ProjectSettings.globalize_path(packs_path))
+	var packs_dir: String = ProjectSettings.globalize_path(packs_path)
+	var errors: Array = _bridge.load_packs(packs_dir)
 	if not errors.is_empty():
 		_show_data_errors(errors)
 		return
-	var seed_generator: RandomNumberGenerator = RandomNumberGenerator.new()
-	seed_generator.randomize()
-	_bridge.new_game(seed_generator.randi())
-	GameEvents.game_started.emit()
-	var snapshot: Dictionary = _bridge.get_snapshot()
-	GameEvents.snapshot_received.emit(snapshot)
-	_show_game_time(snapshot)
+	content = Content.new(_bridge.get_definitions(), packs_dir)
+	content.install_translations(_pack_texts())
+	_shelter.setup(self)
+	_shelter.room_clicked.connect(_on_room_clicked)
+	_start_new_game()
+
+
+func _exit_tree() -> void:
+	if content != null:
+		content.remove_translations()
 
 
 func _process(delta: float) -> void:
@@ -44,6 +57,7 @@ func _process(delta: float) -> void:
 	for event: Dictionary in _bridge.drain_events():
 		GameEvents.sim_event_received.emit(event)
 	var changes: Dictionary = _bridge.get_changes()
+	store.apply(changes)
 	GameEvents.changes_received.emit(changes)
 	_show_game_time(changes)
 
@@ -53,11 +67,78 @@ func is_game_running() -> bool:
 	return is_processing()
 
 
+## Applies `command` (`{"type": …}`); on refusal, reports the error code through
+## `GameEvents.command_failed`. Returns `true` if the command was applied.
+func send_command(command: Dictionary) -> bool:
+	var answer: Dictionary = _bridge.apply(command)
+	var ok: bool = answer.get("ok", false)
+	if not ok:
+		var code: String = answer.get("error", "")
+		GameEvents.command_failed.emit(code)
+	return ok
+
+
+## Value of the query `query_name` of the core with `args`, or `null` if it failed.
+func ask(query_name: String, args: Dictionary = {}) -> Variant:
+	var answer: Dictionary = _bridge.query(query_name, args)
+	var ok: bool = answer.get("ok", false)
+	if not ok:
+		push_warning("query %s: %s" % [query_name, answer.get("error", "")])
+		return null
+	return answer.get("value")
+
+
+## Detail of room `room_id` for its panel (`{}` if it does not exist).
+func room_detail(room_id: int) -> Dictionary:
+	return _bridge.get_room(room_id)
+
+
+## View of the shelter (for the tests).
+func shelter() -> ShelterView:
+	return _shelter
+
+
+func _start_new_game() -> void:
+	var game_seed_value: int = game_seed
+	if game_seed_value < 0:
+		var seed_generator: RandomNumberGenerator = RandomNumberGenerator.new()
+		seed_generator.randomize()
+		game_seed_value = seed_generator.randi()
+	_bridge.new_game(game_seed_value)
+	GameEvents.game_started.emit()
+	_send_snapshot()
+
+
+func _send_snapshot() -> void:
+	var snapshot: Dictionary = _bridge.get_snapshot()
+	store.reset(snapshot)
+	GameEvents.snapshot_received.emit(snapshot)
+	_show_game_time(snapshot)
+
+
+## Texts of the packs in each of their languages, for `Content.install_translations`.
+func _pack_texts() -> Dictionary:
+	var texts: Dictionary = {}
+	for language: String in content.definitions.get("languages", []):
+		var entries: Variant = ask("texts", {"language": language})
+		if entries is Dictionary:
+			texts[language] = entries
+	return texts
+
+
+func _on_room_clicked(room_id: int) -> void:
+	var room: Dictionary = store.rooms.get(room_id, {})
+	if room.get("state", "") == "ready":
+		send_command({"type": "collect", "room": room_id})
+	else:
+		GameEvents.room_selected.emit(room_id)
+
+
 func _show_data_errors(errors: Array) -> void:
 	set_process(false)
 	_game_time_label.hide()
 	var screen: DataErrorScreen = DATA_ERROR_SCREEN.instantiate()
-	add_child(screen)
+	$Hud.add_child(screen)
 	screen.show_errors(errors)
 	GameEvents.packs_load_failed.emit(errors)
 

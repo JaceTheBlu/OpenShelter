@@ -1,0 +1,176 @@
+class_name RoomView
+extends Node2D
+## One room of the cross-section view, bound to a room identifier (docs/ARCHITECTURE.md § 7).
+##
+## Draws the sprite of the room type at its level and width (a plain rectangle if the pack has
+## none), its name, its residents, the progress of its cycle and markers for a ready production
+## or a disabled room. Every value comes from the snapshot: it computes no rule.
+
+const BACKGROUND: Color = Color(0.16, 0.18, 0.21)
+const BORDER: Color = Color(0.05, 0.06, 0.07)
+const TEXT_COLOR: Color = Color(1.0, 1.0, 1.0)
+const TEXT_OUTLINE: Color = Color(0.0, 0.0, 0.0)
+const READY_COLOR: Color = Color(0.98, 0.82, 0.25)
+const PROGRESS_COLOR: Color = Color(0.36, 0.8, 0.45)
+const PROGRESS_BACK: Color = Color(0.0, 0.0, 0.0, 0.55)
+const UNPOWERED_SHADE: Color = Color(0.0, 0.0, 0.05, 0.6)
+const PADDING: float = 6.0
+const PROGRESS_HEIGHT: float = 6.0
+const FONT_SIZE: int = 18
+const READY_SIZE: float = 34.0
+
+## Identifier of the room shown.
+var room_id: int = 0
+## Size of the room in pixels.
+var size: Vector2 = Vector2.ZERO
+## Def, level and modules of the sprite shown, to reload it only when they change.
+var _sprite_key: String = ""
+var _progress: float = -1.0
+
+var _sprite: Sprite2D = Sprite2D.new()
+var _name_label: Label = Label.new()
+var _count_label: Label = Label.new()
+var _progress_back: ColorRect = ColorRect.new()
+var _progress_fill: ColorRect = ColorRect.new()
+var _ready_marker: Panel = Panel.new()
+var _ready_icon: TextureRect = TextureRect.new()
+var _unpowered: ColorRect = ColorRect.new()
+
+
+func _init() -> void:
+	_sprite.centered = false
+	add_child(_sprite)
+	_unpowered.color = UNPOWERED_SHADE
+	_unpowered.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_unpowered)
+	for label: Label in [_name_label, _count_label]:
+		label.add_theme_font_size_override("font_size", FONT_SIZE)
+		label.add_theme_color_override("font_color", TEXT_COLOR)
+		label.add_theme_color_override("font_outline_color", TEXT_OUTLINE)
+		label.add_theme_constant_override("outline_size", 4)
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(label)
+	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_progress_back.color = PROGRESS_BACK
+	_progress_fill.color = PROGRESS_COLOR
+	for rect: ColorRect in [_progress_back, _progress_fill]:
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(rect)
+	_build_ready_marker()
+
+
+## Shows `room` (a `Salle` dictionary of the snapshot) with the definitions of `content`,
+## `cell` being the size of one grid cell in pixels.
+func show_room(room: Dictionary, content: Content, cell: Vector2) -> void:
+	room_id = room.get("id", 0)
+	var column: int = room.get("column", 0)
+	var floor_index: int = room.get("floor", 0)
+	var width: int = room.get("width", 1)
+	position = Vector2(column * cell.x, floor_index * cell.y)
+	size = Vector2(width * cell.x, cell.y)
+	_show_sprite(room, content)
+	var def_id: String = room.get("def", "")
+	var def: Dictionary = content.room_def(def_id)
+	var level: int = room.get("level", 1)
+	_name_label.text = tr("ui.room.name_level") % [content.display_name(def), level]
+	_show_count(room)
+	_layout()
+	var state: String = room.get("state", "idle")
+	var powered: bool = room.get("powered", true)
+	_ready_marker.visible = state == "ready"
+	_unpowered.visible = not powered
+	var production: Variant = def.get("production")
+	if _ready_marker.visible and production is Dictionary:
+		var production_def: Dictionary = production
+		var resource_id: String = production_def.get("resource", "")
+		_ready_icon.texture = content.icon(content.resource_def(resource_id))
+	if state != "producing":
+		set_progress(-1.0)
+
+
+## Shows the progress of the cycle, from 0 to 1; a negative value hides the bar.
+func set_progress(ratio: float) -> void:
+	if is_equal_approx(ratio, _progress):
+		return
+	_progress = ratio
+	_progress_back.visible = ratio >= 0.0
+	_progress_fill.visible = ratio >= 0.0
+	_progress_fill.size.x = (size.x - 2.0 * PADDING) * clampf(ratio, 0.0, 1.0)
+
+
+## `true` if `point` (in the coordinates of the parent) is inside the room.
+func contains(point: Vector2) -> bool:
+	return Rect2(position, size).has_point(point)
+
+
+## `true` if the ready marker is shown (a production waits for its collection).
+func is_ready_shown() -> bool:
+	return _ready_marker.visible
+
+
+## Text of the name label (for the tests).
+func title() -> String:
+	return _name_label.text
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND)
+	draw_rect(Rect2(Vector2.ZERO, size), BORDER, false, 2.0)
+
+
+func _show_sprite(room: Dictionary, content: Content) -> void:
+	var def_id: String = room.get("def", "")
+	var level: int = room.get("level", 1)
+	var modules: int = room.get("modules", 1)
+	var key: String = "%s/%d/%d" % [def_id, level, modules]
+	if key == _sprite_key:
+		return
+	_sprite_key = key
+	_sprite.texture = content.room_texture(def_id, level, modules)
+	queue_redraw()
+
+
+func _show_count(room: Dictionary) -> void:
+	var residents: Array = room.get("residents", [])
+	var capacity: Variant = room.get("capacity")
+	if capacity == null:
+		_count_label.text = str(residents.size())
+	else:
+		_count_label.text = tr("ui.room.residents_count") % [residents.size(), capacity]
+
+
+func _layout() -> void:
+	if _sprite.texture != null:
+		_sprite.scale = size / _sprite.texture.get_size()
+	_unpowered.size = size
+	_name_label.position = Vector2(PADDING, PADDING)
+	_name_label.size = Vector2(size.x * 0.7, FONT_SIZE + 8)
+	_count_label.position = Vector2(size.x * 0.7 - PADDING, PADDING)
+	_count_label.size = Vector2(size.x * 0.3, FONT_SIZE + 8)
+	var bar_y: float = size.y - PADDING - PROGRESS_HEIGHT
+	_progress_back.position = Vector2(PADDING, bar_y)
+	_progress_back.size = Vector2(size.x - 2.0 * PADDING, PROGRESS_HEIGHT)
+	_progress_fill.position = _progress_back.position
+	_progress_fill.size.y = PROGRESS_HEIGHT
+	_ready_marker.position = Vector2((size.x - READY_SIZE) / 2.0, size.y / 2.0 - READY_SIZE / 2.0)
+	queue_redraw()
+
+
+func _build_ready_marker() -> void:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = READY_COLOR
+	style.set_corner_radius_all(int(READY_SIZE / 2.0))
+	style.set_border_width_all(2)
+	style.border_color = BORDER
+	_ready_marker.add_theme_stylebox_override("panel", style)
+	_ready_marker.size = Vector2(READY_SIZE, READY_SIZE)
+	_ready_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ready_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_ready_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_ready_icon.position = Vector2(5, 5)
+	_ready_icon.size = Vector2(READY_SIZE - 10, READY_SIZE - 10)
+	_ready_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ready_marker.add_child(_ready_icon)
+	_ready_marker.visible = false
+	add_child(_ready_marker)

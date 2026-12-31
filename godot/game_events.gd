@@ -13,3 +13,7 @@ signal snapshot_received(snapshot: Dictionary)
 signal changes_received(changes: Dictionary)
 ## The simulation produced `event` (`{"type": "…", …}`, docs/ARCHITECTURE.md § 3.5).
 signal sim_event_received(event: Dictionary)
+## The player's command was refused by the core; `code` is its error code (`error.<code>`).
+signal command_failed(code: String)
+## The player selected room `room_id` (to open its panel).
+signal room_selected(room_id: int)
