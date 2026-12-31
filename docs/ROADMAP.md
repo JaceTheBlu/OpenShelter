@@ -140,7 +140,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.14 | Déblocages par population | T1.02 | done |
 | T1.15 | Sauvegarde et chargement | T1.13, T1.14 | done |
 | T1.16 | Progression hors ligne | T1.15 | done |
-| T1.17 | Pont : méthodes complètes et instantané incrémental | T1.16, T0.11 | todo |
+| T1.17 | Pont : méthodes complètes et instantané incrémental | T1.16, T0.11 | done |
 | T1.18 | Vue de l'abri (rendu des salles) | T1.17, T0.13 | todo |
 | T1.19 | Caméra (déplacement, zoom) | T1.18 | todo |
 | T1.20 | Rendu et déplacement des résidents | T1.18 | todo |
@@ -238,6 +238,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 ### T1.17 — Pont complet
 - **Fichiers :** `crates/godot/src/*`.
 - **Acceptation :** toutes les méthodes de `docs/ARCHITECTURE.md` § 6 ; instantané incrémental (`docs/PERFORMANCE.md` § 5) ; tests Rust des conversions pour chaque `Command` et chaque `SimEvent` ; test GUT de chaque méthode.
+- **Réalisé :** `catch_up`, `get_changes` (instantané incrémental par comparaison avec le dernier envoi, `tracker.rs`), `get_room`, `query` (15 requêtes), `get_definitions` ; `get_snapshot` complet (salles, monte-charges, résidents, incidents et raid, stocks et capacités, population, progression). Formats dans `docs/ARCHITECTURE.md` § 6. `main.gd` appelle `get_changes()` à chaque frame. Requêtes que l'interface demandera mais que le core n'a pas encore : liste « Manques pour l'interface » de `docs/ARCHITECTURE.md` § 6, à ajouter au core par les tâches d'interface concernées (T1.20 à T1.25).
 
 ### T1.18 à T1.26 — Interface
 Critères communs : aucune règle de jeu dans `godot/` (uniquement des appels au pont), tous les textes via `tr()`, utilisable à la souris et au toucher, checklist `docs/QUALITY.md` § 5.

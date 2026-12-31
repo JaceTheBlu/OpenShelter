@@ -1,0 +1,363 @@
+//! Incremental snapshot (docs/PERFORMANCE.md § 5): what changed since the last snapshot.
+//!
+//! The [`Tracker`] keeps the last values sent to the display and compares them with the
+//! running game: only the rooms, elevators, residents and incidents that changed are
+//! converted. The comparison is done on the core values, before any conversion, so an
+//! unchanged entity costs no allocation. Plain Rust, tested by `cargo test`; contains no
+//! game rule (it only compares values).
+
+use std::collections::BTreeMap;
+
+use openshelter_core::GameState;
+use openshelter_core::data::Registry;
+use openshelter_core::ids::{ContentId, ElevatorId, ResidentId, RoomId};
+use openshelter_core::model::{Elevator, Incident, Resident, Room};
+use serde_json::{Map, Value};
+
+use crate::snapshot;
+
+/// What the display already knows of a room, except the progress of its cycle (sent
+/// apart, in `progress`, because it changes at every step).
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct RoomSeen {
+    def: ContentId,
+    floor: u8,
+    column: u8,
+    modules: u8,
+    level: u8,
+    state: &'static str,
+    powered: bool,
+    residents: Vec<ResidentId>,
+    incident: Option<ContentId>,
+}
+
+impl RoomSeen {
+    fn of(room: &Room, state: &GameState) -> Self {
+        Self {
+            def: room.def().clone(),
+            floor: room.floor(),
+            column: room.column(),
+            modules: room.modules(),
+            level: room.level(),
+            state: snapshot::room_state_name(room.state()),
+            powered: room.is_powered(),
+            residents: room.residents().iter().copied().collect(),
+            incident: state.incident(room.id()).map(|i| i.def().clone()),
+        }
+    }
+
+    fn matches(&self, room: &Room, state: &GameState) -> bool {
+        self.def == *room.def()
+            && self.floor == room.floor()
+            && self.column == room.column()
+            && self.modules == room.modules()
+            && self.level == room.level()
+            && self.state == snapshot::room_state_name(room.state())
+            && self.powered == room.is_powered()
+            && self.residents.iter().eq(room.residents().iter())
+            && self.incident.as_ref() == state.incident(room.id()).map(Incident::def)
+    }
+}
+
+/// Last values sent to the display. A new tracker knows nothing: its first
+/// [`Tracker::changes`] lists everything (a full snapshot).
+#[derive(Debug, Default)]
+pub struct Tracker {
+    rooms: BTreeMap<RoomId, RoomSeen>,
+    elevators: BTreeMap<ElevatorId, Elevator>,
+    residents: BTreeMap<ResidentId, Resident>,
+    incidents: BTreeMap<RoomId, Incident>,
+}
+
+/// Identifiers of the entities of one kind that changed (or appeared), and of those that
+/// disappeared.
+struct Diff<K> {
+    changed: Vec<K>,
+    removed: Vec<K>,
+}
+
+/// What changed, by kind of entity (incidents by room).
+struct Diffs {
+    rooms: Diff<RoomId>,
+    elevators: Diff<ElevatorId>,
+    residents: Diff<ResidentId>,
+    incidents: Diff<RoomId>,
+}
+
+impl Tracker {
+    /// Snapshot of what changed in `state` since the last call, then remembers `state`.
+    ///
+    /// Format (docs/ARCHITECTURE.md § 6): the fields of [`snapshot::header`], then for
+    /// `rooms`, `elevators`, `residents` and `incidents` the list of the changed or new
+    /// entities and `removed_<kind>` the identifiers of those gone (incidents: their
+    /// room), and `progress`, the cycle progress of every producing room.
+    pub fn changes(&mut self, state: &GameState, registry: &Registry) -> Value {
+        let Diffs {
+            rooms,
+            elevators,
+            residents,
+            incidents,
+        } = self.compare(state);
+        let mut out = snapshot::header(state, registry);
+        let room_json = |id: &RoomId| {
+            state
+                .room(*id)
+                .map(|room| snapshot::room_to_json(state, registry, room))
+        };
+        insert(&mut out, "rooms", &rooms, room_json, |id| id.0);
+        let elevator_json = |id: &ElevatorId| state.elevator(*id).map(snapshot::elevator_to_json);
+        insert(&mut out, "elevators", &elevators, elevator_json, |id| id.0);
+        let resident_json = |id: &ResidentId| {
+            state
+                .resident(*id)
+                .map(|resident| snapshot::resident_to_json(state, registry, resident))
+        };
+        insert(&mut out, "residents", &residents, resident_json, |id| id.0);
+        let incident_json = |id: &RoomId| {
+            state
+                .incident(*id)
+                .map(|incident| snapshot::incident_to_json(*id, incident))
+        };
+        insert(&mut out, "incidents", &incidents, incident_json, |id| id.0);
+        let progress: Vec<Value> = state
+            .rooms()
+            .filter_map(snapshot::progress_to_json)
+            .collect();
+        out.insert("progress".to_owned(), Value::Array(progress));
+        Value::Object(out)
+    }
+
+    /// Compares every entity of `state` with what was sent, and remembers `state`.
+    fn compare(&mut self, state: &GameState) -> Diffs {
+        let rooms = diff(
+            &mut self.rooms,
+            state.rooms().map(|room| (room.id(), room)),
+            |seen, room| seen.matches(room, state),
+            |room| RoomSeen::of(room, state),
+        );
+        let elevators = diff(
+            &mut self.elevators,
+            state.elevators().map(|elevator| (elevator.id(), elevator)),
+            |seen, elevator| seen == *elevator,
+            |elevator| (*elevator).clone(),
+        );
+        let residents = diff(
+            &mut self.residents,
+            state.residents().map(|resident| (resident.id(), resident)),
+            |seen, resident| seen == *resident,
+            |resident| (*resident).clone(),
+        );
+        let incidents = diff(
+            &mut self.incidents,
+            state.incidents(),
+            |seen, incident| seen == *incident,
+            |incident| (*incident).clone(),
+        );
+        Diffs {
+            rooms,
+            elevators,
+            residents,
+            incidents,
+        }
+    }
+}
+
+/// Compares `seen` with `current`, updates `seen` and returns what changed. `same` tells
+/// whether a value is unchanged, `keep` makes the value to remember.
+fn diff<K: Ord + Copy, S, C>(
+    seen: &mut BTreeMap<K, S>,
+    current: impl Iterator<Item = (K, C)>,
+    same: impl Fn(&S, &C) -> bool,
+    keep: impl Fn(&C) -> S,
+) -> Diff<K> {
+    let mut changed = Vec::new();
+    let mut present = Vec::new();
+    for (id, value) in current {
+        present.push(id);
+        if seen.get(&id).is_some_and(|old| same(old, &value)) {
+            continue;
+        }
+        seen.insert(id, keep(&value));
+        changed.push(id);
+    }
+    // `current` comes from a `BTreeMap`: `present` is sorted.
+    let mut removed = Vec::new();
+    seen.retain(|id, _| {
+        let kept = present.binary_search(id).is_ok();
+        if !kept {
+            removed.push(*id);
+        }
+        kept
+    });
+    Diff { changed, removed }
+}
+
+/// Adds `<kind>` (the changed entities, converted by `to_json`) and `removed_<kind>` (the
+/// identifiers, converted by `raw`) to `out`.
+fn insert<K>(
+    out: &mut Map<String, Value>,
+    kind: &str,
+    diff: &Diff<K>,
+    to_json: impl Fn(&K) -> Option<Value>,
+    raw: impl Fn(&K) -> u32,
+) {
+    let changed: Vec<Value> = diff.changed.iter().filter_map(to_json).collect();
+    let removed: Vec<Value> = diff.removed.iter().map(|id| Value::from(raw(id))).collect();
+    out.insert(kind.to_owned(), Value::Array(changed));
+    out.insert(format!("removed_{kind}"), Value::Array(removed));
+}
+
+#[cfg(test)]
+mod tests {
+    use openshelter_core::test_support::{fixture_sim, id};
+    use openshelter_core::units::Ms;
+    use openshelter_core::{Command, Simulation};
+    use serde_json::json;
+
+    use super::*;
+
+    fn changes(tracker: &mut Tracker, sim: &Simulation) -> Value {
+        tracker.changes(sim.state(), sim.registry())
+    }
+
+    fn ids(changes: &Value, kind: &str) -> Vec<u64> {
+        changes[kind]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|entry| entry.get("id").unwrap_or(&entry["room"]).as_u64().unwrap())
+            .collect()
+    }
+
+    fn removed(changes: &Value, kind: &str) -> Vec<u64> {
+        let key = format!("removed_{kind}");
+        changes[key.as_str()]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|id| id.as_u64().unwrap())
+            .collect()
+    }
+
+    fn build_generator(sim: &mut Simulation) {
+        // test_minimal: the first room built gets the identifier 9.
+        sim.apply(Command::BuildRoom {
+            def: id("test:generator"),
+            floor: 0,
+            column: 4,
+        })
+        .unwrap();
+    }
+
+    #[test]
+    fn first_changes_list_everything() {
+        let sim = fixture_sim("test_minimal");
+        let first = changes(&mut Tracker::default(), &sim);
+        // New game: the entrance (1), the elevator (2) and 6 residents (3 to 8).
+        assert_eq!(ids(&first, "rooms"), [1]);
+        assert_eq!(ids(&first, "elevators"), [2]);
+        assert_eq!(ids(&first, "residents"), [3, 4, 5, 6, 7, 8]);
+        assert_eq!(ids(&first, "incidents"), Vec::<u64>::new());
+        assert_eq!(first["progress"], json!([]));
+        for kind in ["rooms", "elevators", "residents", "incidents"] {
+            assert_eq!(removed(&first, kind), Vec::<u64>::new(), "{kind}");
+        }
+    }
+
+    #[test]
+    fn unchanged_game_gives_only_the_header() {
+        let mut sim = fixture_sim("test_minimal");
+        let mut tracker = Tracker::default();
+        changes(&mut tracker, &sim);
+        sim.advance(Ms::from_millis(500));
+        let next = changes(&mut tracker, &sim);
+        assert_eq!(next["time_ms"], json!(500));
+        for kind in ["rooms", "elevators", "residents", "incidents"] {
+            assert_eq!(ids(&next, kind), Vec::<u64>::new(), "{kind}");
+        }
+    }
+
+    #[test]
+    fn built_room_is_the_only_change() {
+        let mut sim = fixture_sim("test_minimal");
+        let mut tracker = Tracker::default();
+        changes(&mut tracker, &sim);
+        build_generator(&mut sim);
+        let next = changes(&mut tracker, &sim);
+        assert_eq!(ids(&next, "rooms"), [9]);
+        assert_eq!(ids(&next, "residents"), Vec::<u64>::new());
+        // 1 000 cells − 100 for the first generator.
+        assert_eq!(next["stocks"]["test:cells"], json!(900.0));
+    }
+
+    #[test]
+    fn assignment_and_cycle_are_reported() {
+        let mut sim = fixture_sim("test_minimal");
+        build_generator(&mut sim);
+        let mut tracker = Tracker::default();
+        changes(&mut tracker, &sim);
+        sim.apply(Command::AssignResident {
+            resident: openshelter_core::ids::ResidentId(3),
+            room: Some(RoomId(9)),
+        })
+        .unwrap();
+        let assigned = changes(&mut tracker, &sim);
+        assert_eq!(ids(&assigned, "rooms"), [9]);
+        assert_eq!(ids(&assigned, "residents"), [3]);
+        // The cycle starts at the next step: the room becomes `producing`.
+        sim.advance(Ms::from_millis(100));
+        let started = changes(&mut tracker, &sim);
+        assert_eq!(ids(&started, "rooms"), [9]);
+        assert_eq!(started["rooms"][0]["state"], json!("producing"));
+        assert_eq!(ids(&started, "progress"), [9]);
+        // Only the progress changes afterwards.
+        sim.advance(Ms::from_millis(100));
+        let running = changes(&mut tracker, &sim);
+        assert_eq!(ids(&running, "rooms"), Vec::<u64>::new());
+        assert_eq!(ids(&running, "progress"), [9]);
+        let before = started["progress"][0]["elapsed_ms"].as_u64().unwrap();
+        let after = running["progress"][0]["elapsed_ms"].as_u64().unwrap();
+        assert!(after > before);
+    }
+
+    #[test]
+    fn destroyed_room_is_removed() {
+        let mut sim = fixture_sim("test_minimal");
+        build_generator(&mut sim);
+        let mut tracker = Tracker::default();
+        changes(&mut tracker, &sim);
+        sim.apply(Command::DestroyRoom { room: RoomId(9) }).unwrap();
+        let next = changes(&mut tracker, &sim);
+        assert_eq!(ids(&next, "rooms"), Vec::<u64>::new());
+        assert_eq!(removed(&next, "rooms"), [9]);
+    }
+
+    #[test]
+    fn incident_is_added_then_removed_when_resolved() {
+        let mut sim = fixture_sim("test_minimal");
+        let mut tracker = Tracker::default();
+        for resident in [3, 4] {
+            sim.apply(Command::AssignResident {
+                resident: openshelter_core::ids::ResidentId(resident),
+                room: Some(RoomId(1)),
+            })
+            .unwrap();
+        }
+        changes(&mut tracker, &sim);
+        sim.apply(Command::TestStartIncident {
+            room: RoomId(1),
+            incident: id("test:fire"),
+        })
+        .unwrap();
+        let started = changes(&mut tracker, &sim);
+        assert_eq!(ids(&started, "incidents"), [1]);
+        assert_eq!(ids(&started, "rooms"), [1]);
+        assert_eq!(started["rooms"][0]["incident"], json!("test:fire"));
+        // Fire of 60 points; two residents deal at least 1 point per second each: resolved
+        // within 30 s (nothing to spread to: the entrance only touches the elevator).
+        sim.advance(Ms::from_seconds(40));
+        let resolved = changes(&mut tracker, &sim);
+        assert_eq!(removed(&resolved, "incidents"), [1]);
+        assert_eq!(resolved["rooms"][0]["incident"], json!(null));
+    }
+}

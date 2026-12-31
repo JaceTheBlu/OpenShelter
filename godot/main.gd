@@ -2,8 +2,9 @@ class_name Main
 extends Node
 ## Main scene: owns the `SimulationBridge`, the only node that calls it (docs/ARCHITECTURE.md § 7).
 ##
-## Loads the packs at start. On error, shows the data error screen; otherwise starts a game,
-## advances it every frame and shows the elapsed game time.
+## Loads the packs at start. On error, shows the data error screen; otherwise starts a game and
+## sends its full snapshot, then every frame advances it, sends its events and the incremental
+## snapshot (docs/PERFORMANCE.md § 5) through `GameEvents`, and shows the elapsed game time.
 
 const DATA_ERROR_SCREEN: PackedScene = preload("res://ui/data_error_screen.tscn")
 const MS_PER_SECOND: int = 1000
@@ -30,7 +31,9 @@ func _ready() -> void:
 	seed_generator.randomize()
 	_bridge.new_game(seed_generator.randi())
 	GameEvents.game_started.emit()
-	_update_game_time()
+	var snapshot: Dictionary = _bridge.get_snapshot()
+	GameEvents.snapshot_received.emit(snapshot)
+	_show_game_time(snapshot)
 
 
 func _process(delta: float) -> void:
@@ -40,7 +43,9 @@ func _process(delta: float) -> void:
 	_bridge.advance(whole_ms)
 	for event: Dictionary in _bridge.drain_events():
 		GameEvents.sim_event_received.emit(event)
-	_update_game_time()
+	var changes: Dictionary = _bridge.get_changes()
+	GameEvents.changes_received.emit(changes)
+	_show_game_time(changes)
 
 
 ## `true` if a game is running (the packs were loaded without error).
@@ -57,9 +62,8 @@ func _show_data_errors(errors: Array) -> void:
 	GameEvents.packs_load_failed.emit(errors)
 
 
-func _update_game_time() -> void:
-	# Until the incremental snapshot (T1.17), the snapshot only holds the time and the stocks.
-	var snapshot: Dictionary = _bridge.get_snapshot()
+## Shows the game time of `snapshot` (a full or incremental snapshot).
+func _show_game_time(snapshot: Dictionary) -> void:
 	var time_ms: int = snapshot.get("time_ms", 0)
 	var seconds: int = time_ms / MS_PER_SECOND
 	if seconds == _shown_seconds:

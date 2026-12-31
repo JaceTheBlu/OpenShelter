@@ -1,12 +1,16 @@
 //! GDExtension bridge between the OpenShelter core and Godot.
 //!
 //! Contains no game rule: it only converts and forwards (docs/ARCHITECTURE.md § 6). The
-//! Godot types stay in [`bridge`] and [`convert`]; [`session`] is plain Rust, tested
-//! without the engine.
+//! Godot types stay in [`bridge`] and [`convert`]; [`session`], [`snapshot`],
+//! [`tracker`], [`queries`] and [`definitions`] are plain Rust, tested without the engine.
 
 pub mod bridge;
 pub mod convert;
+pub mod definitions;
+pub mod queries;
 pub mod session;
+pub mod snapshot;
+pub mod tracker;
 
 use godot::init::{ExtensionLibrary, gdextension};
 

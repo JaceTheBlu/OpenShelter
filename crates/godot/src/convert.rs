@@ -9,7 +9,7 @@ use godot::builtin::{GString, StringName, VarArray, VarDictionary, Variant, Vari
 use godot::meta::ToGodot;
 use openshelter_core::error::DataError;
 use openshelter_core::units::{Milli, Ms};
-use openshelter_core::{Command, GameState, SimEvent};
+use openshelter_core::{Command, SimEvent};
 use serde_json::{Map, Number, Value};
 
 use crate::session::BridgeError;
@@ -38,19 +38,6 @@ pub fn event_to_json(event: &SimEvent) -> Result<Value, BridgeError> {
     serde_json::to_value(event).map_err(|error| BridgeError::Internal {
         message: error.to_string(),
     })
-}
-
-/// Snapshot of `state` for the display: `{"time_ms": int, "stocks": {id: float units}}`.
-#[must_use]
-pub fn snapshot_to_json(state: &GameState) -> Value {
-    let stocks: Map<String, Value> = state
-        .stocks()
-        .map(|(resource, stock)| (resource.as_str().to_owned(), units_to_json(stock)))
-        .collect();
-    let mut snapshot = Map::new();
-    snapshot.insert("time_ms".to_owned(), Value::from(ms_to_godot(state.time())));
-    snapshot.insert("stocks".to_owned(), Value::Object(stocks));
-    Value::Object(snapshot)
 }
 
 /// A pack loading error for the display: `{"file", "field", "message"}`.
@@ -97,7 +84,9 @@ pub const fn seed_from_godot(seed: i64) -> u64 {
     seed.cast_unsigned()
 }
 
-fn units_to_json(quantity: Milli) -> Value {
+/// A quantity in units as a JSON number (`Milli(2500)` gives `2.5`).
+#[must_use]
+pub fn units_to_json(quantity: Milli) -> Value {
     Number::from_f64(milli_to_units(quantity)).map_or(Value::Null, Value::Number)
 }
 
@@ -188,10 +177,336 @@ fn malformed(message: &str) -> BridgeError {
 
 #[cfg(test)]
 mod tests {
-    use openshelter_core::ids::ContentId;
+    use openshelter_core::ids::{ContentId, ElevatorId, ResidentId, RoomId};
     use serde_json::json;
 
     use super::*;
+
+    fn id(text: &str) -> ContentId {
+        ContentId::parse(text).unwrap()
+    }
+
+    /// `type` of every command; a new variant does not compile until it is added here and
+    /// to [`every_command_is_read_from_its_json_form`].
+    const fn command_type(command: &Command) -> &'static str {
+        match *command {
+            Command::BuildRoom { .. } => "build_room",
+            Command::BuildElevator { .. } => "build_elevator",
+            Command::UpgradeRoom { .. } => "upgrade_room",
+            Command::DestroyRoom { .. } => "destroy_room",
+            Command::AssignResident { .. } => "assign_resident",
+            Command::Collect { .. } => "collect",
+            Command::Rush { .. } => "rush",
+            Command::TestAdjustStock { .. } => "test_adjust_stock",
+            Command::TestStartIncident { .. } => "test_start_incident",
+        }
+    }
+
+    #[test]
+    fn every_command_is_read_from_its_json_form() {
+        let cases = [
+            (
+                json!({"type": "build_room", "def": "test:generator", "floor": 2, "column": 4}),
+                Command::BuildRoom {
+                    def: id("test:generator"),
+                    floor: 2,
+                    column: 4,
+                },
+            ),
+            (
+                json!({"type": "build_elevator", "floor": 1, "column": 3}),
+                Command::BuildElevator {
+                    floor: 1,
+                    column: 3,
+                },
+            ),
+            (
+                json!({"type": "upgrade_room", "room": 9}),
+                Command::UpgradeRoom { room: RoomId(9) },
+            ),
+            (
+                json!({"type": "destroy_room", "room": 9}),
+                Command::DestroyRoom { room: RoomId(9) },
+            ),
+            (
+                json!({"type": "assign_resident", "resident": 3, "room": 9}),
+                Command::AssignResident {
+                    resident: ResidentId(3),
+                    room: Some(RoomId(9)),
+                },
+            ),
+            (
+                json!({"type": "assign_resident", "resident": 3, "room": null}),
+                Command::AssignResident {
+                    resident: ResidentId(3),
+                    room: None,
+                },
+            ),
+            // An absent `room` is read as `null` (back to the entrance).
+            (
+                json!({"type": "assign_resident", "resident": 3}),
+                Command::AssignResident {
+                    resident: ResidentId(3),
+                    room: None,
+                },
+            ),
+            (
+                json!({"type": "collect", "room": 9}),
+                Command::Collect { room: RoomId(9) },
+            ),
+            (
+                json!({"type": "rush", "room": 9}),
+                Command::Rush { room: RoomId(9) },
+            ),
+            (
+                json!({"type": "test_adjust_stock", "resource": "test:food", "amount": -2000}),
+                Command::TestAdjustStock {
+                    resource: id("test:food"),
+                    amount: Milli::from_millis(-2_000),
+                },
+            ),
+            (
+                json!({"type": "test_start_incident", "room": 9, "incident": "test:fire"}),
+                Command::TestStartIncident {
+                    room: RoomId(9),
+                    incident: id("test:fire"),
+                },
+            ),
+        ];
+        for (value, expected) in cases {
+            assert_eq!(value["type"], json!(command_type(&expected)));
+            assert_eq!(
+                command_from_json(value.clone()).unwrap(),
+                expected,
+                "{value}"
+            );
+        }
+    }
+
+    #[test]
+    fn commands_with_a_wrong_field_are_malformed() {
+        for value in [
+            json!({"type": "build_room", "def": "generator", "floor": 2, "column": 4}),
+            json!({"type": "build_room", "def": "test:generator", "floor": 256, "column": 4}),
+            json!({"type": "build_elevator", "floor": -1, "column": 3}),
+            json!({"type": "upgrade_room", "room": "9"}),
+            json!({"type": "destroy_room"}),
+            json!({"type": "assign_resident", "resident": -3, "room": 9}),
+            json!({"type": "collect", "room": 9.5}),
+            json!({"type": "rush", "room": 9, "now": true}),
+        ] {
+            assert_eq!(
+                command_from_json(value.clone()).unwrap_err().code(),
+                "malformed_command",
+                "{value}"
+            );
+        }
+    }
+
+    /// Room, resident and production events with their expected JSON form.
+    fn room_event_cases() -> Vec<(SimEvent, Value)> {
+        vec![
+            (
+                SimEvent::RoomBuilt { room: RoomId(9) },
+                json!({"type": "room_built", "room": 9}),
+            ),
+            (
+                SimEvent::RoomMerged {
+                    room: RoomId(9),
+                    absorbed: RoomId(10),
+                },
+                json!({"type": "room_merged", "room": 9, "absorbed": 10}),
+            ),
+            (
+                SimEvent::RoomUpgraded {
+                    room: RoomId(9),
+                    level: 2,
+                },
+                json!({"type": "room_upgraded", "room": 9, "level": 2}),
+            ),
+            (
+                SimEvent::RoomDestroyed {
+                    room: RoomId(9),
+                    refund: Milli::from_units(50),
+                },
+                json!({"type": "room_destroyed", "room": 9, "refund": 50_000}),
+            ),
+            (
+                SimEvent::ResidentAssigned {
+                    resident: ResidentId(3),
+                    room: Some(RoomId(9)),
+                },
+                json!({"type": "resident_assigned", "resident": 3, "room": 9}),
+            ),
+            (
+                SimEvent::ResidentAssigned {
+                    resident: ResidentId(3),
+                    room: None,
+                },
+                json!({"type": "resident_assigned", "resident": 3, "room": null}),
+            ),
+            (
+                SimEvent::ElevatorBuilt {
+                    elevator: ElevatorId(10),
+                },
+                json!({"type": "elevator_built", "elevator": 10}),
+            ),
+            (
+                SimEvent::RoomReady { room: RoomId(9) },
+                json!({"type": "room_ready", "room": 9}),
+            ),
+            (
+                SimEvent::ProductionCollected {
+                    room: RoomId(9),
+                    resource: id("test:power"),
+                    amount: Milli::from_units(10),
+                    bonus: Milli::from_units(5),
+                },
+                json!({"type": "production_collected", "room": 9, "resource": "test:power",
+                       "amount": 10_000, "bonus": 5_000}),
+            ),
+            (
+                SimEvent::StorageFull {
+                    resource: id("test:food"),
+                },
+                json!({"type": "storage_full", "resource": "test:food"}),
+            ),
+            (
+                SimEvent::RushSucceeded {
+                    room: RoomId(9),
+                    cells: Milli::from_units(20),
+                },
+                json!({"type": "rush_succeeded", "room": 9, "cells": 20_000}),
+            ),
+        ]
+    }
+
+    /// Incident, raid and other events with their expected JSON form.
+    fn other_event_cases() -> Vec<(SimEvent, Value)> {
+        let fire = id("test:fire");
+        vec![
+            (
+                SimEvent::RushFailed {
+                    room: RoomId(9),
+                    incident: fire.clone(),
+                },
+                json!({"type": "rush_failed", "room": 9, "incident": "test:fire"}),
+            ),
+            (
+                SimEvent::IncidentStarted {
+                    room: RoomId(9),
+                    incident: fire.clone(),
+                },
+                json!({"type": "incident_started", "room": 9, "incident": "test:fire"}),
+            ),
+            (
+                SimEvent::IncidentSpread {
+                    room: RoomId(10),
+                    from: RoomId(9),
+                    incident: fire.clone(),
+                },
+                json!({"type": "incident_spread", "room": 10, "from": 9, "incident": "test:fire"}),
+            ),
+            (
+                SimEvent::IncidentResolved {
+                    room: RoomId(9),
+                    incident: fire,
+                },
+                json!({"type": "incident_resolved", "room": 9, "incident": "test:fire"}),
+            ),
+            (
+                SimEvent::DoorDestroyed { room: RoomId(1) },
+                json!({"type": "door_destroyed", "room": 1}),
+            ),
+            (
+                SimEvent::RaidersMoved {
+                    room: RoomId(9),
+                    from: RoomId(1),
+                    incident: id("test:raiders"),
+                },
+                json!({"type": "raiders_moved", "room": 9, "from": 1, "incident": "test:raiders"}),
+            ),
+            (
+                SimEvent::CurrencyStolen {
+                    room: RoomId(9),
+                    amount: Milli::from_units(2),
+                },
+                json!({"type": "currency_stolen", "room": 9, "amount": 2_000}),
+            ),
+            (
+                SimEvent::RoomUnlocked {
+                    def: id("test:storage"),
+                },
+                json!({"type": "room_unlocked", "def": "test:storage"}),
+            ),
+            (
+                SimEvent::ResidentDied {
+                    resident: ResidentId(3),
+                },
+                json!({"type": "resident_died", "resident": 3}),
+            ),
+            (
+                SimEvent::RoomDisabled { room: RoomId(9) },
+                json!({"type": "room_disabled", "room": 9}),
+            ),
+            (
+                SimEvent::RoomEnabled { room: RoomId(9) },
+                json!({"type": "room_enabled", "room": 9}),
+            ),
+            (
+                SimEvent::TestStockAdjusted {
+                    resource: id("test:food"),
+                    amount: Milli::from_units(5),
+                },
+                json!({"type": "test_stock_adjusted", "resource": "test:food", "amount": 5_000}),
+            ),
+        ]
+    }
+
+    /// Every event with its expected JSON form; a new variant does not compile until it is
+    /// added to [`event_type`], and the test fails until it has a case.
+    #[test]
+    fn every_event_keeps_its_serde_form() {
+        let mut cases = room_event_cases();
+        cases.extend(other_event_cases());
+        let mut seen = std::collections::BTreeSet::new();
+        for (event, expected) in &cases {
+            seen.insert(event_type(event));
+            assert_eq!(&event_to_json(event).unwrap(), expected);
+            assert_eq!(expected["type"], json!(event_type(event)));
+        }
+        assert_eq!(seen.len(), EVENT_TYPES, "an event variant has no case");
+    }
+
+    /// Number of variants of `SimEvent` (with `test-support`).
+    const EVENT_TYPES: usize = 22;
+
+    const fn event_type(event: &SimEvent) -> &'static str {
+        match *event {
+            SimEvent::RoomBuilt { .. } => "room_built",
+            SimEvent::RoomMerged { .. } => "room_merged",
+            SimEvent::RoomUpgraded { .. } => "room_upgraded",
+            SimEvent::RoomDestroyed { .. } => "room_destroyed",
+            SimEvent::ResidentAssigned { .. } => "resident_assigned",
+            SimEvent::ElevatorBuilt { .. } => "elevator_built",
+            SimEvent::RoomReady { .. } => "room_ready",
+            SimEvent::ProductionCollected { .. } => "production_collected",
+            SimEvent::StorageFull { .. } => "storage_full",
+            SimEvent::RushSucceeded { .. } => "rush_succeeded",
+            SimEvent::RushFailed { .. } => "rush_failed",
+            SimEvent::IncidentStarted { .. } => "incident_started",
+            SimEvent::IncidentSpread { .. } => "incident_spread",
+            SimEvent::IncidentResolved { .. } => "incident_resolved",
+            SimEvent::DoorDestroyed { .. } => "door_destroyed",
+            SimEvent::RaidersMoved { .. } => "raiders_moved",
+            SimEvent::CurrencyStolen { .. } => "currency_stolen",
+            SimEvent::RoomUnlocked { .. } => "room_unlocked",
+            SimEvent::ResidentDied { .. } => "resident_died",
+            SimEvent::RoomDisabled { .. } => "room_disabled",
+            SimEvent::RoomEnabled { .. } => "room_enabled",
+            SimEvent::TestStockAdjusted { .. } => "test_stock_adjusted",
+        }
+    }
 
     #[test]
     fn milli_is_shown_in_units() {
@@ -215,21 +530,6 @@ mod tests {
     }
 
     #[test]
-    fn command_is_read_from_its_json_form() {
-        let command = command_from_json(
-            json!({"type": "test_adjust_stock", "resource": "test:food", "amount": -2000}),
-        )
-        .unwrap();
-        assert_eq!(
-            command,
-            Command::TestAdjustStock {
-                resource: ContentId::parse("test:food").unwrap(),
-                amount: Milli::from_millis(-2_000),
-            }
-        );
-    }
-
-    #[test]
     fn malformed_command_gives_its_code() {
         for value in [
             json!({"type": "test_adjust_stock", "resource": "test:food"}),
@@ -243,18 +543,6 @@ mod tests {
                 "{value}"
             );
         }
-    }
-
-    #[test]
-    fn event_keeps_its_serde_form() {
-        let event = SimEvent::TestStockAdjusted {
-            resource: ContentId::parse("test:food").unwrap(),
-            amount: Milli::from_millis(5_000),
-        };
-        assert_eq!(
-            event_to_json(&event).unwrap(),
-            json!({"type": "test_stock_adjusted", "resource": "test:food", "amount": 5000})
-        );
     }
 
     #[test]

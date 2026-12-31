@@ -204,6 +204,7 @@ mod tests {
 - Fixtures : petits packs dans `crates/core/tests/fixtures/packs/`, jamais `packs/base/` (qui change avec l'équilibrage).
 - Graine fixe dans chaque test qui utilise l'aléatoire.
 - Tests de propriété avec `proptest` pour les invariants (stocks jamais négatifs ni au-dessus de la capacité, déterminisme, aller-retour de sauvegarde).
+- Pont (`crates/godot`) : chaque variante de `Command` et de `SimEvent` a un cas dans les tests de conversion de `convert.rs` (les `match` exhaustifs `command_type` et `event_type` des tests ne compilent pas tant qu'une nouvelle variante n'y est pas ajoutée) ; chaque méthode exposée a un test GUT (`godot/tests/test_bridge_methods.gd`).
 - Snapshots `insta` autorisés pour les sorties volumineuses (rapport hors ligne, sérialisation) ; tout changement de snapshot est relu dans la PR.
 
 ### 6.2 Godot

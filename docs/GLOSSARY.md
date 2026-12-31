@@ -37,6 +37,7 @@ Vocabulaire du projet : terme français utilisé dans la documentation et le jeu
 | Pas de simulation | `tick` | 100 ms |
 | Simulation (bibliothèque Rust) | `openshelter-core` | Aussi « le core » |
 | Pont | `openshelter-godot`, `SimulationBridge` | Couche GDExtension |
+| Instantané (complet, incrémental) | `snapshot` (`get_snapshot`), `changes` (`get_changes`, `Tracker`) | Vue de la partie envoyée à l'affichage ; l'incrémental ne contient que ce qui a changé |
 | Points de base | `Bp` | 10 000 = 100 % |
 | Responsable de l'abri | `warden` | Jamais « overseer » |
 

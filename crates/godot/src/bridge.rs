@@ -120,16 +120,76 @@ impl SimulationBridge {
         report("drain_events", result).unwrap_or_default()
     }
 
-    /// Snapshot of the running game: `{"time_ms": int, "stocks": {id: float}}`; empty
-    /// `Dictionary` if no game is running.
+    /// Simulates `offline_ms` milliseconds spent away (offline progression) and returns the
+    /// report (`{"duration_ms", "produced", "consumed", "deaths"}`); empty `Dictionary` if
+    /// no game is running or the duration is negative.
+    #[func]
+    fn catch_up(&mut self, offline_ms: i64) -> VarDictionary {
+        let result = guarded(&mut self.session, |session| {
+            session.catch_up(convert::ms_from_godot(offline_ms)?)
+        });
+        report("catch_up", result).map_or_else(VarDictionary::new, |value| to_dictionary(&value))
+    }
+
+    /// Full snapshot of the running game (rooms, elevators, residents, incidents, stocks;
+    /// docs/ARCHITECTURE.md § 6); empty `Dictionary` if no game is running. To call when a
+    /// game starts or is loaded; then [`Self::get_changes`] each frame.
     #[func]
     fn get_snapshot(&mut self) -> VarDictionary {
-        let result = guarded(&mut self.session, |session| {
-            let snapshot = session.snapshot()?;
-            Ok(convert::json_to_variant(&snapshot).to::<VarDictionary>())
-        });
-        report("get_snapshot", result).unwrap_or_default()
+        let result = guarded(&mut self.session, Session::snapshot);
+        report("get_snapshot", result)
+            .map_or_else(VarDictionary::new, |value| to_dictionary(&value))
     }
+
+    /// Incremental snapshot: what changed since the last `get_snapshot` or `get_changes`,
+    /// in the same format; empty `Dictionary` if no game is running.
+    #[func]
+    fn get_changes(&mut self) -> VarDictionary {
+        let result = guarded(&mut self.session, Session::changes);
+        report("get_changes", result).map_or_else(VarDictionary::new, |value| to_dictionary(&value))
+    }
+
+    /// Detail of room `room_id` for its panel; empty `Dictionary` if there is no such room
+    /// or no game is running.
+    #[func]
+    fn get_room(&mut self, room_id: i64) -> VarDictionary {
+        let result = guarded(&mut self.session, |session| session.room(room_id));
+        report("get_room", result)
+            .flatten()
+            .map_or_else(VarDictionary::new, |value| to_dictionary(&value))
+    }
+
+    /// Runs the query `name` of the core with `args`: returns `{"ok": true, "value": …}` or
+    /// `{"ok": false, "error": "<code>"}`.
+    #[func]
+    fn query(&mut self, name: GString, args: VarDictionary) -> VarDictionary {
+        let result = guarded(&mut self.session, |session| {
+            session.query(&name.to_string(), &convert::dictionary_to_json(&args)?)
+        });
+        let mut answer = VarDictionary::new();
+        answer.set(&"ok".to_variant(), &result.is_ok().to_variant());
+        match result {
+            Ok(value) => answer.set(&"value".to_variant(), &convert::json_to_variant(&value)),
+            Err(error) => answer.set(&"error".to_variant(), &error.code().to_variant()),
+        }
+        answer
+    }
+
+    /// Definitions of the loaded content for the interface (room types, resources,
+    /// aptitudes, incidents, rules); empty `Dictionary` if no pack is loaded.
+    #[func]
+    fn get_definitions(&mut self) -> VarDictionary {
+        let result = guarded(&mut self.session, |session| session.definitions());
+        report("get_definitions", result)
+            .map_or_else(VarDictionary::new, |value| to_dictionary(&value))
+    }
+}
+
+/// A JSON object as a `Dictionary` (an empty one for any other value).
+fn to_dictionary(value: &Value) -> VarDictionary {
+    value
+        .as_object()
+        .map_or_else(VarDictionary::new, convert::json_to_dictionary)
 }
 
 /// Sends the error of `method` to the Godot output, and keeps the value of a success.

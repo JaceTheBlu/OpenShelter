@@ -86,6 +86,10 @@ openshelter/
 │           ├── lib.rs            point d'entrée de l'extension
 │           ├── bridge.rs         classe SimulationBridge exposée à Godot
 │           ├── session.rs        état du pont et appels au core, sans type Godot
+│           ├── snapshot.rs       forme JSON de la partie (salles, résidents, incidents, stocks)
+│           ├── tracker.rs        instantané incrémental (comparaison avec le dernier envoi)
+│           ├── queries.rs        méthode query : requêtes du core par nom
+│           ├── definitions.rs    forme JSON des définitions des packs
 │           └── convert.rs        conversions Dictionary <-> types core
 ├── godot/                        projet Godot
 │   ├── project.godot
@@ -264,7 +268,7 @@ Noms au passé. Le pont les convertit en `Dictionary` (`{"type": "room_built", "
 - `TickContext` porte `step` (durée du pas) et `offline`. Le temps, la consommation (`share_of_hour` sur `step`) et la santé (période `max(step, HEALTH_PERIOD)`) suivent la durée du pas ; le moral tourne aux instants multiples de 60 s, donc une fois par pas grossier. Hors ligne, les systèmes `incidents` (pillards compris) et `combat` ne tournent pas : les incidents en cours sont figés (ils bloquent toujours la production de leur salle). Pas de commande, donc pas d'accélération.
 - Collecte automatique (`systems/production.rs`) : hors ligne, chaque cycle terminé est collecté par `commands::collect::execute` (bonus de monnaie, expérience, plafond de stockage compris), plusieurs fois par pas si le cycle est court ; le temps au-delà d'un cycle compte pour le suivant ; une salle `ready` au départ est collectée au premier pas.
 - `OfflineReport { duration, produced, consumed, deaths }` (`Serialize`) : `produced` somme les `ProductionCollected` (quantité stockée et monnaie bonus) ; `consumed` = stock avant + produit − stock après (ressources non nulles seulement) ; `deaths` liste les résidents disparus (`OfflineDeath { resident, first_name, last_name }`). Les événements des pas hors ligne ne sont pas gardés ; ceux non lus avant l'appel le sont. Voir Q-018.
-- Tests : `offline.rs` (valeurs à la main, snapshot `insta` du rapport dans `src/snapshots/`), `tests/determinism.rs`, `tests/prop_invariants.rs`, et `tests/offline_budget.rs` (release seulement : 24 h sous le budget PC de 20 ms ; environ 3 ms mesurées sur l'abri de test). La méthode `catch_up` du pont arrive en T1.17.
+- Tests : `offline.rs` (valeurs à la main, snapshot `insta` du rapport dans `src/snapshots/`), `tests/determinism.rs`, `tests/prop_invariants.rs`, et `tests/offline_budget.rs` (release seulement : 24 h sous le budget PC de 20 ms ; environ 3 ms mesurées sur l'abri de test). La méthode `catch_up` du pont existe depuis T1.17.
 
 ### 3.10 Requêtes pour l'interface
 Les calculs dont l'UI a besoin (coût d'une construction, emplacements valides, risque d'accélération, temps restant) sont des **fonctions de requête** du core, dans `simulation.rs` ou `queries.rs`, en lecture seule. L'UI ne recalcule jamais une règle.
@@ -355,7 +359,8 @@ Les JSON Schema de `schemas/` sont **générés** depuis les structures `raw` av
 | `apply(command: Dictionary) -> Dictionary` | `{ "ok": true }` ou `{ "ok": false, "error": "not_adjacent" }` |
 | `drain_events() -> Array` | Tableau de `Dictionary` |
 | `catch_up(offline_ms: int) -> Dictionary` | Rapport hors ligne |
-| `get_snapshot() -> Dictionary` | Instantané pour l'affichage (salles, résidents, stocks, incidents) |
+| `get_snapshot() -> Dictionary` | Instantané complet pour l'affichage (salles, monte-charges, résidents, incidents, stocks) |
+| `get_changes() -> Dictionary` | Instantané incrémental : ce qui a changé depuis le dernier `get_snapshot` ou `get_changes` |
 | `get_room(room_id: int) -> Dictionary` | Détail d'une salle |
 | `query(name: String, args: Dictionary) -> Dictionary` | Fonctions de requête de § 3.10 |
 | `get_definitions() -> Dictionary` | Définitions utiles à l'UI (salles constructibles, coûts, clés de texte, sprites) |
@@ -365,16 +370,81 @@ Les JSON Schema de `schemas/` sont **générés** depuis les structures `raw` av
 - Le pont ne contient **aucune règle de jeu**.
 - Quantités converties pour l'affichage : `Milli` → `float` en unités, `Ms` → `int` en millisecondes.
 
-État d'implémentation (T0.11) :
-- Méthodes exposées : `load_packs`, `new_game`, `advance`, `apply`, `drain_events`, `get_snapshot`, `save` et `load_save` (T1.15 ; `save` renvoie `""` sans partie, `load_save` garde la partie en cours en cas d'échec). Les autres arrivent avec leurs tâches (T1.16, T1.17).
-- Organisation : `session.rs` (`Session`, Rust pur, sans type Godot, testé par `cargo test`) fait les appels au core ; `bridge.rs` (`SimulationBridge`) ne fait que convertir les valeurs Godot et appeler la `Session` ; `convert.rs` contient les conversions core ↔ JSON (testées en Rust) et JSON ↔ `Variant` (testées par GUT).
+État d'implémentation (T0.11, complété en T1.17) :
+- Toutes les méthodes du tableau sont exposées. `save` renvoie `""` sans partie, `load_save` garde la partie en cours en cas d'échec.
+- Organisation : `session.rs` (`Session`, Rust pur, sans type Godot, testé par `cargo test`) fait les appels au core ; `snapshot.rs`, `tracker.rs`, `queries.rs` et `definitions.rs` construisent les arbres `serde_json::Value` (Rust pur, testés par `cargo test`) ; `bridge.rs` (`SimulationBridge`) ne fait que convertir les valeurs Godot et appeler la `Session` ; `convert.rs` contient les conversions core ↔ JSON (testées en Rust) et JSON ↔ `Variant` (testées par GUT, `godot/tests/test_bridge_smoke.gd` et `test_bridge_methods.gd`, un test par méthode).
+- Les `Dictionary` sont construits depuis un arbre `serde_json::Value`, jamais depuis du texte JSON (`docs/PERFORMANCE.md` § 5). Clés toujours des `String` ; les listes d'entités sont des `Array` triés par identifiant (pas de `Dictionary` à clés entières).
 - Chaque méthode passe par `session::guarded` (`std::panic::catch_unwind`) : un panic devient l'erreur `internal_error` et la partie en cours est abandonnée (elle peut être à moitié modifiée) ; les packs chargés sont gardés.
 - `load_packs(path)` reçoit un chemin du système de fichiers (`ProjectSettings.globalize_path()` côté Godot) ; chaque erreur est un `Dictionary` `{"file", "field", "message"}` ; les avertissements (traductions manquantes) vont dans la sortie Godot (`push_warning`). Charger des packs termine la partie en cours ; un échec ne laisse aucun contenu chargé.
-- `new_game(seed)` : les 64 bits de l'`int` Godot sont la graine (tout entier est valide). `advance(delta_ms)` refuse une durée négative. Ces méthodes sans valeur de retour signalent une erreur par `push_error`.
-- Codes d'erreur propres au pont (en plus de ceux de `CommandError::code()` et de `SaveError::code()`) : `no_packs`, `no_game`, `malformed_command`, `invalid_argument`, `internal_error`.
-- `apply` convertit le `Dictionary` en arbre `serde_json::Value` (sans texte JSON) puis en `Command` ; clés texte uniquement, `float` non fini refusé ; un `float` n'est pas accepté là où la commande attend un entier.
-- `get_snapshot()` : `{"time_ms": int, "stocks": {"<ressource>": float}}` (`{}` sans partie). Il s'enrichit avec les salles, résidents et incidents de la phase 1 (T1.17).
-- `drain_events()` : les événements gardent leur forme `serde` ; une quantité `Milli` d'un événement y reste un entier de milli-unités (la conversion en unités n'est faite que dans l'instantané).
+- `new_game(seed)` : les 64 bits de l'`int` Godot sont la graine (tout entier est valide). `advance(delta_ms)` et `catch_up(offline_ms)` refusent une durée négative. Les méthodes sans valeur de retour, et celles qui renvoient un `Dictionary` vide en cas d'échec (`get_snapshot`, `get_changes`, `get_room`, `catch_up`, `get_definitions`), signalent l'erreur par `push_error` ; `get_room` d'une salle inconnue renvoie `{}` sans erreur.
+- Codes d'erreur propres au pont (en plus de ceux de `CommandError::code()` et de `SaveError::code()`) : `no_packs`, `no_game`, `malformed_command`, `unknown_query`, `invalid_argument`, `internal_error`.
+- `apply` convertit le `Dictionary` en arbre `serde_json::Value` (sans texte JSON) puis en `Command` ; clés texte uniquement, `float` non fini refusé ; un `float` n'est pas accepté là où la commande attend un entier ; champ inconnu refusé. Pour `assign_resident`, `room` absent vaut `null`.
+- `drain_events()` : les événements gardent leur forme `serde` ; une quantité `Milli` d'un événement y reste un entier de milli-unités (la conversion en unités n'est faite que dans les instantanés, les requêtes et les définitions).
+
+Conventions des valeurs : quantités (stocks, coûts, santé, radiation, dégâts) en `float` d'unités ; durées et instants en `int` de millisecondes (clés `*_ms`) ; probabilités en `int` de points de base (10 000 = 100 %) ; identifiants de contenu en `String` (`"test:generator"`) ; identifiants d'instances en `int` ; valeur absente : `null`.
+
+**Instantané** (`get_snapshot()` et `get_changes()`, même format) :
+
+```
+{
+  "time_ms": int,                         temps de jeu
+  "stocks": {"<ressource>": float},       stocks présents dans l'état
+  "capacities": {"<ressource>": float},   capacité des ressources limitées (absente : illimitée)
+  "population": int, "population_capacity": int, "max_population_reached": int,
+  "rooms": [Salle], "removed_rooms": [int],
+  "elevators": [MonteCharge], "removed_elevators": [int],
+  "residents": [Résident], "removed_residents": [int],
+  "incidents": [Incident], "removed_incidents": [int],   (incidents : identifiant de leur salle)
+  "progress": [{"room": int, "elapsed_ms": int, "cycle_ms": int}]  chaque salle "producing"
+}
+Salle      = {"id", "def", "floor", "column" (colonne de gauche), "modules", "width" (colonnes),
+              "level", "state" ("idle" | "producing" | "ready"), "powered" (false : désactivée
+              par une pénurie), "residents": [int], "capacity": int | null, "incident": "<type>" | null}
+MonteCharge = {"id", "floor", "column"}
+Résident   = {"id", "first_name", "last_name", "sex" ("female" | "male"), "level", "xp",
+              "morale" (0-100), "health": float, "radiation": float, "room": int | null (sas),
+              "aptitudes": {"<aptitude>": int} (valeurs effectives), "base_aptitudes": {"<aptitude>": int}}
+Incident   = {"room", "def", "origin" ("random" | "rush" | "raid"), "health": float,
+              "started_ms", "spread": bool, "at_door": bool (pillards devant la porte),
+              "raid": null | {"door": float (santé de la porte), "inside": bool, "visited": [int]}}
+```
+
+- `get_snapshot()` renvoie tout (listes `removed_*` vides) ; à appeler au début d'une partie ou après un chargement. `get_changes()` ne renvoie, dans `rooms`, `elevators`, `residents` et `incidents`, que les entités nouvelles ou changées depuis le dernier appel de l'une des deux méthodes, et dans `removed_*` celles qui ont disparu ; les champs d'en-tête et `progress` sont toujours complets (taille fixe ou proportionnelle aux salles en production). Une nouvelle partie, un chargement de sauvegarde ou de packs remettent le suivi à zéro : le `get_changes()` suivant renvoie tout.
+- Le suivi (`tracker.rs`) garde la dernière valeur envoyée de chaque entité et la compare aux valeurs du core avant toute conversion : une entité inchangée ne coûte aucune allocation. La progression du cycle n'entre pas dans la comparaison des salles (elle change à chaque pas) : elle est envoyée dans `progress`. Un résident change dès que sa santé, son moral, son expérience ou sa salle change ; un incident dès que sa santé (ou celle de la porte) change.
+
+**Détail d'une salle** (`get_room(id)`) : les champs de `Salle`, plus `"elapsed_ms"`, `"cycle_ms"` (`null` hors production), `"upgrade_cost": float | null` (`null` au niveau 3), `"destroy_refund": float | null`, `"rush_heat": int`, `"rush_fail_percent": int | null` (`null` sans production), `"generator_distance": int | null` (`null` sans générateur atteignable), `"incident_detail": Incident | null`.
+
+**Requêtes** (`query(name, args)`) : renvoie `{"ok": true, "value": …}` ou `{"ok": false, "error": "<code>"}`. Arguments exacts (manquant, en trop ou de mauvais type : `invalid_argument`) ; une valeur que le core ne connaît pas (salle inconnue…) donne `"value": null`. `elevator_cost` et `text` n'ont besoin que des packs ; les autres d'une partie (`no_game`).
+
+| Nom | Arguments | Valeur (fonction du core) |
+|---|---|---|
+| `build_cost` | `def` | `float \| null` (`queries::build_cost`) |
+| `is_room_unlocked` | `def` | `bool \| null` (`queries::is_room_unlocked`) |
+| `elevator_cost` | — | `float` (`queries::elevator_cost`) |
+| `upgrade_cost` | `room` | `float \| null` (`queries::upgrade_cost`) |
+| `destroy_refund` | `room` | `float \| null` (`queries::destroy_refund`) |
+| `room_capacity` | `room` | `int \| null` (`queries::room_capacity`) |
+| `effective_aptitude` | `resident`, `aptitude` | `int \| null` (`queries::effective_aptitude`) |
+| `rush_heat` | `room` | `int` (`queries::rush_heat`) |
+| `rush_fail_chance` | `room` | `int` en points de base `\| null` (`queries::rush_fail_chance`) |
+| `rush_fail_percent` | `room` | `int \| null` (`queries::rush_fail_percent`) |
+| `room_placements` | — | `[{"column", "floor"}]` (`queries::room_placements`) |
+| `elevator_placements` | — | `[{"column", "floor"}]` (`queries::elevator_placements`) |
+| `storage_capacity` | `resource` | `float \| null` (`null` : illimitée, `GameState::storage_capacity`) |
+| `generator_distance` | `room` | `int \| null` (`GameState::generator_distance`) |
+| `text` | `language`, `key` | `String \| null` (`Registry::text`, repli sur `en`) |
+
+**Définitions** (`get_definitions()`) : `{"packs": [{"id", "version", "name_key", "description_key"}], "rules": {"currency", "food_resource", "water_resource", "power_resource", "fortune_aptitude", "base_max_health", "elevator_cost", "max_offline_ms", "grid_columns", "grid_floors", "module_columns", "max_modules", "max_level"}, "resources": [{"id", "pack", "name_key", "icon", "base_capacity": float | null, "shown_in_hud"}], "aptitudes": [{"id", "pack", "name_key", "short_key", "icon"}], "aptitude_bounds": {"base_min", "base_max", "bonus_max"} | null, "rooms": [TypeDeSalle], "incidents": [TypeDIncident], "languages": [String]}`. Un type de salle reprend les champs de `docs/DATA_FORMAT.md` (`category` en texte, tableaux par niveau en listes de 3 valeurs, `base_cycle_ms` en millisecondes, `sprites` : liste par niveau d'une liste par largeur), un type d'incident aussi (`spread_after_ms`, `move_after_ms`). Les chemins d'assets restent relatifs à leur pack (`pack` = préfixe de l'identifiant).
+
+**Manques pour l'interface** (aucune fonction du core, donc rien dans le pont ; à ajouter au core avant les tâches d'interface qui en ont besoin) :
+- type de salle constructible par le joueur (le sas ne l'est pas, `not_buildable`) : aujourd'hui l'UI ne peut que lire `category` ;
+- emplacements valides pour un type donné (largeur, coût et déblocage compris) : `room_placements` ne vérifie que le placement d'un module ;
+- santé maximale d'un résident (`base_max_health − radiation`, § 3.5) et santé maximale d'un incident (`health × modules`), pour les barres ;
+- quantité produite à la prochaine collecte (`output(niveau) × modules`) et chance de piles bonus ;
+- cycle qui avance ou en pause (sans résident, salle désactivée, incident qui bloque la production) ;
+- durée de cycle prévue avant affectation (aperçu de l'effet d'un résident sur une salle) ;
+- dossier d'un pack sur le disque pour ses assets (le `Registry` ne garde pas le dossier ; par convention il porte l'identifiant du pack) ;
+- liste des clés de texte d'une langue (seule la lecture clé par clé existe, requête `text`).
 
 ## 7. L'affichage (`godot/`)
 - `main.gd` possède le `SimulationBridge`. Il est le seul à l'appeler ; il diffuse les événements par un bus de signaux (`game_events.gd`, autoload).
@@ -384,8 +454,8 @@ Les JSON Schema de `schemas/` sont **générés** depuis les structures `raw` av
 - Les écrans (`ui/`) sont ouverts par un `ScreenManager`.
 - État d'implémentation (T0.13) :
   - `main.tscn` / `main.gd` (classe `Main`) : au démarrage, `load_packs` sur `packs_path` (propriété exportée, défaut `res://../packs`, le dossier `packs/` du dépôt) ; en cas d'erreur, `ui/data_error_screen.tscn` (`DataErrorScreen`) liste chaque erreur (`fichier: champ: message`, messages du core non traduits) et la boucle ne tourne pas ; sinon `new_game` avec une graine tirée par `RandomNumberGenerator.randomize()` (le menu de partie arrive en T1.26), puis à chaque frame `advance()` avec le temps réel converti en millisecondes entières (la fraction de milliseconde est gardée pour la frame suivante), `drain_events()` et l'affichage du temps de jeu (`HH:MM:SS`, clé `ui.main.game_time`) ;
-  - le temps de jeu est lu dans `get_snapshot()` à chaque frame : permis tant que l'instantané ne contient ni salles ni résidents ; T1.17 le remplace par l'instantané incrémental (`docs/PERFORMANCE.md` § 5) ;
-  - `game_events.gd` (autoload `GameEvents`) : signaux `packs_load_failed(errors)`, `game_started`, `sim_event_received(event)`, émis seulement par `main.gd` ;
+  - depuis T1.17 : `get_snapshot()` une fois au début de la partie (signal `GameEvents.snapshot_received`), puis à chaque frame `advance()`, `drain_events()` et `get_changes()` (signal `GameEvents.changes_received`), dans cet ordre (`docs/PERFORMANCE.md` § 5) ; le temps de jeu est lu dans l'instantané reçu ;
+  - `game_events.gd` (autoload `GameEvents`) : signaux `packs_load_failed(errors)`, `game_started`, `snapshot_received(snapshot)`, `changes_received(changes)`, `sim_event_received(event)`, émis seulement par `main.gd` ;
   - il n'y a pas encore de `ScreenManager` : `main.gd` ajoute lui-même l'écran d'erreurs ;
   - textes de l'interface : `godot/localization/ui.csv` (colonnes `keys,en,fr`), importé par Godot en `ui.en.translation` et `ui.fr.translation` (versionnés, déclarés dans `project.godot`).
 - GDScript entièrement typé (warnings `untyped_declaration`, `inferred_declaration`, `unsafe_*` en erreur dans `project.godot` ; les addons en sont exclus par Godot).

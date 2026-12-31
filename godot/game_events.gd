@@ -7,5 +7,9 @@ extends Node
 signal packs_load_failed(errors: Array)
 ## The packs are loaded and a new game is running.
 signal game_started
+## Full snapshot of the game just started or loaded (docs/ARCHITECTURE.md § 6).
+signal snapshot_received(snapshot: Dictionary)
+## What changed in the game since the last snapshot, once per frame (same format).
+signal changes_received(changes: Dictionary)
 ## The simulation produced `event` (`{"type": "…", …}`, docs/ARCHITECTURE.md § 3.5).
 signal sim_event_received(event: Dictionary)

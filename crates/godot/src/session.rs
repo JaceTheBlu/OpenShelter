@@ -12,12 +12,14 @@ use std::sync::Arc;
 use openshelter_core::Simulation;
 use openshelter_core::data::{self, Registry};
 use openshelter_core::error::{CommandError, DataError, DataWarning, SaveError};
+use openshelter_core::ids::RoomId;
 use openshelter_core::save;
 use openshelter_core::units::Ms;
 use serde_json::Value;
 use thiserror::Error;
 
-use crate::convert;
+use crate::tracker::Tracker;
+use crate::{convert, definitions, queries, snapshot};
 
 /// Why a bridge operation did not happen. Each variant has a stable code ([`BridgeError::code`]).
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
@@ -34,7 +36,13 @@ pub enum BridgeError {
         /// What is wrong.
         message: String,
     },
-    /// An argument is out of its range (a negative duration).
+    /// `query` was called with an unknown query name.
+    #[error("unknown query `{name}`")]
+    UnknownQuery {
+        /// Name received.
+        name: String,
+    },
+    /// An argument is out of its range (a negative duration) or a query argument is wrong.
     #[error("invalid argument: {message}")]
     InvalidArgument {
         /// What is wrong.
@@ -64,6 +72,7 @@ impl BridgeError {
             Self::NoPacks => "no_packs",
             Self::NoGame => "no_game",
             Self::MalformedCommand { .. } => "malformed_command",
+            Self::UnknownQuery { .. } => "unknown_query",
             Self::InvalidArgument { .. } => "invalid_argument",
             Self::Command(ref error) => error.code(),
             Self::Save(ref error) => error.code(),
@@ -86,6 +95,8 @@ pub struct LoadReport {
 pub struct Session {
     registry: Option<Arc<Registry>>,
     simulation: Option<Simulation>,
+    /// What the display knows of the running game (incremental snapshot).
+    tracker: Tracker,
 }
 
 impl Session {
@@ -93,7 +104,7 @@ impl Session {
     ///
     /// On failure, no content stays loaded and the report lists every error.
     pub fn load_packs(&mut self, root: &Path) -> LoadReport {
-        self.simulation = None;
+        self.end_game();
         match data::load_packs(root) {
             Ok(loaded) => {
                 self.registry = Some(Arc::new(loaded.registry));
@@ -122,7 +133,7 @@ impl Session {
             Simulation::new_game(registry, seed).map_err(|error| BridgeError::Internal {
                 message: error.to_string(),
             })?;
-        self.simulation = Some(simulation);
+        self.start(simulation);
         Ok(())
     }
 
@@ -167,7 +178,8 @@ impl Session {
     pub fn load_save(&mut self, text: &str) -> Result<(), BridgeError> {
         let registry = self.registry.clone().ok_or(BridgeError::NoPacks)?;
         let file = save::from_json(text)?;
-        self.simulation = Some(Simulation::from_save(registry, file)?);
+        let simulation = Simulation::from_save(registry, file)?;
+        self.start(simulation);
         Ok(())
     }
 
@@ -183,19 +195,89 @@ impl Session {
             .collect()
     }
 
-    /// Snapshot of the running game for the display (docs/ARCHITECTURE.md § 6).
+    /// Offline progression of the running game (`Simulation::catch_up`): simulates
+    /// `offline` and returns the report.
     ///
     /// # Errors
     /// [`BridgeError::NoGame`] if no game is running.
-    pub fn snapshot(&self) -> Result<Value, BridgeError> {
+    pub fn catch_up(&mut self, offline: Ms) -> Result<Value, BridgeError> {
+        let report = self.simulation_mut()?.catch_up(offline);
+        Ok(snapshot::report_to_json(&report))
+    }
+
+    /// Full snapshot of the running game (docs/ARCHITECTURE.md § 6): every room, elevator,
+    /// resident and incident. The next [`Session::changes`] starts from it.
+    ///
+    /// # Errors
+    /// [`BridgeError::NoGame`] if no game is running.
+    pub fn snapshot(&mut self) -> Result<Value, BridgeError> {
+        self.tracker = Tracker::default();
+        self.changes()
+    }
+
+    /// Incremental snapshot (docs/PERFORMANCE.md § 5): what changed since the last
+    /// [`Session::snapshot`] or [`Session::changes`], in the same format.
+    ///
+    /// # Errors
+    /// [`BridgeError::NoGame`] if no game is running.
+    pub fn changes(&mut self) -> Result<Value, BridgeError> {
         let simulation = self.simulation.as_ref().ok_or(BridgeError::NoGame)?;
-        Ok(convert::snapshot_to_json(simulation.state()))
+        Ok(self
+            .tracker
+            .changes(simulation.state(), simulation.registry()))
+    }
+
+    /// Detail of room `id` (docs/ARCHITECTURE.md § 6); `None` if there is no such room.
+    ///
+    /// # Errors
+    /// [`BridgeError::NoGame`] if no game is running.
+    pub fn room(&self, id: i64) -> Result<Option<Value>, BridgeError> {
+        let simulation = self.simulation.as_ref().ok_or(BridgeError::NoGame)?;
+        let Ok(id) = u32::try_from(id) else {
+            return Ok(None);
+        };
+        Ok(snapshot::room_detail(
+            simulation.state(),
+            simulation.registry(),
+            RoomId(id),
+        ))
+    }
+
+    /// Runs the query `name` of the core with `args` ([`queries::run`]).
+    ///
+    /// # Errors
+    /// [`BridgeError::NoPacks`] if no content is loaded, and the errors of [`queries::run`].
+    pub fn query(&self, name: &str, args: &Value) -> Result<Value, BridgeError> {
+        let registry = self.registry.as_ref().ok_or(BridgeError::NoPacks)?;
+        let state = self.simulation.as_ref().map(Simulation::state);
+        queries::run(name, args, registry, state)
+    }
+
+    /// Definitions of the loaded content for the interface (docs/ARCHITECTURE.md § 6).
+    ///
+    /// # Errors
+    /// [`BridgeError::NoPacks`] if no content is loaded.
+    pub fn definitions(&self) -> Result<Value, BridgeError> {
+        let registry = self.registry.as_ref().ok_or(BridgeError::NoPacks)?;
+        Ok(definitions::definitions_to_json(registry))
     }
 
     /// `true` if a game is running.
     #[must_use]
     pub const fn has_game(&self) -> bool {
         self.simulation.is_some()
+    }
+
+    /// Replaces the running game: the display knows nothing of the new one.
+    fn start(&mut self, simulation: Simulation) {
+        self.simulation = Some(simulation);
+        self.tracker = Tracker::default();
+    }
+
+    /// Ends the running game, if any.
+    fn end_game(&mut self) {
+        self.simulation = None;
+        self.tracker = Tracker::default();
     }
 
     fn simulation_mut(&mut self) -> Result<&mut Simulation, BridgeError> {
@@ -217,7 +299,7 @@ pub fn guarded<T>(
     match panic::catch_unwind(AssertUnwindSafe(|| operation(session))) {
         Ok(result) => result,
         Err(payload) => {
-            session.simulation = None;
+            session.end_game();
             Err(BridgeError::Internal {
                 message: panic_message(payload.as_ref()),
             })
@@ -269,6 +351,12 @@ mod tests {
         assert_eq!(session.apply(json!({})), Err(BridgeError::NoGame));
         assert_eq!(session.drain_events(), Err(BridgeError::NoGame));
         assert_eq!(session.snapshot(), Err(BridgeError::NoGame));
+        assert_eq!(session.changes(), Err(BridgeError::NoGame));
+        assert_eq!(session.room(1), Err(BridgeError::NoGame));
+        assert_eq!(
+            session.catch_up(Ms::from_millis(100)),
+            Err(BridgeError::NoGame)
+        );
     }
 
     #[test]
@@ -304,18 +392,88 @@ mod tests {
         assert_eq!(session.new_game(1), Err(BridgeError::NoPacks));
     }
 
+    fn count(snapshot: &Value, kind: &str) -> usize {
+        snapshot[kind].as_array().unwrap().len()
+    }
+
     #[test]
     fn new_game_then_one_second_gives_the_expected_snapshot() {
         let mut session = running_session();
         session.advance(Ms::from_millis(1_000)).unwrap();
+        let snapshot = session.snapshot().unwrap();
         // test_minimal: starting stocks 50 of power, water and food, 1000 cells; in 1 s,
         // 6 residents × 3 per hour eat and drink 18 000 × 1 000 / 3 600 000 = 5 milli-units.
+        assert_eq!(snapshot["time_ms"], json!(1000));
         assert_eq!(
-            session.snapshot().unwrap(),
-            json!({
-                "time_ms": 1000,
-                "stocks": {"test:cells": 1000.0, "test:food": 49.995, "test:power": 50.0, "test:water": 49.995}
-            })
+            snapshot["stocks"],
+            json!({"test:cells": 1000.0, "test:food": 49.995, "test:power": 50.0, "test:water": 49.995})
+        );
+        // The entrance, the first elevator and the 6 residents.
+        assert_eq!(count(&snapshot, "rooms"), 1);
+        assert_eq!(count(&snapshot, "elevators"), 1);
+        assert_eq!(count(&snapshot, "residents"), 6);
+    }
+
+    #[test]
+    fn changes_start_from_the_last_snapshot() {
+        let mut session = running_session();
+        // Before any snapshot, the changes are the whole game.
+        assert_eq!(count(&session.changes().unwrap(), "residents"), 6);
+        assert_eq!(count(&session.changes().unwrap(), "residents"), 0);
+        // A snapshot is always whole, and the changes start again from it.
+        assert_eq!(count(&session.snapshot().unwrap(), "residents"), 6);
+        assert_eq!(count(&session.changes().unwrap(), "residents"), 0);
+        // A new game or a loaded save is unknown to the display.
+        session.new_game(7).unwrap();
+        assert_eq!(count(&session.changes().unwrap(), "residents"), 6);
+        let text = session.save().unwrap();
+        session.load_save(&text).unwrap();
+        assert_eq!(count(&session.changes().unwrap(), "rooms"), 1);
+    }
+
+    #[test]
+    fn catch_up_returns_the_report() {
+        let mut session = running_session();
+        let report = session.catch_up(Ms::from_seconds(3_600)).unwrap();
+        assert_eq!(report["duration_ms"], json!(3_600_000));
+        // 6 residents × 3 food per hour.
+        assert_eq!(report["consumed"]["test:food"], json!(18.0));
+    }
+
+    #[test]
+    fn room_detail_is_found_by_its_identifier() {
+        let session = running_session();
+        assert_eq!(
+            session.room(1).unwrap().unwrap()["def"],
+            json!("test:entrance")
+        );
+        assert_eq!(session.room(99).unwrap(), None);
+        assert_eq!(session.room(-1).unwrap(), None);
+        assert_eq!(session.room(i64::MAX).unwrap(), None);
+    }
+
+    #[test]
+    fn queries_and_definitions_need_packs_only() {
+        let mut session = Session::default();
+        assert_eq!(session.definitions(), Err(BridgeError::NoPacks));
+        assert_eq!(
+            session.query("elevator_cost", &json!({})),
+            Err(BridgeError::NoPacks)
+        );
+        session.load_packs(&fixture("test_minimal"));
+        assert_eq!(count(&session.definitions().unwrap(), "rooms"), 6);
+        assert_eq!(
+            session.query("elevator_cost", &json!({})).unwrap(),
+            json!(50.0)
+        );
+        assert_eq!(
+            session.query("upgrade_cost", &json!({"room": 1})),
+            Err(BridgeError::NoGame)
+        );
+        session.new_game(42).unwrap();
+        assert_eq!(
+            session.query("upgrade_cost", &json!({"room": 1})).unwrap(),
+            json!(400.0)
         );
     }
 

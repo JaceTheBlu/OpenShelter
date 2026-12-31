@@ -1,0 +1,193 @@
+extends GutTest
+## One test per method of the bridge (docs/ARCHITECTURE.md § 6), on the `test_minimal` pack.
+##
+## The library is built without the test commands: only the commands of the game are sent.
+## In `test_minimal`, a new game has the entrance (1), the first elevator (2, column 3 of
+## floor 0) and 6 residents (3 to 8); the first room built gets the identifier 9.
+
+const TEST_PACKS: String = "res://../crates/core/tests/fixtures/packs/test_minimal"
+const BUILD_GENERATOR: Dictionary = {
+	"type": "build_room", "def": "test:generator", "floor": 0, "column": 4
+}
+
+var _bridge: SimulationBridge
+
+
+func before_each() -> void:
+	_bridge = SimulationBridge.new()
+	var errors: Array = _bridge.load_packs(ProjectSettings.globalize_path(TEST_PACKS))
+	assert_eq(errors.size(), 0)
+	_bridge.new_game(42)
+
+
+func test_new_game_starts_with_the_starting_shelter() -> void:
+	var snapshot: Dictionary = _bridge.get_snapshot()
+	var rooms: Array = snapshot.get("rooms")
+	var residents: Array = snapshot.get("residents")
+	var population: int = snapshot.get("population")
+	assert_eq(rooms.size(), 1)
+	assert_eq(residents.size(), 6)
+	assert_eq(population, 6)
+
+
+func test_advance_moves_the_game_time() -> void:
+	_bridge.advance(250)
+	_bridge.advance(250)
+	var changes: Dictionary = _bridge.get_changes()
+	var time_ms: int = changes.get("time_ms")
+	assert_eq(time_ms, 500)
+
+
+func test_apply_answers_ok_or_the_error_code() -> void:
+	var built: Dictionary = _bridge.apply(BUILD_GENERATOR)
+	var ok: bool = built.get("ok")
+	assert_true(ok)
+	var refused: Dictionary = _bridge.apply(BUILD_GENERATOR)
+	var refused_ok: bool = refused.get("ok")
+	var error: String = refused.get("error")
+	assert_false(refused_ok)
+	assert_eq(error, "cell_occupied")
+
+
+func test_drain_events_gives_each_event_once() -> void:
+	_bridge.apply(BUILD_GENERATOR)
+	var events: Array = _bridge.drain_events()
+	assert_eq(events.size(), 1)
+	var event: Dictionary = events[0]
+	var type: String = event.get("type")
+	var room: int = event.get("room")
+	assert_eq(type, "room_built")
+	assert_eq(room, 9)
+	assert_eq(_bridge.drain_events().size(), 0)
+
+
+func test_get_snapshot_describes_rooms_residents_and_stocks() -> void:
+	var snapshot: Dictionary = _bridge.get_snapshot()
+	for key: String in [
+		"time_ms",
+		"stocks",
+		"capacities",
+		"population",
+		"population_capacity",
+		"max_population_reached",
+		"rooms",
+		"elevators",
+		"residents",
+		"incidents",
+		"progress",
+		"removed_rooms",
+		"removed_elevators",
+		"removed_residents",
+		"removed_incidents"
+	]:
+		assert_true(snapshot.has(key), key)
+	var rooms: Array = snapshot.get("rooms")
+	var entrance: Dictionary = rooms[0]
+	var def: String = entrance.get("def")
+	var width: int = entrance.get("width")
+	var state: String = entrance.get("state")
+	assert_eq(def, "test:entrance")
+	assert_eq(width, 3)
+	assert_eq(state, "idle")
+	var residents: Array = snapshot.get("residents")
+	var resident: Dictionary = residents[0]
+	var aptitudes: Dictionary = resident.get("aptitudes")
+	var health: float = resident.get("health")
+	assert_eq(aptitudes.size(), 7)
+	assert_almost_eq(health, 100.0, 0.001)
+	var capacities: Dictionary = snapshot.get("capacities")
+	var food_capacity: float = capacities.get("test:food")
+	assert_almost_eq(food_capacity, 100.0, 0.001)
+
+
+func test_get_changes_lists_only_what_changed() -> void:
+	_bridge.get_snapshot()
+	var unchanged: Dictionary = _bridge.get_changes()
+	var no_room: Array = unchanged.get("rooms")
+	assert_eq(no_room.size(), 0)
+	_bridge.apply(BUILD_GENERATOR)
+	var built: Dictionary = _bridge.get_changes()
+	var rooms: Array = built.get("rooms")
+	assert_eq(rooms.size(), 1)
+	var room: Dictionary = rooms[0]
+	var id: int = room.get("id")
+	assert_eq(id, 9)
+	_bridge.apply({"type": "destroy_room", "room": 9})
+	var destroyed: Dictionary = _bridge.get_changes()
+	var removed: Array = destroyed.get("removed_rooms")
+	assert_eq(removed, [9])
+
+
+func test_get_room_gives_the_detail_of_a_room() -> void:
+	var entrance: Dictionary = _bridge.get_room(1)
+	var def: String = entrance.get("def")
+	var upgrade_cost: float = entrance.get("upgrade_cost")
+	assert_eq(def, "test:entrance")
+	# Level 2 of the entrance: 400 per module.
+	assert_almost_eq(upgrade_cost, 400.0, 0.001)
+	assert_eq(_bridge.get_room(99).size(), 0)
+
+
+func test_query_calls_the_queries_of_the_core() -> void:
+	var cost: Dictionary = _bridge.query("build_cost", {"def": "test:generator"})
+	var ok: bool = cost.get("ok")
+	var value: float = cost.get("value")
+	assert_true(ok)
+	assert_almost_eq(value, 100.0, 0.001)
+	var placements: Dictionary = _bridge.query("room_placements", {})
+	var cells: Array = placements.get("value")
+	var found: bool = false
+	for cell: Dictionary in cells:
+		var column: int = cell.get("column")
+		var floor_index: int = cell.get("floor")
+		found = found or (column == 4 and floor_index == 0)
+	assert_true(found)
+	var unknown: Dictionary = _bridge.query("nothing", {})
+	var unknown_error: String = unknown.get("error")
+	assert_eq(unknown_error, "unknown_query")
+	var missing: Dictionary = _bridge.query("upgrade_cost", {})
+	var missing_error: String = missing.get("error")
+	assert_eq(missing_error, "invalid_argument")
+
+
+func test_get_definitions_lists_the_content() -> void:
+	var definitions: Dictionary = _bridge.get_definitions()
+	var rooms: Array = definitions.get("rooms")
+	var rules: Dictionary = definitions.get("rules")
+	var columns: int = rules.get("grid_columns")
+	assert_eq(rooms.size(), 6)
+	assert_eq(columns, 27)
+
+
+func test_catch_up_returns_the_offline_report() -> void:
+	var report: Dictionary = _bridge.catch_up(3600000)
+	var duration: int = report.get("duration_ms")
+	var consumed: Dictionary = report.get("consumed")
+	# One hour: 6 residents × 3 food per hour.
+	var food: float = consumed.get("test:food")
+	assert_eq(duration, 3600000)
+	assert_almost_eq(food, 18.0, 0.001)
+
+
+func test_save_then_load_save_resumes_the_game() -> void:
+	_bridge.apply(BUILD_GENERATOR)
+	var text: String = _bridge.save()
+	assert_ne(text, "")
+	var other: SimulationBridge = SimulationBridge.new()
+	other.load_packs(ProjectSettings.globalize_path(TEST_PACKS))
+	var answer: Dictionary = other.load_save(text)
+	var ok: bool = answer.get("ok")
+	assert_true(ok)
+	var room: Dictionary = other.get_room(9)
+	var def: String = room.get("def")
+	assert_eq(def, "test:generator")
+	var invalid: Dictionary = other.load_save("{")
+	var error: String = invalid.get("error")
+	assert_eq(error, "invalid_save")
+
+
+func test_queries_without_packs_answer_an_error() -> void:
+	var fresh: SimulationBridge = SimulationBridge.new()
+	var answer: Dictionary = fresh.query("elevator_cost", {})
+	var error: String = answer.get("error")
+	assert_eq(error, "no_packs")

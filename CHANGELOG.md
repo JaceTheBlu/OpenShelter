@@ -37,6 +37,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Déblocages par population maximale atteinte (`systems/unlocks.rs`) : événement `RoomUnlocked` annoncé une fois par type, pas pour les salles débloquées au départ, requête `queries::is_room_unlocked` (T1.14).
 - Sauvegarde et chargement : `Simulation::to_save` / `from_save`, texte JSON vérifié (version, packs), migrations, méthodes `save` et `load_save` du pont, écriture atomique avec copie de secours côté Godot (`platform/save_storage.gd`) (T1.15).
 - Progression hors ligne : `Simulation::catch_up` plafonné à `max_offline_hours`, pas de 60 s, collectes automatiques, sans incident, pillards ni combat, rapport `OfflineReport` (produit, consommé, morts) (T1.16).
+- Pont complet : `catch_up`, `get_changes` (instantané incrémental), `get_room`, `query` (requêtes du core par nom, codes `unknown_query` et `invalid_argument`), `get_definitions` ; `get_snapshot` décrit les salles, monte-charges, résidents, incidents et raids, stocks et capacités, population et progression des cycles ; tests de conversion de chaque commande et de chaque événement, test GUT de chaque méthode ; `main.gd` lit l'instantané incrémental à chaque frame (signaux `snapshot_received` et `changes_received`) (T1.17).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).
