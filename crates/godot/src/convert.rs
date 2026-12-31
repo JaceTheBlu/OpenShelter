@@ -177,6 +177,7 @@ fn malformed(message: &str) -> BridgeError {
 
 #[cfg(test)]
 mod tests {
+    use openshelter_core::AcceleratorTarget;
     use openshelter_core::error::CommandError;
     use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId, TeamId};
     use openshelter_core::model::{ArrivalSource, EquipSlot, ItemSource, ScrapReason};
@@ -222,6 +223,7 @@ mod tests {
             Command::AbandonQuest { .. } => "abandon_quest",
             Command::QuestUseMedkit { .. } => "quest_use_medkit",
             Command::QuestTarget { .. } => "quest_target",
+            Command::UseAccelerator { .. } => "use_accelerator",
             Command::QuestCritical { .. } => "quest_critical",
             Command::ClearExpeditionReport { .. } => "clear_expedition_report",
             Command::SetRoomTheme { .. } => "set_room_theme",
@@ -297,6 +299,12 @@ mod tests {
             (
                 json!({"type": "abandon_quest", "team": 9}),
                 Command::AbandonQuest { team: TeamId(9) },
+            ),
+            (
+                json!({"type": "use_accelerator", "target": {"team": 9}}),
+                Command::UseAccelerator {
+                    target: AcceleratorTarget::Team(TeamId(9)),
+                },
             ),
             (
                 json!({"type": "quest_target", "team": 9, "enemy": 1}),
@@ -893,6 +901,10 @@ mod tests {
                        "multiplier": 22500, "perfect": false}),
             ),
             (
+                SimEvent::AcceleratorUsed { cost: 2 },
+                json!({"type": "accelerator_used", "cost": 2}),
+            ),
+            (
                 SimEvent::QuestStarted {
                     team: TeamId(9),
                     quest: id("test:errand"),
@@ -977,7 +989,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 59;
+    const EVENT_TYPES: usize = 60;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -1014,6 +1026,7 @@ mod tests {
             SimEvent::ExplorerRecalled { .. } => "explorer_recalled",
             SimEvent::ExplorerReturned { .. } => "explorer_returned",
             SimEvent::QuestStarted { .. } => "quest_started",
+            SimEvent::AcceleratorUsed { .. } => "accelerator_used",
             SimEvent::CombatEnded { .. } => "combat_ended",
             SimEvent::CriticalReady { .. } => "critical_ready",
             SimEvent::CriticalArmed { .. } => "critical_armed",
@@ -1115,6 +1128,9 @@ mod tests {
             CommandError::QuestReturning { .. } => "quest_returning",
             CommandError::NotInTeam { .. } => "not_in_team",
             CommandError::NoMedkitLeft => "no_medkit_left",
+            CommandError::UnknownTarget => "unknown_target",
+            CommandError::AcceleratorDisabled => "accelerator_disabled",
+            CommandError::NothingToAccelerate => "nothing_to_accelerate",
             CommandError::NotInCombat { .. } => "not_in_combat",
             CommandError::UnknownEnemy { .. } => "unknown_enemy",
             CommandError::CriticalNotReady { .. } => "critical_not_ready",
@@ -1208,6 +1224,9 @@ mod tests {
             CommandError::QuestReturning { team },
             CommandError::NotInTeam { resident },
             CommandError::NoMedkitLeft,
+            CommandError::UnknownTarget,
+            CommandError::AcceleratorDisabled,
+            CommandError::NothingToAccelerate,
             CommandError::NotInCombat { team },
             CommandError::UnknownEnemy { enemy: 2 },
             CommandError::CriticalNotReady { resident },

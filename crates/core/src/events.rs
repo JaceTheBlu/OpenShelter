@@ -286,6 +286,11 @@ pub enum SimEvent {
         /// True if the timing was perfect.
         perfect: bool,
     },
+    /// A wait was ended for `cost` units of accelerator.
+    AcceleratorUsed {
+        /// Units spent.
+        cost: u32,
+    },
     /// A team came home with its quest done.
     QuestCompleted {
         /// The team, which no longer exists.

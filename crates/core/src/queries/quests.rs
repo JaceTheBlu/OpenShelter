@@ -1,5 +1,6 @@
 //! Queries of the quests (GAME_RULES § 11.7).
 
+use crate::commands::{AcceleratorTarget, accelerator_cost_of};
 use crate::data::Registry;
 use crate::ids::{ContentId, ResidentId, TeamId};
 use crate::model::{QuestPhase, QuestRecord};
@@ -109,6 +110,17 @@ pub fn critical_window(
         cycle: rules.crit_cycle,
         perfect: rules.crit_perfect,
     })
+}
+
+/// Units of accelerator that ending the wait of `target` would cost; `None` if there is
+/// nothing to accelerate.
+#[must_use]
+pub fn accelerator_cost(
+    state: &GameState,
+    registry: &Registry,
+    target: AcceleratorTarget,
+) -> Option<u32> {
+    accelerator_cost_of(state, registry, target).ok()
 }
 
 #[cfg(test)]

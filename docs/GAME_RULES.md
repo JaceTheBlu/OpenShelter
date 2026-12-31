@@ -816,7 +816,7 @@ Un explorateur à 0 tombe (`ResidentDied`, `place: outside`), l'expédition pass
 ### 11.9 Accélérateur (P-308)
 
 - Ressource `rules.accelerator.resource` (`base:accelerator`), gagnée seulement en jeu (butin, récompenses de quête, objectifs et caisses en phase 5).
-- `UseAccelerator { target }` termine aussitôt une attente : `target` est `{ "expedition": résident }` (retour d'une expédition), `{ "team": équipe }` (trajet aller ou retour, ou marche entre deux salles ; pas un combat ni un dialogue) ou `{ "craft": salle }` (chantier d'atelier en cours).
+- `UseAccelerator { target }` termine aussitôt une attente : `target` est `{ "expedition": résident }` (retour d'une expédition), `{ "team": équipe }` (trajet aller ou retour, ou marche entre deux salles ; pas un combat ni un dialogue) ou `{ "craft": salle }` (chantier d'atelier en cours : un chantier en pause ou fini n'a rien à attendre, Q-127).
   ```
   cout = max(1, ⌈temps_restant / (seconds_per_unit × 1 000)⌉)      (unités)
   ```

@@ -36,7 +36,7 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
 
 /// Duration of the craft of `room` with its current residents, if it advances now: not
 /// ready, not paused.
-fn running_duration(state: &GameState, registry: &Registry, room: RoomId) -> Option<Ms> {
+pub(crate) fn running_duration(state: &GameState, registry: &Registry, room: RoomId) -> Option<Ms> {
     let craft = state.craft(room).filter(|craft| !craft.is_ready())?;
     let instance = state.room(room)?;
     if production::pause(state, registry, instance).is_some() {

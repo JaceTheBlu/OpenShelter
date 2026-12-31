@@ -2,6 +2,7 @@
 //! round trip of a save (docs/QUALITY.md § 2). Enriched at each phase with the new
 //! commands.
 
+use openshelter_core::AcceleratorTarget;
 use openshelter_core::constants::TICK;
 use openshelter_core::ids::{ItemId, ResidentId, RoomId, TeamId};
 use openshelter_core::model::EquipSlot;
@@ -123,6 +124,12 @@ fn equipment_command() -> impl Strategy<Value = Command> {
             team: TeamId(team),
             resident: ResidentId(resident),
         }),
+        prop_oneof![
+            (1..12_u32).prop_map(|r| AcceleratorTarget::Expedition(ResidentId(r))),
+            (1..80_u32).prop_map(|t| AcceleratorTarget::Team(TeamId(t))),
+            (1..80_u32).prop_map(|r| AcceleratorTarget::Craft(RoomId(r))),
+        ]
+        .prop_map(|target| Command::UseAccelerator { target }),
         (1..80_u32).prop_map(|team| Command::AbandonQuest { team: TeamId(team) }),
         (1..80_u32, 1..12_u32).prop_map(|(team, resident)| Command::QuestUseMedkit {
             team: TeamId(team),

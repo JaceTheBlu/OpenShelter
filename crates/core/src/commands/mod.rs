@@ -51,8 +51,12 @@ mod test_roll_loot;
 mod test_start_incident;
 mod unequip_item;
 mod upgrade_room;
+mod use_accelerator;
 pub(crate) mod use_antirad;
 pub(crate) mod use_medkit;
+
+pub use use_accelerator::AcceleratorTarget;
+pub(crate) use use_accelerator::cost as accelerator_cost_of;
 
 /// An action of the player, serialized with a `type` field in `snake_case`
 /// (`{"type": "build_room", "def": "base:generator", "floor": 2, "column": 4}`).
@@ -252,6 +256,11 @@ pub enum Command {
         /// Member.
         resident: ResidentId,
     },
+    /// Ends a wait at once for some accelerator (GAME_RULES § 11.9).
+    UseAccelerator {
+        /// What is waited for.
+        target: AcceleratorTarget,
+    },
     /// Test only: the shelter receives an item of type `def` (GAME_RULES § 10.2).
     #[cfg(any(test, feature = "test-support"))]
     TestGiveItem {
@@ -352,6 +361,7 @@ pub(crate) fn validate(
         Command::QuestUseMedkit { team, resident } => {
             quest_use_medkit::validate(state, registry, team, resident)
         }
+        Command::UseAccelerator { target } => use_accelerator::validate(state, registry, target),
         Command::QuestTarget { team, enemy } => quest_target::validate(state, team, enemy),
         Command::QuestCritical { team, resident } => {
             quest_critical::validate(state, team, resident)
@@ -421,6 +431,7 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::QuestUseMedkit { team, resident } => {
             quest_use_medkit::execute(ctx, team, resident);
         }
+        Command::UseAccelerator { target } => use_accelerator::execute(ctx, target),
         Command::QuestTarget { team, enemy } => quest_target::execute(ctx, team, enemy),
         Command::QuestCritical { team, resident } => {
             quest_critical::execute(ctx, team, resident);

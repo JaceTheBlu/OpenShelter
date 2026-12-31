@@ -195,6 +195,9 @@ error.no_medkit_left,The team has no medkit left.,L'équipe n'a plus de trousse.
 error.not_in_combat,The team is not fighting.,L'équipe ne combat pas.
 error.unknown_enemy,This enemy is already down.,Cet ennemi est déjà à terre.
 error.critical_not_ready,The critical strike is not ready.,Le coup critique n'est pas prêt.
+error.unknown_target,There is nothing there to hurry.,Il n'y a rien à presser ici.
+error.accelerator_disabled,The accelerator cannot be used.,L'accélérateur est inutilisable.
+error.nothing_to_accelerate,There is nothing to wait for.,Il n'y a rien à attendre.
 error.not_exploring,This resident is not exploring.,Ce résident n'est pas en exploration.
 error.already_returning,This explorer is already on the way back.,Cet explorateur est déjà sur le retour.
 error.no_report,There is no report to close.,Il n'y a pas de rapport à fermer.

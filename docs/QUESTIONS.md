@@ -384,3 +384,12 @@ Format :
 - Options envisagées : (a) la phase suivante part de l'instant de l'échéance (arrivée, fin du dialogue, dernière attaque) ; (b) elle part de la fin du pas.
 - Réponse : (a). Un choix du joueur part de l'instant de la commande.
 - Reporté dans : `GAME_RULES.md` § 11.7.
+
+## Q-127 — Cibles limites de l'accélérateur
+
+- Statut : open
+- Posée par : T4.10 (2026-12-31)
+- Contexte : § 11.9 ne dit ni le temps restant d'un chantier en pause (sa durée dépend des résidents), ni la différence entre `unknown_target` et `nothing_to_accelerate`.
+- Options envisagées : (a) seul un chantier qui avance peut être accéléré ; (b) un chantier en pause utilise sa dernière durée connue.
+- Réponse : (a). `unknown_target` : pas d'expédition pour ce résident, équipe ou salle inexistante. `nothing_to_accelerate` : la cible existe sans échéance en cours (explorateur encore dehors, combat, dialogue, salle sans chantier qui avance, échéance déjà atteinte). Un chantier accéléré émet aussitôt `CraftReady`.
+- Reporté dans : `GAME_RULES.md` § 11.9.

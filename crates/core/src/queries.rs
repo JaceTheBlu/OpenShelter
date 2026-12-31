@@ -22,8 +22,8 @@ pub use display::{
     revive_cost, room_build_options, swap_preview, training_status, xp_progress,
 };
 pub use quests::{
-    CriticalWindow, available_quests, critical_window, is_quest_available, quest_record,
-    quest_slots,
+    CriticalWindow, accelerator_cost, available_quests, critical_window, is_quest_available,
+    quest_record, quest_slots,
 };
 
 /// Cost of the next room of type `def` (GAME_RULES § 1.4):

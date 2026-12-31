@@ -32,7 +32,7 @@ mod systems;
 pub mod test_support;
 pub mod units;
 
-pub use commands::Command;
+pub use commands::{AcceleratorTarget, Command};
 pub use events::SimEvent;
 pub use simulation::Simulation;
 pub use state::GameState;
