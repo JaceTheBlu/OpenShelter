@@ -177,6 +177,7 @@ Format :
   5. Une ressource limitée est en alerte (rouge, clignotante) quand son stock est à 0 ; aucune alerte avant (pas de seuil « bas »).
   6. Notifications montrées : incident (début, extension, entrée des pillards, fin), porte détruite, mort, déblocage, stockage plein, salle privée d'énergie ; un message encore affiché n'est pas répété ; chacun s'efface après 4 s.
   7. Le glisser-déposer d'un résident commence après 12 px de déplacement sur lui (seuil commun avec le déplacement de la caméra) ; lâché hors d'une salle ou sur sa salle, il ne se passe rien.
+  8. Depuis T1.45 : la sauvegarde est chargée par « Continuer » (et non au lancement) ; « Nouvelle partie » la remplace après confirmation (l'ancienne reste en copie de secours `.bak`) ; retourner à l'écran titre sauvegarde d'abord.
 - Options envisagées : confirmer, ou fixer d'autres valeurs (seuil du rapport, pause de la simulation, seuil d'alerte des ressources, plusieurs emplacements de sauvegarde).
 - Réponse :
 - Reporté dans :
@@ -223,3 +224,10 @@ Format :
 - Réponse : les plus strictes : (1) refus `resident_is_child`, après `unknown_room` ; (2) santé maximale − 1 point ; (3) effacé (les deux ne sont plus dans cette salle), un autre est choisi au pas suivant ; (4) pas de choix.
 - Reporté dans : —
 
+## Q-060 — Effet visuel d'un type d'incident : champ du format des packs
+- Statut : open
+- Posée par : T1.43 (2026-12-31)
+- Contexte : `docs/DATA_FORMAT.md` § 6 donne à un incident `kind`, `effect` (image) et `sound`, mais rien qui dise quel effet animé l'affichage doit jouer (flammes, nuée, combat). La passe qualité ne modifie pas le format des packs. Choix provisoire : l'association est une donnée de l'affichage (`godot/effects/incident_styles.json`, par identifiant), avec un repli selon `kind` (`invader` : impacts ; `room` : fumée) pour les incidents des mods.
+- Options envisagées : A. Champ facultatif du pack (`style`, liste fermée d'effets du moteur) / B. Garder la table côté affichage.
+- Réponse :
+- Reporté dans :

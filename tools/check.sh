@@ -77,6 +77,8 @@ fi
 if [[ -x tools/test_godot.sh ]]; then
     step "tools/test_godot.sh (Godot: \$GODOT, else godot from the PATH)"
     ./tools/test_godot.sh
+    step "tools/test_godot_selftest.sh (the tests fail on a broken test script)"
+    ./tools/test_godot_selftest.sh
 else
     skip "Godot smoke tests (no tools/test_godot.sh yet, task T0.11)"
 fi

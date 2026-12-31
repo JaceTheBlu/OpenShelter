@@ -1,60 +1,56 @@
 class_name UiStyle
 extends RefCounted
-## Shared look of the interface: panel style, sizes and colours (docs/QUALITY.md § 5: buttons
-## of 44 px at least, contrast of 4.5:1 at least: white text on dark panels).
+## Palette, sizes and widget factories of the interface. The look itself is the single theme of
+## `UiTheme` (docs/ROADMAP.md T1.41): the widgets only name a theme type variation (docs/QUALITY.md
+## § 5: buttons of 44 px at least, contrast of 4.5:1 at least).
 
-const PANEL_COLOR: Color = Color(0.08, 0.1, 0.13, 0.92)
-const PANEL_BORDER: Color = Color(0.35, 0.4, 0.46)
-const TEXT: Color = Color(1.0, 1.0, 1.0)
-const TEXT_MUTED: Color = Color(0.78, 0.82, 0.86)
-const ALERT: Color = Color(1.0, 0.42, 0.38)
-const GOOD: Color = Color(0.45, 0.88, 0.52)
-const GAUGE_BACK: Color = Color(0.25, 0.28, 0.32)
+const PANEL_COLOR: Color = Color(0.082, 0.102, 0.137, 0.97)
+const PANEL_BORDER: Color = Color(0.29, 0.35, 0.45)
+const SURFACE: Color = Color(0.165, 0.204, 0.267)
+const ACCENT: Color = Color(0.98, 0.75, 0.29)
+const DARK_TEXT: Color = Color(0.11, 0.08, 0.02)
+const TEXT: Color = Color(0.96, 0.97, 0.98)
+const TEXT_MUTED: Color = Color(0.72, 0.77, 0.84)
+const ALERT: Color = Color(1.0, 0.45, 0.4)
+const GOOD: Color = Color(0.43, 0.87, 0.55)
+const GAUGE_BACK: Color = Color(0.04, 0.05, 0.07, 0.9)
 const MIN_BUTTON: Vector2 = Vector2(44, 44)
-const FONT_SIZE: int = 20
-const TITLE_SIZE: int = 26
-const MARGIN: int = 12
+const MARGIN: int = 14
+
+## Theme type variations (`UiTheme`).
+const TITLE: StringName = &"TitleLabel"
+const HERO: StringName = &"HeroLabel"
+const MUTED: StringName = &"MutedLabel"
+const PILL: StringName = &"PillLabel"
+const PRIMARY: StringName = &"PrimaryButton"
+const DANGER: StringName = &"DangerButton"
 
 
-## Flat dark style of the panels.
-static func panel_style() -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = PANEL_COLOR
-	style.border_color = PANEL_BORDER
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(MARGIN)
-	return style
-
-
-## A plain box of `color` (gauges).
-static func flat(color: Color) -> StyleBoxFlat:
+## A plain box of `color` with rounded corners.
+static func flat(color: Color, radius: int = 4) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = color
-	style.set_corner_radius_all(3)
+	style.set_corner_radius_all(radius)
 	return style
 
 
-## A panel with the shared style.
+## A panel of the theme.
 static func panel() -> PanelContainer:
-	var container: PanelContainer = PanelContainer.new()
-	container.add_theme_stylebox_override("panel", panel_style())
-	return container
+	return PanelContainer.new()
 
 
 ## A button of at least 44 × 44 px showing the translation of `key`.
-static func button(key: String) -> Button:
+static func button(key: String, variation: StringName = &"") -> Button:
 	var result: Button = Button.new()
 	result.text = key
+	result.theme_type_variation = variation
 	result.custom_minimum_size = MIN_BUTTON
-	result.add_theme_font_size_override("font_size", FONT_SIZE)
 	return result
 
 
-## A label of the shared size; `text` is translated by Godot when it is a key.
-static func label(text: String, size: int = FONT_SIZE) -> Label:
+## A label of the theme; `text` is translated by Godot when it is a key.
+static func label(text: String, variation: StringName = &"") -> Label:
 	var result: Label = Label.new()
 	result.text = text
-	result.add_theme_font_size_override("font_size", size)
-	result.add_theme_color_override("font_color", TEXT)
+	result.theme_type_variation = variation
 	return result

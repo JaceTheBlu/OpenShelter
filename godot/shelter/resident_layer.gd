@@ -114,6 +114,7 @@ func end_drag(point: Vector2) -> void:
 		assigned = _game.send_command({"type": type, "resident": id, "room": room_id})
 	if not assigned:
 		replace(id)
+	view.react()
 
 
 ## Puts the view of `resident_id` back in its room (after a refused drag, T1.24).
@@ -164,6 +165,14 @@ func _on_rooms_updated(changes: Dictionary, full: bool) -> void:
 	if not rooms.is_empty():
 		for view: ResidentView in _active.values():
 			_place(view, view.room_id)
+	_show_work()
+
+
+## A resident works while its room produces (T1.42).
+func _show_work() -> void:
+	for view: ResidentView in _active.values():
+		var room: Dictionary = _game.store.rooms.get(view.room_id, {})
+		view.working = room.get("state", "") == "producing"
 
 
 func _place(view: ResidentView, room_id: int) -> void:
@@ -208,5 +217,6 @@ func _release(id: int) -> void:
 	_active.erase(id)
 	view.hide()
 	view.held = false
+	view.working = false
 	view.resident_id = -1
 	_pool.append(view)

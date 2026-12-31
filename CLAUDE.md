@@ -77,19 +77,21 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 | Chercher les termes interdits | `cargo run -p openshelter-cli -- forbidden` |
 | Simuler sans affichage | `cargo run -p openshelter-cli -- simulate --hours 2 --seed 42` (option `--packs <dossier>`, défaut `packs`) |
 | Régénérer les sprites placeholders | `python3 tools/make_placeholders.py [dossier_du_pack]` (défaut `packs/base`) |
+| Régénérer les sons et la musique de l'interface | `python3 tools/make_sounds.py [dossier]` (défaut `godot/audio`) |
 | Compiler le pont pour Godot | `./tools/build.sh debug` |
 | Compiler le pont pour Android | `./tools/build.sh android release` (`cargo-ndk`, NDK via `ANDROID_NDK_HOME`, ABI via `ANDROID_ABIS`, défaut `arm64-v8a`, API via `ANDROID_API`, défaut 34) |
 | Copier les packs dans le projet (avant un export) | `./tools/stage_packs.sh` (vers `godot/packs/`, ignoré par git ; ADR-012) |
 | Exporter l'APK | `godot --headless --path godot --install-android-build-template --export-release "Android" "$PWD/build/android/openshelter.apk"` (ou `--export-debug` ; build Gradle ; SDK, JDK, modèles d'export, clé : `docs/ARCHITECTURE.md` § 8) |
 | Exporter le jeu pour Linux | `godot --headless --path godot --export-release "Linux" "$PWD/build/linux/openshelter.x86_64"` (après `./tools/build.sh release` et `./tools/stage_packs.sh`) |
 | Tests Godot (fumée, headless) | `./tools/test_godot.sh` (exécutable : `$GODOT`, sinon `godot`) |
+| Vérifier que les tests Godot échouent sur un test cassé | `./tools/test_godot_selftest.sh` (même exécutable) |
 | Lint GDScript | `gdformat --check godot && gdlint godot` |
 | Contrôle complet (avant chaque commit) | `./tools/check.sh` |
 | Lancer le jeu | `./tools/build.sh debug && godot --path godot` |
 | Benchmarks et budgets | `./tools/bench.sh` (tous) ou `./tools/bench.sh offline` (filtre `criterion`) |
 | Régénérer l'abri de référence | `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save` |
 
-`tools/check.sh` = `cargo fmt --check` + clippy + tests Rust + `cargo deny check` + validation des packs + schémas à jour + termes interdits + build du pont + lint GDScript + tests Godot. Si un de ces scripts n'existe pas encore, c'est que la tâche T0.x correspondante n'est pas faite : `check.sh` saute alors l'étape avec un message `--> skipped: …` qui nomme la tâche. Un outil manquant pour une étape qui existe (`cargo-deny`, `gdformat`, Godot…) est une erreur.
+`tools/check.sh` = `cargo fmt --check` + clippy + tests Rust + `cargo deny check` + validation des packs + schémas à jour + termes interdits + build du pont + lint GDScript + tests Godot (qui échouent aussi sur un script de test qui ne se charge pas) + auto-test de ces tests. Si un de ces scripts n'existe pas encore, c'est que la tâche T0.x correspondante n'est pas faite : `check.sh` saute alors l'étape avec un message `--> skipped: …` qui nomme la tâche. Un outil manquant pour une étape qui existe (`cargo-deny`, `gdformat`, Godot…) est une erreur.
 
 Les benchmarks (`./tools/bench.sh`, quelques minutes) ne font pas partie de `check.sh` : les lancer quand une tâche touche un système du pas ; la CI les lance (job `bench`, bloquant).
 
@@ -148,6 +150,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 
 - **Phase en cours :** Phase 2 — La vie de l'abri (phases 0 et 1 terminées, playtest T1.29 reporté par le porteur du projet)
 - **Phase 2 faite :** T2.01 (format des données), T2.02 (expérience et niveaux), T2.03 (rareté et arrivées), T2.04 (entraînement), T2.05 (couples), T2.06 (grossesses et enfants)
+- **Passe qualité :** T1.40 à T1.46 faites (`docs/ROADMAP.md`)
 - **Dernières tâches terminées :** T1.30 à T1.34 — retours de playtest (aptitudes visibles, réaffectation depuis la liste, échange par glisser-déposer, mode construction, zoom sur une salle)
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
 - **Prochaine tâche :** T2.07 — Radio
@@ -159,7 +162,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - formats des `Dictionary` du pont (instantané, détail de salle, requêtes, définitions) : `docs/ARCHITECTURE.md` § 6 ; toute nouvelle donnée de l'instantané y est documentée ; une requête dont l'UI a besoin est d'abord une fonction du core (`queries.rs`, ou `queries/display.rs` si elle ne sert qu'à l'affichage), puis un nom de `query` ou un champ de l'instantané ; la liste « Manques pour l'interface » de T1.17 est couverte depuis T1.17b ;
   - `main.gd` appelle `get_snapshot()` au début de la partie puis `get_changes()` à chaque frame (signaux `GameEvents.snapshot_received` et `changes_received`) ; il charge `res://../packs` (dossier du dépôt) ; un jeu exporté (fonctionnalité `template`) charge `user://packs`, copié depuis `res://packs` par `PackInstaller` quand l'empreinte change (ADR-012, `accepted`) : avant tout export, lancer `./tools/stage_packs.sh` ;
   - Android (T1.28, `docs/ARCHITECTURE.md` § 8) : APK 64 bits seulement (`arm64-v8a`), `minSdk` 34, `targetSdk` 36 ; `armv7-linux-androideabi` ne compile pas avec `godot` 0.5.6 (alignement de `RustVariant` sur 32 bits) ; changer le SDK minimum exige le build Gradle (modèle de build dans `godot/android/`, ignoré par git et exclu de `forbidden`, installé par `--install-android-build-template` ; Gradle télécharge depuis `services.gradle.org`, Maven Central — qui peut répondre 429, relancer — et `dl.google.com`) ; l'export Android exige `import_etc2_astc` (activé) ; icône placeholder dans `godot/icons/` ; le job CI `android` et ses étapes d'émulateur (lancement manuel) n'ont jamais tourné ;
-  - interface (T1.18 à T1.26 et T1.30 à T1.34, `docs/ARCHITECTURE.md` § 7) : les vues lisent `Main.store` (miroir des instantanés) et agissent par `Main.send_command`, `ask` et `room_detail` ; les écrans passent par `ScreenManager` ; un test GUT qui instancie `main.tscn` met `save_path = ""` (sinon il lit et écrit `user://saves/`) ; aucun pack n'a de son : le crochet `IncidentView.player` ne joue rien ; Q-040 (choix provisoires de l'interface : rapport d'absence, pause, alertes, notifications) est ouverte ;
+  - interface (T1.18 à T1.26 et T1.30 à T1.34, `docs/ARCHITECTURE.md` § 7) : les vues lisent `Main.store` (miroir des instantanés) et agissent par `Main.send_command`, `ask` et `room_detail` ; les écrans passent par `ScreenManager` ; un test GUT qui instancie `main.tscn` met `save_path = ""` (sinon il lit et écrit `user://saves/`) ; aucun pack n'a de son : le crochet `IncidentView.player` ne joue rien, les sons viennent de `godot/audio/` (autoload `Audio`) ; Q-040 (choix provisoires de l'interface : rapport d'absence, pause, alertes, notifications) est ouverte ;
   - textes de l'interface dans `godot/localization/ui.csv` ; les fichiers `.translation` générés à côté sont versionnés (relancer l'import de Godot après une modification) ;
   - `godot/addons/gut/` est gardé tel que publié : exclu de gdformat et gdlint, warnings GDScript des addons ignorés par Godot ;
   - la CI (`.github/workflows/ci.yml`, jobs `rust`, `bench`, `bridge` sur trois systèmes, `godot`, `android`) n'a pas encore tourné sur GitHub : seule sa syntaxe YAML a été validée (le téléchargement de Godot et la vérification SHA-512 ont été essayés à la main) ;

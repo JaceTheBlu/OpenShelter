@@ -201,6 +201,9 @@ jobs:
       - name: 11. Import the project headless and run the GUT tests
         run: GODOT="$HOME/godot/godot" ./tools/test_godot.sh
 
+      - name: 11b. Check that the tests fail on a broken test script
+        run: GODOT="$HOME/godot/godot" ./tools/test_godot_selftest.sh
+
   android:
     name: Android (debug APK)
     needs: bridge

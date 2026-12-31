@@ -312,6 +312,35 @@ Demandés par le porteur du projet après l'essai de l'APK de T1.28. Critères c
 
 - **Réalisé T1.34 :** `ShelterCamera.focus_on` / `restore` (tween de 0,3 s, zone libre à gauche du panneau, sous la barre de ressources et au-dessus des boutons) ; `Main` anime la caméra au clic ou au toucher sur une salle et revient à la vue d'avant à la fermeture du panneau ; une salle prête reste collectée au clic, sans zoom ni panneau (comportement de T1.18) ; tests GUT dans `test_room_panel.gd`.
 
+### Passe qualité (T1.40 à T1.46)
+Demandée par le porteur du projet : amener l'interface au niveau d'un jeu publiable. Critères communs des tâches d'interface (aucune règle de jeu dans `godot/`, textes via `tr()` en fr et en, souris et tactile, pas de nouvelle dépendance), tests GUT pour chacune. Les sons et les icônes sont des assets originaux générés par programme (CC0).
+
+| ID | Tâche | Dépend de | Statut |
+|---|---|---|---|
+| T1.40 | Infrastructure de test : échec sur un script de test cassé | T1.26 | done |
+| T1.41 | Thème graphique unique, icônes lisibles | T1.40 | done |
+| T1.42 | Animations | T1.41 | done |
+| T1.43 | Effets (particules, alertes, mode économie) | T1.42 | done |
+| T1.44 | Sons et musique | T1.43 | done |
+| T1.45 | Menus : écran titre, pause, crédits, confirmation | T1.44 | done |
+| T1.46 | Options | T1.45 | done |
+
+- **T1.40 — Infrastructure de test.** `tools/test_godot.sh` échoue si un script de test GUT ne se compile pas, n'est pas chargé par GUT ou si une erreur de script est affichée ; `tools/test_godot_selftest.sh` le prouve avec des fichiers de test cassés dans un dossier temporaire.
+- **T1.41 — Thème.** Un `Theme` unique appliqué à toute l'interface (couleurs, boutons, panneaux à bords arrondis et ombres, cibles tactiles d'au moins 44 px), icônes de ressources lisibles.
+- **T1.42 — Animations.** Transitions d'écrans, construction et amélioration des salles, résidents (rebond, posture de travail, réaction au lâcher), compteurs animés et chiffre flottant à la collecte, barres lissées (`docs/PERFORMANCE.md` § 6).
+- **T1.43 — Effets.** Particules des incidents (incendie, rats, pillards), salle sans énergie, collecte, salle prête, alerte de pénurie ; réduits en mode économie d'énergie.
+- **T1.44 — Sons et musique.** Générés par `tools/make_sounds.py`, joués par l'autoload `Audio` (bus Musique et Effets, nombre limité de sons simultanés) sur les événements existants.
+- **T1.45 — Menus.** Écran titre (Continuer, Nouvelle partie avec confirmation, Options, Crédits, Quitter sur PC), menu pause, crédits, dialogue de confirmation réutilisable.
+- **T1.46 — Options.** Volumes, langue à chaud, taille du texte (3 niveaux), vibrations (Android), économie d'énergie (30 images/s, effets réduits), plein écran (PC) ; `user://settings.cfg`.
+
+- **Réalisé T1.40 :** `test_godot.sh` cherche dans la sortie de l'import et de GUT les erreurs de script et les scripts ignorés, et vérifie que chaque fichier `test_*.gd` a été exécuté ; auto-test `test_godot_selftest.sh` (erreur de syntaxe, erreur de type, erreur à l'exécution), lancé par `check.sh` et la CI.
+- **Réalisé T1.41 :** `UiTheme` (thème unique construit par code, fusionné dans le thème par défaut du moteur : panneaux arrondis et ombrés, boutons principaux et de danger, jauges, listes, curseurs, police du moteur), `UiStyle` réduit à la palette et aux fabriques ; plaque de nom des salles, ciel et sol dessinés, monte-charge avec cabine ; icônes de ressources, badges d'incidents et intérieurs de salles originaux dessinés par `tools/art.py` (appelé par `make_placeholders.py`) ; test `test_theme.gd`.
+- **Réalisé T1.42 :** transition d'ouverture et de fermeture des écrans (`ScreenManager`), `BuildEffect` (échafaudage puis éclair) à la construction, à l'amélioration et à la fusion, résidents redessinés (marche avec rebond, coups de marteau dans une salle qui produit, saut au lâcher), barre de cycle lissée, compteur qui monte avec un léger grossissement lors d'un gain, nombres flottants à la collecte (`EffectsLayer`, pool) ; rien n'est animé hors écran ; `Motion.reduced` coupe les mouvements décoratifs ; test `test_animations.gd`.
+- **Réalisé T1.43 :** `Particles` (particules CPU, texture faite par code), `IncidentEffect` (flammes et fumée, rats qui courent, impacts des combats, teinte pulsée, figé hors écran), `IncidentStyle` + `effects/incident_styles.json` (Q-060), étincelles des salles sans énergie (`RoomAmbience`), repère de production prête qui bat, scintillement à la collecte (pool), cadre rouge clignotant des ressources en pénurie, vues d'incidents réutilisées ; mode réduit : un tiers des particules, sans fumée ni pulsation ; test `test_effects.gd`.
+- **Réalisé T1.44 :** `tools/make_sounds.py` (21 sons et boucles d'incidents, musique de 80 s, WAV 16 bits mono, graine fixe) dans `godot/audio/` ; autoload `Audio` (bus Music et Effects, 8 voix, pas de répétition d'un son en moins de 60 ms, boucles d'incidents, clic de tous les boutons, sons des événements de simulation et des refus) ; les packs gardent leur champ `sound` (prioritaire), aucun pack n'est modifié ; test `test_audio.gd`.
+- **Réalisé T1.45 :** `TitleScreen` (Continuer si une sauvegarde existe, Nouvelle partie avec confirmation, Crédits, Quitter sur PC ; décor dessiné avec des salles des packs), ouvert par `boot.tscn` (scène lancée par le projet : `main.tscn` avec `show_title`) ; `CreditsScreen` (liste traduite équivalente à `CREDITS.md`, licence du moteur) ; menu pause avec « Écran titre » ; `ConfirmDialog` réutilisé ; retour Android traité par le `ScreenManager` (`quit_on_go_back` désactivé) ; une sauvegarde illisible laisse le titre affiché avec le message ; test `test_menus.gd`.
+- **Réalisé T1.46 :** autoload `Options` (`platform/options.gd`, `user://settings.cfg` chargé au démarrage) et `OptionsScreen` (depuis l'écran titre et le menu pause) : volumes musique et effets (bus), langue appliquée à chaud, trois tailles de texte, vibrations (Android, permission `VIBRATE`), économie d'énergie (30 images/s, animations et particules réduites), plein écran (PC) ; interrupteurs redessinés dans le thème, colonnes de la liste des résidents proportionnelles au texte ; test `test_options.gd`.
+
 **Fin de phase 1 :** toutes les lignes « Phase 1 » de `docs/PARITY.md` sont `done`. Tag `v0.1.0`.
 
 ---

@@ -7,6 +7,9 @@ extends Node
 ## snapshot (docs/PERFORMANCE.md § 5) through `GameEvents`. The views read the last snapshots in
 ## `store` and act through `send_command`, `ask` and `room_detail`.
 ##
+## Menus (T1.45): with `show_title` (the scene `boot.tscn`, run by the project), the title screen
+## is shown first and a game starts only when it is chosen there.
+##
 ## Saves (T1.26): the game is saved to `save_path` every `AUTOSAVE_MS` of game time, when the
 ## application goes to the background or is closed, and from the pause menu. At start, a save is
 ## loaded if there is one; the time spent away is caught up (`catch_up`) and, from
@@ -35,6 +38,8 @@ const SAVE_ENVELOPE: int = 1
 @export var game_seed: int = -1
 ## Save file; empty: no save is read or written (tests).
 @export var save_path: String = "user://saves/shelter.json"
+## Shows the title screen first; without it a game is loaded or started at once.
+@export var show_title: bool = false
 
 ## Loaded content (definitions, textures, texts); `null` if the packs could not be loaded.
 var content: Content
@@ -49,6 +54,8 @@ var _shown_seconds: int = -1
 var _next_save_ms: int = AUTOSAVE_MS
 ## `true` while the pause menu is open: the game does not advance.
 var _paused: bool = false
+## `true` while a game is loaded and shown (not on the title screen).
+var _has_game: bool = false
 ## Wall time when the application went to the background (Unix seconds), or `-1`.
 var _background_since: float = -1.0
 
@@ -64,10 +71,12 @@ var _background_since: float = -1.0
 @onready var _build_button: Button = $Hud/Buttons/BuildButton
 @onready var _residents_button: Button = $Hud/Buttons/ResidentsButton
 @onready var _incidents: IncidentLayer = $World/Shelter/Incidents
+@onready var _effects: EffectsLayer = $World/Shelter/Effects
 @onready var _menu_button: Button = $Hud/Buttons/MenuButton
 
 
 func _ready() -> void:
+	Options.changed.connect(_on_option_changed)
 	var packs_dir: String = _packs_dir()
 	var errors: Array = _bridge.load_packs(packs_dir)
 	if not errors.is_empty():
@@ -83,6 +92,7 @@ func _ready() -> void:
 	_build_menu.setup(self, _shelter)
 	_incidents.setup(self, _shelter)
 	_feed.setup(self)
+	_effects.setup(self, _shelter)
 	GameEvents.room_selected.connect(_open_room_panel)
 	_build_button.pressed.connect(_build_menu.open)
 	_build_menu.mode_changed.connect(func(active: bool) -> void: _buttons.visible = not active)
@@ -97,12 +107,14 @@ func _ready() -> void:
 		return _residents.begin_drag(_shelter.to_local(at))
 	_camera.grab_moved = func(at: Vector2) -> void: _residents.drag_to(_shelter.to_local(at))
 	_camera.grab_released = func(at: Vector2) -> void: _residents.end_drag(_shelter.to_local(at))
-	if not _load_saved_game():
+	if show_title:
+		_open_title()
+	elif not _load_saved_game():
 		_start_new_game()
 
 
 func _notification(what: int) -> void:
-	if not is_game_running():
+	if not _has_game:
 		return
 	# On mobile the application stops in the background: the time away is caught up on return.
 	# On desktop it keeps running when it loses the focus: it is only saved.
@@ -128,7 +140,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if _paused:
+	if _paused or not _has_game:
 		return
 	_pending_ms += delta * MS_PER_SECOND
 	var whole_ms: int = floori(_pending_ms)
@@ -178,13 +190,14 @@ func catch_up(offline_ms: int) -> void:
 
 ## Opens the pause menu: the game stops until it is closed.
 func open_pause_menu() -> void:
-	if not is_game_running() or _screens.find(PauseMenu) != null:
+	if not _has_game or _screens.find(PauseMenu) != null:
 		return
 	var menu: PauseMenu = PauseMenu.new()
 	_screens.open(menu)
 	menu.show_menu(self, _screens)
+	menu.title_requested.connect(_back_to_title)
+	menu.options_requested.connect(_open_options)
 	_paused = true
-	menu.tree_exited.connect(_on_pause_menu_closed)
 
 
 ## `true` while the pause menu stops the game.
@@ -286,7 +299,9 @@ func camera() -> ShelterCamera:
 func _load_saved_game() -> bool:
 	if save_path.is_empty() or not SaveStorage.has_save(save_path):
 		return false
-	var parsed: Variant = JSON.parse_string(SaveStorage.read_save(save_path))
+	# `JSON.parse` rather than `parse_string`: an unreadable save is a handled case, not an error.
+	var json: JSON = JSON.new()
+	var parsed: Variant = json.data if json.parse(SaveStorage.read_save(save_path)) == OK else null
 	var envelope: Dictionary = parsed if parsed is Dictionary else {}
 	var game: String = envelope.get("game", "")
 	var answer: Dictionary = _bridge.load_save(game)
@@ -295,6 +310,7 @@ func _load_saved_game() -> bool:
 		var code: String = answer.get("error", "invalid_save")
 		GameEvents.command_failed.emit(code)
 		return false
+	_has_game = true
 	GameEvents.game_started.emit()
 	_send_snapshot()
 	_next_save_ms = store.header.get("time_ms", 0) + AUTOSAVE_MS
@@ -315,10 +331,6 @@ func _packs_dir() -> String:
 	return ProjectSettings.globalize_path(PackInstaller.INSTALLED)
 
 
-func _on_pause_menu_closed() -> void:
-	_paused = false
-
-
 func _start_new_game() -> void:
 	var game_seed_value: int = game_seed
 	if game_seed_value < 0:
@@ -326,8 +338,89 @@ func _start_new_game() -> void:
 		seed_generator.randomize()
 		game_seed_value = seed_generator.randi()
 	_bridge.new_game(game_seed_value)
+	_has_game = true
+	_pending_ms = 0.0
+	_next_save_ms = AUTOSAVE_MS
 	GameEvents.game_started.emit()
 	_send_snapshot()
+
+
+## Shows the title screen; `error` (translated) says why the save could not be continued.
+func _open_title(error: String = "") -> void:
+	_has_game = false
+	_set_hud_visible(false)
+	var title: TitleScreen = TitleScreen.new()
+	title.continue_chosen.connect(_continue_game.bind(title))
+	title.new_chosen.connect(_ask_new_game.bind(title))
+	title.options_chosen.connect(_open_options)
+	title.credits_chosen.connect(_open_credits)
+	title.quit_chosen.connect(quit)
+	_screens.open(title, false)
+	title.show_menu(content, _has_save(), error)
+
+
+func _has_save() -> bool:
+	return not save_path.is_empty() and SaveStorage.has_save(save_path)
+
+
+func _continue_game(title: TitleScreen) -> void:
+	_screens.close(title)
+	_set_hud_visible(true)
+	if not _load_saved_game():
+		_open_title(tr("error.invalid_save"))
+
+
+## A new game replaces the save: confirmed first when there is one.
+func _ask_new_game(title: TitleScreen) -> void:
+	if not _has_save():
+		_play_new_game(title)
+		return
+	var dialog: ConfirmDialog = ConfirmDialog.new()
+	dialog.confirmed.connect(_play_new_game.bind(title))
+	dialog.ask(_screens, tr("ui.title.new_confirm"))
+
+
+func _play_new_game(title: TitleScreen) -> void:
+	_screens.close(title)
+	_set_hud_visible(true)
+	_start_new_game()
+	save_now()
+
+
+func _open_credits() -> void:
+	var credits: CreditsScreen = CreditsScreen.new()
+	credits.show_in(_screens)
+	_screens.open(credits)
+
+
+func _open_options() -> void:
+	var options: OptionsScreen = OptionsScreen.new()
+	options.show_in(_screens)
+	_screens.open(options)
+
+
+## A new language rewrites every text of the views (and a new level of detail every effect):
+## they are rebuilt from a full snapshot.
+func _on_option_changed(key: String) -> void:
+	if _has_game and key in ["language", "power_saving"]:
+		_shown_seconds = -1
+		_send_snapshot()
+
+
+## Saves, closes every screen and shows the title screen.
+func _back_to_title() -> void:
+	save_now()
+	while _screens.count() > 0:
+		_screens.close_top()
+	_build_menu.cancel()
+	Audio.set_loops([])
+	_open_title()
+
+
+## The parts of the HUD that belong to a game.
+func _set_hud_visible(shown: bool) -> void:
+	for node: CanvasItem in [_resource_bar, _game_time_label, _build_menu, _buttons]:
+		node.visible = shown
 
 
 func _send_snapshot() -> void:
@@ -376,6 +469,8 @@ func _focus_room(room_id: int) -> void:
 
 
 func _on_screen_closed(screen: Control) -> void:
+	if screen is PauseMenu:
+		_paused = false
 	if screen is RoomPanel:
 		_restore_camera.call_deferred()
 

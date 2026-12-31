@@ -2,15 +2,18 @@ class_name ResidentView
 extends Node2D
 ## One resident of the cross-section view, walking from one end of its room to the other.
 ##
-## The walk is only a display effect (a local random generator chooses the pauses): it has no
-## effect on the game. The view is reused by `ResidentLayer` (object pool, docs/PERFORMANCE.md
-## § 6) and stops animating off screen.
+## The walk, the working posture and the reactions are only display effects (a local random
+## generator chooses the pauses): they have no effect on the game. The view is reused by
+## `ResidentLayer` (object pool, docs/PERFORMANCE.md § 6), redraws only when its pose changes and
+## stops animating off screen.
 
 const BODY_SIZE: Vector2 = Vector2(16, 30)
 const HEAD_RADIUS: float = 7.0
 const SKIN: Color = Color(0.93, 0.78, 0.62)
 const OUTLINE: Color = Color(0.05, 0.05, 0.08)
-const HIGHLIGHT: Color = Color(1.0, 0.9, 0.3)
+const HIGHLIGHT: Color = Color(1.0, 0.9, 0.3, 0.45)
+const SHADOW: Color = Color(0.0, 0.0, 0.0, 0.35)
+const TOOL: Color = Color(0.78, 0.82, 0.88)
 const PALETTE: Array[Color] = [
 	Color(0.27, 0.55, 0.85),
 	Color(0.85, 0.45, 0.25),
@@ -19,8 +22,23 @@ const PALETTE: Array[Color] = [
 	Color(0.85, 0.7, 0.25),
 	Color(0.3, 0.7, 0.7),
 ]
+const HAIR: Array[Color] = [
+	Color(0.2, 0.13, 0.09),
+	Color(0.55, 0.33, 0.15),
+	Color(0.9, 0.75, 0.4),
+	Color(0.12, 0.11, 0.13),
+	Color(0.62, 0.22, 0.12),
+]
 const SPEED: float = 40.0
 const MAX_PAUSE: float = 2.5
+## Shortest and longest stay at a work spot, in seconds.
+const WORK_PAUSE: Vector2 = Vector2(2.5, 6.0)
+## Poses per second and poses of a cycle of walk or work.
+const POSE_RATE: float = 9.0
+const POSES: int = 4
+## Duration and height of the hop of `react`.
+const REACT_TIME: float = 0.55
+const REACT_HEIGHT: float = 14.0
 ## Radius of the area that grabs the resident (T1.24).
 const GRAB_RADIUS: float = 22.0
 
@@ -33,10 +51,17 @@ var walk_left: float = 0.0
 var walk_right: float = 0.0
 ## The resident is being dragged (T1.24): it does not walk.
 var held: bool = false
+## The room of the resident is producing: it works between two walks (T1.42).
+var working: bool = false
 
 var _color: Color = PALETTE[0]
+var _hair: Color = HAIR[0]
 var _target: float = 0.0
 var _pause: float = 0.0
+var _time: float = 0.0
+var _react: float = 0.0
+var _pose: int = -1
+var _facing: float = 1.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _notifier: VisibleOnScreenNotifier2D = VisibleOnScreenNotifier2D.new()
 
@@ -52,7 +77,10 @@ func _init() -> void:
 func bind(resident: Dictionary) -> void:
 	resident_id = resident.get("id", 0)
 	_color = PALETTE[resident_id % PALETTE.size()]
+	_hair = HAIR[(resident_id * 3) % HAIR.size()]
 	_rng.seed = resident_id
+	_time = _rng.randf()
+	_react = 0.0
 	queue_redraw()
 
 
@@ -65,6 +93,7 @@ func place(new_room: int, left: float, right: float, floor_y: float) -> void:
 	walk_right = maxf(left, right)
 	if moved:
 		position = Vector2(_rng.randf_range(walk_left, walk_right), floor_y)
+		_pause = 0.0
 	else:
 		position = Vector2(clampf(position.x, walk_left, walk_right), floor_y)
 	_target = _rng.randf_range(walk_left, walk_right)
@@ -76,30 +105,119 @@ func is_under(point: Vector2) -> bool:
 	return point.distance_to(position + Vector2(0, -BODY_SIZE.y / 2.0)) <= GRAB_RADIUS
 
 
-## Moves the resident towards its target, then waits and chooses the other end of the room.
+## A small hop with sparks, when the resident is dropped (T1.42).
+func react() -> void:
+	_react = REACT_TIME
+	queue_redraw()
+
+
+## `true` during the hop of `react`.
+func is_reacting() -> bool:
+	return _react > 0.0
+
+
+## Moves the resident towards its target, then waits and chooses another spot.
 func walk(delta: float) -> void:
 	if held:
 		return
 	if _pause > 0.0:
 		_pause -= delta
 		return
+	_facing = 1.0 if _target >= position.x else -1.0
 	position.x = move_toward(position.x, _target, SPEED * delta)
 	if is_equal_approx(position.x, _target):
-		_pause = _rng.randf_range(0.0, MAX_PAUSE)
+		if working:
+			_pause = _rng.randf_range(WORK_PAUSE.x, WORK_PAUSE.y)
+		else:
+			_pause = _rng.randf_range(0.0, MAX_PAUSE)
 		var middle: float = (walk_left + walk_right) / 2.0
 		_target = walk_left if _target > middle else walk_right
 
 
+## Advances the pose; the view is redrawn only when it changes.
+func animate(delta: float) -> void:
+	_time += delta
+	var reacting: bool = _react > 0.0
+	_react = maxf(_react - delta, 0.0)
+	var pose: int = int(_time * POSE_RATE) % POSES
+	if pose != _pose or reacting:
+		_pose = pose
+		queue_redraw()
+
+
 func _process(delta: float) -> void:
 	walk(delta)
+	animate(delta)
 
 
 func _draw() -> void:
-	var body: Rect2 = Rect2(Vector2(-BODY_SIZE.x / 2.0, -BODY_SIZE.y), BODY_SIZE)
+	var walking: bool = _pause <= 0.0 and not held
+	var lift: float = 0.0
+	if _react > 0.0:
+		lift = sin(PI * _react / REACT_TIME) * REACT_HEIGHT
+	elif walking and _pose % 2 == 1:
+		lift = 2.0
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.3))
+	draw_circle(Vector2.ZERO, 11.0, SHADOW)
+	draw_set_transform(Vector2(0, -lift))
 	if held:
 		draw_circle(Vector2(0, -BODY_SIZE.y / 2.0), GRAB_RADIUS, HIGHLIGHT)
-	draw_rect(body, _color)
-	draw_rect(body, OUTLINE, false, 2.0)
-	var head: Vector2 = Vector2(0, -BODY_SIZE.y - HEAD_RADIUS + 2)
+	_draw_legs(walking)
+	_draw_body()
+	_draw_arms(walking)
+	_draw_head()
+	if _react > 0.0:
+		_draw_sparks()
+
+
+func _draw_legs(walking: bool) -> void:
+	var swing: float = [0.0, 5.0, 0.0, -5.0][maxi(_pose, 0)] if walking else 0.0
+	if held:
+		swing = 3.0 if _pose % 2 == 0 else -3.0
+	var trousers: Color = _color.darkened(0.55)
+	draw_line(Vector2(-3, -12), Vector2(-4 - swing, -1), trousers, 5.0)
+	draw_line(Vector2(3, -12), Vector2(4 + swing, -1), trousers, 5.0)
+
+
+func _draw_body() -> void:
+	var torso: Rect2 = Rect2(-BODY_SIZE.x / 2.0, -BODY_SIZE.y, BODY_SIZE.x, BODY_SIZE.y - 11)
+	draw_rect(torso.grow(1.5), OUTLINE)
+	draw_rect(torso, _color)
+	draw_rect(Rect2(torso.position.x, torso.end.y - 4, torso.size.x, 3), _color.darkened(0.35))
+
+
+func _draw_arms(walking: bool) -> void:
+	var shoulder: Vector2 = Vector2(0, -BODY_SIZE.y + 4)
+	var sleeve: Color = _color.lightened(0.18)
+	if held:
+		draw_line(shoulder + Vector2(-7, 0), shoulder + Vector2(-13, -10), sleeve, 4.0)
+		draw_line(shoulder + Vector2(7, 0), shoulder + Vector2(13, -10), sleeve, 4.0)
+		return
+	if working and not walking:
+		# Hammering: the arm in front goes up and down with a tool.
+		var hand: Vector2 = shoulder + Vector2(14 * _facing, -6 + 6 * absi(_pose - 2))
+		draw_line(shoulder + Vector2(5 * _facing, 0), hand, sleeve, 4.0)
+		draw_line(hand, hand + Vector2(3 * _facing, -7), TOOL, 3.0)
+		draw_circle(hand, 2.5, SKIN)
+		return
+	var swing: float = [0.0, 4.0, 0.0, -4.0][maxi(_pose, 0)] if walking else 0.0
+	draw_line(shoulder + Vector2(-9, 0), shoulder + Vector2(-9 + swing, 11), sleeve, 3.5)
+	draw_line(shoulder + Vector2(9, 0), shoulder + Vector2(9 - swing, 11), sleeve, 3.5)
+
+
+func _draw_head() -> void:
+	var head: Vector2 = Vector2(0, -BODY_SIZE.y - HEAD_RADIUS + 1)
+	draw_circle(head, HEAD_RADIUS + 1.5, OUTLINE)
 	draw_circle(head, HEAD_RADIUS, SKIN)
-	draw_circle(head, HEAD_RADIUS, OUTLINE, false, 2.0)
+	draw_circle(head + Vector2(0, -3), HEAD_RADIUS - 1.0, _hair)
+	draw_rect(Rect2(head + Vector2(-6, -3), Vector2(12, 3)), _hair)
+	draw_circle(head + Vector2(3 * _facing - 2, 1), 1.0, OUTLINE)
+	draw_circle(head + Vector2(3 * _facing + 2, 1), 1.0, OUTLINE)
+
+
+func _draw_sparks() -> void:
+	var spread: float = 1.0 - _react / REACT_TIME
+	for index: int in 5:
+		var angle: float = -PI * (0.15 + 0.175 * index)
+		var at: Vector2 = Vector2(0, -34) + Vector2.from_angle(angle) * (10.0 + 18.0 * spread)
+		draw_circle(at, 2.5 * (1.0 - spread), Color(1.0, 0.88, 0.4))

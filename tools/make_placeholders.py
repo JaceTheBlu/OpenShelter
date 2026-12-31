@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generates the placeholder sprites of a pack: solid rectangles labelled with their name.
+"""Generates the sprites of a pack: the drawings of `tools/art.py` for the names it knows,
+else solid rectangles labelled with their name.
 
 Usage: python3 tools/make_placeholders.py [pack_dir]   (default: packs/base)
 
@@ -15,6 +16,8 @@ import struct
 import sys
 import zlib
 from pathlib import Path
+
+import art
 
 # Provisional sizes, in pixels.
 MODULE_WIDTH = 192  # one room module = 3 grid cells of 64 px
@@ -168,9 +171,10 @@ def main():
     for relative, width, height in images(pack_dir):
         target = pack_dir / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(draw(width, height, label_of(relative)))
+        drawing = art.drawing(target.stem, width, height)
+        target.write_bytes(drawing or draw(width, height, label_of(relative)))
         count += 1
-    print(f"{count} placeholder(s) written in {pack_dir}")
+    print(f"{count} image(s) written in {pack_dir}")
 
 
 if __name__ == "__main__":

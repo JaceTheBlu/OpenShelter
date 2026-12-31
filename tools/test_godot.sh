@@ -4,6 +4,11 @@
 # The bridge must be built first (tools/build.sh debug, done by tools/check.sh).
 # Godot executable: $GODOT if set, else `godot` from the PATH. Its version must match
 # .godot-version.
+#
+# Fails on a failing test, on a test script that GUT cannot load (GUT only warns and goes on)
+# and on any script error printed during the import or the tests.
+# OPENSHELTER_GUT_DIR (a res:// directory, default res://tests) is for
+# tools/test_godot_selftest.sh.
 
 set -euo pipefail
 
@@ -33,19 +38,33 @@ if [[ ! -f "$library" ]]; then
     exit 1
 fi
 
-# The first import builds godot/.godot/ (class cache needed by GUT).
-"$godot" --headless --path godot --import
+tests_dir="${OPENSHELTER_GUT_DIR:-res://tests}"
 
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
+
+# The first import builds godot/.godot/ (class cache needed by GUT).
+"$godot" --headless --path godot --import 2>&1 | tee "$log"
 status=0
 "$godot" --headless --path godot -s res://addons/gut/gut_cmdln.gd \
-    -gdir=res://tests -ginclude_subdirs -gprefix=test_ -gexit 2>&1 | tee "$log" || status=$?
+    -gdir="$tests_dir" -ginclude_subdirs -gprefix=test_ -gexit 2>&1 | tee -a "$log" || status=$?
 if [[ "$status" -ne 0 ]]; then
     exit "$status"
+fi
+# GUT exits with 0 when it cannot load a script: look for what it and Godot print then.
+if grep -En 'SCRIPT ERROR|Parse Error|Failed to load script|Ignoring script' "$log" >&2; then
+    printf 'error: script errors were reported (lines above).\n' >&2
+    exit 1
 fi
 # GUT exits with 0 when it finds no test: make sure tests did run.
 if ! grep -Eq '^Passing Tests +[1-9]' "$log"; then
     printf 'error: no passing GUT test was reported.\n' >&2
+    exit 1
+fi
+# Every test file must have run.
+files="$(find "godot/${tests_dir#res://}" -name 'test_*.gd' | wc -l | tr -d '[:space:]')"
+scripts="$(sed -n 's/^Scripts  *\([0-9][0-9]*\).*$/\1/p' "$log" | tail -n 1)"
+if [[ "$files" != "$scripts" ]]; then
+    printf 'error: %s test files but GUT ran %s scripts.\n' "$files" "${scripts:-none}" >&2
     exit 1
 fi

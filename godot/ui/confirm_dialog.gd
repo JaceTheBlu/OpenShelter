@@ -8,7 +8,7 @@ signal confirmed
 
 var _screens: ScreenManager
 var _message: Label = UiStyle.label("")
-var _confirm: Button = UiStyle.button("ui.common.confirm")
+var _confirm: Button = UiStyle.button("ui.common.confirm", UiStyle.PRIMARY)
 
 
 func _init() -> void:

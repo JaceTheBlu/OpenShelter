@@ -62,6 +62,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Couples : dans un dortoir, une femme et un homme non apparentés se rapprochent selon leur charme et forment un lien (+ 10 de moral), événement `couple_formed` ; les enfants ne travaillent pas, ne combattent pas et ne meurent ni de faim ni de radiation (erreur `resident_is_child`) (T2.05).
 - Grossesses et enfants : un couple attend un enfant s'il reste de la place ; l'enfant naît, grandit puis devient adulte, hors ligne compris ; événements `pregnancy_started` et `resident_grew_up`, arrivées dans le rapport hors ligne (T2.06).
 
+### Corrigé
+- Android : le bouton retour ferme l'écran du dessus ou ouvre la pause au lieu de quitter le jeu (T1.45).
+
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).
 - Pack `base` de la phase 1 (`packs/base/`) : manifeste et `rules`, 4 ressources, 7 aptitudes, 6 salles et 3 incidents selon `docs/GAME_RULES.md` § 5 et § 6, noms (58 prénoms par liste, 105 noms de famille), localisation fr/en, sprites placeholders (T0.10).
@@ -74,6 +77,14 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - `save_version` 1 : premier format de sauvegarde (`SaveFile { save_version, packs, rng, state }`) (T1.15).
 - `schema_version` 2 : suppression de `rules.raid_steal_per_second` ; tous les packs du dépôt passent à la version 2 (T1.13).
 - Build Android (T1.28, à valider sur la CI) : `tools/build.sh android [debug|release]` (`cargo-ndk`, ABI par `ANDROID_ABIS`), entrées Android de `godot/openshelter.gdextension`, préréglages d'export `godot/export_presets.cfg` (sans secret), compression ETC2/ASTC activée, job CI `android` (SDK et NDK, taille de la bibliothèque, APK debug en artefact, émulateur sur lancement manuel), ADR-012 proposé (packs d'un jeu exporté).
+
+- Les tests Godot échouent sur un script de test qui ne se charge pas ou sur une erreur de script ; auto-test `tools/test_godot_selftest.sh` (T1.40).
+- Thème graphique unique de l'interface (bords arrondis, ombres, cibles tactiles), décor de l'abri redessiné, icônes de ressources et intérieurs de salles originaux générés par `tools/art.py` (T1.41).
+- Animations de l'interface : transitions d'écrans, chantier à la construction et à l'amélioration, résidents animés (marche, travail, réaction au lâcher), compteurs de ressources et chiffres flottants à la collecte (T1.42).
+- Effets visuels : particules d'incendie et de fumée, rats, impacts des pillards, étincelles sans énergie, scintillement de collecte, salle prête qui bat, alerte de pénurie encadrée (T1.43).
+- Sons et musique d'ambiance originaux, générés par `tools/make_sounds.py`, joués par l'autoload `Audio` (T1.44).
+- Écran titre, écran des crédits et retour à l'écran titre depuis le menu pause ; confirmation avant de remplacer un abri (T1.45).
+- Options : volume de la musique et des effets, langue (français, anglais) changée sans relancer, taille du texte, vibrations, économie d'énergie, plein écran (T1.46).
 
 ### Modifié
 - `openshelter-cli forbidden` ignore aussi `godot/android/` (modèle de build Android de Godot et sortie de Gradle) et `build/` (exports) (T1.28).

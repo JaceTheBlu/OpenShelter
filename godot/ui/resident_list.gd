@@ -15,7 +15,7 @@ const REBUILD_PERIOD: float = 0.5
 ## Background of the aptitude used by the room of the resident (the text takes `FitFormat`).
 const HIGHLIGHT_BACK: Color = Color(1.0, 1.0, 1.0, 0.12)
 ## Width of the numeric columns, in pixels.
-const NARROW_WIDTH: int = 64
+const NARROW_WIDTH: int = 52
 
 var _game: Main
 var _screens: ScreenManager
@@ -30,15 +30,14 @@ var _fits: Dictionary = {}
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UiStyle.panel_style())
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	offset_left = 48
+	offset_left = 16
 	offset_top = 80
-	offset_right = -48
+	offset_right = -16
 	offset_bottom = -32
 	var column: VBoxContainer = VBoxContainer.new()
 	var header: HBoxContainer = HBoxContainer.new()
-	var title: Label = UiStyle.label("ui.residents.title", UiStyle.TITLE_SIZE)
+	var title: Label = UiStyle.label("ui.residents.title", UiStyle.TITLE)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	var close: Button = UiStyle.button("ui.common.close")
@@ -50,18 +49,14 @@ func _init() -> void:
 	_tree.column_titles_visible = true
 	_tree.select_mode = Tree.SELECT_ROW
 	_tree.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_tree.add_theme_font_size_override("font_size", UiStyle.FONT_SIZE)
-	_tree.add_theme_font_size_override("title_button_font_size", UiStyle.FONT_SIZE)
 	_tree.add_theme_constant_override("v_separation", 12)
 	_tree.column_title_clicked.connect(_on_column_title_clicked)
 	_tree.item_selected.connect(_on_item_selected)
 	column.add_child(_tree)
-	var legend: Label = UiStyle.label("ui.residents.legend")
-	legend.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	var legend: Label = UiStyle.label("ui.residents.legend", UiStyle.MUTED)
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(legend)
-	var hint: Label = UiStyle.label("ui.residents.hint")
-	hint.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	var hint: Label = UiStyle.label("ui.residents.hint", UiStyle.MUTED)
 	column.add_child(hint)
 	add_child(column)
 
@@ -94,12 +89,17 @@ func show_list(game: Main, screens: ScreenManager) -> void:
 	_tree.set_column_title(_morale_column() + 1, tr("ui.residents.health"))
 	_tree.set_column_title(_morale_column() + 2, tr("ui.residents.room"))
 	_tree.set_column_title(fit_column(), tr("ui.residents.fit"))
+	# The fixed widths follow the text size of the options.
+	var narrow: int = NARROW_WIDTH * _tree.get_theme_default_font_size() / UiTheme.FONT_SIZE
 	for column: int in _tree.columns:
 		var wide: bool = column in [COLUMN_NAME, _morale_column() + 2]
 		_tree.set_column_expand(column, wide)
-		_tree.set_column_custom_minimum_width(column, 0 if wide else NARROW_WIDTH)
-	_tree.set_column_custom_minimum_width(_morale_column() + 1, NARROW_WIDTH + 30)
-	_tree.set_column_custom_minimum_width(fit_column(), NARROW_WIDTH + 30)
+		var factor: float = 1.0
+		if wide:
+			factor = 3.0 if column == COLUMN_NAME else 2.5
+		_tree.set_column_custom_minimum_width(column, roundi(narrow * factor))
+	_tree.set_column_custom_minimum_width(_morale_column() + 1, narrow * 3 / 2)
+	_tree.set_column_custom_minimum_width(fit_column(), narrow * 3 / 2)
 	_tree.set_column_expand_ratio(COLUMN_NAME, 3)
 	_tree.set_column_expand_ratio(_morale_column() + 2, 2)
 	rebuild()

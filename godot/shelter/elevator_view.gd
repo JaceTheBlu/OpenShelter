@@ -3,7 +3,10 @@ extends Node2D
 ## One elevator cell of the cross-section view: a shaft with its cabin rails (no sprite in the
 ## packs for it).
 
-const SHAFT: Color = Color(0.22, 0.24, 0.27)
+const SHAFT: Color = Color(0.13, 0.15, 0.19)
+const CABLE: Color = Color(0.45, 0.48, 0.52)
+const CABIN: Color = Color(0.62, 0.45, 0.2)
+const WINDOW: Color = Color(1.0, 0.88, 0.55)
 const RAIL: Color = Color(0.55, 0.58, 0.62)
 const BORDER: Color = Color(0.05, 0.06, 0.07)
 const RAIL_INSET: float = 10.0
@@ -26,6 +29,14 @@ func show_elevator(elevator: Dictionary, cell: Vector2) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), SHAFT)
-	draw_line(Vector2(RAIL_INSET, 0), Vector2(RAIL_INSET, size.y), RAIL, 3.0)
-	draw_line(Vector2(size.x - RAIL_INSET, 0), Vector2(size.x - RAIL_INSET, size.y), RAIL, 3.0)
+	for x: float in [RAIL_INSET, size.x - RAIL_INSET]:
+		draw_line(Vector2(x, 0), Vector2(x, size.y), RAIL, 4.0)
+		for step: int in 8:
+			var y: float = 8.0 + step * size.y / 8.0
+			draw_line(Vector2(x - 4, y), Vector2(x + 4, y), RAIL, 2.0)
+	draw_line(Vector2(size.x / 2.0, 0), Vector2(size.x / 2.0, size.y - 62), CABLE, 2.0)
+	var cabin: Rect2 = Rect2(RAIL_INSET + 4, size.y - 62, size.x - 2 * RAIL_INSET - 8, 52)
+	draw_rect(cabin, CABIN)
+	draw_rect(cabin, BORDER, false, 2.0)
+	draw_rect(Rect2(cabin.position + Vector2(6, 8), Vector2(cabin.size.x - 12, 18)), WINDOW)
 	draw_rect(Rect2(Vector2.ZERO, size), BORDER, false, 2.0)

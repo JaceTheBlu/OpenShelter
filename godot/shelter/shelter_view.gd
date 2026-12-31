@@ -18,10 +18,14 @@ signal placement_chosen(cell: Dictionary)
 
 ## Size of a grid cell in pixels: a module (3 columns) matches the 192 × 128 room sprites.
 const CELL: Vector2 = Vector2(64, 128)
-const GROUND: Color = Color(0.23, 0.17, 0.12)
-const GROUND_LINE: Color = Color(0.29, 0.22, 0.16)
-const SKY: Color = Color(0.42, 0.62, 0.78)
-const SURFACE: Color = Color(0.33, 0.5, 0.24)
+const GROUND: Color = Color(0.21, 0.15, 0.12)
+const GROUND_DEEP: Color = Color(0.11, 0.08, 0.09)
+const GROUND_LINE: Color = Color(1.0, 0.9, 0.75, 0.07)
+const PEBBLE: Color = Color(1.0, 0.88, 0.7, 0.09)
+const SKY: Color = Color(0.24, 0.36, 0.56)
+const SKY_LOW: Color = Color(0.93, 0.66, 0.47)
+const HILLS: Color = Color(0.27, 0.25, 0.34)
+const SURFACE: Color = Color(0.36, 0.5, 0.24)
 const SKY_HEIGHT: float = 256.0
 const SURFACE_HEIGHT: float = 16.0
 const MARGIN: float = 128.0
@@ -124,17 +128,48 @@ func click_at(point: Vector2) -> void:
 
 func _draw() -> void:
 	var grid: Rect2 = grid_rect()
-	draw_rect(
-		Rect2(grid.position.x - MARGIN, -SKY_HEIGHT, grid.size.x + 2 * MARGIN, SKY_HEIGHT), SKY
-	)
-	draw_rect(
-		Rect2(grid.position.x - MARGIN, -SURFACE_HEIGHT, grid.size.x + 2 * MARGIN, SURFACE_HEIGHT),
-		SURFACE
-	)
-	draw_rect(grid.grow_individual(MARGIN, 0, MARGIN, MARGIN), GROUND)
-	for floor_index: int in range(1, _grid_size.y):
+	var left: float = grid.position.x - MARGIN * 4.0
+	var right: float = grid.end.x + MARGIN * 4.0
+	_draw_sky(left, right)
+	_draw_ground(grid, left, right)
+
+
+## Evening sky with far hills above the surface.
+func _draw_sky(left: float, right: float) -> void:
+	var top: float = -SKY_HEIGHT * 3.0
+	var corners: PackedVector2Array = [
+		Vector2(left, top), Vector2(right, top), Vector2(right, 0), Vector2(left, 0)
+	]
+	draw_polygon(corners, PackedColorArray([SKY, SKY, SKY_LOW, SKY_LOW]))
+	var hills: PackedVector2Array = [Vector2(left, 0)]
+	var x: float = left
+	var index: int = 0
+	while x < right:
+		hills.append(Vector2(x, -36.0 - 34.0 * absf(sin(index * 1.7))))
+		x += 140.0
+		index += 1
+	hills.append(Vector2(right, -40.0))
+	hills.append(Vector2(right, 0))
+	draw_colored_polygon(hills, HILLS)
+
+
+## The rock below the surface, darker with depth, with pebbles (fixed pattern).
+func _draw_ground(grid: Rect2, left: float, right: float) -> void:
+	var bottom: float = grid.end.y + MARGIN * 4.0
+	var corners: PackedVector2Array = [
+		Vector2(left, 0), Vector2(right, 0), Vector2(right, bottom), Vector2(left, bottom)
+	]
+	draw_polygon(corners, PackedColorArray([GROUND, GROUND, GROUND_DEEP, GROUND_DEEP]))
+	draw_rect(Rect2(left, -SURFACE_HEIGHT, right - left, SURFACE_HEIGHT), SURFACE)
+	draw_rect(Rect2(left, -SURFACE_HEIGHT, right - left, 3.0), SURFACE.lightened(0.25))
+	for floor_index: int in range(1, _grid_size.y + 1):
 		var y: float = floor_index * CELL.y
-		draw_line(Vector2(grid.position.x, y), Vector2(grid.end.x, y), GROUND_LINE, 1.0)
+		draw_line(Vector2(grid.position.x, y), Vector2(grid.end.x, y), GROUND_LINE, 2.0)
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = 1
+	for index: int in 500:
+		var at: Vector2 = Vector2(random.randf_range(left, right), random.randf_range(8.0, bottom))
+		draw_circle(at, random.randf_range(2.0, 6.0), PEBBLE)
 
 
 func _on_snapshot_received(snapshot: Dictionary) -> void:
@@ -154,7 +189,11 @@ func _update(changes: Dictionary, full: bool) -> void:
 		return
 	for room: Dictionary in changes.get("rooms", []):
 		var room_id: int = room.get("id", 0)
-		_room_view_for(room_id).show_room(room, _game.content, CELL)
+		var is_new: bool = not _rooms.has(room_id)
+		var view: RoomView = _room_view_for(room_id)
+		view.show_room(room, _game.content, CELL)
+		if view.changed_structure(room) or is_new and not full:
+			view.play_build_effect()
 	for id: int in changes.get("removed_rooms", []):
 		_remove(_rooms, id)
 	for elevator: Dictionary in changes.get("elevators", []):

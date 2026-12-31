@@ -9,6 +9,8 @@ extends PanelContainer
 const ICON_SIZE: Vector2 = Vector2(32, 32)
 const GAUGE_SIZE: Vector2 = Vector2(96, 8)
 const BLINK_PERIOD: float = 0.5
+## Scale of the pop of a resource that is gained.
+const POP_SCALE: float = 1.15
 
 var _game: Main
 ## Per resource identifier: `{"label": Label, "gauge": ProgressBar, "item": Control}`.
@@ -16,11 +18,13 @@ var _items: Dictionary = {}
 var _population: Label
 var _row: HBoxContainer = HBoxContainer.new()
 var _blinks: Dictionary = {}
+## Per resource identifier, the stock shown (it counts up to a gain, T1.42) and its tween.
+var _values: Dictionary = {}
+var _counts: Dictionary = {}
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UiStyle.panel_style())
-	_row.add_theme_constant_override("separation", 24)
+	_row.add_theme_constant_override("separation", 12)
 	add_child(_row)
 	GameEvents.snapshot_received.connect(_on_changes)
 	GameEvents.changes_received.connect(_on_changes)
@@ -71,13 +75,14 @@ func _add_item(resource: Dictionary) -> void:
 	var gauge: ProgressBar = ProgressBar.new()
 	gauge.show_percentage = false
 	gauge.custom_minimum_size = GAUGE_SIZE
-	gauge.add_theme_stylebox_override("fill", UiStyle.flat(UiStyle.GOOD))
-	gauge.add_theme_stylebox_override("background", UiStyle.flat(UiStyle.GAUGE_BACK))
 	column.add_child(gauge)
 	item.add_child(column)
-	_row.add_child(item)
+	var frame: PanelContainer = PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", _frame_style(false))
+	frame.add_child(item)
+	_row.add_child(frame)
 	var id: String = resource.get("id", "")
-	_items[id] = {"label": label, "gauge": gauge, "item": item}
+	_items[id] = {"label": label, "gauge": gauge, "item": item, "frame": frame}
 
 
 func _on_changes(_changes: Dictionary) -> void:
@@ -93,17 +98,52 @@ func _on_changes(_changes: Dictionary) -> void:
 
 
 func _show_resource(id: String, item: Dictionary, stock: float, capacity: float) -> void:
-	var label: Label = item["label"]
-	var gauge: ProgressBar = item["gauge"]
 	var limited: bool = capacity >= 0.0
+	var gauge: ProgressBar = item["gauge"]
 	gauge.visible = limited
 	if limited:
-		_set_text(label, tr("ui.hud.stock_of") % [floori(stock), floori(capacity)])
 		gauge.max_value = maxf(capacity, 1.0)
-		gauge.value = stock
-	else:
-		_set_text(label, str(floori(stock)))
+	item["capacity"] = capacity
+	_count_to(id, stock)
 	_set_alert(id, item, limited and stock <= 0.0)
+
+
+## A gain of at least one unit counts up with a pop; a spending is shown at once.
+func _count_to(id: String, stock: float) -> void:
+	var target: float = _values.get(id, [stock, stock])[1]
+	var shown: float = _values.get(id, [stock, stock])[0]
+	var count: Tween = _counts.get(id)
+	if is_equal_approx(stock, target) and count != null and count.is_running():
+		return
+	var gain: bool = _values.has(id) and floori(stock) > floori(target) and not Motion.reduced
+	_values[id] = [shown, stock]
+	if count != null:
+		count.kill()
+	if not gain:
+		_show_value(stock, id)
+		return
+	count = create_tween()
+	count.tween_method(_show_value.bind(id), shown, stock, Motion.COUNT)
+	_counts[id] = count
+	var item: Dictionary = _items[id]
+	var node: Control = item["item"]
+	node.pivot_offset = node.size / 2.0
+	var pop: Tween = node.create_tween()
+	pop.tween_property(node, "scale", Vector2.ONE * POP_SCALE, 0.12)
+	pop.tween_property(node, "scale", Vector2.ONE, 0.25)
+
+
+func _show_value(value: float, id: String) -> void:
+	var item: Dictionary = _items[id]
+	var label: Label = item["label"]
+	var gauge: ProgressBar = item["gauge"]
+	var capacity: float = item["capacity"]
+	_values[id][0] = value
+	if capacity >= 0.0:
+		_set_text(label, tr("ui.hud.stock_of") % [floori(value), floori(capacity)])
+		gauge.value = value
+	else:
+		_set_text(label, str(floori(value)))
 
 
 func _set_alert(id: String, item: Dictionary, alert: bool) -> void:
@@ -111,6 +151,8 @@ func _set_alert(id: String, item: Dictionary, alert: bool) -> void:
 		return
 	var label: Label = item["label"]
 	var node: Control = item["item"]
+	var frame: PanelContainer = item["frame"]
+	frame.add_theme_stylebox_override("panel", _frame_style(alert))
 	if alert:
 		label.add_theme_color_override("font_color", UiStyle.ALERT)
 		var tween: Tween = create_tween().set_loops()
@@ -123,6 +165,16 @@ func _set_alert(id: String, item: Dictionary, alert: bool) -> void:
 		tween.kill()
 		_blinks.erase(id)
 		node.modulate.a = 1.0
+
+
+## Frame of a resource: red during a shortage, else invisible (same margins).
+func _frame_style(alert: bool) -> StyleBoxFlat:
+	var style: StyleBoxFlat = UiStyle.flat(Color(UiStyle.ALERT, 0.22 if alert else 0.0), 8)
+	style.border_color = Color(UiStyle.ALERT, 1.0 if alert else 0.0)
+	style.set_border_width_all(2)
+	style.content_margin_left = 6
+	style.content_margin_right = 6
+	return style
 
 
 func _set_text(label: Label, text: String) -> void:

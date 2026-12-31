@@ -26,7 +26,7 @@ func _init() -> void:
 func show_report(game: Main, screens: ScreenManager, report: Dictionary) -> void:
 	_game = game
 	_screens = screens
-	_column.add_child(UiStyle.label("ui.offline.title", UiStyle.TITLE_SIZE))
+	_column.add_child(UiStyle.label("ui.offline.title", UiStyle.TITLE))
 	var duration: int = report.get("duration_ms", 0)
 	_add_line(tr("ui.offline.duration") % _duration_text(duration))
 	var produced: Dictionary = report.get("produced", {})
@@ -39,7 +39,7 @@ func show_report(game: Main, screens: ScreenManager, report: Dictionary) -> void
 		_add_line(tr("ui.notify.resident_died") % full_name, true)
 	if produced.is_empty() and consumed.is_empty() and deaths.is_empty():
 		_add_line(tr("ui.offline.nothing"))
-	var close: Button = UiStyle.button("ui.offline.close")
+	var close: Button = UiStyle.button("ui.offline.close", UiStyle.PRIMARY)
 	close.pressed.connect(_close)
 	_column.add_child(close)
 

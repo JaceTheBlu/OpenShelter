@@ -14,15 +14,14 @@ var _extra: Label = UiStyle.label("")
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UiStyle.panel_style())
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column: VBoxContainer = VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for label: Label in [_name, _room, _fit, _extra]:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		column.add_child(label)
-	_room.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
-	_extra.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	_room.theme_type_variation = UiStyle.MUTED
+	_extra.theme_type_variation = UiStyle.MUTED
 	add_child(column)
 	hide()
 

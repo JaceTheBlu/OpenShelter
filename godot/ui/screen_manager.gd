@@ -10,7 +10,12 @@ signal screen_closed(screen: Control)
 ## The "back" action was used with no screen open.
 signal back_on_empty
 
-const DIM: Color = Color(0.0, 0.0, 0.0, 0.5)
+## Meta of a screen that "back" does not close (the title screen): back leaves the application
+## there, as expected on Android.
+const STICKY: StringName = &"sticky"
+const DIM: Color = Color(0.02, 0.03, 0.06, 0.62)
+## Scale of a screen when it starts to open.
+const OPEN_SCALE: float = 0.96
 
 ## Screens open, from the bottom one to the top one.
 var _stack: Array[Control] = []
@@ -32,8 +37,12 @@ func open(screen: Control, modal: bool = true) -> void:
 		dim.mouse_filter = Control.MOUSE_FILTER_STOP
 		add_child(dim)
 		_dims[screen] = dim
+		_fade(dim, 0.0, 1.0)
 	add_child(screen)
 	_stack.append(screen)
+	Audio.play("open")
+	_fade(screen, 0.0, 1.0)
+	_slide_in(screen)
 
 
 ## Closes `screen` (and frees it) if it is open.
@@ -41,12 +50,12 @@ func close(screen: Control) -> void:
 	if not _stack.has(screen):
 		return
 	_stack.erase(screen)
-	var dim: Node = _dims.get(screen)
+	var dim: Control = _dims.get(screen)
 	if dim != null:
-		dim.queue_free()
 		_dims.erase(screen)
-	remove_child(screen)
-	screen.queue_free()
+		_fade_out(dim)
+	_fade_out(screen)
+	Audio.play("close")
 	screen_closed.emit(screen)
 
 
@@ -77,11 +86,51 @@ func find(type: Script) -> Control:
 	return null
 
 
+## Opening transition: the screen grows slightly into place (a visual effect only: the layout is
+## not touched).
+func _slide_in(screen: Control) -> void:
+	if Motion.reduced:
+		return
+	var from: Vector2 = Vector2.ONE * OPEN_SCALE
+	screen.pivot_offset = get_viewport_rect().size / 2.0 - screen.position
+	screen.scale = from
+	var tween: Tween = screen.create_tween().set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(screen, "scale", Vector2.ONE, Motion.SCREEN).set_ease(Tween.EASE_OUT)
+
+
+func _fade(node: Control, from: float, to: float) -> Tween:
+	node.modulate.a = from
+	var tween: Tween = node.create_tween()
+	tween.tween_property(node, "modulate:a", to, Motion.SCREEN)
+	return tween
+
+
+## Fades a closed screen out, then frees it; it takes no more input meanwhile.
+func _fade_out(node: Control) -> void:
+	node.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	node.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	_fade(node, node.modulate.a, 0.0).tween_callback(node.queue_free)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
+	_back()
+
+
+## The back button of Android (`application/config/quit_on_go_back` is off).
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if top() != null and top().has_meta(STICKY):
+		get_tree().quit()
+	else:
+		_back()
+
+
+func _back() -> void:
 	if _stack.is_empty():
 		back_on_empty.emit()
-	else:
+	elif not top().has_meta(STICKY):
 		close_top()
