@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use openshelter_core::GameState;
 use openshelter_core::data::Registry;
 use openshelter_core::ids::{ContentId, RoomId};
-use openshelter_core::model::{Elevator, Incident, Resident, Room, RoomState};
+use openshelter_core::model::{Elevator, Incident, Room, RoomState};
 use openshelter_core::offline::OfflineReport;
 use openshelter_core::queries::{self, CycleStatus};
 use openshelter_core::units::Milli;
@@ -59,7 +59,8 @@ pub fn header(state: &GameState, registry: &Registry) -> Map<String, Value> {
 }
 
 /// A room: `{"id", "def", "floor", "column", "modules", "width", "level", "state",
-/// "powered", "residents", "capacity", "incident", "cycle_status"}`.
+/// "powered", "residents", "capacity", "incident", "cycle_status", "courtship"}`;
+/// `courtship` is `null` or `{"female", "male"}`.
 #[must_use]
 pub fn room_to_json(state: &GameState, registry: &Registry, room: &Room) -> Value {
     let residents: Vec<Value> = room
@@ -93,6 +94,14 @@ pub fn room_to_json(state: &GameState, registry: &Registry, room: &Room) -> Valu
         "cycle_status".to_owned(),
         optional(queries::cycle_status(state, registry, room.id()).map(CycleStatus::name)),
     );
+    // The two residents only: the progress of the courtship changes at every step.
+    let courtship = state.courtship(room.id()).map_or(Value::Null, |courtship| {
+        let mut pair = Map::new();
+        pair.insert("female".to_owned(), Value::from(courtship.female.0));
+        pair.insert("male".to_owned(), Value::from(courtship.male.0));
+        Value::Object(pair)
+    });
+    entry.insert("courtship".to_owned(), courtship);
     Value::Object(entry)
 }
 
@@ -112,8 +121,10 @@ pub fn progress_to_json(room: &Room) -> Option<Value> {
 
 /// Detail of a room for its panel: the fields of [`room_to_json`], plus `"elapsed_ms"`,
 /// `"cycle_ms"`, `"upgrade_cost"`, `"destroy_refund"`, `"rush_heat"`,
-/// `"rush_fail_percent"`, `"generator_distance"`, `"incident_detail"` and `"collect"`
-/// (next collection, `null` without production). `None` for an unknown room.
+/// `"rush_fail_percent"`, `"generator_distance"`, `"incident_detail"`, `"collect"`
+/// (next collection, `null` without production) and `"trainees"` (the residents in
+/// training, `[{"resident", "aptitude", "value", "elapsed_ms", "remaining_ms"}]`).
+/// `None` for an unknown room.
 #[must_use]
 pub fn room_detail(state: &GameState, registry: &Registry, id: RoomId) -> Option<Value> {
     let room = state.room(id)?;
@@ -161,48 +172,29 @@ pub fn room_detail(state: &GameState, registry: &Registry, id: RoomId) -> Option
             crate::queries::collect_preview_to_json(&preview)
         }),
     );
+    entry.insert("trainees".to_owned(), trainees(state, registry, room));
     Some(Value::Object(entry))
 }
 
-/// A resident: `{"id", "first_name", "last_name", "sex", "level", "xp", "morale",
-/// "health", "radiation", "max_health", "room", "aptitudes", "base_aptitudes"}`; `aptitudes` holds the
-/// effective values (`queries::effective_aptitude`), `base_aptitudes` the base values.
-#[must_use]
-pub fn resident_to_json(state: &GameState, registry: &Registry, resident: &Resident) -> Value {
-    let mut effective = Map::new();
-    let mut base = Map::new();
-    for aptitude in registry.aptitudes() {
-        let key = aptitude.id.as_str().to_owned();
-        let value = queries::effective_aptitude(state, registry, resident.id(), &aptitude.id);
-        effective.insert(key.clone(), optional(value));
-        base.insert(key, Value::from(resident.base_aptitude(&aptitude.id)));
-    }
-    let mut entry = Map::new();
-    entry.insert("id".to_owned(), Value::from(resident.id().0));
-    entry.insert("first_name".to_owned(), Value::from(resident.first_name()));
-    entry.insert("last_name".to_owned(), Value::from(resident.last_name()));
-    entry.insert(
-        "sex".to_owned(),
-        serde_json::to_value(resident.sex()).unwrap_or(Value::Null),
-    );
-    entry.insert("level".to_owned(), Value::from(resident.level()));
-    entry.insert("xp".to_owned(), Value::from(resident.xp()));
-    entry.insert("morale".to_owned(), Value::from(resident.morale()));
-    entry.insert("health".to_owned(), units_to_json(resident.health()));
-    entry.insert("radiation".to_owned(), units_to_json(resident.radiation()));
-    entry.insert(
-        "max_health".to_owned(),
-        optional_units(queries::resident_max_health(state, registry, resident.id())),
-    );
-    entry.insert(
-        "room".to_owned(),
-        resident
-            .room()
-            .map_or(Value::Null, |room| Value::from(room.0)),
-    );
-    entry.insert("aptitudes".to_owned(), Value::Object(effective));
-    entry.insert("base_aptitudes".to_owned(), Value::Object(base));
-    Value::Object(entry)
+/// The training of each resident of `room` (empty outside a training room).
+fn trainees(state: &GameState, registry: &Registry, room: &Room) -> Value {
+    room.residents()
+        .iter()
+        .filter_map(|id| {
+            let status = queries::training_status(state, registry, *id)?;
+            let mut entry = Map::new();
+            entry.insert("resident".to_owned(), Value::from(id.0));
+            entry.insert("aptitude".to_owned(), Value::from(status.aptitude.as_str()));
+            entry.insert("value".to_owned(), Value::from(status.value));
+            let elapsed = state.resident(*id)?.training_elapsed();
+            entry.insert("elapsed_ms".to_owned(), Value::from(ms_to_godot(elapsed)));
+            entry.insert(
+                "remaining_ms".to_owned(),
+                optional(status.remaining.map(ms_to_godot)),
+            );
+            Some(Value::Object(entry))
+        })
+        .collect()
 }
 
 /// The incident of `room`: `{"room", "def", "origin", "health", "max_health",
@@ -260,7 +252,7 @@ pub fn elevator_to_json(elevator: &Elevator) -> Value {
 }
 
 /// The offline report: `{"duration_ms", "produced": {id: float}, "consumed": {id: float},
-/// "deaths": [{"resident", "first_name", "last_name"}]}`.
+/// "deaths": [{"resident", "first_name", "last_name"}], "arrivals": {"<source>": int}}`.
 #[must_use]
 pub fn report_to_json(report: &OfflineReport) -> Value {
     let deaths: Vec<Value> = report
@@ -285,6 +277,15 @@ pub fn report_to_json(report: &OfflineReport) -> Value {
     entry.insert("produced".to_owned(), amounts_to_json(&report.produced));
     entry.insert("consumed".to_owned(), amounts_to_json(&report.consumed));
     entry.insert("deaths".to_owned(), Value::Array(deaths));
+    let arrivals: Map<String, Value> = report
+        .arrivals
+        .iter()
+        .filter_map(|(source, count)| {
+            let name = serde_json::to_value(source).ok()?.as_str()?.to_owned();
+            Some((name, Value::from(*count)))
+        })
+        .collect();
+    entry.insert("arrivals".to_owned(), Value::Object(arrivals));
     Value::Object(entry)
 }
 
@@ -320,6 +321,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+    use crate::residents::tests::phase_two_sim;
 
     /// The saved game of the core tests: raiders at the door of the entrance (1), rats in
     /// room 10, at 312.3 s.
@@ -370,7 +372,7 @@ mod tests {
             json!({
                 "id": 1, "def": "test:entrance", "floor": 0, "column": 0, "modules": 1,
                 "width": 3, "level": 1, "state": "idle", "powered": true, "residents": [3],
-                "capacity": 2, "incident": null, "cycle_status": null
+                "capacity": 2, "incident": null, "cycle_status": null, "courtship": null
             })
         );
     }
@@ -403,34 +405,6 @@ mod tests {
             json!({"resource": "test:power", "amount": 10.0, "bonus": 5.0, "bonus_chance": 0})
         );
         assert_eq!(room_detail(sim.state(), sim.registry(), RoomId(99)), None);
-    }
-
-    #[test]
-    fn resident_shows_its_aptitudes_and_its_room() {
-        let sim = fixture_sim("test_minimal");
-        let state = sim.state();
-        let resident = state
-            .resident(openshelter_core::ids::ResidentId(3))
-            .unwrap();
-        let entry = resident_to_json(state, sim.registry(), resident);
-        assert_eq!(entry["id"], json!(3));
-        assert_eq!(entry["first_name"], json!(resident.first_name()));
-        assert_eq!(entry["last_name"], json!(resident.last_name()));
-        assert!(matches!(entry["sex"].as_str(), Some("female" | "male")));
-        // New resident: level 1, no experience, morale 50, health 100, no radiation.
-        assert_eq!(entry["level"], json!(1));
-        assert_eq!(entry["xp"], json!(0));
-        assert_eq!(entry["morale"], json!(50));
-        assert_eq!(entry["health"], json!(100.0));
-        assert_eq!(entry["radiation"], json!(0.0));
-        assert_eq!(entry["max_health"], json!(100.0));
-        assert_eq!(entry["room"], json!(null));
-        let vigor = id("test:vigor");
-        let base = resident.base_aptitude(&vigor);
-        assert_eq!(entry["base_aptitudes"]["test:vigor"], json!(base));
-        // Base values are drawn between 1 and 3, within the bounds 1..10, no bonus yet.
-        assert_eq!(entry["aptitudes"]["test:vigor"], json!(base));
-        assert_eq!(entry["aptitudes"].as_object().unwrap().len(), 7);
     }
 
     #[test]
@@ -467,6 +441,42 @@ mod tests {
     }
 
     #[test]
+    fn room_shows_its_courtship_and_its_trainees() {
+        let sim = phase_two_sim();
+        let state = sim.state();
+        // The dormitory 11 of the phase 2 fixture: 8 (female) and 6 (male) court.
+        let room = state.room(RoomId(11)).unwrap();
+        let entry = room_to_json(state, sim.registry(), room);
+        assert_eq!(entry["courtship"], json!({"female": 8, "male": 6}));
+        assert_eq!(
+            room_detail(state, sim.registry(), RoomId(11)).unwrap()["trainees"],
+            json!([])
+        );
+
+        let mut sim = fixture_sim("test_minimal");
+        sim.apply(Command::BuildRoom {
+            def: id("test:gym"),
+            floor: 0,
+            column: 4,
+        })
+        .unwrap();
+        sim.apply(Command::AssignResident {
+            resident: openshelter_core::ids::ResidentId(3),
+            room: Some(RoomId(9)),
+        })
+        .unwrap();
+        sim.advance(Ms::from_millis(1_000));
+        let detail = room_detail(sim.state(), sim.registry(), RoomId(9)).unwrap();
+        let trainee = &detail["trainees"][0];
+        assert_eq!(trainee["resident"], json!(3));
+        assert_eq!(trainee["aptitude"], json!("test:vigor"));
+        assert_eq!(trainee["elapsed_ms"], json!(1_000));
+        // Level 1: 600 s × value v / morale factor 0.75 (morale 50): 800 s × v.
+        let value = trainee["value"].as_u64().unwrap();
+        assert_eq!(trainee["remaining_ms"], json!(800_000 * value - 1_000));
+    }
+
+    #[test]
     fn elevator_gives_its_cell() {
         let sim = fixture_sim("test_minimal");
         let elevator = sim.state().elevators().next().unwrap();
@@ -489,7 +499,8 @@ mod tests {
                 "duration_ms": 3_600_000,
                 "produced": {},
                 "consumed": {"test:food": 19.0, "test:water": 19.0},
-                "deaths": []
+                "deaths": [],
+                "arrivals": {"wanderer": 1}
             })
         );
     }

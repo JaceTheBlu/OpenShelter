@@ -31,6 +31,8 @@ func _init() -> void:
 func show_for(game: Main, resident_id: int, room_id: int, extra: String = "") -> void:
 	var resident: Dictionary = game.store.residents.get(resident_id, {})
 	_name.text = "%s %s" % [resident.get("first_name", ""), resident.get("last_name", "")]
+	var rarity: String = resident.get("rarity", "")
+	_name.add_theme_color_override("font_color", game.content.rarity_color(rarity))
 	var room: Dictionary = game.store.rooms.get(room_id, {})
 	_room.visible = not room.is_empty()
 	_fit.visible = false

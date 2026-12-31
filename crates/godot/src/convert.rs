@@ -177,6 +177,7 @@ fn malformed(message: &str) -> BridgeError {
 
 #[cfg(test)]
 mod tests {
+    use openshelter_core::error::CommandError;
     use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId};
     use openshelter_core::model::{ArrivalSource, EquipSlot, ItemSource, ScrapReason};
     use serde_json::json;
@@ -840,6 +841,185 @@ mod tests {
             SimEvent::PlanDuplicated { .. } => "plan_duplicated",
             SimEvent::RoomThemeChanged { .. } => "room_theme_changed",
             SimEvent::TestStockAdjusted { .. } => "test_stock_adjusted",
+        }
+    }
+
+    /// Code of every refusal of a command; a new variant does not compile until it is added
+    /// here and to [`every_command_error`].
+    const fn error_code(error: &CommandError) -> &'static str {
+        match *error {
+            CommandError::UnknownRoomType { .. } => "unknown_room_type",
+            CommandError::NotBuildable { .. } => "not_buildable",
+            CommandError::RoomLocked { .. } => "room_locked",
+            CommandError::OutOfGrid { .. } => "out_of_grid",
+            CommandError::CellOccupied { .. } => "cell_occupied",
+            CommandError::NotAdjacent { .. } => "not_adjacent",
+            CommandError::NotEnoughCurrency { .. } => "not_enough_currency",
+            CommandError::UnknownRoom { .. } => "unknown_room",
+            CommandError::UnknownResident { .. } => "unknown_resident",
+            CommandError::ResidentIsChild { .. } => "resident_is_child",
+            CommandError::RoomFull { .. } => "room_full",
+            CommandError::SameRoom { .. } => "same_room",
+            CommandError::RoomNotFull { .. } => "room_not_full",
+            CommandError::NotUpgradable { .. } => "not_upgradable",
+            CommandError::MaxLevel { .. } => "max_level",
+            CommandError::NotDestructible { .. } => "not_destructible",
+            CommandError::RoomNotEmpty { .. } => "room_not_empty",
+            CommandError::WouldDisconnect { .. } => "would_disconnect",
+            CommandError::NotReady { .. } => "not_ready",
+            CommandError::NotCollectable { .. } => "not_collectable",
+            CommandError::NotInjured { .. } => "not_injured",
+            CommandError::NotIrradiated { .. } => "not_irradiated",
+            CommandError::NotEnoughResource { .. } => "not_enough_resource",
+            CommandError::HealingUnavailable | CommandError::UnknownResource { .. } => {
+                "unknown_resource"
+            }
+            CommandError::NotFallen { .. } => "not_fallen",
+            CommandError::PopulationFull => "population_full",
+            CommandError::CannotEvict { .. } => "cannot_evict",
+            CommandError::InvalidName => "invalid_name",
+            CommandError::NotRushable { .. } => "not_rushable",
+            CommandError::NotProducing { .. } => "not_producing",
+            CommandError::IncidentInProgress { .. } => "incident_in_progress",
+            CommandError::NotEquippable { .. } => "not_equippable",
+            CommandError::ItemInUse { .. } => "item_in_use",
+            CommandError::SlotEmpty { .. } => "slot_empty",
+            CommandError::NotAWorkshop { .. } => "not_a_workshop",
+            CommandError::UnknownRecipe { .. } => "unknown_recipe",
+            CommandError::RecipeNotAllowed { .. } => "recipe_not_allowed",
+            CommandError::RarityTooHigh { .. } => "rarity_too_high",
+            CommandError::PlanUnknown { .. } => "plan_unknown",
+            CommandError::CraftInProgress { .. } => "craft_in_progress",
+            CommandError::MissingIngredients { .. } => "missing_ingredients",
+            CommandError::NoCraft { .. } => "no_craft",
+            CommandError::InventoryFull => "inventory_full",
+            CommandError::UnknownTheme { .. } => "unknown_theme",
+            CommandError::ThemeNotOwned { .. } => "theme_not_owned",
+            CommandError::ThemeNotApplicable { .. } => "theme_not_applicable",
+            CommandError::UnknownItem { .. } | CommandError::UnknownItemType { .. } => {
+                "unknown_item"
+            }
+            CommandError::UnknownIncident { .. } => "unknown_incident",
+        }
+    }
+
+    /// One value of every variant of `CommandError` (with `test-support`).
+    fn every_command_error() -> Vec<CommandError> {
+        let (def, room, resident) = (id("test:generator"), RoomId(9), ResidentId(3));
+        let (column, floor, amount) = (1, 2, Milli::from_units(1));
+        vec![
+            CommandError::UnknownRoomType { def: def.clone() },
+            CommandError::NotBuildable { def: def.clone() },
+            CommandError::RoomLocked {
+                def: def.clone(),
+                unlock_population: 10,
+            },
+            CommandError::OutOfGrid { column, floor },
+            CommandError::CellOccupied { column, floor },
+            CommandError::NotAdjacent { column, floor },
+            CommandError::UnknownRoom { room },
+            CommandError::NotCollectable { room },
+            CommandError::NotUpgradable { room },
+            CommandError::MaxLevel { room },
+            CommandError::NotDestructible { room },
+            CommandError::RoomNotEmpty { room },
+            CommandError::WouldDisconnect { room },
+            CommandError::UnknownResident { resident },
+            CommandError::ResidentIsChild { resident },
+            CommandError::RoomFull { room },
+            CommandError::SameRoom { room },
+            CommandError::RoomNotFull { room },
+            CommandError::NotReady { room },
+            CommandError::NotRushable { room },
+            CommandError::NotProducing { room },
+            CommandError::IncidentInProgress { room },
+            CommandError::NotEnoughCurrency {
+                needed: amount,
+                available: Milli::ZERO,
+            },
+            CommandError::NotInjured { resident },
+            CommandError::NotIrradiated { resident },
+            CommandError::NotEnoughResource {
+                resource: def.clone(),
+                needed: amount,
+                available: Milli::ZERO,
+            },
+            CommandError::HealingUnavailable,
+            CommandError::NotFallen { resident },
+            CommandError::PopulationFull,
+            CommandError::CannotEvict { resident },
+            CommandError::InvalidName,
+            CommandError::UnknownResource {
+                resource: def.clone(),
+            },
+            CommandError::UnknownIncident { incident: def },
+        ]
+        .into_iter()
+        .chain(equipment_command_errors())
+        .collect()
+    }
+
+    /// One value of every refusal of the equipment (phase 3).
+    fn equipment_command_errors() -> Vec<CommandError> {
+        let (recipe, room, resident) = (id("test:blade"), RoomId(9), ResidentId(3));
+        let (theme, item) = (id("test:calm"), ItemId(7));
+        vec![
+            CommandError::UnknownItem { item },
+            CommandError::NotEquippable { item },
+            CommandError::ItemInUse { item },
+            CommandError::SlotEmpty {
+                resident,
+                slot: EquipSlot::Weapon,
+            },
+            CommandError::NotAWorkshop { room },
+            CommandError::UnknownRecipe {
+                recipe: recipe.clone(),
+            },
+            CommandError::RecipeNotAllowed {
+                room,
+                recipe: recipe.clone(),
+            },
+            CommandError::RarityTooHigh {
+                room,
+                recipe: recipe.clone(),
+            },
+            CommandError::PlanUnknown {
+                recipe: recipe.clone(),
+            },
+            CommandError::CraftInProgress { room },
+            CommandError::MissingIngredients {
+                item: recipe.clone(),
+                needed: 2,
+                available: 0,
+            },
+            CommandError::NoCraft { room },
+            CommandError::InventoryFull,
+            CommandError::UnknownTheme {
+                theme: theme.clone(),
+            },
+            CommandError::ThemeNotOwned {
+                theme: theme.clone(),
+            },
+            CommandError::ThemeNotApplicable { room, theme },
+            CommandError::UnknownItemType { item: recipe },
+        ]
+    }
+
+    #[test]
+    fn every_command_error_has_its_code_and_its_texts() {
+        let table = std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../godot/localization/ui.csv"),
+        )
+        .unwrap();
+        for error in every_command_error() {
+            let code = error_code(&error);
+            assert_eq!(BridgeError::Command(error).code(), code);
+            // `unknown_incident` only exists for the test commands.
+            if code != "unknown_incident" {
+                let key = format!("error.{code},");
+                assert!(table.lines().any(|line| line.starts_with(&key)), "{key}");
+            }
         }
     }
 

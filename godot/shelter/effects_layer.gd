@@ -1,7 +1,8 @@
 class_name EffectsLayer
 extends Node2D
 ## Short effects of the game events over the shelter (T1.42, T1.43): the numbers that float up
-## from a collected room and a burst of glitter. Labels and emitters are pooled
+## from a collected room and a burst of glitter, and the events of the residents (T2.16).
+## Labels and emitters are pooled
 ## (docs/PERFORMANCE.md § 6). Effects of rooms off screen are not played.
 
 const RISE: float = 56.0
@@ -99,6 +100,7 @@ func _give_back(label: Label) -> void:
 
 func _on_sim_event(event: Dictionary) -> void:
 	if event.get("type", "") != "production_collected":
+		_show_resident_event(event)
 		return
 	var room_id: int = event.get("room", -1)
 	var room: RoomView = _shelter.room_view(room_id)
@@ -119,3 +121,35 @@ func _on_sim_event(event: Dictionary) -> void:
 		var currency_name: String = _game.content.display_name(_game.content.resource_def(currency))
 		var text: String = "+%d %s" % [floori(bonus / 1000.0), currency_name]
 		float_text(text, center + Vector2(0, 30), BONUS)
+
+
+## Floats the text of an event of a resident (`EventText`) over it, or over its room.
+func _show_resident_event(event: Dictionary) -> void:
+	var text: String = EventText.floating(_game.content, event)
+	if text.is_empty():
+		return
+	var at: Vector2 = _event_position(event)
+	if at == Vector2.INF or not is_on_screen(at):
+		return
+	sparkle(at)
+	float_text(text, at, BONUS)
+
+
+## Where an event happens: over the resident, else in its room, else at the entrance;
+## `Vector2.INF` if none is shown.
+func _event_position(event: Dictionary) -> Vector2:
+	var id: int = event.get("resident", -1)
+	var view: ResidentView = _game.residents().resident_view(id)
+	if view != null and view.visible:
+		return view.position + Vector2(0, -ResidentView.BODY_SIZE.y * 1.5)
+	var room_id: int = event.get("room", _entrance_id())
+	var room: RoomView = _shelter.room_view(room_id)
+	return Vector2.INF if room == null else room.position + room.size / 2.0
+
+
+func _entrance_id() -> int:
+	for room: Dictionary in _game.store.rooms.values():
+		var def_id: String = room.get("def", "")
+		if _game.content.room_def(def_id).get("category", "") == "entrance":
+			return room.get("id", -1)
+	return -1

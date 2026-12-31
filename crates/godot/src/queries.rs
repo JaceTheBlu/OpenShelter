@@ -17,8 +17,10 @@ use crate::convert::{ms_to_godot, units_to_json};
 use crate::session::BridgeError;
 use crate::snapshot::{optional, optional_units};
 
+mod life;
+
 /// Names of the queries, in the order of docs/ARCHITECTURE.md § 6.
-pub const QUERY_NAMES: [&str; 27] = [
+pub const QUERY_NAMES: [&str; 33] = [
     "build_cost",
     "is_room_unlocked",
     "elevator_cost",
@@ -46,6 +48,12 @@ pub const QUERY_NAMES: [&str; 27] = [
     "aptitude_fit",
     "assignment_options",
     "swap_preview",
+    "medkit_preview",
+    "antirad_preview",
+    "revive_cost",
+    "xp_progress",
+    "resident_rarity",
+    "training_status",
 ];
 
 /// Runs the query `name` with `args` (a JSON object). `state` is `None` when no game is
@@ -165,6 +173,12 @@ fn game_query(
         }
         "aptitude_fit" | "assignment_options" | "swap_preview" => {
             resident_query(name, args, registry, state)
+        }
+        "medkit_preview" | "antirad_preview" | "revive_cost" | "xp_progress"
+        | "resident_rarity" | "training_status" => {
+            expect(args, &["resident"])?;
+            let resident = ResidentId(int_arg(args, "resident")?);
+            Ok(life::run(name, resident, registry, state))
         }
         _ => room_query(name, args, registry, state),
     }
@@ -622,6 +636,32 @@ mod tests {
     }
 
     #[test]
+    fn life_queries() {
+        // test_minimal: a medkit heals 40 %, an anti-rad removes 35 %, of the maximum
+        // health; nobody is injured in a new game, nobody is fallen, level 1 needs 100 xp.
+        let sim = fixture_sim("test_minimal");
+        let resident = json!({"resident": 3});
+        assert_eq!(ask(&sim, "medkit_preview", &resident), json!(0.0));
+        assert_eq!(ask(&sim, "antirad_preview", &resident), json!(0.0));
+        assert_eq!(ask(&sim, "revive_cost", &resident), json!(null));
+        assert_eq!(
+            ask(&sim, "xp_progress", &resident),
+            json!({"level": 1, "xp": 0, "current": 0, "next": 100})
+        );
+        assert_eq!(
+            ask(&sim, "resident_rarity", &resident),
+            json!("test:common")
+        );
+        assert_eq!(ask(&sim, "training_status", &resident), json!(null));
+        let unknown = json!({"resident": 99});
+        assert_eq!(ask(&sim, "medkit_preview", &unknown), json!(null));
+        assert_eq!(ask(&sim, "xp_progress", &unknown), json!(null));
+        // Fallen resident 3 of the phase 2 fixture, level 1: 150 cells.
+        let sim = crate::residents::tests::phase_two_sim();
+        assert_eq!(ask(&sim, "revive_cost", &resident), json!(150.0));
+    }
+
+    #[test]
     fn every_listed_query_answers() {
         let sim = with_generator();
         for name in QUERY_NAMES {
@@ -637,7 +677,14 @@ mod tests {
                 "storage_capacity" => json!({"resource": "test:food"}),
                 "text" => json!({"language": "en", "key": "resource.food.name"}),
                 "texts" => json!({"language": "en"}),
-                "resident_max_health" | "assignment_options" => json!({"resident": 3}),
+                "resident_max_health"
+                | "assignment_options"
+                | "medkit_preview"
+                | "antirad_preview"
+                | "revive_cost"
+                | "xp_progress"
+                | "resident_rarity"
+                | "training_status" => json!({"resident": 3}),
                 "cycle_preview" | "aptitude_fit" | "swap_preview" => {
                     json!({"room": 9, "resident": 3})
                 }

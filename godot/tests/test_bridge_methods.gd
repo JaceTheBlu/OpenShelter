@@ -191,3 +191,57 @@ func test_queries_without_packs_answer_an_error() -> void:
 	var answer: Dictionary = fresh.query("elevator_cost", {})
 	var error: String = answer.get("error")
 	assert_eq(error, "no_packs")
+
+
+func test_phase_two_values_cross_the_bridge() -> void:
+	var definitions: Dictionary = _bridge.get_definitions()
+	var rarities: Array = definitions.get("rarities")
+	var default_rarity: String = definitions.get("default_rarity")
+	assert_eq(rarities.size(), 3)
+	assert_eq(default_rarity, "test:common")
+	var snapshot: Dictionary = _bridge.get_snapshot()
+	var fallen: Array = snapshot.get("fallen")
+	var residents: Array = snapshot.get("residents")
+	assert_eq(fallen.size(), 0)
+	var resident: Dictionary = residents[0]
+	var rarity: String = resident.get("rarity")
+	var stage: String = resident.get("stage")
+	var next: int = resident.get("xp_next")
+	assert_eq(rarity, "test:common")
+	assert_eq(stage, "adult")
+	assert_eq(next, 100)
+	var id: int = resident.get("id")
+	for name: String in ["medkit_preview", "antirad_preview"]:
+		var preview: Dictionary = _bridge.query(name, {"resident": id})
+		var value: float = preview.get("value")
+		assert_almost_eq(value, 0.0, 0.001)
+	var progress: Dictionary = _bridge.query("xp_progress", {"resident": id})
+	var experience: Dictionary = progress.get("value")
+	var level: int = experience.get("level")
+	assert_eq(level, 1)
+
+
+func test_phase_two_commands_are_applied() -> void:
+	var renamed: Dictionary = _bridge.apply(
+		{"type": "rename_resident", "resident": 3, "first_name": "Ada", "last_name": "Roy"}
+	)
+	var renamed_ok: bool = renamed.get("ok")
+	assert_true(renamed_ok)
+	for command: Array in [
+		[{"type": "use_medkit", "resident": 3}, "not_injured"],
+		[{"type": "use_antirad", "resident": 3}, "not_irradiated"],
+		[{"type": "revive_resident", "resident": 3}, "not_fallen"],
+		[{"type": "dismiss_fallen", "resident": 3}, "not_fallen"],
+		[
+			{"type": "rename_resident", "resident": 3, "first_name": " ", "last_name": "A"},
+			"invalid_name"
+		],
+	]:
+		var sent: Dictionary = command[0]
+		var expected: String = command[1]
+		var answer: Dictionary = _bridge.apply(sent)
+		var error: String = answer.get("error")
+		assert_eq(error, expected)
+	var evicted: Dictionary = _bridge.apply({"type": "evict_resident", "resident": 4})
+	var evicted_ok: bool = evicted.get("ok")
+	assert_true(evicted_ok)

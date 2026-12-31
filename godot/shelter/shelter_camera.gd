@@ -13,6 +13,8 @@ extends Camera2D
 
 ## Click (or tap) at `world_point`, without drag.
 signal clicked(world_point: Vector2)
+## A press on something grabbable was released without moving (a tap on a resident).
+signal grab_tapped(world_point: Vector2)
 
 const MIN_ZOOM: float = 0.35
 const MAX_ZOOM: float = 2.0
@@ -164,6 +166,8 @@ func _release(screen_point: Vector2) -> void:
 	if _grabbing:
 		_grabbing = false
 		grab_released.call(world)
+		if not _dragging and _touches.size() < 2:
+			grab_tapped.emit(world)
 	elif not _dragging and _touches.size() < 2:
 		clicked.emit(world)
 	_dragging = false

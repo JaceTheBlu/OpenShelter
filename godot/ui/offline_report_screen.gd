@@ -1,8 +1,9 @@
 class_name OfflineReportScreen
 extends CenterContainer
 ## Report shown on return after a time away (docs/ROADMAP.md T1.26): time away, resources
-## produced and consumed, residents who died. Every value comes from the report of `catch_up`
-## (`{"duration_ms", "produced", "consumed", "deaths"}`).
+## produced and consumed, residents who arrived or
+## died. Every value comes from the report of `catch_up`
+## (`{"duration_ms", "produced", "consumed", "arrivals", "deaths"}`).
 
 ## Lines of the report (for the tests).
 var lines: Array[String] = []
@@ -33,15 +34,25 @@ func show_report(game: Main, screens: ScreenManager, report: Dictionary) -> void
 	var consumed: Dictionary = report.get("consumed", {})
 	_add_amounts("ui.offline.produced", produced, "+")
 	_add_amounts("ui.offline.consumed", consumed, "−")
+	var arrivals: Dictionary = report.get("arrivals", {})
+	_add_arrivals(arrivals)
 	var deaths: Array = report.get("deaths", [])
 	for death: Dictionary in deaths:
 		var full_name: String = "%s %s" % [death.get("first_name", ""), death.get("last_name", "")]
 		_add_line(tr("ui.notify.resident_died") % full_name, true)
-	if produced.is_empty() and consumed.is_empty() and deaths.is_empty():
+	if produced.is_empty() and consumed.is_empty() and arrivals.is_empty() and deaths.is_empty():
 		_add_line(tr("ui.offline.nothing"))
 	var close: Button = UiStyle.button("ui.offline.close", UiStyle.PRIMARY)
 	close.pressed.connect(_close)
 	_column.add_child(close)
+
+
+## One line per source of arrival (`birth`, `radio`, `wanderer`).
+func _add_arrivals(arrivals: Dictionary) -> void:
+	for source: String in ["birth", "radio", "wanderer"]:
+		var count: int = arrivals.get(source, 0)
+		if count > 0:
+			_add_line(tr("ui.offline.arrivals_" + source) % count)
 
 
 func _add_amounts(title_key: String, amounts: Dictionary, sign: String) -> void:

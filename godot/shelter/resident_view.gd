@@ -39,6 +39,8 @@ const POSES: int = 4
 ## Duration and height of the hop of `react`.
 const REACT_TIME: float = 0.55
 const REACT_HEIGHT: float = 14.0
+## Size of a child.
+const CHILD_SCALE: float = 0.7
 ## Radius of the area that grabs the resident (T1.24).
 const GRAB_RADIUS: float = 22.0
 
@@ -54,6 +56,7 @@ var held: bool = false
 ## The room of the resident is producing: it works between two walks (T1.42).
 var working: bool = false
 
+var _pregnant: bool = false
 var _color: Color = PALETTE[0]
 var _hair: Color = HAIR[0]
 var _target: float = 0.0
@@ -82,6 +85,22 @@ func bind(resident: Dictionary) -> void:
 	_time = _rng.randf()
 	_react = 0.0
 	queue_redraw()
+
+
+## Shows what changes during the life of `resident`: a child is smaller, a pregnancy shows.
+func show_state(resident: Dictionary) -> void:
+	var child: bool = resident.get("stage", "") == "child"
+	var pregnant: bool = resident.get("pregnancy") != null
+	var size_scale: Vector2 = Vector2.ONE * (CHILD_SCALE if child else 1.0)
+	if pregnant != _pregnant or size_scale != scale:
+		_pregnant = pregnant
+		scale = size_scale
+		queue_redraw()
+
+
+## `true` if the pregnancy of the resident is drawn (for the tests).
+func shows_pregnancy() -> bool:
+	return _pregnant
 
 
 ## Puts the resident in the walk range `left`…`right` on the floor line `floor_y`; it is placed
@@ -164,6 +183,8 @@ func _draw() -> void:
 		draw_circle(Vector2(0, -BODY_SIZE.y / 2.0), GRAB_RADIUS, HIGHLIGHT)
 	_draw_legs(walking)
 	_draw_body()
+	if _pregnant:
+		_draw_belly()
 	_draw_arms(walking)
 	_draw_head()
 	if _react > 0.0:
@@ -184,6 +205,12 @@ func _draw_body() -> void:
 	draw_rect(torso.grow(1.5), OUTLINE)
 	draw_rect(torso, _color)
 	draw_rect(Rect2(torso.position.x, torso.end.y - 4, torso.size.x, 3), _color.darkened(0.35))
+
+
+func _draw_belly() -> void:
+	var at: Vector2 = Vector2(5.0 * _facing, -17)
+	draw_circle(at, 7.5, OUTLINE)
+	draw_circle(at, 6.0, _color)
 
 
 func _draw_arms(walking: bool) -> void:

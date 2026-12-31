@@ -368,11 +368,12 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.12 | Pack `base` de la phase 2 | T2.04, T2.07, T2.09 | done |
 | T2.13 | Migration de sauvegarde (`save_version` 1 → 2) | T2.02 à T2.11 | done |
 | T2.13b | Performance hors ligne | T2.12, T2.13 | done |
-| T2.14 | Pont phase 2 (commandes, événements, instantané, requêtes) | T2.13 | todo |
-| T2.15 | Interface : fiche du résident (niveau, rareté, soins, renommer, expulser) | T2.14 | todo |
-| T2.16 | Interface : entraînement, couples, enfants, radio, arrivées, tombés | T2.14 | todo |
-| T2.17 | Benchmarks de la phase 2 | T2.12, T2.13 | todo |
-| T2.18 | Playtest et équilibrage de la phase 2 [CONCEPTION] | T2.15, T2.16, T2.17 | todo |
+| T2.14 | Pont phase 2 (commandes, événements, instantané, requêtes) | T2.13 | done |
+| T2.15 | Interface : fiche du résident (niveau, rareté, soins, renommer, expulser) | T2.14 | done |
+| T2.16 | Interface : entraînement, couples, enfants, radio, arrivées, tombés | T2.14 | done |
+| T2.17 | Benchmarks de la phase 2 | T2.12, T2.13 | done |
+| T2.17b | Performance : `offline_24h` sous le budget PC (20 ms) avec l'abri de référence de la phase 2 | T2.17 | todo |
+| T2.18 | Playtest et équilibrage de la phase 2 [CONCEPTION] | T2.15, T2.16, T2.17, T2.17b | todo |
 
 ### T2.01 — Format des données de la phase 2
 - **Fichiers :** `data/raw.rs`, `data/raw/rules.rs`, `data/defs.rs`, `data/convert*.rs`, `data/validate*.rs`, `data/registry.rs`, `schemas/` (régénérés), fixtures `crates/core/tests/fixtures/packs/valid_phase2/` et `invalid_*` (une par nouvelle règle), `test_minimal` (raretés, une salle d'entraînement `test:gym`, une radio `test:radio`, objets de `rules`).
@@ -448,18 +449,26 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.14 — Pont phase 2
 - **Fichiers :** `crates/godot/src/{convert,snapshot,tracker,queries,definitions}.rs`, `godot/tests/test_bridge_methods.gd`, `docs/ARCHITECTURE.md` § 6.
 - **Acceptation :** chaque nouvelle commande et chaque nouvel événement converti et testé ; instantané : niveau, expérience et seuils, rareté, santé max, étape, grossesse, lien, entraînement des résidents, tombés (avec leur place), rapprochements ; définitions : raretés, `training`, `recruitment`, `rules` de la phase 2 ; requêtes de T2.02 à T2.10 exposées par `query` ; formats documentés.
+- **Réalisé :** `residents.rs` (résidents et tombés), `fallen` dans l'instantané, `courtship` des salles, `trainees` du détail, `arrivals` du rapport hors ligne, requêtes `medkit_preview`, `antirad_preview`, `revive_cost`, `xp_progress`, `resident_rarity`, `training_status`, définitions de la phase 2, textes `error.<code>`, test de conversion de chaque `CommandError`. L'avance d'un entraînement ou d'un rapprochement, qui change à chaque pas, ne fait pas renvoyer un résident ou une salle.
 
 ### T2.15 — Interface : fiche du résident
 - **Fichiers :** `godot/ui/resident_sheet/*`, `godot/ui/resident_list/*`, `godot/localization/ui.csv`, `godot/tests/test_resident_sheet.gd`.
 - **Acceptation :** critères communs des tâches d'interface (T1.18 à T1.26) ; fiche : niveau et barre d'expérience, rareté (couleur), aptitudes effectives, santé et radiation, boutons trousse et anti-rad (aperçu de l'effet), renommer, expulser (confirmation) ; colonne et tri par niveau et rareté dans la liste.
+- **Réalisé :** `ui/resident_sheet.gd` (`ResidentSheet`), `ui/rename_dialog.gd`, `ui/time_format.gd` (fichiers à plat comme le reste de `ui/`) ; la fiche s'ouvre depuis la liste et en touchant un résident dans la vue ; « Changer de salle » y ouvre l'`AssignDialog` de T1.31 (la sélection dans la liste ne l'ouvre plus directement) ; boutons de soin désactivés sans effet ou sans stock, expulsion désactivée pour un enfant ou une résidente enceinte ; liste : colonne « Rareté » triable par rang, nom dans la couleur de la rareté. Tests : `tests/test_resident_sheet.gd`.
 
 ### T2.16 — Interface : vie de l'abri
 - **Fichiers :** `godot/shelter/*`, `godot/ui/*`, `godot/tests/test_family_and_training.gd`.
 - **Acceptation :** critères communs ; progression de l'entraînement dans le panneau de salle ; couples (cœur au-dessus de la salle), grossesse, enfants (sprite réduit) ; radio (cycle et bonus de moral) ; notification des arrivées, naissances, passages de niveau ; corps des tombés dans leur salle, avec réanimer (coût) et retirer.
+- **Réalisé :** `ui/room_life_section.gd` (entraînement, couple, radio, tombés dans le panneau de salle, qui défile), `shelter/room_marks.gd` (cœur, radio en attente d'une place), `shelter/fallen_layer.gd`, enfants réduits et grossesse dans `ResidentView`, `ui/arrival_screen.gd` et `ui/arrival_announcer.gd`, messages, textes flottants (`shelter/event_text.gd`) et cinq sons nouveaux, arrivées dans le rapport hors ligne ; une radio prête n'est plus collectée au toucher ; barre de ressources resserrée. Tests : `tests/test_family_and_training.gd`. Choix d'affichage notés en Q-090.
 
 ### T2.17 — Benchmarks de la phase 2
 - **Fichiers :** `crates/core/tests/reference_save.rs`, `crates/core/benches/*`, `docs/PERFORMANCE.md`.
 - **Acceptation :** l'abri de référence gagne des salles d'entraînement, une radio, des couples et des enfants ; tous les budgets de `docs/PERFORMANCE.md` § 3 tiennent (en particulier `bench_offline`, déjà à 90 % : mesure avant et après dans la PR) ; tout dépassement est une tâche `perf` dédiée avant T2.18.
+- **Réalisé :** abri de référence de la phase 2 (`tests/reference_save.rs`, fixture régénérée), mesures avant et après dans `docs/PERFORMANCE.md` § 9. Tous les budgets tiennent sauf `bench_offline` (déjà dépassé avant sur la machine de mesure) : tâche T2.17b.
+
+### T2.17b — Performance : rattrapage de 24 h
+- **Fichiers :** `crates/core/src/*`, `docs/PERFORMANCE.md`.
+- **Acceptation :** `./tools/bench.sh offline` sous 20 ms sur une machine au repos avec l'abri de référence de la phase 2, résultats de la simulation inchangés (mêmes hash et rapports) ; si le budget n'est pas atteignable, mesure sur l'appareil de référence et décision notée.
 
 ### T2.18 — Playtest [CONCEPTION]
 - **Acceptation :** 3 sessions d'au moins 1 heure sur une partie avancée (population 30) ; valeurs ajustées et reportées dans `GAME_RULES.md` § 9.12.

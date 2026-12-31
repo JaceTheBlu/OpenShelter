@@ -1,5 +1,6 @@
 [gd_scene load_steps=12 format=3]
 
+[ext_resource type="Script" path="res://shelter/fallen_layer.gd" id="fallen_layer"]
 [ext_resource type="Script" path="res://main.gd" id="1_script"]
 [ext_resource type="Script" path="res://shelter/shelter_view.gd" id="2_shelter"]
 [ext_resource type="Script" path="res://shelter/shelter_camera.gd" id="3_camera"]
@@ -27,6 +28,9 @@ script = ExtResource("2_shelter")
 
 [node name="Incidents" type="Node2D" parent="World/Shelter"]
 script = ExtResource("10_incidents")
+
+[node name="Fallen" type="Node2D" parent="World/Shelter"]
+script = ExtResource("fallen_layer")
 
 [node name="Residents" type="Node2D" parent="World/Shelter"]
 script = ExtResource("4_residents")

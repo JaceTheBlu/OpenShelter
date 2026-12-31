@@ -15,6 +15,8 @@ var rooms: Dictionary = {}
 var elevators: Dictionary = {}
 ## Residents by identifier.
 var residents: Dictionary = {}
+## Fallen residents by identifier (they can be revived).
+var fallen: Dictionary = {}
 ## Incidents by room identifier.
 var incidents: Dictionary = {}
 ## Cycle progress of the producing rooms, by room identifier: `{"elapsed_ms", "cycle_ms"}`.
@@ -27,6 +29,7 @@ func reset(snapshot: Dictionary) -> void:
 	elevators.clear()
 	residents.clear()
 	incidents.clear()
+	fallen.clear()
 	apply(snapshot)
 
 
@@ -40,6 +43,7 @@ func apply(changes: Dictionary) -> void:
 	_merge(elevators, changes, "elevators", "id")
 	_merge(residents, changes, "residents", "id")
 	_merge(incidents, changes, "incidents", "room")
+	_merge(fallen, changes, "fallen", "id")
 	progress.clear()
 	for entry: Dictionary in changes.get("progress", []):
 		progress[entry.get("room", 0)] = entry

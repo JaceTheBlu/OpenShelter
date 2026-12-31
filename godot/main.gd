@@ -72,6 +72,7 @@ var _background_since: float = -1.0
 @onready var _residents_button: Button = $Hud/Buttons/ResidentsButton
 @onready var _incidents: IncidentLayer = $World/Shelter/Incidents
 @onready var _effects: EffectsLayer = $World/Shelter/Effects
+@onready var _fallen: FallenLayer = $World/Shelter/Fallen
 @onready var _menu_button: Button = $Hud/Buttons/MenuButton
 
 
@@ -91,6 +92,10 @@ func _ready() -> void:
 	_resource_bar.setup(self)
 	_build_menu.setup(self, _shelter)
 	_incidents.setup(self, _shelter)
+	_fallen.setup(self, _shelter)
+	var announcer: ArrivalAnnouncer = ArrivalAnnouncer.new()
+	add_child(announcer)
+	announcer.setup(self)
 	_feed.setup(self)
 	_effects.setup(self, _shelter)
 	GameEvents.room_selected.connect(_open_room_panel)
@@ -103,6 +108,7 @@ func _ready() -> void:
 	_shelter.room_clicked.connect(_on_room_clicked)
 	_camera.frame(_shelter.view_bounds(), _shelter.start_corner())
 	_camera.clicked.connect(_on_world_clicked)
+	_camera.grab_tapped.connect(_on_resident_tapped)
 	_camera.grab_started = func(at: Vector2) -> bool:
 		return _residents.begin_drag(_shelter.to_local(at))
 	_camera.grab_moved = func(at: Vector2) -> void: _residents.drag_to(_shelter.to_local(at))
@@ -444,9 +450,17 @@ func _on_world_clicked(world_point: Vector2) -> void:
 	_shelter.click_at(_shelter.to_local(world_point))
 
 
+## Opens the sheet of the resident tapped in the shelter view (T2.15), outside the build mode.
+func _on_resident_tapped(world_point: Vector2) -> void:
+	var id: int = _residents.resident_at(_shelter.to_local(world_point))
+	if id >= 0 and _buttons.visible:
+		ResidentSheet.new().show_for(self, _screens, id)
+
+
 func _on_room_clicked(room_id: int) -> void:
 	var room: Dictionary = store.rooms.get(room_id, {})
-	if room.get("state", "") == "ready":
+	var def_id: String = room.get("def", "")
+	if room.get("state", "") == "ready" and not content.is_radio(def_id):
 		send_command({"type": "collect", "room": room_id})
 	else:
 		GameEvents.room_selected.emit(room_id)

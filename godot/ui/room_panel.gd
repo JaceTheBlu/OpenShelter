@@ -6,9 +6,13 @@ extends PanelContainer
 ##
 ## Every value comes from `Main.room_detail` (`get_room` of the bridge) or the snapshots; the
 ## panel is refreshed when its room appears in an incremental snapshot, and closed when the room
-## disappears. The progress bar follows `progress` each frame.
+## disappears. The progress bar follows `progress` each frame. The life of the room (training,
+## couple, radio, fallen residents) is shown by a `RoomLifeSection` (T2.16), read again twice a
+## second while the room has trainees or a radio.
 
 const WIDTH: float = 440.0
+## Time between two readings of the trainees and of the radio, in seconds.
+const LIFE_PERIOD: float = 0.5
 
 var room_id: int = -1
 
@@ -21,6 +25,8 @@ var _progress: ProgressBar = ProgressBar.new()
 var _production: Label = UiStyle.label("")
 var _incident: Label = UiStyle.label("")
 var _residents: VBoxContainer = VBoxContainer.new()
+var _life: RoomLifeSection = RoomLifeSection.new()
+var _since_life: float = 0.0
 var _collect: Button = UiStyle.button("ui.room.collect", UiStyle.PRIMARY)
 var _upgrade: Button = UiStyle.button("")
 var _rush: Button = UiStyle.button("")
@@ -48,13 +54,7 @@ func _init() -> void:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_aptitude.add_theme_color_override("font_color", FitFormat.OTHER)
-	for node: Control in [_aptitude, _status, _progress, _production, _incident]:
-		column.add_child(node)
-	_progress.show_percentage = false
-	_progress.custom_minimum_size.y = 12
-	_progress.max_value = 1.0
-	column.add_child(UiStyle.label("ui.room.residents"))
-	column.add_child(_residents)
+	column.add_child(_build_content())
 	column.add_child(_build_buttons())
 	add_child(column)
 
@@ -86,7 +86,24 @@ func refresh() -> void:
 	_show_production()
 	_show_incident()
 	_show_residents(def)
+	_life.show_room(_game, _screens, _detail)
 	_show_buttons()
+
+
+func _process(delta: float) -> void:
+	_since_life += delta
+	if _since_life < LIFE_PERIOD or not _life.is_changing():
+		return
+	_since_life = 0.0
+	_detail = _game.room_detail(room_id)
+	if not _detail.is_empty():
+		_show_status()
+		_life.show_room(_game, _screens, _detail)
+
+
+## Section of the training, couple, radio and fallen (for the tests).
+func life() -> RoomLifeSection:
+	return _life
 
 
 ## Lines of the residents shown: name and fit (for the tests).
@@ -118,6 +135,26 @@ func status_text() -> String:
 	return _status.text
 
 
+## Everything between the title and the buttons; it scrolls when it is taller than the panel.
+func _build_content() -> ScrollContainer:
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var column: VBoxContainer = VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 10)
+	# The fallen and the training come before the lists, to stay above the fold.
+	for node: Control in [_aptitude, _status, _progress, _incident, _life, _production]:
+		column.add_child(node)
+	_progress.show_percentage = false
+	_progress.custom_minimum_size.y = 12
+	_progress.max_value = 1.0
+	column.add_child(UiStyle.label("ui.room.residents"))
+	column.add_child(_residents)
+	scroll.add_child(column)
+	return scroll
+
+
 func _build_buttons() -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
@@ -137,7 +174,13 @@ func _show_status() -> void:
 	_status.visible = status != null
 	_progress.visible = status != null
 	if status != null:
-		_status.text = tr("ui.cycle.%s" % status)
+		var def_id: String = _detail.get("def", "")
+		var key: String = "ui.cycle.%s" % status
+		if _game.content.is_radio(def_id) and status == "ready":
+			key = "ui.radio.waiting"
+		elif _game.content.is_radio(def_id) and status == "running":
+			key = "ui.radio.calling"
+		_status.text = tr(key)
 	_show_progress()
 
 
@@ -212,9 +255,14 @@ func _resident_row(id: int, resident: Dictionary) -> HBoxContainer:
 	var name_text: String = (
 		"%s %s" % [resident.get("first_name", ""), resident.get("last_name", "")]
 	)
+	if resident.get("stage", "") == "child":
+		name_text += " · " + tr("ui.resident.child")
+	elif resident.get("pregnancy") != null:
+		name_text += " · " + tr("ui.resident.pregnant")
 	var name_label: Label = UiStyle.label(name_text)
 	name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	name_label.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	var rarity: String = resident.get("rarity", "")
+	name_label.add_theme_color_override("font_color", _game.content.rarity_color(rarity))
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.clip_text = true
 	row.add_child(name_label)
@@ -272,6 +320,10 @@ func _ask_destroy() -> void:
 func _on_changes_received(changes: Dictionary) -> void:
 	if _game == null:
 		return
+	var fallen: Array = changes.get("fallen", [])
+	var removed_fallen: Array = changes.get("removed_fallen", [])
+	if not fallen.is_empty() or not removed_fallen.is_empty():
+		refresh()
 	var removed: Array = changes.get("removed_rooms", [])
 	if removed.has(room_id):
 		_close()

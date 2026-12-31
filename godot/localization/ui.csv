@@ -101,7 +101,7 @@ ui.assign.room,%s (floor %d),%s (étage %d)
 ui.assign.places,%d/%d places,%d/%d places
 ui.assign.unassign,Unassign,Désaffecter
 ui.assign.no_room,No room has a free place.,Aucune salle n'a de place libre.
-ui.residents.hint,Select a resident to change its room.,Sélectionnez un résident pour changer sa salle.
+ui.residents.hint,Select a resident to open its sheet.,Sélectionnez un résident pour ouvrir sa fiche.
 ui.swap.with,"Swaps with %s, who goes to: %s","Échange avec %s, qui part vers : %s"
 ui.swap.entrance,entrance,sas
 ui.assign.swap,Swap with %s,Échanger avec %s
@@ -150,3 +150,93 @@ ui.options.text_huge,Very large,Très grande
 ui.options.vibration,Vibrate on touch,Vibrer au toucher
 ui.options.power_saving,"Energy saving (30 frames per second, fewer effects)","Économie d'énergie (30 images/s, moins d'effets)"
 ui.options.fullscreen,Full screen,Plein écran
+error.resident_is_child,A child cannot do this.,Un enfant ne peut pas faire cela.
+error.not_collectable,The radio calls residents by itself: nothing to collect.,La radio appelle des résidents toute seule : rien à collecter.
+error.not_injured,This resident is not injured.,Ce résident n'est pas blessé.
+error.not_irradiated,This resident is not irradiated.,Ce résident n'est pas irradié.
+error.not_enough_resource,There is no dose left in stock.,Il n'y a plus de dose en stock.
+error.unknown_resource,This care is not available.,Ce soin n'est pas disponible.
+error.not_fallen,This resident has not fallen.,Ce résident n'est pas tombé.
+error.population_full,The shelter is full: build a dormitory first.,L'abri est plein : construisez d'abord un dortoir.
+error.cannot_evict,A child or an expectant mother cannot be sent away.,Impossible de faire partir un enfant ou une femme enceinte.
+error.invalid_name,Each name needs 1 to 24 characters.,Chaque nom doit faire de 1 à 24 caractères.
+error.unknown_item,This item no longer exists.,Cet objet n'existe plus.
+error.not_equippable,This item cannot be equipped.,Cet objet ne s'équipe pas.
+error.item_in_use,A resident already uses this item.,Un résident utilise déjà cet objet.
+error.slot_empty,Nothing to remove there.,Rien à retirer à cet emplacement.
+error.not_a_workshop,This room is not a workshop.,Cette salle n'est pas un atelier.
+error.unknown_recipe,This recipe no longer exists.,Cette recette n'existe plus.
+error.recipe_not_allowed,This workshop cannot make that.,Cet atelier ne fabrique pas cela.
+error.rarity_too_high,Upgrade the workshop to make this.,Améliorez l'atelier pour fabriquer cela.
+error.plan_unknown,The plan of this recipe is missing.,Le plan de cette recette manque.
+error.craft_in_progress,This workshop is already busy.,Cet atelier a déjà un chantier.
+error.missing_ingredients,Some ingredients are missing.,Il manque des ingrédients.
+error.no_craft,There is nothing being made here.,Aucun chantier ici.
+error.inventory_full,The inventory is full.,L'inventaire est plein.
+error.unknown_theme,This theme no longer exists.,Ce thème n'existe plus.
+error.theme_not_owned,This theme is not owned yet.,Ce thème n'est pas encore obtenu.
+error.theme_not_applicable,This theme does not fit this room.,Ce thème ne convient pas à cette salle.
+ui.residents.rarity,Rarity,Rareté
+ui.time.hours,%d h %02d min,%d h %02d min
+ui.time.minutes,%d min %02d s,%d min %02d s
+ui.sheet.level,Level %d,Niveau %d
+ui.sheet.xp,XP %d / %d,Expérience %d / %d
+ui.sheet.xp_max,XP %d (highest level),Expérience %d (niveau maximal)
+ui.sheet.health,Health %d / %d,Santé %d / %d
+ui.sheet.radiation,Radiation %d,Radiation %d
+ui.sheet.morale,Morale %d,Moral %d
+ui.sheet.room,Room: %s,Salle : %s
+ui.sheet.aptitudes,Aptitudes,Aptitudes
+ui.sheet.child,Child: grows up in %s,Enfant : devient adulte dans %s
+ui.sheet.pregnant,Pregnant: birth in %s,Enceinte : naissance dans %s
+ui.sheet.medkit,Medkit: +%d health (%d left),Trousse : +%d santé (reste %d)
+ui.sheet.antirad,Anti-rad: −%d radiation (%d left),Anti-rad : −%d radiation (reste %d)
+ui.sheet.change_room,Change room,Changer de salle
+ui.sheet.rename,Rename,Renommer
+ui.sheet.evict,Evict,Expulser
+ui.sheet.evict_confirm,%s will leave the shelter for good. Continue?,%s quittera l'abri pour toujours. Continuer ?
+ui.sheet.cannot_evict,A child or a pregnant resident cannot be evicted.,Impossible d'expulser un enfant ou une résidente enceinte.
+ui.rename.title,Rename the resident,Renommer le résident
+ui.rename.first,First name,Prénom
+ui.rename.last,Last name,Nom
+ui.resident.child,child,enfant
+ui.resident.pregnant,pregnant,enceinte
+ui.radio.waiting,Someone is waiting for a free place,Quelqu'un attend une place libre
+ui.radio.badge,Waiting for a place,Place attendue
+ui.radio.next,Next call in %s,Prochain appel dans %s
+ui.radio.morale,"Morale bonus: +%d per module (at most %d)","Bonus de moral : +%d par module (%d au plus)"
+ui.training.title,Training,Entraînement
+ui.training.line,%s · %s %d,%s · %s %d
+ui.training.remaining,Next point in %s,Prochain point dans %s
+ui.training.paused,Training paused,Entraînement en pause
+ui.couple.courting,%s and %s are getting to know each other,%s et %s font connaissance
+ui.fallen.title,Fallen,Tombés
+ui.fallen.revive,Revive (%d cells),Réanimer (%d piles)
+ui.fallen.dismiss,Remove,Retirer
+ui.fallen.dismiss_confirm,%s will be lost for good. Continue?,%s sera perdu pour toujours. Continuer ?
+ui.arrival.title,New arrival,Nouvelle arrivée
+ui.arrival.birth,Born in the shelter,Naissance à l'abri
+ui.arrival.radio,Answered the radio,A répondu à la radio
+ui.arrival.wanderer,A wanderer at the door,Personne de passage
+ui.arrival.welcome,Welcome,Bienvenue
+ui.offline.arrivals_birth,Births: %d,Naissances : %d
+ui.offline.arrivals_radio,Arrivals by radio: %d,Arrivées par la radio : %d
+ui.offline.arrivals_wanderer,Wanderers welcomed: %d,Personnes de passage accueillies : %d
+ui.notify.resident_arrived,%s joins the shelter,%s rejoint l'abri
+ui.notify.resident_born,%s is born,Naissance : %s
+ui.notify.resident_leveled_up,%s reaches level %d,%s atteint le niveau %d
+ui.notify.aptitude_trained,%s: %s is now %d,%s : %s passe à %d
+ui.notify.couple_formed,%s and %s are a couple,%s et %s sont en couple
+ui.notify.pregnancy_started,%s is expecting a child,%s attend un enfant
+ui.notify.resident_grew_up,%s is now an adult,%s atteint l'âge adulte
+ui.notify.resident_revived,%s is back on their feet,Réanimation réussie : %s
+ui.effect.level,Level %d,Niveau %d
+ui.effect.trained,+1 %s,+1 %s
+ui.effect.couple,A couple!,En couple !
+ui.effect.pregnancy,A child on the way,Enfant attendu
+ui.effect.grown,Adult,Adulte
+ui.effect.medkit,+%d health,+%d santé
+ui.effect.antirad,−%d radiation,−%d radiation
+ui.effect.revived,Revived,Debout !
+ui.effect.arrived,Welcome!,Bienvenue !
+ui.radio.calling,Calling,Appel en cours

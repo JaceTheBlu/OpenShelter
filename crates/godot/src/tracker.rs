@@ -11,10 +11,10 @@ use std::collections::BTreeMap;
 use openshelter_core::GameState;
 use openshelter_core::data::Registry;
 use openshelter_core::ids::{ContentId, ElevatorId, ResidentId, RoomId};
-use openshelter_core::model::{Elevator, Incident, Resident, Room};
+use openshelter_core::model::{Elevator, Fallen, Incident, Resident, Room};
 use serde_json::{Map, Value};
 
-use crate::snapshot;
+use crate::{residents, snapshot};
 
 /// What the display already knows of a room, except the progress of its cycle (sent
 /// apart, in `progress`, because it changes at every step).
@@ -29,6 +29,14 @@ struct RoomSeen {
     powered: bool,
     residents: Vec<ResidentId>,
     incident: Option<ContentId>,
+    courtship: Option<(ResidentId, ResidentId)>,
+}
+
+/// The two residents of the courtship of `room`.
+fn couple(room: RoomId, state: &GameState) -> Option<(ResidentId, ResidentId)> {
+    state
+        .courtship(room)
+        .map(|courtship| (courtship.female, courtship.male))
 }
 
 impl RoomSeen {
@@ -43,6 +51,7 @@ impl RoomSeen {
             powered: room.is_powered(),
             residents: room.residents().iter().copied().collect(),
             incident: state.incident(room.id()).map(|i| i.def().clone()),
+            courtship: couple(room.id(), state),
         }
     }
 
@@ -56,7 +65,35 @@ impl RoomSeen {
             && self.powered == room.is_powered()
             && self.residents.iter().eq(room.residents().iter())
             && self.incident.as_ref() == state.incident(room.id()).map(Incident::def)
+            && self.courtship == couple(room.id(), state)
     }
+}
+
+/// True if the display needs nothing new about `resident`. The advance of a training changes
+/// at every step and is not shown in the snapshot: a resident in training is compared field
+/// by field, without it.
+fn same_resident(seen: &Resident, resident: &Resident, registry: &Registry) -> bool {
+    if seen.training_elapsed() == resident.training_elapsed() {
+        return seen == resident;
+    }
+    seen.first_name() == resident.first_name()
+        && seen.last_name() == resident.last_name()
+        && seen.sex() == resident.sex()
+        && seen.level() == resident.level()
+        && seen.xp() == resident.xp()
+        && seen.morale() == resident.morale()
+        && seen.health() == resident.health()
+        && seen.radiation() == resident.radiation()
+        && seen.health_gained() == resident.health_gained()
+        && seen.room() == resident.room()
+        && seen.rarity() == resident.rarity()
+        && seen.stage() == resident.stage()
+        && seen.parents() == resident.parents()
+        && seen.bond() == resident.bond()
+        && seen.pregnancy() == resident.pregnancy()
+        && registry
+            .aptitudes()
+            .all(|a| seen.base_aptitude(&a.id) == resident.base_aptitude(&a.id))
 }
 
 /// Last values sent to the display. A new tracker knows nothing: its first
@@ -67,6 +104,7 @@ pub struct Tracker {
     elevators: BTreeMap<ElevatorId, Elevator>,
     residents: BTreeMap<ResidentId, Resident>,
     incidents: BTreeMap<RoomId, Incident>,
+    fallen: BTreeMap<ResidentId, Fallen>,
 }
 
 /// Identifiers of the entities of one kind that changed (or appeared), and of those that
@@ -82,13 +120,14 @@ struct Diffs {
     elevators: Diff<ElevatorId>,
     residents: Diff<ResidentId>,
     incidents: Diff<RoomId>,
+    fallen: Diff<ResidentId>,
 }
 
 impl Tracker {
     /// Snapshot of what changed in `state` since the last call, then remembers `state`.
     ///
     /// Format (docs/ARCHITECTURE.md § 6): the fields of [`snapshot::header`], then for
-    /// `rooms`, `elevators`, `residents` and `incidents` the list of the changed or new
+    /// `rooms`, `elevators`, `residents`, `incidents` and `fallen` the list of the changed or new
     /// entities and `removed_<kind>` the identifiers of those gone (incidents: their
     /// room), and `progress`, the cycle progress of every producing room.
     pub fn changes(&mut self, state: &GameState, registry: &Registry) -> Value {
@@ -97,7 +136,8 @@ impl Tracker {
             elevators,
             residents,
             incidents,
-        } = self.compare(state);
+            fallen,
+        } = self.compare(state, registry);
         let mut out = snapshot::header(state, registry);
         let room_json = |id: &RoomId| {
             state
@@ -110,7 +150,7 @@ impl Tracker {
         let resident_json = |id: &ResidentId| {
             state
                 .resident(*id)
-                .map(|resident| snapshot::resident_to_json(state, registry, resident))
+                .map(|resident| residents::resident_to_json(state, registry, resident))
         };
         insert(&mut out, "residents", &residents, resident_json, |id| id.0);
         let incident_json = |id: &RoomId| {
@@ -119,6 +159,12 @@ impl Tracker {
                 .map(|incident| snapshot::incident_to_json(state, registry, *id, incident))
         };
         insert(&mut out, "incidents", &incidents, incident_json, |id| id.0);
+        let fallen_json = |id: &ResidentId| {
+            state
+                .fallen_resident(*id)
+                .map(|fallen| residents::fallen_to_json(state, registry, fallen))
+        };
+        insert(&mut out, "fallen", &fallen, fallen_json, |id| id.0);
         let progress: Vec<Value> = state
             .rooms()
             .filter_map(snapshot::progress_to_json)
@@ -128,7 +174,7 @@ impl Tracker {
     }
 
     /// Compares every entity of `state` with what was sent, and remembers `state`.
-    fn compare(&mut self, state: &GameState) -> Diffs {
+    fn compare(&mut self, state: &GameState, registry: &Registry) -> Diffs {
         let rooms = diff(
             &mut self.rooms,
             state.rooms().map(|room| (room.id(), room)),
@@ -144,7 +190,7 @@ impl Tracker {
         let residents = diff(
             &mut self.residents,
             state.residents().map(|resident| (resident.id(), resident)),
-            |seen, resident| seen == *resident,
+            |seen, resident| same_resident(seen, resident, registry),
             |resident| (*resident).clone(),
         );
         let incidents = diff(
@@ -153,11 +199,20 @@ impl Tracker {
             |seen, incident| seen == *incident,
             |incident| (*incident).clone(),
         );
+        let fallen = diff(
+            &mut self.fallen,
+            state
+                .fallen()
+                .map(|fallen| (fallen.resident().id(), fallen)),
+            |seen, fallen| seen == *fallen,
+            |fallen| (*fallen).clone(),
+        );
         Diffs {
             rooms,
             elevators,
             residents,
             incidents,
+            fallen,
         }
     }
 }
@@ -259,7 +314,7 @@ mod tests {
         assert_eq!(ids(&first, "residents"), [3, 4, 5, 6, 7, 8]);
         assert_eq!(ids(&first, "incidents"), Vec::<u64>::new());
         assert_eq!(first["progress"], json!([]));
-        for kind in ["rooms", "elevators", "residents", "incidents"] {
+        for kind in ["rooms", "elevators", "residents", "incidents", "fallen"] {
             assert_eq!(removed(&first, kind), Vec::<u64>::new(), "{kind}");
         }
     }
@@ -272,7 +327,7 @@ mod tests {
         sim.advance(Ms::from_millis(500));
         let next = changes(&mut tracker, &sim);
         assert_eq!(next["time_ms"], json!(500));
-        for kind in ["rooms", "elevators", "residents", "incidents"] {
+        for kind in ["rooms", "elevators", "residents", "incidents", "fallen"] {
             assert_eq!(ids(&next, kind), Vec::<u64>::new(), "{kind}");
         }
     }
@@ -318,6 +373,43 @@ mod tests {
         let before = started["progress"][0]["elapsed_ms"].as_u64().unwrap();
         let after = running["progress"][0]["elapsed_ms"].as_u64().unwrap();
         assert!(after > before);
+    }
+
+    #[test]
+    fn fallen_are_listed_then_removed() {
+        let mut sim = crate::residents::tests::phase_two_sim();
+        let mut tracker = Tracker::default();
+        let first = changes(&mut tracker, &sim);
+        assert_eq!(ids(&first, "fallen"), [3]);
+        sim.apply(Command::DismissFallen {
+            resident: openshelter_core::ids::ResidentId(3),
+        })
+        .unwrap();
+        let next = changes(&mut tracker, &sim);
+        assert_eq!(removed(&next, "fallen"), [3]);
+        assert_eq!(ids(&next, "fallen"), Vec::<u64>::new());
+    }
+
+    #[test]
+    fn the_advance_of_a_training_alone_is_not_a_change() {
+        let mut sim = fixture_sim("test_minimal");
+        sim.apply(Command::BuildRoom {
+            def: id("test:gym"),
+            floor: 0,
+            column: 4,
+        })
+        .unwrap();
+        sim.apply(Command::AssignResident {
+            resident: openshelter_core::ids::ResidentId(3),
+            room: Some(RoomId(9)),
+        })
+        .unwrap();
+        sim.advance(Ms::from_millis(100));
+        let mut tracker = Tracker::default();
+        changes(&mut tracker, &sim);
+        sim.advance(Ms::from_millis(100));
+        let next = changes(&mut tracker, &sim);
+        assert_eq!(ids(&next, "residents"), Vec::<u64>::new());
     }
 
     #[test]

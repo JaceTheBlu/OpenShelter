@@ -131,7 +131,8 @@ func test_list_highlights_the_aptitude_of_the_room_and_sorts_by_work() -> void:
 func test_selecting_a_resident_in_the_list_reassigns_it() -> void:
 	_main.open_resident_list()
 	var list: ResidentList = _main.screens().find(ResidentList)
-	var dialog: AssignDialog = list.select_resident(3)
+	var sheet: ResidentSheet = list.select_resident(3)
+	var dialog: AssignDialog = sheet.change_room()
 	# The generator (vigor), then the entrance (no aptitude).
 	assert_eq(dialog.offered_rooms(), [9, 1])
 	var vigor: int = _main.ask("effective_aptitude", {"resident": 3, "aptitude": "test:vigor"})
@@ -142,8 +143,8 @@ func test_selecting_a_resident_in_the_list_reassigns_it() -> void:
 	var resident: Dictionary = _main.store.residents[3]
 	var room: int = resident.get("room")
 	assert_eq(room, 9)
-	assert_eq(_main.screens().top(), list)
-	dialog = list.select_resident(3)
+	assert_eq(_main.screens().top(), sheet)
+	dialog = sheet.change_room()
 	assert_eq(dialog.offered_rooms(), [1])
 	dialog.press(-1)
 	_main._process(0.0)
@@ -157,7 +158,7 @@ func test_dialog_offers_a_swap_with_a_full_room() -> void:
 	_main._process(0.0)
 	_main.open_resident_list()
 	var list: ResidentList = _main.screens().find(ResidentList)
-	var dialog: AssignDialog = list.select_resident(5)
+	var dialog: AssignDialog = list.select_resident(5).change_room()
 	# The entrance has places; the full generator comes after, as a swap.
 	assert_eq(dialog.offered_rooms(), [1, 9])
 	var evicted: int = SwapFormat.preview(_main, 5, 9).get("evicted", -1)

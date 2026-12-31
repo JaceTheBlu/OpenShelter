@@ -57,6 +57,7 @@ var _frame_style: StyleBoxFlat = StyleBoxFlat.new()
 var _notifier: VisibleOnScreenNotifier2D = VisibleOnScreenNotifier2D.new()
 var _effect: BuildEffect
 var _ambience: RoomAmbience = RoomAmbience.new()
+var _marks: RoomMarks = RoomMarks.new()
 var _pulse: Tween
 var _off_screen: bool = false
 
@@ -88,6 +89,7 @@ func _init() -> void:
 		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(rect)
 	_build_ready_marker()
+	add_child(_marks)
 	_hint.add_theme_font_size_override("font_size", FONT_SIZE + 4)
 	_hint.add_theme_color_override("font_outline_color", TEXT_OUTLINE)
 	_hint.add_theme_constant_override("outline_size", 6)
@@ -134,10 +136,13 @@ func show_room(room: Dictionary, content: Content, cell: Vector2) -> void:
 	_layout()
 	var state: String = room.get("state", "idle")
 	var powered: bool = room.get("powered", true)
-	_ready_marker.visible = state == "ready"
+	var ready_to_collect: bool = state == "ready" and not content.is_radio(def_id)
+	_ready_marker.visible = ready_to_collect
+	var waiting: bool = state == "ready" and content.is_radio(def_id)
+	_marks.show_marks(size.x, room.get("courtship") != null, waiting)
 	_unpowered.visible = not powered
 	_ambience.show_state(size, powered)
-	_show_pulse(state == "ready")
+	_show_pulse(ready_to_collect)
 	var production: Variant = def.get("production")
 	if _ready_marker.visible and production is Dictionary:
 		var production_def: Dictionary = production
@@ -214,6 +219,11 @@ func clear_drop_hint() -> void:
 ## Text of the drop badge, `""` when hidden (for the tests).
 func drop_hint() -> String:
 	return _hint.text if _hint_box.visible else ""
+
+
+## Heart and waiting badge of the room (for the tests).
+func marks() -> RoomMarks:
+	return _marks
 
 
 ## `true` if `point` (in the coordinates of the parent) is inside the room.
