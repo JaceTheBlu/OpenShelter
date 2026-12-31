@@ -751,6 +751,26 @@ pub enum CommandError {
     /// No place for the item made (§ 10.2).
     #[error("the inventory is full")]
     InventoryFull,
+    /// No loaded pack defines this room theme.
+    #[error("unknown theme `{theme}`")]
+    UnknownTheme {
+        /// Identifier asked.
+        theme: crate::ids::ContentId,
+    },
+    /// The shelter does not own the theme (GAME_RULES § 10.7).
+    #[error("theme `{theme}` is not owned")]
+    ThemeNotOwned {
+        /// The theme.
+        theme: crate::ids::ContentId,
+    },
+    /// The theme is not made for the type of the room (§ 10.7).
+    #[error("theme `{theme}` does not fit room {room:?}")]
+    ThemeNotApplicable {
+        /// The room.
+        room: crate::ids::RoomId,
+        /// The theme.
+        theme: crate::ids::ContentId,
+    },
     /// The item type is not defined by any loaded pack (test-only command).
     #[cfg(any(test, feature = "test-support"))]
     #[error("unknown item type `{item}`")]
@@ -804,6 +824,9 @@ impl CommandError {
             Self::MissingIngredients { .. } => "missing_ingredients",
             Self::NoCraft { .. } => "no_craft",
             Self::InventoryFull => "inventory_full",
+            Self::UnknownTheme { .. } => "unknown_theme",
+            Self::ThemeNotOwned { .. } => "theme_not_owned",
+            Self::ThemeNotApplicable { .. } => "theme_not_applicable",
             Self::NotCollectable { .. } => "not_collectable",
             Self::NotInjured { .. } => "not_injured",
             Self::NotIrradiated { .. } => "not_irradiated",

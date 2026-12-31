@@ -323,6 +323,13 @@ pub enum SimEvent {
         /// Scrap added to the stock (what did not fit is lost).
         scrap: crate::units::Milli,
     },
+    /// The theme of `room` changed (GAME_RULES § 10.7).
+    RoomThemeChanged {
+        /// The room.
+        room: crate::ids::RoomId,
+        /// New theme, or `None`.
+        theme: Option<crate::ids::ContentId>,
+    },
     /// A stock was changed by the test-only command `Command::TestAdjustStock`.
     #[cfg(any(test, feature = "test-support"))]
     TestStockAdjusted {

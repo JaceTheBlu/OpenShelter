@@ -212,6 +212,7 @@ mod tests {
             Command::StartCraft { .. } => "start_craft",
             Command::CancelCraft { .. } => "cancel_craft",
             Command::TestGrantPlan { .. } => "test_grant_plan",
+            Command::SetRoomTheme { .. } => "set_room_theme",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
             Command::TestStartIncident { .. } => "test_start_incident",
         }
@@ -265,6 +266,13 @@ mod tests {
     /// Commands of the equipment (phase 3) with their JSON form.
     fn equipment_command_cases() -> Vec<(Value, Command)> {
         vec![
+            (
+                json!({"type": "set_room_theme", "room": 9, "theme": null}),
+                Command::SetRoomTheme {
+                    room: RoomId(9),
+                    theme: None,
+                },
+            ),
             (
                 json!({"type": "test_grant_plan", "recipe": "test:blade"}),
                 Command::TestGrantPlan {
@@ -684,6 +692,13 @@ mod tests {
     fn equipment_event_cases() -> Vec<(SimEvent, Value)> {
         vec![
             (
+                SimEvent::RoomThemeChanged {
+                    room: RoomId(9),
+                    theme: Some(id("test:calm")),
+                },
+                json!({"type": "room_theme_changed", "room": 9, "theme": "test:calm"}),
+            ),
+            (
                 SimEvent::PlanDuplicated {
                     recipe: id("test:blade"),
                     scrap: Milli::from_units(15),
@@ -775,7 +790,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 45;
+    const EVENT_TYPES: usize = 46;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -823,6 +838,7 @@ mod tests {
             SimEvent::CraftCancelled { .. } => "craft_cancelled",
             SimEvent::PlanLearned { .. } => "plan_learned",
             SimEvent::PlanDuplicated { .. } => "plan_duplicated",
+            SimEvent::RoomThemeChanged { .. } => "room_theme_changed",
             SimEvent::TestStockAdjusted { .. } => "test_stock_adjusted",
         }
     }

@@ -27,6 +27,7 @@ mod rename_resident;
 pub(crate) mod revive_resident;
 mod rush;
 mod scrap_item;
+mod set_room_theme;
 pub(crate) mod start_craft;
 pub(crate) mod swap_resident;
 #[cfg(any(test, feature = "test-support"))]
@@ -164,6 +165,13 @@ pub enum Command {
         /// Workshop.
         room: RoomId,
     },
+    /// Changes the theme of `room`; `None` gives it its plain look (GAME_RULES § 10.7).
+    SetRoomTheme {
+        /// Room.
+        room: RoomId,
+        /// Owned theme, or `None`.
+        theme: Option<ContentId>,
+    },
     /// Test only: adds `amount` (negative: removes) to the stock of `resource`.
     #[cfg(any(test, feature = "test-support"))]
     TestAdjustStock {
@@ -240,6 +248,9 @@ pub(crate) fn validate(
             start_craft::validate(state, registry, room, recipe)
         }
         Command::CancelCraft { room } => cancel_craft::validate(state, room),
+        Command::SetRoomTheme { room, ref theme } => {
+            set_room_theme::validate(state, registry, room, theme.as_ref())
+        }
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { ref resource, .. } => {
             test_adjust_stock::validate(state, registry, resource)
@@ -283,6 +294,7 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::ScrapItem { item } => scrap_item::execute(ctx, item),
         Command::StartCraft { room, recipe } => start_craft::execute(ctx, room, &recipe),
         Command::CancelCraft { room } => cancel_craft::execute(ctx, room),
+        Command::SetRoomTheme { room, theme } => set_room_theme::execute(ctx, room, theme),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { resource, amount } => {
             test_adjust_stock::execute(ctx, resource, amount);

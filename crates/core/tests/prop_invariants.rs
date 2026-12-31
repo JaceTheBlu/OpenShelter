@@ -89,6 +89,10 @@ fn equipment_command() -> impl Strategy<Value = Command> {
         (0..RECIPES.len()).prop_map(|recipe| Command::TestGrantPlan {
             recipe: id(RECIPES[recipe]),
         }),
+        (room.clone(), any::<bool>()).prop_map(|(room, calm)| Command::SetRoomTheme {
+            room: RoomId(room),
+            theme: calm.then(|| id("test:calm")),
+        }),
         // Scrap to pay for the crafts.
         (0..50_i64).prop_map(|amount| Command::TestAdjustStock {
             resource: id("test:scrap"),

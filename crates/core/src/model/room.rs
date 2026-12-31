@@ -50,9 +50,18 @@ pub struct Room {
     /// Game times of the recent rushes, oldest first (GAME_RULES § 4.4). Older ones are
     /// dropped at the next rush.
     pub(crate) rushes: Vec<Ms>,
+    /// Theme shown (GAME_RULES § 10.7); `None`: the plain look.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) theme: Option<ContentId>,
 }
 
 impl Room {
+    /// Theme shown, if any (GAME_RULES § 10.7).
+    #[must_use]
+    pub const fn theme(&self) -> Option<&ContentId> {
+        self.theme.as_ref()
+    }
+
     /// New empty room of 1 module, at level 1.
     pub(crate) const fn new(id: RoomId, def: ContentId, column: u8, floor: u8) -> Self {
         Self {
@@ -66,6 +75,7 @@ impl Room {
             powered: true,
             residents: BTreeSet::new(),
             rushes: Vec::new(),
+            theme: None,
         }
     }
 

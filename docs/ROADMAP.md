@@ -479,7 +479,7 @@ Objectif : les résidents s'équipent d'armes et de tenues, l'abri recycle et fa
 | T3.04 | Ferraille et recyclage | T3.02 | done |
 | T3.05 | Ateliers et fabrication | T3.04 | done |
 | T3.06 | Plans | T3.05 | done |
-| T3.07 | Thèmes de salles | T3.05 | todo |
+| T3.07 | Thèmes de salles | T3.05 | done |
 | T3.08 | Pack `base` de la phase 3 | T3.03, T3.06, T3.07 | todo |
 | T3.09 | Migration de sauvegarde (`save_version` 2 → 3) | T3.02 à T3.07 | todo |
 | T3.10 | Pont phase 3 | T3.09 | todo |

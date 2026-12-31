@@ -352,6 +352,16 @@ fn equipment_scenario() -> Vec<TimedCommand> {
         let recipe = id("test:blade");
         commands.push((Ms::from_seconds(2_100), Command::TestGrantPlan { recipe }));
     }
+    // A dormitory takes the theme made.
+    commands.push((Ms::from_seconds(2_200), build("test:dormitory", 7, 0)));
+    let theme = Some(id("test:calm"));
+    commands.push((
+        Ms::from_seconds(2_300),
+        Command::SetRoomTheme {
+            room: RoomId(14),
+            theme,
+        },
+    ));
     commands
 }
 
@@ -368,6 +378,7 @@ fn equipment_is_deterministic() {
     assert_eq!(worn.count(), 2);
     let theme = openshelter_core::ids::ContentId::parse("test:calm").unwrap();
     assert!(a.state().owns_theme(&theme));
+    assert!(a.state().rooms().any(|room| room.theme() == Some(&theme)));
     assert_eq!(a.state().hash(), b.state().hash());
     assert_eq!(a.state(), b.state());
 }
