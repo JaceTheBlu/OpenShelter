@@ -173,7 +173,9 @@ func _on_rooms_updated(changes: Dictionary, full: bool) -> void:
 func _show_work() -> void:
 	for view: ResidentView in _active.values():
 		var room: Dictionary = _game.store.rooms.get(view.room_id, {})
-		view.working = room.get("state", "") == "producing"
+		var craft: Variant = room.get("craft")
+		var crafting: bool = craft is Dictionary and not ItemFormat.is_craft_ready(craft)
+		view.working = room.get("state", "") == "producing" or crafting
 
 
 func _place(view: ResidentView, room_id: int) -> void:

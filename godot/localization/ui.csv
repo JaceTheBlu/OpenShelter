@@ -240,7 +240,7 @@ ui.effect.antirad,−%d radiation,−%d radiation
 ui.effect.revived,Revived,Debout !
 ui.effect.arrived,Welcome!,Bienvenue !
 ui.radio.calling,Calling,Appel en cours
-ui.offline.crafts_ready,Crafts ready to collect:,Fabrications à récupérer :
+ui.offline.crafts_ready,Crafts ready to collect: %s,Fabrications à récupérer : %s
 ui.inventory.open,Inventory,Inventaire
 ui.inventory.title,Inventory,Inventaire
 ui.inventory.all,All,Tout
@@ -275,3 +275,30 @@ ui.notify.item_scrapped,"Inventory full, recycled: %s","Inventaire plein, recycl
 ui.notify.craft_ready,Craft ready in: %s,Fabrication prête : %s
 ui.notify.plan_learned,New plan: %s,Nouveau plan : %s
 ui.notify.plan_duplicated,Plan already known: %s,Plan déjà connu : %s
+ui.plans.open,Known plans,Plans connus
+ui.plans.title,Known plans,Plans connus
+ui.plans.known,Plan known,Plan connu
+ui.plans.missing,Plan missing,Plan manquant
+ui.plans.none,No recipe needs a plan.,Aucune recette ne demande de plan.
+ui.plans.count,Plans known: %d / %d,Plans connus : %d / %d
+ui.workshop.open,Workshop,Atelier
+ui.workshop.title,Workshop: %s,Atelier : %s
+ui.workshop.start,Make,Fabriquer
+ui.workshop.collect,Collect,Récupérer
+ui.workshop.cancel,Cancel the craft,Annuler la fabrication
+ui.workshop.cancel_confirm,Cancel this craft? Cost and ingredients are given back.,Annuler cette fabrication ? Le coût et les ingrédients sont rendus.
+ui.workshop.cost,Cost: %s,Coût : %s
+ui.workshop.duration,Base time: %s,Durée de base : %s
+ui.workshop.ingredient,%s %d/%d,%s %d/%d
+ui.workshop.ingredients,Ingredients: %s,Ingrédients : %s
+ui.workshop.making,Making: %s,En fabrication : %s
+ui.workshop.ready,Ready: %s,Prêt : %s
+ui.workshop.remaining,About %s left,Encore environ %s
+ui.workshop.waiting,Waiting for residents and power.,En attente de résidents et de courant.
+ui.workshop.idle,No craft in progress.,Aucune fabrication en cours.
+ui.theme.open,Theme,Décor
+ui.theme.title,Theme of: %s,Décor : %s
+ui.theme.default,Default look,Décor d'origine
+ui.theme.use,Apply,Appliquer
+ui.theme.current,In use,Utilisé
+ui.theme.locked,Not owned yet,Pas encore obtenu

@@ -208,13 +208,25 @@ func _update(changes: Dictionary, full: bool) -> void:
 func _show_progress() -> void:
 	var progress: Dictionary = _game.store.progress
 	for view: RoomView in _rooms.values():
-		var entry: Dictionary = progress.get(view.room_id, {})
+		var entry: Dictionary = progress.get(view.room_id, _craft_progress(view.room_id))
 		var cycle: int = entry.get("cycle_ms", 0)
 		if cycle <= 0:
 			view.set_progress(-1.0)
 		else:
 			var elapsed: int = entry.get("elapsed_ms", 0)
 			view.set_progress(float(elapsed) / cycle)
+
+
+## Progress of the craft of room `id`, `{}` without one or once it waits to be collected.
+func _craft_progress(id: int) -> Dictionary:
+	var room: Dictionary = _game.store.rooms.get(id, {})
+	var craft: Variant = room.get("craft")
+	if not craft is Dictionary:
+		return {}
+	var made: Dictionary = craft
+	if made.get("ready", false):
+		return {}
+	return _game.store.crafts.get(id, {})
 
 
 func _room_view_for(id: int) -> RoomView:

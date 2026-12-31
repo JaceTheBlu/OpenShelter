@@ -10,6 +10,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
 
 ### Ajouté
+- Ateliers, plans et thèmes à l'écran (T3.12) : recettes avec coût, ingrédients et cause du refus, avancement, collecte et annulation, liste des plans, choix du décor d'une salle avec aperçu.
 - Inventaire et équipement à l'écran (T3.11) : écran d'inventaire filtrable, choix de l'arme et de la tenue avec aptitudes avant / après, recyclage, arme visible dans l'abri.
 - Pont phase 3 (T3.10) : objets, inventaire, équipement, chantiers, plans et thèmes dans l'instantané, les requêtes et les définitions ; les fabrications prêtes sont listées au retour d'une absence.
 - Thèmes de salles (T3.07) : commande `SetRoomTheme`, sans effet sur les règles.

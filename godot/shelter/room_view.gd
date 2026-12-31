@@ -2,9 +2,10 @@ class_name RoomView
 extends Node2D
 ## One room of the cross-section view, bound to a room identifier (docs/ARCHITECTURE.md § 7).
 ##
-## Draws the sprite of the room type at its level and width (a plain rectangle if the pack has
-## none), its name, its residents, the progress of its cycle and markers for a ready production
-## or a disabled room. Every value comes from the snapshot: it computes no rule.
+## Draws the sprite of the room type at its level and width, in the look of its theme (T3.12; a
+## plain rectangle if the pack has none), its name, its residents, the progress of its cycle or
+## craft and markers for a ready production or craft, or a disabled room. Every value comes from
+## the snapshot: it computes no rule.
 
 const BACKGROUND: Color = Color(0.16, 0.18, 0.23)
 const BORDER: Color = Color(0.05, 0.06, 0.07)
@@ -136,7 +137,9 @@ func show_room(room: Dictionary, content: Content, cell: Vector2) -> void:
 	_layout()
 	var state: String = room.get("state", "idle")
 	var powered: bool = room.get("powered", true)
-	var ready_to_collect: bool = state == "ready" and not content.is_radio(def_id)
+	var craft: Variant = room.get("craft")
+	var crafted: bool = ItemFormat.is_craft_ready(craft)
+	var ready_to_collect: bool = (state == "ready" and not content.is_radio(def_id)) or crafted
 	_ready_marker.visible = ready_to_collect
 	var waiting: bool = state == "ready" and content.is_radio(def_id)
 	_marks.show_marks(size.x, room.get("courtship") != null, waiting)
@@ -148,7 +151,12 @@ func show_room(room: Dictionary, content: Content, cell: Vector2) -> void:
 		var production_def: Dictionary = production
 		var resource_id: String = production_def.get("resource", "")
 		_ready_icon.texture = content.icon(content.resource_def(resource_id))
-	if state != "producing":
+	if crafted:
+		var made: Dictionary = craft
+		var recipe: String = made.get("recipe", "")
+		# A theme has no icon: the marker stays plain.
+		_ready_icon.texture = content.icon(content.equipment.result_of(recipe))
+	if state != "producing" and not craft is Dictionary:
 		set_progress(-1.0)
 
 
@@ -286,11 +294,13 @@ func _show_sprite(room: Dictionary, content: Content) -> void:
 	var def_id: String = room.get("def", "")
 	var level: int = room.get("level", 1)
 	var modules: int = room.get("modules", 1)
-	var key: String = "%s/%d/%d" % [def_id, level, modules]
+	var themed: Variant = room.get("theme")
+	var theme: String = themed if themed is String else ""
+	var key: String = "%s/%d/%d/%s" % [def_id, level, modules, theme]
 	if key == _sprite_key:
 		return
 	_sprite_key = key
-	_sprite.texture = content.room_texture(def_id, level, modules)
+	_sprite.texture = content.room_texture(def_id, level, modules, theme)
 	queue_redraw()
 
 

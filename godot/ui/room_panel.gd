@@ -31,6 +31,9 @@ var _collect: Button = UiStyle.button("ui.room.collect", UiStyle.PRIMARY)
 var _upgrade: Button = UiStyle.button("")
 var _rush: Button = UiStyle.button("")
 var _destroy: Button = UiStyle.button("", UiStyle.DANGER)
+var _craft: Label = UiStyle.label("")
+var _workshop: Button = UiStyle.button("ui.workshop.open", UiStyle.PRIMARY)
+var _theme: Button = UiStyle.button("ui.theme.open")
 var _detail: Dictionary = {}
 
 
@@ -50,7 +53,7 @@ func _init() -> void:
 	close.pressed.connect(_close)
 	header.add_child(close)
 	column.add_child(header)
-	for label: Label in [_title, _aptitude, _status, _production, _incident]:
+	for label: Label in [_title, _aptitude, _status, _craft, _production, _incident]:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_aptitude.add_theme_color_override("font_color", FitFormat.OTHER)
@@ -84,6 +87,7 @@ func refresh() -> void:
 	_show_aptitude(def_id)
 	_show_status()
 	_show_production()
+	_show_craft()
 	_show_incident()
 	_show_residents(def)
 	_life.show_room(_game, _screens, _detail)
@@ -99,6 +103,20 @@ func _process(delta: float) -> void:
 	if not _detail.is_empty():
 		_show_status()
 		_life.show_room(_game, _screens, _detail)
+
+
+## Opens the recipes and the craft of the workshop (T3.12).
+func open_workshop() -> WorkshopScreen:
+	var screen: WorkshopScreen = WorkshopScreen.new()
+	screen.show_workshop(_game, _screens, room_id)
+	return screen
+
+
+## Opens the choice of the theme of the room (T3.12).
+func open_themes() -> ThemeScreen:
+	var screen: ThemeScreen = ThemeScreen.new()
+	screen.show_themes(_game, _screens, room_id)
+	return screen
 
 
 ## Section of the training, couple, radio and fallen (for the tests).
@@ -120,9 +138,15 @@ func resident_lines() -> Array[String]:
 	return lines
 
 
-## Text of the button `name` (`collect`, `upgrade`, `rush`, `destroy`), for the tests.
+## Text of the button `name` (`collect`, `upgrade`, `rush`, `destroy`, `workshop`, `theme`), for
+## the tests.
 func button_text(button_name: String) -> String:
 	return _button(button_name).text
+
+
+## `true` if the button `name` is shown (for the tests).
+func open_button_visible(button_name: String) -> bool:
+	return _button(button_name).visible
 
 
 ## Presses the button `name` (for the tests).
@@ -144,7 +168,9 @@ func _build_content() -> ScrollContainer:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 10)
 	# The fallen and the training come before the lists, to stay above the fold.
-	for node: Control in [_aptitude, _status, _progress, _incident, _life, _production]:
+	var nodes: Array[Control] = [_aptitude, _status, _craft, _progress, _incident, _life]
+	nodes.append(_production)
+	for node: Control in nodes:
 		column.add_child(node)
 	_progress.show_percentage = false
 	_progress.custom_minimum_size.y = 12
@@ -158,10 +184,15 @@ func _build_content() -> ScrollContainer:
 func _build_buttons() -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
+	for button: Button in [_workshop, _theme]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(button)
 	for button: Button in [_collect, _upgrade, _rush, _destroy]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		grid.add_child(button)
+	_workshop.pressed.connect(open_workshop)
+	_theme.pressed.connect(open_themes)
 	_collect.pressed.connect(_send.bind("collect"))
 	_upgrade.pressed.connect(_send.bind("upgrade_room"))
 	_rush.pressed.connect(_send.bind("rush"))
@@ -278,7 +309,6 @@ func _resident_row(id: int, resident: Dictionary) -> HBoxContainer:
 
 func _show_buttons() -> void:
 	var state: String = _detail.get("state", "")
-	_collect.disabled = state != "ready"
 	_collect.text = tr("ui.room.collect")
 	var upgrade_cost: Variant = _detail.get("upgrade_cost")
 	_upgrade.disabled = upgrade_cost == null
@@ -287,11 +317,36 @@ func _show_buttons() -> void:
 	)
 	var risk: Variant = _detail.get("rush_fail_percent")
 	_rush.visible = risk != null
-	_collect.visible = risk != null
+	var craft: Variant = _detail.get("craft")
+	var crafted: bool = ItemFormat.is_craft_ready(craft)
+	_collect.visible = risk != null or crafted
+	_collect.disabled = state != "ready" and not crafted
+	_show_workshop_buttons()
 	if risk != null:
 		_rush.text = tr("ui.room.rush") % risk
 	var refund: Variant = _detail.get("destroy_refund")
 	_destroy.text = tr("ui.room.destroy") % (0.0 if refund == null else refund)
+
+
+## The workshop button for a workshop; the theme button when a theme is made for the room.
+func _show_workshop_buttons() -> void:
+	var def_id: String = _detail.get("def", "")
+	var def: Dictionary = _game.content.room_def(def_id)
+	_workshop.visible = def.get("crafting") is Dictionary
+	_theme.visible = ThemeScreen.applies(_game.content, def_id)
+
+
+## What a workshop is making.
+func _show_craft() -> void:
+	var craft: Variant = _detail.get("craft")
+	_craft.visible = craft is Dictionary
+	if not craft is Dictionary:
+		return
+	var made: Dictionary = craft
+	var recipe: String = made.get("recipe", "")
+	var result: Dictionary = _game.content.equipment.result_of(recipe)
+	var key: String = "ui.workshop.ready" if made.get("ready", false) else "ui.workshop.making"
+	_craft.text = tr(key) % _game.content.display_name(result)
 
 
 func _button(button_name: String) -> Button:
@@ -302,6 +357,10 @@ func _button(button_name: String) -> Button:
 			return _upgrade
 		"rush":
 			return _rush
+		"workshop":
+			return _workshop
+		"theme":
+			return _theme
 	return _destroy
 
 

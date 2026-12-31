@@ -63,11 +63,12 @@ func _add_arrivals(arrivals: Dictionary) -> void:
 func _add_crafts(rooms: Array) -> void:
 	if rooms.is_empty():
 		return
-	_add_line(tr("ui.offline.crafts_ready"))
+	var names: PackedStringArray = []
 	for room: int in rooms:
 		var state: Dictionary = _game.store.rooms.get(room, {})
 		var def_id: String = state.get("def", "")
-		_add_line("  " + _game.content.display_name(_game.content.room_def(def_id)))
+		names.append(_game.content.display_name(_game.content.room_def(def_id)))
+	_add_line(tr("ui.offline.crafts_ready") % ", ".join(names))
 
 
 func _add_amounts(title_key: String, amounts: Dictionary, sign: String) -> void:

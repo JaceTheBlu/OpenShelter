@@ -494,7 +494,7 @@ Objectif : les résidents s'équipent d'armes et de tenues, l'abri recycle et fa
 | T3.09 | Migration de sauvegarde (`save_version` 2 → 3) | T3.02 à T3.07 | done |
 | T3.10 | Pont phase 3 | T3.09 | done |
 | T3.11 | Interface : inventaire et équipement | T3.10 | done |
-| T3.12 | Interface : ateliers, plans, thèmes | T3.10 | todo |
+| T3.12 | Interface : ateliers, plans, thèmes | T3.10 | done |
 | T3.13 | Benchmarks de la phase 3 | T3.08, T3.09 | done |
 | T3.14 | Playtest et équilibrage de la phase 3 [CONCEPTION] | T3.11, T3.12, T3.13 | todo |
 
@@ -547,6 +547,7 @@ Objectif : les résidents s'équipent d'armes et de tenues, l'abri recycle et fa
 ### T3.12 — Interface : ateliers, plans, thèmes
 - **Fichiers :** `godot/ui/workshop/*`, `godot/shelter/room_view.gd`, `godot/tests/test_workshop.gd`.
 - **Acceptation :** critères communs ; liste des recettes de l'atelier (coût, ingrédients possédés, cause du refus) ; progression et collecte ; annulation ; liste des plans connus ; choix du thème d'une salle et sprites de thème.
+- **Réalisé :** `godot/ui/workshop/` (`WorkshopScreen`, `PlansScreen`, `ThemeScreen`), boutons « Atelier » et « Décor » du panneau de salle, état du chantier dans le panneau, sprite du thème et repère de fabrication prête sur la salle (clic : collecte), barre d'avancement du chantier. Test `godot/tests/test_workshop.gd`.
 
 ### T3.13 — Benchmarks de la phase 3
 - **Fichiers :** `crates/core/tests/reference_save.rs`, `crates/core/benches/*`, `docs/PERFORMANCE.md`.

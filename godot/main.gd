@@ -463,7 +463,9 @@ func _on_resident_tapped(world_point: Vector2) -> void:
 func _on_room_clicked(room_id: int) -> void:
 	var room: Dictionary = store.rooms.get(room_id, {})
 	var def_id: String = room.get("def", "")
-	if room.get("state", "") == "ready" and not content.is_radio(def_id):
+	var craft: Variant = room.get("craft")
+	var crafted: bool = ItemFormat.is_craft_ready(craft)
+	if crafted or (room.get("state", "") == "ready" and not content.is_radio(def_id)):
 		send_command({"type": "collect", "room": room_id})
 	else:
 		GameEvents.room_selected.emit(room_id)

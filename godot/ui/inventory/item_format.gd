@@ -44,6 +44,14 @@ static func comparison(content: Content, before: Dictionary, after: Dictionary) 
 	return ", ".join(parts)
 
 
+## `true` if `craft` (the `craft` of a room of the snapshot) waits to be collected.
+static func is_craft_ready(craft: Variant) -> bool:
+	if not craft is Dictionary:
+		return false
+	var made: Dictionary = craft
+	return made.get("ready", false)
+
+
 ## Full name of the resident `id`, alive or fallen.
 static func resident_name(store: SnapshotStore, id: int) -> String:
 	var resident: Dictionary = store.residents.get(id, store.fallen.get(id, {}))

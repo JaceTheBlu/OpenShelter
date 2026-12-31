@@ -133,7 +133,7 @@ func test_offline_report_lists_the_ready_crafts() -> void:
 	var screen: OfflineReportScreen = OfflineReportScreen.new()
 	_main.screens().open(screen)
 	screen.show_report(_main, _main.screens(), {"crafts_ready": [1]})
-	assert_has(screen.lines, "Crafts ready to collect:")
+	assert_has(screen.lines, "Crafts ready to collect: Entrance")
 	assert_false(screen.lines.has("Nothing happened."))
 
 

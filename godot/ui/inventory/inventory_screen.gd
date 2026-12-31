@@ -22,7 +22,8 @@ func _init() -> void:
 	var group: ButtonGroup = ButtonGroup.new()
 	for kind: String in KINDS:
 		var key: String = "ui.inventory.all" if kind.is_empty() else "ui.inventory." + kind
-		var button: Button = UiStyle.button(key)
+		var variation: StringName = UiStyle.PRIMARY if kind.is_empty() else &""
+		var button: Button = UiStyle.button(key, variation)
 		button.toggle_mode = true
 		button.button_group = group
 		button.button_pressed = kind.is_empty()
@@ -35,6 +36,9 @@ func _init() -> void:
 	_top.add_child(row)
 	var summary: HBoxContainer = HBoxContainer.new()
 	summary.add_child(_places)
+	var plans: Button = UiStyle.button("ui.plans.open")
+	plans.pressed.connect(open_plans)
+	summary.add_child(plans)
 	_top.add_child(summary)
 
 
@@ -52,6 +56,9 @@ func filter_kind(kind: String) -> void:
 	_kind = kind
 	var button: Button = _kind_buttons.get(kind)
 	button.set_pressed_no_signal(true)
+	# The active filter stands out.
+	for other: Button in _kind_buttons.values():
+		other.theme_type_variation = UiStyle.PRIMARY if other == button else &""
 	_refresh()
 
 
@@ -98,6 +105,11 @@ func unequip(item: int) -> void:
 	_game.send_command(
 		{"type": "unequip_item", "resident": entry.get("equipped_by"), "slot": def.get("kind")}
 	)
+
+
+## Opens the list of the plans.
+func open_plans() -> void:
+	PlansScreen.new().show_plans(_game, _screens)
 
 
 func _refresh() -> void:
