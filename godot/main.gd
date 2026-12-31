@@ -45,6 +45,8 @@ const SAVE_ENVELOPE: int = 1
 var content: Content
 ## Last snapshots received from the bridge.
 var store: SnapshotStore = SnapshotStore.new()
+## Drag of an item of the inventory on a resident (T1.54).
+var item_drag: ItemDrag = ItemDrag.new()
 
 var _bridge: SimulationBridge = SimulationBridge.new()
 ## Real time not yet sent to the simulation (less than a millisecond).
@@ -108,6 +110,8 @@ func _ready() -> void:
 	_inventory_button.visible = content.equipment.has_items()
 	_screens.back_on_empty.connect(open_pause_menu)
 	_screens.screen_closed.connect(_on_screen_closed)
+	$Screens.add_child(item_drag)
+	item_drag.setup(self, _screens)
 	_shelter.room_clicked.connect(_on_room_clicked)
 	_camera.frame(_shelter.view_bounds(), _shelter.start_corner())
 	_camera.clicked.connect(_on_world_clicked)

@@ -152,7 +152,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 - **Phase 2 faite :** T2.01 (format des données), T2.02 (expérience et niveaux), T2.03 (rareté et arrivées), T2.04 (entraînement), T2.05 (couples), T2.06 (grossesses et enfants), T2.07 (radio), T2.08 (errants), T2.09 (trousses et anti-rad), T2.10 (tombés et réanimation), T2.11 (expulsion et renommage), T2.12 (pack `base`), T2.13 (`save_version` 2), T2.13b (performance hors ligne), T2.14 (pont phase 2), T2.15 (fiche du résident), T2.16 (vie de l'abri à l'écran), T2.17 (benchmarks), T2.17b (rattrapage de 24 h sous le budget PC)
 - **Phase 3 (avancée en parallèle du pont et de l'interface de la phase 2) :** T3.01 (format des données), T3.02 (objets et inventaire), T3.03 (équiper), T3.04 (recyclage), T3.05 (ateliers), T3.06 (plans), T3.07 (thèmes), T3.08 (pack `base`), T3.09 (`save_version` 3), T3.10 (pont phase 3), T3.11 (inventaire et équipement), T3.12 (ateliers, plans, thèmes), T3.13 (benchmarks)
 - **Passe qualité :** T1.40 à T1.46 faites (`docs/ROADMAP.md`)
-- **Finitions d'interface :** T1.50, T1.51, T1.52, T1.53
+- **Finitions d'interface :** T1.50, T1.51, T1.52, T1.53, T1.54
 - **Dernières tâches terminées :** fusion de la simulation de la phase 3 avec le pont et l'interface de la phase 2, T2.17b, T3.10, T3.11, T3.12
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
 - **Prochaine tâche :** T3.14 — Playtest et équilibrage de la phase 3 ; T2.18 (playtest)

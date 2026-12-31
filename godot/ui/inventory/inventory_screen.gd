@@ -44,6 +44,7 @@ func _init() -> void:
 	plans.pressed.connect(open_plans)
 	summary.add_child(plans)
 	_top.add_child(summary)
+	_top.add_child(ItemFormat.text_label(tr("ui.drag.inventory"), UiStyle.MUTED))
 
 
 ## Opens the inventory of `game` in `screens`.
@@ -213,9 +214,12 @@ func _card(type: String) -> PanelContainer:
 	if worn.size() == 1:
 		var item: int = worn[0]
 		lines.append(ItemFormat.text_label(_wearer_line(item), UiStyle.MUTED))
-	var card: PanelContainer = ItemFormat.card(
-		ItemFormat.icon_rect(content, def), lines, _actions(type, def, stored, worn)
-	)
+	var icon: Control = ItemFormat.icon_rect(content, def)
+	# A stored item that can be worn is dragged by its icon (T1.54).
+	if not stored.is_empty() and def.get("kind", "") != "junk":
+		var one: int = stored[0]
+		icon = ItemDragHandle.new(_game.item_drag, self, one, icon)
+	var card: PanelContainer = ItemFormat.card(icon, lines, _actions(type, def, stored, worn))
 	card.set_meta("item_type", type)
 	return card
 

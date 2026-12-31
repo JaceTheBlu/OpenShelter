@@ -242,6 +242,9 @@ ui.effect.arrived,Welcome!,Bienvenue !
 ui.radio.calling,Calling,Appel en cours
 ui.offline.crafts_ready,Crafts ready to collect: %s,Fabrications à récupérer : %s
 ui.inventory.open,Inventory,Inventaire
+ui.drag.inventory,Drag an icon onto a resident to equip it.,Glissez une icône sur un résident pour l'équiper.
+ui.drag.hint,Drop it on a resident,Lâchez sur un résident
+ui.drag.no_change,No change of aptitude,Aucune aptitude ne change
 ui.inventory.title,Inventory,Inventaire
 ui.inventory.stack,In stock: %d · Worn: %d,En stock : %d · Portés : %d
 ui.inventory.wearers,Wearers…,Porteurs…
