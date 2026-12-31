@@ -70,6 +70,7 @@ var _background_since: float = -1.0
 @onready var _buttons: HBoxContainer = $Hud/Buttons
 @onready var _build_button: Button = $Hud/Buttons/BuildButton
 @onready var _residents_button: Button = $Hud/Buttons/ResidentsButton
+@onready var _inventory_button: Button = $Hud/Buttons/InventoryButton
 @onready var _incidents: IncidentLayer = $World/Shelter/Incidents
 @onready var _effects: EffectsLayer = $World/Shelter/Effects
 @onready var _fallen: FallenLayer = $World/Shelter/Fallen
@@ -103,6 +104,8 @@ func _ready() -> void:
 	_build_menu.mode_changed.connect(func(active: bool) -> void: _buttons.visible = not active)
 	_residents_button.pressed.connect(open_resident_list)
 	_menu_button.pressed.connect(open_pause_menu)
+	_inventory_button.pressed.connect(_open_inventory)
+	_inventory_button.visible = content.equipment.has_items()
 	_screens.back_on_empty.connect(open_pause_menu)
 	_screens.screen_closed.connect(_on_screen_closed)
 	_shelter.room_clicked.connect(_on_room_clicked)
@@ -503,6 +506,11 @@ func open_resident_list() -> void:
 	var list: ResidentList = ResidentList.new()
 	_screens.open(list)
 	list.show_list(self, _screens)
+
+
+func _open_inventory() -> void:
+	if _screens.find(InventoryScreen) == null:
+		InventoryScreen.new().show_inventory(self, _screens)
 
 
 func _open_room_panel(room_id: int) -> void:

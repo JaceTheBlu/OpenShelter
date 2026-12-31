@@ -7,7 +7,8 @@ extends RefCounted
 ## entity to show it. This is a mirror of the snapshots, read by the views: it computes
 ## nothing and contains no game rule.
 
-## Header of the last snapshot: `time_ms`, `stocks`, `capacities`, population.
+## Header of the last snapshot: `time_ms`, `stocks`, `capacities`, population, inventory
+## places, `known_plans` and `themes_owned`.
 var header: Dictionary = {}
 ## Rooms by identifier (`Salle` dictionaries).
 var rooms: Dictionary = {}
@@ -19,6 +20,10 @@ var residents: Dictionary = {}
 var fallen: Dictionary = {}
 ## Incidents by room identifier.
 var incidents: Dictionary = {}
+## Items by identifier: `{"id", "def", "equipped_by"}`.
+var items: Dictionary = {}
+## Craft progress of the workshops, by room identifier: `{"elapsed_ms", "cycle_ms"}`.
+var crafts: Dictionary = {}
 ## Cycle progress of the producing rooms, by room identifier: `{"elapsed_ms", "cycle_ms"}`.
 var progress: Dictionary = {}
 
@@ -30,6 +35,7 @@ func reset(snapshot: Dictionary) -> void:
 	residents.clear()
 	incidents.clear()
 	fallen.clear()
+	items.clear()
 	apply(snapshot)
 
 
@@ -37,13 +43,25 @@ func reset(snapshot: Dictionary) -> void:
 func apply(changes: Dictionary) -> void:
 	for key: String in ["time_ms", "stocks", "capacities"]:
 		header[key] = changes.get(key)
-	for key: String in ["population", "population_capacity", "max_population_reached"]:
+	for key: String in [
+		"population",
+		"population_capacity",
+		"max_population_reached",
+		"inventory_count",
+		"inventory_capacity",
+		"known_plans",
+		"themes_owned",
+	]:
 		header[key] = changes.get(key)
 	_merge(rooms, changes, "rooms", "id")
 	_merge(elevators, changes, "elevators", "id")
 	_merge(residents, changes, "residents", "id")
 	_merge(incidents, changes, "incidents", "room")
 	_merge(fallen, changes, "fallen", "id")
+	_merge(items, changes, "items", "id")
+	crafts.clear()
+	for entry: Dictionary in changes.get("craft_progress", []):
+		crafts[entry.get("room", 0)] = entry
 	progress.clear()
 	for entry: Dictionary in changes.get("progress", []):
 		progress[entry.get("room", 0)] = entry

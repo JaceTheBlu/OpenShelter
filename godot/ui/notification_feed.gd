@@ -26,6 +26,11 @@ const SHOWN_EVENTS: Dictionary = {
 	"pregnancy_started": false,
 	"resident_grew_up": false,
 	"resident_revived": false,
+	"item_received": false,
+	"item_scrapped": true,
+	"craft_ready": false,
+	"plan_learned": false,
+	"plan_duplicated": false,
 }
 
 ## Last message shown (for the tests).
@@ -100,8 +105,14 @@ func _message(event: Dictionary) -> String:
 		"storage_full":
 			var resource: String = event.get("resource", "")
 			text = text % _game.content.display_name(_game.content.resource_def(resource))
-		"room_disabled":
+		"room_disabled", "craft_ready":
 			text = text % _room(event)
+		"item_received", "item_scrapped":
+			var item: String = event.get("def", "")
+			text = text % _game.content.display_name(_game.content.equipment.item(item))
+		"plan_learned", "plan_duplicated":
+			var recipe: String = event.get("recipe", "")
+			text = text % _game.content.display_name(_game.content.equipment.result_of(recipe))
 		_:
 			text = _resident_message(event)
 	return text
@@ -153,6 +164,8 @@ func _on_sim_event(event: Dictionary) -> void:
 	var type: String = event.get("type", "")
 	if type == "resident_arrived":
 		_arrivals.append(event)
+	elif type == "item_scrapped" and event.get("reason", "") != "inventory_full":
+		return
 	elif SHOWN_EVENTS.has(type):
 		var alert: bool = SHOWN_EVENTS[type]
 		push(_message(event), alert)

@@ -241,3 +241,37 @@ ui.effect.revived,Revived,Debout !
 ui.effect.arrived,Welcome!,Bienvenue !
 ui.radio.calling,Calling,Appel en cours
 ui.offline.crafts_ready,Crafts ready to collect:,Fabrications à récupérer :
+ui.inventory.open,Inventory,Inventaire
+ui.inventory.title,Inventory,Inventaire
+ui.inventory.all,All,Tout
+ui.inventory.weapon,Weapons,Armes
+ui.inventory.outfit,Outfits,Tenues
+ui.inventory.junk,Junk,Débris
+ui.inventory.any_rarity,Any rarity,Toutes raretés
+ui.inventory.places,Places: %d / %d,Places : %d / %d
+ui.inventory.empty,Nothing here.,Rien ici.
+ui.inventory.equip,Equip,Équiper
+ui.inventory.unequip,Take off,Retirer
+ui.inventory.scrap,Recycle,Recycler
+ui.inventory.scrap_confirm,Recycle %s for %d scrap?,Recycler %s contre %d de ferraille ?
+ui.inventory.worn_by,Worn by %s,Porté par %s
+ui.inventory.held_by_fallen,Kept by %s (fallen),Gardé par %s (à terre)
+ui.item.damage,Damage %d–%d,Dégâts %d–%d
+ui.item.junk,Junk (ingredient),Débris (ingrédient)
+ui.equip.items_for_weapon,Weapon for %s,Arme pour %s
+ui.equip.items_for_outfit,Outfit for %s,Tenue pour %s
+ui.equip.residents_for,Who takes %s?,Qui prend : %s ?
+ui.equip.no_item,No item of this kind in the inventory.,Aucun objet de ce genre dans l'inventaire.
+ui.equip.empty_weapon,No weapon,Pas d'arme
+ui.equip.empty_outfit,No outfit,Pas de tenue
+ui.equip.choose,Choose,Choisir
+ui.effect.equipped,Equipped!,Équipé !
+ui.effect.unequipped,Taken off,Retiré
+ui.effect.craft_ready,Craft ready!,Fabrication prête !
+ui.effect.crafted,Made!,Fabriqué !
+ui.effect.theme,New look!,Nouveau décor !
+ui.notify.item_received,Received: %s,Reçu : %s
+ui.notify.item_scrapped,"Inventory full, recycled: %s","Inventaire plein, recyclé : %s"
+ui.notify.craft_ready,Craft ready in: %s,Fabrication prête : %s
+ui.notify.plan_learned,New plan: %s,Nouveau plan : %s
+ui.notify.plan_duplicated,Plan already known: %s,Plan déjà connu : %s

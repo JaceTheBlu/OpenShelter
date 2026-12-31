@@ -1,9 +1,10 @@
 class_name ResidentSheet
 extends CenterContainer
 ## Sheet of a resident (docs/ROADMAP.md T2.15): name in the colour of its rarity, level and
-## experience, effective aptitudes, health and radiation, care with a medkit or an anti-rad (with
-## the effect given by `medkit_preview` and `antirad_preview`), change of room, new name and
-## eviction. The values are those of the last snapshots and of the queries of the core.
+## experience, effective aptitudes (with the bonus of the outfit), weapon and outfit (T3.11),
+## health and radiation, care with a medkit or an anti-rad (with the effect given by
+## `medkit_preview` and `antirad_preview`), change of room, new name and eviction. The values are
+## those of the last snapshots and of the queries of the core.
 
 ## Time between two refreshes, in seconds.
 const REFRESH_PERIOD: float = 0.5
@@ -27,6 +28,7 @@ var _radiation: Label = _plain_label()
 var _morale: Label = _plain_label()
 var _room: Label = _plain_label()
 var _family: Label = _plain_label()
+var _equipment: EquipmentSection = EquipmentSection.new()
 var _medkit: Button = _button("")
 var _antirad: Button = _button("")
 var _evict: Button = _button("ui.sheet.evict", UiStyle.DANGER)
@@ -45,6 +47,7 @@ func _init() -> void:
 	columns.add_child(_build_progress())
 	columns.add_child(_build_condition())
 	column.add_child(columns)
+	column.add_child(_equipment)
 	column.add_child(_build_actions())
 	column.add_child(_evict_reason)
 	panel.add_child(column)
@@ -80,6 +83,7 @@ func refresh() -> void:
 	_show_aptitudes(resident)
 	_show_condition(resident)
 	_show_care()
+	_equipment.show_for(_game, _screens, resident)
 	var can_leave: bool = not _is_child(resident) and resident.get("pregnancy") == null
 	_evict.disabled = not can_leave
 	_evict_reason.visible = not can_leave
@@ -105,6 +109,11 @@ func evict() -> ConfirmDialog:
 	dialog.confirmed.connect(_send.bind("evict_resident"))
 	dialog.ask(_screens, tr("ui.sheet.evict_confirm") % _name.text)
 	return dialog
+
+
+## Weapon and outfit of the resident (for the tests).
+func equipment() -> EquipmentSection:
+	return _equipment
 
 
 ## Button of the action `action`: `"medkit"`, `"antirad"` or `"evict"` (for the tests).
@@ -177,8 +186,12 @@ func _build_condition() -> VBoxContainer:
 		column.add_child(node)
 	_medkit.pressed.connect(_send.bind("use_medkit"))
 	_antirad.pressed.connect(_send.bind("use_antirad"))
-	column.add_child(_medkit)
-	column.add_child(_antirad)
+	var care: HBoxContainer = HBoxContainer.new()
+	care.add_theme_constant_override("separation", 8)
+	for button: Button in [_medkit, _antirad]:
+		button.clip_text = false
+		care.add_child(button)
+	column.add_child(care)
 	return column
 
 
@@ -218,6 +231,7 @@ func _show_identity(resident: Dictionary) -> void:
 
 func _show_aptitudes(resident: Dictionary) -> void:
 	var values: Dictionary = resident.get("aptitudes", {})
+	var base: Dictionary = resident.get("base_aptitudes", {})
 	var defs: Array = _game.content.aptitude_defs()
 	if _aptitudes.get_child_count() != 2 * defs.size():
 		for index: int in 2 * defs.size():
@@ -227,7 +241,15 @@ func _show_aptitudes(resident: Dictionary) -> void:
 		var title: Label = _aptitudes.get_child(2 * index)
 		var value: Label = _aptitudes.get_child(2 * index + 1)
 		title.text = _game.content.display_name(def)
-		value.text = str(values.get(def.get("id", ""), 0))
+		var id: String = def.get("id", "")
+		var effective: int = values.get(id, 0)
+		var base_value: int = base.get(id, effective)
+		var bonus: int = effective - base_value
+		value.text = str(effective) if bonus <= 0 else "%d (+%d)" % [effective, bonus]
+		if bonus > 0:
+			value.add_theme_color_override("font_color", UiStyle.GOOD)
+		else:
+			value.remove_theme_color_override("font_color")
 
 
 func _show_condition(resident: Dictionary) -> void:

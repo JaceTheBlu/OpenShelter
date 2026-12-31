@@ -1,6 +1,7 @@
 class_name EventText
 extends RefCounted
-## Short texts that float over the shelter for the events of the residents (T2.16). The
+## Short texts that float over the shelter for the events of the residents (T2.16) and of the
+## equipment and workshops (T3.11, T3.12). The
 ## quantities of an event are in thousandths (docs/ARCHITECTURE.md § 6).
 
 const TEXTS: Dictionary = {
@@ -9,6 +10,11 @@ const TEXTS: Dictionary = {
 	"resident_grew_up": "ui.effect.grown",
 	"resident_revived": "ui.effect.revived",
 	"resident_arrived": "ui.effect.arrived",
+	"item_equipped": "ui.effect.equipped",
+	"item_unequipped": "ui.effect.unequipped",
+	"craft_ready": "ui.effect.craft_ready",
+	"craft_collected": "ui.effect.crafted",
+	"room_theme_changed": "ui.effect.theme",
 }
 
 

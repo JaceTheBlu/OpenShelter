@@ -9,10 +9,13 @@ extends RefCounted
 
 var definitions: Dictionary = {}
 var rules: Dictionary = {}
+## Items, recipes and room themes (phase 3).
+var equipment: ItemDefs
 
 var _packs_dir: String = ""
 var _pack_dirs: Dictionary = {}
-## Definitions by identifier, for `rooms`, `resources`, `aptitudes`, `incidents` and `rarities`.
+## Definitions by identifier, for `rooms`, `resources`, `aptitudes`, `incidents`, `rarities`,
+## `items`, `recipes` and `themes` (read through `equipment`).
 var _indexes: Dictionary = {}
 var _textures: Dictionary = {}
 var _translations: Array[Translation] = []
@@ -25,11 +28,14 @@ func _init(defs: Dictionary, packs_dir: String) -> void:
 	_packs_dir = packs_dir
 	for pack: Dictionary in defs.get("packs", []):
 		_pack_dirs[pack.get("id", "")] = pack.get("dir", "")
-	for kind: String in ["rooms", "resources", "aptitudes", "incidents", "rarities"]:
+	var kinds: Array[String] = ["rooms", "resources", "aptitudes", "incidents", "rarities"]
+	kinds.append_array(["items", "recipes", "themes"])
+	for kind: String in kinds:
 		var index: Dictionary = {}
 		for entry: Dictionary in defs.get(kind, []):
 			index[entry.get("id", "")] = entry
 		_indexes[kind] = index
+	equipment = ItemDefs.new(defs, _indexes)
 
 
 ## Definition of room type `id` (`{}` if unknown).
@@ -111,18 +117,28 @@ func display_name(def: Dictionary) -> String:
 	return TranslationServer.translate(key)
 
 
-## Sprite of room type `id` at `level` (1 to 3) and `modules` (1 to 3); `null` if missing.
-func room_texture(id: String, level: int, modules: int) -> Texture2D:
+## Sprite of room type `id` at `level` (1 to 3) and `modules` (1 to 3), in the look of the theme
+## `theme` (`""`: its own); `null` if missing.
+func room_texture(id: String, level: int, modules: int, theme: String = "") -> Texture2D:
 	var def: Dictionary = room_def(id)
 	var by_level: Array = def.get("sprites", [])
+	var pack: String = def.get("pack", "")
+	var themed: Dictionary = equipment.theme(theme)
+	var rooms: Dictionary = themed.get("rooms", {})
+	if rooms.has(id):
+		by_level = rooms[id]
+		pack = themed.get("pack", "")
 	if level < 1 or level > by_level.size():
 		return null
 	var by_width: Array = by_level[level - 1]
 	if by_width.is_empty():
 		return null
 	var path: String = by_width[clampi(modules, 1, by_width.size()) - 1]
-	var pack: String = def.get("pack", "")
-	return texture(pack, path)
+	var result: Texture2D = texture(pack, path)
+	# A missing sprite of a theme falls back to the one of the room.
+	if result == null and not theme.is_empty():
+		return room_texture(id, level, modules)
+	return result
 
 
 ## Icon of a definition (its `icon` path in its pack); `null` if missing.

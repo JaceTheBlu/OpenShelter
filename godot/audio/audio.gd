@@ -46,6 +46,17 @@ const EVENT_SOUNDS: Dictionary = {
 	"antirad_used": "heal",
 	"resident_revived": "revive",
 	"resident_evicted": "close",
+	"item_received": "collect",
+	"item_scrapped": "destroy",
+	"item_equipped": "drop",
+	"item_unequipped": "drop",
+	"craft_started": "build",
+	"craft_ready": "ready",
+	"craft_collected": "collect",
+	"craft_cancelled": "close",
+	"plan_learned": "unlock",
+	"plan_duplicated": "notify",
+	"room_theme_changed": "upgrade",
 }
 
 var _voices: Array[AudioStreamPlayer] = []

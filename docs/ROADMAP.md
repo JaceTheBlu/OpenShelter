@@ -493,7 +493,7 @@ Objectif : les résidents s'équipent d'armes et de tenues, l'abri recycle et fa
 | T3.08 | Pack `base` de la phase 3 | T3.03, T3.06, T3.07 | done |
 | T3.09 | Migration de sauvegarde (`save_version` 2 → 3) | T3.02 à T3.07 | done |
 | T3.10 | Pont phase 3 | T3.09 | done |
-| T3.11 | Interface : inventaire et équipement | T3.10 | todo |
+| T3.11 | Interface : inventaire et équipement | T3.10 | done |
 | T3.12 | Interface : ateliers, plans, thèmes | T3.10 | todo |
 | T3.13 | Benchmarks de la phase 3 | T3.08, T3.09 | done |
 | T3.14 | Playtest et équilibrage de la phase 3 [CONCEPTION] | T3.11, T3.12, T3.13 | todo |
@@ -542,6 +542,7 @@ Objectif : les résidents s'équipent d'armes et de tenues, l'abri recycle et fa
 ### T3.11 — Interface : inventaire et équipement
 - **Fichiers :** `godot/ui/inventory/*`, `godot/ui/resident_sheet/*`, `godot/tests/test_inventory.gd`.
 - **Acceptation :** critères communs des tâches d'interface ; inventaire filtré par genre et rareté, capacité affichée ; équiper par glisser-déposer ou bouton depuis la fiche ; comparaison des aptitudes avant / après ; recycler avec confirmation.
+- **Réalisé :** `godot/ui/inventory/` (`InventoryScreen`, bouton « Inventaire » du bandeau, `EquipDialog` avec aptitudes avant / après par `equip_preview`, `EquipmentSection` sur la fiche, bonus affichés « 5 (+3) »), arme dessinée dans la main du résident, sons, textes flottants et notifications des événements de la phase 3, `game/item_defs.gd`. Équiper se fait par bouton (depuis la fiche ou l'inventaire), sans glisser-déposer. Test `godot/tests/test_inventory.gd`.
 
 ### T3.12 — Interface : ateliers, plans, thèmes
 - **Fichiers :** `godot/ui/workshop/*`, `godot/shelter/room_view.gd`, `godot/tests/test_workshop.gd`.

@@ -1,0 +1,92 @@
+class_name ListScreen
+extends CenterContainer
+## A screen with a title, a close button, fixed rows and a scrolling list: the base of the
+## screens of the items, recipes, plans and themes (docs/ROADMAP.md T3.11 and T3.12).
+
+const WIDTH: float = 760.0
+## Height taken by the margins of the screen, the title and the filters.
+const CHROME: float = 200.0
+
+var _game: Main
+var _screens: ScreenManager
+var _title: Label = ItemFormat.text_label("", UiStyle.TITLE)
+var _top: VBoxContainer = VBoxContainer.new()
+var _list: VBoxContainer = VBoxContainer.new()
+var _scroll: ScrollContainer = ScrollContainer.new()
+
+
+func _init() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var panel: PanelContainer = UiStyle.panel()
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	column.custom_minimum_size.x = WIDTH
+	var header: HBoxContainer = HBoxContainer.new()
+	header.add_child(_title)
+	var close: Button = UiStyle.button("ui.common.close")
+	close.pressed.connect(_close)
+	header.add_child(close)
+	column.add_child(header)
+	_top.add_theme_constant_override("separation", 8)
+	column.add_child(_top)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override("separation", 8)
+	_scroll.add_child(_list)
+	column.add_child(_scroll)
+	panel.add_child(column)
+	add_child(panel)
+
+
+func _ready() -> void:
+	_scroll.custom_minimum_size.y = maxf(get_viewport_rect().size.y - CHROME, 240.0)
+	GameEvents.changes_received.connect(_on_changes_received)
+
+
+## Every text of the screen, one per line (for the tests).
+func shown_text() -> String:
+	var lines: PackedStringArray = []
+	for node: Node in find_children("*", "Label", true, false):
+		var label: Label = node
+		if label.visible:
+			lines.append(label.atr(label.text))
+	return "\n".join(lines)
+
+
+## The buttons of the list whose translated text is `text`, in order (for the tests).
+func buttons(text: String) -> Array[Button]:
+	var found: Array[Button] = []
+	for node: Node in _list.find_children("*", "Button", true, false):
+		var button: Button = node
+		if button.atr(button.text) == text:
+			found.append(button)
+	return found
+
+
+## Binds the screen to `game` and opens it in `screens`.
+func _open(game: Main, screens: ScreenManager) -> void:
+	_game = game
+	_screens = screens
+	_refresh()
+	screens.open(self)
+
+
+## Shows the last values; each screen fills `_list` here.
+func _refresh() -> void:
+	pass
+
+
+## `true` if `changes` may change what the screen shows.
+func _concerns(_changes: Dictionary) -> bool:
+	return false
+
+
+func _on_changes_received(changes: Dictionary) -> void:
+	if _game != null and _concerns(changes):
+		_refresh()
+
+
+func _close() -> void:
+	if _screens != null:
+		_screens.close(self)

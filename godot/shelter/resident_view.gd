@@ -14,6 +14,7 @@ const OUTLINE: Color = Color(0.05, 0.05, 0.08)
 const HIGHLIGHT: Color = Color(1.0, 0.9, 0.3, 0.45)
 const SHADOW: Color = Color(0.0, 0.0, 0.0, 0.35)
 const TOOL: Color = Color(0.78, 0.82, 0.88)
+const WOOD: Color = Color(0.55, 0.34, 0.18)
 const PALETTE: Array[Color] = [
 	Color(0.27, 0.55, 0.85),
 	Color(0.85, 0.45, 0.25),
@@ -57,6 +58,8 @@ var held: bool = false
 var working: bool = false
 
 var _pregnant: bool = false
+## The resident holds a weapon (T3.11).
+var _armed: bool = false
 var _color: Color = PALETTE[0]
 var _hair: Color = HAIR[0]
 var _target: float = 0.0
@@ -92,10 +95,17 @@ func show_state(resident: Dictionary) -> void:
 	var child: bool = resident.get("stage", "") == "child"
 	var pregnant: bool = resident.get("pregnancy") != null
 	var size_scale: Vector2 = Vector2.ONE * (CHILD_SCALE if child else 1.0)
-	if pregnant != _pregnant or size_scale != scale:
+	var armed: bool = resident.get("weapon") != null
+	if pregnant != _pregnant or size_scale != scale or armed != _armed:
 		_pregnant = pregnant
+		_armed = armed
 		scale = size_scale
 		queue_redraw()
+
+
+## `true` if a weapon is drawn in the hand of the resident (for the tests).
+func shows_weapon() -> bool:
+	return _armed
 
 
 ## `true` if the pregnancy of the resident is drawn (for the tests).
@@ -186,6 +196,8 @@ func _draw() -> void:
 	if _pregnant:
 		_draw_belly()
 	_draw_arms(walking)
+	if _armed and not held and not (working and not walking):
+		_draw_weapon(walking)
 	_draw_head()
 	if _react > 0.0:
 		_draw_sparks()
@@ -230,6 +242,16 @@ func _draw_arms(walking: bool) -> void:
 	var swing: float = [0.0, 4.0, 0.0, -4.0][maxi(_pose, 0)] if walking else 0.0
 	draw_line(shoulder + Vector2(-9, 0), shoulder + Vector2(-9 + swing, 11), sleeve, 3.5)
 	draw_line(shoulder + Vector2(9, 0), shoulder + Vector2(9 - swing, 11), sleeve, 3.5)
+
+
+## A weapon held in the hand in front, following the swing of the arm.
+func _draw_weapon(walking: bool) -> void:
+	var swing: float = [0.0, 4.0, 0.0, -4.0][maxi(_pose, 0)] if walking else 0.0
+	var side: float = _facing
+	var hand: Vector2 = Vector2(9 * side - swing * side, -BODY_SIZE.y + 15)
+	draw_line(hand + Vector2(-3 * side, 3), hand + Vector2(9 * side, -3), OUTLINE, 5.5)
+	draw_line(hand + Vector2(-3 * side, 3), hand + Vector2(1 * side, 1), WOOD, 3.5)
+	draw_line(hand + Vector2(1 * side, 1), hand + Vector2(9 * side, -3), TOOL, 3.0)
 
 
 func _draw_head() -> void:
