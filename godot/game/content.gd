@@ -94,6 +94,29 @@ func icon(def: Dictionary) -> Texture2D:
 	return texture(pack, path)
 
 
+## Asset path `field` of `def` (`""` if absent or `null`).
+static func asset_path(def: Dictionary, field: String) -> String:
+	var value: Variant = def.get(field)
+	return value if value is String else ""
+
+
+## Sound at `path` (`.ogg` or `.wav`), relative to the directory of pack `pack`; `null` if it
+## is missing or cannot be read. No pack has sounds yet (docs/QUESTIONS.md Q-006, point 6).
+func sound(pack: String, path: String) -> AudioStream:
+	if path.is_empty():
+		return null
+	var pack_dir: String = _pack_dirs.get(pack, pack)
+	var full: String = _packs_dir.path_join(pack_dir).path_join(path)
+	if not FileAccess.file_exists(full):
+		return null
+	match path.get_extension().to_lower():
+		"ogg":
+			return AudioStreamOggVorbis.load_from_file(full)
+		"wav":
+			return AudioStreamWAV.load_from_file(full)
+	return null
+
+
 ## Texture at `path`, relative to the directory of pack `pack`; `null` if it cannot be read.
 func texture(pack: String, path: String) -> Texture2D:
 	if path.is_empty():

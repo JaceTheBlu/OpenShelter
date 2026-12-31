@@ -36,6 +36,7 @@ var _shown_seconds: int = -1
 @onready var _feed: NotificationFeed = $Hud/NotificationFeed
 @onready var _screens: ScreenManager = $Screens/ScreenManager
 @onready var _residents_button: Button = $Hud/ResidentsButton
+@onready var _incidents: IncidentLayer = $World/Shelter/Incidents
 
 
 func _ready() -> void:
@@ -50,6 +51,8 @@ func _ready() -> void:
 	_residents.setup(self, _shelter)
 	_resource_bar.setup(self)
 	_build_menu.setup(self, _shelter)
+	_incidents.setup(self, _shelter)
+	_feed.setup(self)
 	GameEvents.room_selected.connect(_open_room_panel)
 	_residents_button.pressed.connect(open_resident_list)
 	_shelter.room_clicked.connect(_on_room_clicked)
@@ -124,6 +127,11 @@ func residents() -> ResidentLayer:
 ## Bar of the resources (for the tests).
 func resource_bar() -> ResourceBar:
 	return _resource_bar
+
+
+## Incidents of the shelter view (for the tests).
+func incidents() -> IncidentLayer:
+	return _incidents
 
 
 ## Build menu (for the tests).

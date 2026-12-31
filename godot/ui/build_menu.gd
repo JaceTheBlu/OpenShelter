@@ -24,10 +24,10 @@ var _buttons: Dictionary = {}
 
 
 func _ready() -> void:
+	_toggle.custom_minimum_size = Vector2(160, 56)
 	_toggle.set_anchors_and_offsets_preset(
 		Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 16
 	)
-	_toggle.custom_minimum_size = Vector2(160, 56)
 	_toggle.pressed.connect(_on_toggle_pressed)
 	add_child(_toggle)
 	_build_panel()

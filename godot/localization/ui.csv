@@ -70,3 +70,12 @@ ui.residents.morale,Morale,Moral
 ui.residents.health,Health,Santé
 ui.residents.room,Room,Salle
 ui.residents.no_room,Not assigned,Sans affectation
+ui.notify.incident_started,%s in the %s!,%s : %s !
+ui.notify.incident_spread,%s spreads to the %s!,%s s'étend : %s !
+ui.notify.raiders_moved,%s enter the %s!,%s entrent : %s !
+ui.notify.incident_resolved,%s over in the %s.,%s terminé : %s.
+ui.notify.door_destroyed,The door has fallen: the raiders are inside!,La porte a cédé : les pillards sont entrés !
+ui.notify.resident_died,%s has died.,%s est mort.
+ui.notify.room_unlocked,New room available: %s.,Nouvelle salle disponible : %s.
+ui.notify.storage_full,%s storage is full.,Stockage plein : %s.
+ui.notify.room_disabled,%s has no power.,Plus d'énergie : %s.

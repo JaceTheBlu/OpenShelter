@@ -1,25 +1,50 @@
 class_name NotificationFeed
 extends VBoxContainer
 ## Short messages at the bottom right of the screen: refused commands (`error.<code>`, never the
-## raw code), and from T1.25 the notable events of the game. Each message fades out after
-## `DURATION` seconds; at most `MAX_SHOWN` are kept.
+## raw code) and the notable events of the game (incident, death, unlocking, full storage…,
+## T1.25). Each message fades out after `DURATION` seconds; at most `MAX_SHOWN` are kept, and a
+## message already shown is not repeated.
 
 const DURATION: float = 4.0
 const FADE: float = 0.6
 const MAX_SHOWN: int = 5
+## Events shown, and whether each one is an alert.
+const SHOWN_EVENTS: Dictionary = {
+	"incident_started": true,
+	"incident_spread": true,
+	"raiders_moved": true,
+	"incident_resolved": false,
+	"door_destroyed": true,
+	"resident_died": true,
+	"room_unlocked": false,
+	"storage_full": false,
+	"room_disabled": true,
+}
 
 ## Last message shown (for the tests).
 var last_text: String = ""
+
+var _game: Main
+## Per message shown, its panel.
+var _shown: Dictionary = {}
 
 
 func _ready() -> void:
 	alignment = BoxContainer.ALIGNMENT_END
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	GameEvents.command_failed.connect(_on_command_failed)
+	GameEvents.sim_event_received.connect(_on_sim_event)
+
+
+## Binds the feed to `game`, to name the rooms, residents and resources of the events.
+func setup(game: Main) -> void:
+	_game = game
 
 
 ## Shows `text` (already translated); `alert` shows it in the colour of alerts.
 func push(text: String, alert: bool = false) -> void:
+	if _shown.has(text):
+		return
 	last_text = text
 	var panel: PanelContainer = UiStyle.panel()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -31,6 +56,8 @@ func push(text: String, alert: bool = false) -> void:
 		label.add_theme_color_override("font_color", UiStyle.ALERT)
 	panel.add_child(label)
 	add_child(panel)
+	_shown[text] = panel
+	panel.tree_exiting.connect(_forget.bind(text))
 	while get_child_count() > MAX_SHOWN:
 		var oldest: Node = get_child(0)
 		remove_child(oldest)
@@ -48,3 +75,52 @@ func shown_count() -> int:
 
 func _on_command_failed(code: String) -> void:
 	push(tr("error." + code), true)
+
+
+## Text of the simulation event `event` (one of `SHOWN_EVENTS`).
+func _message(event: Dictionary) -> String:
+	var type: String = event.get("type", "")
+	var text: String = tr("ui.notify." + type)
+	match type:
+		"incident_started", "incident_spread", "raiders_moved", "incident_resolved":
+			text = text % [_incident(event), _room(event)]
+		"resident_died":
+			var id: int = event.get("resident", -1)
+			var resident: Dictionary = _game.store.residents.get(id, {})
+			text = (
+				text % ("%s %s" % [resident.get("first_name", ""), resident.get("last_name", "")])
+			)
+		"room_unlocked":
+			var def: String = event.get("def", "")
+			text = text % _game.content.display_name(_game.content.room_def(def))
+		"storage_full":
+			var resource: String = event.get("resource", "")
+			text = text % _game.content.display_name(_game.content.resource_def(resource))
+		"room_disabled":
+			text = text % _room(event)
+	return text
+
+
+func _incident(event: Dictionary) -> String:
+	var def: String = event.get("incident", "")
+	return _game.content.display_name(_game.content.incident_def(def))
+
+
+func _room(event: Dictionary) -> String:
+	var id: int = event.get("room", -1)
+	var room: Dictionary = _game.store.rooms.get(id, {})
+	var def: String = room.get("def", "")
+	return _game.content.display_name(_game.content.room_def(def))
+
+
+func _on_sim_event(event: Dictionary) -> void:
+	if _game == null:
+		return
+	var type: String = event.get("type", "")
+	if SHOWN_EVENTS.has(type):
+		var alert: bool = SHOWN_EVENTS[type]
+		push(_message(event), alert)
+
+
+func _forget(text: String) -> void:
+	_shown.erase(text)
