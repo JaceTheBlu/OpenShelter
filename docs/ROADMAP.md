@@ -345,6 +345,28 @@ Demandée par le porteur du projet : amener l'interface au niveau d'un jeu publi
 
 ---
 
+### Finitions d'interface (T1.50 à T1.56)
+
+Retours d'usage après la phase 3. Mêmes critères communs que la passe qualité : aucune règle de jeu dans `godot/`, textes via `tr()` en fr et en, souris et tactile, pas de nouvelle dépendance, tests GUT pour chacune.
+
+| ID | Tâche | Dépend de | Statut |
+|---|---|---|---|
+| T1.50 | Inventaire : objets identiques empilés, listes longues | T3.11 | done |
+| T1.51 | « Qui prend cet objet ? » : requête groupée, 20 meilleurs | T1.50 | todo |
+| T1.52 | Icônes des recettes de thèmes | T3.12 | todo |
+| T1.53 | Lisibilité de l'atelier | T3.12 | todo |
+| T1.54 | Glisser-déposer d'un objet sur un résident | T1.50 | todo |
+| T1.55 | Passe anglais sur tous les écrans | T1.54 | todo |
+| T1.56 | Passe tactile et petit écran, 30 images/s à l'inactivité | T1.55 | todo |
+
+- **T1.50 — Inventaire.** Les objets de même définition forment une carte « ×N » dont les actions portent sur un exemplaire ; seules les cartes qui changent sont reconstruites ; au-delà de 50 cartes, les suivantes sont construites à l'approche de la fin de la liste ; mesure sur l'abri de référence (388 objets) : ouverture et mise à jour en moins de 16 ms.
+- **T1.51 — Qui prend cet objet ?** Une requête groupée du pont (la requête `equip_preview` du core appelée en boucle côté Rust) au lieu d'une requête par résident ; tri par gain décroissant ; les 20 meilleurs, puis « Voir tout ».
+- **T1.52 — Icônes des thèmes.** Une icône originale par thème, générée par `tools/art.py`, montrée dans l'atelier et la liste des plans.
+- **T1.53 — Atelier.** Coûts et ingrédients « possédés / requis » (vert si assez, rouge sinon), libellés clairs, bouton « Fabriquer » grisé avec la raison.
+- **T1.54 — Glisser-déposer.** Un objet de l'inventaire glissé sur un résident de l'abri ou sur sa fiche l'équipe, avec l'aperçu du gain ; le bouton reste.
+- **T1.55 — Passe anglais.** Capture de chaque écran en anglais ; aucun texte coupé, non traduit ou en dur.
+- **T1.56 — Tactile et petit écran.** Cibles de 44 px au moins, défilement au doigt dans toutes les listes, rien qui demande le survol, 1280×720 et 2400×1080, 30 images/s après 30 s sans entrée (`docs/PERFORMANCE.md` § 6).
+
 ## Phase 2 — La vie de l'abri
 
 Objectif : les résidents progressent, se reproduisent, arrivent de l'extérieur, se soignent et peuvent être réanimés. Règles : `docs/GAME_RULES.md` § 9 ; formats : `docs/DATA_FORMAT.md` § 12.

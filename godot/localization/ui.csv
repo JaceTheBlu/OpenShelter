@@ -243,6 +243,9 @@ ui.radio.calling,Calling,Appel en cours
 ui.offline.crafts_ready,Crafts ready to collect: %s,Fabrications à récupérer : %s
 ui.inventory.open,Inventory,Inventaire
 ui.inventory.title,Inventory,Inventaire
+ui.inventory.stack,In stock: %d · Worn: %d,En stock : %d · Portés : %d
+ui.inventory.wearers,Wearers…,Porteurs…
+ui.inventory.wearers_of,%s — wearers,%s — porteurs
 ui.inventory.all,All,Tout
 ui.inventory.weapon,Weapons,Armes
 ui.inventory.outfit,Outfits,Tenues

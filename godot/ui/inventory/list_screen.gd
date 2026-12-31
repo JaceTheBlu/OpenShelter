@@ -6,12 +6,14 @@ extends CenterContainer
 const WIDTH: float = 760.0
 ## Height taken by the margins of the screen, the title and the filters.
 const CHROME: float = 200.0
+## Distance from the end of the list at which the next cards are built.
+const GROW_MARGIN: float = 300.0
 
 var _game: Main
 var _screens: ScreenManager
 var _title: Label = ItemFormat.text_label("", UiStyle.TITLE)
 var _top: VBoxContainer = VBoxContainer.new()
-var _list: VBoxContainer = VBoxContainer.new()
+var _list: CardList = CardList.new()
 var _scroll: ScrollContainer = ScrollContainer.new()
 
 
@@ -34,6 +36,7 @@ func _init() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_list)
+	_scroll.get_v_scroll_bar().value_changed.connect(_on_scrolled)
 	column.add_child(_scroll)
 	panel.add_child(column)
 	add_child(panel)
@@ -64,6 +67,11 @@ func buttons(text: String) -> Array[Button]:
 	return found
 
 
+## The list of the cards (for the tests).
+func card_list() -> CardList:
+	return _list
+
+
 ## Binds the screen to `game` and opens it in `screens`.
 func _open(game: Main, screens: ScreenManager) -> void:
 	_game = game
@@ -85,6 +93,13 @@ func _concerns(_changes: Dictionary) -> bool:
 func _on_changes_received(changes: Dictionary) -> void:
 	if _game != null and _concerns(changes):
 		_refresh()
+
+
+## Builds the next cards when the end of the list comes into view.
+func _on_scrolled(value: float) -> void:
+	var bar: VScrollBar = _scroll.get_v_scroll_bar()
+	if value + bar.page >= bar.max_value - GROW_MARGIN:
+		_list.grow()
 
 
 func _close() -> void:

@@ -7,6 +7,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Modifié
+- Inventaire : les objets identiques tiennent sur une carte « ×N » ; seules les cartes qui changent sont reconstruites, les longues listes sont construites par pages (T1.50).
 - Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
 
 ### Ajouté

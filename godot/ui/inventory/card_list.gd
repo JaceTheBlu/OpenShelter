@@ -1,0 +1,134 @@
+class_name CardList
+extends VBoxContainer
+## A list of cards identified by a key (docs/ROADMAP.md T1.50). A card is built again only when
+## its signature changes, and at most `PAGE` cards are built at first: `grow` builds the next
+## ones when the player reaches the end of the list, so a long list costs no more than a short
+## one to open (docs/PERFORMANCE.md § 6). No more than `BATCH` cards are built in one frame: the
+## others follow in the next frames, so no frame is long.
+
+## Cards built at once, and added by each `grow`.
+const PAGE: int = 50
+## Cards built in one frame (more than a screen shows).
+const BATCH: int = 6
+
+var _keys: Array = []
+## Per key, the card shown and the signature it was built with.
+var _cards: Dictionary = {}
+var _signatures: Dictionary = {}
+var _sign: Callable
+var _build: Callable
+var _limit: int = PAGE
+var _built: int = 0
+## Cards left to build in this frame.
+var _budget: int = BATCH
+
+
+func _init() -> void:
+	set_process(false)
+
+
+func _process(_delta: float) -> void:
+	_budget = BATCH
+	_sync()
+
+
+## Shows one card per key of `keys`, in order. `signature(key) -> String` tells what the card
+## shows; `build(key) -> Control` makes it.
+func show_cards(keys: Array, signature: Callable, build: Callable) -> void:
+	_keys = keys
+	_sign = signature
+	_build = build
+	_sync()
+
+
+## Removes every card and every other child, and goes back to the first page.
+func reset() -> void:
+	_keys = []
+	_limit = PAGE
+	_cards.clear()
+	_signatures.clear()
+	set_process(false)
+	ItemFormat.clear(self)
+
+
+## Builds the next page of cards; `false` if every card is already there.
+func grow() -> bool:
+	if _limit >= _keys.size():
+		return false
+	_limit += PAGE
+	_sync()
+	return true
+
+
+## Builds every card of the page at once (for the tests).
+func flush() -> void:
+	while is_processing():
+		_process(0.0)
+
+
+## Card of `key`, or `null` (for the tests).
+func card_of(key: Variant) -> Control:
+	return _cards.get(key)
+
+
+## Keys of the cards shown, in order (for the tests).
+func shown_keys() -> Array:
+	return _keys.slice(0, _limit)
+
+
+## Number of cards ever built (for the tests: an unchanged card is not built again).
+func built_count() -> int:
+	return _built
+
+
+func _sync() -> void:
+	var wanted: Array = shown_keys()
+	var kept: Dictionary = {}
+	for key: Variant in wanted:
+		kept[key] = true
+	for key: Variant in _cards.keys():
+		if not kept.has(key):
+			_drop(key)
+	# The other children (a message when the list is empty) go.
+	for child: Node in get_children():
+		if not child.has_meta("card"):
+			remove_child(child)
+			child.queue_free()
+	var index: int = 0
+	var pending: bool = false
+	for key: Variant in wanted:
+		var signature: String = _sign.call(key)
+		if _signatures.get(key) != signature:
+			if _budget > 0:
+				_budget -= 1
+				_make(key, signature)
+			else:
+				# Built in a next frame; a changed card stays as it was until then.
+				pending = true
+		var shown: Control = _cards.get(key)
+		if shown != null:
+			if shown.get_index() != index:
+				move_child(shown, index)
+			index += 1
+	# The budget comes back with the next frame.
+	set_process(pending or _budget < BATCH)
+
+
+func _make(key: Variant, signature: String) -> void:
+	_drop(key)
+	var card: Control = _build.call(key)
+	card.set_meta("card", true)
+	_cards[key] = card
+	_signatures[key] = signature
+	_built += 1
+	add_child(card)
+
+
+func _drop(key: Variant) -> void:
+	var card: Control = _cards.get(key)
+	if card == null:
+		return
+	_cards.erase(key)
+	_signatures.erase(key)
+	remove_child(card)
+	card.queue_free()
