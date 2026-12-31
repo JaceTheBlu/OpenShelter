@@ -73,6 +73,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Thème graphique unique de l'interface (bords arrondis, ombres, cibles tactiles), décor de l'abri redessiné, icônes de ressources et intérieurs de salles originaux générés par `tools/art.py` (T1.41).
 - Animations de l'interface : transitions d'écrans, chantier à la construction et à l'amélioration, résidents animés (marche, travail, réaction au lâcher), compteurs de ressources et chiffres flottants à la collecte (T1.42).
 - Effets visuels : particules d'incendie et de fumée, rats, impacts des pillards, étincelles sans énergie, scintillement de collecte, salle prête qui bat, alerte de pénurie encadrée (T1.43).
+- Sons et musique d'ambiance originaux, générés par `tools/make_sounds.py`, joués par l'autoload `Audio` (T1.44).
 
 ### Modifié
 - `openshelter-cli forbidden` ignore aussi `godot/android/` (modèle de build Android de Godot et sortie de Gradle) et `build/` (exports) (T1.28).

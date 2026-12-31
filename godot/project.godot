@@ -13,6 +13,7 @@ config/icon="res://icons/icon.png"
 [autoload]
 
 GameEvents="*res://game_events.gd"
+Audio="*res://audio/audio.gd"
 
 [debug]
 

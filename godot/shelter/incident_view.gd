@@ -37,6 +37,7 @@ func _init() -> void:
 	_animation.show_behind_parent = true
 	add_child(_animation)
 	add_child(_effect)
+	player.bus = &"Effects"
 	add_child(player)
 
 

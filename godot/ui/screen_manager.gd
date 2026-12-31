@@ -37,6 +37,7 @@ func open(screen: Control, modal: bool = true) -> void:
 		_fade(dim, 0.0, 1.0)
 	add_child(screen)
 	_stack.append(screen)
+	Audio.play("open")
 	_fade(screen, 0.0, 1.0)
 	_slide_in(screen)
 
@@ -51,6 +52,7 @@ func close(screen: Control) -> void:
 		_dims.erase(screen)
 		_fade_out(dim)
 	_fade_out(screen)
+	Audio.play("close")
 	screen_closed.emit(screen)
 
 

@@ -250,7 +250,7 @@ Exemple : `feat(production): add rush with failure chance`
 
 ## 8. Assets
 
-- Formats : PNG pour les sprites, OGG pour les sons, WOFF2 ou TTF pour les polices.
+- Formats : PNG pour les sprites, OGG (ou WAV, pour les sons générés : pas d'encodeur OGG sans dépendance) pour les sons, WOFF2 ou TTF pour les polices.
 - Nommage : `snake_case`, préfixe par catégorie (`room_generator_l1.png`, `sfx_fire_start.ogg`).
 - Chaque asset est listé dans `CREDITS.md` avec auteur, licence et source.
 - Placeholders : `python3 tools/make_placeholders.py [dossier_du_pack]` génère, à partir des données du pack, un rectangle de couleur unie avec son nom pour chaque sprite de salle, icône et effet d'incident (bibliothèque standard Python uniquement, sortie reproductible, CC0).
