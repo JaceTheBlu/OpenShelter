@@ -44,7 +44,28 @@ impl Registry {
         for content in contents {
             registry.add(content);
         }
+        registry.share_ids();
         Some(registry)
+    }
+
+    /// Makes the references to an aptitude (main aptitude of the rooms, aptitude of the
+    /// incidents, fortune aptitude) the copy held by the aptitude itself, so that the
+    /// systems find it among the aptitudes of a resident by a pointer comparison
+    /// ([`ContentId::is_same`]).
+    fn share_ids(&mut self) {
+        let aptitudes = &self.aptitudes;
+        let shared = |id: &mut ContentId| {
+            if let Some(def) = aptitudes.get(id) {
+                *id = def.id.clone();
+            }
+        };
+        for room in self.rooms.values_mut() {
+            room.aptitude.as_mut().map(shared);
+        }
+        for incident in self.incidents.values_mut() {
+            shared(&mut incident.resolve_aptitude);
+        }
+        self.rules.fortune_aptitude.as_mut().map(shared);
     }
 
     /// Adds the content of one pack.

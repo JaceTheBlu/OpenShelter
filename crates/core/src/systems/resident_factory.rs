@@ -1,10 +1,8 @@
 //! Creation of new residents (GAME_RULES § 3.2, phase 1: common residents only).
 
-use std::collections::BTreeMap;
-
 use crate::data::Registry;
 use crate::ids::ResidentId;
-use crate::model::{Resident, Sex};
+use crate::model::{AptitudeValues, Resident, Sex};
 use crate::rng::SimRng;
 use crate::state::GameState;
 use crate::units::Milli;
@@ -48,7 +46,7 @@ pub(crate) fn create(state: &mut GameState, registry: &Registry, rng: &mut SimRn
                 let low = COMMON_APTITUDE_MIN.max(bounds.base_min);
                 (low, COMMON_APTITUDE_MAX.min(bounds.base_max).max(low))
             });
-    let aptitudes: BTreeMap<_, _> = registry
+    let aptitudes: AptitudeValues = registry
         .aptitudes()
         .map(|aptitude| (aptitude.id.clone(), draw(rng, low, high)))
         .collect();

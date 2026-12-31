@@ -3,8 +3,11 @@
 //! A system is a module with a free `tick` function. It keeps no state of its own:
 //! everything lives in `GameState`.
 
+use std::collections::BTreeMap;
+
 use crate::data::Registry;
 use crate::events::SimEvent;
+use crate::ids::RoomId;
 use crate::rng::SimRng;
 use crate::state::GameState;
 use crate::units::{Milli, Ms};
@@ -40,6 +43,11 @@ pub(crate) struct TickContext<'a> {
     /// True during the offline progression (GAME_RULES § 8): automatic collections, no
     /// incident, no raid, no fight.
     pub offline: bool,
+    /// Offline: experience of the collections not yet given, by room; the offline
+    /// progression gives it at its end (`Simulation::catch_up`): nobody changes room
+    /// meanwhile and nothing reads the experience (docs/PERFORMANCE.md § 4.2, measured by
+    /// `bench_offline`). `None`: given at each collection.
+    pub offline_xp: Option<&'a mut BTreeMap<RoomId, u32>>,
 }
 
 /// Runs one step: every system, in the order of docs/ARCHITECTURE.md § 3.3.

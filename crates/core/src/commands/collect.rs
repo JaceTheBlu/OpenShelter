@@ -1,10 +1,11 @@
 //! `Collect`: takes the production of a ready room (GAME_RULES § 4.2 and § 4.3).
 
 use crate::data::Registry;
+use crate::data::defs::ProductionDef;
 use crate::error::CommandError;
 use crate::events::SimEvent;
-use crate::ids::RoomId;
-use crate::model::RoomState;
+use crate::ids::{ContentId, RoomId};
+use crate::model::{Room, RoomState};
 use crate::queries;
 use crate::state::GameState;
 use crate::systems::TickContext;
@@ -32,43 +33,97 @@ pub(crate) fn validate(
 /// Adds `output(level) × modules` to the stock (capped, the rest is lost), draws the bonus
 /// currency, gives `xp_per_collect` to each resident present and starts a new cycle.
 pub(crate) fn execute(ctx: &mut TickContext<'_>, room: RoomId) {
-    let Some(instance) = ctx.state.room(room) else {
+    let registry = ctx.registry;
+    let Some(production) = ctx
+        .state
+        .room(room)
+        .and_then(|instance| registry.room(instance.def()))
+        .and_then(|def| def.production.as_ref())
+    else {
         return;
     };
-    let Some(def) = ctx.registry.room(instance.def()) else {
+    let Some(output) = ctx
+        .state
+        .room(room)
+        .map(|instance| Output::of(production, instance))
+    else {
         return;
     };
-    let Some(production) = def.production.as_ref() else {
-        return;
-    };
-    let level = instance.level();
-    let output = production.output.get(level).copied().unwrap_or_default();
-    let produced = output * i64::from(instance.modules());
-    let resource = production.resource.clone();
-    let bonus_cells = production
-        .bonus_cells
-        .get(level)
-        .copied()
-        .unwrap_or_default();
-    let chance = bonus_chance(ctx.state, ctx.registry, room);
-    let bonus = if ctx.rng.roll_bp(chance) {
-        bonus_cells
-    } else {
-        Milli::ZERO
-    };
-    let amount = ctx.state.store(&resource, produced);
-    ctx.state.earn(ctx.registry, bonus);
-    let xp = ctx.registry.rules().xp_per_collect;
-    ctx.state.give_xp(room, xp);
+    let chance = bonus_chance(ctx.state, registry, room);
+    take_output(ctx, room, &output, 1, chance);
+    ctx.state.give_xp(room, registry.rules().xp_per_collect);
     restart(ctx, room);
-    ctx.events.push(SimEvent::ProductionCollected {
-        room,
-        resource: resource.clone(),
-        amount,
-        bonus,
-    });
-    if amount < produced {
-        ctx.events.push(SimEvent::StorageFull { resource });
+}
+
+/// The collection of `output` without the experience and the new cycle, `times` times in
+/// a row: the offline progression collects every cycle completed during a coarse step
+/// (GAME_RULES § 8), then sets the cycle in progress and gives the experience itself.
+/// Same stocks and random draws as `times` collections: the residents do not change
+/// between them, so the bonus chance `chance` (see [`bonus_chance`]) is computed once and
+/// each collection draws its bonus in turn; the outputs are stored together (one event for
+/// all of them), which gives the same stock since storing never lowers it. If the room
+/// produces the currency itself, the bonus of a collection may fill the storage before the
+/// next output: the collections are then applied one by one (docs/PERFORMANCE.md § 4.2,
+/// measured by `bench_offline`).
+pub(crate) fn take_output(
+    ctx: &mut TickContext<'_>,
+    room: RoomId,
+    output: &Output<'_>,
+    times: u32,
+    chance: Bp,
+) {
+    let (resource, produced, bonus_cells) = (output.resource, output.produced, output.bonus_cells);
+    let one_by_one = resource == &ctx.registry.rules().currency;
+    let (batches, per_batch) = if one_by_one { (times, 1) } else { (1, times) };
+    for _ in 0..batches {
+        let mut bonus = Milli::ZERO;
+        for _ in 0..per_batch {
+            if ctx.rng.roll_bp(chance) {
+                bonus += bonus_cells;
+            }
+        }
+        let output = produced * i64::from(per_batch);
+        let amount = ctx.state.store(resource, output);
+        ctx.state.earn(ctx.registry, bonus);
+        ctx.events.push(SimEvent::ProductionCollected {
+            room,
+            resource: resource.clone(),
+            amount,
+            bonus,
+        });
+        // Offline the events only feed the report, which does not read this one.
+        if amount < output && !ctx.offline {
+            ctx.events.push(SimEvent::StorageFull {
+                resource: resource.clone(),
+            });
+        }
+    }
+}
+
+/// What one collection of a room gives (GAME_RULES § 4.2 and § 4.3).
+pub(crate) struct Output<'a> {
+    /// Resource produced.
+    pub resource: &'a ContentId,
+    /// `output(level) × modules`.
+    pub produced: Milli,
+    /// Bonus currency of the level, if drawn.
+    pub bonus_cells: Milli,
+}
+
+impl<'a> Output<'a> {
+    /// A collection of `room`, whose production is `production`.
+    pub(crate) fn of(production: &'a ProductionDef, room: &Room) -> Self {
+        let level = room.level();
+        let output = production.output.get(level).copied().unwrap_or_default();
+        Self {
+            resource: &production.resource,
+            produced: output * i64::from(room.modules()),
+            bonus_cells: production
+                .bonus_cells
+                .get(level)
+                .copied()
+                .unwrap_or_default(),
+        }
     }
 }
 
@@ -77,6 +132,12 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, room: RoomId) {
 /// `Σ fortune × 100 / residents` (rounded down). 0 without resident.
 pub(crate) fn bonus_chance(state: &GameState, registry: &Registry, room: RoomId) -> Bp {
     let (fortune, present) = queries::fortune_of(state, registry, room);
+    chance_of(fortune, present)
+}
+
+/// Bonus chance for residents whose effective fortunes add up to `fortune`, `present` of
+/// them (see [`bonus_chance`]).
+pub(crate) fn chance_of(fortune: u64, present: u64) -> Bp {
     let chance = fortune
         .saturating_mul(BONUS_CHANCE_PER_FORTUNE)
         .checked_div(present)

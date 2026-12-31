@@ -13,5 +13,6 @@ mod room;
 pub use elevator::Elevator;
 pub use grid::{Cell, Grid, Occupant};
 pub use incident::{Incident, IncidentOrigin, Raid};
-pub use resident::{Resident, Sex};
+pub(crate) use resident::effective_value;
+pub use resident::{AptitudeValues, Resident, Sex};
 pub use room::{MAX_MODULES, MODULE_COLUMNS, Room, RoomState};

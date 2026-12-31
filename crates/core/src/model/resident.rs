@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::data::defs::AptitudeBounds;
 use crate::ids::{ContentId, ResidentId, RoomId};
@@ -34,7 +34,7 @@ pub struct Resident {
     pub(crate) level: u8,
     pub(crate) xp: u32,
     /// Base value of each aptitude, by identifier.
-    pub(crate) aptitudes: BTreeMap<ContentId, u32>,
+    pub(crate) aptitudes: AptitudeValues,
     /// Morale, 0 to 100 (GAME_RULES § 3.4).
     pub(crate) morale: u8,
     /// Health, in milli-points.
@@ -43,6 +43,107 @@ pub struct Resident {
     pub(crate) radiation: Milli,
     /// Room the resident works in; `None`: waiting in the entrance (GAME_RULES § 3.3).
     pub(crate) room: Option<RoomId>,
+}
+
+/// Base value of each aptitude of a resident, sorted by identifier, at most one per
+/// aptitude. Saved as a JSON object, exactly like a `BTreeMap`; held in a sorted `Vec`
+/// because the systems read it at each step and a pack has few aptitudes
+/// (docs/PERFORMANCE.md § 4.7, measured by `bench_offline`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct AptitudeValues(Vec<(ContentId, u32)>);
+
+impl AptitudeValues {
+    /// Base value of `aptitude`, if the resident has it.
+    #[must_use]
+    pub fn get(&self, aptitude: &ContentId) -> Option<u32> {
+        // The copy shared with the registry first (pointer comparison), then by text.
+        self.0
+            .iter()
+            .find(|(id, _)| id.is_same(aptitude))
+            .or_else(|| self.0.iter().find(|(id, _)| id == aptitude))
+            .map(|&(_, value)| value)
+    }
+
+    /// Replaces each identifier by the copy `shared` gives (same text), if any.
+    pub(crate) fn share_ids<'a>(&mut self, shared: impl Fn(&ContentId) -> Option<&'a ContentId>) {
+        for (id, _) in &mut self.0 {
+            if let Some(copy) = shared(id) {
+                *id = copy.clone();
+            }
+        }
+    }
+
+    /// Test only: sets the base value of `aptitude`; returns the previous one.
+    #[cfg(test)]
+    pub(crate) fn insert(&mut self, aptitude: ContentId, value: u32) -> Option<u32> {
+        match self.0.binary_search_by(|(id, _)| id.cmp(&aptitude)) {
+            Ok(index) => self
+                .0
+                .get_mut(index)
+                .map(|entry| std::mem::replace(&mut entry.1, value)),
+            Err(index) => {
+                self.0.insert(index, (aptitude, value));
+                None
+            }
+        }
+    }
+
+    /// Number of aptitudes.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    /// True if the resident has no aptitude.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// Every aptitude and its base value, sorted by identifier.
+    pub fn iter(&self) -> impl Iterator<Item = (&ContentId, &u32)> {
+        self.0.iter().map(|(id, value)| (id, value))
+    }
+
+    /// Every aptitude and its base value, sorted by identifier, as a slice.
+    pub(crate) fn as_slice(&self) -> &[(ContentId, u32)] {
+        &self.0
+    }
+
+    /// Every base value, sorted by aptitude identifier.
+    pub fn values(&self) -> impl Iterator<Item = &u32> {
+        self.0.iter().map(|(_, value)| value)
+    }
+}
+
+impl FromIterator<(ContentId, u32)> for AptitudeValues {
+    /// Same result as collecting into a `BTreeMap`: sorted, the last value of an
+    /// identifier wins.
+    fn from_iter<I: IntoIterator<Item = (ContentId, u32)>>(iter: I) -> Self {
+        let map: BTreeMap<ContentId, u32> = iter.into_iter().collect();
+        Self(map.into_iter().collect())
+    }
+}
+
+impl Serialize for AptitudeValues {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.collect_map(self.iter())
+    }
+}
+
+impl<'de> Deserialize<'de> for AptitudeValues {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let map = BTreeMap::<ContentId, u32>::deserialize(deserializer)?;
+        Ok(map.into_iter().collect())
+    }
+}
+
+/// Effective value of an aptitude whose base value is `base` (see
+/// [`Resident::effective_aptitude`]).
+pub(crate) fn effective_value(base: u32, bounds: &AptitudeBounds) -> u32 {
+    let base = base.clamp(bounds.base_min, bounds.base_max);
+    let bonus: u32 = 0;
+    base.saturating_add(bonus.min(bounds.bonus_max))
 }
 
 impl Resident {
@@ -85,7 +186,7 @@ impl Resident {
     /// Base value of `aptitude` (0 if the resident has none for it).
     #[must_use]
     pub fn base_aptitude(&self, aptitude: &ContentId) -> u32 {
-        self.aptitudes.get(aptitude).copied().unwrap_or(0)
+        self.aptitudes.get(aptitude).unwrap_or(0)
     }
 
     /// Effective value of `aptitude` (GAME_RULES § 3.1): base value bounded to
@@ -93,11 +194,12 @@ impl Resident {
     /// is 0 until the equipment of phase 3.
     #[must_use]
     pub fn effective_aptitude(&self, aptitude: &ContentId, bounds: &AptitudeBounds) -> u32 {
-        let base = self
-            .base_aptitude(aptitude)
-            .clamp(bounds.base_min, bounds.base_max);
-        let bonus: u32 = 0;
-        base.saturating_add(bonus.min(bounds.bonus_max))
+        effective_value(self.base_aptitude(aptitude), bounds)
+    }
+
+    /// Base value of each aptitude, sorted by identifier.
+    pub(crate) const fn aptitudes(&self) -> &AptitudeValues {
+        &self.aptitudes
     }
 
     /// Morale, 0 to 100.

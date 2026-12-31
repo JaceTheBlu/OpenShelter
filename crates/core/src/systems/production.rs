@@ -6,10 +6,10 @@
 use crate::commands::collect;
 use crate::constants::MIN_CYCLE;
 use crate::data::Registry;
-use crate::data::defs::ProductionDef;
+use crate::data::defs::{AptitudeBounds, ProductionDef};
 use crate::events::SimEvent;
-use crate::ids::RoomId;
-use crate::model::{Room, RoomState};
+use crate::ids::{ContentId, RoomId};
+use crate::model::{Resident, Room, RoomState};
 use crate::state::GameState;
 use crate::systems::TickContext;
 use crate::units::{Bp, Ms};
@@ -19,11 +19,20 @@ const CYCLE_PERCENT: u64 = 100;
 
 /// Advances the cycle of every production room by one step.
 pub(crate) fn tick(ctx: &mut TickContext<'_>) {
+    let registry = ctx.registry;
+    // Offline the residents are read once per room for the cycle and the bonus chance
+    // (docs/PERFORMANCE.md § 4.2, measured by `bench_offline`).
+    let fortune = if ctx.offline {
+        registry.rules().fortune_aptitude.as_ref()
+    } else {
+        None
+    };
     let rooms: Vec<RoomId> = ctx.state.rooms.keys().copied().collect();
     for room in rooms {
-        let Some(cycle) = running_cycle(ctx.state, ctx.registry, room) else {
+        let Some(running) = running_cycle(ctx.state, registry, room, fortune) else {
             continue;
         };
+        let cycle = running.cycle;
         let Some(instance) = ctx.state.rooms.get_mut(&room) else {
             continue;
         };
@@ -38,7 +47,15 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
             RoomState::Ready => continue,
         } + ctx.step;
         if ctx.offline {
-            collect_offline(ctx, room, elapsed, cycle);
+            let output = collect::Output::of(running.production, instance);
+            // Offline (GAME_RULES § 8): every cycle completed by `elapsed` is collected
+            // (several in one coarse step if the cycle is short), the time beyond a
+            // completed cycle counting for the next one.
+            let (times, elapsed) = completed_cycles(elapsed, cycle);
+            instance.state = RoomState::Producing { elapsed, cycle };
+            if times > 0 {
+                collect_offline(ctx, room, &output, times, &running.crew);
+            }
         } else if elapsed >= cycle {
             instance.state = RoomState::Ready;
             ctx.events.push(SimEvent::RoomReady { room });
@@ -48,37 +65,81 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     }
 }
 
-/// Offline (GAME_RULES § 8): collects every cycle completed by `elapsed` (several in one
-/// coarse step if the cycle is short), the time beyond a completed cycle counting for the
-/// next one, then keeps the progress of the cycle in progress.
-fn collect_offline(ctx: &mut TickContext<'_>, room: RoomId, mut elapsed: Ms, mut cycle: Ms) {
-    while elapsed >= cycle {
-        elapsed -= cycle;
-        collect::execute(ctx, room);
-        // The collection restarted the cycle with the current residents.
-        let Some(RoomState::Producing { cycle: next, .. }) = ctx.state.room(room).map(Room::state)
-        else {
-            return;
-        };
-        cycle = next;
-    }
-    if let Some(instance) = ctx.state.rooms.get_mut(&room) {
-        instance.state = RoomState::Producing { elapsed, cycle };
+/// Number of cycles of `cycle` completed by `elapsed`, and the progress of the next one.
+fn completed_cycles(elapsed: Ms, cycle: Ms) -> (u32, Ms) {
+    // `cycle` is at least MIN_CYCLE, never 0.
+    let completed = elapsed
+        .as_millis()
+        .checked_div(cycle.as_millis())
+        .unwrap_or(0);
+    let rest = elapsed
+        .as_millis()
+        .checked_rem(cycle.as_millis())
+        .unwrap_or(0);
+    (
+        u32::try_from(completed).unwrap_or(u32::MAX),
+        Ms::from_millis(rest),
+    )
+}
+
+/// Offline: `times` collections of `room` in a row (the residents do not change during the
+/// step). Their experience is kept in `TickContext::offline_xp` if the caller gives one
+/// (given at the end of the offline progression), else given at once.
+fn collect_offline(
+    ctx: &mut TickContext<'_>,
+    room: RoomId,
+    output: &collect::Output<'_>,
+    times: u32,
+    crew: &Crew,
+) {
+    let chance = collect::chance_of(crew.fortune, crew.present);
+    collect::take_output(ctx, room, output, times, chance);
+    let xp = ctx.registry.rules().xp_per_collect.saturating_mul(times);
+    match ctx.offline_xp.as_deref_mut() {
+        Some(pending) => {
+            let total = pending.entry(room).or_insert(0);
+            *total = total.saturating_add(xp);
+        }
+        None => ctx.state.give_xp(room, xp),
     }
 }
 
-/// Duration of the cycle of `room` if it advances during this step: a production room,
-/// enabled (GAME_RULES § 2.4), with at least one resident and no incident that blocks the
-/// production (§ 6.2). `None` otherwise (the cycle is paused).
-fn running_cycle(state: &GameState, registry: &Registry, room: RoomId) -> Option<Ms> {
+/// A production room whose cycle advances during this step.
+struct Running<'a> {
+    /// Duration of its cycle.
+    cycle: Ms,
+    /// Its residents.
+    crew: Crew,
+    /// Its production.
+    production: &'a ProductionDef,
+}
+
+/// `room` if its cycle advances during this step: a production room, enabled (GAME_RULES
+/// § 2.4), with at least one resident and no incident that blocks the production (§ 6.2);
+/// the fortunes of its residents are added up if `fortune` is the fortune aptitude.
+/// `None` otherwise (the cycle is paused).
+fn running_cycle<'a>(
+    state: &GameState,
+    registry: &'a Registry,
+    room: RoomId,
+    fortune: Option<&ContentId>,
+) -> Option<Running<'a>> {
     let instance = state.room(room)?;
-    if instance.residents().is_empty()
-        || !instance.is_powered()
-        || is_blocked_by_incident(state, registry, room)
-    {
+    if instance.residents().is_empty() || !instance.is_powered() {
         return None;
     }
-    current_cycle(state, registry, instance)
+    let def = registry.room(instance.def())?;
+    let production = def.production.as_ref()?;
+    if is_blocked_by_incident(state, registry, room) {
+        return None;
+    }
+    let bounds = registry.aptitude_bounds();
+    let crew = Crew::of(state, instance, def.aptitude.as_ref(), fortune, bounds);
+    Some(Running {
+        cycle: cycle_of(production, instance, &crew)?,
+        crew,
+        production,
+    })
 }
 
 /// True if an incident in progress in `room` pauses its production (`blocks_production`,
@@ -95,22 +156,71 @@ pub(crate) fn is_blocked_by_incident(state: &GameState, registry: &Registry, roo
 pub(crate) fn current_cycle(state: &GameState, registry: &Registry, room: &Room) -> Option<Ms> {
     let def = registry.room(room.def())?;
     let production = def.production.as_ref()?;
-    let base = *production.base_cycle.get(room.level())?;
     let bounds = registry.aptitude_bounds();
-    let mut aptitude_sum: u64 = 0;
-    let mut morale_sum: u64 = 0;
-    let mut present: u64 = 0;
-    for resident in room.residents().iter().filter_map(|id| state.resident(*id)) {
-        if let (Some(aptitude), Some(bounds)) = (&def.aptitude, bounds) {
-            let value = resident.effective_aptitude(aptitude, bounds);
-            aptitude_sum = aptitude_sum.saturating_add(u64::from(value));
-        }
-        morale_sum = morale_sum.saturating_add(u64::from(resident.morale_factor().as_bp()));
-        present = present.saturating_add(1);
-    }
-    let morale = morale_sum.checked_div(present).unwrap_or(0);
+    let crew = Crew::of(state, room, def.aptitude.as_ref(), None, bounds);
+    cycle_of(production, room, &crew)
+}
+
+/// Duration of a cycle of `room` worked by `crew` (GAME_RULES § 4.1); `None` if
+/// `production` has no cycle for the level of the room.
+fn cycle_of(production: &ProductionDef, room: &Room, crew: &Crew) -> Option<Ms> {
+    let base = *production.base_cycle.get(room.level())?;
+    let morale = crew.morale.checked_div(crew.present).unwrap_or(0);
     let morale = Bp::from_bp(u32::try_from(morale).unwrap_or(u32::MAX));
-    Some(cycle_duration(base, aptitude_sum, production, morale))
+    Some(cycle_duration(base, crew.aptitude, production, morale))
+}
+
+/// The residents present in a room: sums read in one pass.
+#[derive(Debug, Default)]
+struct Crew {
+    /// Effective main aptitudes.
+    aptitude: u64,
+    /// Morale factors, in basis points.
+    morale: u64,
+    /// Effective fortunes (0 unless asked for).
+    fortune: u64,
+    /// Residents present.
+    present: u64,
+}
+
+impl Crew {
+    /// The residents of `room`: their effective `main` aptitude, and their fortune if
+    /// `fortune` is the fortune aptitude.
+    fn of(
+        state: &GameState,
+        room: &Room,
+        main: Option<&ContentId>,
+        fortune: Option<&ContentId>,
+        bounds: Option<&AptitudeBounds>,
+    ) -> Self {
+        let mut crew = Self::default();
+        for resident in room.residents().iter().filter_map(|id| state.resident(*id)) {
+            crew.add(resident, main, fortune, bounds);
+        }
+        crew
+    }
+
+    fn add(
+        &mut self,
+        resident: &Resident,
+        main: Option<&ContentId>,
+        fortune: Option<&ContentId>,
+        bounds: Option<&AptitudeBounds>,
+    ) {
+        if let Some(bounds) = bounds {
+            if let Some(aptitude) = main {
+                let value = resident.effective_aptitude(aptitude, bounds);
+                self.aptitude = self.aptitude.saturating_add(u64::from(value));
+            }
+            if let Some(fortune) = fortune {
+                let value = resident.effective_aptitude(fortune, bounds);
+                self.fortune = self.fortune.saturating_add(u64::from(value));
+            }
+        }
+        let factor = u64::from(resident.morale_factor().as_bp());
+        self.morale = self.morale.saturating_add(factor);
+        self.present = self.present.saturating_add(1);
+    }
 }
 
 /// `cycle_ms = base_cycle_ms × 100 / (100 + aptitude_sum × aptitude_weight × morale)`
