@@ -33,12 +33,12 @@ Format :
 - Reporté dans :
 
 ## Q-002 — Collecte manuelle ou automatique en jeu actif
-- Statut : open
+- Statut : answered
 - Posée par : initialisation (2026-12-30)
 - Contexte : `GAME_RULES.md` § 4.3 impose la collecte manuelle (parité). Faut-il une option d'accessibilité de collecte automatique dès la phase 1 ?
 - Options envisagées : A. Manuelle uniquement (parité stricte) / B. Option dans les paramètres, désactivée par défaut
-- Réponse :
-- Reporté dans :
+- Réponse : A (T5.00). En jeu actif, la collecte automatique est une mécanique gagnée en jeu : les robots de service collectent leur étage (phase 5). Hors ligne, la collecte reste automatique (§ 8).
+- Reporté dans : `docs/GAME_RULES.md` § 12.2
 
 ## Q-004 — Valeur par défaut de `production.bonus_cells`
 - Statut : open
@@ -180,3 +180,20 @@ Format :
 - Options envisagées : confirmer, ou fixer d'autres valeurs (seuil du rapport, pause de la simulation, seuil d'alerte des ressources, plusieurs emplacements de sauvegarde).
 - Réponse :
 - Reporté dans :
+
+## Q-041 — Apparence des résidents (coiffure, couleurs)
+- Statut : open
+- Posée par : T5.00 (2026-12-31)
+- Contexte : le jeu de référence permet de changer l'apparence d'un résident dans une salle dédiée (coiffure, couleurs), sans effet de règle. `docs/PARITY.md` n'a pas de ligne pour cette mécanique, et les résidents du pack `base` sont des placeholders géométriques. T5.00 ne l'a pas spécifiée.
+- Options envisagées : A. Ajouter une ligne de parité en phase 5 (salle d'apparence, champ `appearance` du résident, sprites par calque dans les packs) / B. Hors parité jusqu'au pack définitif de l'étape 3
+- Réponse :
+- Reporté dans :
+
+## Q-042 — Dates des saisons et hémisphère
+- Statut : open
+- Posée par : T5.00 (2026-12-31)
+- Contexte : `docs/GAME_RULES.md` § 12.8 date les saisons du pack `base` (récoltes en octobre, nuit la plus longue en décembre, printemps en mars) pour l'hémisphère nord, à partir de la date locale envoyée par Godot. Dans l'hémisphère sud, ces saisons tombent à contre-temps.
+- Options envisagées : A. Dates fixes pour tous (choix appliqué) / B. Réglage de l'interface qui décale la date envoyée de six mois / C. Saisons doublées dans le pack (une par hémisphère) et réglage qui choisit
+- Réponse :
+- Reporté dans :
+

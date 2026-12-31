@@ -100,3 +100,12 @@ Addons Godot : GUT uniquement. Outils : `cargo-deny`, `cargo-llvm-cov`, `cargo-n
   - Au lancement d'un jeu exporté (fonctionnalité `template`) qui contient `res://packs/packs_hash.txt`, `main.gd` appelle `PackInstaller.install()` (`godot/platform/pack_installer.gd`) : si `user://packs` n'existe pas ou n'a pas la même empreinte, il est remplacé par une copie de `res://packs` (sans les `.import`, empreinte écrite en dernier : une copie interrompue est refaite). Le pont reçoit le chemin absolu `ProjectSettings.globalize_path("user://packs")`.
   - Dans l'éditeur et sur PC depuis les sources, rien ne change : `res://../packs`.
   - Le core ne change pas (`std::fs` sur un vrai dossier).
+
+## ADR-013 — Notifications locales sur mobile
+- **Statut :** proposed (posé par T5.00 ; à valider par un humain avant T5.19)
+- **Contexte :** la parité demande des notifications du système quand le jeu est en arrière-plan (P-409 : production prête, explorateur rentré…). Le core fournit seulement la prévision (`notification_forecast`, `docs/GAME_RULES.md` § 12.9), sans horloge ni accès au système. Godot 4.8 n'a pas d'API de notifications locales sur Android : il faut un greffon Android (code Java ou Kotlin appelé par `Engine.get_singleton`), donc une nouvelle dépendance (`CLAUDE.md` § 2.6).
+- **Options :**
+  1. écrire un petit greffon Android dans le dépôt (`godot/android/plugins/notifications/`, `AlarmManager` et `NotificationManager`, licence du projet), sans dépendance tierce ; desktop : aucune notification (le jeu tourne) ;
+  2. utiliser un greffon communautaire publié (licence MIT ou compatible), figé par version, listé dans ADR-011 ;
+  3. pas de notifications (P-409 hors parité).
+- **Proposition :** option 1 (pas de code tiers, surface minimale : programmer et annuler des notifications à un délai donné, demander la permission `POST_NOTIFICATIONS` d'Android 13 et plus). La partie core et pont (T5.13, T5.16) ne dépend pas de cette décision ; seule T5.19 l'attend.

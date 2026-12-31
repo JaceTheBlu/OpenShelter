@@ -835,7 +835,7 @@ Un explorateur à 0 tombe (`ResidentDied`, `place: outside`), l'expédition pass
 | `BuildRoom` (complétée) | … `room_limit_reached` après `room_locked` | inchangés |
 | `ReviveResident` (complétée) | inchangées ; un tombé dehors rentre (§ 11.0) | `ResidentRevived` |
 
-Événements des systèmes : `ExplorerFell`, `ExplorerReturned`, `CombatEnded { team, victory }`, `CriticalReady`, `QuestCompleted`, `QuestFailed`, `QuestRoomReached { team, room }`.
+Événements des systèmes : `ExplorerFell`, `ExplorerReturned`, `CombatEnded { team, victory, enemies }` (`enemies` : ennemis vaincus de la salle), `CriticalReady`, `QuestCompleted`, `QuestFailed`, `QuestRoomReached { team, room }` ; en phase 5 (compteurs, § 12.4), `ExplorationRoundPlayed { resident, victory }` à chaque tour joué.
 
 ### 11.11 Sauvegarde (`save_version` 4)
 
@@ -889,6 +889,210 @@ Quêtes :
 | `base:rail_yard` | Les wagons oubliés | gare | 3 | bureau 2, population 30 | 2 maraudeurs ; 3 rampeurs ; 1 rôdeur ; 2 maraudeurs | 1 200 piles, 300 XP, plan `carbine` | non |
 | `base:dam_gates` | Les vannes du barrage | barrage | 3 | bureau 3, population 40, `sealed_depot`, `rail_yard` | 2 rôdeurs ; 3 maraudeurs ; dialogue (vigueur 10 : dégâts 10 sinon) ; 2 rôdeurs ; 1 chef de bande + 2 maraudeurs | 3 000 piles, 800 XP, plan `storm_lance`, 3 accélérateurs | non |
 
-## 12. Phase 5 — Compléments — À SPÉCIFIER
+## 12. Phase 5 — Compléments — SPÉCIFIÉ
 
-À compléter : animaux (types, bonus, rareté), robots de service (récolte automatique d'un étage, exploration), caisses de ravitaillement (tables de tirage), objectifs quotidiens (catalogue, récompenses), mode Survie (règles), events saisonniers (thèmes), visiteur rare (apparition, récompense), thèmes de salles, améliorations de la porte, succès.
+Animaux, robots de service, caisses, objectifs et succès, mode Survie, visiteur rare, améliorations de la porte, saisons, notifications. **Rien ne s'achète** : tout ce qui se gagne ici vient du jeu (objectifs, quêtes, butin, saisons, visiteur). Règles communes : § 9.0. Format : `docs/DATA_FORMAT.md` § 15.
+
+### 12.1 Animaux (P-401)
+
+- Un animal est un objet de genre `pet` (§ 10.1) avec un bonus : `pet: { bonus, value: [min, max] }` (fractions). À la réception, la valeur est tirée une fois (`range(min, max + 1)` en `Bp`) et gardée par l'instance (`Item::bonus`). Un animal rangé compte dans l'inventaire.
+- Un résident adulte a au plus un animal : emplacement `pet` (`EquipItem`, `UnequipItem { slot: pet }`, mêmes règles que § 10.3). `ScrapItem` sur un animal le relâche (sa `scrap_value`, 0 dans `base`).
+- Effets de l'animal d'un résident, avec `v` sa valeur (`Bp`) ; un multiplicateur `(10 000 + v) / 10 000` ou un diviseur `10 000 / (10 000 + v)` est appliqué au point indiqué, arrondi comme la valeur qu'il modifie (§ 0) :
+
+| `bonus` | Effet | Point d'application |
+|---|---|---|
+| `xp_gain` | × | montant de `grant_xp` (§ 9.1) |
+| `max_health` | × | `gain_sante` du passage de niveau (§ 9.1) |
+| `production_speed` | ÷ | durée du cycle de sa salle (§ 4.1), avec `v_moyen` = Σ `v` de ce bonus des résidents présents / résidents présents (vers le bas) ; minimum 1 000 ms gardé |
+| `crafting_speed` | ÷ | durée du chantier de son atelier (§ 10.5), même moyenne |
+| `training_speed` | ÷ | `duree_point` (§ 9.3) |
+| `damage` | × | dégâts infligés : incident (§ 6.2), exploration (§ 11.3.1), quête (§ 11.8) |
+| `damage_resist` | ÷ | dégâts reçus : incident, exploration, quête |
+| `explore_find` | × | `trouvaille_ajustee` (§ 11.3) |
+| `explore_cells` | × | piles trouvées par tour (§ 11.3) |
+| `return_speed` | ÷ | `duree_retour` (§ 11.4) |
+| `radiation_resist` | ÷ | radiation reçue : soif (§ 2.4), tours d'exploration (§ 11.3) |
+| `child_rarity` | × | poids des raretés de rang ≥ 1 d'un enfant (§ 9.4) ; `v` = le plus grand entre l'animal de la mère à la naissance et celui du père au début de la grossesse (gardé par `Pregnancy::father_pet_bonus`) |
+
+- Sources : caisse d'animal (§ 12.3), butin (`item_rarity` de genre `pet`), récompenses.
+
+### 12.2 Robots de service (P-402)
+
+- Un robot (`robots/<id>.json`) a : santé, période de collecte, dégâts par seconde contre les incidents, coût de réparation, exploration (piles par tour, durée maximale). Instances : `GameState::robots: BTreeMap<RobotId, Robot { def, health, place }>` (`RobotId` du compteur `next_id`). Au plus `rules.robots.max_count` robots ; un robot reçu au-delà est converti en `robot_fallback_cells` piles.
+- `place` : `idle` (rangé, hors inventaire), `floor(n)` (au plus un robot par étage), `exploring { started, rounds, cells, phase }`, `broken`.
+- `PlaceRobot { robot, floor }` (`floor: null` : ranger) ; `SendRobot { robot }`, `RecallRobot { robot }` ; `RepairRobot { robot }` (coût `repair_cost`, santé pleine, place `idle`).
+- **Collecte** (emplacement 3, sous-étape `robots`, en jeu seulement : hors ligne la collecte est déjà automatique) : toutes les `collect_interval_seconds` (contrôle périodique de § 9.0), chaque robot placé collecte **une** salle de son étage, la salle prête de colonne la plus petite, comme `Collect` (`take_output` : bonus de monnaie tiré, expérience des résidents présents). Événement `ProductionCollected` habituel.
+- **Incidents** (emplacement 9 `combat`, une fois par seconde, après les résidents) : un robot placé dont l'étage a une salle en incident combat dans la plus à gauche : il inflige `combat_dps` (même s'il n'y a aucun résident) et reçoit `damage_per_second` de l'incident (× mode, § 12.5). À 0, il est cassé (`broken`, événement `RobotBroken { robot }`). Un robot ne gagne pas d'expérience et ne compte pas dans la population.
+- **Exploration** : comme § 11.3, mais un tour ne fait que ramasser `range(cells[0], cells[1] + 1)` piles (aucune rencontre, pas de radiation). Au bout de `max_hours`, le robot rentre seul (`returning`, durée `max_hours × return_ratio`) ; `RecallRobot` le fait rentrer avant (durée de § 11.4). À l'arrivée, les piles vont au stock, le robot est `idle`. Hors ligne compris.
+
+### 12.3 Caisses (P-403)
+
+- Une caisse (`crates/<id>.json`) a un nombre de cartes `cards`, une table de butin et une garantie facultative `{ min_rank, table }`. `GameState::crates` compte les caisses possédées par type.
+- Recevoir une caisse (objectif, succès, quête, saison, visiteur, butin `crate`) : `crates[type] += count`, événement `CrateReceived { crate, count, source }`.
+- `OpenCrate { crate }` : `cards` tirages de la table (fortune 0, § 11.2) ; si aucune carte n'a un résultat de rang ≥ `min_rank`, la dernière carte est retirée dans la table de garantie. Les résultats sont donnés aussitôt : ressources plafonnées, objets et animaux par `receive`, plans par `grant_plan`, résidents par `arrive(crate, rareté de l'entrée)` (sans place : `resident_fallback_cells` piles), robots (limite : piles), caisses (ajoutées, pas ouvertes). Événement `CrateOpened { crate, cards }` (résultats dans l'ordre des cartes).
+
+### 12.4 Objectifs et succès (P-404, P-410)
+
+**Compteurs.** `GameState::stats: BTreeMap<StatKey, u64>` compte, depuis le début de la partie, ce que mesurent les objectifs. Une clé est un genre, éventuellement précisé par un identifiant (`rooms_built` et `rooms_built:base:kitchen` augmentent ensemble). Les compteurs sont mis à jour à partir des événements :
+
+| Genre | Événement | Augmente de |
+|---|---|---|
+| `collected:<ressource>` | `ProductionCollected` | quantité ajoutée au stock, en unités (vers le bas) |
+| `rooms_built[:<type>]` | `RoomBuilt` | 1 |
+| `rooms_upgraded[:<type>]` | `RoomUpgraded` | 1 |
+| `incidents_resolved[:<type>]` | `IncidentResolved` | 1 |
+| `rushes_succeeded` | `RushSucceeded` | 1 |
+| `level_ups` | `ResidentLeveledUp` | 1 |
+| `arrivals[:<source>]` | `ResidentArrived` | 1 |
+| `aptitude_points[:<aptitude>]` | `AptitudeTrained` | 1 |
+| `medkits_used` | `MedkitUsed` | 1 |
+| `revives` | `ResidentRevived` | 1 |
+| `items_crafted` | `CraftCollected` | 1 |
+| `items_scrapped` | `ItemScrapped` | 1 |
+| `explore_rounds` | `ExplorationRoundPlayed { resident, victory }` (un par tour joué, § 11.3) | 1 |
+| `enemies_defeated` | `CombatEnded { victory: true }` (quête : ennemis de la salle) et `ExplorationRoundPlayed { victory: true }` (1) | ennemis vaincus |
+| `quests_completed[:<quête>]` | `QuestCompleted` | 1 |
+| `crates_opened` | `CrateOpened` | 1 |
+| `visitors_caught` | `VisitorCaught` | 1 |
+
+Les événements d'un pas sont lus par la sous-étape `stats` (emplacement 12), ceux d'une commande juste après son exécution par `Simulation::apply`. Hors ligne, les événements des pas sont lus avant d'être jetés : les compteurs avancent.
+
+**Objectifs quotidiens.** `rules.objectives.slots` emplacements (3 dans `base`). Un emplacement vide est rempli à la sous-étape `objectives` : tirage (`pick_weighted`) parmi les objectifs `daily` dont `min_population ≤ max_population_reached`, dont la saison est active si elle est nommée, et qui ne sont pas déjà dans un autre emplacement ; cible `target_range[0] + target_step × range(0, (target_range[1] − target_range[0]) / target_step + 1)` ; départ = valeur actuelle du compteur. Progrès = compteur − départ. Atteint : événement `ObjectiveCompleted { slot }` (une fois).
+- `ClaimObjective { slot }` : récompense (ressources plafonnées et × mode, caisses, table de butin), puis nouveau tirage de l'emplacement. Événement `ObjectiveClaimed { slot, objective }`.
+- `RerollObjective { slot }` : nouveau tirage si `now ≥ reroll_ready_at` ; puis `reroll_ready_at = now + reroll_cooldown_seconds` (24 h de jeu dans `base`).
+
+**Succès.** Les objectifs `achievement` ont une cible fixe ; à la sous-étape `achievements`, chaque succès non obtenu dont le compteur atteint la cible est obtenu (`GameState::achievements`), sa récompense donnée, événement `AchievementUnlocked { achievement }`. Les succès sont internes au jeu (aucune plateforme tierce).
+
+### 12.5 Modes de jeu et mode Survie (P-405)
+
+- `modes.json` liste les modes et leurs modificateurs ; `default` est le mode par défaut. Le mode est choisi à la nouvelle partie (`Simulation::new_game(registry, seed, NewGameOptions { mode })`, pont `new_game(seed, mode)`) et ne change plus (`GameState::mode`, `None` = mode par défaut).
+- Modificateurs (multiplicateurs en `Bp`, 10 000 = neutre) et leur point d'application :
+
+| Modificateur | Effet |
+|---|---|
+| `revive_allowed` (bool) | faux : un résident à 0 disparaît définitivement (comportement sans `rules.revive`) ; `ReviveResident` : `revive_disabled` |
+| `incident_chance`, `raid_chance` | × la chance du tirage (§ 6.1), bornée à 10 000 |
+| `incident_damage` | × `damage_per_second` des incidents (résidents et robots) |
+| `enemy_damage` | × dégâts des ennemis (exploration et quêtes) |
+| `consumption` | × nourriture et eau consommées par résident (§ 2.3) |
+| `rush_fail_bonus` (fraction) | + au risque d'accélération avant la borne (§ 4.4) |
+| `accelerator_allowed` (bool) | faux : `UseAccelerator` refusé (`accelerator_disabled`) |
+| `reward` | × les piles des récompenses d'objectifs et du visiteur |
+
+- Pack `base` : `normal` (neutre) et `survival` (pas de réanimation, incidents et raids × 1,5, dégâts des incidents × 1,5, ennemis × 1,25, consommation × 1,25, accélération + 0,10, accélérateur permis, récompenses × 1,5).
+- L'interface d'une partie en Survie n'a qu'un emplacement de sauvegarde, sans chargement manuel (Godot) ; le core n'en sait rien.
+
+### 12.6 Visiteur rare (P-406)
+
+- En jeu seulement (pas hors ligne, pas pendant un raid, pas pendant `incident_grace`) : toutes les `check_interval_seconds`, s'il n'y a pas de visiteur, tirage `roll_bp(chance)` avec
+  ```
+  chance = chance_base + fortune_moyenne × chance_per_fortune      (Bp ; fortune moyenne des présents, vers le bas)
+  ```
+  puis une salle tirée uniformément parmi celles qui ont au moins un résident présent. `GameState::visitor = { room, leaves_at: now + stay_seconds }`, événement `VisitorAppeared { room }`.
+- `CatchVisitor { room }` avant `leaves_at` : piles `range(cells[0], cells[1] + 1) × (100 + fortune_moyenne × cells_fortune_weight) / 100`, × `reward` du mode, × `visitor_reward` des saisons actives ; puis `roll_bp(crate_chance)` : une caisse `crate`. Événement `VisitorCaught { cells, crate }`.
+- À `leaves_at`, le visiteur part : `VisitorLeft`.
+
+### 12.7 Améliorations de la porte (P-407)
+
+- Le sas peut avoir le champ `door: { health: [n1, n2, n3] }`. S'il l'a, `UpgradeRoom` sur le sas est permis (coût `upgrade_cost × 1`, § 1.4) au lieu de `not_upgradable` (§ 5.x), mais refusé pendant un raid (`incident_in_progress`). La santé de la porte au début d'un raid est `door.health[niveau]` (au lieu de `rules.door_health`).
+- Pack `base` : santé 300 / 600 / 1 000, amélioration 500 / 1 500.
+
+### 12.8 Saisons (P-408)
+
+- Le core n'a pas d'horloge : Godot envoie la date locale par `SetCalendarDate { year, month, day }` au lancement, après chaque rattrapage et au changement de jour. Date invalide (mois 1 à 12, jour selon le mois, années bissextiles, année 2000 à 2999) : `invalid_date`. `GameState::calendar` garde la dernière date. Sans date, aucune saison n'est active.
+- Une saison (`seasons/<id>.json`) va de `start` à `end` (`"MM-DD"`, inclus ; `start > end` passe le nouvel an). **Occurrence** : l'année de son début (pour une date de janvier d'une saison qui passe le nouvel an, l'année précédente).
+- À chaque `SetCalendarDate`, pour chaque saison (ordre des identifiants) : devenue active, événement `SeasonStarted { season }` ; devenue inactive, `SeasonEnded { season }`. Quand une saison est active, si son occurrence n'est pas dans `GameState::season_gifts`, elle y est ajoutée et donne son cadeau (caisses, `CrateReceived { source: season }`) et ses thèmes (possédés définitivement, § 10.7).
+- Pendant une saison active : ses objectifs (`season` nommée) entrent dans le tirage, `visitor_reward` multiplie les piles du visiteur, `decor` est une clé lue par Godot (décorations, aucun effet de règle).
+- Pack `base` : `harvest_festival` Fête des récoltes (10-20 au 11-05, une caisse de ravitaillement, visiteur × 2), `longest_night` Nuit la plus longue (12-15 au 01-05, deux caisses de ravitaillement et une caisse d'animal, thème `lanterns`), `spring_return` Retour du printemps (03-15 au 04-05, une caisse d'animal, objectifs de saison).
+
+### 12.9 Notifications (P-409)
+
+- Requête du core `notification_forecast(state, registry) -> Vec<Forecast { delay, kind, subject }>` : ce qui arrivera si rien ne change, trié par délai. Genres : `production_ready` (par salle en production active : `cycle − elapsed`), `craft_ready` (chantier), `explorer_returned` (retour), `quest_arrived` (trajet d'une équipe), `birth` (échéance, si la place le permet), `child_grown`, `objective_reroll_ready`, `robot_returned`. Aucun effet sur l'état.
+- Godot programme les notifications du système au passage en arrière-plan à partir de cette liste (réglages par genre dans les paramètres de l'interface, regroupement des `production_ready` en une seule notification) et les annule au retour. Sur Android, cela demande un greffon de notifications locales : nouvelle dépendance, donc ADR (`docs/DECISIONS.md`, ADR-013, `proposed`). Hors ligne, la collecte est automatique : les notifications sont indicatives.
+
+### 12.10 Ordre du pas et hors ligne
+
+| Emplacement | Sous-étapes de la phase 5 | Hors ligne |
+|---|---|---|
+| 3 `production` | après `crafting` : `robots` (collecte) | non |
+| 9 `combat` | robots, après les résidents | non (comme `combat`) |
+| 10 `exploration` | robots en exploration, après les expéditions | oui |
+| 12 `objectives` | `stats`, `objectives`, `achievements`, `visitor` | oui, sauf `visitor` |
+
+Les animaux, les modes et la porte modifient des règles existantes, sans système propre. Les saisons ne changent qu'avec `SetCalendarDate`.
+
+### 12.11 Commandes et événements de la phase 5
+
+| Commande | Erreurs, dans l'ordre des vérifications | Événements |
+|---|---|---|
+| `EquipItem` (animal) | celles de § 10.9 | `ItemEquipped` |
+| `PlaceRobot { robot, floor }` | `unknown_robot`, `robot_broken`, `robot_away`, `out_of_grid`, `floor_taken` | `RobotPlaced { robot, floor }` |
+| `SendRobot { robot }` | `unknown_robot`, `robot_broken`, `robot_away` | `RobotSent { robot }` |
+| `RecallRobot { robot }` | `unknown_robot`, `not_exploring`, `already_returning` | `RobotRecalled { robot, arrives_at }` |
+| `RepairRobot { robot }` | `unknown_robot`, `not_broken`, `not_enough_currency` | `RobotRepaired { robot }` |
+| `OpenCrate { crate }` | `unknown_crate`, `no_crate` | `CrateOpened { crate, cards }` |
+| `ClaimObjective { slot }` | `unknown_slot`, `objective_not_complete` | `ObjectiveClaimed { slot, objective }` |
+| `RerollObjective { slot }` | `unknown_slot`, `reroll_not_ready` | — |
+| `CatchVisitor { room }` | `no_visitor`, `wrong_room` | `VisitorCaught { cells, crate }` |
+| `SetCalendarDate { year, month, day }` | `invalid_date` | `SeasonStarted`, `SeasonEnded`, `CrateReceived` |
+| `UpgradeRoom` (sas) | … `incident_in_progress` (raid) après `not_upgradable` | inchangés |
+| `ReviveResident` | `revive_disabled` (§ 9.11) | |
+
+Événements des systèmes : `RobotBroken`, `RobotReturned { robot, cells }`, `CrateReceived { crate, count, source }`, `ObjectiveCompleted { slot }`, `AchievementUnlocked { achievement }`, `VisitorAppeared { room }`, `VisitorLeft`.
+
+### 12.12 Sauvegarde (`save_version` 5)
+
+Nouveaux champs (défaut de la migration 4 → 5) : `GameState::mode: Option<ContentId>` (`null` = mode par défaut), `robots` (`{}`), `crates` (`{}`), `stats` (`{}`), `objectives: Vec<ObjectiveSlot>` (`[]`, rempli au premier pas), `objective_reroll_ready_at` (0), `achievements` (`[]`), `visitor` (`null`), `calendar` (`null`), `season_gifts` (`[]`), `active_seasons` (`[]`) ; `Item::bonus: Option<Bp>` (`null`) ; `Resident::pet` (`null`) ; `Pregnancy::father_pet_bonus` (0). Une partie d'avant la phase 5 est en mode par défaut ; ses compteurs partent de 0.
+
+### 12.13 Valeurs du pack `base` (phase 5)
+
+Animaux (`items/`, genre `pet`, ferraille 0 ; plages : commun 0,05 – 0,10, rare 0,10 – 0,20, légendaire 0,20 – 0,35) :
+
+| Identifiant | Nom provisoire | Rareté | Bonus |
+|---|---|---|---|
+| `base:terrier` | Terrier | commun | `explore_find` |
+| `base:tabby_cat` | Chat tigré | commun | `production_speed` |
+| `base:parrot` | Perroquet | commun | `training_speed` |
+| `base:ferret` | Furet | commun | `explore_cells` |
+| `base:raven` | Corbeau | commun | `radiation_resist` |
+| `base:shepherd_dog` | Chien de berger | rare | `damage` |
+| `base:siamese_cat` | Chat siamois | rare | `xp_gain` |
+| `base:tortoise` | Tortue | rare | `max_health` |
+| `base:owl` | Chouette | rare | `crafting_speed` |
+| `base:husky` | Chien de traîneau | rare | `return_speed` |
+| `base:rabbit` | Lapin | rare | `child_rarity` |
+| `base:fox` | Renard argenté | légendaire | `damage_resist` |
+| `base:snow_owl` | Harfang | légendaire | `xp_gain` |
+
+Robot `base:service_bot` Robot de service : rare, santé 300, collecte toutes les 5 s, 4 dégâts/s, réparation 300 piles, exploration 3 à 8 piles par tour pendant 12 h au plus. `rules.robots` : `max_count` 5, `robot_fallback_cells` 500.
+
+Caisses : `base:supply_crate` Caisse de ravitaillement (4 cartes, table `crate_supply`, garantie rang 1 : `crate_supply_rare`), `base:pet_crate` Caisse d'animal (1 carte, table `crate_pet`). `rules.crates.resident_fallback_cells` 300. Tables (poids) :
+- `base:crate_supply` : piles 50 à 200 : 30, ferraille 10 à 30 : 12, trousses 1 à 3 : 10, anti-rad 1 à 3 : 10, accélérateur 1 : 5, arme commune 8, tenue commune 8, `junk_rare` 5, arme rare 3, tenue rare 3, résident rare 3, `plans_rare` 1 ;
+- `base:crate_supply_rare` : arme rare 30, tenue rare 30, résident rare 15, `plans_rare` 10, arme légendaire 4, tenue légendaire 4, résident légendaire 3, robot `service_bot` 2, `plans_legendary` 2 ;
+- `base:crate_pet` : animal commun 70, rare 25, légendaire 5.
+
+Objectifs (`rules.objectives` : `slots` 3, `reroll_cooldown_seconds` 86 400). Quotidiens (cible, pas, récompense, poids, population minimale) :
+
+| Identifiant | Compteur | Cible | Récompense | Poids | Pop. |
+|---|---|---|---|---|---|
+| `base:daily_collect_food` | `collected:base:food` | 100 – 400 (pas 50) | 150 piles | 10 | 0 |
+| `base:daily_collect_water` | `collected:base:water` | 100 – 400 (pas 50) | 150 piles | 10 | 0 |
+| `base:daily_collect_power` | `collected:base:power` | 100 – 400 (pas 50) | 150 piles | 10 | 0 |
+| `base:daily_build` | `rooms_built` | 1 – 3 | 200 piles | 6 | 0 |
+| `base:daily_upgrade` | `rooms_upgraded` | 1 – 2 | 250 piles | 5 | 10 |
+| `base:daily_incidents` | `incidents_resolved` | 2 – 5 | 1 accélérateur | 6 | 0 |
+| `base:daily_rush` | `rushes_succeeded` | 3 – 8 | 200 piles | 6 | 0 |
+| `base:daily_level_ups` | `level_ups` | 3 – 10 | 250 piles | 6 | 0 |
+| `base:daily_train` | `aptitude_points` | 2 – 6 | 1 caisse de ravitaillement | 4 | 18 |
+| `base:daily_craft` | `items_crafted` | 1 – 2 | 300 piles | 4 | 21 |
+| `base:daily_explore` | `explore_rounds` | 120 – 360 (pas 60) | 1 caisse de ravitaillement | 5 | 0 |
+| `base:daily_enemies` | `enemies_defeated` | 5 – 20 (pas 5) | 2 accélérateurs | 5 | 0 |
+| `base:daily_quest` | `quests_completed` | 1 – 1 | 1 caisse de ravitaillement | 3 | 12 |
+| `base:daily_visitor` | `visitors_caught` | 1 – 1 | 1 caisse d'animal | 2 | 0 |
+| `base:season_harvest` | `collected:base:food` | 500 – 1 000 (pas 100) | 1 caisse de ravitaillement | 8 | 0 (saison `harvest_festival`) |
+| `base:season_night` | `incidents_resolved` | 5 – 10 | 1 caisse d'animal | 8 | 0 (saison `longest_night`) |
+| `base:season_spring` | `arrivals:birth` | 1 – 3 | 1 caisse d'animal | 8 | 0 (saison `spring_return`) |
+
+Succès (cible, récompense) : `base:ach_newcomers` (`arrivals` 20 : 1 caisse de ravitaillement), `base:ach_builder` (`rooms_built` 30 : 500 piles), `base:ach_firefighter` (`incidents_resolved:base:fire` 50 : 1 caisse de ravitaillement), `base:ach_defender` (`incidents_resolved:base:raiders` 10 : 1 caisse de ravitaillement), `base:ach_veteran` (`level_ups` 200 : 1 caisse d'animal), `base:ach_craftsman` (`items_crafted` 25 : 1 caisse de ravitaillement), `base:ach_wanderer` (`explore_rounds` 2 880 : 3 accélérateurs), `base:ach_hunter` (`enemies_defeated` 500 : 1 caisse d'animal), `base:ach_questor` (`quests_completed` 6 : 2 caisses de ravitaillement), `base:ach_lucky` (`visitors_caught` 10 : 1 caisse d'animal), `base:ach_family` (`arrivals:birth` 20 : 1 caisse d'animal), `base:ach_healer` (`revives` 10 : 500 piles).
+
+Modes : `base:normal` Normal, `base:survival` Survie (§ 12.5). Visiteur (`rules.visitor`) : `check_interval_seconds` 60, `chance_base` 0,02, `chance_per_fortune` 0,002, `stay_seconds` 8, `cells` `[50, 250]`, `cells_fortune_weight` 5, `crate_chance` 0,05, `crate` `supply_crate`. Porte : § 12.7. Thème de saison `base:lanterns` Lanternes (rare : dortoir, salon). Saisons : § 12.8.

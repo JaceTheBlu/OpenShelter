@@ -334,6 +334,7 @@ Les formats des phases 2 à 5 sont spécifiés aux sections suivantes, en ajouts
 | 2 | § 12 | `rarities` (fichier) | salles : `training`, `recruitment` ; `rules` : `progression`, `family`, `recruitment`, `healing`, `revive` |
 | 3 | § 13 | `items`, `recipes`, `themes` (dossiers) | salles : `crafting`, `inventory_bonus` ; `rules` : `equipment` |
 | 4 | § 14 | `enemies`, `loot_tables`, `locations`, `quests` (dossiers), `exploration`, `journal` (fichiers) | salles : `max_count`, `quest_office` ; `rules` : `outside`, `quests`, `accelerator` |
+| 5 | § 15 | `robots`, `crates`, `objectives`, `seasons` (dossiers), `modes` (fichier) | objets : `pet` ; sas : `door` ; tables : entrées `resident`, `robot`, `crate` ; `rules` : `robots`, `crates`, `objectives`, `visitor` |
 
 Une entrée de `files` absente veut dire que le pack ne fournit pas ce contenu. Les dossiers de contenu se lisent comme `rooms/` (§ 11 : ordre alphabétique, fichiers `.json`, nom du fichier = identifiant).
 
@@ -900,3 +901,186 @@ Validation : références existantes ; `requires.quests` sans cycle ; une salle 
 ### 14.7 Pack `base`
 
 `files` : `enemies`, `loot_tables`, `exploration`, `journal`, `locations`, `quests` ; 7 ennemis, 8 tables, 5 événements, 5 lieux, 6 quêtes, le bureau, la ressource `accelerator`, objets de `rules` (`GAME_RULES.md` § 11.12) ; textes `fr` et `en` (au moins 3 variantes originales par genre de journal et par événement) ; placeholders `assets/enemies/`, `assets/map/`.
+
+## 15. Phase 5 — animaux, robots, caisses, objectifs, modes, saisons
+
+Additions facultatives (`schema_version` 2). Sans le fichier ou l'objet de `rules` d'une mécanique, elle est absente (pas de robot, d'objectif, de visiteur… ; un seul mode neutre).
+
+### 15.1 Animaux (`items/<id>.json`, `kind: pet`)
+
+```json
+{
+  "id": "shepherd_dog",
+  "name_key": "item.shepherd_dog.name",
+  "description_key": "item.shepherd_dog.description",
+  "kind": "pet",
+  "rarity": "rare",
+  "scrap_value": 0,
+  "icon": "assets/pets/shepherd_dog.png",
+  "pet": { "bonus": "damage", "value": [0.10, 0.20], "sprite": "assets/pets/shepherd_dog_walk.png" }
+}
+```
+
+`pet` est obligatoire si `kind: pet`, interdit sinon : `bonus` (enum de `GAME_RULES.md` § 12.1 : `xp_gain`, `max_health`, `production_speed`, `crafting_speed`, `training_speed`, `damage`, `damage_resist`, `explore_find`, `explore_cells`, `return_speed`, `radiation_resist`, `child_rarity`), `value` (2 fractions, `min ≤ max`), `sprite`.
+
+### 15.2 `robots/<id>.json`
+
+Entrée `files.robots` (dossier).
+
+```json
+{
+  "id": "service_bot",
+  "name_key": "robot.service_bot.name",
+  "rarity": "rare",
+  "health": 300,
+  "collect_interval_seconds": 5,
+  "combat_dps": 4,
+  "repair_cost": 300,
+  "explore": { "cells": [3, 8], "max_hours": 12 },
+  "sprite": "assets/robots/service_bot.png"
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `health` | int > 0 | Santé |
+| `collect_interval_seconds` | int > 0 | Période de collecte |
+| `combat_dps` | number (quantité) | Dégâts par seconde contre un incident |
+| `repair_cost` | int | Piles |
+| `explore` | object ou null (défaut `null` : n'explore pas) | `cells` (2 int), `max_hours` (int > 0) |
+
+### 15.3 `crates/<id>.json`
+
+Entrée `files.crates` (dossier).
+
+```json
+{
+  "id": "supply_crate",
+  "name_key": "crate.supply_crate.name",
+  "icon": "assets/crates/supply_crate.png",
+  "cards": 4,
+  "table": "crate_supply",
+  "guaranteed": { "min_rank": 1, "table": "crate_supply_rare" }
+}
+```
+
+`cards` ≥ 1 ; `guaranteed` facultatif (`null`). Entrées de table de butin ajoutées en phase 5 (§ 14.2) : `{ "type": "resident", "rarity": "rare" }`, `{ "type": "robot", "robot": "service_bot" }`, `{ "type": "crate", "crate": "pet_crate", "count": 1 }` (une caisse ne peut pas se contenir elle-même, même indirectement). Récompenses de quête : `rewards.crates` (caisse → nombre).
+
+### 15.4 `objectives/<id>.json`
+
+Entrée `files.objectives` (dossier).
+
+```json
+{
+  "id": "daily_collect_food",
+  "kind": "daily",
+  "text_key": "objective.daily_collect_food.text",
+  "stat": "collected:food",
+  "target_range": [100, 400],
+  "target_step": 50,
+  "weight": 10,
+  "min_population": 0,
+  "season": null,
+  "reward": { "resources": { "cells": 150 }, "crates": {}, "loot": null }
+}
+```
+
+```json
+{
+  "id": "ach_firefighter",
+  "kind": "achievement",
+  "text_key": "objective.ach_firefighter.text",
+  "stat": "incidents_resolved:fire",
+  "target": 50,
+  "reward": { "crates": { "supply_crate": 1 } }
+}
+```
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `kind` | enum, *obligatoire* | | `daily` ou `achievement` |
+| `text_key` | string, *obligatoire* | | Texte, avec le marqueur `{target}` |
+| `stat` | string, *obligatoire* | | Genre de compteur (`GAME_RULES.md` § 12.4), suivi de `:` et d'un identifiant pour les genres qui l'acceptent (préfixe du pack complété) |
+| `target_range`, `target_step` | array de 2 int, int ≥ 1 | | `daily` seulement, obligatoires ; `(max − min)` multiple de `target_step` |
+| `target` | int ≥ 1 | | `achievement` seulement, obligatoire |
+| `weight` | int | `1` | `daily` : poids du tirage |
+| `min_population` | int | `0` | `daily` : population maximale atteinte nécessaire |
+| `season` | string ou null | `null` | `daily` : seulement pendant cette saison |
+| `reward` | object | `{}` | `resources`, `crates`, `loot` (table) |
+
+### 15.5 `modes.json`
+
+Entrée `files.modes` (fichier).
+
+```json
+{
+  "default": "normal",
+  "modes": [
+    { "id": "normal", "name_key": "mode.normal.name", "description_key": "mode.normal.description" },
+    {
+      "id": "survival",
+      "name_key": "mode.survival.name",
+      "description_key": "mode.survival.description",
+      "revive_allowed": false,
+      "incident_chance": 1.5,
+      "raid_chance": 1.5,
+      "incident_damage": 1.5,
+      "enemy_damage": 1.25,
+      "consumption": 1.25,
+      "rush_fail_bonus": 0.10,
+      "accelerator_allowed": true,
+      "reward": 1.5
+    }
+  ]
+}
+```
+
+Modificateurs facultatifs : booléens (défaut `true`), multiplicateurs (number, fraction, 4 décimales, de 0 à 10, défaut 1), `rush_fail_bonus` (fraction, défaut 0).
+
+### 15.6 `seasons/<id>.json`
+
+Entrée `files.seasons` (dossier).
+
+```json
+{
+  "id": "longest_night",
+  "name_key": "season.longest_night.name",
+  "start": "12-15",
+  "end": "01-05",
+  "decor": "longest_night",
+  "gift": { "crates": { "supply_crate": 2, "pet_crate": 1 } },
+  "themes": ["lanterns"],
+  "visitor_reward": 1.0
+}
+```
+
+`start`, `end` : `"MM-DD"` valides (le 29 février est refusé) ; `gift`, `themes` (défaut `[]`), `visitor_reward` (fraction, défaut 1), `decor` (string, défaut `null`).
+
+### 15.7 Champs de salle et `rules`
+
+```json
+{ "id": "entrance", "category": "entrance", "upgrade_cost": [0, 500, 1500], "door": { "health": [300, 600, 1000] } }
+```
+
+```json
+"robots": { "max_count": 5, "robot_fallback_cells": 500 },
+"crates": { "resident_fallback_cells": 300 },
+"objectives": { "slots": 3, "reroll_cooldown_seconds": 86400 },
+"visitor": {
+  "check_interval_seconds": 60, "chance_base": 0.02, "chance_per_fortune": 0.002,
+  "stay_seconds": 8, "cells": [50, 250], "cells_fortune_weight": 5,
+  "crate_chance": 0.05, "crate": "supply_crate"
+}
+```
+
+| Champ | Description |
+|---|---|
+| salle `door.health` | array de 3 int > 0, sur le type `entrance` seulement (`GAME_RULES.md` § 12.7) |
+| `robots` | Exigé si un robot existe |
+| `crates.resident_fallback_cells` | Piles données à la place d'un résident sans place |
+| `objectives.slots` | 1 à 5 ; `reroll_cooldown_seconds` > 0 |
+| `visitor.*` | § 12.6 ; chances en fractions ; `crate` facultatif |
+
+### 15.8 Pack `base`
+
+`files` : `robots`, `crates`, `objectives`, `modes`, `seasons` ; 13 animaux, 1 robot, 2 caisses et 3 tables, 29 objectifs (17 quotidiens dont 3 de saison, 12 succès), 2 modes, 3 saisons, le thème `lanterns`, `door` et `upgrade_cost` du sas, objets de `rules` (`GAME_RULES.md` § 12.13) ; textes `fr` et `en` ; placeholders `assets/pets/`, `assets/robots/`, `assets/crates/`.

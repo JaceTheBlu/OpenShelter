@@ -575,20 +575,119 @@ Tag de fin : `v0.4.0`.
 
 ## Phase 5 — Les compléments
 
+Objectif : toutes les mécaniques restantes de la parité. Règles : `docs/GAME_RULES.md` § 12 ; formats : `docs/DATA_FORMAT.md` § 15. Mêmes règles communes que la phase 2 (`save_version` 5 dans T5.15 seulement). Aucune mécanique ne vend quoi que ce soit : tout se gagne en jeu (`docs/VISION.md`). Le core ne lit jamais l'horloge : la date vient de Godot (`SetCalendarDate`).
+
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
-| T5.00 | Spécifier les compléments [CONCEPTION] | phase 4 | todo |
-| T5.01 | Animaux | T5.00 | todo |
-| T5.02 | Robots de service | T5.00 | todo |
-| T5.03 | Caisses de ravitaillement | T5.00 | todo |
-| T5.04 | Objectifs quotidiens et succès | T5.00 | todo |
-| T5.05 | Mode Survie | T5.00 | todo |
-| T5.06 | Visiteur rare | T5.00 | todo |
-| T5.07 | Améliorations de la porte | T5.00 | todo |
-| T5.08 | Events saisonniers | T5.00 | todo |
-| T5.09 | Notifications système (mobile) | T5.00 | todo |
-| T5.10 | Interface phase 5 | T5.01 à T5.09 | todo |
-| T5.11 | Audit de parité complet [CONCEPTION] | T5.10 | todo |
+| T5.00 | Spécifier les compléments [CONCEPTION] | phase 4 | done |
+| T5.01 | Format : animaux, robots, caisses, entrées de butin, porte | T5.00, T4.18 | todo |
+| T5.02 | Format : objectifs, modes, saisons, visiteur | T5.01 | todo |
+| T5.03 | Animaux | T5.01 | todo |
+| T5.04 | Robots : placement, collecte, incidents, réparation | T5.01 | todo |
+| T5.05 | Robots : exploration | T5.04 | todo |
+| T5.06 | Caisses | T5.01 | todo |
+| T5.07 | Compteurs et objectifs quotidiens | T5.02, T5.06 | todo |
+| T5.08 | Succès | T5.07 | todo |
+| T5.09 | Modes de jeu et mode Survie | T5.02 | todo |
+| T5.10 | Visiteur rare | T5.02, T5.06 | todo |
+| T5.11 | Améliorations de la porte | T5.01 | todo |
+| T5.12 | Calendrier et saisons | T5.07 | todo |
+| T5.13 | Prévision des notifications (core) | T5.05 | todo |
+| T5.14 | Pack `base` de la phase 5 | T5.03 à T5.12 | todo |
+| T5.15 | Migration de sauvegarde (`save_version` 4 → 5) | T5.03 à T5.13 | todo |
+| T5.16 | Pont phase 5 | T5.15 | todo |
+| T5.17 | Interface : animaux, robots, caisses | T5.16 | todo |
+| T5.18 | Interface : objectifs, succès, visiteur, saisons, porte, choix du mode | T5.16 | todo |
+| T5.19 | Notifications du système (mobile) | T5.16, ADR-013 `accepted` | todo |
+| T5.20 | Benchmarks de la phase 5 | T5.14, T5.15 | todo |
+| T5.21 | Playtest et équilibrage de la phase 5 [CONCEPTION] | T5.17, T5.18, T5.20 | todo |
+| T5.22 | Audit de parité complet [CONCEPTION] | T5.21 | todo |
+
+### T5.01 — Format : animaux, robots, caisses, butin, porte
+- **Fichiers :** `data/raw.rs` (`RawPet`, `RawRobot`, `RawCrate`, entrées `resident`, `robot`, `crate` des tables, `rewards.crates`, `RawDoor`, `RawRobotsRules`, `RawCratesRules`), `data/defs.rs`, `data/convert*.rs`, `data/validate*.rs`, `data/loader.rs`, `data/registry.rs`, `schemas/`, fixtures, `test_minimal` (un animal, un robot, une caisse, `door` du sas).
+- **Acceptation :** règles de `DATA_FORMAT.md` § 15.1 à 15.3 et `door` de § 15.7 ; caisses qui se contiennent refusées ; le pack `base` de la phase 4 se charge.
+
+### T5.02 — Format : objectifs, modes, saisons, visiteur
+- **Fichiers :** mêmes modules (`RawObjective`, `RawModes`, `RawSeason`, `RawObjectivesRules`, `RawVisitor`), `ids` des compteurs (`StatKey`, analyse de `stat`), fixtures, `test_minimal` (deux objectifs quotidiens, un succès, deux modes, une saison qui passe le nouvel an).
+- **Acceptation :** règles de § 15.4 à 15.7 ; `stat` analysé en genre et identifiant (genres inconnus et identifiants refusés) ; `MM-DD` validé.
+
+### T5.03 — Animaux
+- **Fichiers :** `model/item.rs` (`bonus`), `model/resident.rs` (`pet`), `commands/equip_item.rs`, `systems/pets.rs` (fonctions d'effet, sans `tick`) et chaque point d'application de la table de `GAME_RULES.md` § 12.1 (`progression`, `production`, `crafting`, `training`, `combat`, `exploration`, `quest_combat`, `health`, `family`) + tests.
+- **Acceptation :** valeur tirée à la réception ; un test par ligne de la table de § 12.1 avec la valeur à la main (exemple : cycle de 30 000 ms, deux résidents dont un avec `production_speed` 0,10 : `v_moyen` 500, `30 000 × 10 000 / 10 500 = 28 572` ms vers le haut) ; `Pregnancy::father_pet_bonus`.
+
+### T5.04 — Robots : placement, collecte, incidents, réparation
+- **Fichiers :** `model/robot.rs` (`RobotId` dans `ids.rs`), `systems/robots.rs` (emplacement 3 et 9), `commands/{place_robot,repair_robot}.rs`, `systems/combat.rs` + tests.
+- **Acceptation :** § 12.2 (placement, un par étage, collecte périodique de la salle prête la plus à gauche, aucune collecte hors ligne, combat avec et sans résident, robot cassé, réparation) ; limite `max_count` et conversion en piles ; commande de test `TestGiveRobot { def }`.
+
+### T5.05 — Robots : exploration
+- **Fichiers :** `systems/robots.rs` (emplacement 10), `commands/{send_robot,recall_robot}.rs` + tests.
+- **Acceptation :** tours de piles, retour automatique à `max_hours`, rappel, arrivée ; hors ligne identique à pas égaux ; `RobotReturned`.
+
+### T5.06 — Caisses
+- **Fichiers :** `systems/crates.rs` (`receive_crate`), `systems/loot.rs` (nouvelles entrées), `commands/open_crate.rs`, `state.rs` (`crates`) + tests.
+- **Acceptation :** § 12.3 ; garantie de rang (test qui force la dernière carte) ; résident sans place converti ; robot au-delà de la limite converti ; caisse dans une caisse ajoutée sans ouverture ; ordre des tirages figé par un test ; commande de test `TestGiveCrate { crate }`.
+
+### T5.07 — Compteurs et objectifs quotidiens
+- **Fichiers :** `systems/objectives.rs` (emplacement 12 : `stats`, `objectives`), `model/objective.rs`, `simulation.rs` (lecture des événements des commandes), `systems/mod.rs` (début des événements du pas dans `TickContext`), `commands/{claim_objective,reroll_objective}.rs`, nouvel événement `ExplorationRoundPlayed` + tests.
+- **Acceptation :** chaque ligne de la table des compteurs de § 12.4 (un test par genre) ; compteurs mis à jour par une commande et par un pas, et hors ligne ; tirage des emplacements (filtres, pas de doublon, cible au pas) ; récompense et nouveau tirage ; délai du nouveau tirage ; emplacements vides remplis au premier pas d'une sauvegarde migrée.
+
+### T5.08 — Succès
+- **Fichiers :** `systems/objectives.rs` (`achievements`) + tests.
+- **Acceptation :** obtention unique, récompense, `AchievementUnlocked` ; succès atteint hors ligne obtenu pendant le rattrapage.
+
+### T5.09 — Modes de jeu et mode Survie
+- **Fichiers :** `simulation.rs` (`NewGameOptions`), `state.rs` (`mode`), `systems/modes.rs` (accès aux modificateurs) et les points d'application de § 12.5 + tests.
+- **Acceptation :** un test par modificateur (valeurs à la main : incident 0,15 × 1,5 = 2 250 `Bp`) ; mort définitive en Survie ; mode gardé par la sauvegarde ; `new_game` sans option : mode par défaut (hash inchangé pour `test_minimal` sans `modes.json`).
+
+### T5.10 — Visiteur rare
+- **Fichiers :** `systems/visitor.rs` (emplacement 12), `commands/catch_visitor.rs` + tests.
+- **Acceptation :** § 12.6 ; chance à la main ; pas hors ligne, ni pendant un raid ou la grâce ; départ à l'échéance ; récompense avec mode et saison.
+
+### T5.11 — Améliorations de la porte
+- **Fichiers :** `commands/upgrade_room.rs`, `systems/raids.rs` + tests.
+- **Acceptation :** § 12.7 ; amélioration du sas permise avec `door`, refusée sans (`not_upgradable`, test de la phase 1 gardé) et pendant un raid ; santé de la porte selon le niveau.
+
+### T5.12 — Calendrier et saisons
+- **Fichiers :** `commands/set_calendar_date.rs`, `systems/seasons.rs` (`is_active`, occurrence), `state.rs` (`calendar`, `season_gifts`, `active_seasons`) + tests.
+- **Acceptation :** § 12.8 ; validation des dates (29 février des années bissextiles) ; saison qui passe le nouvel an (occurrence du 3 janvier = année précédente) ; cadeau une fois par occurrence ; thèmes possédés ; objectifs de saison dans le tirage ; aucune lecture d'horloge dans le core (`clippy.toml` le garantit déjà).
+
+### T5.13 — Prévision des notifications
+- **Fichiers :** `queries/notifications.rs` + tests.
+- **Acceptation :** § 12.9 ; un test par genre ; aucune modification de l'état (hash avant et après).
+
+### T5.14 — Pack `base` de la phase 5
+- **Fichiers :** `packs/base/{pack.json,modes.json}`, `items/` (animaux), `robots/`, `crates/`, `loot_tables/` (tables de caisse), `objectives/`, `seasons/`, `themes/lanterns.json`, `rooms/entrance.json`, `localization/`, `assets/`.
+- **Acceptation :** valeurs de `GAME_RULES.md` § 12.13 au caractère près ; textes originaux, aucun nom de fête réelle protégé ni terme de `CLAUDE.md` § 2 ; `validate` sans avertissement ; `forbidden` passe.
+
+### T5.15 — Migration de sauvegarde (4 → 5)
+- **Fichiers :** `save/mod.rs` (`SAVE_VERSION` 5), `save/migrations.rs`, `tests/save_roundtrip.rs`, `tests/fixtures/saves/v5_test_minimal.json`.
+- **Acceptation :** `migrate_v4_to_v5` (§ 12.12) ; chaîne v1 → v5 ; fixture v5 avec un robot sur un étage, un autre dehors, des caisses, des objectifs en cours, un visiteur, une date et une saison active ; défauts provisoires retirés.
+
+### T5.16 — Pont phase 5
+- **Fichiers :** `crates/godot/src/*`, `godot/tests/test_bridge_methods.gd`, `docs/ARCHITECTURE.md` § 6.
+- **Acceptation :** commandes et événements convertis et testés ; `new_game(seed, mode)` ; instantané : robots, caisses, objectifs (progrès, cible), succès, visiteur, saisons actives et `decor`, mode ; requête `notification_forecast` ; définitions : animaux, robots, caisses, objectifs, modes, saisons.
+
+### T5.17 — Interface : animaux, robots, caisses
+- **Fichiers :** `godot/ui/pets/*`, `godot/ui/robots/*`, `godot/ui/crates/*`, `godot/tests/test_phase5_items.gd`.
+- **Acceptation :** critères communs des tâches d'interface ; animal à côté de son résident ; robots sur leur étage, envoi et rappel ; ouverture de caisse carte par carte (animation, résultats du core) ; aucun bouton d'achat nulle part.
+
+### T5.18 — Interface : objectifs, succès, visiteur, saisons, porte, mode
+- **Fichiers :** `godot/ui/objectives/*`, `godot/ui/new_game/*`, `godot/shelter/*`, `godot/platform/calendar.gd` (date locale envoyée au core), `godot/tests/test_phase5_ui.gd`.
+- **Acceptation :** critères communs ; objectifs et succès ; visiteur cliquable dans sa salle ; décorations de saison selon `decor` ; amélioration de la porte dans le panneau du sas ; choix du mode à la nouvelle partie, un seul emplacement de sauvegarde en Survie ; `SetCalendarDate` au lancement, après un rattrapage et au changement de jour.
+
+### T5.19 — Notifications du système
+- **Fichiers :** `godot/platform/notifications.gd`, greffon selon ADR-013, `godot/tests/test_notifications.gd`.
+- **Acceptation :** ne démarre qu'avec ADR-013 `accepted` ; notifications programmées depuis `notification_forecast` au passage en arrière-plan et annulées au retour ; réglages par genre ; permission Android demandée une fois ; sans effet sur PC.
+
+### T5.20 — Benchmarks de la phase 5
+- **Fichiers :** `crates/core/tests/reference_save.rs`, `crates/core/benches/*`, `docs/PERFORMANCE.md`.
+- **Acceptation :** abri de référence avec animaux, 5 robots, objectifs et saison active ; tous les budgets tenus ; mesures dans la PR.
+
+### T5.21 — Playtest [CONCEPTION]
+- **Acceptation :** 3 sessions d'au moins 1 heure, dont une en Survie ; valeurs ajustées et reportées dans `GAME_RULES.md` § 12.13.
+
+### T5.22 — Audit de parité [CONCEPTION]
+- **Acceptation :** chaque ligne de `docs/PARITY.md` vérifiée en jeu face à Fallout Shelter et passée à `verified`, ou une tâche ouverte pour l'écart ; mécaniques manquantes ajoutées à `PARITY.md`.
 
 **Fin de la parité :** toutes les lignes de `docs/PARITY.md` sont `verified`. Tag `v1.0.0`.
 

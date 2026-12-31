@@ -198,3 +198,38 @@ Vocabulaire du projet : terme français utilisé dans la documentation et le jeu
 | Lieux | `base:dry_well` (Puits asséché), `base:radio_mast` (Antenne relais), `base:sealed_depot` (Dépôt scellé), `base:rail_yard` (Gare de triage), `base:dam` (Barrage) |
 | Quêtes | `base:first_steps`, `base:supply_run`, `base:lost_signal`, `base:sealed_depot`, `base:rail_yard`, `base:dam_gates` |
 
+## Phase 5 — Compléments
+
+| Français | Code / données | Remarque |
+|---|---|---|
+| Animal | `pet` | Objet de genre `pet`, un par résident |
+| Bonus d'animal | `bonus` (`xp_gain`, `production_speed`…) | Valeur tirée à la réception |
+| Robot de service | `robot` (`RobotId`, `base:service_bot`) | Jamais le nom du robot de la licence |
+| Caisse, carte | `crate`, `card` | Jamais le nom de la boîte de la licence |
+| Caisse de ravitaillement | `base:supply_crate` | |
+| Caisse d'animal | `base:pet_crate` | |
+| Garantie (d'une caisse) | `guaranteed` | Rang minimal d'une carte |
+| Compteur | `stat` (`StatKey`) | Ce que mesurent les objectifs |
+| Objectif quotidien | `objective` (`daily`) | 3 emplacements dans `base` |
+| Emplacement d'objectif | `slot` | |
+| Nouveau tirage | `reroll` | |
+| Succès | `achievement` | Internes au jeu |
+| Mode de jeu | `mode` (`base:normal`, `base:survival`) | |
+| Mode Survie | `survival` | |
+| Modificateur | `modifier` | |
+| Visiteur rare | `visitor` | Personnage générique, jamais celui de la licence |
+| Amélioration de la porte | `door` (champ du sas) | |
+| Saison | `season` | Fête des récoltes `base:harvest_festival`, Nuit la plus longue `base:longest_night`, Retour du printemps `base:spring_return` |
+| Occurrence (d'une saison) | `occurrence` | Année de son début |
+| Cadeau de saison | `gift` | |
+| Décor de saison | `decor` | Clé lue par Godot |
+| Date du calendrier | `calendar` (`SetCalendarDate`) | Envoyée par Godot |
+| Prévision des notifications | `notification_forecast` | Requête du core |
+
+### Contenu (pack `base`, phase 5)
+
+| Français | Identifiant |
+|---|---|
+| Animaux | `base:terrier`, `base:tabby_cat`, `base:parrot`, `base:ferret`, `base:raven`, `base:shepherd_dog`, `base:siamese_cat`, `base:tortoise`, `base:owl`, `base:husky`, `base:rabbit`, `base:fox`, `base:snow_owl` |
+| Thème de saison | `base:lanterns` (Lanternes) |
+

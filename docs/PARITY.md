@@ -7,7 +7,7 @@ Statuts :
 - `done` : implémenté et testé (tâche de la ROADMAP terminée) ;
 - `verified` : vérifié en jeu par un humain, comportement jugé équivalent.
 
-La liste a été établie à partir de la connaissance générale du jeu. Elle doit être vérifiée en jouant à Fallout Shelter (tâche T5.11). Toute mécanique manquante est ajoutée ici avec un nouvel identifiant.
+La liste a été établie à partir de la connaissance générale du jeu. Elle doit être vérifiée en jouant à Fallout Shelter (tâche T5.22). Toute mécanique manquante est ajoutée ici avec un nouvel identifiant.
 
 ## Phase 1 — Le cœur
 
@@ -86,15 +86,16 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 
 | ID | Mécanique | Référence FS | Équivalent OpenShelter | Tâche | Statut |
 |---|---|---|---|---|---|
-| P-401 | Animaux | Pets | Animaux | T5.01 | todo |
-| P-402 | Robots | Mr. Handy | Robots de service | T5.02 | todo |
-| P-403 | Caisses de récompenses | Lunchbox, Pet Carrier | Caisses de ravitaillement | T5.03 | todo |
-| P-404 | Objectifs quotidiens | Objectives | Objectifs | T5.04 | todo |
-| P-405 | Mode Survie | Survival Mode | Mode Survie | T5.05 | todo |
-| P-406 | Visiteur à attraper | Mysterious Stranger | Visiteur rare | T5.06 | todo |
-| P-407 | Améliorations de la porte | Vault Door upgrades | Porte du sas | T5.07 | todo |
-| P-408 | Events saisonniers | Halloween, Christmas | Thèmes saisonniers | T5.08 | todo |
-| P-409 | Notifications | Push notifications | Notifications système | T5.09 | todo |
+| P-401 | Animaux | Pets | Animaux | T5.03 | todo |
+| P-402 | Robots | Mr. Handy | Robots de service | T5.04, T5.05 | todo |
+| P-403 | Caisses de récompenses | Lunchbox, Pet Carrier | Caisses de ravitaillement | T5.06 | todo |
+| P-404 | Objectifs quotidiens | Objectives | Objectifs | T5.07 | todo |
+| P-405 | Mode Survie | Survival Mode | Mode Survie | T5.09 | todo |
+| P-406 | Visiteur à attraper | Mysterious Stranger | Visiteur rare | T5.10 | todo |
+| P-407 | Améliorations de la porte | Vault Door upgrades | Porte du sas | T5.11 | todo |
+| P-408 | Events saisonniers | Halloween, Christmas | Thèmes saisonniers | T5.12 | todo |
+| P-409 | Notifications | Push notifications | Notifications système | T5.13, T5.19 | todo |
+| P-410 | Succès | Achievements | Succès internes au jeu | T5.08 | todo |
 
 ## Hors parité (volontairement)
 
