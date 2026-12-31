@@ -66,7 +66,6 @@ pub(crate) fn duration(
 
 /// Receives the plan of `recipe` (GAME_RULES § 10.6): learned if unknown, turned into
 /// `plan_duplicate_scrap` scrap otherwise. Does nothing for an unknown recipe.
-#[allow(dead_code)] // Plans come from loot and crates (phases 4 and 5).
 pub(crate) fn grant_plan(
     state: &mut GameState,
     registry: &Registry,

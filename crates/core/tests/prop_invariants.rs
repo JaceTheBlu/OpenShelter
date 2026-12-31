@@ -26,6 +26,8 @@ const SAVE_CASES: u32 = 64;
 const SAVE_COMMANDS: usize = 60;
 
 /// Room types of the `test_minimal` fixture, the entrance included (refused).
+const LOOT_TABLES: [&str; 3] = ["test:junk", "test:early", "test:late"];
+
 const ROOM_TYPES: [&str; 11] = [
     "test:entrance",
     "test:dormitory",
@@ -89,6 +91,9 @@ fn equipment_command() -> impl Strategy<Value = Command> {
             .prop_map(|room| Command::CancelCraft { room: RoomId(room) }),
         (0..RECIPES.len()).prop_map(|recipe| Command::TestGrantPlan {
             recipe: id(RECIPES[recipe]),
+        }),
+        (0..LOOT_TABLES.len()).prop_map(|table| Command::TestRollLoot {
+            table: id(LOOT_TABLES[table]),
         }),
         (room.clone(), any::<bool>()).prop_map(|(room, calm)| Command::SetRoomTheme {
             room: RoomId(room),

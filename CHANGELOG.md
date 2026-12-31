@@ -10,6 +10,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
 
 ### Ajouté
+- Tirage des tables de butin et livraison du butin, poids rares ajustés par la fortune (T4.03).
 - Format des lieux, quêtes, bureau des quêtes, `max_count` et règles de l'extérieur (T4.02).
 - Format des ennemis, tables de butin, exploration et journal (T4.01).
 - Ateliers, plans et thèmes à l'écran (T3.12) : recettes avec coût, ingrédients et cause du refus, avancement, collecte et annulation, liste des plans, choix du décor d'une salle avec aperçu.

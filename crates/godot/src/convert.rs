@@ -213,6 +213,7 @@ mod tests {
             Command::StartCraft { .. } => "start_craft",
             Command::CancelCraft { .. } => "cancel_craft",
             Command::TestGrantPlan { .. } => "test_grant_plan",
+            Command::TestRollLoot { .. } => "test_roll_loot",
             Command::SetRoomTheme { .. } => "set_room_theme",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
             Command::TestStartIncident { .. } => "test_start_incident",
@@ -278,6 +279,12 @@ mod tests {
                 json!({"type": "test_grant_plan", "recipe": "test:blade"}),
                 Command::TestGrantPlan {
                     recipe: id("test:blade"),
+                },
+            ),
+            (
+                json!({"type": "test_roll_loot", "table": "test:junk"}),
+                Command::TestRollLoot {
+                    table: id("test:junk"),
                 },
             ),
             (
@@ -900,6 +907,7 @@ mod tests {
                 "unknown_item"
             }
             CommandError::UnknownIncident { .. } => "unknown_incident",
+            CommandError::UnknownLootTable { .. } => "unknown_loot_table",
         }
     }
 
@@ -952,7 +960,10 @@ mod tests {
             CommandError::UnknownResource {
                 resource: def.clone(),
             },
-            CommandError::UnknownIncident { incident: def },
+            CommandError::UnknownIncident {
+                incident: def.clone(),
+            },
+            CommandError::UnknownLootTable { table: def },
         ]
         .into_iter()
         .chain(equipment_command_errors())
@@ -1015,8 +1026,8 @@ mod tests {
         for error in every_command_error() {
             let code = error_code(&error);
             assert_eq!(BridgeError::Command(error).code(), code);
-            // `unknown_incident` only exists for the test commands.
-            if code != "unknown_incident" {
+            // These two only exist for the test commands.
+            if code != "unknown_incident" && code != "unknown_loot_table" {
                 let key = format!("error.{code},");
                 assert!(table.lines().any(|line| line.starts_with(&key)), "{key}");
             }

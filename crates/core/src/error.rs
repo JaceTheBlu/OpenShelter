@@ -888,6 +888,13 @@ pub enum CommandError {
         /// Identifier of the incident type.
         incident: crate::ids::ContentId,
     },
+    /// Test only: no loot table of this identifier.
+    #[cfg(any(test, feature = "test-support"))]
+    #[error("unknown loot table `{table}`")]
+    UnknownLootTable {
+        /// Table asked.
+        table: crate::ids::ContentId,
+    },
 }
 
 impl CommandError {
@@ -948,6 +955,8 @@ impl CommandError {
             Self::UnknownItemType { .. } => "unknown_item",
             #[cfg(any(test, feature = "test-support"))]
             Self::UnknownIncident { .. } => "unknown_incident",
+            #[cfg(any(test, feature = "test-support"))]
+            Self::UnknownLootTable { .. } => "unknown_loot_table",
         }
     }
 }

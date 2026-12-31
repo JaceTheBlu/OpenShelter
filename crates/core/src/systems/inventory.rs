@@ -11,7 +11,6 @@ use crate::units::Milli;
 
 /// Receives a new item of type `def`: stored if a place is free, turned into scrap
 /// otherwise. Does nothing for an unknown item type.
-#[allow(dead_code)] // Loot arrives in phase 4: only the test command receives items.
 pub(crate) fn receive(
     state: &mut GameState,
     registry: &Registry,

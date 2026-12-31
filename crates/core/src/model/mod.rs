@@ -11,6 +11,7 @@ mod family;
 mod grid;
 mod incident;
 mod item;
+mod loot;
 mod resident;
 mod room;
 
@@ -22,6 +23,7 @@ pub use grid::{Cell, Grid, Occupant};
 pub use incident::{Incident, IncidentOrigin, Raid};
 pub(crate) use item::Gear;
 pub use item::{EquipSlot, Item, ItemSource, ScrapReason};
+pub use loot::{Loot, LootBag};
 pub(crate) use resident::effective_value;
 pub use resident::{AptitudeValues, ArrivalSource, Resident, Sex};
 pub use room::{MAX_MODULES, MODULE_COLUMNS, Room, RoomState};
