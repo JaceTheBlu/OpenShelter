@@ -24,6 +24,7 @@ pub(crate) mod morale;
 pub(crate) mod production;
 pub(crate) mod progression;
 pub(crate) mod raids;
+mod recruitment;
 pub(crate) mod resident_factory;
 mod storage;
 mod time;
@@ -66,6 +67,7 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     morale::tick(ctx);
     health::tick(ctx);
     family::tick(ctx);
+    recruitment::tick(ctx);
     training::tick(ctx);
     if !ctx.offline {
         incidents::tick(ctx);

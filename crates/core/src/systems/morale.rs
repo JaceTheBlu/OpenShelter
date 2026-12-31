@@ -40,6 +40,7 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
         return;
     }
     let registry = ctx.registry;
+    let radio = radio_bonus(ctx.state, registry);
     let malus = shelter_malus(ctx.state, registry);
     let now = ctx.state.time;
     let aptitudes = Aptitudes::of(registry);
@@ -60,7 +61,7 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
             });
             let aptitude = room.and_then(|&(_, aptitude)| aptitude);
             let target = target_with(&aptitudes, resident, room.is_some(), aptitude, malus);
-            with_couple_bonus(target, resident, now)
+            with_bonuses(target, resident, now, radio)
         })
         .collect();
     // `residents` is iterated in the same order as above.
@@ -81,7 +82,7 @@ fn main_aptitude<'a>(registry: &'a Registry, def: &ContentId) -> Option<&'a Cont
 /// Target morale of `resident` (GAME_RULES § 3.4), 0 to 100: 50, + 20 if it works in a room
 /// whose main aptitude is its best aptitude (ties included), + 10 if it is assigned to a
 /// room, − 20 during a food or water shortage, − 10 while an incident is in progress in the
-/// shelter, + 10 while in a couple. The radio bonus arrives with T2.07.
+/// shelter, + 10 while in a couple, + the bonus of the radios ([`radio_bonus`]).
 // The step computes the shelter malus once for every resident (`target_with`).
 #[cfg(test)]
 pub(crate) fn target(state: &GameState, registry: &Registry, resident: &Resident) -> u8 {
@@ -90,14 +91,39 @@ pub(crate) fn target(state: &GameState, registry: &Registry, resident: &Resident
     let aptitudes = Aptitudes::of(registry);
     let malus = shelter_malus(state, registry);
     let target = target_with(&aptitudes, resident, room.is_some(), aptitude, malus);
-    with_couple_bonus(target, resident, state.time)
+    with_bonuses(target, resident, state.time, radio_bonus(state, registry))
 }
 
-/// `target` plus the bonus of a couple whose bond has not ended at `now`.
-fn with_couple_bonus(target: u8, resident: &Resident, now: Ms) -> u8 {
+/// `target` plus the bonus of a couple whose bond has not ended at `now` and the bonus
+/// `radio` of the radios.
+fn with_bonuses(target: u8, resident: &Resident, now: Ms, radio: i32) -> u8 {
     let bonded = resident.bond().is_some_and(|bond| now < bond.until);
-    let bonus = if bonded { COUPLE_BONUS } else { 0 };
-    u8::try_from((i32::from(target) + bonus).min(MAX_MORALE)).unwrap_or(0)
+    let couple = if bonded { COUPLE_BONUS } else { 0 };
+    let target = i32::from(target)
+        .saturating_add(couple)
+        .saturating_add(radio);
+    u8::try_from(target.min(MAX_MORALE)).unwrap_or(0)
+}
+
+/// Bonus of the radios, the same for every resident (GAME_RULES § 9.5): the sum of
+/// `morale_bonus(level) × modules` of the powered radios without incident that have at
+/// least one resident, capped at `radio_morale_cap`; 0 without `rules.recruitment`.
+fn radio_bonus(state: &GameState, registry: &Registry) -> i32 {
+    let Some(rules) = &registry.rules().recruitment else {
+        return 0;
+    };
+    let sum = state
+        .rooms()
+        .filter(|room| {
+            room.is_powered() && !room.residents().is_empty() && !state.has_incident(room.id())
+        })
+        .filter_map(|room| {
+            let recruitment = registry.room(room.def())?.recruitment.as_ref()?;
+            let bonus = recruitment.morale_bonus.get(room.level())?;
+            Some(bonus.saturating_mul(u32::from(room.modules())))
+        })
+        .fold(0, u32::saturating_add);
+    i32::try_from(sum.min(rules.radio_morale_cap)).unwrap_or(MAX_MORALE)
 }
 
 /// True if no aptitude of `resident` is above `aptitude` (effective values, ties included):

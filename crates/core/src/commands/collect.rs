@@ -15,15 +15,22 @@ use crate::units::{Bp, Milli, Ms};
 /// Chance of bonus currency per point of average fortune: 1 % (GAME_RULES § 4.3).
 const BONUS_CHANCE_PER_FORTUNE: u64 = 100;
 
-/// Checks, in this order: the room exists, it is ready.
+/// Checks, in this order: the room exists, it is not a radio (`not_collectable`,
+/// GAME_RULES § 9.5), it is ready.
 pub(crate) fn validate(
     state: &GameState,
-    _registry: &Registry,
+    registry: &Registry,
     room: RoomId,
 ) -> Result<(), CommandError> {
     let Some(instance) = state.room(room) else {
         return Err(CommandError::UnknownRoom { room });
     };
+    if registry
+        .room(instance.def())
+        .is_some_and(|def| def.recruitment.is_some())
+    {
+        return Err(CommandError::NotCollectable { room });
+    }
     if instance.state() != RoomState::Ready {
         return Err(CommandError::NotReady { room });
     }

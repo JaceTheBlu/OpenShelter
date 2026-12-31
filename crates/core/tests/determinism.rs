@@ -237,3 +237,19 @@ fn offline_progression_is_deterministic() {
     assert_eq!(a.state().hash(), b.state().hash());
     assert_eq!(a.rng(), b.rng());
 }
+
+#[test]
+fn recruitment_is_deterministic() {
+    // Residents 3 and 4 work a radio for half an hour, then the player leaves for a day.
+    let commands = vec![
+        (Ms::ZERO, build("test:radio", 4, 0)),
+        (Ms::from_seconds(1), assign(3, Some(9))),
+        (Ms::from_seconds(1), assign(4, Some(9))),
+    ];
+    let mut a = run(42, &commands, Ms::from_millis(100));
+    let mut b = run(42, &commands, Ms::from_millis(100));
+    assert!(a.state().population() > 6);
+    let away = Ms::from_seconds(86_400);
+    assert_eq!(a.catch_up(away), b.catch_up(away));
+    assert_eq!(a.state().hash(), b.state().hash());
+}

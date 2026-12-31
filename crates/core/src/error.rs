@@ -452,6 +452,12 @@ pub enum CommandError {
         /// Identifier asked.
         room: crate::ids::RoomId,
     },
+    /// A radio recruits by itself: there is nothing to collect (GAME_RULES § 9.5).
+    #[error("room {room:?} is not collected")]
+    NotCollectable {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
     /// The room cannot be upgraded (the entrance in phase 1, GAME_RULES § 5.x).
     #[error("room {room:?} cannot be upgraded")]
     NotUpgradable {
@@ -588,6 +594,7 @@ impl CommandError {
             Self::RoomNotEmpty { .. } => "room_not_empty",
             Self::WouldDisconnect { .. } => "would_disconnect",
             Self::NotReady { .. } => "not_ready",
+            Self::NotCollectable { .. } => "not_collectable",
             Self::NotRushable { .. } => "not_rushable",
             Self::NotProducing { .. } => "not_producing",
             Self::IncidentInProgress { .. } => "incident_in_progress",

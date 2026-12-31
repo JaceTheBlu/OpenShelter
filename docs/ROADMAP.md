@@ -360,7 +360,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.04 | Salles d'entraînement | T2.02 | done |
 | T2.05 | Étapes de la vie, parenté, rapprochement et lien | T2.03 | done |
 | T2.06 | Grossesse, naissance, enfance | T2.05 | done |
-| T2.07 | Radio : recrutement et bonus de moral | T2.03 | todo |
+| T2.07 | Radio : recrutement et bonus de moral | T2.03 | done |
 | T2.08 | Résidents errants | T2.07 | todo |
 | T2.09 | Trousses de soin et anti-rad | T2.02 | todo |
 | T2.10 | Tombés, réanimation, retrait des corps | T2.02 | todo |
@@ -406,6 +406,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.07 — Radio : recrutement et bonus de moral
 - **Fichiers :** `systems/production.rs` (cycle des salles `recruitment`), `systems/recruitment.rs` (nouveau, emplacement 6, après `family`), `systems/morale.rs`, `commands/collect.rs` (`not_collectable`), `commands/rush.rs` + tests.
 - **Acceptation :** § 9.5 ; cycle avec la formule de § 4.1 (valeur à la main) ; radio `ready` sans place qui recrute dès qu'une place se libère ; rareté tirée dans `radio_rarity` ; bonus de moral plafonné (test avec deux radios) et nul pour une radio vide ou désactivée ; `Collect` et `Rush` refusés ; recrutement hors ligne.
+- **Réalisé :** le cycle des radios avance dans `systems/production.rs` ; `systems/recruitment.rs` (après `family`) fait arriver les recrues ; bonus de moral des radios dans `systems/morale.rs` ; `Collect` sur une radio : erreur `not_collectable` ; `cycle_status` et `cycle_preview` couvrent les radios. Voir Q-080.
 
 ### T2.08 — Résidents errants
 - **Fichiers :** `systems/recruitment.rs`, `systems/mod.rs` (`periods_crossed`) + tests.

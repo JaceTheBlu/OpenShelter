@@ -231,3 +231,12 @@ Format :
 - Options envisagées : A. Champ facultatif du pack (`style`, liste fermée d'effets du moteur) / B. Garder la table côté affichage.
 - Réponse :
 - Reporté dans :
+
+## Q-080 — Cas non précisés de la radio
+
+- Statut : open
+- Posée par : T2.07 (2026-12-31)
+- Contexte : § 9.5 ne dit pas (1) si une radio déjà `ready` qui n'a plus de résident, est désactivée ou en incident recrute ; (2) ce que vaut le bonus de moral sans `rules.recruitment` (qui porte le plafond) ; (3) quels incidents coupent le bonus (« sans incident »).
+- Options envisagées : (1) recrute / attend ; (2) bonus sans plafond / pas de bonus ; (3) tout incident / seulement ceux qui bloquent la production.
+- Réponse : les plus strictes : (1) attend ; (2) pas de bonus ; (3) tout incident, comme le texte.
+- Reporté dans : —

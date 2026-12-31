@@ -374,11 +374,14 @@ pub fn collect_preview(
 }
 
 /// State of the cycle of `room`: ready, paused (and why) or running. `None` for an unknown
-/// room or one without production.
+/// room or one without production or recruitment.
 #[must_use]
 pub fn cycle_status(state: &GameState, registry: &Registry, room: RoomId) -> Option<CycleStatus> {
     let instance = state.room(room)?;
-    registry.room(instance.def())?.production.as_ref()?;
+    let def = registry.room(instance.def())?;
+    if def.production.is_none() && def.recruitment.is_none() {
+        return None;
+    }
     if instance.state() == RoomState::Ready {
         return Some(CycleStatus::Ready);
     }
