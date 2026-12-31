@@ -476,18 +476,100 @@ Tag de fin : `v0.3.0`.
 
 ## Phase 4 — L'extérieur
 
+Objectif : les résidents explorent seuls, partent en quête en équipe et rapportent du butin. Règles : `docs/GAME_RULES.md` § 11 ; formats : `docs/DATA_FORMAT.md` § 14. Mêmes règles communes que la phase 2 (`save_version` 4 dans T4.13 seulement). Tout tirage passe par `SimRng` ; chaque tâche core a un test hors ligne (rattrapage) en plus des tests en jeu.
+
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
-| T4.00 | Spécifier exploration, quêtes, combat, formats [CONCEPTION] | phase 3 | todo |
-| T4.01 | Exploration : départ, déroulé, rencontres, retour | T4.00 | todo |
-| T4.02 | Journal d'exploration (modèles de phrases) | T4.01 | todo |
-| T4.03 | Tables de butin | T4.01 | todo |
-| T4.04 | Bureau du responsable et déblocage des quêtes | T4.00 | todo |
-| T4.05 | Carte et lieux de quête, déplacement des équipes | T4.04 | todo |
-| T4.06 | Combat de quête et coup critique | T4.05 | todo |
-| T4.07 | Accélérateur (terminer une attente) | T4.01 | todo |
-| T4.08 | Interface phase 4 (exploration, carte, combat) | T4.01 à T4.07 | todo |
-| T4.09 | Migration, playtest [CONCEPTION] | T4.08 | todo |
+| T4.00 | Spécifier exploration, quêtes, combat, formats [CONCEPTION] | phase 3 | done |
+| T4.01 | Format : ennemis, tables de butin, exploration, journal | T4.00, T3.14 | todo |
+| T4.02 | Format : lieux, quêtes, bureau, `max_count`, `rules` de l'extérieur | T4.01 | todo |
+| T4.03 | Tirage des tables de butin | T4.01 | todo |
+| T4.04 | Exploration : départ, tours, combat d'exploration, chute | T4.03 | todo |
+| T4.05 | Exploration : rappel, retour, arrivée, rapport hors ligne | T4.04 | todo |
+| T4.06 | Journal d'exploration (modèles de phrases) | T4.04 | todo |
+| T4.07 | Bureau du responsable, `max_count`, disponibilité des quêtes | T4.02 | todo |
+| T4.08 | Équipes de quête : départ, trajets, salles, dialogues, récompenses, abandon | T4.07, T4.03 | todo |
+| T4.09 | Combat de quête et coup critique | T4.08 | todo |
+| T4.10 | Accélérateur | T4.05, T4.08 | todo |
+| T4.11 | Pack `base` de la phase 4 | T4.06, T4.09 | todo |
+| T4.12 | Réanimation dehors et équipes décimées | T4.05, T4.09 | todo |
+| T4.13 | Migration de sauvegarde (`save_version` 3 → 4) | T4.03 à T4.12 | todo |
+| T4.14 | Pont phase 4 | T4.13 | todo |
+| T4.15 | Interface : exploration et journal | T4.14 | todo |
+| T4.16 | Interface : carte, quêtes, combat de quête | T4.14 | todo |
+| T4.17 | Benchmarks de la phase 4 | T4.11, T4.13 | todo |
+| T4.18 | Playtest et équilibrage de la phase 4 [CONCEPTION] | T4.15, T4.16, T4.17 | todo |
+
+### T4.01 — Format : ennemis, tables de butin, exploration, journal
+- **Fichiers :** `data/raw.rs` (`RawEnemy`, `RawLootTable`, `RawLootEntry`, `RawExploration`, `RawJournal`), `data/defs.rs`, `data/convert*.rs`, `data/validate*.rs` (cycles et profondeur des tables, marqueurs des textes), `data/loader.rs`, `data/registry.rs`, `schemas/`, fixtures valides et invalides, `test_minimal` (deux ennemis, trois tables, une exploration courte, un journal).
+- **Acceptation :** règles de `DATA_FORMAT.md` § 14.1 à 14.4 (une variante de `DataErrorKind` et une fixture invalide par règle) ; durées décimales converties en `Ms` depuis le texte ; le pack `base` de la phase 3 se charge.
+
+### T4.02 — Format : lieux, quêtes, bureau, `rules` de l'extérieur
+- **Fichiers :** mêmes modules que T4.01 (`RawLocation`, `RawQuest`, `RawQuestRoom`, `RawDialogue`, `RawQuestOffice`, `max_count`, `RawOutside`, `RawQuests`, `RawAccelerator`), fixtures, `test_minimal` (un lieu, deux quêtes dont une avec dialogue, un bureau `test:office`).
+- **Acceptation :** règles de § 14.5 et § 14.6 ; `residents_per_module` 0 accepté ; exactement une option par défaut ; cycles de `requires.quests` refusés.
+
+### T4.03 — Tirage des tables de butin
+- **Fichiers :** `systems/loot.rs` (`roll(table, fortune) -> LootResult`, `deliver`), tests.
+- **Acceptation :** `GAME_RULES.md` § 11.2 ; poids ajustés calculés à la main (fortune 5, rang 1, poids 4 : `4 × 115 / 100 = 4`) ; ordre des tirages documenté et figé par un test (graine fixe, suite de résultats) ; tables imbriquées ; `deliver` reçoit les objets (inventaire, § 10.2), les plans (`grant_plan`) et les ressources (plafonnées) ; commande de test `TestRollLoot { table }`.
+
+### T4.04 — Exploration : départ, tours, combat, chute
+- **Fichiers :** `systems/exploration.rs` (emplacement 10), `model/expedition.rs`, `model/resident.rs` (`away`), `commands/start_exploration.rs`, `systems/consumption.rs`, `systems/morale.rs`, `systems/health.rs` + tests.
+- **Acceptation :** § 11.0, 11.3 (tours dus par pas, en jeu et hors ligne identiques à pas égaux), 11.3.1 et 11.3.2 ; radiation à la main (endurance 5 : 571 milli-points) ; combat calculé par segments égal à la simulation seconde par seconde (test de propriété sur 256 combats) ; soins automatiques ; chute avec butin gardé ; les explorateurs ne consomment pas et ne régénèrent pas ; table de § 11.10 pour `StartExploration`.
+
+### T4.05 — Exploration : rappel, retour, arrivée
+- **Fichiers :** `systems/exploration.rs`, `commands/recall_explorer.rs`, `commands/clear_expedition_report.rs`, `offline.rs` + tests.
+- **Acceptation :** § 11.4 ; durée du retour à la main (2 h 0 min 30 s dehors : retour de 3 615 000 ms) ; arrivée avec butin reçu (inventaire plein : recyclage), soins rendus au stock, rapport gardé ; `OfflineReport::explorers_returned` et `explorers_fallen` ; snapshot `insta` du rapport d'une nuit (8 h) avec un explorateur rappelé avant de partir.
+
+### T4.06 — Journal
+- **Fichiers :** `model/journal.rs`, `systems/exploration.rs` + tests.
+- **Acceptation :** § 11.6 ; une entrée par genre dans un scénario fixe ; variante tirée à la création ; paramètres ; plafond et `dropped` ; requête `expedition_journal(resident)` ; aucun texte produit par le core.
+
+### T4.07 — Bureau du responsable et disponibilité
+- **Fichiers :** `commands/build_room.rs` (`room_limit_reached`), `queries/quests.rs` (`available_quests`, `quest_slots`), `state.rs` (`quests_done`) + tests.
+- **Acceptation :** § 11.7 (bureau, disponibilité) ; `max_count` ; disponibilité selon la population maximale atteinte, le niveau du bureau, les quêtes faites et la répétition (test à `repeat_after_hours` − 1 pas et à l'échéance).
+
+### T4.08 — Équipes de quête
+- **Fichiers :** `systems/quests.rs` (emplacement 11), `model/quest_team.rs`, `commands/{start_quest,quest_choose,abandon_quest,quest_use_medkit}.rs` + tests.
+- **Acceptation :** § 11.7 sans le combat (une quête sans ennemis de bout en bout) ; trajets, marche, dialogue avec choix, échéance et option par défaut, chance du test à la main (aptitude 6, difficulté 8 : 3 000) ; effets ; récompenses à l'arrivée ; abandon ; erreurs de § 11.10 dans l'ordre ; quête hors ligne de bout en bout.
+
+### T4.09 — Combat de quête et coup critique
+- **Fichiers :** `systems/quest_combat.rs`, `commands/{quest_target,quest_critical}.rs`, `queries/quests.rs` (`critical_window`) + tests.
+- **Acceptation :** § 11.8 ; intervalles et dégâts à la main ; ordre des attaques à égalité ; cible choisie et par défaut ; expérience de victoire ; jauge et `CriticalReady` ; multiplicateur de l'exemple de § 11.8 (× 2,25) et coup parfait ; pas de critique hors ligne, soins automatiques hors ligne seulement ; combat identique à pas de 100 ms et de 60 s quand aucune commande n'arrive.
+
+### T4.10 — Accélérateur
+- **Fichiers :** `commands/use_accelerator.rs` + tests.
+- **Acceptation :** § 11.9 ; coût à la main (31 min restantes : 2) ; chaque cible (retour, trajet, marche, chantier) ; refus pendant un combat ou un dialogue (`nothing_to_accelerate`).
+
+### T4.11 — Pack `base` de la phase 4
+- **Fichiers :** `packs/base/{pack.json,resources.json,exploration.json,journal.json}`, `enemies/`, `loot_tables/`, `locations/`, `quests/`, `rooms/warden_office.json`, `localization/`, `assets/` (placeholders).
+- **Acceptation :** valeurs de `GAME_RULES.md` § 11.12 au caractère près ; textes du journal originaux (3 variantes par genre et par événement, `fr` et `en`) ; `validate` sans avertissement ; `forbidden` passe ; `simulate --hours 24` avec un explorateur (option `--explorers <n>` de la CLI ajoutée ici).
+
+### T4.12 — Réanimation dehors et équipes décimées
+- **Fichiers :** `commands/revive_resident.rs`, `commands/dismiss_fallen.rs`, `systems/exploration.rs`, `systems/quests.rs` + tests.
+- **Acceptation :** § 11.0, 11.3.2, 11.7 (équipe décimée, membre réanimé qui rejoint l'équipe ou rentre seul) ; corps des membres tombés rendus au sas à l'arrivée de l'équipe.
+
+### T4.13 — Migration de sauvegarde (3 → 4)
+- **Fichiers :** `save/mod.rs` (`SAVE_VERSION` 4), `save/migrations.rs`, `tests/save_roundtrip.rs`, `tests/fixtures/saves/v4_test_minimal.json`.
+- **Acceptation :** `migrate_v3_to_v4` (§ 11.11) ; chaîne v1 → v4 testée ; fixture v4 avec un explorateur en tours, un en retour, une équipe en combat (jauge, cible) et un dialogue en attente ; défauts provisoires retirés.
+
+### T4.14 — Pont phase 4
+- **Fichiers :** `crates/godot/src/*`, `godot/tests/test_bridge_methods.gd`, `docs/ARCHITECTURE.md` § 6.
+- **Acceptation :** commandes (la cible de `UseAccelerator` comprise) et événements convertis et testés ; instantané : expéditions (phase, échéance, soins, nombre d'entrées de journal), équipes (phase, salle, combat : santés, prochaines attaques, jauges, `crit_ready_at`), quêtes faites ; requêtes `available_quests`, `expedition_journal`, `critical_window`, `accelerator_cost` ; définitions : ennemis, lieux, quêtes, journal.
+
+### T4.15 — Interface : exploration et journal
+- **Fichiers :** `godot/ui/exploration/*`, `godot/tests/test_exploration_ui.gd`.
+- **Acceptation :** critères communs des tâches d'interface ; envoyer un résident (choix des soins emportés), liste des explorateurs (temps dehors, santé, radiation, butin), journal formaté depuis les modèles (`tr` et marqueurs), rappel, retour avec bilan ; accélérer le retour (coût affiché).
+
+### T4.16 — Interface : carte, quêtes, combat
+- **Fichiers :** `godot/ui/map/*`, `godot/ui/quest_combat/*`, `godot/tests/test_quests_ui.gd`.
+- **Acceptation :** critères communs ; carte des lieux et quêtes disponibles ; composition de l'équipe ; suivi du trajet ; dialogue avec options ; combat : santés, cible au toucher, soins, indicateur de critique dessiné depuis `critical_window` (mi-cycle = parfait) ; abandon.
+
+### T4.17 — Benchmarks de la phase 4
+- **Fichiers :** `crates/core/tests/reference_save.rs`, `crates/core/benches/*`, `docs/PERFORMANCE.md`.
+- **Acceptation :** l'abri de référence a 20 explorateurs (dont 10 dehors depuis 12 h) et 3 équipes en quête ; nouveau benchmark `bench_offline_outside` (24 h de 20 explorateurs) dans le budget du rattrapage ; `bench_tick` avec 3 combats de quête ; mesures dans la PR.
+
+### T4.18 — Playtest [CONCEPTION]
+- **Acceptation :** 3 sessions d'au moins 1 heure, dont une nuit hors ligne avec des explorateurs ; valeurs ajustées et reportées dans `GAME_RULES.md` § 11.12.
 
 Tag de fin : `v0.4.0`.
 

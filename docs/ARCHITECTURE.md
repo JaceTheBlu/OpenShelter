@@ -171,10 +171,14 @@ Systèmes prévus par les phases 2 à 5 (`docs/GAME_RULES.md` § 9 à 12). Ils s
 | 3 `production` | 3 | `crafting` (chantiers des ateliers), après `production` | oui |
 | 6 `residents` | 2 | `morale`, `health` (planchers de santé des enfants et des résidentes enceintes), `family` (fin des liens, naissances, croissance, rapprochements), `recruitment` (radios prêtes, errants) | oui |
 | 7 `training` | 2 | `training` | oui |
+| 10 `exploration` | 4 | `exploration` (arrivées, puis tours dus, expéditions par résident) | oui |
+| 11 `quests` | 4 | `quests` (transitions des équipes), `quest_combat` (attaques dues) | oui |
 
 Nouveaux modules de la phase 2 : `systems/progression.rs` (`grant_xp`, seuils, pas de `tick`), `systems/family.rs`, `systems/recruitment.rs`, `systems/training.rs`, `model/fallen.rs`, `commands/{use_medkit,use_antirad,revive_resident,dismiss_fallen,evict_resident,rename_resident}.rs` ; `systems::periods_crossed(now, step, period)` (contrôles périodiques, `GAME_RULES.md` § 9.0).
 
 Nouveaux modules de la phase 3 : `model/item.rs` (`Item`, `ItemId`), `model/craft.rs`, `systems/inventory.rs` (`receive`, `give_back`, capacité en cache), `systems/crafting.rs` (`tick`, `grant_plan`), `commands/{equip_item,unequip_item,scrap_item,start_craft,cancel_craft,set_room_theme}.rs` ; données `items/`, `recipes/`, `themes/`.
+
+Nouveaux modules de la phase 4 : `model/expedition.rs`, `model/journal.rs`, `model/quest_team.rs` (`TeamId` dans `ids.rs`), `systems/loot.rs` (`roll`, `deliver`), `systems/exploration.rs`, `systems/quests.rs`, `systems/quest_combat.rs`, `queries/quests.rs`, `commands/{start_exploration,recall_explorer,clear_expedition_report,start_quest,quest_choose,quest_target,quest_use_medkit,quest_critical,abandon_quest,use_accelerator}.rs` ; données `enemies/`, `loot_tables/`, `locations/`, `quests/`, `exploration.json`, `journal.json`. Le core ne produit aucun texte : le journal garde des clés de localisation et des paramètres.
 
 Chaque système est un module avec une fonction libre :
 

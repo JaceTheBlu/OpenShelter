@@ -333,6 +333,7 @@ Les formats des phases 2 à 5 sont spécifiés aux sections suivantes, en ajouts
 |---|---|---|---|
 | 2 | § 12 | `rarities` (fichier) | salles : `training`, `recruitment` ; `rules` : `progression`, `family`, `recruitment`, `healing`, `revive` |
 | 3 | § 13 | `items`, `recipes`, `themes` (dossiers) | salles : `crafting`, `inventory_bonus` ; `rules` : `equipment` |
+| 4 | § 14 | `enemies`, `loot_tables`, `locations`, `quests` (dossiers), `exploration`, `journal` (fichiers) | salles : `max_count`, `quest_office` ; `rules` : `outside`, `quests`, `accelerator` |
 
 Une entrée de `files` absente veut dire que le pack ne fournit pas ce contenu. Les dossiers de contenu se lisent comme `rooms/` (§ 11 : ordre alphabétique, fichiers `.json`, nom du fichier = identifiant).
 
@@ -664,3 +665,238 @@ Validation : références existantes (rareté, objet, ressource, thème, type de
 ### 13.6 Pack `base`
 
 `files.items`, `files.recipes`, `files.themes` ; 11 armes, 11 tenues, 8 débris, 25 recettes, 3 thèmes, 3 ateliers, `inventory_bonus` et `storage_bonus` de l'entrepôt, ressource `scrap` (`GAME_RULES.md` § 10.11) ; textes `fr` et `en` ; placeholders dans `assets/items/`, `assets/themes/`.
+
+## 14. Phase 4 — extérieur
+
+Additions facultatives (`schema_version` 2). Sans `exploration.json`, `StartExploration` est refusée (`exploration_disabled`) ; sans quêtes ni bureau, aucune quête n'est disponible.
+
+### 14.1 `enemies/<id>.json`
+
+Entrée `files.enemies` (dossier).
+
+```json
+{
+  "id": "marauder",
+  "name_key": "enemy.marauder.name",
+  "health": 60,
+  "damage": [4, 8],
+  "attack_interval_seconds": 2.0,
+  "xp_reward": 35,
+  "loot": null,
+  "sprite": "assets/enemies/marauder.png"
+}
+```
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `id`, `name_key` | string, *obligatoire* | | |
+| `health` | int > 0, *obligatoire* | | Points de vie |
+| `damage` | array de 2 int, *obligatoire* | | Dégâts par attaque, `min ≤ max` |
+| `attack_interval_seconds` | number (durée) > 0, *obligatoire* | | Intervalle entre deux attaques (3 décimales) |
+| `xp_reward` | int | `0` | Expérience de la victoire |
+| `loot` | string ou null | `null` | Table tirée à la victoire (exploration et salle de quête) |
+| `sprite` | string, *obligatoire* | | |
+
+### 14.2 `loot_tables/<id>.json`
+
+Entrée `files.loot_tables` (dossier).
+
+```json
+{
+  "id": "explore_mid",
+  "rolls": 1,
+  "entries": [
+    { "weight": 30, "type": "nothing" },
+    { "weight": 25, "type": "table", "table": "junk_common" },
+    { "weight": 8, "type": "item_rarity", "kind": "weapon", "rarity": "common" },
+    { "weight": 4, "type": "item_rarity", "kind": "weapon", "rarity": "rare" },
+    { "weight": 2, "type": "table", "table": "plans_rare" },
+    { "weight": 6, "type": "resource", "resource": "medkit", "amount": [1, 1] },
+    { "weight": 1, "type": "item", "item": "revolver" },
+    { "weight": 1, "type": "plan", "recipe": "carbine" }
+  ]
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `id` | string, *obligatoire* | |
+| `rolls` | int ≥ 1, *obligatoire* | Nombre de tirages |
+| `entries[].weight` | int, *obligatoire* | Poids (au moins une entrée de poids non nul) |
+| `entries[].type` | enum, *obligatoire* | `nothing`, `resource` (`resource`, `amount: [min, max]`), `item` (`item`), `item_rarity` (`kind`, `rarity` ; au moins un objet correspond), `plan` (`recipe`, avec `requires_plan: true`), `table` (`table`) ; phase 5 : `resident` (`rarity`), `robot` (`robot`), `crate` (`crate`, `count`) |
+
+Validation : références existantes ; pas de cycle entre tables ; profondeur d'imbrication 4 au plus ; champs propres au `type` présents, les autres absents.
+
+### 14.3 `exploration.json`
+
+Entrée `files.exploration` (fichier, un seul pack chargé au plus).
+
+```json
+{
+  "round_seconds": 60,
+  "combat_aptitude": "vigor",
+  "combat_max_seconds": 120,
+  "rad_per_round": 0.8,
+  "rad_aptitude": "stamina",
+  "rad_aptitude_weight": 8,
+  "find_aptitude": "acuity",
+  "find_aptitude_weight": 4,
+  "cells": [1, 4],
+  "cells_aptitude": "fortune",
+  "cells_aptitude_weight": 5,
+  "encounter_weights": { "quiet": 45, "combat": 25, "find": 22, "event": 8 },
+  "find_tables": [
+    { "min_hours": 0, "table": "explore_early" },
+    { "min_hours": 4, "table": "explore_mid" },
+    { "min_hours": 12, "table": "explore_late" }
+  ],
+  "enemies": [
+    { "enemy": "feral_dog", "weight": 30, "min_hours": 0 },
+    { "enemy": "warlord", "weight": 3, "min_hours": 24 }
+  ],
+  "events": [
+    {
+      "id": "abandoned_cache",
+      "weight": 30,
+      "min_hours": 0,
+      "effects": [{ "type": "resources", "resources": { "cells": [10, 30] } }],
+      "journal": ["journal.event.abandoned_cache.1", "journal.event.abandoned_cache.2", "journal.event.abandoned_cache.3"]
+    }
+  ]
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `round_seconds` | int > 0 | Durée d'un tour |
+| `combat_aptitude`, `rad_aptitude`, `find_aptitude`, `cells_aptitude` | string | Aptitudes (`GAME_RULES.md` § 11.3) |
+| `combat_max_seconds` | int > 0 | Échanges au plus par combat |
+| `rad_per_round` | number (quantité) | Radiation de base par tour, en points |
+| `rad_aptitude_weight`, `find_aptitude_weight`, `cells_aptitude_weight` | int | Poids en pourcent par point d'aptitude |
+| `cells` | array de 2 int | Piles par tour avant la fortune |
+| `encounter_weights` | object `quiet`, `combat`, `find`, `event` → int | Poids des rencontres |
+| `find_tables` | array de `{ min_hours, table }` | Tables de trouvaille par tranche, `min_hours` strictement croissants, le premier à 0 |
+| `enemies` | array de `{ enemy, weight, min_hours }` | Ennemis possibles ; au moins un à `min_hours` 0 |
+| `events[].effects` | array | `{ "type": "resources", "resources": { ressource: [min, max] } }`, `{ "type": "xp", "amount": int }`, `{ "type": "radiation" \| "damage" \| "heal", "amount": number }` |
+| `events[].journal` | array de string, non vide | Variantes de texte de l'événement |
+
+### 14.4 `journal.json`
+
+Entrée `files.journal` (fichier).
+
+```json
+{
+  "entries": {
+    "departed": ["journal.departed.1", "journal.departed.2", "journal.departed.3"],
+    "combat_won": ["journal.combat_won.1", "journal.combat_won.2", "journal.combat_won.3"],
+    "combat_fled": ["journal.combat_fled.1", "journal.combat_fled.2", "journal.combat_fled.3"],
+    "fell": ["journal.fell.1", "journal.fell.2", "journal.fell.3"],
+    "found_item": ["journal.found_item.1", "journal.found_item.2", "journal.found_item.3"],
+    "found_plan": ["journal.found_plan.1", "journal.found_plan.2", "journal.found_plan.3"],
+    "found_resource": ["journal.found_resource.1", "journal.found_resource.2", "journal.found_resource.3"],
+    "healed": ["journal.healed.1", "journal.healed.2", "journal.healed.3"],
+    "antirad_used": ["journal.antirad_used.1", "journal.antirad_used.2", "journal.antirad_used.3"],
+    "recalled": ["journal.recalled.1", "journal.recalled.2", "journal.recalled.3"],
+    "returned": ["journal.returned.1", "journal.returned.2", "journal.returned.3"]
+  }
+}
+```
+
+Toutes les clés de genre sont obligatoires, chacune avec au moins une variante. Les textes vivent dans `localization/` avec les marqueurs `{resident}`, `{enemy}`, `{item}`, `{resource}`, `{amount}`, `{hours}` ; exemple `fr` : `"journal.combat_won.1": "{resident} a mis en fuite un {enemy} sans trop de casse."`. Validation : un marqueur inconnu dans un texte est une erreur.
+
+### 14.5 `locations/<id>.json` et `quests/<id>.json`
+
+Entrées `files.locations` et `files.quests` (dossiers).
+
+```json
+{ "id": "radio_mast", "name_key": "location.radio_mast.name", "map": [45, 30], "travel_seconds": 1500, "icon": "assets/map/radio_mast.png" }
+```
+
+```json
+{
+  "id": "lost_signal",
+  "name_key": "quest.lost_signal.name",
+  "description_key": "quest.lost_signal.description",
+  "location": "radio_mast",
+  "team_size": 2,
+  "recommended_level": 5,
+  "requires": { "population": 0, "office_level": 1, "quests": ["first_steps"] },
+  "repeat_after_hours": null,
+  "rooms": [
+    { "enemies": [{ "enemy": "scavenger", "count": 2 }] },
+    {
+      "dialogue": {
+        "text_key": "quest.lost_signal.dialogue.text",
+        "options": [
+          {
+            "text_key": "quest.lost_signal.dialogue.talk",
+            "check": { "aptitude": "charm", "difficulty": 8 },
+            "success": [{ "type": "skip_combat" }],
+            "failure": [{ "type": "add_enemies", "enemies": [{ "enemy": "burrower", "count": 2 }] }]
+          },
+          { "text_key": "quest.lost_signal.dialogue.fight", "default": true, "check": null, "success": [], "failure": [] }
+        ]
+      },
+      "enemies": [{ "enemy": "burrower", "count": 1 }]
+    },
+    { "enemies": [{ "enemy": "rust_crawler", "count": 1 }], "loot": "explore_early" }
+  ],
+  "rewards": { "resources": { "cells": 400 }, "xp": 120, "items": [], "plans": ["revolver"], "loot": null }
+}
+```
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `map` | array de 2 int (0 à 100), *obligatoire* | | Position sur la carte |
+| `travel_seconds` | int > 0, *obligatoire* | | Trajet depuis l'abri |
+| `location` | string, *obligatoire* | | Lieu |
+| `team_size` | int 1 à 3, *obligatoire* | | Taille maximale de l'équipe |
+| `recommended_level` | int | `1` | Indication affichée |
+| `requires` | object | `{}` | `population` (int), `office_level` (int, défaut 1), `quests` (identifiants) |
+| `repeat_after_hours` | int ou null | `null` | `null` : une seule réussite |
+| `rooms` | array non vide | | Salles de quête : `enemies` (`[{ enemy, count ≥ 1 }]`, défaut `[]`), `loot` (table ou `null`), `dialogue` (ou absent) |
+| `dialogue.options` | array non vide | | Exactement une option `default: true` ; `check` : `{ aptitude, difficulty }` ou `null` ; `success`, `failure` : effets `skip_combat`, `add_enemies` (`enemies`), `resources` (`resources` : ressource → int), `loot` (`table`), `xp` (`amount`), `damage` (`amount`, number) |
+| `rewards` | object | `{}` | `resources`, `xp`, `items`, `plans`, `loot` ; phase 5 : `crates` |
+
+Validation : références existantes ; `requires.quests` sans cycle ; une salle a des ennemis, un dialogue ou les deux.
+
+### 14.6 Champs de salle et `rules`
+
+```json
+{ "id": "warden_office", "category": "special", "mergeable": false, "max_count": 1, "residents_per_module": 0, "quest_office": { "slots": [1, 2, 3] } }
+```
+
+```json
+"outside": {
+  "max_explorers": 20, "max_carried": 15, "return_ratio": 0.5,
+  "auto_heal_threshold": 0.35, "auto_antirad_threshold": 0.40,
+  "journal_max_entries": 100, "loot_fortune_weight": 3
+},
+"quests": {
+  "room_walk_seconds": 15, "dialogue_timeout_seconds": 30,
+  "attack_base_seconds": 2, "min_attack_seconds": 0.3,
+  "attack_aptitude": "dexterity", "attack_aptitude_weight": 5,
+  "damage_aptitude": "vigor", "damage_per_aptitude": 0.2,
+  "defense_aptitude": "stamina", "defense_aptitude_weight": 2,
+  "unarmed_damage": [1, 2], "max_carried": 15,
+  "crit_base": 0.15, "crit_aptitude": "fortune", "crit_per_aptitude": 0.015,
+  "crit_cycle_seconds": 1.2, "crit_perfect_seconds": 0.1,
+  "crit_min_multiplier": 1.5, "crit_max_multiplier": 3
+},
+"accelerator": { "resource": "accelerator", "seconds_per_unit": 1800 }
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| salle `max_count` | int ou null (défaut `null`) | Nombre maximal de salles de ce type (une salle fusionnée compte pour une) |
+| salle `quest_office.slots` | array de 3 int | Équipes simultanées par niveau ; au plus un type de salle a `quest_office` |
+| salle `residents_per_module` | int | Peut valoir 0 (salle sans résident) |
+| `outside.*` | | `GAME_RULES.md` § 11.0 à 11.4 ; `return_ratio` et seuils : fractions |
+| `quests.*` | | § 11.7 et 11.8 ; durées en secondes décimales (3 décimales), multiplicateurs et fractions en `Bp` (`crit_max_multiplier` jusqu'à 10) |
+| `accelerator.resource`, `seconds_per_unit` | string, int > 0 | § 11.9 |
+
+`rules.outside` est obligatoire si `exploration.json` ou une quête existe ; `rules.quests` si une quête existe ; `crit_min_multiplier ≤ crit_max_multiplier` ; `crit_perfect_seconds ≤ crit_cycle_seconds / 2`.
+
+### 14.7 Pack `base`
+
+`files` : `enemies`, `loot_tables`, `exploration`, `journal`, `locations`, `quests` ; 7 ennemis, 8 tables, 5 événements, 5 lieux, 6 quêtes, le bureau, la ressource `accelerator`, objets de `rules` (`GAME_RULES.md` § 11.12) ; textes `fr` et `en` (au moins 3 variantes originales par genre de journal et par événement) ; placeholders `assets/enemies/`, `assets/map/`.

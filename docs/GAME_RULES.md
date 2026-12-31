@@ -682,9 +682,212 @@ Recettes : une par arme, tenue et thème, de même identifiant que son résultat
 
 Thèmes (salles concernées) : `base:rustic` Rustique (commun : dortoir, cuisine), `base:neon` Néon (rare : dortoir, salon, salle de jeux), `base:greenery` Verdure (légendaire : dortoir, serre, salon).
 
-## 11. Phase 4 — Extérieur — À SPÉCIFIER
+## 11. Phase 4 — Extérieur — SPÉCIFIÉ
 
-À compléter : exploration (déroulé par pas, rencontres, consommation de soins, retour qui prend la moitié du temps passé dehors), journal (modèles de phrases), butin (tables), quêtes (carte, lieux, équipes de 3, salles successives, dialogues simples), combat de quête, coup critique (fenêtre de timing), bureau du responsable, accélérateur.
+Exploration en solitaire, journal, tables de butin, bureau du responsable, quêtes en équipe sur une carte, combat de quête avec coup critique, accélérateur. Tout est déterministe (`SimRng`) et avance aussi hors ligne. Règles communes : § 9.0. Format : `docs/DATA_FORMAT.md` § 14.
+
+### 11.0 Dehors
+
+- Un résident est **dehors** (`Resident::away`) en exploration (`exploring`, aller, retour ou après une réanimation dehors) ou en quête (`quest { team }`). Il n'a pas de salle (`room: None`), ne consomme pas (§ 2.3 : seuls les présents), n'a pas de moral qui évolue (le moral est figé), ne régénère pas, ne combat pas les incidents, ne s'entraîne pas ; il compte dans la population.
+- Sortir est refusé pour un enfant (`resident_is_child`), une résidente enceinte (`resident_pregnant`) ou un résident déjà dehors (`resident_away`). Le résident quitte sa salle comme par `AssignResident { room: null }` (entraînement remis à 0, rapprochement effacé).
+- Les trousses et anti-rad emportés sont retirés du stock au départ ; ceux qui restent reviennent au stock à l'arrivée (plafonnés). Soin et retrait de radiation dehors : mêmes quantités que § 9.7.
+- Un résident qui tombe dehors va dans `fallen` avec `place: outside`. Le réanimer (§ 9.8, même coût) le fait **rentrer** : il reste dehors, en retour (§ 11.4), avec sa santé pleine.
+
+### 11.1 Ennemis
+
+Une définition d'ennemi (`enemies/<id>.json`) a : `health` (points), `damage: [min, max]` (points par attaque), `attack_interval_seconds`, `xp_reward`, `loot` (table facultative, § 11.2). Elle sert à l'exploration et aux quêtes. Son **dps moyen** (exploration) est
+```
+dps_ennemi = (min + max) × 500 × 1 000 / intervalle_ms        (milli-points par seconde, vers le bas)
+```
+
+### 11.2 Tables de butin (P-303)
+
+- Une table (`loot_tables/<id>.json`) a un nombre de tirages `rolls` et des entrées pondérées : `resource` (quantité tirée dans `amount: [min, max]`), `item` (un objet précis), `item_rarity` (un objet d'un genre et d'une rareté, tiré uniformément parmi les définitions dans l'ordre des identifiants), `plan` (une recette), `table` (une autre table, tirée récursivement, profondeur 4 au plus, sans cycle), `nothing` ; phase 5 : `resident`, `robot`, `crate`.
+- Tirage d'une table avec une fortune `f` (aptitude effective de fortune, `rules.fortune_aptitude`) : pour chacun des `rolls` tirages, le poids de chaque entrée est ajusté
+  ```
+  poids_ajuste = poids × (100 + f × loot_fortune_weight × rang) / 100      (vers le bas)
+  ```
+  où `rang` est le rang de rareté du résultat (objet, plan : rareté du résultat de la recette, `item_rarity` : sa rareté ; 0 pour les autres entrées) ; puis `pick_weighted`, puis le tirage propre à l'entrée (`range` pour une quantité, `range` sur la liste pour `item_rarity`, la table pour `table`).
+- La fortune du tirage : celle de l'explorateur ; pour une quête, la moyenne (vers le bas) des membres vivants ; pour une caisse (phase 5), 0.
+- Le résultat est une liste (ressources, objets, plans…) donnée à celui qui l'emporte : gardée par l'expédition ou l'équipe jusqu'au retour, puis reçue (`inventory::receive`, `grant_plan`, stock plafonné).
+
+### 11.3 Exploration : départ et tours (P-301)
+
+- `StartExploration { resident, medkits, antirads }` (erreurs : § 11.10) crée une expédition `Expedition { resident, started, rounds, medkits, antirads, phase: outbound, loot, journal }` (`GameState::expeditions`, par résident). Événement `ExplorationStarted { resident }`, entrée de journal `departed`.
+- **Tours.** L'expédition joue un tour toutes les `round_seconds` (60 s dans `base`) comptées depuis `started` : au pas qui se termine à `now`, les tours `k` tels que `started + k × round ≤ now` et pas encore joués le sont, dans l'ordre. `heures = k × round / 3 600 000` (heures entières passées dehors). Les expéditions sont traitées par identifiant de résident croissant. Un tour :
+  1. **Radiation** : `rad = rad_per_round × 100 / (100 + endurance_effective × rad_aptitude_weight)` (milli-points, vers le bas) ; `radiation = min(radiation + rad, sante_max)` ; `sante = min(sante, sante_max_effective)`. À 0 de santé, le résident tombe (fin du tour).
+  2. **Rencontre** : `pick_weighted` sur `[calme, combat, trouvaille_ajustee, evenement]`, avec `trouvaille_ajustee = trouvaille × (100 + acuite_effective × find_aptitude_weight) / 100`.
+     - **combat** : un ennemi est tiré (`pick_weighted`) parmi ceux de `exploration.json` dont `min_hours ≤ heures`, puis le combat est résolu (§ 11.3.1) ;
+     - **trouvaille** : tirage de la table de la tranche d'heures (`find_tables` : la dernière dont `min_hours ≤ heures`) avec la fortune de l'explorateur ; entrée de journal `found_item`, `found_plan` ou `found_resource` par résultat ;
+     - **événement** : un événement est tiré (`pick_weighted`, `min_hours ≤ heures`) et ses effets appliqués : `resources` (quantité tirée), `xp` (`grant_xp`), `radiation`, `damage`, `heal` (points) ; entrée de journal de l'événement ;
+     - **calme** : rien, pas d'entrée de journal.
+  3. **Piles trouvées** (s'il n'est pas tombé) : `range(cells[0], cells[1] + 1) × (100 + fortune_effective × cells_aptitude_weight) / 100` unités de la monnaie, gardées par l'expédition.
+  4. **Soins automatiques** (s'il n'est pas tombé) : si `radiation ≥ sante_max × auto_antirad_threshold` et qu'il reste un anti-rad, il en utilise un ; puis si `sante ≤ sante_max_effective × auto_heal_threshold` et qu'il reste une trousse, il en utilise une. Au plus un de chaque par tour (en plus des soins pendant un combat). Entrées `antirad_used`, `healed`.
+  Ordre des tirages d'un tour : rencontre, tirages de la rencontre (ennemi, table, événement, quantités), piles, puis une variante de journal par entrée, au moment où l'entrée est créée (§ 11.6).
+
+#### 11.3.1 Combat d'exploration
+
+Un échange par seconde, au plus `combat_max_seconds` échanges :
+1. le résident frappe : `1 000 + 100 × aptitude_effective(combat_aptitude) + (min + max) × 500` de son arme (§ 10.3) ; si l'ennemi est à 0 (santé de départ `health × 1 000`), victoire ;
+2. l'ennemi frappe : `dps_ennemi` (§ 11.1) ; si la santé du résident atteint 0, il tombe ;
+3. si `sante ≤ sante_max_effective × auto_heal_threshold` et qu'il reste une trousse, il en utilise une (au plus une par échange).
+
+Victoire : `grant_xp(xp_reward)`, tirage de la table `loot` de l'ennemi si elle existe, entrée `combat_won`. Au bout de `combat_max_seconds` sans vainqueur, l'ennemi s'enfuit (pas d'expérience), entrée `combat_fled`. Le résultat doit être celui de cette suite d'échanges ; l'implémentation peut la calculer par segments (sans boucle par seconde), le test compare les deux.
+
+#### 11.3.2 Chute
+
+Un explorateur à 0 tombe (`ResidentDied`, `place: outside`), l'expédition passe à `fallen` (son butin est gardé), entrée de journal `fell`, événement `ExplorerFell { resident }`. Réanimé, il rentre (`returning`, durée de § 11.4 calculée au moment de la chute). Corps retiré (`DismissFallen`) : l'expédition est effacée, son butin et ses soins perdus.
+
+### 11.4 Exploration : retour et arrivée
+
+- `RecallExplorer { resident }` : l'expédition passe à `returning { arrives_at }` avec
+  ```
+  duree_retour = (now − started) × return_ratio / 10 000        (ms, vers le haut)
+  ```
+  (pack `base` : la moitié du temps passé dehors). Pendant le retour, aucun tour. Entrée `recalled`, événement `ExplorerRecalled { resident, arrives_at }`.
+- Arrivée (`now ≥ arrives_at`) : le butin est reçu (ressources plafonnées, objets par `receive`, plans par `grant_plan`), les soins non utilisés reviennent au stock, le résident revient au sas (`away: None`, non affecté), entrée `returned`, événement `ExplorerReturned { resident }`. L'expédition passe à `returned` et reste dans l'état (journal et bilan pour l'interface) jusqu'à `ClearExpeditionReport { resident }` ou jusqu'à la prochaine sortie du résident.
+- L'exploration ne s'arrête jamais d'elle-même : seuls le rappel ou la chute l'arrêtent.
+
+### 11.5 Hors ligne
+
+- Expéditions et quêtes avancent hors ligne : chaque pas grossier joue tous les tours dus, avec les mêmes règles et les mêmes tirages qu'en jeu (les combats de l'extérieur ne sont pas des incidents de l'abri : ils ont lieu hors ligne).
+- Ce qui diffère hors ligne : dans les quêtes, pas de coup critique (aucune commande) et les soins automatiques de § 11.8 s'appliquent ; les dialogues prennent leur option par défaut à l'échéance (§ 11.7), comme en jeu sans choix du joueur.
+- `OfflineReport` ajoute `explorers_returned` (résident, piles et objets rapportés), `explorers_fallen` et `quests` (quête, réussie, échouée ou abandonnée).
+- Le budget de `bench_offline` comprend un abri avec explorateurs et quêtes (T4.16) : 24 h d'un explorateur = 1 440 tours.
+
+### 11.6 Journal (P-302)
+
+- Chaque expédition garde au plus `journal_max_entries` entrées (les plus anciennes sont retirées, `dropped` compte les retirées). Une entrée : `{ round, kind, variant, params }`.
+- `kind` : `departed`, `combat_won`, `combat_fled`, `fell`, `found_item`, `found_plan`, `found_resource`, `healed`, `antirad_used`, `recalled`, `returned`, ou `event` (avec l'identifiant de l'événement). Les textes sont des **modèles de phrases** : pour chaque genre, `journal.json` donne une liste de clés de localisation (variantes) ; un événement d'exploration a sa propre liste.
+- À la création d'une entrée, la variante est tirée (`range(0, nombre de variantes)`). `params` donne les valeurs à insérer : `resident` (prénom), `enemy`, `item`, `resource` (clés de nom), `amount`, `hours`. Godot affiche `tr(variante)` avec ces valeurs (`{resident}`, `{enemy}`…), les clés de nom étant traduites ; le core ne produit aucun texte.
+- Les textes du pack `base` sont originaux, au moins 3 variantes par genre, en `fr` et `en`.
+
+### 11.7 Bureau du responsable et quêtes (P-304, P-305)
+
+- **Bureau** : salle qui a le champ `quest_office` (`slots` par niveau : nombre d'équipes en quête en même temps). Champ général de salle `max_count` : nombre maximal de salles de ce type (le bureau : 1) ; `BuildRoom` au-delà : `room_limit_reached`.
+- **Lieux** (`locations/<id>.json`) : position sur la carte (`map: [x, y]`, de 0 à 100) et durée du trajet `travel_seconds`.
+- **Quêtes** (`quests/<id>.json`) : lieu, taille d'équipe (1 à 3), conditions (`requires` : population maximale atteinte, niveau du bureau, quêtes faites), répétition (`repeat_after_hours`, `null` : une seule fois), suite de **salles de quête** (dialogue facultatif, ennemis, table de butin) et récompenses.
+- Une quête est **disponible** si un bureau existe, si ses conditions sont remplies, si elle n'est pas en cours, et si elle n'a jamais été faite ou est répétable et `now ≥ dernière réussite + repeat_after_hours`. Requête `available_quests`.
+- `StartQuest { quest, team, medkits }` : crée une équipe `QuestTeam { id: TeamId, quest, members, medkits, phase, loot }` (`TeamId` du compteur `next_id`, membres dans l'ordre donné = ordre des places), les membres sortent (§ 11.0). Événement `QuestStarted { team, quest }`.
+- **Déroulé** (système `quests`, équipes par identifiant croissant ; plusieurs transitions possibles dans un même pas) :
+  1. `outbound { arrives_at: départ + travel_seconds }` ;
+  2. pour chaque salle de quête, dans l'ordre : `dialogue` (s'il y en a un), puis `combat` (s'il y a des ennemis et qu'un effet ne l'a pas sauté), puis tirage de la table de la salle (fortune moyenne de l'équipe), puis `walking { until: now + room_walk_seconds }` vers la salle suivante (sauf après la dernière) ;
+  3. `returning { arrives_at: now + travel_seconds, outcome }` ;
+  4. arrivée : membres vivants au sas, corps des membres tombés pendant la quête au sas (`place: None`), soins restants au stock. Si `outcome` est `completed` : récompenses (`resources` plafonnées, `xp` par membre vivant, objets et plans), butin des salles reçu, quête notée (`GameState::quests_done` : nombre de réussites, instant de la dernière), événement `QuestCompleted { team, quest }`. Si `abandoned` : butin des salles reçu, pas de récompense, `QuestAbandoned`.
+- **Dialogue** : l'équipe attend un choix (`QuestChoose { team, option }`) au plus `dialogue_timeout_seconds` ; à l'échéance, l'option `default` est prise. Une option peut avoir un test `{ aptitude, difficulty }` :
+  ```
+  chance = 5 000 + (meilleure_aptitude_effective − difficulty) × 1 000      (Bp, bornée entre 500 et 9 500)
+  ```
+  (meilleure valeur parmi les membres vivants), tirée par `roll_bp` ; sans test, réussite. Les effets de `success` ou `failure` s'appliquent : `skip_combat`, `add_enemies`, `resources`, `loot`, `xp` (par membre vivant), `damage` (par membre vivant, peut faire tomber). Événement `QuestDialogueResolved { team, option, success }`.
+- `AbandonQuest { team }` : passe à `returning { outcome: abandoned }` (durée `travel_seconds`) depuis n'importe quelle phase sauf le retour. Événement `QuestAbandoned` à l'arrivée.
+- **Équipe décimée** : si tous les membres sont tombés, la quête échoue aussitôt (`QuestFailed { team, quest }`), le butin est perdu, l'équipe est effacée ; les tombés restent dehors (`place: outside`) ; chacun, réanimé, rentre seul (`returning` de durée `travel_seconds`, expédition sans butin).
+- Un membre tombé pendant la quête reste lié à l'équipe (`place: quest { team }`) ; réanimé pendant la quête, il la rejoint avec sa santé pleine (dans un combat, sa prochaine attaque est à `now + intervalle`).
+
+### 11.8 Combat de quête et coup critique (P-306, P-307)
+
+- **Combattants** : les membres vivants (ordre des places) et les ennemis de la salle (ordre de la définition, `count` exemplaires chacun, santé `health × 1 000`). Le combat commence à `t0 = now` ; chaque combattant a une prochaine attaque : `t0 + intervalle`. À chaque pas, toutes les attaques d'instant `≤ now` sont jouées par instant croissant ; à égalité, les membres (ordre des places) avant les ennemis (ordre). Après une attaque, la suivante est à `instant + intervalle`.
+- **Membre** :
+  ```
+  intervalle = attack_base_ms × 100 / (100 + aptitude_effective(attack_aptitude) × attack_aptitude_weight)     (vers le haut, minimum min_attack_ms)
+  degats     = range(min_arme, max_arme + 1) × 1 000 + aptitude_effective(damage_aptitude) × damage_per_aptitude     (milli-points)
+  ```
+  sans arme : `unarmed_damage`. Cible : celle choisie par `QuestTarget { team, enemy }` si elle est vivante, sinon le premier ennemi vivant. Coup critique armé : `degats × multiplicateur / 10 000`.
+- **Ennemi** : `intervalle = attack_interval_seconds` ; cible : le membre vivant de place `index_ennemi mod membres_vivants` ; `degats = range(min, max + 1) × 1 000 × 100 / (100 + aptitude_effective(defense_aptitude) × defense_aptitude_weight)` (vers le bas). Un membre à 0 tombe (§ 11.7).
+- **Fin** : tous les ennemis à 0 : victoire, chaque membre vivant gagne la somme des `xp_reward` des ennemis de la salle (`grant_xp`) ; tous les membres tombés : équipe décimée.
+- **Soins** : `QuestUseMedkit { team, resident }` (trousses de l'équipe, effet de § 9.7) à tout moment de la quête. Hors ligne seulement, après chaque attaque ennemie, le membre touché utilise une trousse de l'équipe si `sante ≤ sante_max_effective × auto_heal_threshold`.
+- **Coup critique** : chaque membre a une jauge (`Bp`, 0 à 10 000). À chacune de ses attaques sans critique, `jauge = min(10 000, jauge + crit_base + aptitude_effective(crit_aptitude) × crit_per_aptitude)`. Pleine, elle le reste ; `crit_ready_at` = instant où elle s'est remplie, événement `CriticalReady { team, resident }`.
+  `QuestCritical { team, resident }` à l'instant `t` (temps de jeu, précision du pas) :
+  ```
+  phase     = (t − crit_ready_at) mod crit_cycle_ms
+  ecart     = |phase − crit_cycle_ms / 2|
+  qualite   = 10 000 − ecart × 10 000 / (crit_cycle_ms / 2)                                  (Bp, vers le bas)
+  multiplicateur = crit_max_multiplier                       si ecart ≤ crit_perfect_ms
+                 = crit_min_multiplier + (crit_max_multiplier − crit_min_multiplier) × qualite / 10 000   sinon
+  ```
+  La prochaine attaque du membre est multipliée, la jauge repart à 0. Événement `CriticalArmed { team, resident, multiplier, perfect }`. L'interface dessine l'indicateur à partir de `crit_ready_at` et `crit_cycle_ms` (requête `critical_window`) : le cercle est au plus juste à mi-cycle.
+  Pack `base` : cycle 1,2 s, parfait à ± 0,1 s, de × 1,5 à × 3. Exemple : `t − crit_ready_at = 900 ms`, phase 900, écart 300, qualité `10 000 − 300 × 10 000 / 600 = 5 000`, multiplicateur `15 000 + 15 000 × 5 000 / 10 000 = 22 500` (× 2,25).
+
+### 11.9 Accélérateur (P-308)
+
+- Ressource `rules.accelerator.resource` (`base:accelerator`), gagnée seulement en jeu (butin, récompenses de quête, objectifs et caisses en phase 5).
+- `UseAccelerator { target }` termine aussitôt une attente : `target` est `{ "expedition": résident }` (retour d'une expédition), `{ "team": équipe }` (trajet aller ou retour, ou marche entre deux salles ; pas un combat ni un dialogue) ou `{ "craft": salle }` (chantier d'atelier en cours).
+  ```
+  cout = max(1, ⌈temps_restant / (seconds_per_unit × 1 000)⌉)      (unités)
+  ```
+  Effet : l'échéance devient `now` (traitée au pas suivant) ; un chantier passe à `elapsed = cycle`. Événement `AcceleratorUsed { cost }`. Pack `base` : 1 unité par tranche de 30 min commencée.
+
+### 11.10 Ordre, commandes et événements
+
+- Emplacement 10 `exploration` : pour chaque expédition, arrivée éventuelle, puis tours dus. Emplacement 11 `quests` : pour chaque équipe, transitions et combat. Les deux tournent hors ligne.
+
+| Commande | Erreurs, dans l'ordre des vérifications | Événements |
+|---|---|---|
+| `StartExploration { resident, medkits, antirads }` | `exploration_disabled` (pas de `exploration.json`), `unknown_resident`, `resident_is_child`, `resident_pregnant`, `resident_away`, `exploration_limit` (`max_explorers` expéditions hors `returned`), `carry_limit` (plus de `max_carried` de chaque), `not_enough_resource` | `ExplorationStarted { resident }` |
+| `RecallExplorer { resident }` | `unknown_resident`, `not_exploring`, `already_returning` | `ExplorerRecalled { resident, arrives_at }` |
+| `ClearExpeditionReport { resident }` | `no_report` | — |
+| `StartQuest { quest, team, medkits }` | `unknown_quest`, `no_quest_office`, `quest_unavailable`, `quest_slots_full`, `invalid_team` (vide, trop grande, doublon), puis pour chaque membre `unknown_resident`, `resident_is_child`, `resident_pregnant`, `resident_away`, puis `carry_limit`, `not_enough_resource` | `QuestStarted { team, quest }` |
+| `QuestChoose { team, option }` | `unknown_team`, `no_dialogue`, `unknown_option` | `QuestDialogueResolved { team, option, success }` |
+| `QuestTarget { team, enemy }` | `unknown_team`, `not_in_combat`, `unknown_enemy` (index hors de la liste ou ennemi à 0) | — |
+| `QuestUseMedkit { team, resident }` | `unknown_team`, `not_in_team`, `not_injured`, `no_medkit_left` | `MedkitUsed { resident, healed }` |
+| `QuestCritical { team, resident }` | `unknown_team`, `not_in_team`, `not_in_combat`, `critical_not_ready` | `CriticalArmed { team, resident, multiplier, perfect }` |
+| `AbandonQuest { team }` | `unknown_team`, `quest_returning` | (à l'arrivée) `QuestAbandoned { team, quest }` |
+| `UseAccelerator { target }` | `unknown_target`, `accelerator_disabled` (mode, § 12.5), `nothing_to_accelerate`, `not_enough_resource` | `AcceleratorUsed { cost }` |
+| `BuildRoom` (complétée) | … `room_limit_reached` après `room_locked` | inchangés |
+| `ReviveResident` (complétée) | inchangées ; un tombé dehors rentre (§ 11.0) | `ResidentRevived` |
+
+Événements des systèmes : `ExplorerFell`, `ExplorerReturned`, `CombatEnded { team, victory }`, `CriticalReady`, `QuestCompleted`, `QuestFailed`, `QuestRoomReached { team, room }`.
+
+### 11.11 Sauvegarde (`save_version` 4)
+
+Nouveaux champs (défaut de la migration 3 → 4) : `Resident::away: Option<Away>` (`null`) ; `Fallen::place` accepte `outside` et `quest { team }` ; `GameState::expeditions: BTreeMap<ResidentId, Expedition>` (`{}`), `quest_teams: BTreeMap<TeamId, QuestTeam>` (`{}`), `quests_done: BTreeMap<ContentId, QuestRecord>` (`{}`). Les combats (santé des ennemis, prochaines attaques, jauges, cible choisie) et les journaux font partie de l'état sauvegardé.
+
+### 11.12 Valeurs du pack `base` (phase 4)
+
+`rules.outside` : `max_explorers` 20, `max_carried` 15, `return_ratio` 0,5, `auto_heal_threshold` 0,35, `auto_antirad_threshold` 0,40, `journal_max_entries` 100, `loot_fortune_weight` 3.
+
+`exploration.json` : `round_seconds` 60, `combat_aptitude` `vigor`, `combat_max_seconds` 120, `rad_per_round` 0,8, `rad_aptitude` `stamina`, `rad_aptitude_weight` 8, `find_aptitude` `acuity`, `find_aptitude_weight` 4, `cells` `[1, 4]`, `cells_aptitude` `fortune`, `cells_aptitude_weight` 5 ; poids : calme 45, combat 25, trouvaille 22, événement 8 ; tables : `explore_early` dès 0 h, `explore_mid` dès 4 h, `explore_late` dès 12 h.
+
+Exemple : endurance 5, `0,8 × 100 / 140 = 571` milli-points de radiation par tour, 34,3 points par heure.
+
+`rules.quests` : `room_walk_seconds` 15, `dialogue_timeout_seconds` 30, `attack_base_seconds` 2, `min_attack_seconds` 0,3, `attack_aptitude` `dexterity`, `attack_aptitude_weight` 5, `damage_aptitude` `vigor`, `damage_per_aptitude` 0,2, `defense_aptitude` `stamina`, `defense_aptitude_weight` 2, `unarmed_damage` `[1, 2]`, `max_carried` 15, `crit_base` 0,15, `crit_aptitude` `fortune`, `crit_per_aptitude` 0,015, `crit_cycle_seconds` 1,2, `crit_perfect_seconds` 0,1, `crit_min_multiplier` 1,5, `crit_max_multiplier` 3.
+
+`rules.accelerator` : `resource` `accelerator`, `seconds_per_unit` 1 800. Ressource `base:accelerator` : `base_capacity` 50.
+
+Bureau : `base:warden_office`, Bureau du responsable, catégorie `special`, déblocage 12, coût 500 / 0, `max_count` 1, non fusionnable, 0 résident, amélioration 1 000 / 3 000, énergie 4 / 5 / 6, `quest_office.slots` `[1, 2, 3]`, incidents aléatoires : incendie 1, rats 1.
+
+Ennemis (exploration : poids et heures minimales) :
+
+| Identifiant | Nom provisoire | Santé | Dégâts | Intervalle (s) | XP | Poids | Dès (h) |
+|---|---|---|---|---|---|---|---|
+| `base:feral_dog` | Chien errant | 12 | 1 – 3 | 1,6 | 8 | 30 | 0 |
+| `base:scavenger` | Pilleur | 20 | 2 – 4 | 2,0 | 12 | 25 | 0 |
+| `base:burrower` | Fouisseur | 30 | 2 – 5 | 1,8 | 18 | 20 | 2 |
+| `base:rust_crawler` | Rampeur rouillé | 45 | 3 – 6 | 2,2 | 25 | 15 | 4 |
+| `base:marauder` | Maraudeur | 60 | 4 – 8 | 2,0 | 35 | 10 | 8 |
+| `base:ash_stalker` | Rôdeur des cendres | 90 | 6 – 10 | 1,8 | 55 | 6 | 14 |
+| `base:warlord` | Chef de bande | 150 | 8 – 14 | 2,4 | 90 | 3 | 24 |
+
+Événements d'exploration (poids, dès, effets) : `base:abandoned_cache` Cache abandonnée (30, 0 h, piles 10 à 30), `base:rad_storm` Orage chargé (20, 1 h, radiation 5), `base:friendly_trader` Marchand de passage (20, 0 h, expérience 20), `base:old_clinic` Vieux dispensaire (15, 2 h, soin 15), `base:collapsed_tunnel` Tunnel effondré (15, 3 h, dégâts 8).
+
+Tables de butin (poids sur 100, un tirage) :
+- `base:explore_early` : rien 40, table `junk_common` 30, arme commune 8, tenue commune 6, trousse 1 : 6, anti-rad 1 : 5, ferraille 2 à 6 : 5 ;
+- `base:explore_mid` : rien 30, `junk_common` 25, `junk_rare` 10, arme commune 8, arme rare 4, tenue commune 6, tenue rare 3, table `plans_rare` 2, trousse 1 : 6, anti-rad 1 : 6 ;
+- `base:explore_late` : rien 20, `junk_common` 18, `junk_rare` 15, arme rare 10, tenue rare 8, arme légendaire 2, tenue légendaire 2, `plans_rare` 4, `plans_legendary` 1, trousse 1 : 8, anti-rad 1 : 8, accélérateur 1 : 4 ;
+- `base:junk_common` : chaque débris commun, poids 1 ; `base:junk_rare` : chaque débris rare, poids 1 ;
+- `base:plans_rare`, `base:plans_legendary` : le plan de chaque recette de ce rang, poids 1.
+
+Lieux (position, trajet) : `base:dry_well` Puits asséché (20, 70 ; 900 s), `base:radio_mast` Antenne relais (45, 30 ; 1 500 s), `base:sealed_depot` Dépôt scellé (70, 60 ; 2 100 s), `base:rail_yard` Gare de triage (30, 15 ; 2 700 s), `base:dam` Barrage (85, 20 ; 3 600 s).
+
+Quêtes :
+
+| Identifiant | Nom provisoire | Lieu | Équipe | Conditions | Salles (ennemis) | Récompenses | Répétition |
+|---|---|---|---|---|---|---|---|
+| `base:first_steps` | Premiers pas | puits | 1 | bureau 1 | 2 chiens ; 1 pilleur (table `explore_early`) | 150 piles, 50 XP, tenue de randonnée | non |
+| `base:supply_run` | Ravitaillement | puits | 2 | bureau 1 | 2 pilleurs ; 2 chiens | 200 piles, 60 XP, table `explore_early` | 8 h |
+| `base:lost_signal` | Signal perdu | antenne | 2 | `first_steps` | 2 pilleurs ; dialogue (charme 8 : sans combat, sinon 2 fouisseurs de plus) + 1 fouisseur ; 1 rampeur | 400 piles, 120 XP, plan `revolver` | non |
+| `base:sealed_depot` | Le dépôt scellé | dépôt | 3 | bureau 2, population 25, `lost_signal` | 3 fouisseurs ; 2 rampeurs ; dialogue (savoir 9 : table `explore_mid`) ; 2 maraudeurs | 900 piles, 250 XP, veste matelassée, table `explore_mid` | non |
+| `base:rail_yard` | Les wagons oubliés | gare | 3 | bureau 2, population 30 | 2 maraudeurs ; 3 rampeurs ; 1 rôdeur ; 2 maraudeurs | 1 200 piles, 300 XP, plan `carbine` | non |
+| `base:dam_gates` | Les vannes du barrage | barrage | 3 | bureau 3, population 40, `sealed_depot`, `rail_yard` | 2 rôdeurs ; 3 maraudeurs ; dialogue (vigueur 10 : dégâts 10 sinon) ; 2 rôdeurs ; 1 chef de bande + 2 maraudeurs | 3 000 piles, 800 XP, plan `storm_lance`, 3 accélérateurs | non |
 
 ## 12. Phase 5 — Compléments — À SPÉCIFIER
 
