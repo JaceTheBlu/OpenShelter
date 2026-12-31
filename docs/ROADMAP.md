@@ -328,7 +328,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.01 | Format des données de la phase 2 (`rarities.json`, `training`, `recruitment`, objets de `rules`) | T2.00, T1.29 | done |
 | T2.02 | Expérience, niveaux, santé par niveau | T2.01 | done |
 | T2.03 | Rareté et génération selon la source | T2.01 | done |
-| T2.04 | Salles d'entraînement | T2.02 | todo |
+| T2.04 | Salles d'entraînement | T2.02 | done |
 | T2.05 | Étapes de la vie, parenté, rapprochement et lien | T2.03 | todo |
 | T2.06 | Grossesse, naissance, enfance | T2.05 | todo |
 | T2.07 | Radio : recrutement et bonus de moral | T2.03 | todo |
@@ -362,6 +362,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.04 — Salles d'entraînement
 - **Fichiers :** `systems/training.rs` (nouveau, emplacement 7), `model/resident.rs` (`training_elapsed`), `commands/assign_resident.rs` (remise à 0) + tests.
 - **Acceptation :** § 9.3 ; durée calculée à la main avec moral 50 et 100 et niveau de salle 1 et 3 ; pas de progression dans une salle désactivée ou en incident ; remise à 0 en quittant la salle, gardée à l'amélioration et à la fusion ; arrêt à `base_max` ; événement `AptitudeTrained` ; progression hors ligne égale à celle d'un jeu continu pour une salle sans aléatoire (test sur 2 h) ; requête `training_status(resident)` (aptitude, valeur, temps restant).
+- **Réalisé :** `systems/training.rs` (après `health`, aussi hors ligne), `Resident::training_elapsed` (remis à 0 par `GameState::assign` quand la salle change), événement `AptitudeTrained`, requête `training_status` (temps restant `None` au maximum ou salle à l'arrêt).
 
 ### T2.05 — Étapes de la vie, parenté, rapprochement et lien
 - **Fichiers :** `systems/family.rs` (nouveau, emplacement 6, après `health`), `model/resident.rs` (`stage`, `parents`, `bond`), `state.rs` (`courtships`), `systems/morale.rs`, `systems/combat.rs`, `systems/health.rs` + tests.

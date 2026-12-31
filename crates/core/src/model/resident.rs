@@ -6,7 +6,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::data::defs::AptitudeBounds;
 use crate::ids::{ContentId, ResidentId, RoomId};
-use crate::units::{Bp, Milli};
+use crate::units::{Bp, Milli, Ms};
 
 /// Morale factor of a resident at morale 0 (GAME_RULES § 3.4: `0.5 + morale / 200`).
 const MORALE_FACTOR_AT_ZERO: Bp = Bp::from_bp(5_000);
@@ -49,6 +49,9 @@ pub struct Resident {
     /// Rarity; `None` is the default rarity of the packs (GAME_RULES § 9.2).
     #[serde(default, skip_serializing_if = "is_default")]
     pub(crate) rarity: Option<ContentId>,
+    /// Advance toward the next point of the aptitude trained (GAME_RULES § 9.3).
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub(crate) training_elapsed: Ms,
 }
 
 /// Where a new resident comes from (GAME_RULES § 9.0).
@@ -100,8 +103,7 @@ impl AptitudeValues {
         }
     }
 
-    /// Test only: sets the base value of `aptitude`; returns the previous one.
-    #[cfg(test)]
+    /// Sets the base value of `aptitude`; returns the previous one.
     pub(crate) fn insert(&mut self, aptitude: ContentId, value: u32) -> Option<u32> {
         match self.0.binary_search_by(|(id, _)| id.cmp(&aptitude)) {
             Ok(index) => self
@@ -215,6 +217,12 @@ impl Resident {
     #[must_use]
     pub const fn rarity(&self) -> Option<&ContentId> {
         self.rarity.as_ref()
+    }
+
+    /// Advance toward the next point of the aptitude trained; 0 outside a training room.
+    #[must_use]
+    pub const fn training_elapsed(&self) -> Ms {
+        self.training_elapsed
     }
 
     /// Maximum health gained by the levels, in milli-points.

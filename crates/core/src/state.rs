@@ -111,6 +111,10 @@ impl GameState {
             return;
         };
         let previous = std::mem::replace(&mut instance.room, room);
+        if previous != room {
+            // Leaving a room loses the advance of its training (GAME_RULES § 9.3).
+            instance.training_elapsed = Ms::ZERO;
+        }
         if let Some(old) = previous.and_then(|id| self.rooms.get_mut(&id)) {
             old.residents.remove(&resident);
         }

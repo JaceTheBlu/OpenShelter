@@ -9,7 +9,7 @@ use crate::ids::{ContentId, ResidentId};
 use crate::model::{AptitudeValues, ArrivalSource, Resident, Sex};
 use crate::rng::SimRng;
 use crate::state::GameState;
-use crate::units::Milli;
+use crate::units::{Milli, Ms};
 
 /// Lowest base value of an aptitude without rarities (GAME_RULES § 3.2).
 const COMMON_APTITUDE_MIN: u32 = 1;
@@ -124,6 +124,7 @@ fn create(
         room: None,
         health_gained: Milli::ZERO,
         rarity,
+        training_elapsed: Ms::ZERO,
     };
     state.add_resident(resident);
     id

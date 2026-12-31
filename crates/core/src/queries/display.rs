@@ -5,13 +5,12 @@
 
 use crate::commands::{assign_resident, build_elevator, build_room, collect, swap_resident};
 use crate::data::Registry;
-use crate::data::defs::RarityDef;
-use crate::data::defs::RoomCategory;
+use crate::data::defs::{RarityDef, RoomCategory};
 use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::{Cell, RoomState};
 use crate::state::GameState;
 use crate::systems::production::{self, Pause};
-use crate::systems::{health, incidents, morale, raids};
+use crate::systems::{health, incidents, morale, raids, training};
 use crate::units::{Bp, Milli, Ms};
 
 /// What the build menu shows for one room type or for the elevator.
@@ -253,6 +252,42 @@ pub fn resident_rarity<'a>(
         .rarity()
         .and_then(|id| registry.rarity(id))
         .or_else(|| registry.default_rarity())
+}
+
+/// Training of a resident (GAME_RULES § 9.3).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TrainingStatus {
+    /// Aptitude trained by its room.
+    pub aptitude: ContentId,
+    /// Base value of the resident.
+    pub value: u32,
+    /// Time before the next point, with the current morale and room level; `None` at the
+    /// highest value or while the room is disabled or in an incident.
+    pub remaining: Option<Ms>,
+}
+
+/// Training of `resident`; `None` for an unknown resident or outside a training room.
+#[must_use]
+pub fn training_status(
+    state: &GameState,
+    registry: &Registry,
+    resident: ResidentId,
+) -> Option<TrainingStatus> {
+    let person = state.resident(resident)?;
+    let lesson = training::lesson(state, registry, person.room()?)?;
+    let (value, grows) = training::trainable_value(registry, person, lesson.aptitude)?;
+    let remaining = (grows && lesson.active).then(|| {
+        let duration =
+            training::point_duration(lesson.time_per_point, value, person.morale_factor());
+        duration
+            .checked_sub(person.training_elapsed())
+            .unwrap_or(Ms::ZERO)
+    });
+    Some(TrainingStatus {
+        aptitude: lesson.aptitude.clone(),
+        value,
+        remaining,
+    })
 }
 
 /// Experience of a resident toward its next level (GAME_RULES § 9.1).

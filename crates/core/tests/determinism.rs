@@ -178,6 +178,27 @@ fn levels_gained_are_deterministic() {
 }
 
 #[test]
+fn training_is_deterministic() {
+    // Resident 4 trains for 30 minutes in a gym.
+    let commands = vec![
+        (Ms::ZERO, build("test:gym", 4, 0)),
+        (Ms::from_seconds(1), assign(4, Some(9))),
+        (Ms::from_seconds(1_800), assign(4, None)),
+    ];
+    let a = run(42, &commands, Ms::from_millis(100));
+    let b = run(42, &commands, Ms::from_millis(100));
+    let vigor = openshelter_core::ids::ContentId::parse("test:vigor").unwrap();
+    assert!(
+        a.state()
+            .resident(ResidentId(4))
+            .unwrap()
+            .base_aptitude(&vigor)
+            > 1
+    );
+    assert_eq!(a.state().hash(), b.state().hash());
+}
+
+#[test]
 fn offline_progression_is_deterministic() {
     let frame = Ms::from_millis(16);
     let mut a = run(42, &scenario(), frame);

@@ -156,6 +156,16 @@ pub enum SimEvent {
         /// Where it comes from.
         source: crate::model::ArrivalSource,
     },
+    /// The training of `resident` raised its base `aptitude` to `value` (GAME_RULES
+    /// § 9.3).
+    AptitudeTrained {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+        /// Aptitude trained.
+        aptitude: crate::ids::ContentId,
+        /// New base value.
+        value: u32,
+    },
     /// `resident` reached `level` and was healed (GAME_RULES § 9.1).
     ResidentLeveledUp {
         /// The resident.

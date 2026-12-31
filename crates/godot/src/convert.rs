@@ -400,6 +400,35 @@ mod tests {
         ]
     }
 
+    /// Events of the life of the residents (phase 2) with their expected JSON form.
+    fn life_event_cases() -> Vec<(SimEvent, Value)> {
+        vec![
+            (
+                SimEvent::ResidentArrived {
+                    resident: ResidentId(3),
+                    source: ArrivalSource::Birth,
+                },
+                json!({"type": "resident_arrived", "resident": 3, "source": "birth"}),
+            ),
+            (
+                SimEvent::AptitudeTrained {
+                    resident: ResidentId(3),
+                    aptitude: id("test:vigor"),
+                    value: 4,
+                },
+                json!({"type": "aptitude_trained", "resident": 3, "aptitude": "test:vigor",
+                       "value": 4}),
+            ),
+            (
+                SimEvent::ResidentLeveledUp {
+                    resident: ResidentId(3),
+                    level: 2,
+                },
+                json!({"type": "resident_leveled_up", "resident": 3, "level": 2}),
+            ),
+        ]
+    }
+
     /// Incident, raid and other events with their expected JSON form.
     fn other_event_cases() -> Vec<(SimEvent, Value)> {
         let fire = id("test:fire");
@@ -459,20 +488,6 @@ mod tests {
                 json!({"type": "room_unlocked", "def": "test:storage"}),
             ),
             (
-                SimEvent::ResidentArrived {
-                    resident: ResidentId(3),
-                    source: ArrivalSource::Birth,
-                },
-                json!({"type": "resident_arrived", "resident": 3, "source": "birth"}),
-            ),
-            (
-                SimEvent::ResidentLeveledUp {
-                    resident: ResidentId(3),
-                    level: 2,
-                },
-                json!({"type": "resident_leveled_up", "resident": 3, "level": 2}),
-            ),
-            (
                 SimEvent::ResidentDied {
                     resident: ResidentId(3),
                 },
@@ -502,6 +517,7 @@ mod tests {
     fn every_event_keeps_its_serde_form() {
         let mut cases = room_event_cases();
         cases.extend(other_event_cases());
+        cases.extend(life_event_cases());
         let mut seen = std::collections::BTreeSet::new();
         for (event, expected) in &cases {
             seen.insert(event_type(event));
@@ -512,7 +528,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 25;
+    const EVENT_TYPES: usize = 26;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -536,6 +552,7 @@ mod tests {
             SimEvent::CurrencyStolen { .. } => "currency_stolen",
             SimEvent::RoomUnlocked { .. } => "room_unlocked",
             SimEvent::ResidentArrived { .. } => "resident_arrived",
+            SimEvent::AptitudeTrained { .. } => "aptitude_trained",
             SimEvent::ResidentLeveledUp { .. } => "resident_leveled_up",
             SimEvent::ResidentDied { .. } => "resident_died",
             SimEvent::RoomDisabled { .. } => "room_disabled",

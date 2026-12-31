@@ -25,11 +25,13 @@ const SAVE_CASES: u32 = 64;
 const SAVE_COMMANDS: usize = 60;
 
 /// Room types of the `test_minimal` fixture, the entrance included (refused).
-const ROOM_TYPES: [&str; 6] = [
+const ROOM_TYPES: [&str; 8] = [
     "test:entrance",
     "test:dormitory",
     "test:generator",
+    "test:gym",
     "test:kitchen",
+    "test:radio",
     "test:storage",
     "test:water_plant",
 ];

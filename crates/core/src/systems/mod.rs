@@ -26,6 +26,7 @@ pub(crate) mod raids;
 pub(crate) mod resident_factory;
 mod storage;
 mod time;
+pub(crate) mod training;
 pub(crate) mod unlocks;
 
 /// What a system or a command can read and change during one step.
@@ -63,6 +64,7 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     storage::tick(ctx);
     morale::tick(ctx);
     health::tick(ctx);
+    training::tick(ctx);
     if !ctx.offline {
         incidents::tick(ctx);
         combat::tick(ctx);
