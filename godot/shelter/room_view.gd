@@ -19,6 +19,8 @@ const PROGRESS_HEIGHT: float = 6.0
 ## Top of the name plate and width kept for the count of residents, in pixels.
 const PLATE_TOP: float = 13.0
 const COUNT_WIDTH: float = 36.0
+## Speed of the smoothed progress bar, in bar lengths per second.
+const PROGRESS_SPEED: float = 0.6
 const FONT_SIZE: int = 15
 const PLATE_COLOR: Color = Color(0.05, 0.07, 0.1, 0.72)
 const READY_SIZE: float = 34.0
@@ -30,6 +32,10 @@ var size: Vector2 = Vector2.ZERO
 ## Def, level and modules of the sprite shown, to reload it only when they change.
 var _sprite_key: String = ""
 var _progress: float = -1.0
+## Ratio drawn, which follows `_progress` smoothly (T1.42).
+var _shown_progress: float = 0.0
+## Level and modules shown (`0`: nothing yet), to animate a change.
+var _built: Vector2i = Vector2i.ZERO
 
 var _sprite: Sprite2D = Sprite2D.new()
 var _name_label: Label = Label.new()
@@ -45,6 +51,8 @@ var _hint: Label = Label.new()
 var _hint_box: PanelContainer = PanelContainer.new()
 var _frame: Panel = Panel.new()
 var _frame_style: StyleBoxFlat = StyleBoxFlat.new()
+var _notifier: VisibleOnScreenNotifier2D = VisibleOnScreenNotifier2D.new()
+var _effect: BuildEffect
 
 
 func _init() -> void:
@@ -94,6 +102,10 @@ func _init() -> void:
 	_frame.visible = false
 	add_child(_frame)
 	add_child(_hint_box)
+	_notifier.screen_entered.connect(_on_screen_changed.bind(true))
+	_notifier.screen_exited.connect(_on_screen_changed.bind(false))
+	add_child(_notifier)
+	set_process(false)
 
 
 ## Shows `room` (a `Salle` dictionary of the snapshot) with the definitions of `content`,
@@ -106,6 +118,7 @@ func show_room(room: Dictionary, content: Content, cell: Vector2) -> void:
 	position = Vector2(column * cell.x, floor_index * cell.y)
 	size = Vector2(width * cell.x, cell.y)
 	_show_sprite(room, content)
+	_notifier.rect = Rect2(Vector2.ZERO, size)
 	var def_id: String = room.get("def", "")
 	var def: Dictionary = content.room_def(def_id)
 	var level: int = room.get("level", 1)
@@ -125,14 +138,42 @@ func show_room(room: Dictionary, content: Content, cell: Vector2) -> void:
 		set_progress(-1.0)
 
 
+## Notes the level and width of `room` and returns `true` if they changed (not the first time).
+func changed_structure(room: Dictionary) -> bool:
+	var level: int = room.get("level", 1)
+	var modules: int = room.get("modules", 1)
+	var structure: Vector2i = Vector2i(level, modules)
+	var changed: bool = _built != Vector2i.ZERO and structure != _built
+	_built = structure
+	return changed
+
+
 ## Shows the progress of the cycle, from 0 to 1; a negative value hides the bar.
 func set_progress(ratio: float) -> void:
 	if is_equal_approx(ratio, _progress):
 		return
+	# A new cycle (or no cycle) is shown at once, a progress smoothly.
+	var smooth: bool = _progress >= 0.0 and ratio > _progress and not Motion.reduced
 	_progress = ratio
 	_progress_back.visible = ratio >= 0.0
 	_progress_fill.visible = ratio >= 0.0
-	_progress_fill.size.x = (size.x - 2.0 * PADDING) * clampf(ratio, 0.0, 1.0)
+	if not smooth:
+		_shown_progress = clampf(ratio, 0.0, 1.0)
+		_fill_progress()
+	set_process(smooth)
+
+
+## Plays the construction or upgrade effect over the room.
+func play_build_effect() -> void:
+	if _effect != null and is_instance_valid(_effect):
+		_effect.queue_free()
+	_effect = BuildEffect.new(size)
+	add_child(_effect)
+
+
+## `true` while the construction or upgrade effect is shown.
+func is_building() -> bool:
+	return _effect != null and is_instance_valid(_effect) and not _effect.is_queued_for_deletion()
 
 
 ## Frames the room in `color` with the badge `text` (a resident dragged over it, T1.30).
@@ -171,9 +212,28 @@ func title() -> String:
 	return _name_label.text
 
 
+func _process(delta: float) -> void:
+	_shown_progress = move_toward(_shown_progress, _progress, delta * PROGRESS_SPEED)
+	_fill_progress()
+	if is_equal_approx(_shown_progress, _progress):
+		set_process(false)
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND)
 	draw_rect(Rect2(Vector2.ZERO, size), BORDER, false, 2.0)
+
+
+func _fill_progress() -> void:
+	_progress_fill.size.x = (size.x - 2.0 * PADDING) * _shown_progress
+
+
+## Off screen, nothing is animated (docs/PERFORMANCE.md § 6).
+func _on_screen_changed(on_screen: bool) -> void:
+	if not on_screen:
+		_shown_progress = clampf(_progress, 0.0, 1.0)
+		_fill_progress()
+		set_process(false)
 
 
 func _show_sprite(room: Dictionary, content: Content) -> void:
@@ -207,6 +267,7 @@ func _layout() -> void:
 	_progress_back.size = Vector2(size.x - 2.0 * PADDING, PROGRESS_HEIGHT)
 	_progress_fill.position = _progress_back.position
 	_progress_fill.size.y = PROGRESS_HEIGHT
+	_fill_progress()
 	_ready_marker.position = Vector2((size.x - READY_SIZE) / 2.0, size.y / 2.0 - READY_SIZE / 2.0)
 	_frame.position = Vector2.ZERO
 	_frame.size = size

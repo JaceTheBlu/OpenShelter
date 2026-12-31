@@ -189,7 +189,11 @@ func _update(changes: Dictionary, full: bool) -> void:
 		return
 	for room: Dictionary in changes.get("rooms", []):
 		var room_id: int = room.get("id", 0)
-		_room_view_for(room_id).show_room(room, _game.content, CELL)
+		var is_new: bool = not _rooms.has(room_id)
+		var view: RoomView = _room_view_for(room_id)
+		view.show_room(room, _game.content, CELL)
+		if view.changed_structure(room) or is_new and not full:
+			view.play_build_effect()
 	for id: int in changes.get("removed_rooms", []):
 		_remove(_rooms, id)
 	for elevator: Dictionary in changes.get("elevators", []):

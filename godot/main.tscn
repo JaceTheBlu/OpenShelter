@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1_script"]
 [ext_resource type="Script" path="res://shelter/shelter_view.gd" id="2_shelter"]
@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://ui/notification_feed.gd" id="8_feed"]
 [ext_resource type="Script" path="res://ui/screen_manager.gd" id="9_screens"]
 [ext_resource type="Script" path="res://shelter/incident_layer.gd" id="10_incidents"]
+
+[ext_resource type="Script" path="res://shelter/effects_layer.gd" id="11_effects"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
@@ -28,6 +30,9 @@ script = ExtResource("10_incidents")
 
 [node name="Residents" type="Node2D" parent="World/Shelter"]
 script = ExtResource("4_residents")
+
+[node name="Effects" type="Node2D" parent="World/Shelter"]
+script = ExtResource("11_effects")
 
 [node name="Placement" type="Node2D" parent="World/Shelter"]
 visible = false

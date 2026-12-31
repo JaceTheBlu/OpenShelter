@@ -1,0 +1,99 @@
+class_name EffectsLayer
+extends Node2D
+## Short effects of the game events over the shelter (T1.42): the numbers that float up from a
+## collected room. The labels are pooled (docs/PERFORMANCE.md § 6). Effects of rooms off screen
+## are not played.
+
+const RISE: float = 56.0
+const DURATION: float = 1.3
+const AMOUNT: Color = Color(0.62, 1.0, 0.66)
+const BONUS: Color = Color(1.0, 0.84, 0.35)
+const FONT_SIZE: int = 26
+
+var _game: Main
+var _shelter: ShelterView
+var _pool: Array[Label] = []
+var _shown: Array[String] = []
+
+
+## Binds the layer to `game` and to the view of the rooms.
+func setup(game: Main, shelter: ShelterView) -> void:
+	_game = game
+	_shelter = shelter
+	GameEvents.sim_event_received.connect(_on_sim_event)
+
+
+## Texts of the numbers floating at the moment (for the tests).
+func floating_texts() -> Array[String]:
+	return _shown
+
+
+## Number of labels ever created (for the tests).
+func label_count() -> int:
+	return get_child_count()
+
+
+## Floats `text` in `color` up from `at` (coordinates of the shelter).
+func float_text(text: String, at: Vector2, color: Color) -> void:
+	var label: Label = _take_label()
+	label.text = text
+	label.add_theme_color_override("font_color", color)
+	label.reset_size()
+	label.position = at - label.size / 2.0
+	label.modulate.a = 1.0
+	label.show()
+	_shown.append(text)
+	var tween: Tween = label.create_tween().set_parallel(true)
+	tween.tween_property(label, "position:y", label.position.y - RISE, DURATION).set_ease(
+		Tween.EASE_OUT
+	)
+	tween.tween_property(label, "modulate:a", 0.0, DURATION * 0.4).set_delay(DURATION * 0.6)
+	tween.chain().tween_callback(_give_back.bind(label))
+
+
+## `true` if the point `at` (coordinates of the shelter) is on the screen.
+func is_on_screen(at: Vector2) -> bool:
+	var on_screen: Vector2 = get_viewport_transform() * _shelter.to_global(at)
+	return get_viewport_rect().grow(64.0).has_point(on_screen)
+
+
+func _take_label() -> Label:
+	if not _pool.is_empty():
+		return _pool.pop_back()
+	var label: Label = Label.new()
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", FONT_SIZE)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 8)
+	add_child(label)
+	return label
+
+
+func _give_back(label: Label) -> void:
+	_shown.erase(label.text)
+	label.hide()
+	_pool.append(label)
+
+
+func _on_sim_event(event: Dictionary) -> void:
+	if event.get("type", "") != "production_collected":
+		return
+	var room_id: int = event.get("room", -1)
+	var room: RoomView = _shelter.room_view(room_id)
+	if room == null:
+		return
+	var center: Vector2 = room.position + room.size / 2.0
+	if not is_on_screen(center):
+		return
+	var resource_id: String = event.get("resource", "")
+	var resource: String = _game.content.display_name(_game.content.resource_def(resource_id))
+	# Quantities of an event stay in thousandths (docs/ARCHITECTURE.md § 6).
+	var amount: int = event.get("amount", 0)
+	var bonus: int = event.get("bonus", 0)
+	float_text("+%d %s" % [floori(amount / 1000.0), resource], center, AMOUNT)
+	if bonus > 0:
+		var currency: String = _game.content.rules.get("currency", "")
+		var currency_name: String = _game.content.display_name(_game.content.resource_def(currency))
+		var text: String = "+%d %s" % [floori(bonus / 1000.0), currency_name]
+		float_text(text, center + Vector2(0, 30), BONUS)

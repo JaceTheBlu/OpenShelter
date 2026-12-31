@@ -64,6 +64,7 @@ var _background_since: float = -1.0
 @onready var _build_button: Button = $Hud/Buttons/BuildButton
 @onready var _residents_button: Button = $Hud/Buttons/ResidentsButton
 @onready var _incidents: IncidentLayer = $World/Shelter/Incidents
+@onready var _effects: EffectsLayer = $World/Shelter/Effects
 @onready var _menu_button: Button = $Hud/Buttons/MenuButton
 
 
@@ -84,6 +85,7 @@ func _ready() -> void:
 	_build_menu.setup(self, _shelter)
 	_incidents.setup(self, _shelter)
 	_feed.setup(self)
+	_effects.setup(self, _shelter)
 	GameEvents.room_selected.connect(_open_room_panel)
 	_build_button.pressed.connect(_build_menu.open)
 	_build_menu.mode_changed.connect(func(active: bool) -> void: _buttons.visible = not active)
@@ -185,7 +187,6 @@ func open_pause_menu() -> void:
 	_screens.open(menu)
 	menu.show_menu(self, _screens)
 	_paused = true
-	menu.tree_exited.connect(_on_pause_menu_closed)
 
 
 ## `true` while the pause menu stops the game.
@@ -316,10 +317,6 @@ func _packs_dir() -> String:
 	return ProjectSettings.globalize_path(PackInstaller.INSTALLED)
 
 
-func _on_pause_menu_closed() -> void:
-	_paused = false
-
-
 func _start_new_game() -> void:
 	var game_seed_value: int = game_seed
 	if game_seed_value < 0:
@@ -377,6 +374,8 @@ func _focus_room(room_id: int) -> void:
 
 
 func _on_screen_closed(screen: Control) -> void:
+	if screen is PauseMenu:
+		_paused = false
 	if screen is RoomPanel:
 		_restore_camera.call_deferred()
 
