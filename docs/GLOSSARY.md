@@ -84,3 +84,51 @@ Vocabulaire du projet : terme français utilisé dans la documentation et le jeu
 | Incendie | `base:fire` |
 | Rats | `base:rats` |
 | Pillards | `base:raiders` |
+
+## Phase 2 — Vie de l'abri
+
+| Français | Code / données | Remarque |
+|---|---|---|
+| Expérience | `xp` | Total gagné depuis l'arrivée |
+| Niveau | `level` | 1 à `rules.progression.max_level` |
+| Passage de niveau | `level up` (`ResidentLeveledUp`) | |
+| Santé gagnée par les niveaux | `health_gained` | Santé max = `base_max_health + health_gained` |
+| Rareté | `rarity` (`rarities.json`) | Commun `base:common`, rare `base:rare`, légendaire `base:legendary` |
+| Rang de rareté | `rank` | 0 = la plus commune |
+| Arrivée | `arrival` (`ResidentArrived`, `source`) | Naissance, radio, errant, caisse |
+| Résident errant | `wanderer` | Arrive seul au sas |
+| Entraînement | `training` | Salle de catégorie `training` |
+| Étape de la vie | `stage` (`adult`, `child`) | |
+| Enfant | `child` | |
+| Parents, apparentés | `parents`, `related` | |
+| Rapprochement | `courtship` | Avant la formation d'un couple, dans un dortoir |
+| Lien (couple) | `bond` | Couple formé pour `couple_bond_seconds` |
+| Grossesse | `pregnancy` | |
+| Naissance | `birth` | |
+| Recrutement (radio) | `recruitment` | |
+| Trousse de soin | `medkit` | Jamais le nom de l'objet de soin de la licence |
+| Anti-rad | `antirad` | Idem |
+| Tombé (résident à 0 point de santé) | `fallen` | Peut être réanimé |
+| Réanimation | `revive` | |
+| Retirer un corps | `dismiss` | |
+| Expulsion | `evict` | |
+| Renommer | `rename` | |
+
+### Salles (pack `base`, phase 2)
+
+| Français | Identifiant |
+|---|---|
+| Infirmerie | `base:infirmary` |
+| Laboratoire | `base:laboratory` |
+| Radio | `base:radio` |
+| Salle de musculation | `base:weight_room` |
+| Poste d'observation | `base:lookout` |
+| Salle de cardio | `base:cardio_room` |
+| Bibliothèque | `base:library` |
+| Salle d'adresse | `base:games_room` |
+| Salon | `base:lounge` |
+| Salle de jeux | `base:card_room` |
+| Centrale | `base:power_station` |
+| Purificateur | `base:purifier` |
+| Serre | `base:greenhouse` |
+

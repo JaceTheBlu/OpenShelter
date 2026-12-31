@@ -43,17 +43,19 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 
 | ID | Mécanique | Référence FS | Équivalent OpenShelter | Tâche | Statut |
 |---|---|---|---|---|---|
-| P-101 | Niveaux 1 à 50 | Dweller level | Niveaux | T2.01 | todo |
-| P-102 | Santé gagnée selon l'endurance | Endurance HP | Santé selon stamina | T2.01 | todo |
-| P-103 | Rareté | Common / Rare / Legendary | Commun / rare / légendaire | T2.02 | todo |
-| P-104 | Salles d'entraînement | Training rooms | Une salle par aptitude | T2.03 | todo |
-| P-105 | Couples et enfants | Pregnancy, children | Couples, grossesse, enfants | T2.04 | todo |
-| P-106 | Recrutement par la radio | Radio Studio | Radio | T2.05 | todo |
-| P-107 | Arrivants à la porte | Wasteland wanderers | Résidents errants | T2.06 | todo |
-| P-108 | Soins | Stimpak, Medbay | Trousse de soin, infirmerie | T2.07 | todo |
-| P-109 | Anti-radiations | RadAway, Science Lab | Anti-rad, laboratoire | T2.07 | todo |
-| P-110 | Réanimation | Revive | Réanimation | T2.08 | todo |
-| P-111 | Expulsion | Evict | Expulsion | T2.09 | todo |
+| P-101 | Niveaux 1 à 50 | Dweller level | Niveaux | T2.02 | todo |
+| P-102 | Santé gagnée selon l'endurance | Endurance HP | Santé selon stamina | T2.02 | todo |
+| P-103 | Rareté | Common / Rare / Legendary | Commun / rare / légendaire | T2.03 | todo |
+| P-104 | Salles d'entraînement | Training rooms | Une salle par aptitude | T2.04 | todo |
+| P-105 | Couples et enfants | Pregnancy, children | Couples, grossesse, enfants | T2.05, T2.06 | todo |
+| P-106 | Recrutement par la radio | Radio Studio | Radio | T2.07 | todo |
+| P-107 | Arrivants à la porte | Wasteland wanderers | Résidents errants | T2.08 | todo |
+| P-108 | Soins | Stimpak, Medbay | Trousse de soin, infirmerie | T2.09 | todo |
+| P-109 | Anti-radiations | RadAway, Science Lab | Anti-rad, laboratoire | T2.09 | todo |
+| P-110 | Réanimation | Revive | Réanimation | T2.10 | todo |
+| P-111 | Expulsion | Evict | Expulsion | T2.11 | todo |
+| P-112 | Renommer un résident | Rename | Renommage | T2.11 | todo |
+| P-113 | Salles de production avancées | Nuclear Reactor, Garden, Water Purification | Centrale, serre, purificateur | T2.12 | todo |
 
 ## Phase 3 — L'équipement
 

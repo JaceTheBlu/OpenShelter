@@ -295,21 +295,103 @@ Critères communs : aucune règle de jeu dans `godot/` (uniquement des appels au
 
 ## Phase 2 — La vie de l'abri
 
+Objectif : les résidents progressent, se reproduisent, arrivent de l'extérieur, se soignent et peuvent être réanimés. Règles : `docs/GAME_RULES.md` § 9 ; formats : `docs/DATA_FORMAT.md` § 12.
+
+Règles communes de la phase : les tâches core n'ajoutent que des champs facultatifs aux packs (pas de `schema_version` 3) ; un champ ajouté à `GameState` porte la valeur par défaut de `GAME_RULES.md` § 9.13 (`#[serde(default)]`), `save_version` passe à 2 dans T2.13 seulement ; chaque nouvelle commande est ajoutée à `tests/prop_invariants.rs` et chaque nouvelle variante de `Command`, `SimEvent` ou `CommandError` aux tests de conversion du pont dans T2.14 ; les fixtures `test_minimal` (et `test_unmergeable`) reçoivent le contenu de test nécessaire (identifiants `test:*`).
+
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
-| T2.00 | Spécifier les règles de la phase 2 (`GAME_RULES.md` § 9) [CONCEPTION] | phase 1 | todo |
-| T2.01 | Expérience et niveaux, santé par niveau | T2.00 | todo |
-| T2.02 | Rareté des résidents | T2.00 | todo |
-| T2.03 | Salles d'entraînement | T2.01 | todo |
-| T2.04 | Couples, grossesse, enfants | T2.02 | todo |
-| T2.05 | Radio : recrutement et bonus de moral | T2.02 | todo |
-| T2.06 | Résidents errants au sas | T2.02 | todo |
-| T2.07 | Infirmerie, laboratoire, trousses de soin et anti-rad | T2.01 | todo |
-| T2.08 | Réanimation | T2.07 | todo |
-| T2.09 | Expulsion d'un résident | T2.01 | todo |
-| T2.10 | Interface phase 2 (fiche résident, entraînement, couples, radio) | T2.01 à T2.09 | todo |
-| T2.11 | Migration de sauvegarde (`save_version` 1 → 2) | T2.01 à T2.09 | todo |
-| T2.12 | Playtest et équilibrage [CONCEPTION] | T2.10 | todo |
+| T2.00 | Spécifier les règles de la phase 2 (`GAME_RULES.md` § 9) [CONCEPTION] | phase 1 | done |
+| T2.01 | Format des données de la phase 2 (`rarities.json`, `training`, `recruitment`, objets de `rules`) | T2.00, T1.29 | todo |
+| T2.02 | Expérience, niveaux, santé par niveau | T2.01 | todo |
+| T2.03 | Rareté et génération selon la source | T2.01 | todo |
+| T2.04 | Salles d'entraînement | T2.02 | todo |
+| T2.05 | Étapes de la vie, parenté, rapprochement et lien | T2.03 | todo |
+| T2.06 | Grossesse, naissance, enfance | T2.05 | todo |
+| T2.07 | Radio : recrutement et bonus de moral | T2.03 | todo |
+| T2.08 | Résidents errants | T2.07 | todo |
+| T2.09 | Trousses de soin et anti-rad | T2.02 | todo |
+| T2.10 | Tombés, réanimation, retrait des corps | T2.02 | todo |
+| T2.11 | Expulsion et renommage | T2.06, T2.10 | todo |
+| T2.12 | Pack `base` de la phase 2 | T2.04, T2.07, T2.09 | todo |
+| T2.13 | Migration de sauvegarde (`save_version` 1 → 2) | T2.02 à T2.11 | todo |
+| T2.14 | Pont phase 2 (commandes, événements, instantané, requêtes) | T2.13 | todo |
+| T2.15 | Interface : fiche du résident (niveau, rareté, soins, renommer, expulser) | T2.14 | todo |
+| T2.16 | Interface : entraînement, couples, enfants, radio, arrivées, tombés | T2.14 | todo |
+| T2.17 | Benchmarks de la phase 2 | T2.12, T2.13 | todo |
+| T2.18 | Playtest et équilibrage de la phase 2 [CONCEPTION] | T2.15, T2.16, T2.17 | todo |
+
+### T2.01 — Format des données de la phase 2
+- **Fichiers :** `data/raw.rs`, `data/raw/rules.rs`, `data/defs.rs`, `data/convert*.rs`, `data/validate*.rs`, `data/registry.rs`, `schemas/` (régénérés), fixtures `crates/core/tests/fixtures/packs/valid_phase2/` et `invalid_*` (une par nouvelle règle), `test_minimal` (raretés, une salle d'entraînement `test:gym`, une radio `test:radio`, objets de `rules`).
+- **Acceptation :** structures `RawRarities`, `RawTraining`, `RawRecruitment`, `RawProgression`, `RawFamily`, `RawRecruitmentRules`, `RawHealing`, `RawRevive` ; définitions converties (secondes → `Ms`, fractions → `Bp`, quantités → `Milli`) ; toutes les règles de validation de `DATA_FORMAT.md` § 12 avec une variante de `DataErrorKind` chacune et une fixture invalide chacune ; `Registry::rarities()`, `rarity(&id)`, `default_rarity()` ; `seuil(n)` précalculé dans la définition de `progression` (tableau de `max_level` valeurs) ; le pack `base` actuel se charge sans changement.
+
+### T2.02 — Expérience, niveaux, santé par niveau
+- **Fichiers :** `systems/progression.rs` (nouveau, `grant_xp`, `xp_threshold`), `model/resident.rs` (`health_gained`, `max_health`), `systems/health.rs`, `commands/collect.rs`, `commands/rush.rs`, `systems/combat.rs`, `offline.rs`, `queries/display.rs` + tests.
+- **Acceptation :** `GAME_RULES.md` § 9.1 ; tests de `seuil(2)`, `seuil(3)`, `seuil(10)`, `seuil(50)` du § 9.1 ; plusieurs niveaux en un gain ; rien au niveau maximal ni pour un enfant (l'étape existe à partir de T2.05 : le test est ajouté par T2.05) ; gain de santé avec l'endurance effective du moment (calcul à la main en milli-points) et soin complet ; toutes les lectures de `base_max_health` comme plafond passent par `Resident::max_health` ; l'expérience hors ligne passe par `grant_xp` ; événement `ResidentLeveledUp` ; requête `xp_progress(resident)` (seuils du niveau courant et du suivant) ; sans `rules.progression`, comportement de la phase 1 (test).
+
+### T2.03 — Rareté et génération selon la source
+- **Fichiers :** `systems/resident_factory.rs` (`arrive`, `ArrivalSource`), `model/resident.rs` (`rarity`) + tests.
+- **Acceptation :** § 9.2 et § 9.0 (« arrivée ») ; ordre des tirages (rareté puis § 3.2) ; la population de départ ne tire pas de rareté : le hash d'une nouvelle partie de `test_minimal` est inchangé (test qui compare à la valeur de la phase 1) ; arrivée refusée sans place ; population maximale atteinte mise à jour ; événement `ResidentArrived` ; requête `resident_rarity` (rareté par défaut pour `None`) ; sans `rarities.json`, aptitudes de 1 à 3.
+
+### T2.04 — Salles d'entraînement
+- **Fichiers :** `systems/training.rs` (nouveau, emplacement 7), `model/resident.rs` (`training_elapsed`), `commands/assign_resident.rs` (remise à 0) + tests.
+- **Acceptation :** § 9.3 ; durée calculée à la main avec moral 50 et 100 et niveau de salle 1 et 3 ; pas de progression dans une salle désactivée ou en incident ; remise à 0 en quittant la salle, gardée à l'amélioration et à la fusion ; arrêt à `base_max` ; événement `AptitudeTrained` ; progression hors ligne égale à celle d'un jeu continu pour une salle sans aléatoire (test sur 2 h) ; requête `training_status(resident)` (aptitude, valeur, temps restant).
+
+### T2.05 — Étapes de la vie, parenté, rapprochement et lien
+- **Fichiers :** `systems/family.rs` (nouveau, emplacement 6, après `health`), `model/resident.rs` (`stage`, `parents`, `bond`), `state.rs` (`courtships`), `systems/morale.rs`, `systems/combat.rs`, `systems/health.rs` + tests.
+- **Acceptation :** § 9.4 jusqu'au lien (sans grossesse) ; choix déterministe du couple (identifiants les plus petits, apparentés exclus : tests mère-fils, frère-sœur, demi-frère) ; vitesse calculée à la main (charme 2 + 2 : 227 300 ms, arrondi au pas de 100 ms) ; pause en incident et sans énergie ; effacement quand un des deux part ; + 10 de moral pendant le lien ; enfants exclus du combat, plancher de santé à 1 point ; `AssignResident` d'un enfant refusé (`resident_is_child`) ; événement `CoupleFormed`.
+
+### T2.06 — Grossesse, naissance, enfance
+- **Fichiers :** `systems/family.rs`, `model/resident.rs` (`pregnancy`), `systems/resident_factory.rs` + tests.
+- **Acceptation :** grossesse seulement si `occupation < population_capacity` ; naissance à l'échéance, différée sans place ; tirages de l'enfant dans l'ordre de § 9.4 (nom de la mère) ; rareté selon le parent de plus haut rang (test avec un père expulsé avant la naissance : `father_rarity` gardée) ; croissance à `grows_at` ; résidente enceinte hors combat et plancher de santé ; tout avance hors ligne (test : rapprochement, grossesse et naissance pendant un rattrapage de 6 h) ; `OfflineReport::arrivals` ; événements `PregnancyStarted`, `ResidentArrived { source: birth }`, `ResidentGrewUp` ; des naissances font apparaître des `RoomUnlocked` (test de bout en bout).
+
+### T2.07 — Radio : recrutement et bonus de moral
+- **Fichiers :** `systems/production.rs` (cycle des salles `recruitment`), `systems/recruitment.rs` (nouveau, emplacement 6, après `family`), `systems/morale.rs`, `commands/collect.rs` (`not_collectable`), `commands/rush.rs` + tests.
+- **Acceptation :** § 9.5 ; cycle avec la formule de § 4.1 (valeur à la main) ; radio `ready` sans place qui recrute dès qu'une place se libère ; rareté tirée dans `radio_rarity` ; bonus de moral plafonné (test avec deux radios) et nul pour une radio vide ou désactivée ; `Collect` et `Rush` refusés ; recrutement hors ligne.
+
+### T2.08 — Résidents errants
+- **Fichiers :** `systems/recruitment.rs`, `systems/mod.rs` (`periods_crossed`) + tests.
+- **Acceptation :** § 9.6 et contrôles périodiques de § 9.0 ; `periods_crossed` testé avec des pas de 100 ms et de 60 s (même nombre de contrôles) ; pas de contrôle pendant la grâce ni pendant un raid ; pas d'arrivée ni de tirage sans place ; hors ligne compris.
+- **Note :** le tirage `roll_bp` n'a lieu que si la place et l'absence de raid le permettent (aucun tirage sinon), comme pour les incidents (Q-015).
+
+### T2.09 — Trousses de soin et anti-rad
+- **Fichiers :** `commands/use_medkit.rs`, `commands/use_antirad.rs` + tests.
+- **Acceptation :** § 9.7 et table de § 9.11 (erreurs dans l'ordre) ; valeurs à la main (santé max 135,5, soin 40 % = 54,2) ; plafonds ; événements ; requêtes `medkit_preview` et `antirad_preview` pour l'interface.
+
+### T2.10 — Tombés, réanimation, retrait des corps
+- **Fichiers :** `model/fallen.rs` (nouveau), `state.rs` (`fallen`), `systems/health.rs` (`remove_dead`), `commands/revive_resident.rs`, `commands/dismiss_fallen.rs`, `commands/destroy_room.rs`, `offline.rs` + tests.
+- **Acceptation :** § 9.8 ; un résident à 0 passe dans `fallen` avec sa place ; population, consommation et moral l'ignorent ; coût à la main (niveau 1 et 50) ; refus sans place (`population_full`) et sans monnaie ; corps rendus au sas quand leur salle est détruite ; sans `rules.revive`, mort définitive comme en phase 1 (test) ; `OfflineReport::deaths` inchangé ; requête `revive_cost(resident)`.
+
+### T2.11 — Expulsion et renommage
+- **Fichiers :** `commands/evict_resident.rs`, `commands/rename_resident.rs` + tests.
+- **Acceptation :** § 9.9 ; refus pour un enfant et une résidente enceinte ; lien du partenaire et rapprochement effacés ; validation des noms (vide, 25 caractères, caractère de contrôle, accents permis) ; événements.
+
+### T2.12 — Pack `base` de la phase 2
+- **Fichiers :** `packs/base/pack.json`, `rarities.json`, `resources.json`, `rooms/*.json` (treize salles), `rooms/storage.json`, `localization/{fr,en}.json`, `assets/` (placeholders régénérés).
+- **Acceptation :** valeurs de `GAME_RULES.md` § 9.12 au caractère près ; `openshelter-cli validate packs` sans avertissement ; textes originaux en `fr` et `en` ; `forbidden` passe ; `simulate --hours 24 --seed 42` termine sans erreur.
+
+### T2.13 — Migration de sauvegarde (1 → 2)
+- **Fichiers :** `save/mod.rs` (`SAVE_VERSION` 2), `save/migrations.rs`, `crates/core/tests/save_roundtrip.rs`, `crates/core/tests/fixtures/saves/v2_test_minimal.json`.
+- **Acceptation :** `migrate_v1_to_v2` ajoute les champs de `GAME_RULES.md` § 9.13 ; la fixture `v1_test_minimal.json` se charge et donne le même hash que la partie de phase 1 rejouée puis complétée des défauts ; fixture v2 (avec un tombé, une grossesse, un enfant, un rapprochement) ; les `#[serde(default)]` provisoires sont retirés (chargement strict) ; abri de référence régénéré.
+
+### T2.14 — Pont phase 2
+- **Fichiers :** `crates/godot/src/{convert,snapshot,tracker,queries,definitions}.rs`, `godot/tests/test_bridge_methods.gd`, `docs/ARCHITECTURE.md` § 6.
+- **Acceptation :** chaque nouvelle commande et chaque nouvel événement converti et testé ; instantané : niveau, expérience et seuils, rareté, santé max, étape, grossesse, lien, entraînement des résidents, tombés (avec leur place), rapprochements ; définitions : raretés, `training`, `recruitment`, `rules` de la phase 2 ; requêtes de T2.02 à T2.10 exposées par `query` ; formats documentés.
+
+### T2.15 — Interface : fiche du résident
+- **Fichiers :** `godot/ui/resident_sheet/*`, `godot/ui/resident_list/*`, `godot/localization/ui.csv`, `godot/tests/test_resident_sheet.gd`.
+- **Acceptation :** critères communs des tâches d'interface (T1.18 à T1.26) ; fiche : niveau et barre d'expérience, rareté (couleur), aptitudes effectives, santé et radiation, boutons trousse et anti-rad (aperçu de l'effet), renommer, expulser (confirmation) ; colonne et tri par niveau et rareté dans la liste.
+
+### T2.16 — Interface : vie de l'abri
+- **Fichiers :** `godot/shelter/*`, `godot/ui/*`, `godot/tests/test_family_and_training.gd`.
+- **Acceptation :** critères communs ; progression de l'entraînement dans le panneau de salle ; couples (cœur au-dessus de la salle), grossesse, enfants (sprite réduit) ; radio (cycle et bonus de moral) ; notification des arrivées, naissances, passages de niveau ; corps des tombés dans leur salle, avec réanimer (coût) et retirer.
+
+### T2.17 — Benchmarks de la phase 2
+- **Fichiers :** `crates/core/tests/reference_save.rs`, `crates/core/benches/*`, `docs/PERFORMANCE.md`.
+- **Acceptation :** l'abri de référence gagne des salles d'entraînement, une radio, des couples et des enfants ; tous les budgets de `docs/PERFORMANCE.md` § 3 tiennent (en particulier `bench_offline`, déjà à 90 % : mesure avant et après dans la PR) ; tout dépassement est une tâche `perf` dédiée avant T2.18.
+
+### T2.18 — Playtest [CONCEPTION]
+- **Acceptation :** 3 sessions d'au moins 1 heure sur une partie avancée (population 30) ; valeurs ajustées et reportées dans `GAME_RULES.md` § 9.12.
 
 Tag de fin : `v0.2.0`.
 

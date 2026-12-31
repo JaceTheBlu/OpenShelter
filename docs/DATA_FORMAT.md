@@ -106,7 +106,7 @@ packs/base/
 | `authors` | array de string | Auteurs |
 | `license` | string, *obligatoire* | Identifiant SPDX |
 | `depends_on` | array de `{ "id": string, "version": string }` | Packs requis, version minimale |
-| `files` | object, *obligatoire* | Chemins relatifs des fichiers et dossiers du pack. Chaque entrée (`resources`, `aptitudes`, `rooms`, `incidents`, `names`, `localization`) est facultative : absente, le pack ne fournit pas ce contenu |
+| `files` | object, *obligatoire* | Chemins relatifs des fichiers et dossiers du pack. Chaque entrée (`resources`, `aptitudes`, `rooms`, `incidents`, `names`, `localization`, et celles des phases suivantes, § 10) est facultative : absente, le pack ne fournit pas ce contenu |
 | `rules` | object | Paramètres globaux (voir `docs/GAME_RULES.md`). Un seul pack chargé peut définir `rules` en phase 1 |
 
 Dans `rules`, `fortune_aptitude` (string, facultatif, défaut `null`) est l'aptitude des règles de chance : piles bonus à la collecte (`GAME_RULES.md` § 4.3) et risque d'accélération (§ 4.4). Absente, aucun résident n'a de fortune (voir `docs/QUESTIONS.md` Q-011). Les autres champs de `rules` sont décrits dans `docs/GAME_RULES.md` § 5.
@@ -327,7 +327,13 @@ Au moins 50 prénoms par liste et 100 noms de famille dans le pack `base`. Les n
 
 ## 10. Fichiers des phases suivantes
 
-`items/`, `recipes/`, `pets/`, `quests/`, `locations/`, `loot_tables/`, `objectives/` : leur format sera spécifié ici avant leur phase (voir `docs/ROADMAP.md`). Ne pas les créer avant.
+Les formats des phases 2 à 5 sont spécifiés aux sections suivantes, en ajouts **facultatifs** au format de la phase 1 (`schema_version` reste 2) :
+
+| Phase | Section | Nouvelles entrées de `files` | Nouveaux champs |
+|---|---|---|---|
+| 2 | § 12 | `rarities` (fichier) | salles : `training`, `recruitment` ; `rules` : `progression`, `family`, `recruitment`, `healing`, `revive` |
+
+Une entrée de `files` absente veut dire que le pack ne fournit pas ce contenu. Les dossiers de contenu se lisent comme `rooms/` (§ 11 : ordre alphabétique, fichiers `.json`, nom du fichier = identifiant).
 
 ## 11. Chargement et validation
 
@@ -344,3 +350,161 @@ Au moins 50 prénoms par liste et 100 noms de famille dans le pack `base`. Les n
 - **Localisation** : une clé est requise si une définition la nomme (`name_key`, `description_key`, `short_key`) ou si une langue la définit. Absente en `en` : erreur ; absente dans une autre langue : avertissement (le texte `en` est utilisé). Une même clé définie par deux packs dans la même langue est une erreur (voir Q-005).
 
 Les avertissements n'empêchent pas le chargement ; `openshelter-cli validate` les affiche avec le préfixe `warning:`.
+
+## 12. Phase 2 — rareté, entraînement, radio, règles de la vie de l'abri
+
+Toutes les additions de la phase 2 sont **facultatives** : un pack sans elles reste valide et désactive la mécanique (`GAME_RULES.md` § 9.0). `schema_version` reste 2.
+
+### 12.1 `rarities.json`
+
+Entrée `files.rarities` du manifeste (facultative).
+
+```json
+{
+  "default": "common",
+  "rarities": [
+    {
+      "id": "common",
+      "name_key": "rarity.common.name",
+      "rank": 0,
+      "color": "#b8b8b8",
+      "aptitude_range": [1, 3],
+      "child_weights": { "common": 95, "rare": 5, "legendary": 0 }
+    },
+    {
+      "id": "rare",
+      "name_key": "rarity.rare.name",
+      "rank": 1,
+      "color": "#4f8fd6",
+      "aptitude_range": [3, 6],
+      "child_weights": { "common": 70, "rare": 27, "legendary": 3 }
+    },
+    {
+      "id": "legendary",
+      "name_key": "rarity.legendary.name",
+      "rank": 2,
+      "color": "#e0a526",
+      "aptitude_range": [5, 9],
+      "child_weights": { "common": 50, "rare": 38, "legendary": 12 }
+    }
+  ]
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `default` | string, *obligatoire* | Rareté par défaut (population de départ, résidents d'une sauvegarde de phase 1) |
+| `rarities[].id` | string, *obligatoire* | Identifiant |
+| `rarities[].name_key` | string, *obligatoire* | Clé de localisation |
+| `rarities[].rank` | int, *obligatoire* | Rang, 0 = la plus commune ; unique |
+| `rarities[].color` | string, *obligatoire* | Couleur d'affichage `#rrggbb` |
+| `rarities[].aptitude_range` | array de 2 int, *obligatoire* | Plage des aptitudes de base tirées (`[min, max]`) |
+| `rarities[].child_weights` | object rareté → int, *obligatoire* | Poids de la rareté d'un enfant dont le parent de plus haut rang a cette rareté |
+
+Validation : au plus un pack chargé fournit `rarities.json` (en phase de parité) ; `default` et les clés de `child_weights` sont des raretés du fichier ; les rangs sont uniques ; `aptitude_range` vérifie `base_min ≤ min ≤ max ≤ base_max` ; chaque `child_weights` a au moins un poids non nul ; `color` respecte `#[0-9a-f]{6}`. Les raretés servent aussi aux objets (phase 3) et aux animaux (phase 5).
+
+### 12.2 Champs de salle (`rooms/<id>.json`)
+
+```json
+{
+  "id": "weight_room",
+  "category": "training",
+  "aptitude": "vigor",
+  "training": { "seconds_per_point": [600, 520, 450] }
+}
+```
+
+```json
+{
+  "id": "radio",
+  "category": "special",
+  "aptitude": "charm",
+  "recruitment": {
+    "base_cycle_seconds": [600, 540, 480],
+    "aptitude_weight": 10,
+    "morale_bonus": [2, 3, 4]
+  }
+}
+```
+
+(Les autres champs d'une salle sont ceux de § 5, inchangés.)
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `training` | object ou null | `null` | Salle d'entraînement (`GAME_RULES.md` § 9.3) |
+| `training.seconds_per_point` | array de 3 int, *obligatoire* | | Secondes par point d'aptitude et par point de valeur actuelle, par niveau |
+| `recruitment` | object ou null | `null` | Radio (`GAME_RULES.md` § 9.5) |
+| `recruitment.base_cycle_seconds` | array de 3 int, *obligatoire* | | Durée de base d'un cycle de recrutement, par niveau |
+| `recruitment.aptitude_weight` | int, *obligatoire* | | Poids de l'aptitude (formule de § 4.1) |
+| `recruitment.morale_bonus` | array de 3 int, *obligatoire* | | Moral cible ajouté par module, par niveau |
+
+Validation : une salle a au plus un des champs `production`, `training`, `recruitment` (et, phase 3, `crafting`) ; `training` et `recruitment` exigent `aptitude` ; `seconds_per_point` et `base_cycle_seconds` sont non nuls ; `rush_incidents` doit être vide sans `production` (pas d'accélération sans production).
+
+### 12.3 Nouveaux objets de `rules`
+
+```json
+"rules": {
+  "progression": {
+    "max_level": 50,
+    "xp_level_base": 100,
+    "xp_level_step": 60,
+    "xp_level_square": 6,
+    "health_aptitude": "stamina",
+    "health_per_level_base": 2,
+    "health_per_level_per_aptitude": 0.5
+  },
+  "family": {
+    "courtship_aptitude": "charm",
+    "courtship_base": 20,
+    "courtship_per_aptitude": 6,
+    "couple_bond_seconds": 21600,
+    "pregnancy_seconds": 9000,
+    "childhood_seconds": 7200
+  },
+  "recruitment": {
+    "wanderer_check_interval_seconds": 2400,
+    "wanderer_chance": 0.20,
+    "radio_rarity": { "common": 88, "rare": 11, "legendary": 1 },
+    "wanderer_rarity": { "common": 93, "rare": 6, "legendary": 1 },
+    "radio_morale_cap": 10
+  },
+  "healing": {
+    "medkit_resource": "medkit",
+    "antirad_resource": "antirad",
+    "medkit_heal": 0.40,
+    "antirad_remove": 0.35
+  },
+  "revive": {
+    "revive_cost_base": 150,
+    "revive_cost_per_level": 30
+  }
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `progression` | object ou absent | Niveaux (`GAME_RULES.md` § 9.1). Absent : pas de niveaux |
+| `progression.max_level` | int ≥ 1 | Niveau maximal |
+| `progression.xp_level_base`, `xp_level_step`, `xp_level_square` | int | Coefficients de `xp_requise(n)` |
+| `progression.health_aptitude` | string | Aptitude du gain de santé par niveau |
+| `progression.health_per_level_base`, `health_per_level_per_aptitude` | number (quantité) | Gain de santé par niveau, en points |
+| `family` | object ou absent | Couples et enfants (§ 9.4) |
+| `family.courtship_aptitude` | string | Aptitude du rapprochement |
+| `family.courtship_base`, `courtship_per_aptitude` | int | Vitesse du rapprochement, en `Bp` par seconde |
+| `family.couple_bond_seconds`, `pregnancy_seconds`, `childhood_seconds` | int > 0 | Durées |
+| `recruitment` | object ou absent | Radio et errants (§ 9.5, § 9.6) |
+| `recruitment.wanderer_check_interval_seconds` | int > 0 | Période du contrôle des errants |
+| `recruitment.wanderer_chance` | number (fraction) | Chance par contrôle |
+| `recruitment.radio_rarity`, `wanderer_rarity` | object rareté → int | Poids de rareté des arrivants |
+| `recruitment.radio_morale_cap` | int | Plafond du bonus de moral des radios |
+| `healing` | object ou absent | Trousses et anti-rad (§ 9.7) |
+| `healing.medkit_resource`, `antirad_resource` | string | Ressources consommées |
+| `healing.medkit_heal`, `antirad_remove` | number (fraction) | Part de la santé maximale soignée ou retirée de la radiation |
+| `revive` | object ou absent | Réanimation (§ 9.8). Absent : mort définitive |
+| `revive.revive_cost_base`, `revive_cost_per_level` | int | Coût en monnaie |
+
+Validation : les aptitudes et ressources nommées existent ; les clés de `radio_rarity` et `wanderer_rarity` sont des raretés de `rarities.json` (le fichier est alors obligatoire) avec au moins un poids non nul ; `family` exige une salle de catégorie `housing` dans un pack chargé (avertissement sinon) ; `seuil(max_level)` tient dans un `u32` (erreur sinon). Les fractions sont des `number` lus en `Bp` (4 décimales au plus), les quantités en `Milli` (3 décimales au plus).
+
+### 12.4 Pack `base`
+
+`pack.json` (`files.rarities: "rarities.json"`, objets de `rules` ci-dessus), `rarities.json`, `resources.json` (`medkit`, `antirad`), treize salles (`GAME_RULES.md` § 9.12), textes `fr` et `en` des raretés, salles et ressources, sprites placeholders (`tools/make_placeholders.py`).
