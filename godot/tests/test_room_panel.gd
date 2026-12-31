@@ -73,6 +73,55 @@ func test_panel_shows_the_aptitude_of_the_room_and_of_each_resident() -> void:
 	assert_eq(value, vigor)
 
 
+func test_clicking_a_room_zooms_on_it_beside_its_panel_then_back() -> void:
+	var camera: ShelterCamera = _main.camera()
+	var before_position: Vector2 = camera.position
+	var before_zoom: float = camera.zoom.x
+	_main.shelter().room_clicked.emit(9)
+	camera.skip_animation()
+	assert_true(camera.is_focused())
+	var panel: RoomPanel = _main.screens().find(RoomPanel)
+	assert_eq(panel.room_id, 9)
+	assert_gt(camera.zoom.x, before_zoom)
+	# The room is shown whole, left of the panel.
+	var view: RoomView = _main.shelter().room_view(9)
+	var screen: Vector2 = camera.get_viewport_rect().size
+	var left: Vector2 = _to_screen(camera, view.position)
+	var right: Vector2 = _to_screen(camera, view.position + view.size)
+	assert_gte(left.x, 0.0)
+	assert_lte(right.x, screen.x - RoomPanel.WIDTH)
+	assert_gte(left.y, 0.0)
+	assert_lte(right.y, screen.y)
+	# Closing the panel brings the view back.
+	_main.screens().close(panel)
+	await wait_process_frames(1)
+	camera.skip_animation()
+	assert_false(camera.is_focused())
+	assert_almost_eq(camera.zoom.x, before_zoom, 0.001)
+	assert_almost_eq(camera.position, before_position, Vector2(0.5, 0.5))
+
+
+func test_selecting_another_room_keeps_the_view_to_come_back_to() -> void:
+	_main.send_command({"type": "build_room", "def": "test:generator", "floor": 0, "column": 7})
+	_main._process(0.0)
+	var camera: ShelterCamera = _main.camera()
+	var before_zoom: float = camera.zoom.x
+	_main.shelter().room_clicked.emit(9)
+	camera.skip_animation()
+	_main.shelter().room_clicked.emit(1)
+	await wait_process_frames(1)
+	camera.skip_animation()
+	assert_true(camera.is_focused())
+	_main.screens().close_top()
+	await wait_process_frames(1)
+	camera.skip_animation()
+	assert_almost_eq(camera.zoom.x, before_zoom, 0.001)
+
+
+func _to_screen(camera: ShelterCamera, world: Vector2) -> Vector2:
+	return (world - camera.position) * camera.zoom + camera.get_viewport_rect().size / 2.0
+
+
 func _open(room_id: int) -> RoomPanel:
 	GameEvents.room_selected.emit(room_id)
 	var panel: RoomPanel = _main.screens().find(RoomPanel)

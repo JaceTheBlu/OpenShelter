@@ -7,6 +7,9 @@ extends Camera2D
 ## `grab_started` accepts (a resident under the pointer, T1.24) is a grab: its moves and its
 ## release go to `grab_moved` and `grab_released` instead of moving the camera. A single touch
 ## arrives as mouse events (Godot's mouse emulation); two touches zoom.
+##
+## `focus_on` (T1.34) animates the camera to centre and zoom on a rectangle (a room) inside the part
+## of the screen left free by a panel; `restore` goes back to the view before the first focus.
 
 ## Click (or tap) at `world_point`, without drag.
 signal clicked(world_point: Vector2)
@@ -16,6 +19,10 @@ const MAX_ZOOM: float = 2.0
 const WHEEL_FACTOR: float = 1.1
 ## Distance in screen pixels beyond which a press becomes a drag.
 const DRAG_THRESHOLD: float = 12.0
+## Duration of the animation of `focus_on` and `restore`, in seconds.
+const FOCUS_DURATION: float = 0.3
+## Part of the free area that the focused rectangle fills at most.
+const FOCUS_FILL: float = 0.7
 
 ## Area that the camera may show, in world coordinates.
 var bounds: Rect2 = Rect2()
@@ -32,6 +39,9 @@ var _grabbing: bool = false
 var _press_position: Vector2 = Vector2.ZERO
 ## Screen positions of the current touches, by index.
 var _touches: Dictionary = {}
+## View before the first `focus_on` (`{"position", "zoom"}`), `{}` when not focused.
+var _saved: Dictionary = {}
+var _tween: Tween
 
 
 ## Sets the bounds and puts `top_left` (world coordinates) in the top-left corner of the view.
@@ -55,6 +65,40 @@ func zoom_at(factor: float, screen_point: Vector2) -> void:
 	zoom = Vector2(value, value)
 	position += before - screen_to_world(screen_point)
 	_clamp()
+
+
+## Animates the view to centre `rect` (world coordinates) in `free_area` (screen coordinates: the
+## part of the screen that no panel hides) and to zoom on it, within the bounds. The view before
+## the first focus is kept for `restore`.
+func focus_on(rect: Rect2, free_area: Rect2) -> void:
+	if _saved.is_empty():
+		_saved = {"position": position, "zoom": zoom.x}
+	var fill: Vector2 = free_area.size * FOCUS_FILL / rect.size.max(Vector2.ONE)
+	var value: float = clampf(minf(fill.x, fill.y), MIN_ZOOM, MAX_ZOOM)
+	var screen_center: Vector2 = get_viewport_rect().size / 2.0
+	var target: Vector2 = rect.get_center() - (free_area.get_center() - screen_center) / value
+	_animate(_clamped(target, value), value)
+
+
+## Animates the view back to where it was before the first `focus_on`; nothing if not focused.
+func restore() -> void:
+	if _saved.is_empty():
+		return
+	var saved_position: Vector2 = _saved["position"]
+	var saved_zoom: float = _saved["zoom"]
+	_saved = {}
+	_animate(saved_position, saved_zoom)
+
+
+## `true` between `focus_on` and `restore`.
+func is_focused() -> bool:
+	return not _saved.is_empty()
+
+
+## Ends the running animation at once (for the tests).
+func skip_animation() -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.custom_step(FOCUS_DURATION * 2.0)
 
 
 ## World position under the screen point `screen_point`.
@@ -89,6 +133,8 @@ func _button_input(button: InputEventMouseButton) -> void:
 
 
 func _press(screen_point: Vector2) -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
 	_pressed = true
 	_dragging = false
 	_press_position = screen_point
@@ -164,13 +210,29 @@ func _view_size() -> Vector2:
 
 ## Keeps the view inside `bounds` (centred on them when they are smaller than the view).
 func _clamp() -> void:
+	position = _clamped(position, zoom.x)
+
+
+## `at` moved so that the view at zoom `value` stays inside `bounds`.
+func _clamped(at: Vector2, value: float) -> Vector2:
 	if bounds.size == Vector2.ZERO:
-		return
-	var half: Vector2 = _view_size() / 2.0
+		return at
+	var half: Vector2 = get_viewport_rect().size / value / 2.0
+	var result: Vector2 = at
 	for axis: int in [0, 1]:
 		var low: float = bounds.position[axis] + half[axis]
 		var high: float = bounds.end[axis] - half[axis]
 		if low > high:
-			position[axis] = (bounds.position[axis] + bounds.end[axis]) / 2.0
+			result[axis] = (bounds.position[axis] + bounds.end[axis]) / 2.0
 		else:
-			position[axis] = clampf(position[axis], low, high)
+			result[axis] = clampf(result[axis], low, high)
+	return result
+
+
+func _animate(target: Vector2, value: float) -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_tween = create_tween().set_parallel(true)
+	_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(self, "position", target, FOCUS_DURATION)
+	_tween.tween_property(self, "zoom", Vector2(value, value), FOCUS_DURATION)

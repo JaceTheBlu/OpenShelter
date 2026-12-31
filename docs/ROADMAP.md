@@ -158,7 +158,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.31 | Réaffecter depuis la liste des résidents (retour de playtest) | T1.30 | done |
 | T1.32 | Échange par glisser-déposer (retour de playtest) | T1.31 | done |
 | T1.33 | Menu de construction séparé (retour de playtest) | T1.22 | done |
-| T1.34 | Clic sur une salle : zoom et infos (retour de playtest) | T1.23 | todo |
+| T1.34 | Clic sur une salle : zoom et infos (retour de playtest) | T1.23 | done |
 
 ### T1.01 — Grille et salles
 - **Fichiers :** `model/grid.rs`, `model/room.rs`, `model/elevator.rs` + tests.
@@ -309,6 +309,8 @@ Demandés par le porteur du projet après l'essai de l'APK de T1.28. Critères c
 - **Réalisé T1.32 :** règle dans `docs/GAME_RULES.md` § 3.3 (« Échange ») ; commande `SwapResident` (`commands/swap_resident.rs`, erreurs `same_room` et `room_not_full` en plus de `unknown_resident`, `unknown_room`, `room_full`, événement `ResidentsSwapped`), requête `queries::swap_preview` et requête du pont, conversions et test de propriété ; lâcher sur une salle pleine échange, la carte du glisser nomme le résident évincé et sa destination, `AssignDialog` propose les échanges ; départage des ex aequo par le plus petit identifiant seulement (l'ordre d'affectation n'est pas dans l'état, Q-050) ; tests Rust (valeurs à la main) et GUT.
 
 - **Réalisé T1.33 :** HUD épuré (ressources et population, temps de jeu, boutons Construire / Résidents / Menu en bas à gauche) ; `BuildScreen` (tiroir à gauche, salles par catégorie avec coût, aptitude et déblocage, puis le monte-charge), `PlacementBar` (emplacement à choisir, « Autre salle », « Annuler »), `BuildMenu` réduit au mode construction ; Échap / retour quitte le mode ; test `test_build_menu.gd` complété.
+
+- **Réalisé T1.34 :** `ShelterCamera.focus_on` / `restore` (tween de 0,3 s, zone libre à gauche du panneau, sous la barre de ressources et au-dessus des boutons) ; `Main` anime la caméra au clic ou au toucher sur une salle et revient à la vue d'avant à la fermeture du panneau ; une salle prête reste collectée au clic, sans zoom ni panneau (comportement de T1.18) ; tests GUT dans `test_room_panel.gd`.
 
 **Fin de phase 1 :** toutes les lignes « Phase 1 » de `docs/PARITY.md` sont `done`. Tag `v0.1.0`.
 

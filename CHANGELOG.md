@@ -54,6 +54,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Réaffectation depuis la liste des résidents : choix de la salle (salles avec une place libre, triées par compatibilité) ou désaffectation ; requête `queries::assignment_options` et requête du pont (T1.31).
 - Échange par glisser-déposer : lâché sur une salle pleine, un résident prend la place du résident le moins compatible, qui part vers la salle d'origine (ou le sas) ; commande `SwapResident`, erreurs `same_room` et `room_not_full`, événement `ResidentsSwapped`, requête `queries::swap_preview` (qui serait évincé, affiché pendant le survol) et requêtes du pont ; échanges proposés aussi par le choix de salle de la liste (T1.32).
 - Mode construction séparé : le bouton « Construire » ouvre un tiroir avec les salles par catégorie (coût, aptitude, déblocage), puis les emplacements valides avec une barre « Autre salle » / « Annuler » ; Échap ou retour quitte le mode ; HUD réduit aux ressources, à la population et aux boutons Construire, Résidents et Menu (T1.33).
+- Clic ou toucher sur une salle : la caméra centre et zoome la salle à côté de son panneau (animation courte), puis revient à la vue d'avant à la fermeture du panneau (T1.34).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).

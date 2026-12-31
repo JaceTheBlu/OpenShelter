@@ -20,6 +20,11 @@ const SECONDS_PER_HOUR: int = 3600
 const AUTOSAVE_MS: int = 60000
 ## Shortest time away for which the offline report is shown (docs/QUESTIONS.md Q-040).
 const MIN_REPORT_MS: int = 60000
+## Margins of the part of the screen left free by the HUD and the room panel, when the camera
+## focuses on a room (T1.34): resource bar at the top, buttons at the bottom, panel on the right.
+const FOCUS_TOP: float = 80.0
+const FOCUS_BOTTOM: float = 88.0
+const FOCUS_SIDE: float = 16.0
 ## Version of the envelope of the save file: `{"envelope", "saved_at", "game"}`.
 const SAVE_ENVELOPE: int = 1
 
@@ -84,6 +89,7 @@ func _ready() -> void:
 	_residents_button.pressed.connect(open_resident_list)
 	_menu_button.pressed.connect(open_pause_menu)
 	_screens.back_on_empty.connect(open_pause_menu)
+	_screens.screen_closed.connect(_on_screen_closed)
 	_shelter.room_clicked.connect(_on_room_clicked)
 	_camera.frame(_shelter.view_bounds(), _shelter.start_corner())
 	_camera.clicked.connect(_on_world_clicked)
@@ -351,6 +357,34 @@ func _on_room_clicked(room_id: int) -> void:
 		send_command({"type": "collect", "room": room_id})
 	else:
 		GameEvents.room_selected.emit(room_id)
+		_focus_room(room_id)
+
+
+## Animates the camera onto room `room_id`, in the part of the screen that its panel leaves free
+## (T1.34).
+func _focus_room(room_id: int) -> void:
+	var view: RoomView = _shelter.room_view(room_id)
+	if view == null:
+		return
+	var screen: Vector2 = _camera.get_viewport_rect().size
+	var free_area: Rect2 = Rect2(
+		Vector2(0, FOCUS_TOP),
+		Vector2(screen.x - RoomPanel.WIDTH - FOCUS_SIDE, screen.y - FOCUS_TOP - FOCUS_BOTTOM)
+	)
+	var rect: Rect2 = Rect2(_shelter.to_global(view.position), view.size)
+	_camera.focus_on(rect, free_area)
+
+
+func _on_screen_closed(screen: Control) -> void:
+	if screen is RoomPanel:
+		_restore_camera.call_deferred()
+
+
+## Brings the camera back once no room panel is open any more (another room may have been
+## selected in between).
+func _restore_camera() -> void:
+	if _screens.find(RoomPanel) == null:
+		_camera.restore()
 
 
 ## Opens the list of the residents.
