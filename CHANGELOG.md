@@ -47,6 +47,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Panneau de salle : état du cycle, production et bonus, incident, résidents, boutons collecter, améliorer, accélérer (risque affiché), détruire (avec confirmation) ; gestionnaire d'écrans (`ScreenManager`) (T1.23).
 - Glisser-déposer des résidents vers une salle (souris et tactile), retour à leur place en cas de refus ; liste des résidents triable par colonne (T1.24).
 - Affichage des incidents (effet, barre de santé, santé de la porte) avec un crochet sonore ; notifications : incident, mort, déblocage, stockage plein, panne d'énergie (T1.25).
+- Rapport d'absence au retour, sauvegarde automatique (toutes les 60 s de jeu, en arrière-plan, à la fermeture), menu pause (reprendre, sauvegarder, quitter) (T1.26).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).

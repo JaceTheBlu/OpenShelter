@@ -47,5 +47,6 @@ func test_game_time_is_translated() -> void:
 func _start_main(packs: String) -> Main:
 	var main: Main = MAIN_SCENE.instantiate()
 	main.packs_path = packs
+	main.save_path = ""
 	add_child_autofree(main)
 	return main

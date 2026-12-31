@@ -79,3 +79,17 @@ ui.notify.resident_died,%s has died.,%s est mort.
 ui.notify.room_unlocked,New room available: %s.,Nouvelle salle disponible : %s.
 ui.notify.storage_full,%s storage is full.,Stockage plein : %s.
 ui.notify.room_disabled,%s has no power.,Plus d'énergie : %s.
+ui.pause.open,Menu,Menu
+ui.pause.title,Paused,Pause
+ui.pause.resume,Resume,Reprendre
+ui.pause.save,Save,Sauvegarder
+ui.pause.quit,Quit,Quitter
+ui.pause.saved,Game saved.,Partie sauvegardée.
+ui.pause.save_failed,The game could not be saved.,La partie n'a pas pu être sauvegardée.
+ui.offline.title,While you were away,Pendant votre absence
+ui.offline.duration,Time away: %s,Absence : %s
+ui.offline.hours_minutes,%d h %02d min,%d h %02d min
+ui.offline.produced,Produced:,Produit :
+ui.offline.consumed,Consumed:,Consommé :
+ui.offline.nothing,Nothing happened.,Rien ne s'est passé.
+ui.offline.close,Continue,Continuer

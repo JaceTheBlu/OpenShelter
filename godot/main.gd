@@ -6,16 +6,29 @@ extends Node
 ## sends its full snapshot, then every frame advances it, sends its events and the incremental
 ## snapshot (docs/PERFORMANCE.md § 5) through `GameEvents`. The views read the last snapshots in
 ## `store` and act through `send_command`, `ask` and `room_detail`.
+##
+## Saves (T1.26): the game is saved to `save_path` every `AUTOSAVE_MS` of game time, when the
+## application goes to the background or is closed, and from the pause menu. At start, a save is
+## loaded if there is one; the time spent away is caught up (`catch_up`) and, from
+## `MIN_REPORT_MS`, the offline report is shown. Same on return from the background.
 
 const DATA_ERROR_SCREEN: PackedScene = preload("res://ui/data_error_screen.tscn")
 const MS_PER_SECOND: int = 1000
 const SECONDS_PER_MINUTE: int = 60
 const SECONDS_PER_HOUR: int = 3600
+## Game time between two automatic saves.
+const AUTOSAVE_MS: int = 60000
+## Shortest time away for which the offline report is shown (docs/QUESTIONS.md Q-040).
+const MIN_REPORT_MS: int = 60000
+## Version of the envelope of the save file: `{"envelope", "saved_at", "game"}`.
+const SAVE_ENVELOPE: int = 1
 
 ## Directory of the packs (one sub-directory per pack), as a `res://` or file system path.
 @export var packs_path: String = "res://../packs"
 ## Seed of a new game; a negative value draws one at random.
 @export var game_seed: int = -1
+## Save file; empty: no save is read or written (tests).
+@export var save_path: String = "user://saves/shelter.json"
 
 ## Loaded content (definitions, textures, texts); `null` if the packs could not be loaded.
 var content: Content
@@ -26,6 +39,12 @@ var _bridge: SimulationBridge = SimulationBridge.new()
 ## Real time not yet sent to the simulation (less than a millisecond).
 var _pending_ms: float = 0.0
 var _shown_seconds: int = -1
+## Game time of the next automatic save.
+var _next_save_ms: int = AUTOSAVE_MS
+## `true` while the pause menu is open: the game does not advance.
+var _paused: bool = false
+## Wall time when the application went to the background (Unix seconds), or `-1`.
+var _background_since: float = -1.0
 
 @onready var _shelter: ShelterView = $World/Shelter
 @onready var _camera: ShelterCamera = $World/Camera
@@ -37,6 +56,7 @@ var _shown_seconds: int = -1
 @onready var _screens: ScreenManager = $Screens/ScreenManager
 @onready var _residents_button: Button = $Hud/ResidentsButton
 @onready var _incidents: IncidentLayer = $World/Shelter/Incidents
+@onready var _pause_button: Button = $Hud/PauseButton
 
 
 func _ready() -> void:
@@ -55,6 +75,8 @@ func _ready() -> void:
 	_feed.setup(self)
 	GameEvents.room_selected.connect(_open_room_panel)
 	_residents_button.pressed.connect(open_resident_list)
+	_pause_button.pressed.connect(open_pause_menu)
+	_screens.back_on_empty.connect(open_pause_menu)
 	_shelter.room_clicked.connect(_on_room_clicked)
 	_camera.frame(_shelter.view_bounds(), _shelter.start_corner())
 	_camera.clicked.connect(_on_world_clicked)
@@ -62,7 +84,29 @@ func _ready() -> void:
 		return _residents.begin_drag(_shelter.to_local(at))
 	_camera.grab_moved = func(at: Vector2) -> void: _residents.drag_to(_shelter.to_local(at))
 	_camera.grab_released = func(at: Vector2) -> void: _residents.end_drag(_shelter.to_local(at))
-	_start_new_game()
+	if not _load_saved_game():
+		_start_new_game()
+
+
+func _notification(what: int) -> void:
+	if not is_game_running():
+		return
+	# On mobile the application stops in the background: the time away is caught up on return.
+	# On desktop it keeps running when it loses the focus: it is only saved.
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED:
+			save_now()
+			_background_since = Time.get_unix_time_from_system()
+		NOTIFICATION_APPLICATION_RESUMED:
+			if _background_since >= 0.0:
+				var now: float = Time.get_unix_time_from_system()
+				var away_ms: int = floori((now - _background_since) * MS_PER_SECOND)
+				_background_since = -1.0
+				catch_up(away_ms)
+		NOTIFICATION_APPLICATION_FOCUS_OUT:
+			save_now()
+		NOTIFICATION_WM_CLOSE_REQUEST:
+			save_now()
 
 
 func _exit_tree() -> void:
@@ -71,6 +115,8 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	if _paused:
+		return
 	_pending_ms += delta * MS_PER_SECOND
 	var whole_ms: int = floori(_pending_ms)
 	_pending_ms -= whole_ms
@@ -81,11 +127,67 @@ func _process(delta: float) -> void:
 	store.apply(changes)
 	GameEvents.changes_received.emit(changes)
 	_show_game_time(changes)
+	var time_ms: int = changes.get("time_ms", 0)
+	if time_ms >= _next_save_ms:
+		save_now()
+
+
+## Saves the game to `save_path`; `false` if there is no game, no path or the writing failed.
+func save_now() -> bool:
+	var game: String = _bridge.save()
+	var time_ms: int = store.header.get("time_ms", 0)
+	_next_save_ms = time_ms + AUTOSAVE_MS
+	if save_path.is_empty() or game.is_empty():
+		return false
+	var envelope: Dictionary = {
+		"envelope": SAVE_ENVELOPE, "saved_at": Time.get_unix_time_from_system(), "game": game
+	}
+	DirAccess.make_dir_recursive_absolute(save_path.get_base_dir())
+	var error: Error = SaveStorage.write_save(save_path, JSON.stringify(envelope))
+	if error != OK:
+		push_warning("save %s: %s" % [save_path, error_string(error)])
+	return error == OK
+
+
+## Advances the game by `offline_ms` of time away (`catch_up`) and, from `MIN_REPORT_MS`, shows
+## the offline report.
+func catch_up(offline_ms: int) -> void:
+	if offline_ms <= 0:
+		return
+	var report: Dictionary = _bridge.catch_up(offline_ms)
+	_bridge.drain_events()
+	_send_snapshot()
+	if offline_ms >= MIN_REPORT_MS and not report.is_empty():
+		var screen: OfflineReportScreen = OfflineReportScreen.new()
+		_screens.open(screen)
+		screen.show_report(self, _screens, report)
+
+
+## Opens the pause menu: the game stops until it is closed.
+func open_pause_menu() -> void:
+	if not is_game_running() or _screens.find(PauseMenu) != null:
+		return
+	var menu: PauseMenu = PauseMenu.new()
+	_screens.open(menu)
+	menu.show_menu(self, _screens)
+	_paused = true
+	menu.tree_exited.connect(_on_pause_menu_closed)
+
+
+## `true` while the pause menu stops the game.
+func is_paused() -> bool:
+	return _paused
+
+
+## Saves and quits the application.
+func quit() -> void:
+	save_now()
+	get_tree().quit()
 
 
 ## `true` if a game is running (the packs were loaded without error).
 func is_game_running() -> bool:
-	return is_processing()
+	return content != null
 
 
 ## Applies `command` (`{"type": …}`); on refusal, reports the error code through
@@ -154,6 +256,33 @@ func camera() -> ShelterCamera:
 	return _camera
 
 
+## Loads the game of `save_path` and catches up the time away; `false` if there is none or it
+## cannot be loaded (then a new game starts and the error is shown).
+func _load_saved_game() -> bool:
+	if save_path.is_empty() or not SaveStorage.has_save(save_path):
+		return false
+	var parsed: Variant = JSON.parse_string(SaveStorage.read_save(save_path))
+	var envelope: Dictionary = parsed if parsed is Dictionary else {}
+	var game: String = envelope.get("game", "")
+	var answer: Dictionary = _bridge.load_save(game)
+	var ok: bool = answer.get("ok", false)
+	if not ok:
+		var code: String = answer.get("error", "invalid_save")
+		GameEvents.command_failed.emit(code)
+		return false
+	GameEvents.game_started.emit()
+	_send_snapshot()
+	_next_save_ms = store.header.get("time_ms", 0) + AUTOSAVE_MS
+	var saved_at: float = envelope.get("saved_at", Time.get_unix_time_from_system())
+	var away: float = Time.get_unix_time_from_system() - saved_at
+	catch_up(maxi(floori(away * MS_PER_SECOND), 0))
+	return true
+
+
+func _on_pause_menu_closed() -> void:
+	_paused = false
+
+
 func _start_new_game() -> void:
 	var game_seed_value: int = game_seed
 	if game_seed_value < 0:
@@ -218,6 +347,7 @@ func _show_data_errors(errors: Array) -> void:
 	_resource_bar.hide()
 	_build_menu.hide()
 	_residents_button.hide()
+	_pause_button.hide()
 	var screen: DataErrorScreen = DATA_ERROR_SCREEN.instantiate()
 	_screens.open(screen, false)
 	screen.show_errors(errors)

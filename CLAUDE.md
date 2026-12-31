@@ -140,8 +140,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
-- **Dernière tâche terminée :** T1.25 — Affichage des incidents et notifications
-- **Prochaine tâche :** T1.26 — Écran de rapport hors ligne, sauvegarde auto, menu pause
+- **Dernière tâche terminée :** T1.26 — Écran de rapport hors ligne, sauvegarde auto, menu pause
+- **Prochaine tâche :** T1.27 — Benchmarks
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
@@ -149,6 +149,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - nouvelle variante de `Command` ou de `SimEvent` : l'ajouter aux tests de conversion de `crates/godot/src/convert.rs` (les `match` exhaustifs `command_type` et `event_type` ne compilent plus sinon) ;
   - formats des `Dictionary` du pont (instantané, détail de salle, requêtes, définitions) : `docs/ARCHITECTURE.md` § 6 ; toute nouvelle donnée de l'instantané y est documentée ; une requête dont l'UI a besoin est d'abord une fonction du core (`queries.rs`, ou `queries/display.rs` si elle ne sert qu'à l'affichage), puis un nom de `query` ou un champ de l'instantané ; la liste « Manques pour l'interface » de T1.17 est couverte depuis T1.17b ;
   - `main.gd` appelle `get_snapshot()` au début de la partie puis `get_changes()` à chaque frame (signaux `GameEvents.snapshot_received` et `changes_received`) ; il charge `res://../packs` (dossier du dépôt), le chemin des packs d'un jeu exporté reste à décider (T1.28 et suivantes) ;
+  - interface (T1.18 à T1.26, `docs/ARCHITECTURE.md` § 7) : les vues lisent `Main.store` (miroir des instantanés) et agissent par `Main.send_command`, `ask` et `room_detail` ; les écrans passent par `ScreenManager` ; un test GUT qui instancie `main.tscn` met `save_path = ""` (sinon il lit et écrit `user://saves/`) ; aucun pack n'a de son : le crochet `IncidentView.player` ne joue rien ; Q-040 (choix provisoires de l'interface : rapport d'absence, pause, alertes, notifications) est ouverte ;
   - textes de l'interface dans `godot/localization/ui.csv` ; les fichiers `.translation` générés à côté sont versionnés (relancer l'import de Godot après une modification) ;
   - `godot/addons/gut/` est gardé tel que publié : exclu de gdformat et gdlint, warnings GDScript des addons ignorés par Godot ;
   - la CI (`.github/workflows/ci.yml`, jobs `rust`, `bridge` sur trois systèmes, `godot`) n'a pas encore tourné sur GitHub : seule sa syntaxe YAML a été validée (le téléchargement de Godot et la vérification SHA-512 ont été essayés à la main) ;

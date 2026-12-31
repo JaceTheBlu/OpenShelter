@@ -11,6 +11,7 @@ var _camera: ShelterCamera
 func before_each() -> void:
 	_main = MAIN_SCENE.instantiate()
 	_main.packs_path = TEST_PACKS
+	_main.save_path = ""
 	_main.game_seed = 42
 	add_child_autofree(_main)
 	_main.set_process(false)

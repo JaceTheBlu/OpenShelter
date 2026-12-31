@@ -78,6 +78,18 @@ grow_vertical = 0
 theme_override_font_sizes/font_size = 20
 text = "ui.residents.open"
 
+[node name="PauseButton" type="Button" parent="Hud"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -136.0
+offset_top = 56.0
+offset_right = -16.0
+offset_bottom = 104.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 20
+text = "ui.pause.open"
+
 [node name="NotificationFeed" type="VBoxContainer" parent="Hud"]
 anchors_preset = 3
 anchor_left = 1.0

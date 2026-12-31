@@ -1,0 +1,76 @@
+class_name OfflineReportScreen
+extends CenterContainer
+## Report shown on return after a time away (docs/ROADMAP.md T1.26): time away, resources
+## produced and consumed, residents who died. Every value comes from the report of `catch_up`
+## (`{"duration_ms", "produced", "consumed", "deaths"}`).
+
+## Lines of the report (for the tests).
+var lines: Array[String] = []
+
+var _game: Main
+var _screens: ScreenManager
+var _column: VBoxContainer = VBoxContainer.new()
+
+
+func _init() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var panel: PanelContainer = UiStyle.panel()
+	_column.add_theme_constant_override("separation", 8)
+	_column.custom_minimum_size.x = 460
+	panel.add_child(_column)
+	add_child(panel)
+
+
+## Shows `report`; the screen is opened in `screens` by the caller.
+func show_report(game: Main, screens: ScreenManager, report: Dictionary) -> void:
+	_game = game
+	_screens = screens
+	_column.add_child(UiStyle.label("ui.offline.title", UiStyle.TITLE_SIZE))
+	var duration: int = report.get("duration_ms", 0)
+	_add_line(tr("ui.offline.duration") % _duration_text(duration))
+	var produced: Dictionary = report.get("produced", {})
+	var consumed: Dictionary = report.get("consumed", {})
+	_add_amounts("ui.offline.produced", produced, "+")
+	_add_amounts("ui.offline.consumed", consumed, "−")
+	var deaths: Array = report.get("deaths", [])
+	for death: Dictionary in deaths:
+		var full_name: String = "%s %s" % [death.get("first_name", ""), death.get("last_name", "")]
+		_add_line(tr("ui.notify.resident_died") % full_name, true)
+	if produced.is_empty() and consumed.is_empty() and deaths.is_empty():
+		_add_line(tr("ui.offline.nothing"))
+	var close: Button = UiStyle.button("ui.offline.close")
+	close.pressed.connect(_close)
+	_column.add_child(close)
+
+
+func _add_amounts(title_key: String, amounts: Dictionary, sign: String) -> void:
+	if amounts.is_empty():
+		return
+	_add_line(tr(title_key))
+	var ids: Array = amounts.keys()
+	ids.sort()
+	for id: String in ids:
+		var amount: float = amounts[id]
+		var resource: String = _game.content.display_name(_game.content.resource_def(id))
+		_add_line("  %s%d %s" % [sign, floori(amount), resource])
+
+
+func _add_line(text: String, alert: bool = false) -> void:
+	lines.append(text)
+	var label: Label = UiStyle.label(text)
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if alert:
+		label.add_theme_color_override("font_color", UiStyle.ALERT)
+	_column.add_child(label)
+
+
+func _duration_text(duration_ms: int) -> String:
+	var minutes: int = duration_ms / 60000
+	return tr("ui.offline.hours_minutes") % [minutes / 60, minutes % 60]
+
+
+func _close() -> void:
+	if _screens != null:
+		_screens.close(self)

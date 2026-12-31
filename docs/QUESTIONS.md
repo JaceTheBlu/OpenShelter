@@ -165,3 +165,18 @@ Format :
 - Options envisagées : compléter `docs/GAME_RULES.md` § 5 et § 6 avec ces valeurs (ou d'autres), et supprimer le doublon du point 5.
 - Réponse : tranché par la conception, voir le document cité.
 - Reporté dans : `docs/GAME_RULES.md` § 5.x
+
+## Q-040 — Comportement de l'interface : sauvegarde, absence, pause, notifications
+- Statut : open
+- Posée par : T1.26 (2026-12-31)
+- Contexte : `docs/ROADMAP.md` T1.21 à T1.26 ne fixent pas ces comportements de l'interface. Choix provisoires, les plus simples :
+  1. Le rapport hors ligne n'est montré qu'après au moins 60 s d'absence (`Main.MIN_REPORT_MS`) ; en dessous, le temps est rattrapé sans écran.
+  2. Le menu pause arrête la simulation tant qu'il est ouvert ; les autres écrans (panneau de salle, liste des résidents) ne l'arrêtent pas.
+  3. Sur mobile (application mise en pause par le système), le temps passé en arrière-plan est rattrapé au retour, avec le rapport ; sur PC, la perte du focus sauvegarde seulement (le jeu continue de tourner).
+  4. Le fichier de sauvegarde est une enveloppe JSON `{"envelope": 1, "saved_at": <heure Unix en secondes>, "game": "<texte de SimulationBridge.save()>"}` dans `user://saves/shelter.json` (un seul emplacement) ; une sauvegarde illisible est ignorée (nouvelle partie, erreur affichée) sans être effacée.
+  5. Une ressource limitée est en alerte (rouge, clignotante) quand son stock est à 0 ; aucune alerte avant (pas de seuil « bas »).
+  6. Notifications montrées : incident (début, extension, entrée des pillards, fin), porte détruite, mort, déblocage, stockage plein, salle privée d'énergie ; un message encore affiché n'est pas répété ; chacun s'efface après 4 s.
+  7. Le glisser-déposer d'un résident commence après 12 px de déplacement sur lui (seuil commun avec le déplacement de la caméra) ; lâché hors d'une salle ou sur sa salle, il ne se passe rien.
+- Options envisagées : confirmer, ou fixer d'autres valeurs (seuil du rapport, pause de la simulation, seuil d'alerte des ressources, plusieurs emplacements de sauvegarde).
+- Réponse :
+- Reporté dans :
