@@ -1,0 +1,45 @@
+{
+  "id": "gym",
+  "name_key": "room.gym.name",
+  "description_key": "room.gym.description",
+  "category": "training",
+  "unlock_population": 0,
+  "residents_per_module": 2,
+  "build_cost_base": 100,
+  "build_cost_step": 25,
+  "upgrade_cost": [
+    0,
+    400,
+    1200
+  ],
+  "power_per_hour": [
+    3,
+    4,
+    5
+  ],
+  "aptitude": "vigor",
+  "training": {
+    "seconds_per_point": [
+      600,
+      0,
+      450
+    ]
+  },
+  "sprites": {
+    "1": [
+      "assets/rooms/gym_l1_w1.png",
+      "assets/rooms/gym_l1_w2.png",
+      "assets/rooms/gym_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/gym_l2_w1.png",
+      "assets/rooms/gym_l2_w2.png",
+      "assets/rooms/gym_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/gym_l3_w1.png",
+      "assets/rooms/gym_l3_w2.png",
+      "assets/rooms/gym_l3_w3.png"
+    ]
+  }
+}

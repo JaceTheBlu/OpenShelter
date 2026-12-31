@@ -9,9 +9,11 @@ use std::collections::BTreeMap;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Deserializer};
 
+mod life;
 mod rules;
 
-pub use rules::RawRules;
+pub use life::{RawRarities, RawRarity, RawRecruitment, RawTraining};
+pub use rules::{RawFamily, RawHealing, RawProgression, RawRecruitmentRules, RawRevive, RawRules};
 
 /// A decimal number kept as its JSON text (`0.15`), never read through a float.
 ///
@@ -114,6 +116,9 @@ pub struct RawPackFiles {
     /// Directory of the localization files.
     #[serde(default)]
     pub localization: Option<String>,
+    /// Rarities file (phase 2).
+    #[serde(default)]
+    pub rarities: Option<String>,
 }
 
 /// `resources.json` (`docs/DATA_FORMAT.md` § 3).
@@ -239,6 +244,12 @@ pub struct RawRoom {
     /// Population capacity added per module, per level.
     #[serde(default)]
     pub population_bonus: Option<Vec<u32>>,
+    /// Training of an aptitude (training rooms).
+    #[serde(default)]
+    pub training: Option<RawTraining>,
+    /// Recruitment of residents (radio).
+    #[serde(default)]
+    pub recruitment: Option<RawRecruitment>,
     /// Weighted table of the random incidents.
     #[serde(default)]
     pub random_incidents: Vec<RawWeightedIncident>,
@@ -393,6 +404,7 @@ pub fn schemas() -> Result<Vec<SchemaFile>, serde_json::Error> {
         ("room.schema.json", schemars::schema_for!(RawRoom)),
         ("incident.schema.json", schemars::schema_for!(RawIncident)),
         ("names.schema.json", schemars::schema_for!(RawNames)),
+        ("rarities.schema.json", schemars::schema_for!(RawRarities)),
         (
             "localization.schema.json",
             schemars::schema_for!(RawLocalization),
@@ -481,6 +493,7 @@ mod tests {
                 "room.schema.json",
                 "incident.schema.json",
                 "names.schema.json",
+                "rarities.schema.json",
                 "localization.schema.json",
             ]
         );

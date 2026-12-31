@@ -1,0 +1,18 @@
+{
+  "default": "epic",
+  "rarities": [
+    {
+      "id": "epic",
+      "name_key": "rarity.epic.name",
+      "rank": 5,
+      "color": "#aa00aa",
+      "aptitude_range": [
+        4,
+        8
+      ],
+      "child_weights": {
+        "epic": 1
+      }
+    }
+  ]
+}

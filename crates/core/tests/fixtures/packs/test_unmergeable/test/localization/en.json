@@ -35,5 +35,14 @@
   "incident.rats.name": "Rats",
   "incident.raiders.name": "Raiders",
   "room.lounge.name": "Lounge",
-  "room.lounge.description": "A room that never merges, for the tests."
+  "room.lounge.description": "A room that never merges, for the tests.",
+  "rarity.common.name": "Common",
+  "rarity.rare.name": "Rare",
+  "rarity.legendary.name": "Legendary",
+  "resource.medkit.name": "Medkit",
+  "resource.antirad.name": "Anti-rad",
+  "room.gym.name": "Gym",
+  "room.gym.description": "Trains vigor.",
+  "room.radio.name": "Radio",
+  "room.radio.description": "Calls new residents in."
 }

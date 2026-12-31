@@ -97,6 +97,17 @@
         "$ref": "#/$defs/RawWeightedIncident"
       }
     },
+    "recruitment": {
+      "description": "Recruitment of residents (radio).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawRecruitment"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "residents_per_module": {
       "description": "Residents per module.",
       "type": "integer",
@@ -125,6 +136,17 @@
       "anyOf": [
         {
           "$ref": "#/$defs/RawStorageBonus"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "training": {
+      "description": "Training of an aptitude (training rooms).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawTraining"
         },
         {
           "type": "null"
@@ -218,6 +240,42 @@
         "aptitude_weight"
       ]
     },
+    "RawRecruitment": {
+      "description": "`recruitment` of a room (GAME_RULES § 9.5).",
+      "type": "object",
+      "properties": {
+        "aptitude_weight": {
+          "description": "Weight of the aptitude in the cycle formula.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "base_cycle_seconds": {
+          "description": "Base duration of a recruitment cycle in seconds, per level.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "morale_bonus": {
+          "description": "Target morale added per module, per level.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "base_cycle_seconds",
+        "aptitude_weight",
+        "morale_bonus"
+      ]
+    },
     "RawRoomCategory": {
       "description": "Category of a room type.",
       "oneOf": [
@@ -283,6 +341,25 @@
       "required": [
         "resources",
         "amount"
+      ]
+    },
+    "RawTraining": {
+      "description": "`training` of a room (GAME_RULES § 9.3).",
+      "type": "object",
+      "properties": {
+        "seconds_per_point": {
+          "description": "Seconds per point of aptitude and per point of the current value, per level.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "seconds_per_point"
       ]
     },
     "RawWeightedIncident": {

@@ -8,6 +8,8 @@ use crate::data::raw::RawRules;
 use crate::ids::ContentId;
 use crate::units::Milli;
 
+mod life;
+
 /// Resources named by the rules.
 struct RuleResources {
     starting_stock: BTreeMap<ContentId, Milli>,
@@ -32,6 +34,11 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         .map(|text| ctx.id("rules.fortune_aptitude", text));
     let grid_columns = ctx.small("rules.grid_columns", raw.grid_columns);
     let grid_floors = ctx.small("rules.grid_floors", raw.grid_floors);
+    let progression = raw.progression.as_ref().map(|p| life::progression(ctx, p));
+    let family = raw.family.as_ref().map(|f| life::family(ctx, f));
+    let recruitment = raw.recruitment.as_ref().map(|r| life::recruitment(ctx, r));
+    let healing = raw.healing.as_ref().map(|h| life::healing(ctx, h));
+    let revive = raw.revive.as_ref().map(life::revive);
     let resources = resources?;
     Some(RulesDef {
         starting_cells: units(raw.starting_cells),
@@ -72,6 +79,12 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         door_health: units(raw.door_health),
         grid_columns: grid_columns?,
         grid_floors: grid_floors?,
+        // A present but invalid object was recorded: no rules.
+        progression: progression.map_or(Some(None), |p| p.map(Some))?,
+        family: family.map_or(Some(None), |f| f.map(Some))?,
+        recruitment: recruitment.map_or(Some(None), |r| r.map(Some))?,
+        healing: healing.map_or(Some(None), |h| h.map(Some))?,
+        revive,
     })
 }
 

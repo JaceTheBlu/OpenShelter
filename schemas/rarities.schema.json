@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawRarities",
+  "description": "`rarities.json`: the rarities of the residents.",
+  "type": "object",
+  "properties": {
+    "default": {
+      "description": "Rarity of the starting population and of the residents of old saves.",
+      "type": "string"
+    },
+    "rarities": {
+      "description": "Rarities.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawRarity"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "default",
+    "rarities"
+  ],
+  "$defs": {
+    "RawRarity": {
+      "description": "A rarity.",
+      "type": "object",
+      "properties": {
+        "aptitude_range": {
+          "description": "Range `[min, max]` of the base aptitudes drawn.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "child_weights": {
+          "description": "Weights of the rarity of a child whose best parent has this rarity.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "color": {
+          "description": "Display color `#rrggbb`, in lowercase.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Identifier.",
+          "type": "string"
+        },
+        "name_key": {
+          "description": "Localization key of the name.",
+          "type": "string"
+        },
+        "rank": {
+          "description": "Rank, 0 for the most common; unique.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name_key",
+        "rank",
+        "color",
+        "aptitude_range",
+        "child_weights"
+      ]
+    }
+  }
+}

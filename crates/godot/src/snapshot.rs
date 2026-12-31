@@ -337,14 +337,16 @@ mod tests {
         sim.advance(Ms::from_millis(1_000));
         // test_minimal: starting stocks 50 of power, water and food, 1000 cells; in 1 s,
         // 6 residents × 3 per hour eat and drink 18 000 × 1 000 / 3 600 000 = 5 milli-units.
-        // Capacity 100 for power, water and food, cells unlimited; 6 residents, capacity 8.
+        // Capacity 100 for power, water and food, 10 for medkits and anti-rad, cells unlimited;
+        // 6 residents, capacity 8.
         assert_eq!(
             Value::Object(header(sim.state(), sim.registry())),
             json!({
                 "time_ms": 1000,
                 "stocks": {"test:cells": 1000.0, "test:food": 49.995, "test:power": 50.0,
                            "test:water": 49.995},
-                "capacities": {"test:food": 100.0, "test:power": 100.0, "test:water": 100.0},
+                "capacities": {"test:antirad": 10.0, "test:food": 100.0, "test:medkit": 10.0,
+                               "test:power": 100.0, "test:water": 100.0},
                 "population": 6,
                 "population_capacity": 8,
                 "max_population_reached": 6

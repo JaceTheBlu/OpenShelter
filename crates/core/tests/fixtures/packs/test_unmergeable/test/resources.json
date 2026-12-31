@@ -27,6 +27,20 @@
       "icon": "assets/ui/icon_cells.png",
       "base_capacity": null,
       "shown_in_hud": true
+    },
+    {
+      "id": "medkit",
+      "name_key": "resource.medkit.name",
+      "icon": "assets/ui/icon_medkit.png",
+      "base_capacity": 10,
+      "shown_in_hud": true
+    },
+    {
+      "id": "antirad",
+      "name_key": "resource.antirad.name",
+      "icon": "assets/ui/icon_antirad.png",
+      "base_capacity": 10,
+      "shown_in_hud": true
     }
   ]
 }

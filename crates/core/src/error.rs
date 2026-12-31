@@ -246,6 +246,60 @@ pub enum DataErrorKind {
         /// Localization key.
         key: String,
     },
+    /// Several packs have a `rarities.json`.
+    #[error("rarities are defined by several packs: {}", packs.join(", "))]
+    MultipleRarities {
+        /// Packs that define rarities.
+        packs: Vec<String>,
+    },
+    /// Two rarities have the same rank.
+    #[error("rank {rank} is used twice")]
+    DuplicateRank {
+        /// The rank.
+        rank: u32,
+    },
+    /// The aptitude range of a rarity is empty or outside the bounds.
+    #[error("range [{min}, {max}] is not within [{base_min}, {base_max}]")]
+    InvalidAptitudeRange {
+        /// Lowest value of the range.
+        min: u32,
+        /// Highest value of the range.
+        max: u32,
+        /// Lowest base value of the aptitudes.
+        base_min: u32,
+        /// Highest base value of the aptitudes.
+        base_max: u32,
+    },
+    /// A weighted table has no positive weight.
+    #[error("at least one weight must be above 0")]
+    NoWeight,
+    /// A color is not `#rrggbb` in lowercase.
+    #[error("`{color}` is not a #rrggbb color")]
+    InvalidColor {
+        /// Text read.
+        color: String,
+    },
+    /// A room has more than one of production, training and recruitment.
+    #[error("a room has at most one of production, training and recruitment")]
+    ConflictingRoomFunctions,
+    /// A training or recruitment room has no main aptitude.
+    #[error("training and recruitment need an aptitude")]
+    MissingAptitude,
+    /// A duration or a level that must be at least 1 is 0.
+    #[error("must be above 0")]
+    ZeroValue,
+    /// A room without production has a `rush_incidents` table.
+    #[error("rush_incidents needs a production")]
+    RushWithoutProduction,
+    /// `rules.recruitment` needs `rarities.json`.
+    #[error("recruitment needs a rarities.json")]
+    MissingRarities,
+    /// The experience of the highest level does not fit.
+    #[error("the experience of level {max_level} is out of range")]
+    XpThresholdOverflow {
+        /// Highest level asked.
+        max_level: u32,
+    },
     /// Two packs define the same localization key in the same language.
     #[error("localization key `{key}` is defined twice in `{language}`")]
     DuplicateText {
@@ -271,6 +325,9 @@ pub struct DataWarning {
 /// Kind of a [`DataWarning`].
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum DataWarningKind {
+    /// `rules.family` without any housing room: no couple can ever form.
+    #[error("no room of category `housing`: no couple can form")]
+    FamilyWithoutHousing,
     /// A localization key is missing in a language other than English; English is used.
     #[error("localization key `{key}` is missing in `{language}`")]
     MissingText {

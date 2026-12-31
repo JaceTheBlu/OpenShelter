@@ -5,7 +5,7 @@
 
 use crate::data::defs::{
     AptitudeBounds, AptitudeDef, ByLevel, IncidentDef, IncidentKind, LEVEL_COUNT, NamePool,
-    PackDef, PackDependency, PackVersion, ResourceDef, RoomCategory, RoomDef,
+    PackDef, PackDependency, PackVersion, RarityDef, ResourceDef, RoomCategory, RoomDef,
 };
 use crate::data::loader::{PackSource, Sourced, file_stem};
 use crate::data::raw::{
@@ -15,6 +15,7 @@ use crate::error::{DataError, DataErrorKind, DecimalError};
 use crate::ids::{ContentId, is_valid_pack_id};
 use crate::units::{Bp, Milli, Ms};
 
+mod rarities;
 mod rooms;
 mod rules;
 
@@ -42,8 +43,19 @@ pub(crate) struct PackContent {
     pub incidents: Vec<Sourced<IncidentDef>>,
     /// Names.
     pub names: NamePool,
+    /// Rarities of `rarities.json`, if the pack has the file.
+    pub rarities: Option<Sourced<Rarities>>,
     /// Texts, by language.
     pub localization: Vec<(String, Sourced<RawLocalization>)>,
+}
+
+/// The converted `rarities.json` of one pack.
+#[derive(Debug, Clone)]
+pub(crate) struct Rarities {
+    /// Default rarity.
+    pub default: ContentId,
+    /// Rarities, in file order.
+    pub rarities: Vec<RarityDef>,
 }
 
 /// Conversion helpers bound to one file of one pack.
@@ -241,6 +253,10 @@ pub(crate) fn convert_content(
                 last: names.value.last_names.clone(),
             }),
         localization: source.localization.clone(),
+        rarities: source
+            .rarities
+            .as_ref()
+            .and_then(|file| rarities::convert(&id, file, errors)),
         pack,
     }
 }

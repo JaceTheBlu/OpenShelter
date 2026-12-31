@@ -1,0 +1,50 @@
+{
+  "default": "common",
+  "rarities": [
+    {
+      "id": "common",
+      "name_key": "rarity.common.name",
+      "rank": 0,
+      "color": "#b8b8b8",
+      "aptitude_range": [
+        1,
+        3
+      ],
+      "child_weights": {
+        "common": 95,
+        "rare": 5,
+        "legendary": 0
+      }
+    },
+    {
+      "id": "rare",
+      "name_key": "rarity.rare.name",
+      "rank": 1,
+      "color": "#4f8fd6",
+      "aptitude_range": [
+        3,
+        6
+      ],
+      "child_weights": {
+        "common": 70,
+        "rare": 27,
+        "legendary": 3
+      }
+    },
+    {
+      "id": "legendary",
+      "name_key": "rarity.legendary.name",
+      "rank": 1,
+      "color": "#e0a526",
+      "aptitude_range": [
+        5,
+        9
+      ],
+      "child_weights": {
+        "common": 50,
+        "rare": 38,
+        "legendary": 12
+      }
+    }
+  ]
+}

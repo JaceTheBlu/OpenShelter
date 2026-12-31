@@ -461,7 +461,7 @@ mod tests {
             Err(BridgeError::NoPacks)
         );
         session.load_packs(&fixture("test_minimal"));
-        assert_eq!(count(&session.definitions().unwrap(), "rooms"), 6);
+        assert_eq!(count(&session.definitions().unwrap(), "rooms"), 8);
         assert_eq!(
             session.query("elevator_cost", &json!({})).unwrap(),
             json!(50.0)

@@ -15,7 +15,8 @@
     "rooms": "rooms/",
     "incidents": "incidents/",
     "names": "names.json",
-    "localization": "localization/"
+    "localization": "localization/",
+    "rarities": "rarities.json"
   },
   "rules": {
     "starting_cells": 1000,
@@ -43,7 +44,7 @@
     "xp_per_collect": 10,
     "xp_per_rush": 25,
     "rush_success_cells": 20,
-    "rush_base_fail": 0.40,
+    "rush_base_fail": 0.4,
     "rush_heat_fail": 0.12,
     "rush_fortune_reduction": 0.02,
     "rush_heat_window_seconds": 600,
@@ -51,10 +52,52 @@
     "incident_chance": 0.15,
     "incident_grace_seconds": 600,
     "raid_check_interval_seconds": 1800,
-    "raid_chance": 0.10,
+    "raid_chance": 0.1,
     "raid_min_population": 12,
     "door_health": 300,
     "grid_columns": 27,
-    "grid_floors": 24
+    "grid_floors": 24,
+    "progression": {
+      "max_level": 50,
+      "xp_level_base": 100,
+      "xp_level_step": 60,
+      "xp_level_square": 6,
+      "health_aptitude": "stamina",
+      "health_per_level_base": 2,
+      "health_per_level_per_aptitude": 0.5
+    },
+    "family": {
+      "courtship_aptitude": "charm",
+      "courtship_base": 20,
+      "courtship_per_aptitude": 6,
+      "couple_bond_seconds": 21600,
+      "pregnancy_seconds": 9000,
+      "childhood_seconds": 7200
+    },
+    "recruitment": {
+      "wanderer_check_interval_seconds": 2400,
+      "wanderer_chance": 0.2,
+      "radio_rarity": {
+        "common": 88,
+        "rare": 11,
+        "legendary": 1
+      },
+      "wanderer_rarity": {
+        "common": 93,
+        "rare": 6,
+        "legendary": 1
+      },
+      "radio_morale_cap": 10
+    },
+    "healing": {
+      "medkit_resource": "medkit",
+      "antirad_resource": "antirad",
+      "medkit_heal": 0.4,
+      "antirad_remove": 0.35
+    },
+    "revive": {
+      "revive_cost_base": 150,
+      "revive_cost_per_level": 30
+    }
   }
 }

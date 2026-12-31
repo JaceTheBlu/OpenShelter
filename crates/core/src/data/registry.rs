@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 
 use crate::data::convert::PackContent;
 use crate::data::defs::{
-    AptitudeBounds, AptitudeDef, IncidentDef, NamePool, PackDef, ResourceDef, RoomCategory,
-    RoomDef, RulesDef,
+    AptitudeBounds, AptitudeDef, IncidentDef, NamePool, PackDef, RarityDef, ResourceDef,
+    RoomCategory, RoomDef, RulesDef,
 };
 use crate::ids::ContentId;
 
@@ -23,6 +23,9 @@ pub struct Registry {
     rooms: BTreeMap<ContentId, RoomDef>,
     incidents: BTreeMap<ContentId, IncidentDef>,
     names: NamePool,
+    /// Rarities, by increasing rank.
+    rarities: Vec<RarityDef>,
+    default_rarity: Option<ContentId>,
     texts: BTreeMap<String, BTreeMap<String, String>>,
 }
 
@@ -39,6 +42,8 @@ impl Registry {
             rooms: BTreeMap::new(),
             incidents: BTreeMap::new(),
             names: NamePool::default(),
+            rarities: Vec::new(),
+            default_rarity: None,
             texts: BTreeMap::new(),
         };
         for content in contents {
@@ -66,6 +71,12 @@ impl Registry {
             shared(&mut incident.resolve_aptitude);
         }
         self.rules.fortune_aptitude.as_mut().map(shared);
+        if let Some(progression) = &mut self.rules.progression {
+            shared(&mut progression.health_aptitude);
+        }
+        if let Some(family) = &mut self.rules.family {
+            shared(&mut family.courtship_aptitude);
+        }
     }
 
     /// Adds the content of one pack.
@@ -89,6 +100,11 @@ impl Registry {
         self.names.female.extend(content.names.female);
         self.names.male.extend(content.names.male);
         self.names.last.extend(content.names.last);
+        if let Some(file) = content.rarities {
+            self.default_rarity = Some(file.value.default);
+            self.rarities = file.value.rarities;
+            self.rarities.sort_by_key(|rarity| rarity.rank);
+        }
         for (language, file) in content.localization {
             self.texts.entry(language).or_default().extend(file.value);
         }
@@ -168,6 +184,23 @@ impl Registry {
     #[must_use]
     pub const fn names(&self) -> &NamePool {
         &self.names
+    }
+
+    /// Every rarity, by increasing rank; none without `rarities.json`.
+    pub fn rarities(&self) -> impl Iterator<Item = &RarityDef> {
+        self.rarities.iter()
+    }
+
+    /// Rarity `id`.
+    #[must_use]
+    pub fn rarity(&self, id: &ContentId) -> Option<&RarityDef> {
+        self.rarities.iter().find(|rarity| &rarity.id == id)
+    }
+
+    /// Rarity of the residents that have none; `None` without `rarities.json`.
+    #[must_use]
+    pub fn default_rarity(&self) -> Option<&RarityDef> {
+        self.rarity(self.default_rarity.as_ref()?)
     }
 
     /// Text of `key` in `language`, or in English if the language lacks it.

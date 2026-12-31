@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "extra",
+  "version": "0.1.0",
+  "name_key": "pack.extra.name",
+  "description_key": "pack.extra.description",
+  "license": "CC0-1.0",
+  "depends_on": [
+    {
+      "id": "test",
+      "version": "0.1.0"
+    }
+  ],
+  "files": {
+    "rarities": "rarities.json",
+    "localization": "localization/"
+  }
+}

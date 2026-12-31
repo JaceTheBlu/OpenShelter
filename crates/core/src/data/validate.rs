@@ -13,6 +13,7 @@ use crate::error::{DataError, DataErrorKind, DataWarning};
 use crate::ids::ContentId;
 use crate::model::MODULE_COLUMNS;
 
+mod life;
 mod localization;
 
 pub(crate) use localization::REFERENCE_LANGUAGE;
@@ -38,6 +39,7 @@ pub(crate) fn validate(
     for content in contents {
         for room in &content.rooms {
             check_room(room, &known, errors);
+            life::check_room(room, errors);
         }
         for incident in &content.incidents {
             let id = &incident.value.resolve_aptitude;
@@ -58,6 +60,7 @@ pub(crate) fn validate(
     check_entrance(contents, errors);
     check_single_rules(contents, errors);
     check_aptitude_bounds(contents, errors);
+    life::check(contents, &known, errors, warnings);
     localization::check(contents, errors, warnings);
 }
 

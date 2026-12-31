@@ -178,6 +178,8 @@ Systèmes prévus par les phases 2 à 5 (`docs/GAME_RULES.md` § 9 à 12). Ils s
 | 10 `exploration` | 5 | robots en exploration, après les expéditions | oui |
 | 12 `objectives` | 5 | `stats`, `objectives`, `achievements`, `visitor` | oui, sauf `visitor` |
 
+Données de la phase 2 (T2.01) : `data/raw/life.rs`, `data/convert/rarities.rs`, `data/convert/rules/life.rs`, `data/validate/life.rs` ; définitions `RarityDef`, `TrainingDef`, `RoomRecruitmentDef`, `ProgressionDef` (seuils `seuil(n)` précalculés), `FamilyDef`, `RecruitmentRulesDef`, `HealingDef`, `ReviveDef` ; le registre garde les raretés par rang croissant.
+
 Nouveaux modules de la phase 2 : `systems/progression.rs` (`grant_xp`, seuils, pas de `tick`), `systems/family.rs`, `systems/recruitment.rs`, `systems/training.rs`, `model/fallen.rs`, `commands/{use_medkit,use_antirad,revive_resident,dismiss_fallen,evict_resident,rename_resident}.rs` ; `systems::periods_crossed(now, step, period)` (contrôles périodiques, `GAME_RULES.md` § 9.0).
 
 Nouveaux modules de la phase 3 : `model/item.rs` (`Item`, `ItemId`), `model/craft.rs`, `systems/inventory.rs` (`receive`, `give_back`, capacité en cache), `systems/crafting.rs` (`tick`, `grant_plan`), `commands/{equip_item,unequip_item,scrap_item,start_craft,cancel_craft,set_room_theme}.rs` ; données `items/`, `recipes/`, `themes/`.

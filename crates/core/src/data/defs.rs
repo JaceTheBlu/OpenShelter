@@ -172,6 +172,113 @@ pub struct RulesDef {
     pub grid_columns: u8,
     /// Number of floors of the grid.
     pub grid_floors: u8,
+    /// Levels (GAME_RULES § 9.1); `None`: no levels.
+    pub progression: Option<ProgressionDef>,
+    /// Couples and children (§ 9.4); `None`: none.
+    pub family: Option<FamilyDef>,
+    /// Radio and wanderers (§ 9.5 and § 9.6); `None`: no wanderers.
+    pub recruitment: Option<RecruitmentRulesDef>,
+    /// Medkits and anti-rad (§ 9.7); `None`: no healing.
+    pub healing: Option<HealingDef>,
+    /// Revival (§ 9.8); `None`: death is final.
+    pub revive: Option<ReviveDef>,
+}
+
+/// `rules.progression` (GAME_RULES § 9.1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProgressionDef {
+    /// Highest level.
+    pub max_level: u8,
+    /// Aptitude of the health gained per level.
+    pub health_aptitude: ContentId,
+    /// Health gained per level, in milli-points.
+    pub health_per_level_base: Milli,
+    /// Health gained per level and per point of the aptitude, in milli-points.
+    pub health_per_level_per_aptitude: Milli,
+    /// Total experience of each level, `seuil(n)` at index `n - 1` (`max_level` values).
+    pub thresholds: Vec<u32>,
+}
+
+impl ProgressionDef {
+    /// Total experience needed to reach `level` (1 to `max_level`); `None` otherwise.
+    #[must_use]
+    pub fn threshold(&self, level: u8) -> Option<u32> {
+        let index = usize::from(level).checked_sub(1)?;
+        self.thresholds.get(index).copied()
+    }
+}
+
+/// `rules.family` (GAME_RULES § 9.4).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FamilyDef {
+    /// Aptitude of the courtship.
+    pub courtship_aptitude: ContentId,
+    /// Speed of a courtship per second.
+    pub courtship_base: Bp,
+    /// Speed added per second and per point of the aptitude of the two.
+    pub courtship_per_aptitude: Bp,
+    /// Duration of the bond of a couple.
+    pub couple_bond: Ms,
+    /// Duration of a pregnancy.
+    pub pregnancy: Ms,
+    /// Duration of the childhood.
+    pub childhood: Ms,
+}
+
+/// `rules.recruitment` (GAME_RULES § 9.5 and § 9.6).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecruitmentRulesDef {
+    /// Period of the wanderer check.
+    pub wanderer_check_interval: Ms,
+    /// Chance of a wanderer at each check.
+    pub wanderer_chance: Bp,
+    /// Weight of each rarity for the radio.
+    pub radio_rarity: BTreeMap<ContentId, u32>,
+    /// Weight of each rarity for the wanderers.
+    pub wanderer_rarity: BTreeMap<ContentId, u32>,
+    /// Cap of the morale bonus of the radios.
+    pub radio_morale_cap: u32,
+}
+
+/// `rules.healing` (GAME_RULES § 9.7).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HealingDef {
+    /// Resource consumed by a medkit.
+    pub medkit_resource: ContentId,
+    /// Resource consumed by an anti-rad.
+    pub antirad_resource: ContentId,
+    /// Share of the maximum health healed by a medkit.
+    pub medkit_heal: Bp,
+    /// Share of the maximum health removed from the radiation by an anti-rad.
+    pub antirad_remove: Bp,
+}
+
+/// `rules.revive` (GAME_RULES § 9.8).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReviveDef {
+    /// Cost at level 1.
+    pub cost_base: Milli,
+    /// Cost added per level above 1.
+    pub cost_per_level: Milli,
+}
+
+/// A rarity of the residents (`rarities.json`, GAME_RULES § 9.2).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RarityDef {
+    /// Identifier.
+    pub id: ContentId,
+    /// Localization key of the name.
+    pub name_key: String,
+    /// Rank, 0 for the most common.
+    pub rank: u32,
+    /// Display color `#rrggbb`.
+    pub color: String,
+    /// Lowest base aptitude drawn.
+    pub aptitude_min: u32,
+    /// Highest base aptitude drawn.
+    pub aptitude_max: u32,
+    /// Weights of the rarity of a child whose best parent has this rarity.
+    pub child_weights: BTreeMap<ContentId, u32>,
 }
 
 /// A resource.
@@ -267,6 +374,10 @@ pub struct RoomDef {
     pub storage_bonus: Option<StorageBonusDef>,
     /// Population capacity added per module.
     pub population_bonus: Option<ByLevel<u32>>,
+    /// Training of the main aptitude, for training rooms (GAME_RULES § 9.3).
+    pub training: Option<TrainingDef>,
+    /// Recruitment of residents, for radios (GAME_RULES § 9.5).
+    pub recruitment: Option<RoomRecruitmentDef>,
     /// Weighted table of the random incidents.
     pub random_incidents: Vec<WeightedIncident>,
     /// Weighted table of the incidents of a failed rush; empty means no rush.
@@ -288,6 +399,24 @@ pub struct ProductionDef {
     pub aptitude_weight: u32,
     /// Bonus currency possibly won at a collection.
     pub bonus_cells: ByLevel<Milli>,
+}
+
+/// Training of a room (GAME_RULES § 9.3).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TrainingDef {
+    /// Time per point of aptitude and per point of the current value.
+    pub time_per_point: ByLevel<Ms>,
+}
+
+/// Recruitment of a room (GAME_RULES § 9.5).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RoomRecruitmentDef {
+    /// Base duration of a recruitment cycle.
+    pub base_cycle: ByLevel<Ms>,
+    /// Weight of the aptitude in the cycle formula.
+    pub aptitude_weight: u32,
+    /// Target morale added per module.
+    pub morale_bonus: ByLevel<u32>,
 }
 
 /// Storage capacity added by a room.

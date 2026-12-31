@@ -325,7 +325,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
 | T2.00 | Spécifier les règles de la phase 2 (`GAME_RULES.md` § 9) [CONCEPTION] | phase 1 | done |
-| T2.01 | Format des données de la phase 2 (`rarities.json`, `training`, `recruitment`, objets de `rules`) | T2.00, T1.29 | todo |
+| T2.01 | Format des données de la phase 2 (`rarities.json`, `training`, `recruitment`, objets de `rules`) | T2.00, T1.29 | done |
 | T2.02 | Expérience, niveaux, santé par niveau | T2.01 | todo |
 | T2.03 | Rareté et génération selon la source | T2.01 | todo |
 | T2.04 | Salles d'entraînement | T2.02 | todo |
@@ -347,6 +347,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.01 — Format des données de la phase 2
 - **Fichiers :** `data/raw.rs`, `data/raw/rules.rs`, `data/defs.rs`, `data/convert*.rs`, `data/validate*.rs`, `data/registry.rs`, `schemas/` (régénérés), fixtures `crates/core/tests/fixtures/packs/valid_phase2/` et `invalid_*` (une par nouvelle règle), `test_minimal` (raretés, une salle d'entraînement `test:gym`, une radio `test:radio`, objets de `rules`).
 - **Acceptation :** structures `RawRarities`, `RawTraining`, `RawRecruitment`, `RawProgression`, `RawFamily`, `RawRecruitmentRules`, `RawHealing`, `RawRevive` ; définitions converties (secondes → `Ms`, fractions → `Bp`, quantités → `Milli`) ; toutes les règles de validation de `DATA_FORMAT.md` § 12 avec une variante de `DataErrorKind` chacune et une fixture invalide chacune ; `Registry::rarities()`, `rarity(&id)`, `default_rarity()` ; `seuil(n)` précalculé dans la définition de `progression` (tableau de `max_level` valeurs) ; le pack `base` actuel se charge sans changement.
+- **Réalisé :** structures `Raw*` et définitions de la phase 2, `Registry::rarities()`, `rarity`, `default_rarity`, seuils précalculés (`ProgressionDef::threshold`), une variante d'erreur et une fixture par règle (`tests/loader_phase2.rs`), avertissement `FamilyWithoutHousing`, `schemas/rarities.schema.json`. `test_minimal` et `test_unmergeable` reçoivent raretés, `test:gym`, `test:radio`, ressources `medkit` et `antirad` et les objets de `rules`. La dépendance envers T1.29 (playtest reporté) a été levée par le porteur du projet.
 
 ### T2.02 — Expérience, niveaux, santé par niveau
 - **Fichiers :** `systems/progression.rs` (nouveau, `grant_xp`, `xp_threshold`), `model/resident.rs` (`health_gained`, `max_health`), `systems/health.rs`, `commands/collect.rs`, `commands/rush.rs`, `systems/combat.rs`, `offline.rs`, `queries/display.rs` + tests.

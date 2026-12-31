@@ -6,7 +6,8 @@ use std::fs;
 use std::path::Path;
 
 use openshelter_core::data::raw::{
-    RawAptitudesFile, RawIncident, RawLocalization, RawNames, RawPack, RawResourcesFile, RawRoom,
+    RawAptitudesFile, RawIncident, RawLocalization, RawNames, RawPack, RawRarities,
+    RawResourcesFile, RawRoom, RawRules,
 };
 use serde::de::DeserializeOwned;
 
@@ -79,4 +80,27 @@ fn names_example_deserializes() {
 fn localization_example_deserializes() {
     let texts: RawLocalization = parse("## 8. `localization/<langue>.json`");
     assert_eq!(texts["room.generator.name"], "Générateur");
+}
+
+#[test]
+fn rarities_example_deserializes() {
+    let file: RawRarities = parse("### 12.1 `rarities.json`");
+    assert_eq!(file.default, "common");
+    assert_eq!(file.rarities[2].aptitude_range, [5, 9]);
+}
+
+#[test]
+fn phase_two_rules_example_completes_the_rules_of_the_manifest() {
+    let pack: serde_json::Value =
+        serde_json::from_str(&example_after("## 2. `pack.json`")).unwrap();
+    let mut rules = pack["rules"].as_object().unwrap().clone();
+    let fragment = example_after("### 12.3 Nouveaux objets de `rules`");
+    let addition: serde_json::Value = serde_json::from_str(&format!("{{{fragment}}}")).unwrap();
+    rules.extend(addition["rules"].as_object().unwrap().clone());
+    let rules: RawRules = serde_json::from_str(&serde_json::to_string(&rules).unwrap()).unwrap();
+    assert_eq!(rules.progression.unwrap().max_level, 50);
+    assert_eq!(rules.family.unwrap().childhood_seconds, 7_200);
+    assert_eq!(rules.recruitment.unwrap().radio_morale_cap, 10);
+    assert_eq!(rules.healing.unwrap().medkit_heal.as_text(), "0.40");
+    assert_eq!(rules.revive.unwrap().revive_cost_base, 150);
 }

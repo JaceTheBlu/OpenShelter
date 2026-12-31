@@ -33,5 +33,14 @@
   "room.storage.description": "Raises the storage capacity of power, water and food.",
   "incident.fire.name": "Fire",
   "incident.rats.name": "Rats",
-  "incident.raiders.name": "Raiders"
+  "incident.raiders.name": "Raiders",
+  "rarity.common.name": "Common",
+  "rarity.rare.name": "Rare",
+  "rarity.legendary.name": "Legendary",
+  "resource.medkit.name": "Medkit",
+  "resource.antirad.name": "Anti-rad",
+  "room.gym.name": "Gym",
+  "room.gym.description": "Trains vigor.",
+  "room.radio.name": "Radio",
+  "room.radio.description": "Calls new residents in."
 }

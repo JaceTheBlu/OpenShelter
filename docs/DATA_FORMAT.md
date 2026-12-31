@@ -487,7 +487,7 @@ Validation : une salle a au plus un des champs `production`, `training`, `recrui
 | Champ | Type | Description |
 |---|---|---|
 | `progression` | object ou absent | Niveaux (`GAME_RULES.md` § 9.1). Absent : pas de niveaux |
-| `progression.max_level` | int ≥ 1 | Niveau maximal |
+| `progression.max_level` | int de 1 à 255 | Niveau maximal |
 | `progression.xp_level_base`, `xp_level_step`, `xp_level_square` | int | Coefficients de `xp_requise(n)` |
 | `progression.health_aptitude` | string | Aptitude du gain de santé par niveau |
 | `progression.health_per_level_base`, `health_per_level_per_aptitude` | number (quantité) | Gain de santé par niveau, en points |

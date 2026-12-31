@@ -2,10 +2,13 @@
 
 use crate::data::convert::{Ctx, category, seconds, units};
 use crate::data::defs::{
-    ByLevel, LEVEL_COUNT, ProductionDef, RoomDef, StorageBonusDef, WeightedIncident,
+    ByLevel, LEVEL_COUNT, ProductionDef, RoomDef, RoomRecruitmentDef, StorageBonusDef, TrainingDef,
+    WeightedIncident,
 };
 use crate::data::loader::Sourced;
-use crate::data::raw::{RawProduction, RawRoom, RawStorageBonus, RawWeightedIncident};
+use crate::data::raw::{
+    RawProduction, RawRecruitment, RawRoom, RawStorageBonus, RawTraining, RawWeightedIncident,
+};
 use crate::error::{DataError, DataErrorKind};
 
 /// Level keys of `sprites`, in order.
@@ -47,6 +50,8 @@ fn convert(ctx: &mut Ctx<'_>, raw: &RawRoom) -> Option<RoomDef> {
         .population_bonus
         .as_ref()
         .map(|values| ctx.levels("population_bonus", values, |v| v));
+    let training = raw.training.as_ref().map(|t| training(ctx, t));
+    let recruitment = raw.recruitment.as_ref().map(|r| recruitment(ctx, r));
     let random_incidents = incidents(ctx, "random_incidents", &raw.random_incidents);
     let rush_incidents = incidents(ctx, "rush_incidents", &raw.rush_incidents);
     let sprites = sprites(ctx, raw);
@@ -67,6 +72,8 @@ fn convert(ctx: &mut Ctx<'_>, raw: &RawRoom) -> Option<RoomDef> {
         production: production.map_or(Some(None), |p| p.map(Some))?,
         storage_bonus: storage_bonus.map_or(Some(None), |s| s.map(Some))?,
         population_bonus: population_bonus.map_or(Some(None), |p| p.map(Some))?,
+        training: training.map_or(Some(None), |t| t.map(Some))?,
+        recruitment: recruitment.map_or(Some(None), |r| r.map(Some))?,
         random_incidents: random_incidents?,
         rush_incidents: rush_incidents?,
         sprites: sprites?,
@@ -89,6 +96,33 @@ fn production(ctx: &mut Ctx<'_>, raw: &RawProduction) -> Option<ProductionDef> {
         base_cycle: base_cycle?,
         aptitude_weight: raw.aptitude_weight,
         bonus_cells: bonus_cells?,
+    })
+}
+
+/// Converts the training of a room.
+fn training(ctx: &mut Ctx<'_>, raw: &RawTraining) -> Option<TrainingDef> {
+    let time_per_point = ctx.levels(
+        "training.seconds_per_point",
+        &raw.seconds_per_point,
+        seconds,
+    );
+    Some(TrainingDef {
+        time_per_point: time_per_point?,
+    })
+}
+
+/// Converts the recruitment of a room.
+fn recruitment(ctx: &mut Ctx<'_>, raw: &RawRecruitment) -> Option<RoomRecruitmentDef> {
+    let base_cycle = ctx.levels(
+        "recruitment.base_cycle_seconds",
+        &raw.base_cycle_seconds,
+        seconds,
+    );
+    let morale_bonus = ctx.levels("recruitment.morale_bonus", &raw.morale_bonus, |v| v);
+    Some(RoomRecruitmentDef {
+        base_cycle: base_cycle?,
+        aptitude_weight: raw.aptitude_weight,
+        morale_bonus: morale_bonus?,
     })
 }
 

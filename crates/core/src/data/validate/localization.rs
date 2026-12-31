@@ -108,6 +108,12 @@ fn referenced_keys(contents: &[PackContent]) -> BTreeMap<String, Origin> {
                 &format!("aptitudes[{index}].short_key"),
             );
         }
+        if let Some(file) = &content.rarities {
+            for (index, r) in file.value.rarities.iter().enumerate() {
+                let field = format!("rarities[{index}].name_key");
+                add(&r.name_key, &file.file, &field);
+            }
+        }
         for r in &content.rooms {
             add(&r.value.name_key, &r.file, "name_key");
             add(&r.value.description_key, &r.file, "description_key");

@@ -84,4 +84,97 @@ pub struct RawRules {
     pub grid_columns: u32,
     /// Number of floors of the grid.
     pub grid_floors: u32,
+    /// Levels (GAME_RULES § 9.1). Absent: no levels.
+    #[serde(default)]
+    pub progression: Option<RawProgression>,
+    /// Couples and children (§ 9.4). Absent: none.
+    #[serde(default)]
+    pub family: Option<RawFamily>,
+    /// Radio and wanderers (§ 9.5 and § 9.6). Absent: no wanderers.
+    #[serde(default)]
+    pub recruitment: Option<RawRecruitmentRules>,
+    /// Medkits and anti-rad (§ 9.7). Absent: no healing commands.
+    #[serde(default)]
+    pub healing: Option<RawHealing>,
+    /// Revival (§ 9.8). Absent: death is final.
+    #[serde(default)]
+    pub revive: Option<RawRevive>,
+}
+
+/// `rules.progression`: experience, levels and health per level (GAME_RULES § 9.1).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawProgression {
+    /// Highest level, at least 1.
+    pub max_level: u32,
+    /// Constant term of the experience needed for a level.
+    pub xp_level_base: u32,
+    /// Linear term.
+    pub xp_level_step: u32,
+    /// Square term.
+    pub xp_level_square: u32,
+    /// Aptitude of the health gained per level.
+    pub health_aptitude: String,
+    /// Health gained per level, in points.
+    pub health_per_level_base: RawDecimal,
+    /// Health gained per level and per point of the aptitude.
+    pub health_per_level_per_aptitude: RawDecimal,
+}
+
+/// `rules.family`: couples, pregnancies and children (GAME_RULES § 9.4).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawFamily {
+    /// Aptitude of the courtship.
+    pub courtship_aptitude: String,
+    /// Speed of a courtship, in basis points per second.
+    pub courtship_base: u32,
+    /// Speed added per point of the aptitude of the two, in basis points per second.
+    pub courtship_per_aptitude: u32,
+    /// Duration of the bond of a couple, in seconds.
+    pub couple_bond_seconds: u32,
+    /// Duration of a pregnancy, in seconds.
+    pub pregnancy_seconds: u32,
+    /// Duration of the childhood, in seconds.
+    pub childhood_seconds: u32,
+}
+
+/// `rules.recruitment`: radio and wanderers (GAME_RULES § 9.5 and § 9.6).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawRecruitmentRules {
+    /// Period of the wanderer check, in seconds.
+    pub wanderer_check_interval_seconds: u32,
+    /// Chance of a wanderer at each check.
+    pub wanderer_chance: RawDecimal,
+    /// Weight of each rarity for the radio.
+    pub radio_rarity: BTreeMap<String, u32>,
+    /// Weight of each rarity for the wanderers.
+    pub wanderer_rarity: BTreeMap<String, u32>,
+    /// Cap of the morale bonus of the radios.
+    pub radio_morale_cap: u32,
+}
+
+/// `rules.healing`: medkits and anti-rad (GAME_RULES § 9.7).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawHealing {
+    /// Resource consumed by a medkit.
+    pub medkit_resource: String,
+    /// Resource consumed by an anti-rad.
+    pub antirad_resource: String,
+    /// Share of the maximum health healed by a medkit.
+    pub medkit_heal: RawDecimal,
+    /// Share of the maximum health removed from the radiation by an anti-rad.
+    pub antirad_remove: RawDecimal,
+}
+
+/// `rules.revive`: revival of the fallen (GAME_RULES § 9.8).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawRevive {
+    /// Cost at level 1, in currency.
+    pub revive_cost_base: u32,
+    /// Cost added per level above 1.
+    pub revive_cost_per_level: u32,
 }

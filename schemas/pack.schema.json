@@ -95,6 +95,84 @@
         "version"
       ]
     },
+    "RawFamily": {
+      "description": "`rules.family`: couples, pregnancies and children (GAME_RULES § 9.4).",
+      "type": "object",
+      "properties": {
+        "childhood_seconds": {
+          "description": "Duration of the childhood, in seconds.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "couple_bond_seconds": {
+          "description": "Duration of the bond of a couple, in seconds.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "courtship_aptitude": {
+          "description": "Aptitude of the courtship.",
+          "type": "string"
+        },
+        "courtship_base": {
+          "description": "Speed of a courtship, in basis points per second.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "courtship_per_aptitude": {
+          "description": "Speed added per point of the aptitude of the two, in basis points per second.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "pregnancy_seconds": {
+          "description": "Duration of a pregnancy, in seconds.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "courtship_aptitude",
+        "courtship_base",
+        "courtship_per_aptitude",
+        "couple_bond_seconds",
+        "pregnancy_seconds",
+        "childhood_seconds"
+      ]
+    },
+    "RawHealing": {
+      "description": "`rules.healing`: medkits and anti-rad (GAME_RULES § 9.7).",
+      "type": "object",
+      "properties": {
+        "antirad_remove": {
+          "description": "Share of the maximum health removed from the radiation by an anti-rad.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "antirad_resource": {
+          "description": "Resource consumed by an anti-rad.",
+          "type": "string"
+        },
+        "medkit_heal": {
+          "description": "Share of the maximum health healed by a medkit.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "medkit_resource": {
+          "description": "Resource consumed by a medkit.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "medkit_resource",
+        "antirad_resource",
+        "medkit_heal",
+        "antirad_remove"
+      ]
+    },
     "RawPackFiles": {
       "description": "Relative paths of the content of a pack. An absent entry means the pack has no such file.",
       "type": "object",
@@ -131,6 +209,14 @@
           ],
           "default": null
         },
+        "rarities": {
+          "description": "Rarities file (phase 2).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
         "resources": {
           "description": "Resources file.",
           "type": [
@@ -149,6 +235,129 @@
         }
       },
       "additionalProperties": false
+    },
+    "RawProgression": {
+      "description": "`rules.progression`: experience, levels and health per level (GAME_RULES § 9.1).",
+      "type": "object",
+      "properties": {
+        "health_aptitude": {
+          "description": "Aptitude of the health gained per level.",
+          "type": "string"
+        },
+        "health_per_level_base": {
+          "description": "Health gained per level, in points.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "health_per_level_per_aptitude": {
+          "description": "Health gained per level and per point of the aptitude.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "max_level": {
+          "description": "Highest level, at least 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "xp_level_base": {
+          "description": "Constant term of the experience needed for a level.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "xp_level_square": {
+          "description": "Square term.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "xp_level_step": {
+          "description": "Linear term.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "max_level",
+        "xp_level_base",
+        "xp_level_step",
+        "xp_level_square",
+        "health_aptitude",
+        "health_per_level_base",
+        "health_per_level_per_aptitude"
+      ]
+    },
+    "RawRecruitmentRules": {
+      "description": "`rules.recruitment`: radio and wanderers (GAME_RULES § 9.5 and § 9.6).",
+      "type": "object",
+      "properties": {
+        "radio_morale_cap": {
+          "description": "Cap of the morale bonus of the radios.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "radio_rarity": {
+          "description": "Weight of each rarity for the radio.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "wanderer_chance": {
+          "description": "Chance of a wanderer at each check.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "wanderer_check_interval_seconds": {
+          "description": "Period of the wanderer check, in seconds.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "wanderer_rarity": {
+          "description": "Weight of each rarity for the wanderers.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "wanderer_check_interval_seconds",
+        "wanderer_chance",
+        "radio_rarity",
+        "wanderer_rarity",
+        "radio_morale_cap"
+      ]
+    },
+    "RawRevive": {
+      "description": "`rules.revive`: revival of the fallen (GAME_RULES § 9.8).",
+      "type": "object",
+      "properties": {
+        "revive_cost_base": {
+          "description": "Cost at level 1, in currency.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "revive_cost_per_level": {
+          "description": "Cost added per level above 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "revive_cost_base",
+        "revive_cost_per_level"
+      ]
     },
     "RawRules": {
       "description": "`rules` of `pack.json`: global parameters (`docs/GAME_RULES.md` § 5 and § 6).\n\nQuantities are in units, durations in seconds, chances in fractions of 1.",
@@ -182,6 +391,17 @@
           "format": "uint32",
           "minimum": 0
         },
+        "family": {
+          "description": "Couples and children (§ 9.4). Absent: none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawFamily"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "food_per_resident_per_hour": {
           "description": "Food eaten by each resident per hour.",
           "type": "integer",
@@ -212,6 +432,17 @@
           "format": "uint32",
           "minimum": 0
         },
+        "healing": {
+          "description": "Medkits and anti-rad (§ 9.7). Absent: no healing commands.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawHealing"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "incident_chance": {
           "description": "Chance of a random incident at each check.",
           "$ref": "#/$defs/Decimal"
@@ -238,6 +469,17 @@
           "description": "Resource consumed by the rooms.",
           "type": "string"
         },
+        "progression": {
+          "description": "Levels (GAME_RULES § 9.1). Absent: no levels.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawProgression"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "raid_chance": {
           "description": "Chance of a raid at each check.",
           "$ref": "#/$defs/Decimal"
@@ -254,6 +496,17 @@
           "format": "uint32",
           "minimum": 0
         },
+        "recruitment": {
+          "description": "Radio and wanderers (§ 9.5 and § 9.6). Absent: no wanderers.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawRecruitmentRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "refund_percent": {
           "description": "Percentage of the build cost refunded on destruction.",
           "type": "integer",
@@ -265,6 +518,17 @@
           "type": "integer",
           "format": "uint32",
           "minimum": 0
+        },
+        "revive": {
+          "description": "Revival (§ 9.8). Absent: death is final.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawRevive"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "rush_base_fail": {
           "description": "Base failure chance of a rush.",
