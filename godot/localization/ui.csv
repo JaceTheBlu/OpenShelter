@@ -7,7 +7,6 @@ ui.hud.population,Residents: %d/%d,Résidents : %d/%d
 ui.hud.stock_of,%d/%d,%d/%d
 ui.build.open,Build,Construire
 ui.build.title,Build,Construire
-ui.build.choose_place,Choose a place,Choisissez un emplacement
 ui.build.entry,%s — %d cells,%s — %d piles
 ui.build.locked,Unlocked at %d residents,Débloqué à %d résidents
 ui.build.too_expensive,Not enough cells,Pas assez de piles
@@ -108,3 +107,13 @@ ui.swap.entrance,entrance,sas
 ui.assign.swap,Swap with %s,Échanger avec %s
 error.same_room,The resident is already in this room.,Le résident est déjà dans cette salle.
 error.room_not_full,This room has a free place: no swap needed.,Cette salle a une place libre : pas besoin d'échange.
+ui.build.other,Other room,Autre salle
+ui.build.choose_place_of,Choose a place: %s,Choisissez un emplacement : %s
+ui.build.aptitude,Aptitude: %s,Aptitude : %s
+ui.build.category.production,Production,Production
+ui.build.category.housing,Housing,Logement
+ui.build.category.storage,Storage,Stockage
+ui.build.category.training,Training,Entraînement
+ui.build.category.crafting,Crafting,Fabrication
+ui.build.category.special,Special,Spéciales
+ui.build.category.circulation,Circulation,Circulation

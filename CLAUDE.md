@@ -147,9 +147,9 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
-- **Dernières tâches terminées :** T1.31 — Réaffecter depuis la liste des résidents ; T1.32 — Échange par glisser-déposer (retours de playtest)
+- **Dernières tâches terminées :** T1.32 — Échange par glisser-déposer ; T1.33 — Menu de construction séparé (retours de playtest)
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
-- **Prochaine tâche :** T1.33 et T1.34 — retours de playtest (mode construction, zoom sur une salle), puis T1.29 — Playtest et équilibrage de la phase 1
+- **Prochaine tâche :** T1.34 — retour de playtest (zoom sur une salle), puis T1.29 — Playtest et équilibrage de la phase 1
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;

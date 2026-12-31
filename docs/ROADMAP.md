@@ -157,7 +157,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.30 | Aptitudes compatibles visibles (retour de playtest) | T1.24 | done |
 | T1.31 | Réaffecter depuis la liste des résidents (retour de playtest) | T1.30 | done |
 | T1.32 | Échange par glisser-déposer (retour de playtest) | T1.31 | done |
-| T1.33 | Menu de construction séparé (retour de playtest) | T1.22 | todo |
+| T1.33 | Menu de construction séparé (retour de playtest) | T1.22 | done |
 | T1.34 | Clic sur une salle : zoom et infos (retour de playtest) | T1.23 | todo |
 
 ### T1.01 — Grille et salles
@@ -307,6 +307,8 @@ Demandés par le porteur du projet après l'essai de l'APK de T1.28. Critères c
 - **Réalisé T1.31 :** requête du core `queries::assignment_options` (salles où `AssignResident` passerait maintenant, sauf la salle du résident, avec résidents, capacité et compatibilité ; meilleure valeur d'abord, une salle sans aptitude en dernier, puis meilleure aptitude, puis identifiant) et requête `assignment_options` du pont ; `AssignDialog` ouvert par la sélection d'une ligne de `ResidentList` (une salle par bouton, « Désaffecter », « Annuler ») ; tests Rust et GUT.
 
 - **Réalisé T1.32 :** règle dans `docs/GAME_RULES.md` § 3.3 (« Échange ») ; commande `SwapResident` (`commands/swap_resident.rs`, erreurs `same_room` et `room_not_full` en plus de `unknown_resident`, `unknown_room`, `room_full`, événement `ResidentsSwapped`), requête `queries::swap_preview` et requête du pont, conversions et test de propriété ; lâcher sur une salle pleine échange, la carte du glisser nomme le résident évincé et sa destination, `AssignDialog` propose les échanges ; départage des ex aequo par le plus petit identifiant seulement (l'ordre d'affectation n'est pas dans l'état, Q-050) ; tests Rust (valeurs à la main) et GUT.
+
+- **Réalisé T1.33 :** HUD épuré (ressources et population, temps de jeu, boutons Construire / Résidents / Menu en bas à gauche) ; `BuildScreen` (tiroir à gauche, salles par catégorie avec coût, aptitude et déblocage, puis le monte-charge), `PlacementBar` (emplacement à choisir, « Autre salle », « Annuler »), `BuildMenu` réduit au mode construction ; Échap / retour quitte le mode ; test `test_build_menu.gd` complété.
 
 **Fin de phase 1 :** toutes les lignes « Phase 1 » de `docs/PARITY.md` sont `done`. Tag `v0.1.0`.
 

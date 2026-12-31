@@ -55,9 +55,11 @@ var _background_since: float = -1.0
 @onready var _build_menu: BuildMenu = $Hud/BuildMenu
 @onready var _feed: NotificationFeed = $Hud/NotificationFeed
 @onready var _screens: ScreenManager = $Screens/ScreenManager
-@onready var _residents_button: Button = $Hud/ResidentsButton
+@onready var _buttons: HBoxContainer = $Hud/Buttons
+@onready var _build_button: Button = $Hud/Buttons/BuildButton
+@onready var _residents_button: Button = $Hud/Buttons/ResidentsButton
 @onready var _incidents: IncidentLayer = $World/Shelter/Incidents
-@onready var _pause_button: Button = $Hud/PauseButton
+@onready var _menu_button: Button = $Hud/Buttons/MenuButton
 
 
 func _ready() -> void:
@@ -77,8 +79,10 @@ func _ready() -> void:
 	_incidents.setup(self, _shelter)
 	_feed.setup(self)
 	GameEvents.room_selected.connect(_open_room_panel)
+	_build_button.pressed.connect(_build_menu.open)
+	_build_menu.mode_changed.connect(func(active: bool) -> void: _buttons.visible = not active)
 	_residents_button.pressed.connect(open_resident_list)
-	_pause_button.pressed.connect(open_pause_menu)
+	_menu_button.pressed.connect(open_pause_menu)
 	_screens.back_on_empty.connect(open_pause_menu)
 	_shelter.room_clicked.connect(_on_room_clicked)
 	_camera.frame(_shelter.view_bounds(), _shelter.start_corner())
@@ -256,6 +260,11 @@ func feed() -> NotificationFeed:
 	return _feed
 
 
+## Buttons of the HUD: build, residents, menu (for the tests).
+func hud_buttons() -> HBoxContainer:
+	return _buttons
+
+
 ## Screen manager: panels, dialogs, menus.
 func screens() -> ScreenManager:
 	return _screens
@@ -367,8 +376,7 @@ func _show_data_errors(errors: Array) -> void:
 	_game_time_label.hide()
 	_resource_bar.hide()
 	_build_menu.hide()
-	_residents_button.hide()
-	_pause_button.hide()
+	_buttons.hide()
 	var screen: DataErrorScreen = DATA_ERROR_SCREEN.instantiate()
 	_screens.open(screen, false)
 	screen.show_errors(errors)
