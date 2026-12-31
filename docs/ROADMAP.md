@@ -577,7 +577,7 @@ Objectif : les résidents explorent seuls, partent en quête en équipe et rappo
 | T4.10 | Accélérateur | T4.05, T4.08 | done |
 | T4.11 | Pack `base` de la phase 4 | T4.06, T4.09 | done |
 | T4.12 | Réanimation dehors et équipes décimées | T4.05, T4.09 | done |
-| T4.13 | Migration de sauvegarde (`save_version` 3 → 4) | T4.03 à T4.12 | todo |
+| T4.13 | Migration de sauvegarde (`save_version` 3 → 4) | T4.03 à T4.12 | done |
 | T4.14 | Pont phase 4 | T4.13 | todo |
 | T4.15 | Interface : exploration et journal | T4.14 | todo |
 | T4.16 | Interface : carte, quêtes, combat de quête | T4.14 | todo |

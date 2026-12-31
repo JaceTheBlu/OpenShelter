@@ -13,7 +13,7 @@ use crate::save::SAVE_VERSION;
 type Migration = fn(Value) -> Result<Value, SaveError>;
 
 /// Migrations, from version 1 up.
-const MIGRATIONS: &[Migration] = &[migrate_v1_to_v2, migrate_v2_to_v3];
+const MIGRATIONS: &[Migration] = &[migrate_v1_to_v2, migrate_v2_to_v3, migrate_v3_to_v4];
 
 /// Version 2 (phase 2, GAME_RULES § 9.13): the life of the residents. Adds each new field
 /// with its default value. A field already there is kept: saves written while phase 2 was
@@ -62,6 +62,27 @@ fn migrate_v2_to_v3(mut value: Value) -> Result<Value, SaveError> {
     for fallen in objects(state, "fallen") {
         if let Some(resident) = fallen.get_mut("resident").and_then(Value::as_object_mut) {
             add_equipment_slots(resident);
+        }
+    }
+    Ok(value)
+}
+
+/// Version 4 (phase 4, GAME_RULES § 11.11): the outside. Every resident is inside, without
+/// expedition, quest team or quest done.
+#[allow(clippy::unnecessary_wraps)] // the signature of every migration
+fn migrate_v3_to_v4(mut value: Value) -> Result<Value, SaveError> {
+    let Some(state) = value.get_mut("state").and_then(Value::as_object_mut) else {
+        return Ok(value);
+    };
+    insert_absent(state, "expeditions", json!({}));
+    insert_absent(state, "quest_teams", json!({}));
+    insert_absent(state, "quests_done", json!({}));
+    for resident in objects(state, "residents") {
+        insert_absent(resident, "away", Value::Null);
+    }
+    for fallen in objects(state, "fallen") {
+        if let Some(resident) = fallen.get_mut("resident").and_then(Value::as_object_mut) {
+            insert_absent(resident, "away", Value::Null);
         }
     }
     Ok(value)
@@ -130,7 +151,8 @@ mod tests {
         });
         let resident = json!({
             "health_gained": 0, "rarity": null, "training_elapsed": 0, "stage": "adult",
-            "parents": null, "bond": null, "pregnancy": null, "weapon": null, "outfit": null
+            "parents": null, "bond": null, "pregnancy": null, "weapon": null, "outfit": null,
+            "away": null
         });
         let mut first = resident.clone();
         first["xp"] = json!(7);
@@ -139,10 +161,11 @@ mod tests {
         assert_eq!(
             migrate(old, 1).unwrap(),
             json!({
-                "save_version": 3,
+                "save_version": 4,
                 "state": {
                     "courtships": {}, "fallen": {},
                     "items": {}, "crafts": {}, "known_plans": [], "themes_owned": [],
+                    "expeditions": {}, "quest_teams": {}, "quests_done": {},
                     "residents": { "3": first, "4": second }
                 }
             })
@@ -162,15 +185,40 @@ mod tests {
         assert_eq!(
             migrate(old, 2).unwrap(),
             json!({
-                "save_version": 3,
+                "save_version": 4,
                 "state": {
                     "items": {}, "crafts": {}, "known_plans": [], "themes_owned": [],
+                    "expeditions": {}, "quest_teams": {}, "quests_done": {},
                     "rooms": { "1": { "level": 2, "theme": null } },
-                    "residents": { "3": { "xp": 7, "weapon": null, "outfit": null } },
+                    "residents": { "3": {
+                        "xp": 7, "weapon": null, "outfit": null, "away": null
+                    } },
                     "fallen": { "4": {
                         "fell_at": 9,
-                        "resident": { "xp": 1, "weapon": null, "outfit": null }
+                        "resident": { "xp": 1, "weapon": null, "outfit": null, "away": null }
                     } }
+                }
+            })
+        );
+    }
+
+    #[test]
+    fn version_3_gets_the_fields_of_phase_four() {
+        let old = json!({
+            "save_version": 3,
+            "state": {
+                "residents": { "3": { "xp": 7 } },
+                "fallen": { "4": { "place": 9, "resident": { "xp": 1 } } }
+            }
+        });
+        assert_eq!(
+            migrate(old, 3).unwrap(),
+            json!({
+                "save_version": 4,
+                "state": {
+                    "expeditions": {}, "quest_teams": {}, "quests_done": {},
+                    "residents": { "3": { "xp": 7, "away": null } },
+                    "fallen": { "4": { "place": 9, "resident": { "xp": 1, "away": null } } }
                 }
             })
         );

@@ -847,7 +847,7 @@ Un explorateur à 0 tombe (`ResidentDied`, `place: outside`), l'expédition pass
 
 ### 11.11 Sauvegarde (`save_version` 4)
 
-Nouveaux champs (défaut de la migration 3 → 4) : `Resident::away: Option<Away>` (`null`) ; `Fallen::place` accepte `outside` et `quest { team }` ; `GameState::expeditions: BTreeMap<ResidentId, Expedition>` (`{}`), `quest_teams: BTreeMap<TeamId, QuestTeam>` (`{}`), `quests_done: BTreeMap<ContentId, QuestRecord>` (`{}`). Les combats (santé des ennemis, prochaines attaques, jauges, cible choisie) et les journaux font partie de l'état sauvegardé.
+Nouveaux champs (défaut de la migration 3 → 4) : `Resident::away: Option<Away>` (`null`, aussi pour les résidents tombés) ; `Fallen::place` accepte `outside` et `quest { team }` ; `GameState::expeditions: BTreeMap<ResidentId, Expedition>` (`{}`), `quest_teams: BTreeMap<TeamId, QuestTeam>` (`{}`), `quests_done: BTreeMap<ContentId, QuestRecord>` (`{}`). Les combats (santé des ennemis, prochaines attaques, jauges, cible choisie) et les journaux font partie de l'état sauvegardé.
 
 ### 11.12 Valeurs du pack `base` (phase 4)
 

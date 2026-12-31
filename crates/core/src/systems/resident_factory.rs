@@ -260,6 +260,14 @@ mod tests {
             assert_eq!(text.matches(field).count(), count, "{text}");
             text = text.replace(field, "");
         }
+        // Version 4: every resident inside, no expedition, quest or team.
+        for (field, count) in [
+            (r#","away":null"#, 6),
+            (r#","expeditions":{},"quests_done":{},"quest_teams":{}"#, 1),
+        ] {
+            assert_eq!(text.matches(field).count(), count, "{text}");
+            text = text.replace(field, "");
+        }
         text
     }
 

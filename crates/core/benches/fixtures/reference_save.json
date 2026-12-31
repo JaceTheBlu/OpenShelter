@@ -9,7 +9,7 @@
     "seed": 2027,
     "word_pos": 35402
   },
-  "save_version": 3,
+  "save_version": 4,
   "state": {
     "announced_population": 214,
     "courtships": {},
@@ -152,6 +152,7 @@
         "id": 205
       }
     },
+    "expeditions": {},
     "fallen": {},
     "incidents": {
       "209": {
@@ -1728,6 +1729,8 @@
     "known_plans": [],
     "max_population_reached": 214,
     "next_id": 734,
+    "quest_teams": {},
+    "quests_done": {},
     "residents": {
       "10": {
         "aptitudes": {
@@ -1739,6 +1742,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Felix",
         "health": 100000,
@@ -1769,6 +1773,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Omar",
         "health": 135000,
@@ -1799,6 +1804,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Tariq",
         "health": 130000,
@@ -1829,6 +1835,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Nadia",
         "health": 135000,
@@ -1859,6 +1866,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Beatriz",
         "health": 120000,
@@ -1889,6 +1897,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Isabel",
         "health": 128000,
@@ -1919,6 +1928,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Ahmed",
         "health": 135000,
@@ -1949,6 +1959,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Saanvi",
         "health": 125000,
@@ -1979,6 +1990,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Amina",
         "health": 130000,
@@ -2009,6 +2021,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Emre",
         "health": 130000,
@@ -2039,6 +2052,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Uma",
         "health": 130000,
@@ -2069,6 +2083,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Ibrahim",
         "health": 100000,
@@ -2099,6 +2114,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Felix",
         "health": 125000,
@@ -2129,6 +2145,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Hugo",
         "health": 128000,
@@ -2159,6 +2176,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Diego",
         "health": 120000,
@@ -2189,6 +2207,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Yusuf",
         "health": 135000,
@@ -2219,6 +2238,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Bilal",
         "health": 130000,
@@ -2249,6 +2269,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Ines",
         "health": 130000,
@@ -2279,6 +2300,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Nora",
         "health": 130000,
@@ -2309,6 +2331,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Valeria",
         "health": 130000,
@@ -2339,6 +2362,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Lale",
         "health": 130000,
@@ -2369,6 +2393,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Priya",
         "health": 128000,
@@ -2399,6 +2424,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Ingrid",
         "health": 100000,
@@ -2429,6 +2455,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Lucia",
         "health": 120000,
@@ -2459,6 +2486,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Milan",
         "health": 125000,
@@ -2489,6 +2517,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Amina",
         "health": 130000,
@@ -2519,6 +2548,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Amara",
         "health": 130000,
@@ -2549,6 +2579,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Samir",
         "health": 130000,
@@ -2579,6 +2610,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Hugo",
         "health": 135000,
@@ -2609,6 +2641,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Darius",
         "health": 130000,
@@ -2639,6 +2672,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Malik",
         "health": 128000,
@@ -2669,6 +2703,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Anders",
         "health": 124000,
@@ -2699,6 +2734,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Zoran",
         "health": 130000,
@@ -2729,6 +2765,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Tariq",
         "health": 100000,
@@ -2759,6 +2796,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Olga",
         "health": 135000,
@@ -2789,6 +2827,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Sigrid",
         "health": 130000,
@@ -2819,6 +2858,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Greta",
         "health": 130000,
@@ -2849,6 +2889,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Sofia",
         "health": 125000,
@@ -2879,6 +2920,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Sigrid",
         "health": 135000,
@@ -2909,6 +2951,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Maeve",
         "health": 120000,
@@ -2939,6 +2982,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Rania",
         "health": 128000,
@@ -2969,6 +3013,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Malik",
         "health": 135000,
@@ -2999,6 +3044,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Kalani",
         "health": 130000,
@@ -3029,6 +3075,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Ravi",
         "health": 135000,
@@ -3059,6 +3106,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Lars",
         "health": 100000,
@@ -3089,6 +3137,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Bianca",
         "health": 135000,
@@ -3119,6 +3168,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Ewa",
         "health": 130000,
@@ -3149,6 +3199,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Darius",
         "health": 125000,
@@ -3179,6 +3230,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Esi",
         "health": 124000,
@@ -3209,6 +3261,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Amina",
         "health": 120000,
@@ -3239,6 +3292,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Chidi",
         "health": 130000,
@@ -3269,6 +3323,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Zofia",
         "health": 135000,
@@ -3299,6 +3354,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Noor",
         "health": 135000,
@@ -3329,6 +3385,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Ana",
         "health": 125000,
@@ -3359,6 +3416,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Kai",
         "health": 135000,
@@ -3389,6 +3447,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Tariq",
         "health": 100000,
@@ -3419,6 +3478,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Goran",
         "health": 125000,
@@ -3449,6 +3509,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Ines",
         "health": 128000,
@@ -3479,6 +3540,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Ewa",
         "health": 124000,
@@ -3509,6 +3571,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Priya",
         "health": 125000,
@@ -3539,6 +3602,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Rosa",
         "health": 125000,
@@ -3569,6 +3633,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Jana",
         "health": 130000,
@@ -3599,6 +3664,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Sven",
         "health": 125000,
@@ -3629,6 +3695,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Goran",
         "health": 125000,
@@ -3659,6 +3726,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Amara",
         "health": 135000,
@@ -3689,6 +3757,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Jabari",
         "health": 124000,
@@ -3719,6 +3788,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Nikolai",
         "health": 100000,
@@ -3749,6 +3819,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Kamal",
         "health": 128000,
@@ -3779,6 +3850,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Rosa",
         "health": 133000,
@@ -3809,6 +3881,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Yara",
         "health": 133000,
@@ -3839,6 +3912,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Nikolai",
         "health": 127500,
@@ -3869,6 +3943,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Viktor",
         "health": 138500,
@@ -3899,6 +3974,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Felix",
         "health": 138500,
@@ -3929,6 +4005,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Goran",
         "health": 133000,
@@ -3959,6 +4036,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Akira",
         "health": 128000,
@@ -3989,6 +4067,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Kwame",
         "health": 120000,
@@ -4019,6 +4098,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Ilan",
         "health": 127000,
@@ -4049,6 +4129,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Felix",
         "health": 100000,
@@ -4079,6 +4160,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Milan",
         "health": 127000,
@@ -4109,6 +4191,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Bastien",
         "health": 122500,
@@ -4139,6 +4222,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Naledi",
         "health": 127000,
@@ -4169,6 +4253,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Anders",
         "health": 131500,
@@ -4199,6 +4284,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Yuna",
         "health": 127000,
@@ -4229,6 +4315,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Mirko",
         "health": 128000,
@@ -4259,6 +4346,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Luca",
         "health": 120000,
@@ -4289,6 +4377,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Saanvi",
         "health": 122500,
@@ -4319,6 +4408,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Ravi",
         "health": 131500,
@@ -4349,6 +4439,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Malia",
         "health": 127000,
@@ -4379,6 +4470,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Farah",
         "health": 100000,
@@ -4409,6 +4501,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Dalia",
         "health": 122500,
@@ -4439,6 +4532,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Kalani",
         "health": 131500,
@@ -4469,6 +4563,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Lars",
         "health": 127000,
@@ -4499,6 +4594,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Ahmed",
         "health": 100000,
@@ -4529,6 +4625,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Nora",
         "health": 100000,
@@ -4559,6 +4656,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Mirko",
         "health": 100000,
@@ -4589,6 +4687,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Teodor",
         "health": 100000,
@@ -4619,6 +4718,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Pablo",
         "health": 100000,
@@ -4649,6 +4749,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Emil",
         "health": 100000,
@@ -4679,6 +4780,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": {
           "partner": 28,
           "until": 21900000
@@ -4712,6 +4814,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": {
           "partner": 29,
           "until": 22140000
@@ -4745,6 +4848,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Akira",
         "health": 100000,
@@ -4775,6 +4879,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": {
           "partner": 25,
           "until": 21900000
@@ -4808,6 +4913,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": {
           "partner": 26,
           "until": 22140000
@@ -4841,6 +4947,7 @@
           "base:stamina": 3,
           "base:vigor": 6
         },
+        "away": null,
         "bond": null,
         "first_name": "Sofia",
         "health": 100000,
@@ -4871,6 +4978,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Emre",
         "health": 100000,
@@ -4901,6 +5009,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Rafael",
         "health": 100000,
@@ -4931,6 +5040,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Uma",
         "health": 100000,
@@ -4961,6 +5071,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Chidi",
         "health": 100000,
@@ -4991,6 +5102,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Uma",
         "health": 100000,
@@ -5021,6 +5133,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Maren",
         "health": 120000,
@@ -5051,6 +5164,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Akira",
         "health": 100000,
@@ -5081,6 +5195,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Emil",
         "health": 100000,
@@ -5111,6 +5226,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Hugo",
         "health": 100000,
@@ -5141,6 +5257,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Selin",
         "health": 100000,
@@ -5171,6 +5288,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Alma",
         "health": 124000,
@@ -5201,6 +5319,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Goran",
         "health": 100000,
@@ -5238,6 +5357,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Mirko",
         "health": 100000,
@@ -5275,6 +5395,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Lale",
         "health": 100000,
@@ -5312,6 +5433,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": {
           "partner": 34,
           "until": 21840000
@@ -5345,6 +5467,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Olga",
         "health": 100000,
@@ -5382,6 +5505,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Rosa",
         "health": 100000,
@@ -5419,6 +5543,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Alma",
         "health": 100000,
@@ -5456,6 +5581,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Adaeze",
         "health": 100000,
@@ -5493,6 +5619,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Hugo",
         "health": 100000,
@@ -5530,6 +5657,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Darius",
         "health": 100000,
@@ -5567,6 +5695,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Amina",
         "health": 100000,
@@ -5604,6 +5733,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Carmen",
         "health": 100000,
@@ -5641,6 +5771,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Emre",
         "health": 100000,
@@ -5678,6 +5809,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": {
           "partner": 33,
           "until": 21840000
@@ -5711,6 +5843,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": {
           "partner": 37,
           "until": 22140000
@@ -5744,6 +5877,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Hamid",
         "health": 100000,
@@ -5774,6 +5908,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": {
           "partner": 35,
           "until": 22140000
@@ -5807,6 +5942,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Diego",
         "health": 100000,
@@ -5837,6 +5973,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Diego",
         "health": 124000,
@@ -5867,6 +6004,7 @@
           "base:stamina": 1,
           "base:vigor": 6
         },
+        "away": null,
         "bond": null,
         "first_name": "Ximena",
         "health": 100000,
@@ -5897,6 +6035,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Bogdan",
         "health": 128000,
@@ -5927,6 +6066,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": {
           "partner": 42,
           "until": 21840000
@@ -5960,6 +6100,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": {
           "partner": 41,
           "until": 21840000
@@ -5993,6 +6134,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": {
           "partner": 44,
           "until": 22200000
@@ -6030,6 +6172,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": {
           "partner": 43,
           "until": 22200000
@@ -6063,6 +6206,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": {
           "partner": 46,
           "until": 22440000
@@ -6100,6 +6244,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": {
           "partner": 45,
           "until": 22440000
@@ -6133,6 +6278,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Thandi",
         "health": 120000,
@@ -6163,6 +6309,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Adebayo",
         "health": 128000,
@@ -6193,6 +6340,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": {
           "partner": 51,
           "until": 21900000
@@ -6226,6 +6374,7 @@
           "base:stamina": 6,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Ilan",
         "health": 100000,
@@ -6256,6 +6405,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": {
           "partner": 54,
           "until": 22140000
@@ -6289,6 +6439,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": {
           "partner": 49,
           "until": 21900000
@@ -6322,6 +6473,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Jonas",
         "health": 100000,
@@ -6352,6 +6504,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Emil",
         "health": 100000,
@@ -6382,6 +6535,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": {
           "partner": 50,
           "until": 22140000
@@ -6415,6 +6569,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Dalia",
         "health": 120000,
@@ -6445,6 +6600,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Yuna",
         "health": 120000,
@@ -6475,6 +6631,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": {
           "partner": 60,
           "until": 21840000
@@ -6508,6 +6665,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": {
           "partner": 61,
           "until": 22200000
@@ -6541,6 +6699,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": {
           "partner": 62,
           "until": 22440000
@@ -6574,6 +6733,7 @@
           "base:stamina": 6,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Sofia",
         "health": 100000,
@@ -6604,6 +6764,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": {
           "partner": 57,
           "until": 21840000
@@ -6637,6 +6798,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": {
           "partner": 58,
           "until": 22200000
@@ -6674,6 +6836,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": {
           "partner": 59,
           "until": 22440000
@@ -6711,6 +6874,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Zainab",
         "health": 127000,
@@ -6741,6 +6905,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Dagny",
         "health": 131500,
@@ -6771,6 +6936,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": {
           "partner": 66,
           "until": 21840000
@@ -6804,6 +6970,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": {
           "partner": 65,
           "until": 21840000
@@ -6837,6 +7004,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": {
           "partner": 69,
           "until": 22140000
@@ -6870,6 +7038,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Farah",
         "health": 100000,
@@ -6900,6 +7069,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": {
           "partner": 67,
           "until": 22140000
@@ -6933,6 +7103,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Bogdan",
         "health": 100000,
@@ -6963,6 +7134,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Ingrid",
         "health": 100000,
@@ -6993,6 +7165,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Lars",
         "health": 120000,
@@ -7023,6 +7196,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Jabari",
         "health": 128000,
@@ -7053,6 +7227,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": {
           "partner": 75,
           "until": 21840000
@@ -7086,6 +7261,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": {
           "partner": 76,
           "until": 22020000
@@ -7119,6 +7295,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": {
           "partner": 73,
           "until": 21840000
@@ -7152,6 +7329,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": {
           "partner": 74,
           "until": 22020000
@@ -7185,6 +7363,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": {
           "partner": 78,
           "until": 22260000
@@ -7222,6 +7401,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": {
           "partner": 77,
           "until": 22260000
@@ -7255,6 +7435,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Sigrid",
         "health": 120000,
@@ -7285,6 +7466,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Bilal",
         "health": 100000,
@@ -7315,6 +7497,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Ingrid",
         "health": 120000,
@@ -7345,6 +7528,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Akira",
         "health": 138500,
@@ -7375,6 +7559,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Zainab",
         "health": 133000,
@@ -7405,6 +7590,7 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Thandi",
         "health": 127500,
@@ -7435,6 +7621,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Akira",
         "health": 127500,
@@ -7465,6 +7652,7 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Ana",
         "health": 138500,
@@ -7495,6 +7683,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Elif",
         "health": 138500,
@@ -7525,6 +7714,7 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Jana",
         "health": 120000,
@@ -7555,6 +7745,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Nadia",
         "health": 124000,
@@ -7585,6 +7776,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Olga",
         "health": 130000,
@@ -7615,6 +7807,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Nora",
         "health": 100000,
@@ -7645,6 +7838,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Carlos",
         "health": 135000,
@@ -7675,6 +7869,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Ahmed",
         "health": 135000,
@@ -7705,6 +7900,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Ravi",
         "health": 125000,
@@ -7735,6 +7931,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Carmen",
         "health": 135000,
@@ -7765,6 +7962,7 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Amina",
         "health": 135000,
@@ -7795,6 +7993,7 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Priya",
         "health": 124000,
@@ -7825,6 +8024,7 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
+        "away": null,
         "bond": null,
         "first_name": "Elif",
         "health": 128000,
@@ -7855,6 +8055,7 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Darius",
         "health": 130000,
@@ -7885,6 +8086,7 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
+        "away": null,
         "bond": null,
         "first_name": "Freya",
         "health": 125000,
@@ -7915,6 +8117,7 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
+        "away": null,
         "bond": null,
         "first_name": "Emil",
         "health": 130000,

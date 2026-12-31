@@ -70,13 +70,10 @@ pub struct GameState {
     /// Room themes the shelter owns, for good (§ 10.7).
     pub(crate) themes_owned: BTreeSet<ContentId>,
     /// Explorations, by explorer (§ 11.3).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) expeditions: BTreeMap<ResidentId, Expedition>,
     /// Successes of the quests done (§ 11.7).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) quests_done: BTreeMap<ContentId, QuestRecord>,
     /// Teams on a quest (§ 11.7).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) quest_teams: BTreeMap<TeamId, QuestTeam>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
@@ -765,7 +762,7 @@ mod tests {
                 r#""modules":1,"level":1,"state":"idle","powered":true,"residents":[],"rushes":[],"theme":null}},"#,
                 r#""elevators":{"2":{"id":2,"floor":0,"column":3}},"residents":{},"#,
                 r#""max_population_reached":0,"announced_population":0,"incidents":{},"courtships":{},"fallen":{},"#,
-                r#""items":{},"crafts":{},"known_plans":[],"themes_owned":[]}"#
+                r#""items":{},"crafts":{},"known_plans":[],"themes_owned":[],"expeditions":{},"quests_done":{},"quest_teams":{}}"#
             )
         );
     }

@@ -63,7 +63,6 @@ pub struct Resident {
     /// Outfit equipped.
     pub(crate) outfit: Option<ItemId>,
     /// Why the resident is out of the shelter (§ 11.0); `None`: inside.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) away: Option<Away>,
     /// What the equipment gives, derived from the items, never saved.
     #[serde(skip)]

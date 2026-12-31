@@ -5,7 +5,7 @@ use std::path::Path;
 
 use openshelter_core::error::SaveError;
 use openshelter_core::ids::{ResidentId, RoomId};
-use openshelter_core::model::{Cell, Occupant};
+use openshelter_core::model::{Cell, Occupant, QuestPhase, QuestTeam};
 use openshelter_core::save::{self, PackRef, SAVE_VERSION, SaveFile};
 use openshelter_core::test_support::{fixture_registry, fixture_sim, id, units};
 use openshelter_core::units::Ms;
@@ -216,11 +216,12 @@ fn migrated_version_1_save_only_gains_default_fields() {
     let text = fixture_save("v1_test_minimal.json");
     let old: serde_json::Value = serde_json::from_str(&text).unwrap();
     let save = save::from_json(&text).unwrap();
-    assert_eq!(save.save_version, 3);
+    assert_eq!(save.save_version, SAVE_VERSION);
     let mut new = serde_json::to_value(&save).unwrap();
     let state = new["state"].as_object_mut().unwrap();
     assert_eq!(state.remove("fallen"), Some(serde_json::json!({})));
     assert_eq!(state.remove("courtships"), Some(serde_json::json!({})));
+    remove_phase_four_fields(state);
     remove_phase_three_fields(state);
     for resident in state["residents"].as_object_mut().unwrap().values_mut() {
         let resident = resident.as_object_mut().unwrap();
@@ -239,6 +240,23 @@ fn migrated_version_1_save_only_gains_default_fields() {
     // Nothing else changed: every value of the phase 1 game is the same.
     assert_eq!(new["state"], old["state"]);
     assert_eq!(new["rng"], old["rng"]);
+}
+
+/// Removes the fields of version 4 from `state`, each holding its default value.
+fn remove_phase_four_fields(state: &mut serde_json::Map<String, serde_json::Value>) {
+    for field in ["expeditions", "quest_teams", "quests_done"] {
+        assert_eq!(state.remove(field), Some(serde_json::json!({})), "{field}");
+    }
+    let null = Some(serde_json::Value::Null);
+    for resident in state["residents"].as_object_mut().unwrap().values_mut() {
+        assert_eq!(resident.as_object_mut().unwrap().remove("away"), null);
+    }
+    if let Some(fallen) = state.get_mut("fallen").and_then(|f| f.as_object_mut()) {
+        for one in fallen.values_mut() {
+            let resident = one["resident"].as_object_mut().unwrap();
+            assert_eq!(resident.remove("away"), null);
+        }
+    }
 }
 
 /// Removes the fields of version 3 from `state`, each holding its default value.
@@ -285,7 +303,7 @@ fn save_of_version_2_loads_and_only_gains_default_fields() {
     // woman is expecting, a child waits and a courtship is under way.
     let text = fixture_save("v2_test_minimal.json");
     let save = save::from_json(&text).unwrap();
-    assert_eq!(save.save_version, 3);
+    assert_eq!(save.save_version, SAVE_VERSION);
     let sim = Simulation::from_save(fixture_registry("test_minimal"), save).unwrap();
     let state = sim.state();
     assert_eq!(state.fallen().count(), 1);
@@ -307,6 +325,7 @@ fn save_of_version_2_loads_and_only_gains_default_fields() {
     let mut written: serde_json::Value =
         serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
     let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
+    remove_phase_four_fields(written["state"].as_object_mut().unwrap());
     remove_phase_three_fields(written["state"].as_object_mut().unwrap());
     written["save_version"] = 2.into();
     assert_eq!(written, stored);
@@ -324,12 +343,12 @@ fn save_of_version_3_without_a_field_of_phase_3_is_refused() {
 }
 
 #[test]
-fn save_of_version_3_loads_and_is_written_back_unchanged() {
+fn save_of_version_3_loads_and_only_gains_default_fields() {
     // A workshop (9) with a craft under way, a themed dormitory, residents 3 and 4
     // equipped (4 has fallen), a known plan and a stored item.
     let text = fixture_save("v3_test_minimal.json");
     let save = save::from_json(&text).unwrap();
-    assert_eq!(save.save_version, 3);
+    assert_eq!(save.save_version, SAVE_VERSION);
     let registry = fixture_registry("test_minimal");
     let sim = Simulation::from_save(registry, save).unwrap();
     let state = sim.state();
@@ -347,8 +366,51 @@ fn save_of_version_3_loads_and_is_written_back_unchanged() {
         queries::effective_aptitude(state, sim.registry(), ResidentId(3), &vigor),
         Some(resident.base_aptitude(&vigor) + 3)
     );
+    let mut written: serde_json::Value =
+        serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
+    let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
+    remove_phase_four_fields(written["state"].as_object_mut().unwrap());
+    written["save_version"] = 3.into();
+    assert_eq!(written, stored);
+}
+
+#[test]
+fn save_of_version_4_without_a_field_of_phase_4_is_refused() {
+    let text = fixture_save("v4_test_minimal.json");
+    for field in ["expeditions", "quest_teams", "quests_done"] {
+        let mut value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        value["state"].as_object_mut().unwrap().remove(field);
+        let error = save::from_json(&value.to_string()).unwrap_err();
+        assert_eq!(error.code(), "invalid_save", "{field}");
+    }
+}
+
+#[test]
+fn save_of_version_4_loads_goes_on_and_is_written_back_unchanged() {
+    // At 94 s: resident 3 exploring, 4 recalled, 5 fighting the two dogs of `test:first`
+    // (aiming at the second), 6 waiting at the first dialogue of `test:errand`.
+    let text = fixture_save("v4_test_minimal.json");
+    let save = save::from_json(&text).unwrap();
+    assert_eq!(save.save_version, 4);
+    let registry = fixture_registry("test_minimal");
+    let mut sim = Simulation::from_save(registry, save).unwrap();
     let written: serde_json::Value =
         serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
     let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
     assert_eq!(written, stored);
+    let state = sim.state();
+    assert_eq!(state.expeditions().count(), 2);
+    let phases: Vec<&QuestPhase> = state.quest_teams().map(QuestTeam::phase).collect();
+    let [
+        QuestPhase::Combat(combat),
+        QuestPhase::Dialogue { room: 0, .. },
+    ] = phases[..]
+    else {
+        panic!("{phases:?}");
+    };
+    assert_eq!(combat.target(), Some(1));
+    assert!(combat.fighters()[0].gauge().as_bp() > 0);
+    assert_eq!(state.away_count(), 4);
+    sim.advance(Ms::from_seconds(600));
+    assert_eq!(sim.state().quest_teams().count(), 0);
 }
