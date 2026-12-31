@@ -7,7 +7,7 @@
 ## 2. Configuration de référence
 
 - **Abri de référence** (`crates/core/benches/fixtures/reference_save.json`, créé en T1.27) : 200 résidents, 60 salles (dont 20 fusionnées en 3 modules), 24 étages, 2 incidents actifs.
-  Il est généré par `crates/core/tests/reference_save.rs` (graine fixe) avec une copie du pack `base` dont seules `starting_population` et `starting_population_capacity` passent à 200 : la sauvegarde se charge donc avec le vrai pack `base`. Contenu : un monte-charge par étage, sur les étages 0 à 19 une salle de 3 modules (7 dortoirs niveau 3, 5 générateurs, 4 cuisines, 4 stations d'eau) et une salle d'un module, sur les étages 20 à 23 cinq salles d'un module ; les 200 résidents affectés, une minute de jeu écoulée, un incendie et des rats. Régénération après un changement du format, du pack `base` ou des règles : `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save`.
+  Il est généré par `crates/core/tests/reference_save.rs` (graine fixe) avec une copie du pack `base` dont seules `starting_population` et `starting_population_capacity` passent à 200 : la sauvegarde se charge donc avec le vrai pack `base`. Contenu : un monte-charge par étage, sur les étages 0 à 19 une salle de 3 modules (7 dortoirs niveau 3, 5 générateurs, 4 cuisines, 4 stations d'eau) et une salle d'un module, sur les étages 20 à 23 cinq salles d'un module ; les 200 résidents affectés, une minute de jeu écoulée, un incendie et des rats. Depuis la phase 3 (T3.13) : trois salles d'un module de l'étage 23 sont les trois ateliers, chacun avec une fabrication de rang 0 en cours, les 200 résidents ont une arme et une tenue, et l'inventaire (12 places) est plein de débris. Régénération après un changement du format, du pack `base` ou des règles : `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save`.
 - **Appareil de référence bas de gamme :** téléphone Android avec 4 Go de RAM et un processeur de milieu de gamme de 2021. Les mesures sur PC servent d'indication : on vise 5 fois moins que le budget sur PC.
 
 ## 3. Budgets
@@ -97,3 +97,16 @@ Répartition restante (instructions) : production 50 % (dont résidents des sall
 La piste « garder les sommes d'aptitudes des salles pendant le rattrapage » a été essayée et écartée : − 3 % seulement (le moral des résidents est relu à chaque pas), pour un cache à invalider à chaque mort et à chaque point d'entraînement.
 
 Temps : la machine était trop chargée pour un chiffre stable. `./tools/bench.sh offline` : 27,2 ms avant, 22,6 ms après lors des mesures les plus calmes ; en alternant les deux binaires plus tard, 39 à 44 ms avant contre 30 à 34 ms après. **Le budget PC de 20 ms n'est pas tenu sur cette machine** (le budget mobile de 100 ms garde une large marge) : à remesurer en T2.17 sur une machine au repos. Répartition restante (instructions, environ) : production 40 %, moral 26 %, familles 12 %, santé 10 %.
+
+**Phase 3 (T3.13).** Machine virtuelle à 4 cœurs, charge moyenne entre 0,6 et 1,8 pendant les mesures. « Avant » : code et abri de référence d'avant la phase 3 ; « après » : toute la phase 3 et le nouvel abri de référence. Médianes `criterion` :
+
+| Benchmark | Avant | Après | Budget PC |
+|---|---|---|---|
+| `tick` | 20,1 µs | 14,0 µs | 100 µs |
+| `offline_24h` | 35,1 ms | 33,2 ms | 20 ms |
+| `frame` (core) | — | 13,0 µs | 400 µs |
+| `load_packs` | — | 0,71 ms | 40 ms |
+| `save_serialize` | — | 0,17 ms | 4 ms |
+| `save_load` | — | 1,6 ms | 10 ms |
+
+La différence avant / après reste dans le bruit de la machine : la phase 3 n'apporte pas de coût mesurable. `offline_24h` dépasse son budget PC sur cette machine, déjà avant la phase 3 (voir T2.13b) : à remesurer sur une machine au repos.

@@ -4,7 +4,9 @@
 //! - 200 residents, all at work;
 //! - 60 built rooms (the entrance aside), 20 of them merged rooms of 3 modules;
 //! - rooms on the 24 floors of the grid, one elevator column;
-//! - 2 incidents in progress (a fire and rats).
+//! - 2 incidents in progress (a fire and rats);
+//! - 200 equipped residents (a weapon and an outfit each), 3 workshops crafting and a full
+//!   inventory (phase 3).
 //!
 //! In phase 1 the population never grows (no births, no arrivals): the 200 residents are
 //! the starting population of a copy of the `base` pack whose `starting_population` and
@@ -21,8 +23,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use openshelter_core::data::{Registry, load_packs};
-use openshelter_core::ids::{ResidentId, RoomId};
-use openshelter_core::model::{MODULE_COLUMNS, Resident, Room, RoomState};
+use openshelter_core::ids::{ItemId, ResidentId, RoomId};
+use openshelter_core::model::{EquipSlot, MODULE_COLUMNS, Resident, Room, RoomState};
 use openshelter_core::save;
 use openshelter_core::test_support::{id, units};
 use openshelter_core::units::Ms;
@@ -53,6 +55,48 @@ const MERGED_TYPES: [(&str, u8); 4] = [
 /// Producers used for the single rooms, in turn (two neighbors never have the same type,
 /// so the single rooms never merge).
 const SINGLE_TYPES: [&str; 3] = ["base:generator", "base:kitchen", "base:water_plant"];
+/// The workshops, on the last modules of the top floor in place of producers, each with
+/// the rank 0 recipe it crafts.
+const WORKSHOPS: [(&str, &str); 3] = [
+    ("base:weapon_workshop", "base:wrench"),
+    ("base:outfit_workshop", "base:apron"),
+    ("base:theme_workshop", "base:rustic"),
+];
+/// The weapons given to the residents, in turn.
+const WEAPONS: [&str; 11] = [
+    "base:wrench",
+    "base:crowbar",
+    "base:slingshot",
+    "base:nail_gun",
+    "base:hunting_bow",
+    "base:revolver",
+    "base:carbine",
+    "base:shotgun",
+    "base:storm_lance",
+    "base:ember_rifle",
+    "base:iron_verdict",
+];
+/// The outfits given to the residents, in turn.
+const OUTFITS: [&str; 11] = [
+    "base:work_overalls",
+    "base:lab_coat",
+    "base:hiking_gear",
+    "base:apron",
+    "base:padded_jacket",
+    "base:formal_suit",
+    "base:athletic_wear",
+    "base:scout_cloak",
+    "base:pioneer_coat",
+    "base:gambler_vest",
+    "base:scholar_robe",
+];
+/// Junk that fills the inventory, in turn.
+const JUNK: [&str; 4] = [
+    "base:copper_wire",
+    "base:screws",
+    "base:spring",
+    "base:gear",
+];
 /// Game time run after the building, before the incidents (less than the incident grace
 /// period of `base`: no random incident).
 const WARM_UP: Ms = Ms::from_seconds(60);
@@ -146,25 +190,21 @@ fn generate() -> Simulation {
     }
     for floor in MERGED_FLOORS..FLOORS {
         for module in 0..SINGLES_PER_LAST_FLOOR {
+            let single = singles.next().unwrap();
+            let last = floor == FLOORS - 1;
+            let workshop = module
+                .checked_sub(SINGLES_PER_LAST_FLOOR - 3)
+                .filter(|_| last)
+                .map(|i| WORKSHOPS[usize::from(i)].0);
             build(
                 &mut sim,
-                singles.next().unwrap(),
+                workshop.unwrap_or(single),
                 floor,
                 module_column(module),
             );
         }
     }
-    let dormitories: Vec<RoomId> = sim
-        .state()
-        .rooms()
-        .filter(|room| room.def() == &id("base:dormitory"))
-        .map(Room::id)
-        .collect();
-    for room in dormitories {
-        for _ in 0..2 {
-            sim.apply(Command::UpgradeRoom { room }).unwrap();
-        }
-    }
+    upgrade_dormitories(&mut sim);
     // Every resident at work, room after room.
     let residents: Vec<ResidentId> = sim.state().residents().map(Resident::id).collect();
     let mut residents = residents.into_iter();
@@ -186,6 +226,9 @@ fn generate() -> Simulation {
             .unwrap();
         }
     }
+    equip_everyone(&mut sim);
+    start_crafts(&mut sim);
+    fill_inventory(&mut sim);
     let cells = sim.state().stock(&id("base:cells"));
     sim.apply(Command::TestAdjustStock {
         resource: id("base:cells"),
@@ -215,6 +258,83 @@ fn generate() -> Simulation {
     }
     sim.drain_events();
     sim
+}
+
+/// Raises every dormitory to level 3, for the population capacity.
+fn upgrade_dormitories(sim: &mut Simulation) {
+    let dormitories: Vec<RoomId> = sim
+        .state()
+        .rooms()
+        .filter(|room| room.def() == &id("base:dormitory"))
+        .map(Room::id)
+        .collect();
+    for room in dormitories {
+        for _ in 0..2 {
+            sim.apply(Command::UpgradeRoom { room }).unwrap();
+        }
+    }
+}
+
+/// Gives the item `def` and returns the stored item of that type.
+fn give(sim: &mut Simulation, def: &str) -> ItemId {
+    sim.apply(Command::TestGiveItem { def: id(def) }).unwrap();
+    queries::inventory(sim.state())
+        .into_iter()
+        .find(|item| item.def() == &id(def))
+        .unwrap()
+        .id()
+}
+
+/// A weapon and an outfit for every resident, one item at a time: the inventory is small.
+fn equip_everyone(sim: &mut Simulation) {
+    let residents: Vec<ResidentId> = sim.state().residents().map(Resident::id).collect();
+    for (index, resident) in residents.into_iter().enumerate() {
+        for def in [
+            WEAPONS[index % WEAPONS.len()],
+            OUTFITS[index % OUTFITS.len()],
+        ] {
+            let item = give(sim, def);
+            sim.apply(Command::EquipItem { resident, item }).unwrap();
+        }
+    }
+}
+
+/// One craft under way in each workshop.
+fn start_crafts(sim: &mut Simulation) {
+    sim.apply(Command::TestAdjustStock {
+        resource: id("base:scrap"),
+        amount: units(100),
+    })
+    .unwrap();
+    for (def, recipe) in WORKSHOPS {
+        let ingredients = sim
+            .registry()
+            .recipe(&id(recipe))
+            .unwrap()
+            .ingredients
+            .clone();
+        for ingredient in ingredients {
+            for _ in 0..ingredient.count {
+                give(sim, &ingredient.item.to_string());
+            }
+        }
+        let room = room_of(sim, def, 1);
+        sim.apply(Command::StartCraft {
+            room,
+            recipe: id(recipe),
+        })
+        .unwrap();
+    }
+}
+
+fn fill_inventory(sim: &mut Simulation) {
+    let capacity = queries::inventory_capacity(sim.state());
+    for def in JUNK.iter().cycle() {
+        if queries::inventory(sim.state()).len() >= usize::try_from(capacity).unwrap() {
+            break;
+        }
+        give(sim, def);
+    }
 }
 
 /// First room of type `def` with `modules` modules.
@@ -272,6 +392,17 @@ fn reference_save_matches_the_reference_configuration() {
     let floors: std::collections::BTreeSet<u8> = built.iter().map(|room| room.floor()).collect();
     assert_eq!(floors.len(), usize::from(FLOORS));
     assert_eq!(state.incidents().count(), 2);
+    assert!(state.residents().all(|resident| {
+        resident.equipped(EquipSlot::Weapon).is_some()
+            && resident.equipped(EquipSlot::Outfit).is_some()
+    }));
+    assert_eq!(state.crafts().count(), WORKSHOPS.len());
+    assert!(state.crafts().all(|(_, craft)| !craft.is_ready()));
+    let capacity = queries::inventory_capacity(state);
+    assert_eq!(
+        queries::inventory(state).len(),
+        usize::try_from(capacity).unwrap()
+    );
     // Every production room is in a cycle (none waits for a collection).
     assert!(state.rooms().all(|room| room.state() != RoomState::Ready));
 }

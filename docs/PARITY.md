@@ -61,13 +61,13 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 
 | ID | Mécanique | Référence FS | Équivalent OpenShelter | Tâche | Statut |
 |---|---|---|---|---|---|
-| P-201 | Armes | Weapons | Armes | T3.03 | todo |
-| P-202 | Tenues avec bonus | Outfits | Tenues | T3.03 | todo |
-| P-203 | Inventaire limité | Storage capacity | Inventaire | T3.02 | todo |
-| P-204 | Débris et recyclage | Junk, Scrap | Ferraille, recyclage | T3.04 | todo |
-| P-205 | Ateliers de fabrication | Weapon / Outfit Workshop | Ateliers | T3.05 | todo |
-| P-206 | Plans | Recipes | Plans | T3.06 | todo |
-| P-207 | Thèmes de salles | Theme Workshop | Thèmes | T3.07 | todo |
+| P-201 | Armes | Weapons | Armes | T3.03 | done |
+| P-202 | Tenues avec bonus | Outfits | Tenues | T3.03 | done |
+| P-203 | Inventaire limité | Storage capacity | Inventaire | T3.02 | done |
+| P-204 | Débris et recyclage | Junk, Scrap | Ferraille, recyclage | T3.04 | done |
+| P-205 | Ateliers de fabrication | Weapon / Outfit Workshop | Ateliers | T3.05 | done |
+| P-206 | Plans | Recipes | Plans | T3.06 | done |
+| P-207 | Thèmes de salles | Theme Workshop | Thèmes | T3.07 | done |
 
 ## Phase 4 — L'extérieur
 

@@ -233,3 +233,19 @@ Vocabulaire du projet : terme français utilisé dans la documentation et le jeu
 | Animaux | `base:terrier`, `base:tabby_cat`, `base:parrot`, `base:ferret`, `base:raven`, `base:shepherd_dog`, `base:siamese_cat`, `base:tortoise`, `base:owl`, `base:husky`, `base:rabbit`, `base:fox`, `base:snow_owl` |
 | Thème de saison | `base:lanterns` (Lanternes) |
 
+## Phase 3 — Équipement
+
+| Français | Code / données | Remarque |
+|---|---|---|
+| Objet | `item` (`Item`, `items/`) | Arme, tenue ou débris |
+| Arme | `weapon` | Ajoute des dégâts au combat |
+| Tenue | `outfit` | Ajoute des bonus d'aptitude |
+| Débris | `junk` | Ingrédient de fabrication |
+| Inventaire | `inventory` | Objets rangés, non équipés |
+| Ferraille | `scrap` (`base:scrap`) | Ressource issue du recyclage |
+| Recycler | `scrap` (`ScrapItem`) | |
+| Atelier | `workshop` (catégorie `crafting`) | Ateliers d'armes, de couture, de décoration |
+| Fabrication, chantier | `craft` | Au plus un par atelier |
+| Recette | `recipe` | |
+| Plan | `plan` | Permet une recette qui le demande |
+| Thème de salle | `theme` | Décor, sans effet sur les règles |

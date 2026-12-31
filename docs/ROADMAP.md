@@ -485,7 +485,7 @@ Objectif : les résidents s'équipent d'armes et de tenues, l'abri recycle et fa
 | T3.10 | Pont phase 3 | T3.09 | todo |
 | T3.11 | Interface : inventaire et équipement | T3.10 | todo |
 | T3.12 | Interface : ateliers, plans, thèmes | T3.10 | todo |
-| T3.13 | Benchmarks de la phase 3 | T3.08, T3.09 | todo |
+| T3.13 | Benchmarks de la phase 3 | T3.08, T3.09 | done |
 | T3.14 | Playtest et équilibrage de la phase 3 [CONCEPTION] | T3.11, T3.12, T3.13 | todo |
 
 ### T3.01 — Format des données de la phase 3
