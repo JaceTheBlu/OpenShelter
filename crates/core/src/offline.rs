@@ -31,6 +31,29 @@ pub struct OfflineReport {
     pub explorers_returned: Vec<ReturnedExplorer>,
     /// Explorers who fell outside, in the order of their falls.
     pub explorers_fallen: Vec<ResidentId>,
+    /// Quests over during the absence, in the order of their ends.
+    pub quests: Vec<OfflineQuest>,
+}
+
+/// A quest over during the offline progression.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct OfflineQuest {
+    /// The quest.
+    pub quest: ContentId,
+    /// How it ended.
+    pub result: QuestResult,
+}
+
+/// How a quest ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum QuestResult {
+    /// Done, rewards received.
+    Completed,
+    /// Turned back.
+    Abandoned,
+    /// Every member fell.
+    Failed,
 }
 
 /// An explorer who came home during the offline progression.
@@ -98,6 +121,16 @@ impl ReportBuilder {
                     cells: Milli::ZERO,
                     items: Vec::new(),
                 });
+            }
+            let ended = match event {
+                SimEvent::QuestCompleted { quest, .. } => Some((quest, QuestResult::Completed)),
+                SimEvent::QuestAbandoned { quest, .. } => Some((quest, QuestResult::Abandoned)),
+                SimEvent::QuestFailed { quest, .. } => Some((quest, QuestResult::Failed)),
+                _ => None,
+            };
+            if let Some((quest, result)) = ended {
+                let quest = quest.clone();
+                self.report.quests.push(OfflineQuest { quest, result });
             }
             if let SimEvent::ResidentArrived { source, .. } = event {
                 let count = self.report.arrivals.entry(*source).or_default();
@@ -259,6 +292,7 @@ mod tests {
                 crafts_ready: Vec::new(),
                 explorers_returned: Vec::new(),
                 explorers_fallen: Vec::new(),
+                quests: Vec::new(),
             }
         );
         // 10 collections × 10 xp.

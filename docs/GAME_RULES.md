@@ -775,7 +775,7 @@ Un explorateur à 0 tombe (`ResidentDied`, `place: outside`), l'expédition pass
 - **Quêtes** (`quests/<id>.json`) : lieu, taille d'équipe (1 à 3), conditions (`requires` : population maximale atteinte, niveau du bureau, quêtes faites), répétition (`repeat_after_hours`, `null` : une seule fois), suite de **salles de quête** (dialogue facultatif, ennemis, table de butin) et récompenses.
 - Une quête est **disponible** si un bureau existe, si ses conditions sont remplies, si elle n'est pas en cours, et si elle n'a jamais été faite ou est répétable et `now ≥ dernière réussite + repeat_after_hours`. Requête `available_quests`.
 - `StartQuest { quest, team, medkits }` : crée une équipe `QuestTeam { id: TeamId, quest, members, medkits, phase, loot }` (`TeamId` du compteur `next_id`, membres dans l'ordre donné = ordre des places), les membres sortent (§ 11.0). Événement `QuestStarted { team, quest }`.
-- **Déroulé** (système `quests`, équipes par identifiant croissant ; plusieurs transitions possibles dans un même pas) :
+- **Déroulé** (système `quests`, équipes par identifiant croissant ; plusieurs transitions possibles dans un même pas ; chaque phase commence à l'instant de l'échéance précédente, pas à la fin du pas, Q-126) :
   1. `outbound { arrives_at: départ + travel_seconds }` ;
   2. pour chaque salle de quête, dans l'ordre : `dialogue` (s'il y en a un), puis `combat` (s'il y a des ennemis et qu'un effet ne l'a pas sauté), puis tirage de la table de la salle (fortune moyenne de l'équipe), puis `walking { until: now + room_walk_seconds }` vers la salle suivante (sauf après la dernière) ;
   3. `returning { arrives_at: now + travel_seconds, outcome }` ;

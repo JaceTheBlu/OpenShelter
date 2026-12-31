@@ -178,7 +178,7 @@ fn malformed(message: &str) -> BridgeError {
 #[cfg(test)]
 mod tests {
     use openshelter_core::error::CommandError;
-    use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId};
+    use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId, TeamId};
     use openshelter_core::model::{ArrivalSource, EquipSlot, ItemSource, ScrapReason};
     use serde_json::json;
 
@@ -216,6 +216,10 @@ mod tests {
             Command::TestRollLoot { .. } => "test_roll_loot",
             Command::StartExploration { .. } => "start_exploration",
             Command::RecallExplorer { .. } => "recall_explorer",
+            Command::StartQuest { .. } => "start_quest",
+            Command::QuestChoose { .. } => "quest_choose",
+            Command::AbandonQuest { .. } => "abandon_quest",
+            Command::QuestUseMedkit { .. } => "quest_use_medkit",
             Command::ClearExpeditionReport { .. } => "clear_expedition_report",
             Command::SetRoomTheme { .. } => "set_room_theme",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
@@ -268,6 +272,59 @@ mod tests {
         ]
     }
 
+    /// The commands of the outside (phase 4) with their JSON form.
+    fn outside_command_cases() -> Vec<(Value, Command)> {
+        vec![
+            (
+                json!({"type": "start_quest", "quest": "test:errand", "team": [3, 4],
+                       "medkits": 1}),
+                Command::StartQuest {
+                    quest: id("test:errand"),
+                    team: vec![ResidentId(3), ResidentId(4)],
+                    medkits: 1,
+                },
+            ),
+            (
+                json!({"type": "quest_choose", "team": 9, "option": 1}),
+                Command::QuestChoose {
+                    team: TeamId(9),
+                    option: 1,
+                },
+            ),
+            (
+                json!({"type": "abandon_quest", "team": 9}),
+                Command::AbandonQuest { team: TeamId(9) },
+            ),
+            (
+                json!({"type": "quest_use_medkit", "team": 9, "resident": 3}),
+                Command::QuestUseMedkit {
+                    team: TeamId(9),
+                    resident: ResidentId(3),
+                },
+            ),
+            (
+                json!({"type": "recall_explorer", "resident": 3}),
+                Command::RecallExplorer {
+                    resident: ResidentId(3),
+                },
+            ),
+            (
+                json!({"type": "clear_expedition_report", "resident": 3}),
+                Command::ClearExpeditionReport {
+                    resident: ResidentId(3),
+                },
+            ),
+            (
+                json!({"type": "start_exploration", "resident": 3, "medkits": 2, "antirads": 1}),
+                Command::StartExploration {
+                    resident: ResidentId(3),
+                    medkits: 2,
+                    antirads: 1,
+                },
+            ),
+        ]
+    }
+
     /// Commands of the equipment (phase 3) with their JSON form.
     fn equipment_command_cases() -> Vec<(Value, Command)> {
         vec![
@@ -282,26 +339,6 @@ mod tests {
                 json!({"type": "test_grant_plan", "recipe": "test:blade"}),
                 Command::TestGrantPlan {
                     recipe: id("test:blade"),
-                },
-            ),
-            (
-                json!({"type": "start_exploration", "resident": 3, "medkits": 2, "antirads": 1}),
-                Command::StartExploration {
-                    resident: ResidentId(3),
-                    medkits: 2,
-                    antirads: 1,
-                },
-            ),
-            (
-                json!({"type": "recall_explorer", "resident": 3}),
-                Command::RecallExplorer {
-                    resident: ResidentId(3),
-                },
-            ),
-            (
-                json!({"type": "clear_expedition_report", "resident": 3}),
-                Command::ClearExpeditionReport {
-                    resident: ResidentId(3),
                 },
             ),
             (
@@ -430,6 +467,7 @@ mod tests {
             .into_iter()
             .chain(life_command_cases())
             .chain(equipment_command_cases())
+            .chain(outside_command_cases())
         {
             assert_eq!(value["type"], json!(command_type(&expected)));
             assert_eq!(
@@ -813,6 +851,50 @@ mod tests {
                 json!({"type": "exploration_started", "resident": 3}),
             ),
             (
+                SimEvent::QuestStarted {
+                    team: TeamId(9),
+                    quest: id("test:errand"),
+                },
+                json!({"type": "quest_started", "team": 9, "quest": "test:errand"}),
+            ),
+            (
+                SimEvent::QuestRoomReached {
+                    team: TeamId(9),
+                    room: 1,
+                },
+                json!({"type": "quest_room_reached", "team": 9, "room": 1}),
+            ),
+            (
+                SimEvent::QuestDialogueResolved {
+                    team: TeamId(9),
+                    option: 1,
+                    success: true,
+                },
+                json!({"type": "quest_dialogue_resolved", "team": 9, "option": 1,
+                       "success": true}),
+            ),
+            (
+                SimEvent::QuestCompleted {
+                    team: TeamId(9),
+                    quest: id("test:errand"),
+                },
+                json!({"type": "quest_completed", "team": 9, "quest": "test:errand"}),
+            ),
+            (
+                SimEvent::QuestAbandoned {
+                    team: TeamId(9),
+                    quest: id("test:errand"),
+                },
+                json!({"type": "quest_abandoned", "team": 9, "quest": "test:errand"}),
+            ),
+            (
+                SimEvent::QuestFailed {
+                    team: TeamId(9),
+                    quest: id("test:errand"),
+                },
+                json!({"type": "quest_failed", "team": 9, "quest": "test:errand"}),
+            ),
+            (
                 SimEvent::ExplorerRecalled {
                     resident: ResidentId(3),
                     arrives_at: Ms::from_millis(1_500),
@@ -853,7 +935,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 50;
+    const EVENT_TYPES: usize = 56;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -889,6 +971,12 @@ mod tests {
             SimEvent::ExplorerFell { .. } => "explorer_fell",
             SimEvent::ExplorerRecalled { .. } => "explorer_recalled",
             SimEvent::ExplorerReturned { .. } => "explorer_returned",
+            SimEvent::QuestStarted { .. } => "quest_started",
+            SimEvent::QuestRoomReached { .. } => "quest_room_reached",
+            SimEvent::QuestDialogueResolved { .. } => "quest_dialogue_resolved",
+            SimEvent::QuestCompleted { .. } => "quest_completed",
+            SimEvent::QuestAbandoned { .. } => "quest_abandoned",
+            SimEvent::QuestFailed { .. } => "quest_failed",
             SimEvent::FallenDismissed { .. } => "fallen_dismissed",
             SimEvent::ResidentEvicted { .. } => "resident_evicted",
             SimEvent::ResidentRenamed { .. } => "resident_renamed",
@@ -971,6 +1059,17 @@ mod tests {
             CommandError::ResidentPregnant { .. } => "resident_pregnant",
             CommandError::ResidentAway { .. } => "resident_away",
             CommandError::ExplorationDisabled => "exploration_disabled",
+            CommandError::UnknownQuest { .. } => "unknown_quest",
+            CommandError::NoQuestOffice => "no_quest_office",
+            CommandError::QuestUnavailable { .. } => "quest_unavailable",
+            CommandError::QuestSlotsFull { .. } => "quest_slots_full",
+            CommandError::InvalidTeam { .. } => "invalid_team",
+            CommandError::UnknownTeam { .. } => "unknown_team",
+            CommandError::NoDialogue { .. } => "no_dialogue",
+            CommandError::UnknownOption { .. } => "unknown_option",
+            CommandError::QuestReturning { .. } => "quest_returning",
+            CommandError::NotInTeam { .. } => "not_in_team",
+            CommandError::NoMedkitLeft => "no_medkit_left",
             CommandError::NotExploring { .. } => "not_exploring",
             CommandError::AlreadyReturning { .. } => "already_returning",
             CommandError::NoReport { .. } => "no_report",
@@ -1038,6 +1137,29 @@ mod tests {
             CommandError::NotExploring { resident },
             CommandError::AlreadyReturning { resident },
             CommandError::NoReport { resident },
+        ]
+        .into_iter()
+        .chain(quest_command_errors())
+        .collect()
+    }
+
+    /// One value of every refusal of the quests (phase 4).
+    fn quest_command_errors() -> Vec<CommandError> {
+        let (quest, team, resident) = (id("test:errand"), TeamId(9), ResidentId(3));
+        vec![
+            CommandError::UnknownQuest {
+                quest: quest.clone(),
+            },
+            CommandError::NoQuestOffice,
+            CommandError::QuestUnavailable { quest },
+            CommandError::QuestSlotsFull { max: 1 },
+            CommandError::InvalidTeam { max: 3 },
+            CommandError::UnknownTeam { team },
+            CommandError::NoDialogue { team },
+            CommandError::UnknownOption { option: 2 },
+            CommandError::QuestReturning { team },
+            CommandError::NotInTeam { resident },
+            CommandError::NoMedkitLeft,
             CommandError::RoomLimitReached {
                 def: id("test:office"),
                 max: 1,

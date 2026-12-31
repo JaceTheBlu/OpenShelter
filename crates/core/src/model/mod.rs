@@ -15,6 +15,7 @@ mod item;
 mod journal;
 mod loot;
 mod quest;
+mod quest_team;
 mod resident;
 mod room;
 
@@ -30,6 +31,7 @@ pub use item::{EquipSlot, Item, ItemSource, ScrapReason};
 pub use journal::{EntryKind, Journal, JournalEntry, JournalParams};
 pub use loot::{Loot, LootBag};
 pub use quest::QuestRecord;
+pub use quest_team::{Foe, QuestCombat, QuestOutcome, QuestPhase, QuestTeam};
 pub(crate) use resident::effective_value;
 pub use resident::{AptitudeValues, ArrivalSource, Resident, Sex};
 pub use room::{MAX_MODULES, MODULE_COLUMNS, Room, RoomState};

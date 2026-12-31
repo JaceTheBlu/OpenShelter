@@ -11,10 +11,10 @@ use serde::{Deserialize, Serialize};
 use crate::data::Registry;
 use crate::data::defs::ItemData;
 use crate::error::{DataError, DataErrorKind};
-use crate::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId};
+use crate::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId, TeamId};
 use crate::model::{
     Cell, Courtship, Craft, Elevator, EquipSlot, Expedition, ExpeditionPhase, Fallen, FallenPlace,
-    Gear, Grid, Incident, Item, Occupant, QuestRecord, Resident, Room,
+    Gear, Grid, Incident, Item, Occupant, QuestRecord, QuestTeam, Resident, Room,
 };
 use crate::units::{Milli, Ms};
 
@@ -75,6 +75,9 @@ pub struct GameState {
     /// Successes of the quests done (§ 11.7).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) quests_done: BTreeMap<ContentId, QuestRecord>,
+    /// Teams on a quest (§ 11.7).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) quest_teams: BTreeMap<TeamId, QuestTeam>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
@@ -116,6 +119,7 @@ impl GameState {
             themes_owned: BTreeSet::new(),
             expeditions: BTreeMap::new(),
             quests_done: BTreeMap::new(),
+            quest_teams: BTreeMap::new(),
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());
@@ -198,7 +202,7 @@ impl GameState {
         self.fall_at(resident, Some(FallenPlace::Outside));
     }
 
-    fn fall_at(&mut self, resident: ResidentId, place: Option<FallenPlace>) {
+    pub(crate) fn fall_at(&mut self, resident: ResidentId, place: Option<FallenPlace>) {
         self.assign(resident, None);
         if let Some(mut person) = self.residents.remove(&resident) {
             person.away = None;
@@ -354,7 +358,24 @@ impl GameState {
     #[must_use]
     pub fn away_count(&self) -> u32 {
         let explorers = self.expeditions.values().filter(|e| e.is_outside()).count();
-        u32::try_from(explorers).unwrap_or(u32::MAX)
+        let questing = self
+            .quest_teams
+            .values()
+            .flat_map(|team| &team.members)
+            .filter(|member| self.residents.contains_key(member))
+            .count();
+        u32::try_from(explorers.saturating_add(questing)).unwrap_or(u32::MAX)
+    }
+
+    /// Every team on a quest, by identifier.
+    pub fn quest_teams(&self) -> impl Iterator<Item = &QuestTeam> {
+        self.quest_teams.values()
+    }
+
+    /// Team `id`.
+    #[must_use]
+    pub fn quest_team(&self, id: TeamId) -> Option<&QuestTeam> {
+        self.quest_teams.get(&id)
     }
 
     /// Every exploration, over or not, by explorer.

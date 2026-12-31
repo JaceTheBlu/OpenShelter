@@ -181,6 +181,17 @@ error.resident_away,This resident is outside.,Ce résident est dehors.
 error.exploration_disabled,Exploration is not available.,L'exploration n'est pas disponible.
 error.exploration_limit,Too many explorers are already outside.,Trop d'explorateurs sont déjà dehors.
 error.room_limit_reached,This room cannot be built again.,Cette salle ne peut pas être construite en plus.
+error.unknown_quest,This quest no longer exists.,Cette quête n'existe plus.
+error.no_quest_office,A quest office is needed.,Il faut un bureau des quêtes.
+error.quest_unavailable,This quest is not available.,Cette quête n'est pas disponible.
+error.quest_slots_full,No team slot is free.,Aucune place d'équipe n'est libre.
+error.invalid_team,This team is not valid.,Cette équipe n'est pas valide.
+error.unknown_team,This team no longer exists.,Cette équipe n'existe plus.
+error.no_dialogue,There is nothing to decide.,Il n'y a rien à décider.
+error.unknown_option,This choice does not exist.,Ce choix n'existe pas.
+error.quest_returning,The team is already on the way home.,L'équipe est déjà sur le retour.
+error.not_in_team,This resident is not in the team.,Ce résident n'est pas dans l'équipe.
+error.no_medkit_left,The team has no medkit left.,L'équipe n'a plus de trousse.
 error.not_exploring,This resident is not exploring.,Ce résident n'est pas en exploration.
 error.already_returning,This explorer is already on the way back.,Cet explorateur est déjà sur le retour.
 error.no_report,There is no report to close.,Il n'y a pas de rapport à fermer.

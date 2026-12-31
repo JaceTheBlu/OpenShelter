@@ -97,5 +97,12 @@
   "quest.talk.dialogue.speak": "Talk",
   "quest.talk.dialogue.fight": "Fight",
   "quest.talk.dialogue.stash": "A stash in the wall.",
-  "quest.talk.dialogue.take": "Take it"
+  "quest.talk.dialogue.take": "Take it",
+  "quest.errand.name": "Errand",
+  "quest.errand.description": "A quiet house.",
+  "quest.errand.dialogue.door": "The door is shut.",
+  "quest.errand.dialogue.knock": "Knock",
+  "quest.errand.dialogue.force": "Force it",
+  "quest.errand.dialogue.shelf": "A shelf.",
+  "quest.errand.dialogue.take": "Take it all"
 }

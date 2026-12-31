@@ -415,3 +415,24 @@ fn explorations_are_deterministic() {
     assert_eq!(a.state(), b.state());
     assert_eq!(a.rng(), b.rng());
 }
+
+/// A quest (phase 4) with a choice made and one left to its default.
+#[test]
+fn quests_are_deterministic() {
+    let mut commands = vec![(Ms::from_seconds(1), build("test:office", 4, 0))];
+    commands.push((
+        Ms::from_seconds(2),
+        Command::StartQuest {
+            quest: id("test:errand"),
+            team: vec![ResidentId(3), ResidentId(4)],
+            medkits: 0,
+        },
+    ));
+    let a = run_on("test_minimal", 42, &commands, Ms::from_millis(16));
+    let b = run_on("test_minimal", 42, &commands, Ms::from_millis(100));
+    let done = openshelter_core::queries::quest_record(a.state(), &id("test:errand"));
+    assert_eq!(done.map(|record| record.successes), Some(1));
+    assert_eq!(a.state().hash(), b.state().hash());
+    assert_eq!(a.state(), b.state());
+    assert_eq!(a.rng(), b.rng());
+}

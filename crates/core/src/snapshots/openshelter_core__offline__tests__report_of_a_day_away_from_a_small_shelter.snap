@@ -49,5 +49,6 @@ expression: json
   "arrivals": {},
   "crafts_ready": [],
   "explorers_returned": [],
-  "explorers_fallen": []
+  "explorers_fallen": [],
+  "quests": []
 }

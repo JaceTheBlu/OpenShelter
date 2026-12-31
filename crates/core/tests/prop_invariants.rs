@@ -3,7 +3,7 @@
 //! commands.
 
 use openshelter_core::constants::TICK;
-use openshelter_core::ids::{ItemId, ResidentId, RoomId};
+use openshelter_core::ids::{ItemId, ResidentId, RoomId, TeamId};
 use openshelter_core::model::EquipSlot;
 use openshelter_core::save;
 use openshelter_core::test_support::{fixture_registry, id, units};
@@ -26,6 +26,8 @@ const SAVE_CASES: u32 = 64;
 const SAVE_COMMANDS: usize = 60;
 
 /// Room types of the `test_minimal` fixture, the entrance included (refused).
+const QUESTS: [&str; 2] = ["test:errand", "test:first"];
+
 const LOOT_TABLES: [&str; 3] = ["test:junk", "test:early", "test:late"];
 
 const ROOM_TYPES: [&str; 11] = [
@@ -98,6 +100,25 @@ fn equipment_command() -> impl Strategy<Value = Command> {
                 medkits,
                 antirads,
             }
+        }),
+        (
+            0..QUESTS.len(),
+            proptest::collection::vec(1..12_u32, 1..3),
+            0..2_u32
+        )
+            .prop_map(|(quest, team, medkits)| Command::StartQuest {
+                quest: id(QUESTS[quest]),
+                team: team.into_iter().map(ResidentId).collect(),
+                medkits,
+            }),
+        (1..80_u32, 0..2_u32).prop_map(|(team, option)| Command::QuestChoose {
+            team: TeamId(team),
+            option,
+        }),
+        (1..80_u32).prop_map(|team| Command::AbandonQuest { team: TeamId(team) }),
+        (1..80_u32, 1..12_u32).prop_map(|(team, resident)| Command::QuestUseMedkit {
+            team: TeamId(team),
+            resident: ResidentId(resident),
         }),
         (1..12_u32).prop_map(|resident| Command::RecallExplorer {
             resident: ResidentId(resident),
@@ -231,8 +252,16 @@ fn check_invariants(state: &GameState, base_max_health: Milli) -> Result<(), Tes
         let outside = state
             .expedition(resident.id())
             .is_some_and(openshelter_core::model::Expedition::is_outside);
-        prop_assert_eq!(resident.away().is_some(), outside, "{:?}", resident.id());
-        if outside {
+        let questing = state
+            .quest_teams()
+            .any(|team| team.members().contains(&resident.id()));
+        prop_assert_eq!(
+            resident.away().is_some(),
+            outside || questing,
+            "{:?}",
+            resident.id()
+        );
+        if resident.away().is_some() {
             prop_assert_eq!(resident.room(), None);
         }
     }

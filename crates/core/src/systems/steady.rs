@@ -234,6 +234,9 @@ impl Steady {
                 SimEvent::ResidentDied { .. }
                 | SimEvent::ResidentArrived { .. }
                 | SimEvent::ExplorerReturned { .. }
+                | SimEvent::QuestCompleted { .. }
+                | SimEvent::QuestAbandoned { .. }
+                | SimEvent::QuestFailed { .. }
                 | SimEvent::ResidentGrewUp { .. }
                 | SimEvent::AptitudeTrained { .. } => members = true,
                 SimEvent::CoupleFormed { .. } | SimEvent::PregnancyStarted { .. } => {

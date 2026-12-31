@@ -1,0 +1,70 @@
+{
+  "id": "errand",
+  "name_key": "quest.errand.name",
+  "description_key": "quest.errand.description",
+  "location": "near",
+  "team_size": 2,
+  "repeat_after_hours": 1,
+  "rooms": [
+    {
+      "dialogue": {
+        "text_key": "quest.errand.dialogue.door",
+        "options": [
+          {
+            "text_key": "quest.errand.dialogue.knock",
+            "default": true
+          },
+          {
+            "text_key": "quest.errand.dialogue.force",
+            "check": {
+              "aptitude": "vigor",
+              "difficulty": 8
+            },
+            "success": [
+              {
+                "type": "xp",
+                "amount": 10
+              }
+            ],
+            "failure": [
+              {
+                "type": "damage",
+                "amount": 200
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "dialogue": {
+        "text_key": "quest.errand.dialogue.shelf",
+        "options": [
+          {
+            "text_key": "quest.errand.dialogue.take",
+            "default": true,
+            "success": [
+              {
+                "type": "resources",
+                "resources": {
+                  "cells": 40
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "loot": "junk"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 100
+    },
+    "xp": 20,
+    "plans": [
+      "blade"
+    ],
+    "loot": "junk"
+  }
+}

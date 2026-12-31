@@ -375,3 +375,12 @@ Format :
 - Options envisagées : (a) refuser dès que `max_count` est atteint ; (b) accepter la construction qui fusionne.
 - Réponse : (a), la plus stricte. Sans effet dans `base` (le bureau n'est pas fusionnable).
 - Reporté dans : `GAME_RULES.md` § 11.7.
+
+## Q-126 — Instant de départ d'une phase de quête
+
+- Statut : open
+- Posée par : T4.08 (2026-12-31)
+- Contexte : § 11.7 écrit `walking { until: now + room_walk }` ; avec des pas de 60 s hors ligne, `now` dépendrait de la durée des pas, contre « le même résultat en jeu et hors ligne ».
+- Options envisagées : (a) la phase suivante part de l'instant de l'échéance (arrivée, fin du dialogue, dernière attaque) ; (b) elle part de la fin du pas.
+- Réponse : (a). Un choix du joueur part de l'instant de la commande.
+- Reporté dans : `GAME_RULES.md` § 11.7.

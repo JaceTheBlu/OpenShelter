@@ -8,11 +8,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::Registry;
 use crate::error::CommandError;
-use crate::ids::{ContentId, ItemId, ResidentId, RoomId};
+use crate::ids::{ContentId, ItemId, ResidentId, RoomId, TeamId};
 use crate::model::EquipSlot;
 use crate::state::GameState;
 use crate::systems::TickContext;
 
+mod abandon_quest;
 pub(crate) mod assign_resident;
 pub(crate) mod build_elevator;
 pub(crate) mod build_room;
@@ -24,6 +25,8 @@ mod dismiss_fallen;
 mod equip_item;
 mod evict_resident;
 mod merge;
+mod quest_choose;
+mod quest_use_medkit;
 mod recall_explorer;
 mod rename_resident;
 pub(crate) mod revive_resident;
@@ -32,6 +35,7 @@ mod scrap_item;
 mod set_room_theme;
 pub(crate) mod start_craft;
 pub(crate) mod start_exploration;
+mod start_quest;
 pub(crate) mod swap_resident;
 #[cfg(any(test, feature = "test-support"))]
 mod test_adjust_stock;
@@ -204,6 +208,34 @@ pub enum Command {
         /// Resident.
         resident: ResidentId,
     },
+    /// Sends `team` on `quest` with `medkits` (GAME_RULES § 11.7).
+    StartQuest {
+        /// Quest.
+        quest: ContentId,
+        /// Residents, in the order of their places.
+        team: Vec<ResidentId>,
+        /// Medkits carried.
+        medkits: u32,
+    },
+    /// Chooses the option of index `option` of the dialogue of `team`.
+    QuestChoose {
+        /// Team.
+        team: TeamId,
+        /// Index of the option.
+        option: u32,
+    },
+    /// Turns `team` back without reward.
+    AbandonQuest {
+        /// Team.
+        team: TeamId,
+    },
+    /// Heals `resident` with a medkit of `team`.
+    QuestUseMedkit {
+        /// Team.
+        team: TeamId,
+        /// Member healed.
+        resident: ResidentId,
+    },
     /// Test only: the shelter receives an item of type `def` (GAME_RULES § 10.2).
     #[cfg(any(test, feature = "test-support"))]
     TestGiveItem {
@@ -292,6 +324,18 @@ pub(crate) fn validate(
             medkits,
             antirads,
         } => start_exploration::validate(state, registry, resident, medkits, antirads),
+        Command::StartQuest {
+            ref quest,
+            ref team,
+            medkits,
+        } => start_quest::validate(state, registry, quest, team, medkits),
+        Command::QuestChoose { team, option } => {
+            quest_choose::validate(state, registry, team, option)
+        }
+        Command::AbandonQuest { team } => abandon_quest::validate(state, team),
+        Command::QuestUseMedkit { team, resident } => {
+            quest_use_medkit::validate(state, registry, team, resident)
+        }
         Command::RecallExplorer { resident } => recall_explorer::validate(state, resident),
         Command::ClearExpeditionReport { resident } => {
             clear_expedition_report::validate(state, resident)
@@ -347,6 +391,16 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
             medkits,
             antirads,
         } => start_exploration::execute(ctx, resident, medkits, antirads),
+        Command::StartQuest {
+            quest,
+            team,
+            medkits,
+        } => start_quest::execute(ctx, &quest, team, medkits),
+        Command::QuestChoose { team, option } => quest_choose::execute(ctx, team, option),
+        Command::AbandonQuest { team } => abandon_quest::execute(ctx, team),
+        Command::QuestUseMedkit { team, resident } => {
+            quest_use_medkit::execute(ctx, team, resident);
+        }
         Command::RecallExplorer { resident } => recall_explorer::execute(ctx, resident),
         Command::ClearExpeditionReport { resident } => {
             clear_expedition_report::execute(ctx, resident);

@@ -32,6 +32,7 @@ pub(crate) mod loot;
 pub(crate) mod morale;
 pub(crate) mod production;
 pub(crate) mod progression;
+pub(crate) mod quests;
 pub(crate) mod raids;
 mod recruitment;
 pub(crate) mod resident_factory;
@@ -90,6 +91,7 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
         combat::tick(ctx);
     }
     exploration::tick(ctx);
+    quests::tick(ctx);
     unlocks::tick(ctx);
 }
 

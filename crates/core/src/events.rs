@@ -236,6 +236,50 @@ pub enum SimEvent {
         /// The explorer.
         resident: crate::ids::ResidentId,
     },
+    /// A quest team left the shelter (GAME_RULES § 11.7).
+    QuestStarted {
+        /// The team.
+        team: crate::ids::TeamId,
+        /// Its quest.
+        quest: crate::ids::ContentId,
+    },
+    /// A team reached the quest room of index `room`.
+    QuestRoomReached {
+        /// The team.
+        team: crate::ids::TeamId,
+        /// Index of the room.
+        room: u32,
+    },
+    /// The dialogue of a team was settled with the option of index `option`.
+    QuestDialogueResolved {
+        /// The team.
+        team: crate::ids::TeamId,
+        /// Index of the option.
+        option: u32,
+        /// Outcome of its check; true without check.
+        success: bool,
+    },
+    /// A team came home with its quest done.
+    QuestCompleted {
+        /// The team, which no longer exists.
+        team: crate::ids::TeamId,
+        /// The quest.
+        quest: crate::ids::ContentId,
+    },
+    /// A team came home after turning back.
+    QuestAbandoned {
+        /// The team, which no longer exists.
+        team: crate::ids::TeamId,
+        /// The quest.
+        quest: crate::ids::ContentId,
+    },
+    /// Every member of a team fell: the quest is lost.
+    QuestFailed {
+        /// The team, which no longer exists.
+        team: crate::ids::TeamId,
+        /// The quest.
+        quest: crate::ids::ContentId,
+    },
     /// The fallen `resident` was revived for `cost` and waits at the entrance
     /// (GAME_RULES § 9.8).
     ResidentRevived {

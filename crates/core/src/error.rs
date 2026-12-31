@@ -684,6 +684,66 @@ pub enum CommandError {
         /// Resident.
         resident: crate::ids::ResidentId,
     },
+    /// No quest of this identifier in the packs.
+    #[error("unknown quest `{quest}`")]
+    UnknownQuest {
+        /// Identifier of the quest.
+        quest: crate::ids::ContentId,
+    },
+    /// The shelter has no office of the quests.
+    #[error("no quest office in the shelter")]
+    NoQuestOffice,
+    /// The quest cannot be started now.
+    #[error("quest `{quest}` is not available")]
+    QuestUnavailable {
+        /// Identifier of the quest.
+        quest: crate::ids::ContentId,
+    },
+    /// Every slot of the office has a team.
+    #[error("every quest team slot is used ({max})")]
+    QuestSlotsFull {
+        /// Number of slots.
+        max: u32,
+    },
+    /// The team is empty, too large, or has a resident twice.
+    #[error("the team must hold 1 to {max} different residents")]
+    InvalidTeam {
+        /// Largest team.
+        max: u32,
+    },
+    /// No quest team of this identifier.
+    #[error("unknown quest team {}", team.0)]
+    UnknownTeam {
+        /// Team asked.
+        team: crate::ids::TeamId,
+    },
+    /// The team is not waiting for a choice.
+    #[error("quest team {} has no dialogue in progress", team.0)]
+    NoDialogue {
+        /// Team.
+        team: crate::ids::TeamId,
+    },
+    /// The dialogue has no option of this index.
+    #[error("no option {option}")]
+    UnknownOption {
+        /// Index asked.
+        option: u32,
+    },
+    /// The team is already coming home.
+    #[error("quest team {} is already coming home", team.0)]
+    QuestReturning {
+        /// Team.
+        team: crate::ids::TeamId,
+    },
+    /// The resident is not a living member of the team.
+    #[error("resident {} is not in this team", resident.0)]
+    NotInTeam {
+        /// Resident.
+        resident: crate::ids::ResidentId,
+    },
+    /// The team has no medkit left.
+    #[error("the team has no medkit left")]
+    NoMedkitLeft,
     /// The resident is not exploring.
     #[error("resident {} is not exploring", resident.0)]
     NotExploring {
@@ -968,6 +1028,17 @@ impl CommandError {
             Self::ResidentIsChild { .. } => "resident_is_child",
             Self::ResidentPregnant { .. } => "resident_pregnant",
             Self::ResidentAway { .. } => "resident_away",
+            Self::UnknownQuest { .. } => "unknown_quest",
+            Self::NoQuestOffice => "no_quest_office",
+            Self::QuestUnavailable { .. } => "quest_unavailable",
+            Self::QuestSlotsFull { .. } => "quest_slots_full",
+            Self::InvalidTeam { .. } => "invalid_team",
+            Self::UnknownTeam { .. } => "unknown_team",
+            Self::NoDialogue { .. } => "no_dialogue",
+            Self::UnknownOption { .. } => "unknown_option",
+            Self::QuestReturning { .. } => "quest_returning",
+            Self::NotInTeam { .. } => "not_in_team",
+            Self::NoMedkitLeft => "no_medkit_left",
             Self::NotExploring { .. } => "not_exploring",
             Self::AlreadyReturning { .. } => "already_returning",
             Self::NoReport { .. } => "no_report",

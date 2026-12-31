@@ -25,5 +25,6 @@ expression: "serde_json::to_string_pretty(&report).unwrap()"
       ]
     }
   ],
-  "explorers_fallen": []
+  "explorers_fallen": [],
+  "quests": []
 }

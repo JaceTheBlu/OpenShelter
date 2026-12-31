@@ -44,6 +44,9 @@ pub fn is_quest_available(state: &GameState, registry: &Registry, id: &ContentId
     let (Some(quest), Some(level)) = (registry.quest(id), office_level(state, registry)) else {
         return false;
     };
+    if state.quest_teams.values().any(|team| &team.quest == id) {
+        return false;
+    }
     let requires = &quest.requires;
     let met = state.max_population_reached >= requires.population
         && level >= requires.office_level
@@ -128,10 +131,10 @@ mod tests {
         let mut sim = sim();
         build_office(&mut sim, 4).unwrap();
         // `talk` needs a population of 8, an office of level 2 and `first`.
-        assert_eq!(available(&sim), ["test:first"]);
+        assert_eq!(available(&sim), ["test:errand", "test:first"]);
         done(&mut sim, "test:first", Ms::ZERO);
         sim.state_mut().max_population_reached = 8;
-        assert_eq!(available(&sim), [] as [&str; 0]);
+        assert_eq!(available(&sim), ["test:errand"]);
         let room = sim
             .state()
             .rooms()
@@ -141,7 +144,7 @@ mod tests {
         sim.apply(Command::UpgradeRoom { room }).unwrap();
         // Level 2: two teams.
         assert_eq!(quest_slots(sim.state(), sim.registry()), 2);
-        assert_eq!(available(&sim), ["test:talk"]);
+        assert_eq!(available(&sim), ["test:errand", "test:talk"]);
     }
 
     #[test]
@@ -160,8 +163,8 @@ mod tests {
         // `talk` repeats after 8 h; done at 100 ms, due at 28 800 100 ms.
         done(&mut sim, "test:talk", Ms::from_millis(100));
         sim.state_mut().time = Ms::from_millis(28_800_000);
-        assert_eq!(available(&sim), [] as [&str; 0]);
+        assert_eq!(available(&sim), ["test:errand"]);
         sim.state_mut().time = Ms::from_millis(28_800_100);
-        assert_eq!(available(&sim), ["test:talk"]);
+        assert_eq!(available(&sim), ["test:errand", "test:talk"]);
     }
 }
