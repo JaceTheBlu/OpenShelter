@@ -744,6 +744,24 @@ pub enum CommandError {
     /// The team has no medkit left.
     #[error("the team has no medkit left")]
     NoMedkitLeft,
+    /// The team is not fighting.
+    #[error("quest team {} is not fighting", team.0)]
+    NotInCombat {
+        /// Team.
+        team: crate::ids::TeamId,
+    },
+    /// The fight has no living enemy of this index.
+    #[error("no living enemy {enemy}")]
+    UnknownEnemy {
+        /// Index asked.
+        enemy: u32,
+    },
+    /// The critical gauge is not full, or a critical attack is already armed.
+    #[error("resident {} has no critical attack ready", resident.0)]
+    CriticalNotReady {
+        /// Member.
+        resident: crate::ids::ResidentId,
+    },
     /// The resident is not exploring.
     #[error("resident {} is not exploring", resident.0)]
     NotExploring {
@@ -1039,6 +1057,9 @@ impl CommandError {
             Self::QuestReturning { .. } => "quest_returning",
             Self::NotInTeam { .. } => "not_in_team",
             Self::NoMedkitLeft => "no_medkit_left",
+            Self::NotInCombat { .. } => "not_in_combat",
+            Self::UnknownEnemy { .. } => "unknown_enemy",
+            Self::CriticalNotReady { .. } => "critical_not_ready",
             Self::NotExploring { .. } => "not_exploring",
             Self::AlreadyReturning { .. } => "already_returning",
             Self::NoReport { .. } => "no_report",

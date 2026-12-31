@@ -32,6 +32,7 @@ pub(crate) mod loot;
 pub(crate) mod morale;
 pub(crate) mod production;
 pub(crate) mod progression;
+pub(crate) mod quest_combat;
 pub(crate) mod quests;
 pub(crate) mod raids;
 mod recruitment;

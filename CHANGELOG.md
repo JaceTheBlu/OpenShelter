@@ -10,6 +10,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
 
 ### Ajouté
+- Combat de quête attaque par attaque, cible choisie et coup critique (T4.09).
 - Équipes de quête : départ, trajets, salles, dialogues, récompenses, abandon et trousses (T4.08).
 - Bureau des quêtes : limite de salles, quêtes disponibles et places d'équipe (T4.07).
 - Journal d'exploration : entrées en clés de localisation et valeurs, variantes tirées, taille maximale (T4.06).

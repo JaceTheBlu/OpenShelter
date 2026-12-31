@@ -14,7 +14,7 @@ use crate::model::{
     FallenPlace, Foe, ItemSource, LootBag, QuestCombat, QuestOutcome, QuestPhase, QuestRecord,
 };
 use crate::state::GameState;
-use crate::systems::{TickContext, loot, progression};
+use crate::systems::{TickContext, loot, progression, quest_combat};
 use crate::units::{Bp, Milli, Ms};
 
 /// Chance of a check when the aptitude equals the difficulty.
@@ -73,6 +73,7 @@ fn advance(ctx: &mut TickContext<'_>, id: TeamId) -> bool {
             };
             resolve(ctx, id, room, option, until);
         }
+        QuestPhase::Combat(_) => return quest_combat::play(ctx, id, quest),
         QuestPhase::Returning {
             arrives_at,
             outcome,
@@ -149,6 +150,7 @@ fn fight(
             foes.push(Foe {
                 enemy: enemy.id.clone(),
                 health: Milli::from_units(i64::from(enemy.health)),
+                next: at + enemy.attack_interval,
             });
         }
     }
@@ -160,6 +162,8 @@ fn fight(
         room,
         foes,
         since: at,
+        fighters: quest_combat::fighters(ctx.state, registry, id, at),
+        target: None,
     };
     set_phase(ctx.state, id, QuestPhase::Combat(combat));
 }

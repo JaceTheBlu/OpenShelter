@@ -115,6 +115,14 @@ fn equipment_command() -> impl Strategy<Value = Command> {
             team: TeamId(team),
             option,
         }),
+        (1..80_u32, 0..4_u32).prop_map(|(team, enemy)| Command::QuestTarget {
+            team: TeamId(team),
+            enemy,
+        }),
+        (1..80_u32, 1..12_u32).prop_map(|(team, resident)| Command::QuestCritical {
+            team: TeamId(team),
+            resident: ResidentId(resident),
+        }),
         (1..80_u32).prop_map(|team| Command::AbandonQuest { team: TeamId(team) }),
         (1..80_u32, 1..12_u32).prop_map(|(team, resident)| Command::QuestUseMedkit {
             team: TeamId(team),

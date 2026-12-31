@@ -180,6 +180,7 @@ mod tests {
     use openshelter_core::error::CommandError;
     use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId, TeamId};
     use openshelter_core::model::{ArrivalSource, EquipSlot, ItemSource, ScrapReason};
+    use openshelter_core::units::Bp;
     use serde_json::json;
 
     use super::*;
@@ -220,6 +221,8 @@ mod tests {
             Command::QuestChoose { .. } => "quest_choose",
             Command::AbandonQuest { .. } => "abandon_quest",
             Command::QuestUseMedkit { .. } => "quest_use_medkit",
+            Command::QuestTarget { .. } => "quest_target",
+            Command::QuestCritical { .. } => "quest_critical",
             Command::ClearExpeditionReport { .. } => "clear_expedition_report",
             Command::SetRoomTheme { .. } => "set_room_theme",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
@@ -294,6 +297,20 @@ mod tests {
             (
                 json!({"type": "abandon_quest", "team": 9}),
                 Command::AbandonQuest { team: TeamId(9) },
+            ),
+            (
+                json!({"type": "quest_target", "team": 9, "enemy": 1}),
+                Command::QuestTarget {
+                    team: TeamId(9),
+                    enemy: 1,
+                },
+            ),
+            (
+                json!({"type": "quest_critical", "team": 9, "resident": 3}),
+                Command::QuestCritical {
+                    team: TeamId(9),
+                    resident: ResidentId(3),
+                },
             ),
             (
                 json!({"type": "quest_use_medkit", "team": 9, "resident": 3}),
@@ -851,6 +868,31 @@ mod tests {
                 json!({"type": "exploration_started", "resident": 3}),
             ),
             (
+                SimEvent::CombatEnded {
+                    team: TeamId(9),
+                    victory: true,
+                    enemies: 2,
+                },
+                json!({"type": "combat_ended", "team": 9, "victory": true, "enemies": 2}),
+            ),
+            (
+                SimEvent::CriticalReady {
+                    team: TeamId(9),
+                    resident: ResidentId(3),
+                },
+                json!({"type": "critical_ready", "team": 9, "resident": 3}),
+            ),
+            (
+                SimEvent::CriticalArmed {
+                    team: TeamId(9),
+                    resident: ResidentId(3),
+                    multiplier: Bp::from_bp(22_500),
+                    perfect: false,
+                },
+                json!({"type": "critical_armed", "team": 9, "resident": 3,
+                       "multiplier": 22500, "perfect": false}),
+            ),
+            (
                 SimEvent::QuestStarted {
                     team: TeamId(9),
                     quest: id("test:errand"),
@@ -935,7 +977,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 56;
+    const EVENT_TYPES: usize = 59;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -972,6 +1014,9 @@ mod tests {
             SimEvent::ExplorerRecalled { .. } => "explorer_recalled",
             SimEvent::ExplorerReturned { .. } => "explorer_returned",
             SimEvent::QuestStarted { .. } => "quest_started",
+            SimEvent::CombatEnded { .. } => "combat_ended",
+            SimEvent::CriticalReady { .. } => "critical_ready",
+            SimEvent::CriticalArmed { .. } => "critical_armed",
             SimEvent::QuestRoomReached { .. } => "quest_room_reached",
             SimEvent::QuestDialogueResolved { .. } => "quest_dialogue_resolved",
             SimEvent::QuestCompleted { .. } => "quest_completed",
@@ -1070,6 +1115,9 @@ mod tests {
             CommandError::QuestReturning { .. } => "quest_returning",
             CommandError::NotInTeam { .. } => "not_in_team",
             CommandError::NoMedkitLeft => "no_medkit_left",
+            CommandError::NotInCombat { .. } => "not_in_combat",
+            CommandError::UnknownEnemy { .. } => "unknown_enemy",
+            CommandError::CriticalNotReady { .. } => "critical_not_ready",
             CommandError::NotExploring { .. } => "not_exploring",
             CommandError::AlreadyReturning { .. } => "already_returning",
             CommandError::NoReport { .. } => "no_report",
@@ -1160,6 +1208,9 @@ mod tests {
             CommandError::QuestReturning { team },
             CommandError::NotInTeam { resident },
             CommandError::NoMedkitLeft,
+            CommandError::NotInCombat { team },
+            CommandError::UnknownEnemy { enemy: 2 },
+            CommandError::CriticalNotReady { resident },
             CommandError::RoomLimitReached {
                 def: id("test:office"),
                 max: 1,

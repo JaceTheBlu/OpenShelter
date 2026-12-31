@@ -259,6 +259,33 @@ pub enum SimEvent {
         /// Outcome of its check; true without check.
         success: bool,
     },
+    /// The fight of a team ended.
+    CombatEnded {
+        /// The team.
+        team: crate::ids::TeamId,
+        /// True if every enemy fell.
+        victory: bool,
+        /// Number of enemies of the fight.
+        enemies: u32,
+    },
+    /// The critical gauge of a member is full.
+    CriticalReady {
+        /// The team.
+        team: crate::ids::TeamId,
+        /// The member.
+        resident: crate::ids::ResidentId,
+    },
+    /// A critical attack is armed for the next attack of the member.
+    CriticalArmed {
+        /// The team.
+        team: crate::ids::TeamId,
+        /// The member.
+        resident: crate::ids::ResidentId,
+        /// Multiplier of the damage.
+        multiplier: crate::units::Bp,
+        /// True if the timing was perfect.
+        perfect: bool,
+    },
     /// A team came home with its quest done.
     QuestCompleted {
         /// The team, which no longer exists.

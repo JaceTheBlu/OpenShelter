@@ -21,7 +21,10 @@ pub use display::{
     incident_max_health, is_room_buildable, medkit_preview, resident_max_health, resident_rarity,
     revive_cost, room_build_options, swap_preview, training_status, xp_progress,
 };
-pub use quests::{available_quests, is_quest_available, quest_record, quest_slots};
+pub use quests::{
+    CriticalWindow, available_quests, critical_window, is_quest_available, quest_record,
+    quest_slots,
+};
 
 /// Cost of the next room of type `def` (GAME_RULES § 1.4):
 /// `build_cost_base + build_cost_step × modules of this type already built`.

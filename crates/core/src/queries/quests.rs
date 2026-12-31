@@ -1,9 +1,10 @@
 //! Queries of the quests (GAME_RULES § 11.7).
 
 use crate::data::Registry;
-use crate::ids::ContentId;
-use crate::model::QuestRecord;
+use crate::ids::{ContentId, ResidentId, TeamId};
+use crate::model::{QuestPhase, QuestRecord};
 use crate::state::GameState;
+use crate::units::Ms;
 
 /// Teams that can be on a quest at the same time: the slots of the offices at their level;
 /// 0 without office.
@@ -74,13 +75,48 @@ pub fn available_quests<'a>(state: &GameState, registry: &'a Registry) -> Vec<&'
         .collect()
 }
 
+/// The critical indicator of a member whose gauge is full (GAME_RULES § 11.8): its
+/// phase at `now` is `(now − ready_at) mod cycle`, best at half the cycle.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CriticalWindow {
+    /// Game time the gauge filled.
+    pub ready_at: Ms,
+    /// Duration of a turn of the indicator.
+    pub cycle: Ms,
+    /// Distance to half the cycle within which the timing is perfect.
+    pub perfect: Ms,
+}
+
+/// The critical indicator of `resident` in `team`; `None` while it cannot strike.
+#[must_use]
+pub fn critical_window(
+    state: &GameState,
+    registry: &Registry,
+    team: TeamId,
+    resident: ResidentId,
+) -> Option<CriticalWindow> {
+    let rules = registry.rules().quests.as_ref()?;
+    let QuestPhase::Combat(combat) = state.quest_team(team)?.phase() else {
+        return None;
+    };
+    state.resident(resident)?;
+    let fighter = combat
+        .fighters()
+        .iter()
+        .find(|f| f.resident() == resident)?;
+    Some(CriticalWindow {
+        ready_at: fighter.ready_at()?,
+        cycle: rules.crit_cycle,
+        perfect: rules.crit_perfect,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::Command;
     use crate::simulation::Simulation;
     use crate::test_support::{fixture_sim, id, units};
-    use crate::units::Ms;
 
     fn sim() -> Simulation {
         let mut sim = fixture_sim("test_minimal");

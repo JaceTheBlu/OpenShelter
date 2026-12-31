@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ids::{ContentId, ResidentId, TeamId};
 use crate::model::LootBag;
-use crate::units::{Milli, Ms};
+use crate::units::{Bp, Milli, Ms};
 
 /// How a quest team comes back.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -23,6 +23,8 @@ pub struct Foe {
     pub(crate) enemy: ContentId,
     /// Health left, in milli-points.
     pub(crate) health: Milli,
+    /// Game time of the next attack.
+    pub(crate) next: Ms,
 }
 
 impl Foe {
@@ -37,6 +39,59 @@ impl Foe {
     pub const fn health(&self) -> Milli {
         self.health
     }
+
+    /// Game time of the next attack.
+    #[must_use]
+    pub const fn next_attack(&self) -> Ms {
+        self.next
+    }
+}
+
+/// What a member of a team has in a fight.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Fighter {
+    pub(crate) resident: ResidentId,
+    /// Game time of the next attack.
+    pub(crate) next: Ms,
+    /// Critical gauge, full at 10 000.
+    pub(crate) gauge: Bp,
+    /// Game time the gauge filled; `None` while it is not full.
+    pub(crate) ready_at: Option<Ms>,
+    /// Multiplier of the critical attack armed for the next attack.
+    pub(crate) armed: Option<Bp>,
+}
+
+impl Fighter {
+    /// The member.
+    #[must_use]
+    pub const fn resident(&self) -> ResidentId {
+        self.resident
+    }
+
+    /// Game time of the next attack.
+    #[must_use]
+    pub const fn next_attack(&self) -> Ms {
+        self.next
+    }
+
+    /// Critical gauge, full at 10 000.
+    #[must_use]
+    pub const fn gauge(&self) -> Bp {
+        self.gauge
+    }
+
+    /// Game time the gauge filled; `None` while it is not full.
+    #[must_use]
+    pub const fn ready_at(&self) -> Option<Ms> {
+        self.ready_at
+    }
+
+    /// Multiplier armed for the next attack.
+    #[must_use]
+    pub const fn armed(&self) -> Option<Bp> {
+        self.armed
+    }
 }
 
 /// The fight in progress in a quest room.
@@ -49,6 +104,10 @@ pub struct QuestCombat {
     pub(crate) foes: Vec<Foe>,
     /// Game time the fight started.
     pub(crate) since: Ms,
+    /// Members in the order of their places.
+    pub(crate) fighters: Vec<Fighter>,
+    /// Enemy the members aim at, by index; `None`: the first alive.
+    pub(crate) target: Option<u32>,
 }
 
 impl QuestCombat {
@@ -68,6 +127,18 @@ impl QuestCombat {
     #[must_use]
     pub const fn since(&self) -> Ms {
         self.since
+    }
+
+    /// Members in the order of their places.
+    #[must_use]
+    pub fn fighters(&self) -> &[Fighter] {
+        &self.fighters
+    }
+
+    /// Enemy the members aim at; `None`: the first alive.
+    #[must_use]
+    pub const fn target(&self) -> Option<u32> {
+        self.target
     }
 }
 

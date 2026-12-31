@@ -26,6 +26,8 @@ mod equip_item;
 mod evict_resident;
 mod merge;
 mod quest_choose;
+pub(crate) mod quest_critical;
+mod quest_target;
 mod quest_use_medkit;
 mod recall_explorer;
 mod rename_resident;
@@ -236,6 +238,20 @@ pub enum Command {
         /// Member healed.
         resident: ResidentId,
     },
+    /// Aims the members of `team` at the enemy of index `enemy` (GAME_RULES § 11.8).
+    QuestTarget {
+        /// Team.
+        team: TeamId,
+        /// Index of the enemy.
+        enemy: u32,
+    },
+    /// Arms the critical attack of `resident`, its strength set by the timing.
+    QuestCritical {
+        /// Team.
+        team: TeamId,
+        /// Member.
+        resident: ResidentId,
+    },
     /// Test only: the shelter receives an item of type `def` (GAME_RULES § 10.2).
     #[cfg(any(test, feature = "test-support"))]
     TestGiveItem {
@@ -336,6 +352,10 @@ pub(crate) fn validate(
         Command::QuestUseMedkit { team, resident } => {
             quest_use_medkit::validate(state, registry, team, resident)
         }
+        Command::QuestTarget { team, enemy } => quest_target::validate(state, team, enemy),
+        Command::QuestCritical { team, resident } => {
+            quest_critical::validate(state, team, resident)
+        }
         Command::RecallExplorer { resident } => recall_explorer::validate(state, resident),
         Command::ClearExpeditionReport { resident } => {
             clear_expedition_report::validate(state, resident)
@@ -400,6 +420,10 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::AbandonQuest { team } => abandon_quest::execute(ctx, team),
         Command::QuestUseMedkit { team, resident } => {
             quest_use_medkit::execute(ctx, team, resident);
+        }
+        Command::QuestTarget { team, enemy } => quest_target::execute(ctx, team, enemy),
+        Command::QuestCritical { team, resident } => {
+            quest_critical::execute(ctx, team, resident);
         }
         Command::RecallExplorer { resident } => recall_explorer::execute(ctx, resident),
         Command::ClearExpeditionReport { resident } => {
