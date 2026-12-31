@@ -5,6 +5,7 @@
 
 use crate::commands::{assign_resident, build_elevator, build_room, collect, swap_resident};
 use crate::data::Registry;
+use crate::data::defs::RarityDef;
 use crate::data::defs::RoomCategory;
 use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::{Cell, RoomState};
@@ -237,6 +238,21 @@ pub fn resident_max_health(
         registry,
         state.resident(resident)?,
     ))
+}
+
+/// Rarity of `resident`, the default one if it has none (GAME_RULES § 9.2). `None` for an
+/// unknown resident or without `rarities.json`.
+#[must_use]
+pub fn resident_rarity<'a>(
+    state: &GameState,
+    registry: &'a Registry,
+    resident: ResidentId,
+) -> Option<&'a RarityDef> {
+    state
+        .resident(resident)?
+        .rarity()
+        .and_then(|id| registry.rarity(id))
+        .or_else(|| registry.default_rarity())
 }
 
 /// Experience of a resident toward its next level (GAME_RULES § 9.1).

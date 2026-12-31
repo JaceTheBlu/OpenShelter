@@ -57,6 +57,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Clic ou toucher sur une salle : la caméra centre et zoome la salle à côté de son panneau (animation courte), puis revient à la vue d'avant à la fermeture du panneau (T1.34).
 - Format des données de la phase 2 : `rarities.json`, champs de salle `training` et `recruitment`, objets `progression`, `family`, `recruitment`, `healing` et `revive` de `rules`, tous facultatifs, avec leurs règles de validation (T2.01).
 - Expérience et niveaux : chaque niveau augmente la santé maximale selon l'endurance et soigne le résident ; événement `resident_leveled_up`, requête `xp_progress` (T2.02).
+- Rareté des résidents (`rarities.json`) : aptitudes tirées dans la plage de la rareté, événement `resident_arrived`, requête `resident_rarity` ; la population de départ a la rareté par défaut sans tirage (T2.03).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).

@@ -149,6 +149,13 @@ pub enum SimEvent {
         /// Room type.
         def: crate::ids::ContentId,
     },
+    /// `resident` joined the shelter and waits at the entrance (GAME_RULES § 9.0).
+    ResidentArrived {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+        /// Where it comes from.
+        source: crate::model::ArrivalSource,
+    },
     /// `resident` reached `level` and was healed (GAME_RULES § 9.1).
     ResidentLeveledUp {
         /// The resident.

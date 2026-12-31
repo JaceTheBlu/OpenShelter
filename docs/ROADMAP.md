@@ -327,7 +327,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.00 | Spécifier les règles de la phase 2 (`GAME_RULES.md` § 9) [CONCEPTION] | phase 1 | done |
 | T2.01 | Format des données de la phase 2 (`rarities.json`, `training`, `recruitment`, objets de `rules`) | T2.00, T1.29 | done |
 | T2.02 | Expérience, niveaux, santé par niveau | T2.01 | done |
-| T2.03 | Rareté et génération selon la source | T2.01 | todo |
+| T2.03 | Rareté et génération selon la source | T2.01 | done |
 | T2.04 | Salles d'entraînement | T2.02 | todo |
 | T2.05 | Étapes de la vie, parenté, rapprochement et lien | T2.03 | todo |
 | T2.06 | Grossesse, naissance, enfance | T2.05 | todo |
@@ -357,6 +357,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.03 — Rareté et génération selon la source
 - **Fichiers :** `systems/resident_factory.rs` (`arrive`, `ArrivalSource`), `model/resident.rs` (`rarity`) + tests.
 - **Acceptation :** § 9.2 et § 9.0 (« arrivée ») ; ordre des tirages (rareté puis § 3.2) ; la population de départ ne tire pas de rareté : le hash d'une nouvelle partie de `test_minimal` est inchangé (test qui compare à la valeur de la phase 1) ; arrivée refusée sans place ; population maximale atteinte mise à jour ; événement `ResidentArrived` ; requête `resident_rarity` (rareté par défaut pour `None`) ; sans `rarities.json`, aptitudes de 1 à 3.
+- **Réalisé :** `resident_factory::arrive` et `pick_rarity` (tirage par rang croissant), `ArrivalSource` (défini dans `model/resident.rs`, public pour les événements), `Resident::rarity`, événement `ResidentArrived`, requête `resident_rarity`. La population de départ garde `None` (Q-070).
 
 ### T2.04 — Salles d'entraînement
 - **Fichiers :** `systems/training.rs` (nouveau, emplacement 7), `model/resident.rs` (`training_elapsed`), `commands/assign_resident.rs` (remise à 0) + tests.

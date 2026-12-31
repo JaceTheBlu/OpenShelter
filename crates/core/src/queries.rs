@@ -16,7 +16,7 @@ pub use display::{
     AptitudeFit, AssignmentOption, BuildOptions, CollectPreview, CycleStatus, SwapPreview,
     XpProgress, aptitude_fit, assignment_options, collect_preview, cycle_preview, cycle_status,
     door_max_health, elevator_build_options, incident_max_health, is_room_buildable,
-    resident_max_health, room_build_options, swap_preview, xp_progress,
+    resident_max_health, resident_rarity, room_build_options, swap_preview, xp_progress,
 };
 
 /// Cost of the next room of type `def` (GAME_RULES § 1.4):

@@ -141,6 +141,9 @@ impl GameState {
             resident
                 .aptitudes
                 .share_ids(|id| registry.aptitude(id).map(|def| &def.id));
+            if let Some(def) = resident.rarity.as_ref().and_then(|id| registry.rarity(id)) {
+                resident.rarity = Some(def.id.clone());
+            }
         }
         for room in self.rooms.values_mut() {
             if let Some(def) = registry.room(&room.def) {

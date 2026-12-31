@@ -46,6 +46,23 @@ pub struct Resident {
     /// Maximum health gained by the levels, in milli-points (GAME_RULES § 9.1).
     #[serde(default, skip_serializing_if = "is_default")]
     pub(crate) health_gained: Milli,
+    /// Rarity; `None` is the default rarity of the packs (GAME_RULES § 9.2).
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub(crate) rarity: Option<ContentId>,
+}
+
+/// Where a new resident comes from (GAME_RULES § 9.0).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ArrivalSource {
+    /// Born in the shelter.
+    Birth,
+    /// Called by the radio.
+    Radio,
+    /// Came to the door by themselves.
+    Wanderer,
+    /// Found in a crate.
+    Crate,
 }
 
 /// True for the default value of a field added after phase 1: such a field is not written,
@@ -191,6 +208,13 @@ impl Resident {
     #[must_use]
     pub const fn xp(&self) -> u32 {
         self.xp
+    }
+
+    /// Rarity drawn at the arrival; `None` is the default rarity
+    /// ([`crate::queries::resident_rarity`]).
+    #[must_use]
+    pub const fn rarity(&self) -> Option<&ContentId> {
+        self.rarity.as_ref()
     }
 
     /// Maximum health gained by the levels, in milli-points.

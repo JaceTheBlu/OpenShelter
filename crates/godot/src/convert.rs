@@ -178,6 +178,7 @@ fn malformed(message: &str) -> BridgeError {
 #[cfg(test)]
 mod tests {
     use openshelter_core::ids::{ContentId, ElevatorId, ResidentId, RoomId};
+    use openshelter_core::model::ArrivalSource;
     use serde_json::json;
 
     use super::*;
@@ -458,6 +459,13 @@ mod tests {
                 json!({"type": "room_unlocked", "def": "test:storage"}),
             ),
             (
+                SimEvent::ResidentArrived {
+                    resident: ResidentId(3),
+                    source: ArrivalSource::Birth,
+                },
+                json!({"type": "resident_arrived", "resident": 3, "source": "birth"}),
+            ),
+            (
                 SimEvent::ResidentLeveledUp {
                     resident: ResidentId(3),
                     level: 2,
@@ -504,7 +512,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 24;
+    const EVENT_TYPES: usize = 25;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -527,6 +535,7 @@ mod tests {
             SimEvent::RaidersMoved { .. } => "raiders_moved",
             SimEvent::CurrencyStolen { .. } => "currency_stolen",
             SimEvent::RoomUnlocked { .. } => "room_unlocked",
+            SimEvent::ResidentArrived { .. } => "resident_arrived",
             SimEvent::ResidentLeveledUp { .. } => "resident_leveled_up",
             SimEvent::ResidentDied { .. } => "resident_died",
             SimEvent::RoomDisabled { .. } => "room_disabled",

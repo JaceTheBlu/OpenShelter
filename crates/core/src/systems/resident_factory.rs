@@ -1,15 +1,19 @@
-//! Creation of new residents (GAME_RULES § 3.2, phase 1: common residents only).
+//! Creation of new residents (GAME_RULES § 3.2, § 9.0 for the arrivals, § 9.2 for the
+//! rarities).
+
+use std::collections::BTreeMap;
 
 use crate::data::Registry;
-use crate::ids::ResidentId;
-use crate::model::{AptitudeValues, Resident, Sex};
+use crate::events::SimEvent;
+use crate::ids::{ContentId, ResidentId};
+use crate::model::{AptitudeValues, ArrivalSource, Resident, Sex};
 use crate::rng::SimRng;
 use crate::state::GameState;
 use crate::units::Milli;
 
-/// Lowest base value of an aptitude of a common resident (GAME_RULES § 3.2).
+/// Lowest base value of an aptitude without rarities (GAME_RULES § 3.2).
 const COMMON_APTITUDE_MIN: u32 = 1;
-/// Highest base value of an aptitude of a common resident (GAME_RULES § 3.2).
+/// Highest base value of an aptitude without rarities (GAME_RULES § 3.2).
 const COMMON_APTITUDE_MAX: u32 = 3;
 /// Level of a new resident (GAME_RULES § 3.2).
 const STARTING_LEVEL: u8 = 1;
@@ -21,16 +25,67 @@ const SEXES: [Sex; 2] = [Sex::Female, Sex::Male];
 /// Creates `rules.starting_population` residents, all waiting in the entrance.
 pub(crate) fn populate(state: &mut GameState, registry: &Registry, rng: &mut SimRng) {
     for _ in 0..registry.rules().starting_population {
-        create(state, registry, rng);
+        // No draw of rarity: the starting population has the default one (§ 9.2).
+        create(state, registry, rng, None);
     }
 }
 
-/// Creates one common resident and adds it to the shelter.
+/// Brings a new resident in (GAME_RULES § 9.0): without a free place nothing happens and
+/// nothing is drawn; otherwise the resident waits at the entrance and `ResidentArrived` is
+/// emitted. The highest population reached follows.
+///
+/// `rarity` is fixed by the source, drawn beforehand with [`pick_rarity`] when it is random.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "called by the births of T2.06, same phase")
+)]
+pub(crate) fn arrive(
+    state: &mut GameState,
+    registry: &Registry,
+    rng: &mut SimRng,
+    events: &mut Vec<SimEvent>,
+    source: ArrivalSource,
+    rarity: Option<ContentId>,
+) -> Option<ResidentId> {
+    if state.population() >= state.population_capacity() {
+        return None;
+    }
+    let resident = create(state, registry, rng, rarity);
+    events.push(SimEvent::ResidentArrived { resident, source });
+    Some(resident)
+}
+
+/// Draws a rarity from `weights`, the rarities taken by increasing rank (GAME_RULES § 9.2).
+/// `None`, without a draw, if no rarity of the packs has a weight.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "used by the births of T2.06, same phase")
+)]
+pub(crate) fn pick_rarity(
+    registry: &Registry,
+    rng: &mut SimRng,
+    weights: &BTreeMap<ContentId, u32>,
+) -> Option<ContentId> {
+    let (ids, weights): (Vec<&ContentId>, Vec<u32>) = registry
+        .rarities()
+        .map(|def| (&def.id, weights.get(&def.id).copied().unwrap_or(0)))
+        .unzip();
+    let index = rng.pick_weighted(&weights)?;
+    ids.get(index).map(|id| (*id).clone())
+}
+
+/// Creates one resident of `rarity` and adds it to the shelter.
 ///
 /// Draws, in this order: the sex (50/50), the first name in the list of that sex, the last
-/// name, then each aptitude in identifier order, uniformly between 1 and 3 (kept within
-/// the bounds of `aptitudes.json`). An empty name list gives an empty name.
-pub(crate) fn create(state: &mut GameState, registry: &Registry, rng: &mut SimRng) -> ResidentId {
+/// name, then each aptitude in identifier order, uniformly in the range of the rarity (the
+/// default one for `None`), or between 1 and 3 without rarities, kept within the bounds of
+/// `aptitudes.json`. An empty name list gives an empty name.
+fn create(
+    state: &mut GameState,
+    registry: &Registry,
+    rng: &mut SimRng,
+    rarity: Option<ContentId>,
+) -> ResidentId {
     let sex = rng.pick(&SEXES).copied().unwrap_or(Sex::Female);
     let names = registry.names();
     let first_names = match sex {
@@ -39,13 +94,17 @@ pub(crate) fn create(state: &mut GameState, registry: &Registry, rng: &mut SimRn
     };
     let first_name = rng.pick(first_names).cloned().unwrap_or_default();
     let last_name = rng.pick(&names.last).cloned().unwrap_or_default();
-    let (low, high) =
-        registry
-            .aptitude_bounds()
-            .map_or((COMMON_APTITUDE_MIN, COMMON_APTITUDE_MAX), |bounds| {
-                let low = COMMON_APTITUDE_MIN.max(bounds.base_min);
-                (low, COMMON_APTITUDE_MAX.min(bounds.base_max).max(low))
-            });
+    let (min, max) = rarity
+        .as_ref()
+        .and_then(|id| registry.rarity(id))
+        .or_else(|| registry.default_rarity())
+        .map_or((COMMON_APTITUDE_MIN, COMMON_APTITUDE_MAX), |def| {
+            (def.aptitude_min, def.aptitude_max)
+        });
+    let (low, high) = registry.aptitude_bounds().map_or((min, max), |bounds| {
+        let low = min.max(bounds.base_min);
+        (low, max.min(bounds.base_max).max(low))
+    });
     let aptitudes: AptitudeValues = registry
         .aptitudes()
         .map(|aptitude| (aptitude.id.clone(), draw(rng, low, high)))
@@ -64,6 +123,7 @@ pub(crate) fn create(state: &mut GameState, registry: &Registry, rng: &mut SimRn
         radiation: Milli::ZERO,
         room: None,
         health_gained: Milli::ZERO,
+        rarity,
     };
     state.add_resident(resident);
     id
@@ -78,6 +138,8 @@ fn draw(rng: &mut SimRng, low: u32, high: u32) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::queries::resident_rarity;
+    use crate::simulation::Simulation;
     use crate::test_support::{FIXTURE_SEED, fixture_registry, fixture_sim, id, units};
 
     #[test]
@@ -141,7 +203,7 @@ mod tests {
         let registry = fixture_registry("test_minimal");
         let mut state = GameState::new(&registry).unwrap();
         let mut rng = SimRng::from_seed(FIXTURE_SEED);
-        let resident = create(&mut state, &registry, &mut rng);
+        let resident = create(&mut state, &registry, &mut rng, None);
         // Same draws, replayed in the documented order: sex, first name, last name,
         // then one value in [1, 3] per aptitude in identifier order.
         let mut replay = SimRng::from_seed(FIXTURE_SEED);
@@ -163,5 +225,121 @@ mod tests {
             .collect();
         assert_eq!(values, expected);
         assert_eq!(resident.base_aptitude(&id("test:unknown")), 0);
+    }
+
+    /// Hash of a new game of `test_minimal` with seed 42, computed with the code of
+    /// phase 1 (before rarities and every other field of phase 2).
+    const PHASE_ONE_HASH: u64 = 0x572d_973e_a9e6_7476;
+
+    #[test]
+    fn a_new_game_draws_no_rarity_and_keeps_its_phase_one_hash() {
+        let sim = fixture_sim("test_minimal");
+        assert_eq!(sim.state().hash(), PHASE_ONE_HASH);
+        for resident in sim.state().residents() {
+            assert_eq!(resident.rarity(), None);
+            let rarity = resident_rarity(sim.state(), sim.registry(), resident.id()).unwrap();
+            assert_eq!(rarity.id, id("test:common"));
+        }
+        assert_eq!(
+            resident_rarity(sim.state(), sim.registry(), ResidentId(99)),
+            None
+        );
+    }
+
+    #[test]
+    fn without_rarities_aptitudes_are_between_1_and_3() {
+        let registry = fixture_registry("valid_single");
+        let mut state = GameState::new(&registry).unwrap();
+        let mut rng = SimRng::from_seed(FIXTURE_SEED);
+        for _ in 0..8 {
+            create(&mut state, &registry, &mut rng, None);
+        }
+        for resident in state.residents() {
+            assert!(resident.aptitudes.values().all(|v| (1..=3).contains(v)));
+            assert_eq!(resident.rarity(), None);
+        }
+        let weights = BTreeMap::from([(id("test:rare"), 1)]);
+        let before = rng.clone();
+        assert_eq!(pick_rarity(&registry, &mut rng, &weights), None);
+        assert_eq!(rng, before);
+    }
+
+    #[test]
+    fn rarities_are_drawn_by_increasing_rank() {
+        let registry = fixture_registry("test_minimal");
+        // By rank: common, rare, legendary (identifier order would put legendary before
+        // rare).
+        let weights = BTreeMap::from([
+            (id("test:common"), 1),
+            (id("test:rare"), 2),
+            (id("test:legendary"), 3),
+        ]);
+        let ranked = [id("test:common"), id("test:rare"), id("test:legendary")];
+        let mut rng = SimRng::from_seed(FIXTURE_SEED);
+        let mut replay = SimRng::from_seed(FIXTURE_SEED);
+        for _ in 0..100 {
+            let index = replay.pick_weighted(&[1, 2, 3]).unwrap();
+            assert_eq!(
+                pick_rarity(&registry, &mut rng, &weights).as_ref(),
+                Some(&ranked[index])
+            );
+        }
+    }
+
+    #[test]
+    fn an_arrival_has_the_aptitudes_of_its_rarity_and_waits_at_the_entrance() {
+        let mut sim = fixture_sim("test_minimal");
+        let registry = sim.registry().clone();
+        let mut rng = SimRng::from_seed(FIXTURE_SEED);
+        let mut events = Vec::new();
+        // Population 6, capacity 8.
+        let resident = arrive(
+            sim.state_mut(),
+            &registry,
+            &mut rng,
+            &mut events,
+            ArrivalSource::Radio,
+            Some(id("test:legendary")),
+        )
+        .unwrap();
+        assert_eq!(
+            events,
+            [SimEvent::ResidentArrived {
+                resident,
+                source: ArrivalSource::Radio
+            }]
+        );
+        assert_eq!(sim.state().max_population_reached(), 7);
+        let person = sim.state().resident(resident).unwrap();
+        assert_eq!(person.room(), None);
+        assert!(person.aptitudes.values().all(|v| (5..=9).contains(v)));
+        assert_eq!(person.rarity(), Some(&id("test:legendary")));
+        let rarity = resident_rarity(sim.state(), &registry, resident).unwrap();
+        assert_eq!(rarity.rank, 2);
+    }
+
+    #[test]
+    fn an_arrival_without_a_free_place_is_refused_without_a_draw() {
+        let mut sim = fixture_sim("test_minimal");
+        let registry = sim.registry().clone();
+        let mut rng = SimRng::from_seed(FIXTURE_SEED);
+        let mut events = Vec::new();
+        let mut enter = |sim: &mut Simulation, rng: &mut SimRng| {
+            arrive(
+                sim.state_mut(),
+                &registry,
+                rng,
+                &mut events,
+                ArrivalSource::Wanderer,
+                None,
+            )
+        };
+        assert!(enter(&mut sim, &mut rng).is_some());
+        assert!(enter(&mut sim, &mut rng).is_some());
+        let before = rng.clone();
+        assert_eq!(enter(&mut sim, &mut rng), None);
+        assert_eq!(rng, before);
+        assert_eq!(sim.state().population(), 8);
+        assert_eq!(events.len(), 2);
     }
 }
