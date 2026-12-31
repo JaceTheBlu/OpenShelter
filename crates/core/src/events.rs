@@ -166,6 +166,15 @@ pub enum SimEvent {
         /// New base value.
         value: u32,
     },
+    /// The courtship of `room` ended: `female` and `male` are a couple (GAME_RULES § 9.4).
+    CoupleFormed {
+        /// Housing room.
+        room: crate::ids::RoomId,
+        /// The woman.
+        female: crate::ids::ResidentId,
+        /// The man.
+        male: crate::ids::ResidentId,
+    },
     /// `resident` reached `level` and was healed (GAME_RULES § 9.1).
     ResidentLeveledUp {
         /// The resident.

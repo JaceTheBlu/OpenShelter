@@ -6,6 +6,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::data::defs::AptitudeBounds;
 use crate::ids::{ContentId, ResidentId, RoomId};
+use crate::model::{Bond, Stage};
 use crate::units::{Bp, Milli, Ms};
 
 /// Morale factor of a resident at morale 0 (GAME_RULES § 3.4: `0.5 + morale / 200`).
@@ -52,6 +53,15 @@ pub struct Resident {
     /// Advance toward the next point of the aptitude trained (GAME_RULES § 9.3).
     #[serde(default, skip_serializing_if = "is_default")]
     pub(crate) training_elapsed: Ms,
+    /// Adult or child (GAME_RULES § 9.4).
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub(crate) stage: Stage,
+    /// Mother and father of a resident born in the shelter.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub(crate) parents: Option<(ResidentId, ResidentId)>,
+    /// Bond of the couple in progress.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub(crate) bond: Option<Bond>,
 }
 
 /// Where a new resident comes from (GAME_RULES § 9.0).
@@ -217,6 +227,37 @@ impl Resident {
     #[must_use]
     pub const fn rarity(&self) -> Option<&ContentId> {
         self.rarity.as_ref()
+    }
+
+    /// Stage of life.
+    #[must_use]
+    pub const fn stage(&self) -> Stage {
+        self.stage
+    }
+
+    /// True for an adult: only adults work, train, fight and gain experience.
+    #[must_use]
+    pub const fn is_adult(&self) -> bool {
+        matches!(self.stage, Stage::Adult)
+    }
+
+    /// Mother and father, for a resident born in the shelter.
+    #[must_use]
+    pub const fn parents(&self) -> Option<(ResidentId, ResidentId)> {
+        self.parents
+    }
+
+    /// Bond of the couple in progress.
+    #[must_use]
+    pub const fn bond(&self) -> Option<Bond> {
+        self.bond
+    }
+
+    /// True for a resident who takes no part in the fights and whom hunger and radiation
+    /// cannot kill: a child (GAME_RULES § 9.4).
+    #[must_use]
+    pub(crate) const fn is_protected(&self) -> bool {
+        !self.is_adult()
     }
 
     /// Advance toward the next point of the aptitude trained; 0 outside a training room.

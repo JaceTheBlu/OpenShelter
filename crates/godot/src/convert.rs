@@ -404,6 +404,14 @@ mod tests {
     fn life_event_cases() -> Vec<(SimEvent, Value)> {
         vec![
             (
+                SimEvent::CoupleFormed {
+                    room: RoomId(9),
+                    female: ResidentId(3),
+                    male: ResidentId(4),
+                },
+                json!({"type": "couple_formed", "room": 9, "female": 3, "male": 4}),
+            ),
+            (
                 SimEvent::ResidentArrived {
                     resident: ResidentId(3),
                     source: ArrivalSource::Birth,
@@ -528,7 +536,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 26;
+    const EVENT_TYPES: usize = 27;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -553,6 +561,7 @@ mod tests {
             SimEvent::RoomUnlocked { .. } => "room_unlocked",
             SimEvent::ResidentArrived { .. } => "resident_arrived",
             SimEvent::AptitudeTrained { .. } => "aptitude_trained",
+            SimEvent::CoupleFormed { .. } => "couple_formed",
             SimEvent::ResidentLeveledUp { .. } => "resident_leveled_up",
             SimEvent::ResidentDied { .. } => "resident_died",
             SimEvent::RoomDisabled { .. } => "room_disabled",

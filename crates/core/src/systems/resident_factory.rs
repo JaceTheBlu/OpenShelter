@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use crate::data::Registry;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId};
-use crate::model::{AptitudeValues, ArrivalSource, Resident, Sex};
+use crate::model::{AptitudeValues, ArrivalSource, Resident, Sex, Stage};
 use crate::rng::SimRng;
 use crate::state::GameState;
 use crate::units::{Milli, Ms};
@@ -125,6 +125,9 @@ fn create(
         health_gained: Milli::ZERO,
         rarity,
         training_elapsed: Ms::ZERO,
+        stage: Stage::Adult,
+        parents: None,
+        bond: None,
     };
     state.add_resident(resident);
     id

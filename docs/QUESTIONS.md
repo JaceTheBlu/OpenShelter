@@ -214,3 +214,12 @@ Format :
 - Réponse : la deuxième (la plus stricte) : `#[serde(default, skip_serializing_if = …)]`. Une sauvegarde de phase 1 se recharge et une nouvelle partie garde la même empreinte. T2.13 fixe le format définitif.
 - Reporté dans : ARCHITECTURE § 3.11
 
+## Q-071 — Cas non précisés des couples et des enfants
+
+- Statut : open
+- Posée par : T2.05 (2026-12-31)
+- Contexte : § 9.4 ne dit pas (1) si `SwapResident` est refusé pour un enfant ; (2) jusqu'où monte la radiation d'un résident dont la santé ne descend pas sous 1 point ; (3) ce que devient le rapprochement d'une salle absorbée par une fusion ; (4) si un dortoir désactivé ou en incident peut choisir un nouveau couple.
+- Options envisagées : (1) refus / échange accepté ; (2) plafond à santé maximale − 1 / plafond inchangé ; (3) effacé / transféré ; (4) pas de choix / choix sans progression.
+- Réponse : les plus strictes : (1) refus `resident_is_child`, après `unknown_room` ; (2) santé maximale − 1 point ; (3) effacé (les deux ne sont plus dans cette salle), un autre est choisi au pas suivant ; (4) pas de choix.
+- Reporté dans : —
+

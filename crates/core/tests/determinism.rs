@@ -199,6 +199,16 @@ fn training_is_deterministic() {
 }
 
 #[test]
+fn courtships_are_deterministic() {
+    // The six starting residents move into the entrance, then four into a dormitory.
+    let mut commands = vec![(Ms::ZERO, build("test:dormitory", 4, 0))];
+    commands.extend((3..7).map(|resident| (Ms::from_seconds(1), assign(resident, Some(9)))));
+    let a = run(42, &commands, Ms::from_millis(100));
+    let b = run(42, &commands, Ms::from_millis(100));
+    assert_eq!(a.state().hash(), b.state().hash());
+}
+
+#[test]
 fn offline_progression_is_deterministic() {
     let frame = Ms::from_millis(16);
     let mut a = run(42, &scenario(), frame);

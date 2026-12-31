@@ -147,10 +147,10 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 2 — La vie de l'abri (phases 0 et 1 terminées, playtest T1.29 reporté par le porteur du projet)
-- **Phase 2 faite :** T2.01 (format des données), T2.02 (expérience et niveaux), T2.03 (rareté et arrivées), T2.04 (entraînement)
+- **Phase 2 faite :** T2.01 (format des données), T2.02 (expérience et niveaux), T2.03 (rareté et arrivées), T2.04 (entraînement), T2.05 (couples)
 - **Dernières tâches terminées :** T1.30 à T1.34 — retours de playtest (aptitudes visibles, réaffectation depuis la liste, échange par glisser-déposer, mode construction, zoom sur une salle)
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
-- **Prochaine tâche :** T2.05 — Étapes de la vie, parenté, couples
+- **Prochaine tâche :** T2.06 — Grossesse, naissance, enfance
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;

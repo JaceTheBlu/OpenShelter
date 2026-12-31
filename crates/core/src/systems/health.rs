@@ -12,6 +12,9 @@ use crate::model::Resident;
 use crate::systems::{TickContext, share_of_hour};
 use crate::units::Milli;
 
+/// Health below which a protected resident does not go.
+const PROTECTED_HEALTH: Milli = Milli::from_units(1);
+
 /// Changes of one period, the same for every resident.
 struct Changes {
     /// Health lost by everyone (food at 0).
@@ -85,15 +88,23 @@ pub(crate) fn remove_dead(ctx: &mut TickContext<'_>) {
 
 /// Applies `changes` to `resident` (the regeneration only if `regenerates`: assigned to a
 /// room without incident): radiation up to the maximum health, then health bounded between
-/// 0 and the effective maximum (`max_health − radiation`).
+/// 0 and the effective maximum (`max_health − radiation`). A protected resident keeps at
+/// least one point of health, its radiation stopping one point below the maximum.
 fn apply(registry: &Registry, resident: &mut Resident, changes: &Changes, regenerates: bool) {
     let max_health = resident.max_health(registry.rules().base_max_health);
-    resident.radiation = (resident.radiation + changes.radiation).min(max_health);
+    let (floor, radiation_cap) = if resident.is_protected() {
+        let cap = (max_health - PROTECTED_HEALTH).max(Milli::ZERO);
+        (PROTECTED_HEALTH, cap)
+    } else {
+        (Milli::ZERO, max_health)
+    };
+    resident.radiation = (resident.radiation + changes.radiation).min(radiation_cap);
     let mut health = resident.health - changes.starvation;
     if regenerates {
         health += changes.regeneration;
     }
-    resident.health = health.clamp(Milli::ZERO, effective_max_health(registry, resident));
+    let ceiling = effective_max_health(registry, resident).max(floor);
+    resident.health = health.clamp(floor, ceiling);
 }
 
 /// Effective maximum health of `resident` (GAME_RULES § 3.5): `max_health − radiation`,

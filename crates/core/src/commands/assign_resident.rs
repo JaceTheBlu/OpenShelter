@@ -9,23 +9,27 @@ use crate::queries;
 use crate::state::GameState;
 use crate::systems::TickContext;
 
-/// Checks, in this order: the resident exists, the room exists, the room has a free place
-/// (the resident's own place counts as free). A room with an incident in progress takes
-/// residents above its capacity (GAME_RULES § 6.2).
+/// Checks, in this order: the resident exists, the room exists, the resident is an adult
+/// (`resident_is_child`, § 9.4), the room has a free place (the resident's own place counts
+/// as free). A room with an incident in progress takes residents above its capacity
+/// (GAME_RULES § 6.2). Back to the entrance is always allowed.
 pub(crate) fn validate(
     state: &GameState,
     registry: &Registry,
     resident: ResidentId,
     room: Option<RoomId>,
 ) -> Result<(), CommandError> {
-    if state.resident(resident).is_none() {
+    let Some(person) = state.resident(resident) else {
         return Err(CommandError::UnknownResident { resident });
-    }
+    };
     let Some(room) = room else {
         return Ok(());
     };
     if state.room(room).is_none() {
         return Err(CommandError::UnknownRoom { room });
+    }
+    if !person.is_adult() {
+        return Err(CommandError::ResidentIsChild { resident });
     }
     if !has_place(state, registry, room, &[resident]) {
         return Err(CommandError::RoomFull { room });
@@ -236,5 +240,34 @@ mod tests {
         assert_eq!(error.code(), "unknown_resident");
         let error = sim.apply(assign(3, Some(99))).unwrap_err();
         assert_eq!(error, CommandError::UnknownRoom { room: RoomId(99) });
+    }
+
+    #[test]
+    fn a_child_cannot_work_but_can_go_back_to_the_entrance() {
+        let mut sim = fixture_sim("test_minimal");
+        let resident = ResidentId(3);
+        sim.state_mut().residents.get_mut(&resident).unwrap().stage = crate::model::Stage::Child {
+            grows_at: crate::units::Ms::from_seconds(10),
+        };
+        let error = sim
+            .apply(Command::AssignResident {
+                resident,
+                room: Some(RoomId(1)),
+            })
+            .unwrap_err();
+        assert_eq!(error, CommandError::ResidentIsChild { resident });
+        assert_eq!(error.code(), "resident_is_child");
+        sim.apply(Command::AssignResident {
+            resident,
+            room: None,
+        })
+        .unwrap();
+        let swap = sim
+            .apply(Command::SwapResident {
+                resident,
+                room: RoomId(1),
+            })
+            .unwrap_err();
+        assert_eq!(swap, CommandError::ResidentIsChild { resident });
     }
 }

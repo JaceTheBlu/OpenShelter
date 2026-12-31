@@ -186,6 +186,8 @@ Arrivées (T2.03) : `resident_factory::arrive(source, rarity)` est le seul moyen
 
 Entraînement (T2.04) : `systems/training.rs` s'exécute après `health` (et avant les incidents), en jeu comme hors ligne ; `training::lesson` donne ce qu'une salle enseigne et si elle est active, utilisé aussi par la requête `training_status`.
 
+Couples (T2.05) : `model/family.rs` (`Stage`, `Bond`, `Courtship`), `systems/family.rs` après `health` (liens échus, rapprochements rompus, puis un pas de rapprochement par dortoir actif, sans tirage) ; `GameState::courtships` par salle. Un résident protégé (enfant) est ignoré par le combat et garde au moins 1 point de santé ; `grant_xp` et l'entraînement n'agissent que sur les adultes.
+
 Nouveaux modules de la phase 2 : `systems/progression.rs` (`grant_xp`, seuils, pas de `tick`), `systems/family.rs`, `systems/recruitment.rs`, `systems/training.rs`, `model/fallen.rs`, `commands/{use_medkit,use_antirad,revive_resident,dismiss_fallen,evict_resident,rename_resident}.rs` ; `systems::periods_crossed(now, step, period)` (contrôles périodiques, `GAME_RULES.md` § 9.0).
 
 Nouveaux modules de la phase 3 : `model/item.rs` (`Item`, `ItemId`), `model/craft.rs`, `systems/inventory.rs` (`receive`, `give_back`, capacité en cache), `systems/crafting.rs` (`tick`, `grant_plan`), `commands/{equip_item,unequip_item,scrap_item,start_craft,cancel_craft,set_room_theme}.rs` ; données `items/`, `recipes/`, `themes/`.

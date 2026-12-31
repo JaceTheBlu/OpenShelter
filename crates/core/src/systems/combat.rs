@@ -68,7 +68,9 @@ fn fight(ctx: &mut TickContext<'_>, room: RoomId) {
         return;
     };
     for id in instance.residents() {
-        if let Some(resident) = state.residents.get_mut(id) {
+        if let Some(resident) = state.residents.get_mut(id)
+            && !resident.is_protected()
+        {
             resident.health = (resident.health - def.damage_per_second).max(Milli::ZERO);
         }
     }
@@ -91,6 +93,7 @@ fn damage_dealt(
         .residents()
         .iter()
         .filter_map(|id| state.resident(*id))
+        .filter(|resident| !resident.is_protected())
         .map(|resident| {
             let value = bounds.map_or(0, |bounds| resident.effective_aptitude(aptitude, bounds));
             BASE_DAMAGE + DAMAGE_PER_APTITUDE_POINT * i64::from(value)

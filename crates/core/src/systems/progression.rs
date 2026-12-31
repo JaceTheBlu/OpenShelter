@@ -11,7 +11,7 @@ use crate::systems::health;
 /// Gives `amount` experience points to `resident`, then raises its level as long as its
 /// experience reaches the next threshold, with a `ResidentLeveledUp` per level.
 ///
-/// Nothing happens at the highest level. Without `rules.progression`, the experience only
+/// Nothing happens for a child or at the highest level. Without `rules.progression`, the experience only
 /// adds up (phase 1). Unknown residents are ignored.
 pub(crate) fn grant_xp(
     state: &mut GameState,
@@ -23,6 +23,9 @@ pub(crate) fn grant_xp(
     let Some(person) = state.residents.get_mut(&resident) else {
         return;
     };
+    if !person.is_adult() {
+        return;
+    }
     let Some(progression) = &registry.rules().progression else {
         person.xp = person.xp.saturating_add(amount);
         return;

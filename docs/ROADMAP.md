@@ -329,7 +329,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.02 | Expérience, niveaux, santé par niveau | T2.01 | done |
 | T2.03 | Rareté et génération selon la source | T2.01 | done |
 | T2.04 | Salles d'entraînement | T2.02 | done |
-| T2.05 | Étapes de la vie, parenté, rapprochement et lien | T2.03 | todo |
+| T2.05 | Étapes de la vie, parenté, rapprochement et lien | T2.03 | done |
 | T2.06 | Grossesse, naissance, enfance | T2.05 | todo |
 | T2.07 | Radio : recrutement et bonus de moral | T2.03 | todo |
 | T2.08 | Résidents errants | T2.07 | todo |
@@ -367,6 +367,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.05 — Étapes de la vie, parenté, rapprochement et lien
 - **Fichiers :** `systems/family.rs` (nouveau, emplacement 6, après `health`), `model/resident.rs` (`stage`, `parents`, `bond`), `state.rs` (`courtships`), `systems/morale.rs`, `systems/combat.rs`, `systems/health.rs` + tests.
 - **Acceptation :** § 9.4 jusqu'au lien (sans grossesse) ; choix déterministe du couple (identifiants les plus petits, apparentés exclus : tests mère-fils, frère-sœur, demi-frère) ; vitesse calculée à la main (charme 2 + 2 : 227 300 ms, arrondi au pas de 100 ms) ; pause en incident et sans énergie ; effacement quand un des deux part ; + 10 de moral pendant le lien ; enfants exclus du combat, plancher de santé à 1 point ; `AssignResident` d'un enfant refusé (`resident_is_child`) ; événement `CoupleFormed`.
+- **Réalisé :** `model/family.rs` (`Stage`, `Bond`, `Courtship`), `systems/family.rs` (liens et rapprochements, après `health`), `Resident::parents`, `GameState::courtships`, + 10 de moral pendant le lien, enfants exclus du combat, de l'entraînement et de l'expérience, plancher de santé, `resident_is_child`, événement `CoupleFormed`. Le texte `error.resident_is_child` de l'interface reste à ajouter (T2.14). Voir Q-071.
 
 ### T2.06 — Grossesse, naissance, enfance
 - **Fichiers :** `systems/family.rs`, `model/resident.rs` (`pregnancy`), `systems/resident_factory.rs` + tests.

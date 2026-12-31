@@ -59,6 +59,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Expérience et niveaux : chaque niveau augmente la santé maximale selon l'endurance et soigne le résident ; événement `resident_leveled_up`, requête `xp_progress` (T2.02).
 - Rareté des résidents (`rarities.json`) : aptitudes tirées dans la plage de la rareté, événement `resident_arrived`, requête `resident_rarity` ; la population de départ a la rareté par défaut sans tirage (T2.03).
 - Salles d'entraînement : l'aptitude de base monte avec le temps passé dans la salle, événement `aptitude_trained`, requête `training_status` (T2.04).
+- Couples : dans un dortoir, une femme et un homme non apparentés se rapprochent selon leur charme et forment un lien (+ 10 de moral), événement `couple_formed` ; les enfants ne travaillent pas, ne combattent pas et ne meurent ni de faim ni de radiation (erreur `resident_is_child`) (T2.05).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).

@@ -12,6 +12,7 @@ use crate::model::Resident;
 use crate::model::effective_value;
 use crate::state::GameState;
 use crate::systems::TickContext;
+use crate::units::Ms;
 
 /// Target without any bonus or malus.
 const TARGET_BASE: i32 = 50;
@@ -23,6 +24,8 @@ const ASSIGNED_BONUS: i32 = 10;
 const SHORTAGE_MALUS: i32 = 20;
 /// Malus while an incident is in progress in the shelter.
 const INCIDENT_MALUS: i32 = 10;
+/// Bonus while the resident is in a couple.
+const COUPLE_BONUS: i32 = 10;
 /// Highest morale.
 const MAX_MORALE: i32 = 100;
 
@@ -38,6 +41,7 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     }
     let registry = ctx.registry;
     let malus = shelter_malus(ctx.state, registry);
+    let now = ctx.state.time;
     let aptitudes = Aptitudes::of(registry);
     // Main aptitude of each room, sorted by room: one search in the registry per room
     // instead of one per resident (docs/PERFORMANCE.md § 4.2, `bench_offline`).
@@ -55,7 +59,8 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
                 rooms.get(index)
             });
             let aptitude = room.and_then(|&(_, aptitude)| aptitude);
-            target_with(&aptitudes, resident, room.is_some(), aptitude, malus)
+            let target = target_with(&aptitudes, resident, room.is_some(), aptitude, malus);
+            with_couple_bonus(target, resident, now)
         })
         .collect();
     // `residents` is iterated in the same order as above.
@@ -76,7 +81,7 @@ fn main_aptitude<'a>(registry: &'a Registry, def: &ContentId) -> Option<&'a Cont
 /// Target morale of `resident` (GAME_RULES § 3.4), 0 to 100: 50, + 20 if it works in a room
 /// whose main aptitude is its best aptitude (ties included), + 10 if it is assigned to a
 /// room, − 20 during a food or water shortage, − 10 while an incident is in progress in the
-/// shelter. The radio and couple bonuses arrive with phase 2.
+/// shelter, + 10 while in a couple. The radio bonus arrives with T2.07.
 // The step computes the shelter malus once for every resident (`target_with`).
 #[cfg(test)]
 pub(crate) fn target(state: &GameState, registry: &Registry, resident: &Resident) -> u8 {
@@ -84,7 +89,15 @@ pub(crate) fn target(state: &GameState, registry: &Registry, resident: &Resident
     let aptitude = room.and_then(|room| main_aptitude(registry, room.def()));
     let aptitudes = Aptitudes::of(registry);
     let malus = shelter_malus(state, registry);
-    target_with(&aptitudes, resident, room.is_some(), aptitude, malus)
+    let target = target_with(&aptitudes, resident, room.is_some(), aptitude, malus);
+    with_couple_bonus(target, resident, state.time)
+}
+
+/// `target` plus the bonus of a couple whose bond has not ended at `now`.
+fn with_couple_bonus(target: u8, resident: &Resident, now: Ms) -> u8 {
+    let bonded = resident.bond().is_some_and(|bond| now < bond.until);
+    let bonus = if bonded { COUPLE_BONUS } else { 0 };
+    u8::try_from((i32::from(target) + bonus).min(MAX_MORALE)).unwrap_or(0)
 }
 
 /// True if no aptitude of `resident` is above `aptitude` (effective values, ties included):

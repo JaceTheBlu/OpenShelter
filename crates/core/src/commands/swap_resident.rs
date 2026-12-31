@@ -20,7 +20,8 @@ pub struct Swap {
 
 /// Plans the swap of `resident` into `room`, without changing anything.
 ///
-/// Checks, in this order: the resident exists, the room exists, the resident is not already
+/// Checks, in this order: the resident exists, the room exists, the resident is an adult
+/// (`resident_is_child`), the resident is not already
 /// in the room (`same_room`), the room has no free place for it and no incident in progress
 /// (`room_not_full`: a plain assignment is enough), the room has a place once its least fit
 /// resident is out (`room_full` otherwise: capacity exceeded, or no resident at all).
@@ -41,6 +42,9 @@ pub(crate) fn plan(
     let Some(target) = state.room(room) else {
         return Err(CommandError::UnknownRoom { room });
     };
+    if !person.is_adult() {
+        return Err(CommandError::ResidentIsChild { resident });
+    }
     if person.room() == Some(room) {
         return Err(CommandError::SameRoom { room });
     }

@@ -80,6 +80,9 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
             let Some(resident) = ctx.state.residents.get_mut(&id) else {
                 continue;
             };
+            if !resident.is_adult() {
+                continue;
+            }
             train(ctx.events, registry, resident, &lesson, ctx.step);
         }
     }

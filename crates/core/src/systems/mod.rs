@@ -17,6 +17,7 @@ pub(crate) const HOUR: Ms = Ms::from_seconds(3_600);
 
 mod combat;
 mod consumption;
+pub(crate) mod family;
 pub(crate) mod health;
 pub(crate) mod incidents;
 pub(crate) mod morale;
@@ -64,6 +65,7 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     storage::tick(ctx);
     morale::tick(ctx);
     health::tick(ctx);
+    family::tick(ctx);
     training::tick(ctx);
     if !ctx.offline {
         incidents::tick(ctx);

@@ -488,6 +488,12 @@ pub enum CommandError {
         /// Identifier asked.
         resident: crate::ids::ResidentId,
     },
+    /// A child cannot work (GAME_RULES § 9.4).
+    #[error("resident {resident:?} is a child")]
+    ResidentIsChild {
+        /// The child.
+        resident: crate::ids::ResidentId,
+    },
     /// The room has no free place (GAME_RULES § 3.3).
     #[error("room {room:?} is full")]
     RoomFull {
@@ -572,6 +578,7 @@ impl CommandError {
             Self::NotEnoughCurrency { .. } => "not_enough_currency",
             Self::UnknownRoom { .. } => "unknown_room",
             Self::UnknownResident { .. } => "unknown_resident",
+            Self::ResidentIsChild { .. } => "resident_is_child",
             Self::RoomFull { .. } => "room_full",
             Self::SameRoom { .. } => "same_room",
             Self::RoomNotFull { .. } => "room_not_full",

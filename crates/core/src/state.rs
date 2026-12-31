@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::data::Registry;
 use crate::error::{DataError, DataErrorKind};
 use crate::ids::{ContentId, ElevatorId, ResidentId, RoomId};
-use crate::model::{Cell, Elevator, Grid, Incident, Occupant, Resident, Room};
+use crate::model::{Cell, Courtship, Elevator, Grid, Incident, Occupant, Resident, Room};
 use crate::units::{Milli, Ms};
 
 mod cache;
@@ -53,6 +53,9 @@ pub struct GameState {
     pub(crate) announced_population: u32,
     /// Incidents in progress, by room: at most one per room (GAME_RULES § 6).
     pub(crate) incidents: BTreeMap<RoomId, Incident>,
+    /// Courtships in progress, by housing room (GAME_RULES § 9.4).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) courtships: BTreeMap<RoomId, Courtship>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
@@ -86,6 +89,7 @@ impl GameState {
             max_population_reached: 0,
             announced_population: 0,
             incidents: BTreeMap::new(),
+            courtships: BTreeMap::new(),
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());
@@ -114,6 +118,15 @@ impl GameState {
         if previous != room {
             // Leaving a room loses the advance of its training (GAME_RULES § 9.3).
             instance.training_elapsed = Ms::ZERO;
+            // And ends its courtship (§ 9.4).
+            if let Some(old) = previous
+                && self
+                    .courtships
+                    .get(&old)
+                    .is_some_and(|courtship| courtship.involves(resident))
+            {
+                self.courtships.remove(&old);
+            }
         }
         if let Some(old) = previous.and_then(|id| self.rooms.get_mut(&id)) {
             old.residents.remove(&resident);
@@ -127,6 +140,11 @@ impl GameState {
     pub(crate) fn remove_resident(&mut self, resident: ResidentId) {
         self.assign(resident, None);
         self.residents.remove(&resident);
+        for other in self.residents.values_mut() {
+            if other.bond.is_some_and(|bond| bond.partner == resident) {
+                other.bond = None;
+            }
+        }
     }
 
     /// Adds `resident` and raises the highest population reached if needed.
@@ -278,6 +296,12 @@ impl GameState {
     #[must_use]
     pub fn storage_capacity(&self, resource: &ContentId) -> Option<Milli> {
         self.cache.storage_capacity.get(resource).copied()
+    }
+
+    /// Courtship in progress in `room` (GAME_RULES § 9.4).
+    #[must_use]
+    pub fn courtship(&self, room: RoomId) -> Option<&Courtship> {
+        self.courtships.get(&room)
     }
 
     /// Highest population the shelter has had (GAME_RULES § 7).
