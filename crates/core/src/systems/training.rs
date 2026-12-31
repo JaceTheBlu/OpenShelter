@@ -6,7 +6,7 @@
 use crate::data::Registry;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId, RoomId};
-use crate::model::Resident;
+use crate::model::{Resident, Room};
 use crate::state::GameState;
 use crate::systems::{TickContext, production};
 use crate::units::{Bp, Ms};
@@ -61,19 +61,29 @@ pub(crate) fn point_duration(time_per_point: Ms, value: u32, morale_factor: Bp) 
 /// Advances the training of every resident of the active training rooms by one step.
 pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     let registry = ctx.registry;
-    let rooms: Vec<RoomId> = ctx
-        .state
-        .rooms()
-        // One search per room for the many rooms that train nothing
-        // (docs/PERFORMANCE.md § 9, `bench_offline`).
-        .filter(|room| {
-            !room.residents().is_empty()
-                && registry
-                    .room(room.def())
-                    .is_some_and(|def| def.training.is_some())
-        })
-        .map(crate::model::Room::id)
-        .collect();
+    // One search per room for the many rooms that train nothing, none offline, where
+    // what the content says of the rooms is kept (docs/PERFORMANCE.md § 9,
+    // `bench_offline`).
+    let trains = |room: &Room| {
+        registry
+            .room(room.def())
+            .is_some_and(|def| def.training.is_some())
+    };
+    let rooms: Vec<RoomId> = match ctx.steady.as_deref() {
+        Some(steady) => ctx
+            .state
+            .rooms()
+            .zip(&steady.rooms)
+            .filter(|(room, kept)| kept.facts.training && !room.residents().is_empty())
+            .map(|(room, _)| room.id())
+            .collect(),
+        None => ctx
+            .state
+            .rooms()
+            .filter(|room| !room.residents().is_empty() && trains(room))
+            .map(Room::id)
+            .collect(),
+    };
     for room in rooms {
         let Some(lesson) = lesson(ctx.state, registry, room).filter(|lesson| lesson.active) else {
             continue;
@@ -200,6 +210,7 @@ mod tests {
             step: TICK,
             offline: false,
             offline_xp: None,
+            steady: None,
         });
         events
     }

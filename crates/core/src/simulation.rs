@@ -16,6 +16,7 @@ use crate::offline::{OfflineReport, ReportBuilder};
 use crate::rng::SimRng;
 use crate::save::{PackRef, SAVE_VERSION, SaveFile};
 use crate::state::GameState;
+use crate::systems::steady::Steady;
 use crate::systems::{self, TickContext};
 use crate::units::Ms;
 
@@ -61,6 +62,13 @@ impl Simulation {
     /// the next [`Simulation::advance`]. The events of these steps are not kept (the report
     /// sums them up); events not yet read before the call are kept.
     pub fn catch_up(&mut self, offline: Ms) -> OfflineReport {
+        let kept = Steady::new(&self.state, &self.registry);
+        self.catch_up_with(offline, Some(kept))
+    }
+
+    /// [`Simulation::catch_up`] with the values `steady` keeps between the steps; `None`
+    /// reads everything again at each step, with the same result (tested).
+    fn catch_up_with(&mut self, offline: Ms, mut steady: Option<Steady>) -> OfflineReport {
         let duration = offline.min(self.registry.rules().max_offline);
         let mut report = ReportBuilder::start(&self.state, duration);
         let currency = self.registry.rules().currency.clone();
@@ -83,7 +91,11 @@ impl Simulation {
             ctx.step = step;
             ctx.offline = true;
             ctx.offline_xp = Some(&mut offline_xp);
+            ctx.steady = steady.as_mut();
             systems::run_step(&mut ctx);
+            if let Some(steady) = &mut steady {
+                steady.observe(&self.events);
+            }
             report.record(&self.events, &currency);
             self.events.clear();
         }
@@ -212,12 +224,18 @@ impl Simulation {
             step: TICK,
             offline: false,
             offline_xp: None,
+            steady: None,
         }
     }
 }
 
 #[cfg(test)]
 impl Simulation {
+    /// Test only: [`Simulation::catch_up`] keeping nothing from one step to the next.
+    pub(crate) fn catch_up_reading_every_step(&mut self, offline: Ms) -> OfflineReport {
+        self.catch_up_with(offline, None)
+    }
+
     /// Test only: the state, to set up a situation directly.
     pub(crate) const fn state_mut(&mut self) -> &mut GameState {
         &mut self.state

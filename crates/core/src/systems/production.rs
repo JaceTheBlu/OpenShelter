@@ -7,11 +7,14 @@
 use crate::commands::collect;
 use crate::constants::MIN_CYCLE;
 use crate::data::Registry;
-use crate::data::defs::{AptitudeBounds, ByLevel, ProductionDef, RoomDef};
+use crate::data::defs::AptitudeBounds;
+#[cfg(test)]
+use crate::data::defs::ProductionDef;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::{Resident, Room, RoomState};
 use crate::state::GameState;
+use crate::systems::steady::{CrewSums, RoomFacts};
 use crate::systems::{TickContext, progression};
 use crate::units::{Bp, Ms};
 
@@ -28,42 +31,68 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     } else {
         None
     };
-    let rooms: Vec<RoomId> = ctx.state.rooms.keys().copied().collect();
-    for room in rooms {
-        let Some(running) = running_cycle(ctx.state, registry, room, fortune) else {
-            continue;
-        };
-        let cycle = running.cycle;
-        let Some(instance) = ctx.state.rooms.get_mut(&room) else {
-            continue;
-        };
-        let elapsed = match instance.state {
-            RoomState::Idle => Ms::ZERO,
-            RoomState::Producing {
-                elapsed,
-                cycle: old,
-            } => rescale(elapsed, old, cycle),
-            // Offline, a ready room is collected right away (GAME_RULES § 8); a ready
-            // radio waits for its recruitment.
-            RoomState::Ready if ctx.offline && running.production.is_some() => cycle,
-            RoomState::Ready => continue,
-        } + ctx.step;
-        if let (true, Some(production)) = (ctx.offline, running.production) {
-            let output = collect::Output::of(production, instance);
-            // Offline (GAME_RULES § 8): every cycle completed by `elapsed` is collected
-            // (several in one coarse step if the cycle is short), the time beyond a
-            // completed cycle counting for the next one.
-            let (times, elapsed) = completed_cycles(elapsed, cycle);
-            instance.state = RoomState::Producing { elapsed, cycle };
-            if times > 0 {
-                collect_offline(ctx, room, &output, times, &running.crew);
-            }
-        } else if elapsed >= cycle {
-            instance.state = RoomState::Ready;
-            ctx.events.push(SimEvent::RoomReady { room });
-        } else {
-            instance.state = RoomState::Producing { elapsed, cycle };
+    // Offline the rooms and what the content says of them are kept (taken out of the
+    // context while the collections change it).
+    let mut steady = ctx.steady.take();
+    if let Some(steady) = steady.as_deref_mut() {
+        for kept in &mut steady.rooms {
+            advance(ctx, kept.id, &kept.facts, Some(&mut kept.crew), fortune);
         }
+    } else {
+        let rooms: Vec<RoomId> = ctx.state.rooms.keys().copied().collect();
+        for room in rooms {
+            let Some(instance) = ctx.state.rooms.get(&room) else {
+                continue;
+            };
+            let facts = RoomFacts::of(registry, instance);
+            advance(ctx, room, &facts, None, fortune);
+        }
+    }
+    ctx.steady = steady;
+}
+
+/// Advances the cycle of `room`, described by `facts`, by one step. `kept`: where its crew
+/// is kept offline.
+fn advance(
+    ctx: &mut TickContext<'_>,
+    room: RoomId,
+    facts: &RoomFacts,
+    kept: Option<&mut Option<CrewSums>>,
+    fortune: Option<&ContentId>,
+) {
+    let Some((cycle, crew)) = running_cycle(ctx.state, ctx.registry, room, facts, kept, fortune)
+    else {
+        return;
+    };
+    let Some(instance) = ctx.state.rooms.get_mut(&room) else {
+        return;
+    };
+    let elapsed = match instance.state {
+        RoomState::Idle => Ms::ZERO,
+        RoomState::Producing {
+            elapsed,
+            cycle: old,
+        } => rescale(elapsed, old, cycle),
+        // Offline, a ready room is collected right away (GAME_RULES § 8); a ready
+        // radio waits for its recruitment.
+        RoomState::Ready if ctx.offline && facts.output.is_some() => cycle,
+        RoomState::Ready => return,
+    } + ctx.step;
+    if let (true, Some(output)) = (ctx.offline, &facts.output) {
+        // Offline (GAME_RULES § 8): every cycle completed by `elapsed` is collected
+        // (several in one coarse step if the cycle is short), the time beyond a
+        // completed cycle counting for the next one.
+        let (times, elapsed) = completed_cycles(elapsed, cycle);
+        instance.state = RoomState::Producing { elapsed, cycle };
+        if times > 0 {
+            let output = collect::Output::from_facts(output);
+            collect_offline(ctx, room, &output, times, &crew);
+        }
+    } else if elapsed >= cycle {
+        instance.state = RoomState::Ready;
+        ctx.events.push(SimEvent::RoomReady { room });
+    } else {
+        instance.state = RoomState::Producing { elapsed, cycle };
     }
 }
 
@@ -106,40 +135,67 @@ fn collect_offline(
     }
 }
 
-/// A room whose cycle advances during this step.
-struct Running<'a> {
-    /// Duration of its cycle.
-    cycle: Ms,
-    /// Its residents.
-    crew: Crew,
-    /// Its production; `None` for a radio.
-    production: Option<&'a ProductionDef>,
-}
-
-/// `room` if its cycle advances during this step: a production room or radio, enabled (GAME_RULES
-/// § 2.4), with at least one resident and no incident that blocks the production (§ 6.2);
-/// the fortunes of its residents are added up if `fortune` is the fortune aptitude.
-/// `None` otherwise (the cycle is paused).
-fn running_cycle<'a>(
+/// The cycle of `room`, described by `facts`, and its crew, if it advances during this
+/// step: a production room or radio, enabled (GAME_RULES § 2.4), with at least one resident
+/// and no incident that blocks the production (§ 6.2). `None` otherwise (the cycle is
+/// paused). The crew is the one `kept`, else it is read from the residents (their fortunes
+/// added up if `fortune` is the fortune aptitude) and kept.
+fn running_cycle(
     state: &GameState,
-    registry: &'a Registry,
+    registry: &Registry,
     room: RoomId,
+    facts: &RoomFacts,
+    kept: Option<&mut Option<CrewSums>>,
     fortune: Option<&ContentId>,
-) -> Option<Running<'a>> {
+) -> Option<(Ms, Crew)> {
+    let cycle = facts.cycle?;
     let instance = state.room(room)?;
-    let def = registry.room(instance.def())?;
-    let cycle_def = CycleDef::of(def)?;
     if pause(state, registry, instance).is_some() {
         return None;
     }
-    let bounds = registry.aptitude_bounds();
-    let residents = instance.residents().iter().copied();
-    let crew = Crew::of(state, residents, def.aptitude.as_ref(), fortune, bounds);
-    Some(Running {
-        cycle: cycle_of(&cycle_def, instance, &crew)?,
-        crew,
-        production: def.production.as_ref(),
-    })
+    let read = || {
+        let residents = instance.residents().iter().copied();
+        let bounds = registry.aptitude_bounds();
+        Crew::of(state, residents, facts.aptitude.as_ref(), fortune, bounds)
+    };
+    let crew = match kept {
+        Some(&mut Some(sums)) => Crew::from(sums),
+        Some(kept) => {
+            let crew = read();
+            *kept = Some(CrewSums::from(&crew));
+            crew
+        }
+        None => read(),
+    };
+    let duration = weighted_duration(
+        cycle.base,
+        crew.aptitude,
+        cycle.aptitude_weight,
+        crew.average_morale(),
+    );
+    Some((duration, crew))
+}
+
+impl From<CrewSums> for Crew {
+    fn from(sums: CrewSums) -> Self {
+        Self {
+            aptitude: sums.aptitude,
+            morale: sums.morale,
+            fortune: sums.fortune,
+            present: sums.present,
+        }
+    }
+}
+
+impl From<&Crew> for CrewSums {
+    fn from(crew: &Crew) -> Self {
+        Self {
+            aptitude: crew.aptitude,
+            morale: crew.morale,
+            fortune: crew.fortune,
+            present: crew.present,
+        }
+    }
 }
 
 /// Why the cycle of a room does not advance (GAME_RULES § 2.4, § 4.1 and § 6.2).
@@ -176,31 +232,6 @@ pub(crate) fn is_blocked_by_incident(state: &GameState, registry: &Registry, roo
         .is_some_and(|def| def.blocks_production)
 }
 
-/// The parameters of the cycle of a room type: its production or its recruitment.
-struct CycleDef<'a> {
-    /// Base duration of a cycle.
-    base: &'a ByLevel<Ms>,
-    /// Weight of the aptitude in the cycle formula.
-    aptitude_weight: u32,
-}
-
-impl<'a> CycleDef<'a> {
-    /// `None` for a room type without a cycle.
-    fn of(def: &'a RoomDef) -> Option<Self> {
-        match (&def.production, &def.recruitment) {
-            (Some(production), _) => Some(Self {
-                base: &production.base_cycle,
-                aptitude_weight: production.aptitude_weight,
-            }),
-            (None, Some(recruitment)) => Some(Self {
-                base: &recruitment.base_cycle,
-                aptitude_weight: recruitment.aptitude_weight,
-            }),
-            (None, None) => None,
-        }
-    }
-}
-
 /// Duration of a cycle of `room` with its current residents (GAME_RULES § 4.1);
 /// `None` for a room without a cycle.
 pub(crate) fn current_cycle(state: &GameState, registry: &Registry, room: &Room) -> Option<Ms> {
@@ -215,11 +246,16 @@ pub(crate) fn cycle_with(
     room: &Room,
     residents: impl Iterator<Item = ResidentId>,
 ) -> Option<Ms> {
-    let def = registry.room(room.def())?;
-    let cycle_def = CycleDef::of(def)?;
+    let facts = RoomFacts::of(registry, room);
+    let cycle = facts.cycle?;
     let bounds = registry.aptitude_bounds();
-    let crew = Crew::of(state, residents, def.aptitude.as_ref(), None, bounds);
-    cycle_of(&cycle_def, room, &crew)
+    let crew = Crew::of(state, residents, facts.aptitude.as_ref(), None, bounds);
+    Some(weighted_duration(
+        cycle.base,
+        crew.aptitude,
+        cycle.aptitude_weight,
+        crew.average_morale(),
+    ))
 }
 
 /// Duration of a work of `base` done by the residents of `room`, with `aptitude_weight`
@@ -240,18 +276,6 @@ pub(crate) fn crew_duration(
         base,
         crew.aptitude,
         aptitude_weight,
-        crew.average_morale(),
-    ))
-}
-
-/// Duration of a cycle of `room` worked by `crew` (GAME_RULES § 4.1); `None` if
-/// `def` has no cycle for the level of the room.
-fn cycle_of(def: &CycleDef<'_>, room: &Room, crew: &Crew) -> Option<Ms> {
-    let base = *def.base.get(room.level())?;
-    Some(weighted_duration(
-        base,
-        crew.aptitude,
-        def.aptitude_weight,
         crew.average_morale(),
     ))
 }

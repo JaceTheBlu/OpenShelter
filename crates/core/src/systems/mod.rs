@@ -32,6 +32,7 @@ pub(crate) mod progression;
 pub(crate) mod raids;
 mod recruitment;
 pub(crate) mod resident_factory;
+pub(crate) mod steady;
 mod storage;
 mod time;
 pub(crate) mod training;
@@ -58,6 +59,8 @@ pub(crate) struct TickContext<'a> {
     /// meanwhile and nothing reads the experience (docs/PERFORMANCE.md § 4.2, measured by
     /// `bench_offline`). `None`: given at each collection.
     pub offline_xp: Option<&'a mut BTreeMap<RoomId, u32>>,
+    /// Offline: values kept from one step to the next. `None`: read at each step.
+    pub steady: Option<&'a mut steady::Steady>,
 }
 
 /// Runs one step: every system, in the order of docs/ARCHITECTURE.md § 3.3.

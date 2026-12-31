@@ -54,18 +54,29 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
             share(rules.regen_per_hour)
         },
     };
+    // Without damage, somebody who does not regenerate or is already at its maximum
+    // stays as it is: if this holds for all, there is nothing to do until an event.
+    let harmless = changes.starvation == Milli::ZERO && changes.radiation == Milli::ZERO;
+    if harmless && ctx.steady.as_deref().is_some_and(|steady| steady.healthy) {
+        return;
+    }
     let state = &mut *ctx.state;
+    let mut healthy = harmless;
     let mut dead = false;
     for resident in state.residents.values_mut() {
         // GAME_RULES § 3.5: no regeneration in a room with an incident.
         let regenerates = resident
             .room
             .is_some_and(|room| !state.incidents.contains_key(&room));
-        apply(ctx.registry, resident, &changes, regenerates);
+        let ceiling = apply(ctx.registry, resident, &changes, regenerates);
+        healthy &= !regenerates || resident.health == ceiling;
         dead |= resident.health <= Milli::ZERO;
     }
     // The residents are read a second time only if one died (docs/PERFORMANCE.md § 4.2,
     // measured by `bench_offline`).
+    if let Some(steady) = ctx.steady.as_deref_mut() {
+        steady.healthy = healthy && !dead;
+    }
     if dead {
         remove_dead(ctx);
     }
@@ -94,8 +105,14 @@ pub(crate) fn remove_dead(ctx: &mut TickContext<'_>) {
 /// Applies `changes` to `resident` (the regeneration only if `regenerates`: assigned to a
 /// room without incident): radiation up to the maximum health, then health bounded between
 /// 0 and the effective maximum (`max_health − radiation`). A protected resident keeps at
-/// least one point of health, its radiation stopping one point below the maximum.
-fn apply(registry: &Registry, resident: &mut Resident, changes: &Changes, regenerates: bool) {
+/// least one point of health, its radiation stopping one point below the maximum. Returns
+/// the highest health it can have.
+fn apply(
+    registry: &Registry,
+    resident: &mut Resident,
+    changes: &Changes,
+    regenerates: bool,
+) -> Milli {
     let max_health = resident.max_health(registry.rules().base_max_health);
     let (floor, radiation_cap) = if resident.is_protected() {
         let cap = (max_health - PROTECTED_HEALTH).max(Milli::ZERO);
@@ -110,6 +127,7 @@ fn apply(registry: &Registry, resident: &mut Resident, changes: &Changes, regene
     }
     let ceiling = effective_max_health(registry, resident).max(floor);
     resident.health = health.clamp(floor, ceiling);
+    ceiling
 }
 
 /// Effective maximum health of `resident` (GAME_RULES § 3.5): `max_health − radiation`,

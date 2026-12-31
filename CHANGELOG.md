@@ -6,6 +6,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Modifié
+- Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
+
 ### Ajouté
 - Thèmes de salles (T3.07) : commande `SetRoomTheme`, sans effet sur les règles.
 - Plans (T3.06) : `grant_plan`, événements `PlanLearned` et `PlanDuplicated` (doublon converti en ferraille).

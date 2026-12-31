@@ -26,7 +26,18 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     let population = i64::from(ctx.state.population());
     let food = rules.food_per_resident_per_hour * population;
     let water = rules.water_per_resident_per_hour * population;
-    let power = power_consumption(ctx.state, registry);
+    let power = match ctx.steady.as_deref() {
+        // Offline the need of each room is kept.
+        Some(steady) => ctx
+            .state
+            .rooms()
+            .zip(&steady.rooms)
+            .filter(|(room, _)| room.is_powered())
+            .fold(Milli::ZERO, |total, (_, kept)| {
+                total + kept.facts.power_need
+            }),
+        None => power_consumption(ctx.state, registry),
+    };
     consume(
         ctx.state,
         &rules.food_resource,

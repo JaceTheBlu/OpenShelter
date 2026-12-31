@@ -9,6 +9,7 @@ use crate::ids::{ResidentId, RoomId};
 use crate::model::{ArrivalSource, Bond, Courtship, Pregnancy, Resident, Room, Sex, Stage};
 use crate::state::GameState;
 use crate::systems::{TickContext, production, resident_factory};
+use crate::units::Ms;
 
 /// Progress of a finished courtship: 100 % in basis points × milliseconds.
 const COURTSHIP_GOAL: u64 = 10_000 * 1_000;
@@ -18,48 +19,101 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     let Some(family) = &ctx.registry.rules().family else {
         return;
     };
-    end_bonds(ctx.state);
-    births(ctx, family);
-    grow_up(ctx);
+    // One pass over the residents finds what is due this step; the rest is only done if
+    // there is something (docs/PERFORMANCE.md § 9, `bench_offline`).
+    // Offline, nothing is read before the next due time.
+    let now = ctx.state.time;
+    let waiting = ctx
+        .steady
+        .as_deref()
+        .and_then(|steady| steady.family_due)
+        .is_some_and(|due| now < due);
+    if !waiting {
+        let due = end_bonds(ctx.state);
+        // A birth can make a child due to grow up at once.
+        let growing = due.growing || !due.mothers.is_empty();
+        for mother in due.mothers {
+            birth(ctx, family, mother);
+        }
+        if growing {
+            grow_up(ctx);
+        }
+        if let Some(steady) = ctx.steady.as_deref_mut() {
+            // A birth or a growth changes what was just found: read again next step.
+            steady.family_due = (!growing).then_some(due.next);
+        }
+    }
     drop_broken_courtships(ctx.state, ctx.registry);
     // A courtship changes neither the power nor the incidents: the rooms are chosen once
     // (docs/PERFORMANCE.md § 9, `bench_offline`).
-    let rooms: Vec<RoomId> = ctx
-        .state
-        .rooms()
-        .filter(|room| {
-            !room.residents().is_empty() && is_active_housing(ctx.state, ctx.registry, room)
-        })
-        .map(Room::id)
-        .collect();
+    let rooms: Vec<RoomId> = match ctx.steady.as_deref() {
+        Some(steady) => ctx
+            .state
+            .rooms()
+            .zip(&steady.rooms)
+            .filter(|(room, kept)| {
+                kept.facts.housing
+                    && !room.residents().is_empty()
+                    && is_active_housing(ctx.state, ctx.registry, room)
+            })
+            .map(|(room, _)| room.id())
+            .collect(),
+        None => ctx
+            .state
+            .rooms()
+            .filter(|room| {
+                !room.residents().is_empty() && is_active_housing(ctx.state, ctx.registry, room)
+            })
+            .map(Room::id)
+            .collect(),
+    };
     for room in rooms {
         court(ctx, family, room);
     }
 }
 
-/// Removes the bonds that reached their end, without event.
-fn end_bonds(state: &mut GameState) {
-    let now = state.time;
-    for resident in state.residents.values_mut() {
-        if resident.bond.is_some_and(|bond| now >= bond.until) {
-            resident.bond = None;
-        }
-    }
+/// What a step has to do for the families.
+struct Due {
+    /// Mothers whose pregnancy is due, by identifier.
+    mothers: Vec<ResidentId>,
+    /// True if a child is due to grow up.
+    growing: bool,
+    /// First end of a bond, birth or growth after this step.
+    next: Ms,
 }
 
-/// Brings the child of every pregnancy that is due, by identifier of the mothers, while
-/// there is room; the others wait.
-fn births(ctx: &mut TickContext<'_>, family: &FamilyDef) {
-    let now = ctx.state.time;
-    let due: Vec<ResidentId> = ctx
-        .state
-        .residents()
-        .filter(|resident| resident.pregnancy().is_some_and(|p| now >= p.due))
-        .map(Resident::id)
-        .collect();
-    for mother in due {
-        birth(ctx, family, mother);
+/// Removes the bonds that reached their end, without event, and finds what else is due.
+fn end_bonds(state: &mut GameState) -> Due {
+    let now = state.time;
+    let mut due = Due {
+        mothers: Vec::new(),
+        growing: false,
+        next: Ms::from_millis(u64::MAX),
+    };
+    for resident in state.residents.values_mut() {
+        if let Some(bond) = resident.bond {
+            if now >= bond.until {
+                resident.bond = None;
+            } else {
+                due.next = due.next.min(bond.until);
+            }
+        }
+        if let Some(pregnancy) = &resident.pregnancy {
+            if now >= pregnancy.due {
+                due.mothers.push(resident.id);
+            } else {
+                due.next = due.next.min(pregnancy.due);
+            }
+        }
+        if let Stage::Child { grows_at } = resident.stage {
+            if now >= grows_at {
+                due.growing = true;
+            } else {
+                due.next = due.next.min(grows_at);
+            }
+        }
     }
+    due
 }
 
 /// The child of `mother` (GAME_RULES § 9.4): draws its rarity from the weights of the parent
@@ -443,6 +497,7 @@ mod tests {
                 step: TICK,
                 offline: false,
                 offline_xp: None,
+                steady: None,
             });
         };
         run(&mut sim);
@@ -625,6 +680,7 @@ mod tests {
                 step: TICK,
                 offline: false,
                 offline_xp: None,
+                steady: None,
             },
             family,
             DORMITORY,

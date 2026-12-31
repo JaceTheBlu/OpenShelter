@@ -372,7 +372,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.15 | Interface : fiche du résident (niveau, rareté, soins, renommer, expulser) | T2.14 | done |
 | T2.16 | Interface : entraînement, couples, enfants, radio, arrivées, tombés | T2.14 | done |
 | T2.17 | Benchmarks de la phase 2 | T2.12, T2.13 | done |
-| T2.17b | Performance : `offline_24h` sous le budget PC (20 ms) avec l'abri de référence de la phase 2 | T2.17 | todo |
+| T2.17b | Performance : `offline_24h` sous le budget PC (20 ms) avec l'abri de référence de la phase 2 | T2.17 | done |
 | T2.18 | Playtest et équilibrage de la phase 2 [CONCEPTION] | T2.15, T2.16, T2.17, T2.17b | todo |
 
 ### T2.01 — Format des données de la phase 2
@@ -469,6 +469,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.17b — Performance : rattrapage de 24 h
 - **Fichiers :** `crates/core/src/*`, `docs/PERFORMANCE.md`.
 - **Acceptation :** `./tools/bench.sh offline` sous 20 ms sur une machine au repos avec l'abri de référence de la phase 2, résultats de la simulation inchangés (mêmes hash et rapports) ; si le budget n'est pas atteignable, mesure sur l'appareil de référence et décision notée.
+- **Réalisé :** `systems/steady.rs` (valeurs gardées pendant un rattrapage) ; 604 → 159 millions d'instructions et 33,7 → 10,0 ms sur l'abri de référence de la phase 3, résultats identiques (`PERFORMANCE.md` § 9).
 
 ### T2.18 — Playtest [CONCEPTION]
 - **Acceptation :** 3 sessions d'au moins 1 heure sur une partie avancée (population 30) ; valeurs ajustées et reportées dans `GAME_RULES.md` § 9.12.

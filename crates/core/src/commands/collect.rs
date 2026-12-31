@@ -8,6 +8,7 @@ use crate::ids::{ContentId, RoomId};
 use crate::model::{ItemSource, Room, RoomState};
 use crate::queries;
 use crate::state::GameState;
+use crate::systems::steady::OutputFacts;
 use crate::systems::{TickContext, progression};
 use crate::systems::{crafting, inventory, production};
 use crate::units::{Bp, Milli, Ms};
@@ -188,6 +189,15 @@ pub(crate) struct Output<'a> {
 }
 
 impl<'a> Output<'a> {
+    /// A collection of the room described by `facts`.
+    pub(crate) fn from_facts(facts: &'a OutputFacts) -> Self {
+        Self {
+            resource: &facts.resource,
+            produced: facts.produced,
+            bonus_cells: facts.bonus_cells,
+        }
+    }
+
     /// A collection of `room`, whose production is `production`.
     pub(crate) fn of(production: &'a ProductionDef, room: &Room) -> Self {
         let level = room.level();

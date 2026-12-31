@@ -123,3 +123,18 @@ Instructions de `catch_up(24 h)` (callgrind, stable) : 387 millions avant, 447 m
 | `save_load` | — | 1,6 ms | 10 ms |
 
 La différence avant / après reste dans le bruit de la machine : la phase 3 n'apporte pas de coût mesurable. `offline_24h` dépasse son budget PC sur cette machine, déjà avant la phase 3 (voir T2.13b) : à remesurer sur une machine au repos.
+
+**T2.17b : rattrapage de 24 h sous le budget.** Machine virtuelle à 4 cœurs, charge 1,2. Abri de référence de la phase 3 :
+
+| `offline_24h` | Avant | Après | Budget PC |
+|---|---|---|---|
+| Instructions de `catch_up(24 h)` (callgrind) | 604 millions | 159 millions | — |
+| Médiane `criterion` (`./tools/bench.sh offline`) | 33,7 ms | 10,0 ms | 20 ms (50 %) |
+
+Résultats inchangés : les états et les rapports des deux binaires ont été comparés octet pour octet (abri de référence sur plusieurs rattrapages de durées non alignées, 20 parties neuves, 150 abris secoués par des commandes au hasard avec pénuries), et un test (`systems/steady.rs`) compare le rattrapage à un rattrapage qui relit tout à chaque pas. Ce qui coûtait, et ce qui a changé (`systems/steady.rs`, hors ligne seulement) :
+
+1. les aptitudes effectives (avec l'équipement, plus d'un quart des instructions) étaient relues pour chaque résident à chaque pas, par la production et le moral : les sommes par salle et la « meilleure aptitude » de chaque résident sont gardées jusqu'à un événement qui les change (mort, arrivée, croissance, point d'entraînement) ;
+2. ce que le contenu dit de chaque salle (cycle, production, énergie, catégorie) était cherché dans le registre par cinq systèmes à chaque pas : lu une fois par rattrapage (`RoomFacts`) ;
+3. trois systèmes ne font rien quand rien ne peut changer : le moral quand chacun est à sa cible (et tant que le malus, le bonus des radios et les couples sont les mêmes), la santé sans dégât quand personne ne peut regagner de santé, les familles avant la prochaine échéance (lien, naissance, croissance).
+
+Un nouveau système hors ligne qui change le moral, la santé, les membres d'une salle ou leurs aptitudes doit le signaler par un événement écouté par `Steady::observe`, sinon le test d'équivalence échoue (ou ne le couvre pas : l'ajouter à l'abri qu'il secoue).

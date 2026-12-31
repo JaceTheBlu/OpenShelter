@@ -7,11 +7,12 @@
 use crate::constants::MORALE_PERIOD;
 use crate::data::Registry;
 use crate::data::defs::{AptitudeBounds, RoomDef};
-use crate::ids::{ContentId, RoomId};
+use crate::ids::ContentId;
 use crate::model::effective_value;
 use crate::model::{Resident, Room};
 use crate::state::GameState;
 use crate::systems::TickContext;
+use crate::systems::steady::{CrewSums, Member, Settled, Steady};
 use crate::units::Ms;
 
 /// Target without any bonus or malus.
@@ -39,40 +40,101 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     {
         return;
     }
-    let registry = ctx.registry;
-    let malus = shelter_malus(ctx.state, registry);
-    let now = ctx.state.time;
+    // Offline the rooms are read once for the whole absence; else at this step.
+    let mut own;
+    let steady = if let Some(steady) = ctx.steady.as_deref_mut() {
+        steady
+    } else {
+        own = Steady::new(ctx.state, ctx.registry);
+        &mut own
+    };
+    step(ctx.state, ctx.registry, ctx.offline, steady);
+}
+
+/// The morale step, with the rooms of `steady`. Offline it also adds up the morale factors
+/// of each room, for the next production steps, and keeps what it reads from the
+/// aptitudes.
+fn step(state: &mut GameState, registry: &Registry, offline: bool, steady: &mut Steady) {
+    let malus = shelter_malus(state, registry);
+    let now = state.time;
     let aptitudes = Aptitudes::of(registry);
-    // Main aptitude of each room, sorted by room, and the bonus of the radios: one search
-    // in the registry per room, instead of one per resident and another for the radios
-    // (docs/PERFORMANCE.md § 9, `bench_offline`).
-    let mut radio = 0;
-    let rooms: Vec<(RoomId, Option<&ContentId>)> = ctx
-        .state
+    let fortune = registry.rules().fortune_aptitude.as_ref();
+    let radio = state
         .rooms()
-        .map(|room| {
-            let def = registry.room(room.def());
-            radio = u32::saturating_add(radio, radio_share(ctx.state, room, def));
-            (room.id(), def.and_then(|def| def.aptitude.as_ref()))
-        })
-        .collect();
+        .zip(&steady.rooms)
+        .filter(|(_, kept)| kept.facts.radio)
+        .map(|(room, _)| radio_share(state, room, registry.room(room.def())))
+        .fold(0, u32::saturating_add);
     let radio = capped_radio_bonus(registry, radio);
+    // Everybody was at its target and nothing it reads changed: nobody moves, and the
+    // sums of the morale factors stand.
+    let settled = offline
+        && steady
+            .settled
+            .is_some_and(|s| s.malus == malus && s.radio == radio && now < s.until);
+    if settled {
+        return;
+    }
+    // Nothing kept yet, or forgotten after a change: read again.
+    let fresh = steady.members.len() != state.residents.len();
+    if fresh {
+        steady.members.clear();
+    }
+    for room in &mut steady.rooms {
+        match &mut room.crew {
+            _ if fresh => room.crew = offline.then(CrewSums::default),
+            Some(sums) => sums.morale = 0,
+            None => {}
+        }
+    }
+    let mut still = true;
+    let mut until = Ms::from_millis(u64::MAX);
     // The target of a resident reads nothing of the others: computed and applied in one
     // pass (docs/PERFORMANCE.md § 9, `bench_offline`).
-    for resident in ctx.state.residents.values_mut() {
-        let room = resident.room().and_then(|id| {
-            let index = rooms.binary_search_by_key(&id, |&(room, _)| room).ok()?;
-            rooms.get(index)
-        });
-        let aptitude = room.and_then(|&(_, aptitude)| aptitude);
-        let target = target_with(&aptitudes, resident, room.is_some(), aptitude, malus);
+    for (position, resident) in state.residents.values_mut().enumerate() {
+        let member = if let Some(&member) = steady.members.get(position) {
+            member
+        } else {
+            let room = resident.room().and_then(|id| steady.index(id));
+            let aptitude = room
+                .and_then(|index| steady.rooms.get(index))
+                .and_then(|room| room.facts.aptitude.as_ref());
+            let best = aptitude.is_some_and(|aptitude| aptitudes.is_best(resident, aptitude));
+            let member = Member { room, best };
+            steady.members.push(member);
+            member
+        };
+        let target = target_with(member.room.is_some(), member.best, malus);
         let target = with_bonuses(target, resident, now, radio);
+        still &= resident.morale == target;
         resident.morale = match resident.morale.cmp(&target) {
             std::cmp::Ordering::Less => resident.morale.saturating_add(1),
             std::cmp::Ordering::Greater => resident.morale.saturating_sub(1),
             std::cmp::Ordering::Equal => target,
         };
+        if !offline {
+            continue;
+        }
+        if let Some(bond) = resident.bond().filter(|bond| now < bond.until) {
+            until = until.min(bond.until);
+        }
+        let Some(kept) = member.room.and_then(|index| steady.rooms.get_mut(index)) else {
+            continue;
+        };
+        let Some(sums) = &mut kept.crew else {
+            continue;
+        };
+        sums.add_morale(resident);
+        if fresh {
+            let main = kept.facts.aptitude.as_ref();
+            sums.add(resident, main, fortune, aptitudes.bounds);
+        }
     }
+    steady.settled = (offline && still).then_some(Settled {
+        malus,
+        radio,
+        until,
+    });
 }
 
 /// Main aptitude of the room type `def`, if it has one.
@@ -92,7 +154,8 @@ pub(crate) fn target(state: &GameState, registry: &Registry, resident: &Resident
     let aptitude = room.and_then(|room| main_aptitude(registry, room.def()));
     let aptitudes = Aptitudes::of(registry);
     let malus = shelter_malus(state, registry);
-    let target = target_with(&aptitudes, resident, room.is_some(), aptitude, malus);
+    let best = aptitude.is_some_and(|aptitude| aptitudes.is_best(resident, aptitude));
+    let target = target_with(room.is_some(), best, malus);
     with_bonuses(target, resident, state.time, radio_bonus(state, registry))
 }
 
@@ -169,18 +232,12 @@ fn shelter_malus(state: &GameState, registry: &Registry) -> i32 {
 }
 
 /// [`target`] with the [`shelter_malus`] already computed. `assigned`: the resident works
-/// in a room, whose main aptitude is `aptitude` (if any).
-fn target_with(
-    aptitudes: &Aptitudes<'_>,
-    resident: &Resident,
-    assigned: bool,
-    aptitude: Option<&ContentId>,
-    malus: i32,
-) -> u8 {
+/// in a room; `best`: the main aptitude of that room is the best one of the resident.
+fn target_with(assigned: bool, best: bool, malus: i32) -> u8 {
     let mut target = TARGET_BASE;
     if assigned {
         target += ASSIGNED_BONUS;
-        if aptitude.is_some_and(|aptitude| aptitudes.is_best(resident, aptitude)) {
+        if best {
             target += BEST_APTITUDE_BONUS;
         }
     }
