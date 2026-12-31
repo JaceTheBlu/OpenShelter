@@ -143,7 +143,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.17 | Pont : méthodes complètes et instantané incrémental | T1.16, T0.11 | done |
 | T1.17b | Requêtes manquantes pour l'interface | T1.17 | done |
 | T1.18 | Vue de l'abri (rendu des salles) | T1.17b, T0.13 | done |
-| T1.19 | Caméra (déplacement, zoom) | T1.18 | todo |
+| T1.19 | Caméra (déplacement, zoom) | T1.18 | done |
 | T1.20 | Rendu et déplacement des résidents | T1.18 | todo |
 | T1.21 | Barre de ressources | T1.18 | todo |
 | T1.22 | Menu de construction | T1.18 | todo |
@@ -259,6 +259,8 @@ Critères communs : aucune règle de jeu dans `godot/` (uniquement des appels au
 - **T1.26** : rapport au retour ; sauvegarde auto toutes les 60 s et à la mise en arrière-plan ; menu pause (reprendre, sauvegarder, quitter).
 
 - **Réalisé T1.18 :** `ShelterView`, `RoomView`, `ElevatorView` (`godot/shelter/`), `Content` et `SnapshotStore` (`godot/game/`) ; mise à jour par les instantanés incrémentaux (salles construites, fusionnées, améliorées, détruites) ; clic sur une salle prête : collecte ; test `test_shelter_view.gd`.
+
+- **Réalisé T1.19 :** `ShelterCamera` (glisser, molette, pincement, geste d'agrandissement, bornes de la grille, clic sans glisser) ; mise à l'échelle `canvas_items` ; test `test_shelter_camera.gd`.
 
 ### T1.27 — Benchmarks
 - **Fichiers :** `crates/core/benches/*.rs`, `crates/core/benches/fixtures/reference_save.json`.

@@ -28,6 +28,7 @@ var _pending_ms: float = 0.0
 var _shown_seconds: int = -1
 
 @onready var _shelter: ShelterView = $World/Shelter
+@onready var _camera: ShelterCamera = $World/Camera
 @onready var _game_time_label: Label = $Hud/GameTimeLabel
 
 
@@ -41,6 +42,8 @@ func _ready() -> void:
 	content.install_translations(_pack_texts())
 	_shelter.setup(self)
 	_shelter.room_clicked.connect(_on_room_clicked)
+	_camera.frame(_shelter.view_bounds())
+	_camera.clicked.connect(_on_world_clicked)
 	_start_new_game()
 
 
@@ -98,6 +101,11 @@ func shelter() -> ShelterView:
 	return _shelter
 
 
+## Camera of the shelter view (for the tests).
+func camera() -> ShelterCamera:
+	return _camera
+
+
 func _start_new_game() -> void:
 	var game_seed_value: int = game_seed
 	if game_seed_value < 0:
@@ -124,6 +132,10 @@ func _pack_texts() -> Dictionary:
 		if entries is Dictionary:
 			texts[language] = entries
 	return texts
+
+
+func _on_world_clicked(world_point: Vector2) -> void:
+	_shelter.click_at(_shelter.to_local(world_point))
 
 
 func _on_room_clicked(room_id: int) -> void:
