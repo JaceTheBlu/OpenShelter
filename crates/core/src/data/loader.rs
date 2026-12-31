@@ -10,7 +10,8 @@ use serde::de::DeserializeOwned;
 
 use crate::data::raw::{
     RawAptitudesFile, RawEnemy, RawExploration, RawIncident, RawItem, RawJournal, RawLocalization,
-    RawLootTable, RawNames, RawPack, RawRarities, RawRecipe, RawResourcesFile, RawRoom, RawTheme,
+    RawLocation, RawLootTable, RawNames, RawPack, RawQuest, RawRarities, RawRecipe,
+    RawResourcesFile, RawRoom, RawTheme,
 };
 use crate::error::{DataError, DataErrorKind};
 
@@ -63,6 +64,10 @@ pub(crate) struct PackSource {
     pub exploration: Option<Sourced<RawExploration>>,
     /// `journal.json`, if the pack has one.
     pub journal: Option<Sourced<RawJournal>>,
+    /// Files of `locations/`, sorted by name.
+    pub locations: Vec<Sourced<RawLocation>>,
+    /// Files of `quests/`, sorted by name.
+    pub quests: Vec<Sourced<RawQuest>>,
     /// Files of `localization/`, sorted by language code (file name without extension).
     pub localization: Vec<(String, Sourced<RawLocalization>)>,
 }
@@ -127,6 +132,8 @@ fn read_pack(root: &Path, dir: &str, errors: &mut Vec<DataError>) -> Option<Pack
         loot_tables: read_all(root, file(files.loot_tables), errors),
         exploration: read_optional(root, file(files.exploration), errors),
         journal: read_optional(root, file(files.journal), errors),
+        locations: read_all(root, file(files.locations), errors),
+        quests: read_all(root, file(files.quests), errors),
         localization: read_languages(root, file(files.localization), errors),
         manifest: Sourced {
             file: manifest_file,

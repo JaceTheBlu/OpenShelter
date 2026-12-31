@@ -1,0 +1,48 @@
+{
+  "entries": {
+    "departed": [
+      "journal.departed.1",
+      "journal.departed.2"
+    ],
+    "combat_won": [
+      "journal.combat_won.1",
+      "journal.combat_won.2"
+    ],
+    "combat_fled": [
+      "journal.combat_fled.1",
+      "journal.combat_fled.2"
+    ],
+    "fell": [
+      "journal.fell.1",
+      "journal.fell.2"
+    ],
+    "found_item": [
+      "journal.found_item.1",
+      "journal.found_item.2"
+    ],
+    "found_plan": [
+      "journal.found_plan.1",
+      "journal.found_plan.2"
+    ],
+    "found_resource": [
+      "journal.found_resource.1",
+      "journal.found_resource.2"
+    ],
+    "healed": [
+      "journal.healed.1",
+      "journal.healed.2"
+    ],
+    "antirad_used": [
+      "journal.antirad_used.1",
+      "journal.antirad_used.2"
+    ],
+    "recalled": [
+      "journal.recalled.1",
+      "journal.recalled.2"
+    ],
+    "returned": [
+      "journal.returned.1",
+      "journal.returned.2"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "talk",
+  "name_key": "quest.talk.name",
+  "description_key": "quest.talk.description",
+  "location": "far",
+  "team_size": 0,
+  "recommended_level": 3,
+  "requires": {
+    "population": 8,
+    "office_level": 2,
+    "quests": [
+      "first"
+    ]
+  },
+  "repeat_after_hours": 8,
+  "rooms": [],
+  "rewards": {
+    "plans": [
+      "blade"
+    ],
+    "loot": "junk"
+  }
+}

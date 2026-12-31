@@ -1,0 +1,60 @@
+{
+  "resources": [
+    {
+      "id": "power",
+      "name_key": "resource.power.name",
+      "icon": "assets/ui/icon_power.png",
+      "base_capacity": 100,
+      "shown_in_hud": true
+    },
+    {
+      "id": "water",
+      "name_key": "resource.water.name",
+      "icon": "assets/ui/icon_water.png",
+      "base_capacity": 100,
+      "shown_in_hud": true
+    },
+    {
+      "id": "food",
+      "name_key": "resource.food.name",
+      "icon": "assets/ui/icon_food.png",
+      "base_capacity": 100,
+      "shown_in_hud": true
+    },
+    {
+      "id": "cells",
+      "name_key": "resource.cells.name",
+      "icon": "assets/ui/icon_cells.png",
+      "base_capacity": null,
+      "shown_in_hud": true
+    },
+    {
+      "id": "medkit",
+      "name_key": "resource.medkit.name",
+      "icon": "assets/ui/icon_medkit.png",
+      "base_capacity": 10,
+      "shown_in_hud": true
+    },
+    {
+      "id": "antirad",
+      "name_key": "resource.antirad.name",
+      "icon": "assets/ui/icon_antirad.png",
+      "base_capacity": 10,
+      "shown_in_hud": true
+    },
+    {
+      "id": "scrap",
+      "name_key": "resource.scrap.name",
+      "icon": "assets/ui/icon_scrap.png",
+      "base_capacity": 200,
+      "shown_in_hud": false
+    },
+    {
+      "id": "accelerator",
+      "name_key": "resource.accelerator.name",
+      "icon": "assets/ui/icon_accelerator.png",
+      "base_capacity": 50,
+      "shown_in_hud": false
+    }
+  ]
+}

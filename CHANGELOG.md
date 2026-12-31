@@ -10,6 +10,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
 
 ### Ajouté
+- Format des lieux, quêtes, bureau des quêtes, `max_count` et règles de l'extérieur (T4.02).
 - Format des ennemis, tables de butin, exploration et journal (T4.01).
 - Ateliers, plans et thèmes à l'écran (T3.12) : recettes avec coût, ingrédients et cause du refus, avancement, collecte et annulation, liste des plans, choix du décor d'une salle avec aperçu.
 - Inventaire et équipement à l'écran (T3.11) : écran d'inventaire filtrable, choix de l'arme et de la tenue avec aptitudes avant / après, recyclage, arme visible dans l'abri.

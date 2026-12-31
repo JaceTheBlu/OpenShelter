@@ -85,5 +85,19 @@
   "journal.returned.2": "Again: {resident} is back.",
   "journal.event.cache.1": "{resident} opens a cache.",
   "journal.event.cache.2": "A cache! {resident} takes it.",
-  "journal.event.storm.1": "A storm catches {resident}."
+  "journal.event.storm.1": "A storm catches {resident}.",
+  "resource.accelerator.name": "Accelerator",
+  "room.office.name": "Office",
+  "room.office.description": "Sends quest teams.",
+  "location.near.name": "Near well",
+  "location.far.name": "Far mast",
+  "quest.first.name": "First steps",
+  "quest.first.description": "A short trip.",
+  "quest.talk.name": "The signal",
+  "quest.talk.description": "Someone is calling.",
+  "quest.talk.dialogue.text": "A voice asks who goes there.",
+  "quest.talk.dialogue.speak": "Talk",
+  "quest.talk.dialogue.fight": "Fight",
+  "quest.talk.dialogue.stash": "A stash in the wall.",
+  "quest.talk.dialogue.take": "Take it"
 }

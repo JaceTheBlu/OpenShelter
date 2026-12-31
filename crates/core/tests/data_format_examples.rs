@@ -6,10 +6,21 @@ use std::fs;
 use std::path::Path;
 
 use openshelter_core::data::raw::{
-    RawAptitudesFile, RawEnemy, RawExploration, RawIncident, RawJournal, RawLocalization,
-    RawLootTable, RawNames, RawPack, RawRarities, RawResourcesFile, RawRoom, RawRules,
+    RawAccelerator, RawAptitudesFile, RawEnemy, RawExploration, RawIncident, RawJournal,
+    RawLocalization, RawLocation, RawLootTable, RawNames, RawOutside, RawPack, RawQuest, RawQuests,
+    RawRarities, RawResourcesFile, RawRoom, RawRules,
 };
 use serde::de::DeserializeOwned;
+
+/// The second JSON code block that follows the heading starting with `heading`.
+fn parse_second<T: DeserializeOwned>(heading: &str) -> T {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/DATA_FORMAT.md");
+    let doc = fs::read_to_string(path).unwrap();
+    let rest = &doc[doc.find(heading).unwrap()..];
+    let text = rest.split("```json\n").nth(2).unwrap();
+    let text = &text[..text.find("```").unwrap()];
+    serde_json::from_str(text).unwrap_or_else(|e| panic!("{heading}: {e}\n{text}"))
+}
 
 /// Returns the first JSON code block that follows the heading starting with `heading`.
 fn example_after(heading: &str) -> String {
@@ -116,4 +127,26 @@ fn outside_examples_deserialize() {
     assert_eq!(exploration.events.len(), 1);
     let journal: RawJournal = parse("### 14.4 `journal.json`");
     assert_eq!(journal.entries.returned.len(), 3);
+}
+
+#[test]
+fn quest_examples_deserialize() {
+    let location: RawLocation = parse("### 14.5 `locations/<id>.json` et `quests/<id>.json`");
+    assert_eq!(location.map, [45, 30]);
+    let section = "### 14.5 `locations/<id>.json` et `quests/<id>.json`";
+    let quest: RawQuest = parse_second(section);
+    assert_eq!(quest.rooms.len(), 3);
+    assert_eq!(quest.rewards.plans, ["revolver"]);
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/DATA_FORMAT.md");
+    let doc = fs::read_to_string(path).unwrap();
+    let rest = &doc[doc.find("### 14.6").unwrap()..];
+    let fragment = rest.split("```json\n").nth(2).unwrap();
+    let fragment = &fragment[..fragment.find("```").unwrap()];
+    let value: serde_json::Value = serde_json::from_str(&format!("{{{fragment}}}")).unwrap();
+    let outside: RawOutside = serde_json::from_value(value["outside"].clone()).unwrap();
+    assert_eq!(outside.max_explorers, 20);
+    let quests: RawQuests = serde_json::from_value(value["quests"].clone()).unwrap();
+    assert_eq!(quests.unarmed_damage, [1, 2]);
+    let accelerator: RawAccelerator = serde_json::from_value(value["accelerator"].clone()).unwrap();
+    assert_eq!(accelerator.seconds_per_unit, 1_800);
 }

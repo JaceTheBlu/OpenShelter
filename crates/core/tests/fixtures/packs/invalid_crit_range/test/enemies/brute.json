@@ -1,0 +1,13 @@
+{
+  "id": "brute",
+  "name_key": "enemy.brute.name",
+  "health": 45,
+  "damage": [
+    3,
+    6
+  ],
+  "attack_interval_seconds": 2.2,
+  "xp_reward": 25,
+  "loot": "junk",
+  "sprite": "assets/enemies/brute.png"
+}

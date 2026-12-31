@@ -1,0 +1,43 @@
+{
+  "id": "dormitory",
+  "name_key": "room.dormitory.name",
+  "description_key": "room.dormitory.description",
+  "category": "housing",
+  "unlock_population": 0,
+  "residents_per_module": 2,
+  "build_cost_base": 100,
+  "build_cost_step": 25,
+  "upgrade_cost": [
+    0,
+    400,
+    1200
+  ],
+  "power_per_hour": [
+    2,
+    2,
+    3
+  ],
+  "aptitude": "charm",
+  "population_bonus": [
+    6,
+    8,
+    10
+  ],
+  "sprites": {
+    "1": [
+      "assets/rooms/dormitory_l1_w1.png",
+      "assets/rooms/dormitory_l1_w2.png",
+      "assets/rooms/dormitory_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/dormitory_l2_w1.png",
+      "assets/rooms/dormitory_l2_w2.png",
+      "assets/rooms/dormitory_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/dormitory_l3_w1.png",
+      "assets/rooms/dormitory_l3_w2.png",
+      "assets/rooms/dormitory_l3_w3.png"
+    ]
+  }
+}

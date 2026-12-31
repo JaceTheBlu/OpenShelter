@@ -1,0 +1,24 @@
+{
+  "id": "none",
+  "name_key": "quest.talk.name",
+  "description_key": "quest.talk.description",
+  "location": "far",
+  "team_size": 1,
+  "recommended_level": 3,
+  "requires": {},
+  "repeat_after_hours": 8,
+  "rooms": [
+    {
+      "dialogue": {
+        "text_key": "quest.talk.dialogue.text",
+        "options": []
+      }
+    }
+  ],
+  "rewards": {
+    "plans": [
+      "blade"
+    ],
+    "loot": "junk"
+  }
+}

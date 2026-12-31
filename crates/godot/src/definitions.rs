@@ -312,8 +312,8 @@ mod tests {
         );
         assert_eq!(definitions["languages"], json!(["en"]));
         let rooms = definitions["rooms"].as_array().unwrap();
-        assert_eq!(rooms.len(), 10);
-        assert_eq!(definitions["resources"].as_array().unwrap().len(), 7);
+        assert_eq!(rooms.len(), 11);
+        assert_eq!(definitions["resources"].as_array().unwrap().len(), 8);
         assert_eq!(definitions["aptitudes"].as_array().unwrap().len(), 7);
         assert_eq!(definitions["incidents"].as_array().unwrap().len(), 3);
         assert_eq!(

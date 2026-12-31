@@ -1,0 +1,99 @@
+{
+  "id": "talk",
+  "name_key": "quest.talk.name",
+  "description_key": "quest.talk.description",
+  "location": "far",
+  "team_size": 2,
+  "recommended_level": 3,
+  "requires": {
+    "population": 8,
+    "office_level": 2,
+    "quests": [
+      "first"
+    ]
+  },
+  "repeat_after_hours": 8,
+  "rooms": [
+    {
+      "dialogue": {
+        "text_key": "quest.talk.dialogue.text",
+        "options": [
+          {
+            "text_key": "quest.talk.dialogue.speak",
+            "check": {
+              "aptitude": "charm",
+              "difficulty": 8
+            },
+            "success": [
+              {
+                "type": "skip_combat",
+                "amount": 1
+              },
+              {
+                "type": "xp",
+                "amount": 1.5
+              }
+            ],
+            "failure": [
+              {
+                "type": "add_enemies"
+              },
+              {
+                "type": "damage",
+                "table": "junk"
+              }
+            ],
+            "default": true
+          },
+          {
+            "text_key": "quest.talk.dialogue.fight",
+            "default": true
+          }
+        ]
+      },
+      "enemies": [
+        {
+          "enemy": "dog",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "text_key": "quest.talk.dialogue.stash",
+        "options": [
+          {
+            "text_key": "quest.talk.dialogue.take",
+            "default": false,
+            "success": [
+              {
+                "type": "resources",
+                "resources": {
+                  "cells": 40
+                }
+              },
+              {
+                "type": "loot",
+                "table": "junk"
+              },
+              {
+                "type": "xp",
+                "amount": 15
+              },
+              {
+                "type": "damage",
+                "amount": 2.5
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "plans": [
+      "blade"
+    ],
+    "loot": "junk"
+  }
+}

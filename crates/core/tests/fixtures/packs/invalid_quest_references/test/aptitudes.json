@@ -1,0 +1,49 @@
+{
+  "aptitudes": [
+    {
+      "id": "vigor",
+      "name_key": "aptitude.vigor.name",
+      "short_key": "aptitude.vigor.short",
+      "icon": "assets/ui/apt_vigor.png"
+    },
+    {
+      "id": "acuity",
+      "name_key": "aptitude.acuity.name",
+      "short_key": "aptitude.acuity.short",
+      "icon": "assets/ui/apt_acuity.png"
+    },
+    {
+      "id": "stamina",
+      "name_key": "aptitude.stamina.name",
+      "short_key": "aptitude.stamina.short",
+      "icon": "assets/ui/apt_stamina.png"
+    },
+    {
+      "id": "charm",
+      "name_key": "aptitude.charm.name",
+      "short_key": "aptitude.charm.short",
+      "icon": "assets/ui/apt_charm.png"
+    },
+    {
+      "id": "knowledge",
+      "name_key": "aptitude.knowledge.name",
+      "short_key": "aptitude.knowledge.short",
+      "icon": "assets/ui/apt_knowledge.png"
+    },
+    {
+      "id": "dexterity",
+      "name_key": "aptitude.dexterity.name",
+      "short_key": "aptitude.dexterity.short",
+      "icon": "assets/ui/apt_dexterity.png"
+    },
+    {
+      "id": "fortune",
+      "name_key": "aptitude.fortune.name",
+      "short_key": "aptitude.fortune.short",
+      "icon": "assets/ui/apt_fortune.png"
+    }
+  ],
+  "base_min": 1,
+  "base_max": 10,
+  "bonus_max": 5
+}

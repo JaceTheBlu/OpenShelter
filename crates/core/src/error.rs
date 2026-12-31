@@ -436,6 +436,36 @@ pub enum DataErrorKind {
         /// Packs that define it.
         packs: Vec<String>,
     },
+    /// Quests require each other.
+    #[error("cycle between the quests {}", quests.join(", "))]
+    QuestCycle {
+        /// Quests of the cycle and after it, sorted.
+        quests: Vec<String>,
+    },
+    /// A quest room has neither enemy nor dialogue.
+    #[error("a quest room needs enemies or a dialogue")]
+    EmptyQuestRoom,
+    /// A dialogue does not have exactly one default option.
+    #[error("expected exactly one default option, found {found}")]
+    DefaultOptionCount {
+        /// Number of default options.
+        found: usize,
+    },
+    /// Several room types have a `quest_office`.
+    #[error("several room types have `quest_office`: {}", rooms.join(", "))]
+    MultipleQuestOffices {
+        /// The room types.
+        rooms: Vec<String>,
+    },
+    /// A block of `rules` is needed by the content.
+    #[error("`rules.{block}` is needed by this content")]
+    MissingRulesBlock {
+        /// Name of the block.
+        block: &'static str,
+    },
+    /// The perfect window of a critical attack is wider than the cycle.
+    #[error("must be at most half of `crit_cycle_seconds`")]
+    PerfectWindowTooWide,
     /// Several packs have a `journal.json`.
     #[error("the journal is defined by several packs: {}", packs.join(", "))]
     MultipleJournals {

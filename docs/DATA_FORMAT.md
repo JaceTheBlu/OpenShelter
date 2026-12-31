@@ -862,7 +862,7 @@ Entrées `files.locations` et `files.quests` (dossiers).
 | `dialogue.options` | array non vide | | Exactement une option `default: true` ; `check` : `{ aptitude, difficulty }` ou `null` ; `success`, `failure` : effets `skip_combat`, `add_enemies` (`enemies`), `resources` (`resources` : ressource → int), `loot` (`table`), `xp` (`amount`), `damage` (`amount`, number) |
 | `rewards` | object | `{}` | `resources`, `xp`, `items`, `plans`, `loot` ; phase 5 : `crates` |
 
-Validation : références existantes ; `requires.quests` sans cycle ; une salle a des ennemis, un dialogue ou les deux.
+Validation : références existantes ; `requires.quests` sans cycle ; `requires.office_level` au plus 3 ; une salle a des ennemis, un dialogue ou les deux ; `count` ≥ 1 ; un dialogue a au moins une option et exactement une par défaut ; champs d'un effet propres à son `type` présents, les autres absents ; la recette d'une récompense `plans` a `requires_plan: true` ; `map` entre 0 et 100, `travel_seconds` > 0.
 
 ### 14.6 Champs de salle et `rules`
 
@@ -898,6 +898,8 @@ Validation : références existantes ; `requires.quests` sans cycle ; une salle 
 | `outside.*` | | `GAME_RULES.md` § 11.0 à 11.4 ; `return_ratio` et seuils : fractions |
 | `quests.*` | | § 11.7 et 11.8 ; durées en secondes décimales (3 décimales), multiplicateurs et fractions en `Bp` (`crit_max_multiplier` jusqu'à 10) |
 | `accelerator.resource`, `seconds_per_unit` | string, int > 0 | § 11.9 |
+
+Autres contraintes : salle `max_count` ≥ 1 ; `return_ratio`, `auto_heal_threshold`, `auto_antirad_threshold`, `crit_base` et `crit_per_aptitude` au plus 1 ; `journal_max_entries`, `seconds_per_unit` et toutes les durées de `quests` > 0. `rules.accelerator` est facultatif : sans lui, aucune échéance n'est accélérable (Q-122).
 
 `rules.outside` est obligatoire si `exploration.json` ou une quête existe ; `rules.quests` si une quête existe ; `crit_min_multiplier ≤ crit_max_multiplier` ; `crit_perfect_seconds ≤ crit_cycle_seconds / 2`.
 

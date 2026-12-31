@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use crate::data::raw::{RawDecimal, RawEquipmentRules};
+use crate::data::raw::{RawAccelerator, RawDecimal, RawEquipmentRules, RawOutside, RawQuests};
 
 /// `rules` of `pack.json`: global parameters (`docs/GAME_RULES.md` § 5 and § 6).
 ///
@@ -102,6 +102,15 @@ pub struct RawRules {
     /// Items and inventory (GAME_RULES § 10). Absent: no items.
     #[serde(default)]
     pub equipment: Option<RawEquipmentRules>,
+    /// Exploration (GAME_RULES § 11). Needed with an exploration or a quest.
+    #[serde(default)]
+    pub outside: Option<RawOutside>,
+    /// Quests (§ 11.7 and § 11.8). Needed with a quest.
+    #[serde(default)]
+    pub quests: Option<RawQuests>,
+    /// Accelerator (§ 11.9). Absent: nothing can be accelerated.
+    #[serde(default)]
+    pub accelerator: Option<RawAccelerator>,
 }
 
 /// `rules.progression`: experience, levels and health per level (GAME_RULES § 9.1).

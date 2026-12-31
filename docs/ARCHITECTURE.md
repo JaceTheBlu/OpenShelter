@@ -183,7 +183,7 @@ Données de la phase 2 (T2.01) : `data/raw/life.rs`, `data/convert/rarities.rs`,
 
 Données de la phase 3 (T3.01) : `data/raw/equipment.rs`, `data/convert/equipment.rs`, `data/validate/equipment.rs`, `data/defs/equipment.rs` (`ItemDef`, `RecipeDef`, `ThemeDef`, `CraftingDef`, `EquipmentRulesDef`) ; dossiers `items/`, `recipes/`, `themes/` du pack.
 
-Données de la phase 4 (T4.01) : `data/raw/outside.rs`, `data/convert/outside.rs`, `data/validate/outside.rs`, `data/defs/outside.rs` (`EnemyDef`, `LootTableDef`, `ExplorationDef`, `JournalDef`, `JournalKind`) ; dossiers `enemies/`, `loot_tables/`, fichiers `exploration.json` et `journal.json` ; le registre les expose par `enemy`, `loot_table`, `exploration`, `journal`.
+Données de la phase 4 (T4.01) : `data/raw/outside.rs`, `data/convert/outside.rs`, `data/validate/outside.rs`, `data/defs/outside.rs` (`EnemyDef`, `LootTableDef`, `ExplorationDef`, `JournalDef`, `JournalKind`) ; dossiers `enemies/`, `loot_tables/`, fichiers `exploration.json` et `journal.json` ; le registre les expose par `enemy`, `loot_table`, `exploration`, `journal`. (T4.02) `data/raw/quests.rs`, `data/convert/quests.rs`, `data/validate/quests.rs`, `data/defs/quests.rs` (`LocationDef`, `QuestDef`, `QuestOfficeDef`, `OutsideRulesDef`, `QuestRulesDef`, `AcceleratorDef`) ; dossiers `locations/` et `quests/` ; champs de salle `max_count` et `quest_office`.
 
 Inventaire (T3.02) : `model/item.rs` (`Item`, `ItemId`), `GameState::items`, `systems/inventory.rs` (`receive`, `give_back`, appelé hors de la boucle des systèmes), capacité en cache ; requêtes `inventory`, `inventory_capacity` ; événements `ItemReceived`, `ItemScrapped` ; commande de test `TestGiveItem`.
 

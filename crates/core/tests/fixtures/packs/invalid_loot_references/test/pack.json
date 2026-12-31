@@ -108,6 +108,43 @@
       "inventory_base_capacity": 4,
       "xp_per_craft": 40,
       "plan_duplicate_scrap": 15
+    },
+    "outside": {
+      "max_explorers": 20,
+      "max_carried": 15,
+      "return_ratio": 0.5,
+      "auto_heal_threshold": 0.35,
+      "auto_antirad_threshold": 0.4,
+      "journal_max_entries": 100,
+      "loot_fortune_weight": 3
+    },
+    "quests": {
+      "room_walk_seconds": 15,
+      "dialogue_timeout_seconds": 30,
+      "attack_base_seconds": 2,
+      "min_attack_seconds": 0.3,
+      "attack_aptitude": "dexterity",
+      "attack_aptitude_weight": 5,
+      "damage_aptitude": "vigor",
+      "damage_per_aptitude": 0.2,
+      "defense_aptitude": "stamina",
+      "defense_aptitude_weight": 2,
+      "unarmed_damage": [
+        1,
+        2
+      ],
+      "max_carried": 15,
+      "crit_base": 0.15,
+      "crit_aptitude": "fortune",
+      "crit_per_aptitude": 0.015,
+      "crit_cycle_seconds": 1.2,
+      "crit_perfect_seconds": 0.1,
+      "crit_min_multiplier": 1.5,
+      "crit_max_multiplier": 3
+    },
+    "accelerator": {
+      "resource": "accelerator",
+      "seconds_per_unit": 1800
     }
   }
 }

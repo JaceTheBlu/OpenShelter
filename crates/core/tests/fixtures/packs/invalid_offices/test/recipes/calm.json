@@ -1,0 +1,9 @@
+{
+  "id": "calm",
+  "kind": "theme",
+  "result": "calm",
+  "cost": {
+    "cells": 10
+  },
+  "base_seconds": 600
+}

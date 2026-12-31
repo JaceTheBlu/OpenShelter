@@ -339,3 +339,12 @@ Format :
 - Options envisagées : (a) un seul pack le définit ; (b) les variantes des packs s'ajoutent ; (c) le dernier pack l'emporte.
 - Réponse : (a), la plus simple et la plus stricte ; l'ajout de variantes par un mod pourra venir ensuite.
 - Reporté dans : `DATA_FORMAT.md` § 14.4.
+
+## Q-122 — `rules.accelerator` absent
+
+- Statut : open
+- Posée par : T4.02 (2026-12-31)
+- Contexte : `DATA_FORMAT.md` § 14 rend les additions facultatives, sans dire ce que fait `UseAccelerator` sans `rules.accelerator`.
+- Options envisagées : (a) refus `accelerator_disabled` (le code prévu pour les modes de la phase 5) ; (b) un nouveau code d'erreur ; (c) bloc obligatoire avec une quête.
+- Réponse : (a), sans nouveau code.
+- Reporté dans : `DATA_FORMAT.md` § 14.6.

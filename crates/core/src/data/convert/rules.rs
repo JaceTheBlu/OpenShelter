@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::data::convert::{Ctx, equipment, hours, percent, seconds, units};
+use crate::data::convert::{Ctx, equipment, hours, percent, quests, seconds, units};
 use crate::data::defs::RulesDef;
 use crate::data::raw::RawRules;
 use crate::ids::ContentId;
@@ -44,6 +44,12 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         .as_ref()
         .map(|e| equipment::equipment_rules(ctx, e));
     let resources = resources?;
+    let outside = raw.outside.as_ref().map(|o| quests::outside(ctx, o));
+    let quest_rules = raw.quests.as_ref().map(|q| quests::quests(ctx, q));
+    let accelerator = raw
+        .accelerator
+        .as_ref()
+        .map(|a| quests::accelerator(ctx, a));
     Some(RulesDef {
         starting_cells: units(raw.starting_cells),
         starting_population: raw.starting_population,
@@ -90,6 +96,9 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         healing: healing.map_or(Some(None), |h| h.map(Some))?,
         revive,
         equipment: equipment.map_or(Some(None), |e| e.map(Some))?,
+        outside: outside.map_or(Some(None), |o| o.map(Some))?,
+        quests: quest_rules.map_or(Some(None), |q| q.map(Some))?,
+        accelerator: accelerator.map_or(Some(None), |a| a.map(Some))?,
     })
 }
 

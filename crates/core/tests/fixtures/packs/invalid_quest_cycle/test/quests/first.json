@@ -1,0 +1,40 @@
+{
+  "id": "first",
+  "name_key": "quest.first.name",
+  "description_key": "quest.first.description",
+  "location": "near",
+  "team_size": 1,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "dog",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "brute",
+          "count": 1
+        }
+      ],
+      "loot": "early"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 150
+    },
+    "xp": 50,
+    "items": [
+      "coverall"
+    ]
+  },
+  "requires": {
+    "quests": [
+      "talk"
+    ]
+  }
+}

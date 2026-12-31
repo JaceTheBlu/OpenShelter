@@ -76,6 +76,27 @@
       "description": "Decimal number: at most 3 decimal places for a quantity, 4 for a fraction.",
       "type": "number"
     },
+    "RawAccelerator": {
+      "description": "`rules.accelerator` (`GAME_RULES.md` § 11.9).",
+      "type": "object",
+      "properties": {
+        "resource": {
+          "description": "Resource consumed.",
+          "type": "string"
+        },
+        "seconds_per_unit": {
+          "description": "Time saved by one unit.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resource",
+        "seconds_per_unit"
+      ]
+    },
     "RawDependency": {
       "description": "A pack required by another one.",
       "type": "object",
@@ -208,6 +229,58 @@
         "antirad_remove"
       ]
     },
+    "RawOutside": {
+      "description": "`rules.outside`: the exploration (`GAME_RULES.md` § 11.0 to § 11.4).",
+      "type": "object",
+      "properties": {
+        "auto_antirad_threshold": {
+          "description": "Radiation share above which an anti-rad is used.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "auto_heal_threshold": {
+          "description": "Health share below which a medkit is used.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "journal_max_entries": {
+          "description": "Entries of a journal.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "loot_fortune_weight": {
+          "description": "Weight of the fortune in the loot, percent per point and rank.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "max_carried": {
+          "description": "Medkits, and anti-rad, an explorer can carry.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "max_explorers": {
+          "description": "Expeditions at once.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "return_ratio": {
+          "description": "Share of the time outside that the way back takes.",
+          "$ref": "#/$defs/Decimal"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "max_explorers",
+        "max_carried",
+        "return_ratio",
+        "auto_heal_threshold",
+        "auto_antirad_threshold",
+        "journal_max_entries",
+        "loot_fortune_weight"
+      ]
+    },
     "RawPackFiles": {
       "description": "Relative paths of the content of a pack. An absent entry means the pack has no such file.",
       "type": "object",
@@ -268,6 +341,14 @@
           ],
           "default": null
         },
+        "locations": {
+          "description": "Directory of the location files (phase 4).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
         "loot_tables": {
           "description": "Directory of the loot tables (phase 4).",
           "type": [
@@ -278,6 +359,14 @@
         },
         "names": {
           "description": "Names file.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "quests": {
+          "description": "Directory of the quest files (phase 4).",
           "type": [
             "string",
             "null"
@@ -379,6 +468,123 @@
         "health_per_level_per_aptitude"
       ]
     },
+    "RawQuests": {
+      "description": "`rules.quests` (`GAME_RULES.md` § 11.7 and § 11.8).",
+      "type": "object",
+      "properties": {
+        "attack_aptitude": {
+          "description": "Aptitude of the attack speed.",
+          "type": "string"
+        },
+        "attack_aptitude_weight": {
+          "description": "Weight of the attack aptitude, percent per point.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "attack_base_seconds": {
+          "description": "Time between two attacks of a member without aptitude.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "crit_aptitude": {
+          "description": "Aptitude of the gauge.",
+          "type": "string"
+        },
+        "crit_base": {
+          "description": "Gauge gained per attack.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "crit_cycle_seconds": {
+          "description": "Cycle of the indicator.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "crit_max_multiplier": {
+          "description": "Highest multiplier.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "crit_min_multiplier": {
+          "description": "Lowest multiplier of a critical attack.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "crit_per_aptitude": {
+          "description": "Gauge gained per attack and per point.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "crit_perfect_seconds": {
+          "description": "Half width of the perfect window.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "damage_aptitude": {
+          "description": "Aptitude of the damage.",
+          "type": "string"
+        },
+        "damage_per_aptitude": {
+          "description": "Damage per point of the damage aptitude, in points.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "defense_aptitude": {
+          "description": "Aptitude of the defense.",
+          "type": "string"
+        },
+        "defense_aptitude_weight": {
+          "description": "Weight of the defense aptitude, percent per point.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "dialogue_timeout_seconds": {
+          "description": "Time to answer a dialogue.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "max_carried": {
+          "description": "Medkits a team can carry.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "min_attack_seconds": {
+          "description": "Shortest time between two attacks.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "room_walk_seconds": {
+          "description": "Walk from a room to the next.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "unarmed_damage": {
+          "description": "Damage without a weapon.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "room_walk_seconds",
+        "dialogue_timeout_seconds",
+        "attack_base_seconds",
+        "min_attack_seconds",
+        "attack_aptitude",
+        "attack_aptitude_weight",
+        "damage_aptitude",
+        "damage_per_aptitude",
+        "defense_aptitude",
+        "defense_aptitude_weight",
+        "unarmed_damage",
+        "max_carried",
+        "crit_base",
+        "crit_aptitude",
+        "crit_per_aptitude",
+        "crit_cycle_seconds",
+        "crit_perfect_seconds",
+        "crit_min_multiplier",
+        "crit_max_multiplier"
+      ]
+    },
     "RawRecruitmentRules": {
       "description": "`rules.recruitment`: radio and wanderers (GAME_RULES § 9.5 and § 9.6).",
       "type": "object",
@@ -454,6 +660,17 @@
       "description": "`rules` of `pack.json`: global parameters (`docs/GAME_RULES.md` § 5 and § 6).\n\nQuantities are in units, durations in seconds, chances in fractions of 1.",
       "type": "object",
       "properties": {
+        "accelerator": {
+          "description": "Accelerator (§ 11.9). Absent: nothing can be accelerated.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawAccelerator"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "base_max_health": {
           "description": "Maximum health of a new resident.",
           "type": "integer",
@@ -567,6 +784,17 @@
           "format": "uint32",
           "minimum": 0
         },
+        "outside": {
+          "description": "Exploration (GAME_RULES § 11). Needed with an exploration or a quest.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawOutside"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "power_resource": {
           "description": "Resource consumed by the rooms.",
           "type": "string"
@@ -576,6 +804,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/RawProgression"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quests": {
+          "description": "Quests (§ 11.7 and § 11.8). Needed with a quest.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawQuests"
             },
             {
               "type": "null"

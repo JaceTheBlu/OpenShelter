@@ -48,6 +48,13 @@
       "icon": "assets/ui/icon_scrap.png",
       "base_capacity": 200,
       "shown_in_hud": false
+    },
+    {
+      "id": "accelerator",
+      "name_key": "resource.accelerator.name",
+      "icon": "assets/ui/icon_accelerator.png",
+      "base_capacity": 50,
+      "shown_in_hud": false
     }
   ]
 }

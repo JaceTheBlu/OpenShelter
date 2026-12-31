@@ -5,8 +5,9 @@
 
 use crate::data::defs::{
     AptitudeBounds, AptitudeDef, ByLevel, EnemyDef, ExplorationDef, IncidentDef, IncidentKind,
-    ItemDef, ItemKind, JournalDef, LEVEL_COUNT, LootTableDef, NamePool, PackDef, PackDependency,
-    PackVersion, RarityDef, RecipeDef, ResourceDef, RoomCategory, RoomDef, ThemeDef,
+    ItemDef, ItemKind, JournalDef, LEVEL_COUNT, LocationDef, LootTableDef, NamePool, PackDef,
+    PackDependency, PackVersion, QuestDef, RarityDef, RecipeDef, ResourceDef, RoomCategory,
+    RoomDef, ThemeDef,
 };
 use crate::data::loader::{PackSource, Sourced, file_stem};
 use crate::data::raw::{
@@ -19,6 +20,7 @@ use crate::units::{Bp, Milli, Ms};
 
 mod equipment;
 mod outside;
+mod quests;
 mod rarities;
 mod rooms;
 mod rules;
@@ -63,6 +65,10 @@ pub(crate) struct PackContent {
     pub exploration: Option<Sourced<ExplorationDef>>,
     /// Journal, if the pack has the file.
     pub journal: Option<Sourced<JournalDef>>,
+    /// Locations.
+    pub locations: Vec<Sourced<LocationDef>>,
+    /// Quests.
+    pub quests: Vec<Sourced<QuestDef>>,
     /// Texts, by language.
     pub localization: Vec<(String, Sourced<RawLocalization>)>,
 }
@@ -289,6 +295,8 @@ pub(crate) fn convert_content(
         journal: convert_one(&id, source.journal.as_ref(), errors, |ctx, raw| {
             Some(outside::journal(ctx, raw))
         }),
+        locations: equipment::convert_all(&id, &source.locations, errors, quests::location),
+        quests: equipment::convert_all(&id, &source.quests, errors, quests::quest),
         pack,
     }
 }

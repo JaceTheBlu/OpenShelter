@@ -11,6 +11,7 @@ use crate::units::{Bp, Milli, Ms};
 
 mod equipment;
 mod outside;
+mod quests;
 
 pub use equipment::{
     CraftKind, CraftingDef, EquipmentRulesDef, Ingredient, ItemData, ItemDef, ItemKind, RecipeDef,
@@ -19,6 +20,11 @@ pub use equipment::{
 pub use outside::{
     EncounterWeights, EnemyDef, EventDef, EventEffect, ExplorationDef, ExplorationEnemy, FindTable,
     JournalDef, JournalKind, LootEntry, LootKind, LootTableDef,
+};
+pub use quests::{
+    AcceleratorDef, CheckDef, DialogueDef, DialogueOption, EnemyCount, LocationDef,
+    OutsideRulesDef, QuestDef, QuestEffect, QuestOfficeDef, QuestRequires, QuestRoomDef,
+    QuestRulesDef, Rewards,
 };
 
 /// Number of levels of a room (GAME_RULES § 1.5).
@@ -196,6 +202,12 @@ pub struct RulesDef {
     pub revive: Option<ReviveDef>,
     /// Items and inventory (§ 10); `None`: no items.
     pub equipment: Option<EquipmentRulesDef>,
+    /// Exploration (§ 11); `None`: no expedition.
+    pub outside: Option<OutsideRulesDef>,
+    /// Quests (§ 11.7); `None`: no quest.
+    pub quests: Option<QuestRulesDef>,
+    /// Accelerator (§ 11.9); `None`: nothing can be accelerated.
+    pub accelerator: Option<AcceleratorDef>,
 }
 
 /// `rules.progression` (GAME_RULES § 9.1).
@@ -402,6 +414,10 @@ pub struct RoomDef {
     pub rush_incidents: Vec<WeightedIncident>,
     /// Sprites, relative to their pack: per level, one per width (1 to 3 modules).
     pub sprites: ByLevel<Vec<String>>,
+    /// Most rooms of this type (§ 11.7); `None`: no limit.
+    pub max_count: Option<u32>,
+    /// Office of the quests.
+    pub quest_office: Option<QuestOfficeDef>,
 }
 
 /// Production of a room.

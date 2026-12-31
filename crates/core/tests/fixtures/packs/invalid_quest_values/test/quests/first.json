@@ -1,0 +1,32 @@
+{
+  "id": "first",
+  "name_key": "quest.first.name",
+  "description_key": "quest.first.description",
+  "location": "near",
+  "team_size": 4,
+  "rooms": [
+    {
+      "loot": "early"
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "dog",
+          "count": 0
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 150
+    },
+    "xp": 50,
+    "items": [
+      "coverall"
+    ]
+  },
+  "requires": {
+    "office_level": 4
+  }
+}

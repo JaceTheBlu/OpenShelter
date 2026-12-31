@@ -12,6 +12,7 @@ use serde::{Deserialize, Deserializer};
 mod equipment;
 mod life;
 mod outside;
+mod quests;
 mod rules;
 
 pub use equipment::{
@@ -23,6 +24,11 @@ pub use outside::{
     RawEncounterWeights, RawEnemy, RawEventEffect, RawEventEffectType, RawExploration,
     RawExplorationEnemy, RawExplorationEvent, RawFindTable, RawJournal, RawJournalEntries,
     RawLootEntry, RawLootTable, RawLootType,
+};
+pub use quests::{
+    RawAccelerator, RawCheck, RawDialogue, RawDialogueOption, RawEnemyCount, RawLocation,
+    RawOutside, RawQuest, RawQuestEffect, RawQuestEffectType, RawQuestOffice, RawQuestRoom,
+    RawQuests, RawRequires, RawRewards,
 };
 pub use rules::{RawFamily, RawHealing, RawProgression, RawRecruitmentRules, RawRevive, RawRules};
 
@@ -151,6 +157,12 @@ pub struct RawPackFiles {
     /// Journal file (phase 4).
     #[serde(default)]
     pub journal: Option<String>,
+    /// Directory of the location files (phase 4).
+    #[serde(default)]
+    pub locations: Option<String>,
+    /// Directory of the quest files (phase 4).
+    #[serde(default)]
+    pub quests: Option<String>,
 }
 
 /// `resources.json` (`docs/DATA_FORMAT.md` § 3).
@@ -296,6 +308,12 @@ pub struct RawRoom {
     pub rush_incidents: Vec<RawWeightedIncident>,
     /// Sprites per level (`"1"`, `"2"`, `"3"`), one per width (1, 2, 3 modules).
     pub sprites: BTreeMap<String, Vec<String>>,
+    /// Most rooms of this type, a merged room counting once (phase 4).
+    #[serde(default)]
+    pub max_count: Option<u32>,
+    /// Office of the quests (phase 4).
+    #[serde(default)]
+    pub quest_office: Option<RawQuestOffice>,
 }
 
 /// Default value of the "per level" arrays: `[0, 0, 0]`.
@@ -460,6 +478,8 @@ pub fn schemas() -> Result<Vec<SchemaFile>, serde_json::Error> {
             schemars::schema_for!(RawExploration),
         ),
         ("journal.schema.json", schemars::schema_for!(RawJournal)),
+        ("location.schema.json", schemars::schema_for!(RawLocation)),
+        ("quest.schema.json", schemars::schema_for!(RawQuest)),
         (
             "localization.schema.json",
             schemars::schema_for!(RawLocalization),
@@ -556,6 +576,8 @@ mod tests {
                 "loot_table.schema.json",
                 "exploration.schema.json",
                 "journal.schema.json",
+                "location.schema.json",
+                "quest.schema.json",
                 "localization.schema.json",
             ]
         );

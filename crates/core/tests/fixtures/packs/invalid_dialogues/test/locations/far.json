@@ -1,0 +1,10 @@
+{
+  "id": "far",
+  "name_key": "location.far.name",
+  "map": [
+    80,
+    20
+  ],
+  "travel_seconds": 600,
+  "icon": "assets/map/far.png"
+}

@@ -58,6 +58,15 @@
     "raid_min_population": 12,
     "door_health": 300,
     "grid_columns": 27,
-    "grid_floors": 24
+    "grid_floors": 24,
+    "outside": {
+      "max_explorers": 20,
+      "max_carried": 15,
+      "return_ratio": 0.5,
+      "auto_heal_threshold": 0.35,
+      "auto_antirad_threshold": 0.4,
+      "journal_max_entries": 100,
+      "loot_fortune_weight": 3
+    }
   }
 }

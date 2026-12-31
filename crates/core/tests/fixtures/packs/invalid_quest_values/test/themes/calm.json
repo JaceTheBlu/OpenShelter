@@ -1,0 +1,24 @@
+{
+  "id": "calm",
+  "name_key": "theme.calm.name",
+  "rarity": "common",
+  "rooms": {
+    "dormitory": {
+      "1": [
+        "assets/themes/calm_dormitory_l1_w1.png",
+        "assets/themes/calm_dormitory_l1_w2.png",
+        "assets/themes/calm_dormitory_l1_w3.png"
+      ],
+      "2": [
+        "assets/themes/calm_dormitory_l2_w1.png",
+        "assets/themes/calm_dormitory_l2_w2.png",
+        "assets/themes/calm_dormitory_l2_w3.png"
+      ],
+      "3": [
+        "assets/themes/calm_dormitory_l3_w1.png",
+        "assets/themes/calm_dormitory_l3_w2.png",
+        "assets/themes/calm_dormitory_l3_w3.png"
+      ]
+    }
+  }
+}

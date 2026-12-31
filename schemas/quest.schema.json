@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawQuest",
+  "description": "`quests/<id>.json`.",
+  "type": "object",
+  "properties": {
+    "description_key": {
+      "description": "Localization key of the description.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Identifier.",
+      "type": "string"
+    },
+    "location": {
+      "description": "Location.",
+      "type": "string"
+    },
+    "name_key": {
+      "description": "Localization key of the name.",
+      "type": "string"
+    },
+    "recommended_level": {
+      "description": "Level shown to the player.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 1,
+      "minimum": 0
+    },
+    "repeat_after_hours": {
+      "description": "Hours before the quest can be done again; `null`: only once.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "default": null,
+      "minimum": 0
+    },
+    "requires": {
+      "description": "Conditions of the availability.",
+      "$ref": "#/$defs/RawRequires"
+    },
+    "rewards": {
+      "description": "Rewards.",
+      "$ref": "#/$defs/RawRewards"
+    },
+    "rooms": {
+      "description": "Quest rooms, not empty.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawQuestRoom"
+      }
+    },
+    "team_size": {
+      "description": "Largest team, 1 to 3.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name_key",
+    "description_key",
+    "location",
+    "team_size",
+    "rooms"
+  ],
+  "$defs": {
+    "Decimal": {
+      "description": "Decimal number: at most 3 decimal places for a quantity, 4 for a fraction.",
+      "type": "number"
+    },
+    "RawCheck": {
+      "description": "An aptitude check.",
+      "type": "object",
+      "properties": {
+        "aptitude": {
+          "description": "Aptitude.",
+          "type": "string"
+        },
+        "difficulty": {
+          "description": "Difficulty.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "aptitude",
+        "difficulty"
+      ]
+    },
+    "RawDialogue": {
+      "description": "A dialogue of a quest room.",
+      "type": "object",
+      "properties": {
+        "options": {
+          "description": "Options; exactly one is the default.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RawDialogueOption"
+          }
+        },
+        "text_key": {
+          "description": "Localization key of the text.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "text_key",
+        "options"
+      ]
+    },
+    "RawDialogueOption": {
+      "description": "An option of a dialogue.",
+      "type": "object",
+      "properties": {
+        "check": {
+          "description": "Aptitude check; `null`: always a success.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawCheck"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "default": {
+          "description": "Chosen when the player does not answer.",
+          "type": "boolean",
+          "default": false
+        },
+        "failure": {
+          "description": "Effects of a failure.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RawQuestEffect"
+          }
+        },
+        "success": {
+          "description": "Effects of a success.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RawQuestEffect"
+          }
+        },
+        "text_key": {
+          "description": "Localization key of the answer.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "text_key"
+      ]
+    },
+    "RawEnemyCount": {
+      "description": "Several enemies of one type.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "description": "Number, at least 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "enemy": {
+          "description": "Enemy type.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "enemy",
+        "count"
+      ]
+    },
+    "RawQuestEffect": {
+      "description": "An effect of a dialogue: the fields of its `type`, and only those.",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "description": "`xp` (integer) and `damage` (points).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enemies": {
+          "description": "`add_enemies`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/RawEnemyCount"
+          }
+        },
+        "resources": {
+          "description": "`resources`: quantity of each resource.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "default": null
+        },
+        "table": {
+          "description": "`loot`: the table.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "type": {
+          "description": "Type.",
+          "$ref": "#/$defs/RawQuestEffectType"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ]
+    },
+    "RawQuestEffectType": {
+      "description": "Type of an effect of a dialogue.",
+      "oneOf": [
+        {
+          "description": "No combat in the room.",
+          "type": "string",
+          "const": "skip_combat"
+        },
+        {
+          "description": "More enemies.",
+          "type": "string",
+          "const": "add_enemies"
+        },
+        {
+          "description": "Resources.",
+          "type": "string",
+          "const": "resources"
+        },
+        {
+          "description": "A draw of a loot table.",
+          "type": "string",
+          "const": "loot"
+        },
+        {
+          "description": "Experience of each member.",
+          "type": "string",
+          "const": "xp"
+        },
+        {
+          "description": "Damage to each member.",
+          "type": "string",
+          "const": "damage"
+        }
+      ]
+    },
+    "RawQuestRoom": {
+      "description": "A quest room: enemies, a dialogue or both.",
+      "type": "object",
+      "properties": {
+        "dialogue": {
+          "description": "Dialogue before the combat.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawDialogue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enemies": {
+          "description": "Enemies of the room.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RawEnemyCount"
+          }
+        },
+        "loot": {
+          "description": "Table drawn when the room is done.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "RawRequires": {
+      "description": "`requires` of a quest.",
+      "type": "object",
+      "properties": {
+        "office_level": {
+          "description": "Level of the office.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 1,
+          "minimum": 0
+        },
+        "population": {
+          "description": "Highest population reached.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "quests": {
+          "description": "Quests done.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "RawRewards": {
+      "description": "Rewards of a quest.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "Item types.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "loot": {
+          "description": "Loot table.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "plans": {
+          "description": "Recipes whose plan is given.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "resources": {
+          "description": "Quantity of each resource.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "default": {}
+        },
+        "xp": {
+          "description": "Experience of each living member.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "first",
+  "name_key": "quest.first.name",
+  "description_key": "quest.first.description",
+  "location": "gone",
+  "team_size": 1,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "wolf",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "brute",
+          "count": 1
+        }
+      ],
+      "loot": "gone"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "gold": 1
+    },
+    "items": [
+      "sword"
+    ],
+    "plans": [
+      "coverall",
+      "nothing"
+    ],
+    "loot": "gone"
+  }
+}

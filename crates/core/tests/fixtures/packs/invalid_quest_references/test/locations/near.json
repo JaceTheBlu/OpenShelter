@@ -1,0 +1,10 @@
+{
+  "id": "near",
+  "name_key": "location.near.name",
+  "map": [
+    20,
+    70
+  ],
+  "travel_seconds": 90,
+  "icon": "assets/map/near.png"
+}

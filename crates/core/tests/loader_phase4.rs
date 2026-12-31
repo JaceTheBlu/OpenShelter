@@ -3,11 +3,11 @@
 
 use std::path::{Path, PathBuf};
 
-use openshelter_core::data::defs::{EventEffect, ItemKind, JournalKind, LootKind};
+use openshelter_core::data::defs::{EventEffect, ItemKind, JournalKind, LootKind, QuestEffect};
 use openshelter_core::data::{LoadedPacks, load_packs};
 use openshelter_core::error::{DataError, DataErrorKind, DecimalError};
 use openshelter_core::ids::ContentId;
-use openshelter_core::units::{Milli, Ms};
+use openshelter_core::units::{Bp, Milli, Ms};
 
 fn fixture(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -392,6 +392,314 @@ fn only_one_pack_may_define_the_exploration_and_the_journal() {
                 "other/journal.json",
                 "-",
                 DataErrorKind::MultipleJournals { packs: packs() },
+            ),
+        ],
+    );
+}
+
+#[test]
+fn locations_quests_office_and_rules_are_converted() {
+    let registry = load_valid("test_minimal").registry;
+    let near = registry.location(&id("test:near")).unwrap();
+    assert_eq!((near.map, near.travel), ([20, 70], Ms::from_seconds(90)));
+    let talk = registry.quest(&id("test:talk")).unwrap();
+    assert_eq!(talk.location, id("test:far"));
+    assert_eq!((talk.team_size, talk.recommended_level), (2, 3));
+    assert_eq!(talk.requires.population, 8);
+    assert_eq!(talk.requires.office_level, 2);
+    assert_eq!(talk.requires.quests, [id("test:first")]);
+    assert_eq!(talk.repeat_after, Some(Ms::from_seconds(8 * 3_600)));
+    let dialogue = talk.rooms[0].dialogue.as_ref().unwrap();
+    assert!(!dialogue.options[0].is_default && dialogue.options[1].is_default);
+    assert_eq!(dialogue.options[0].success, [QuestEffect::SkipCombat]);
+    let stash = talk.rooms[1].dialogue.as_ref().unwrap();
+    // 2.5 points.
+    assert_eq!(
+        stash.options[0].success[3],
+        QuestEffect::Damage(Milli::from_millis(2_500))
+    );
+    let first = registry.quest(&id("test:first")).unwrap();
+    assert_eq!(first.repeat_after, None);
+    assert_eq!(first.requires.office_level, 1);
+    assert_eq!(
+        first.rewards.resources[&id("test:cells")],
+        Milli::from_units(150)
+    );
+    assert_eq!(first.rewards.items, [id("test:coverall")]);
+
+    let office = registry.room(&id("test:office")).unwrap();
+    assert_eq!(office.max_count, Some(1));
+    assert_eq!(office.residents_per_module, 0);
+    let slots = &office.quest_office.as_ref().unwrap().slots;
+    assert_eq!(slots.iter().copied().collect::<Vec<_>>(), [1, 2, 3]);
+
+    let rules = registry.rules();
+    let outside = rules.outside.as_ref().unwrap();
+    assert_eq!(outside.return_ratio, Bp::from_bp(5_000));
+    assert_eq!(outside.auto_heal_threshold, Bp::from_bp(3_500));
+    let quests = rules.quests.as_ref().unwrap();
+    assert_eq!(quests.min_attack, Ms::from_millis(300));
+    assert_eq!(quests.damage_per_aptitude, Milli::from_millis(200));
+    assert_eq!(quests.crit_per_aptitude, Bp::from_bp(150));
+    assert_eq!(quests.crit_cycle, Ms::from_millis(1_200));
+    assert_eq!(quests.crit_max_multiplier, Bp::from_bp(30_000));
+    let accelerator = rules.accelerator.as_ref().unwrap();
+    assert_eq!(accelerator.per_unit, Ms::from_seconds(1_800));
+}
+
+fn out_of_range(value: u64, max: u64) -> DataErrorKind {
+    DataErrorKind::OutOfRange { value, max }
+}
+
+#[test]
+fn location_and_quest_values_are_checked() {
+    let near = "test/locations/near.json";
+    let first = "test/quests/first.json";
+    let talk = "test/quests/talk.json";
+    assert_errors(
+        "invalid_quest_values",
+        &[
+            error(near, "map", out_of_range(101, 100)),
+            error(near, "travel_seconds", DataErrorKind::ZeroValue),
+            error(first, "team_size", out_of_range(4, 3)),
+            error(first, "requires.office_level", out_of_range(4, 3)),
+            error(first, "rooms[0]", DataErrorKind::EmptyQuestRoom),
+            error(first, "rooms[1].enemies[0].count", DataErrorKind::ZeroValue),
+            error(talk, "team_size", DataErrorKind::ZeroValue),
+            error(talk, "rooms", DataErrorKind::EmptyList),
+            error(
+                "test/quests/none.json",
+                "rooms[0].dialogue.options",
+                DataErrorKind::EmptyList,
+            ),
+        ],
+    );
+}
+
+#[test]
+fn dialogues_are_checked() {
+    let talk = "test/quests/talk.json";
+    let option = "rooms[0].dialogue.options[0]";
+    let field = |part: &str| format!("{option}.{part}");
+    assert_errors(
+        "invalid_dialogues",
+        &[
+            error(
+                talk,
+                "rooms[0].dialogue.options",
+                DataErrorKind::DefaultOptionCount { found: 2 },
+            ),
+            error(
+                talk,
+                "rooms[1].dialogue.options",
+                DataErrorKind::DefaultOptionCount { found: 0 },
+            ),
+            error(
+                talk,
+                &field("success[0].amount"),
+                DataErrorKind::UnexpectedField { field: "amount" },
+            ),
+            error(
+                talk,
+                &field("success[1].amount"),
+                DecimalError::InvalidSyntax {
+                    text: "1.5".to_owned(),
+                }
+                .into(),
+            ),
+            error(
+                talk,
+                &field("failure[0].enemies"),
+                DataErrorKind::MissingField { field: "enemies" },
+            ),
+            error(
+                talk,
+                &field("failure[1].table"),
+                DataErrorKind::UnexpectedField { field: "table" },
+            ),
+            error(
+                talk,
+                &field("failure[1].amount"),
+                DataErrorKind::MissingField { field: "amount" },
+            ),
+        ],
+    );
+}
+
+#[test]
+fn quest_references_are_checked() {
+    let first = "test/quests/first.json";
+    let talk = "test/quests/talk.json";
+    assert_errors(
+        "invalid_quest_references",
+        &[
+            error(first, "location", unknown("location", "test:gone")),
+            error(
+                first,
+                "rooms[0].enemies[0].enemy",
+                unknown("enemy", "test:wolf"),
+            ),
+            error(first, "rooms[1].loot", unknown("loot table", "test:gone")),
+            error(first, "rewards.resources", unknown("resource", "test:gold")),
+            error(first, "rewards.items[0]", unknown("item", "test:sword")),
+            error(
+                first,
+                "rewards.plans[0]",
+                DataErrorKind::NotAPlanRecipe {
+                    recipe: "test:coverall".to_owned(),
+                },
+            ),
+            error(first, "rewards.plans[1]", unknown("recipe", "test:nothing")),
+            error(first, "rewards.loot", unknown("loot table", "test:gone")),
+            error(
+                talk,
+                "requires.quests[0]",
+                unknown("quest", "test:ghost_quest"),
+            ),
+            error(
+                talk,
+                "rooms[0].dialogue.options[0].check.aptitude",
+                unknown("aptitude", "test:luck"),
+            ),
+            error(
+                talk,
+                "rooms[0].dialogue.options[0].failure[0].enemies[0].enemy",
+                unknown("enemy", "test:wolf"),
+            ),
+            error(
+                talk,
+                "rooms[1].dialogue.options[0].success[0].resources",
+                unknown("resource", "test:gold"),
+            ),
+            error(
+                talk,
+                "rooms[1].dialogue.options[0].success[1].table",
+                unknown("loot table", "test:gone"),
+            ),
+        ],
+    );
+}
+
+#[test]
+fn quests_cannot_require_each_other() {
+    let quests = vec!["test:first".to_owned(), "test:talk".to_owned()];
+    assert_errors(
+        "invalid_quest_cycle",
+        &[error(
+            "test/quests/first.json",
+            "requires.quests",
+            DataErrorKind::QuestCycle { quests },
+        )],
+    );
+}
+
+#[test]
+fn offices_are_checked() {
+    let office = "test/rooms/office.json";
+    assert_errors(
+        "invalid_offices",
+        &[
+            error(office, "max_count", DataErrorKind::ZeroValue),
+            error(
+                office,
+                "quest_office.slots",
+                DataErrorKind::WrongLevelCount {
+                    expected: 3,
+                    found: 2,
+                },
+            ),
+        ],
+    );
+    let rooms = vec!["test:office".to_owned(), "test:office_two".to_owned()];
+    assert_errors(
+        "invalid_two_offices",
+        &[error(
+            "test/rooms/office_two.json",
+            "quest_office",
+            DataErrorKind::MultipleQuestOffices { rooms },
+        )],
+    );
+}
+
+const MANIFEST: &str = "test/pack.json";
+
+#[test]
+fn rules_of_the_outside_are_checked() {
+    assert_errors(
+        "invalid_outside_values",
+        &[
+            error(
+                MANIFEST,
+                "rules.outside.journal_max_entries",
+                DataErrorKind::ZeroValue,
+            ),
+            error(
+                MANIFEST,
+                "rules.outside.return_ratio",
+                out_of_range(15_000, 10_000),
+            ),
+            error(
+                MANIFEST,
+                "rules.quests.room_walk_seconds",
+                DataErrorKind::ZeroValue,
+            ),
+            error(
+                MANIFEST,
+                "rules.quests.unarmed_damage",
+                DataErrorKind::InvalidDamage { min: 3, max: 1 },
+            ),
+            error(
+                MANIFEST,
+                "rules.quests.crit_perfect_seconds",
+                DataErrorKind::PerfectWindowTooWide,
+            ),
+            error(
+                MANIFEST,
+                "rules.quests.crit_max_multiplier",
+                out_of_range(120_000, 100_000),
+            ),
+            error(
+                MANIFEST,
+                "rules.accelerator.seconds_per_unit",
+                DataErrorKind::ZeroValue,
+            ),
+        ],
+    );
+    assert_errors(
+        "invalid_crit_range",
+        &[
+            error(
+                MANIFEST,
+                "rules.quests.crit_min_multiplier",
+                DataErrorKind::InvalidRange {
+                    min: 35_000,
+                    max: 30_000,
+                },
+            ),
+            error(
+                MANIFEST,
+                "rules.quests.attack_aptitude",
+                unknown("aptitude", "test:luck"),
+            ),
+            error(
+                MANIFEST,
+                "rules.accelerator.resource",
+                unknown("resource", "test:gold"),
+            ),
+        ],
+    );
+    assert_errors(
+        "invalid_missing_outside_rules",
+        &[
+            error(
+                MANIFEST,
+                "-",
+                DataErrorKind::MissingRulesBlock { block: "outside" },
+            ),
+            error(
+                MANIFEST,
+                "-",
+                DataErrorKind::MissingRulesBlock { block: "quests" },
             ),
         ],
     );

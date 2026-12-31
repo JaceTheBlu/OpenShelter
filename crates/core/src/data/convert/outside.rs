@@ -54,9 +54,9 @@ pub(super) fn positive_seconds(
 ) -> Option<Ms> {
     // 3 decimal places: the milli-units of the text are milliseconds.
     let millis = ctx.quantity(field, value)?.as_millis();
+    // Kept when 0, so that what refers to the definition is not reported too.
     if millis == 0 {
         ctx.error(field, DataErrorKind::ZeroValue);
-        return None;
     }
     u64::try_from(millis).ok().map(Ms::from_millis)
 }

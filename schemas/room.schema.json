@@ -67,6 +67,16 @@
         "minimum": 0
       }
     },
+    "max_count": {
+      "description": "Most rooms of this type, a merged room counting once (phase 4).",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "default": null,
+      "minimum": 0
+    },
     "mergeable": {
       "description": "Can merge with an adjacent room of the same type and level.",
       "type": "boolean",
@@ -108,6 +118,17 @@
       "anyOf": [
         {
           "$ref": "#/$defs/RawProduction"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "quest_office": {
+      "description": "Office of the quests (phase 4).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawQuestOffice"
         },
         {
           "type": "null"
@@ -316,6 +337,25 @@
         "output",
         "base_cycle_seconds",
         "aptitude_weight"
+      ]
+    },
+    "RawQuestOffice": {
+      "description": "`quest_office` of a room type.",
+      "type": "object",
+      "properties": {
+        "slots": {
+          "description": "Teams at once, per level.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "slots"
       ]
     },
     "RawRecruitment": {

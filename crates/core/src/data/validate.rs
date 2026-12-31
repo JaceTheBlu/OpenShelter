@@ -17,6 +17,7 @@ mod equipment;
 mod life;
 mod localization;
 mod outside;
+mod quests;
 
 pub(crate) use localization::REFERENCE_LANGUAGE;
 
@@ -65,6 +66,7 @@ pub(crate) fn validate(
     life::check(contents, &known, errors, warnings);
     equipment::check(contents, &known, errors);
     outside::check(contents, &known, errors);
+    quests::check(contents, &known, errors);
     localization::check(contents, errors, warnings);
 }
 

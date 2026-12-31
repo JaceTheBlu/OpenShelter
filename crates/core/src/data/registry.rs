@@ -8,8 +8,8 @@ use std::collections::BTreeMap;
 use crate::data::convert::PackContent;
 use crate::data::defs::{
     AptitudeBounds, AptitudeDef, EnemyDef, ExplorationDef, IncidentDef, ItemData, ItemDef,
-    JournalDef, LootTableDef, NamePool, PackDef, RarityDef, RecipeDef, ResourceDef, RoomCategory,
-    RoomDef, RulesDef, ThemeDef,
+    JournalDef, LocationDef, LootTableDef, NamePool, PackDef, QuestDef, RarityDef, RecipeDef,
+    ResourceDef, RoomCategory, RoomDef, RulesDef, ThemeDef,
 };
 use crate::ids::ContentId;
 
@@ -34,6 +34,8 @@ pub struct Registry {
     loot_tables: BTreeMap<ContentId, LootTableDef>,
     exploration: Option<ExplorationDef>,
     journal: Option<JournalDef>,
+    locations: BTreeMap<ContentId, LocationDef>,
+    quests: BTreeMap<ContentId, QuestDef>,
     texts: BTreeMap<String, BTreeMap<String, String>>,
 }
 
@@ -59,6 +61,8 @@ impl Registry {
             loot_tables: BTreeMap::new(),
             exploration: None,
             journal: None,
+            locations: BTreeMap::new(),
+            quests: BTreeMap::new(),
             texts: BTreeMap::new(),
         };
         for content in contents {
@@ -108,6 +112,20 @@ impl Registry {
             shared(&mut exploration.rad_aptitude);
             shared(&mut exploration.find_aptitude);
             shared(&mut exploration.cells_aptitude);
+        }
+        if let Some(quests) = &mut self.rules.quests {
+            shared(&mut quests.attack_aptitude);
+            shared(&mut quests.damage_aptitude);
+            shared(&mut quests.defense_aptitude);
+            shared(&mut quests.crit_aptitude);
+        }
+        for quest in self.quests.values_mut() {
+            let dialogues = quest.rooms.iter_mut().filter_map(|r| r.dialogue.as_mut());
+            for option in dialogues.flat_map(|d| &mut d.options) {
+                if let Some(check) = &mut option.check {
+                    shared(&mut check.aptitude);
+                }
+            }
         }
         if let Some(progression) = &mut self.rules.progression {
             shared(&mut progression.health_aptitude);
@@ -164,6 +182,12 @@ impl Registry {
         if let Some(file) = content.journal {
             self.journal = Some(file.value);
         }
+        for l in content.locations {
+            self.locations.insert(l.value.id.clone(), l.value);
+        }
+        for q in content.quests {
+            self.quests.insert(q.value.id.clone(), q.value);
+        }
         for (language, file) in content.localization {
             self.texts.entry(language).or_default().extend(file.value);
         }
@@ -201,6 +225,28 @@ impl Registry {
     #[must_use]
     pub const fn journal(&self) -> Option<&JournalDef> {
         self.journal.as_ref()
+    }
+
+    /// Location `id`.
+    #[must_use]
+    pub fn location(&self, id: &ContentId) -> Option<&LocationDef> {
+        self.locations.get(id)
+    }
+
+    /// Every location, by identifier.
+    pub fn locations(&self) -> impl Iterator<Item = &LocationDef> {
+        self.locations.values()
+    }
+
+    /// Quest `id`.
+    #[must_use]
+    pub fn quest(&self, id: &ContentId) -> Option<&QuestDef> {
+        self.quests.get(id)
+    }
+
+    /// Every quest, by identifier.
+    pub fn quests(&self) -> impl Iterator<Item = &QuestDef> {
+        self.quests.values()
     }
 
     /// Loaded packs, in load order (dependencies first).

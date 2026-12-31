@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawLocation",
+  "description": "`locations/<id>.json`.",
+  "type": "object",
+  "properties": {
+    "icon": {
+      "description": "Icon, relative to the pack.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Identifier.",
+      "type": "string"
+    },
+    "map": {
+      "description": "Position on the map, 0 to 100.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0
+      },
+      "maxItems": 2,
+      "minItems": 2
+    },
+    "name_key": {
+      "description": "Localization key of the name.",
+      "type": "string"
+    },
+    "travel_seconds": {
+      "description": "Travel from the shelter, in seconds.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name_key",
+    "map",
+    "travel_seconds",
+    "icon"
+  ]
+}

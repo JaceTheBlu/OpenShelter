@@ -1,0 +1,19 @@
+{
+  "first_names": {
+    "female": [
+      "Alma",
+      "Nora",
+      "Amara"
+    ],
+    "male": [
+      "Bruno",
+      "Ilan",
+      "Aarav"
+    ]
+  },
+  "last_names": [
+    "Berg",
+    "Moreau",
+    "Novak"
+  ]
+}

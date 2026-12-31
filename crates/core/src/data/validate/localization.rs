@@ -132,6 +132,19 @@ fn referenced_keys(contents: &[PackContent]) -> BTreeMap<String, Origin> {
         for e in &content.enemies {
             add(&e.value.name_key, &e.file, "name_key");
         }
+        for l in &content.locations {
+            add(&l.value.name_key, &l.file, "name_key");
+        }
+        for q in &content.quests {
+            add(&q.value.name_key, &q.file, "name_key");
+            add(&q.value.description_key, &q.file, "description_key");
+            for dialogue in q.value.rooms.iter().filter_map(|r| r.dialogue.as_ref()) {
+                add(&dialogue.text_key, &q.file, "rooms.dialogue.text_key");
+                for option in &dialogue.options {
+                    add(&option.text_key, &q.file, "rooms.dialogue.options.text_key");
+                }
+            }
+        }
         for (key, file) in outside::journal_keys(content) {
             add(key, file, key);
         }

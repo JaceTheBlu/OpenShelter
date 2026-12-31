@@ -427,7 +427,7 @@ mod tests {
                 "time_ms": 1000,
                 "stocks": {"test:cells": 1000.0, "test:food": 49.995, "test:power": 50.0,
                            "test:water": 49.995},
-                "capacities": {"test:antirad": 10.0, "test:food": 100.0, "test:medkit": 10.0,
+                "capacities": {"test:accelerator": 50.0, "test:antirad": 10.0, "test:food": 100.0, "test:medkit": 10.0,
                                "test:power": 100.0, "test:scrap": 200.0, "test:water": 100.0},
                 "population": 6,
                 "population_capacity": 8,

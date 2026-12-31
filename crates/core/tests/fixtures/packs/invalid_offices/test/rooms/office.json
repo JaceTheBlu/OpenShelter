@@ -1,0 +1,47 @@
+{
+  "id": "office",
+  "name_key": "room.office.name",
+  "description_key": "room.office.description",
+  "category": "special",
+  "mergeable": false,
+  "max_count": 0,
+  "residents_per_module": 0,
+  "build_cost_base": 500,
+  "upgrade_cost": [
+    0,
+    1000,
+    3000
+  ],
+  "power_per_hour": [
+    4,
+    5,
+    6
+  ],
+  "quest_office": {
+    "slots": [
+      1,
+      2
+    ]
+  },
+  "sprites": {
+    "1": [
+      "assets/rooms/office_l1.png"
+    ],
+    "2": [
+      "assets/rooms/office_l2.png"
+    ],
+    "3": [
+      "assets/rooms/office_l3.png"
+    ]
+  },
+  "random_incidents": [
+    {
+      "incident": "fire",
+      "weight": 1
+    },
+    {
+      "incident": "rats",
+      "weight": 1
+    }
+  ]
+}
