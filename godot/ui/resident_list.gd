@@ -5,11 +5,13 @@ extends PanelContainer
 ## reverse order). The aptitude used by the room of a resident is highlighted in its row, green
 ## when it is its best aptitude (`aptitude_fit` of the bridge). The values are those of the last
 ## snapshots (`SnapshotStore`); the list is rebuilt when residents change while it is open.
-## Selecting a resident opens the choice of its room (`AssignDialog`, T1.31).
+## The name takes the colour of the rarity of the resident (T2.15).
+## Selecting a resident opens its sheet (`ResidentSheet`).
 
 const COLUMN_NAME: int = 0
 const COLUMN_LEVEL: int = 1
-const FIRST_APTITUDE: int = 2
+const COLUMN_RARITY: int = 2
+const FIRST_APTITUDE: int = 3
 ## Shortest time between two rebuilds while residents change, in seconds.
 const REBUILD_PERIOD: float = 0.5
 ## Background of the aptitude used by the room of the resident (the text takes `FitFormat`).
@@ -81,6 +83,7 @@ func show_list(game: Main, screens: ScreenManager) -> void:
 	_tree.columns = FIRST_APTITUDE + _aptitudes.size() + 4
 	_tree.set_column_title(COLUMN_NAME, tr("ui.residents.name"))
 	_tree.set_column_title(COLUMN_LEVEL, tr("ui.residents.level"))
+	_tree.set_column_title(COLUMN_RARITY, tr("ui.residents.rarity"))
 	for index: int in _aptitudes.size():
 		var aptitude: Dictionary = game.content.aptitude_defs()[index]
 		var short_key: String = aptitude.get("short_key", "")
@@ -89,19 +92,7 @@ func show_list(game: Main, screens: ScreenManager) -> void:
 	_tree.set_column_title(_morale_column() + 1, tr("ui.residents.health"))
 	_tree.set_column_title(_morale_column() + 2, tr("ui.residents.room"))
 	_tree.set_column_title(fit_column(), tr("ui.residents.fit"))
-	# The fixed widths follow the text size of the options.
-	var narrow: int = NARROW_WIDTH * _tree.get_theme_default_font_size() / UiTheme.FONT_SIZE
-	for column: int in _tree.columns:
-		var wide: bool = column in [COLUMN_NAME, _morale_column() + 2]
-		_tree.set_column_expand(column, wide)
-		var factor: float = 1.0
-		if wide:
-			factor = 3.0 if column == COLUMN_NAME else 2.5
-		_tree.set_column_custom_minimum_width(column, roundi(narrow * factor))
-	_tree.set_column_custom_minimum_width(_morale_column() + 1, narrow * 3 / 2)
-	_tree.set_column_custom_minimum_width(fit_column(), narrow * 3 / 2)
-	_tree.set_column_expand_ratio(COLUMN_NAME, 3)
-	_tree.set_column_expand_ratio(_morale_column() + 2, 2)
+	_size_columns()
 	rebuild()
 
 
@@ -183,6 +174,9 @@ func cell_text(resident_id: int, column: int) -> String:
 ## Marks the aptitude used by the room of `resident` and colours its work.
 func _highlight(item: TreeItem, resident: Dictionary) -> void:
 	item.set_metadata(COLUMN_NAME, resident.get("id", 0))
+	var rarity: String = resident.get("rarity", "")
+	item.set_custom_color(COLUMN_NAME, _game.content.rarity_color(rarity))
+	item.set_custom_color(COLUMN_RARITY, _game.content.rarity_color(rarity))
 	var fit: Dictionary = _fits.get(resident.get("id", 0), {})
 	if not fit.get("aptitude") is String:
 		return
@@ -206,6 +200,24 @@ func shown_names() -> Array[String]:
 	return names
 
 
+## Widths of the columns: the name and the room take the remaining space.
+func _size_columns() -> void:
+	# The fixed widths follow the text size of the options.
+	var narrow: int = NARROW_WIDTH * _tree.get_theme_default_font_size() / UiTheme.FONT_SIZE
+	for column: int in _tree.columns:
+		var wide: bool = column in [COLUMN_NAME, _morale_column() + 2]
+		_tree.set_column_expand(column, wide)
+		var factor: float = 1.0
+		if wide:
+			factor = 3.0 if column == COLUMN_NAME else 2.5
+		_tree.set_column_custom_minimum_width(column, roundi(narrow * factor))
+	_tree.set_column_custom_minimum_width(_morale_column() + 1, narrow * 3 / 2)
+	_tree.set_column_custom_minimum_width(fit_column(), narrow * 3 / 2)
+	_tree.set_column_expand_ratio(COLUMN_NAME, 3)
+	_tree.set_column_expand_ratio(_morale_column() + 2, 2)
+	_tree.set_column_custom_minimum_width(COLUMN_RARITY, narrow * 2)
+
+
 ## Column of the morale (the health and the room follow it).
 func _morale_column() -> int:
 	return FIRST_APTITUDE + _aptitudes.size()
@@ -217,6 +229,9 @@ func _cell(resident: Dictionary, column: int) -> Variant:
 		return "%s %s" % [resident.get("first_name", ""), resident.get("last_name", "")]
 	if column == COLUMN_LEVEL:
 		return resident.get("level", 0)
+	if column == COLUMN_RARITY:
+		var rarity: String = resident.get("rarity", "")
+		return _game.content.display_name(_game.content.rarity_def(rarity))
 	if column < _morale_column():
 		var aptitudes: Dictionary = resident.get("aptitudes", {})
 		return aptitudes.get(_aptitudes[column - FIRST_APTITUDE], 0)
@@ -238,6 +253,9 @@ func _text_cell(resident: Dictionary, column: int) -> String:
 
 
 func _sort_value(resident: Dictionary) -> Variant:
+	if _sort_column == COLUMN_RARITY:
+		var rarity: String = resident.get("rarity", "")
+		return _game.content.rarity_def(rarity).get("rank", 0)
 	if _sort_column == _morale_column() + 1:
 		return resident.get("health", 0.0)
 	if _sort_column == fit_column():
@@ -266,11 +284,11 @@ func _room_name(room: Variant) -> String:
 	return _game.content.display_name(_game.content.room_def(def_id))
 
 
-## Opens the choice of the room of resident `id` (`AssignDialog`).
-func select_resident(id: int) -> AssignDialog:
-	var dialog: AssignDialog = AssignDialog.new()
-	dialog.show_for(_game, _screens, id)
-	return dialog
+## Opens the sheet of resident `id`.
+func select_resident(id: int) -> ResidentSheet:
+	var sheet: ResidentSheet = ResidentSheet.new()
+	sheet.show_for(_game, _screens, id)
+	return sheet
 
 
 func _on_item_selected() -> void:

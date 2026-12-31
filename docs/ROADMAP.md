@@ -369,7 +369,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.13 | Migration de sauvegarde (`save_version` 1 → 2) | T2.02 à T2.11 | done |
 | T2.13b | Performance hors ligne | T2.12, T2.13 | done |
 | T2.14 | Pont phase 2 (commandes, événements, instantané, requêtes) | T2.13 | done |
-| T2.15 | Interface : fiche du résident (niveau, rareté, soins, renommer, expulser) | T2.14 | todo |
+| T2.15 | Interface : fiche du résident (niveau, rareté, soins, renommer, expulser) | T2.14 | done |
 | T2.16 | Interface : entraînement, couples, enfants, radio, arrivées, tombés | T2.14 | todo |
 | T2.17 | Benchmarks de la phase 2 | T2.12, T2.13 | todo |
 | T2.18 | Playtest et équilibrage de la phase 2 [CONCEPTION] | T2.15, T2.16, T2.17 | todo |
@@ -453,6 +453,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.15 — Interface : fiche du résident
 - **Fichiers :** `godot/ui/resident_sheet/*`, `godot/ui/resident_list/*`, `godot/localization/ui.csv`, `godot/tests/test_resident_sheet.gd`.
 - **Acceptation :** critères communs des tâches d'interface (T1.18 à T1.26) ; fiche : niveau et barre d'expérience, rareté (couleur), aptitudes effectives, santé et radiation, boutons trousse et anti-rad (aperçu de l'effet), renommer, expulser (confirmation) ; colonne et tri par niveau et rareté dans la liste.
+- **Réalisé :** `ui/resident_sheet.gd` (`ResidentSheet`), `ui/rename_dialog.gd`, `ui/time_format.gd` (fichiers à plat comme le reste de `ui/`) ; la fiche s'ouvre depuis la liste et en touchant un résident dans la vue ; « Changer de salle » y ouvre l'`AssignDialog` de T1.31 (la sélection dans la liste ne l'ouvre plus directement) ; boutons de soin désactivés sans effet ou sans stock, expulsion désactivée pour un enfant ou une résidente enceinte ; liste : colonne « Rareté » triable par rang, nom dans la couleur de la rareté. Tests : `tests/test_resident_sheet.gd`.
 
 ### T2.16 — Interface : vie de l'abri
 - **Fichiers :** `godot/shelter/*`, `godot/ui/*`, `godot/tests/test_family_and_training.gd`.

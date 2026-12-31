@@ -12,7 +12,7 @@ var rules: Dictionary = {}
 
 var _packs_dir: String = ""
 var _pack_dirs: Dictionary = {}
-## Definitions by identifier, for `rooms`, `resources`, `aptitudes` and `incidents`.
+## Definitions by identifier, for `rooms`, `resources`, `aptitudes`, `incidents` and `rarities`.
 var _indexes: Dictionary = {}
 var _textures: Dictionary = {}
 var _translations: Array[Translation] = []
@@ -25,7 +25,7 @@ func _init(defs: Dictionary, packs_dir: String) -> void:
 	_packs_dir = packs_dir
 	for pack: Dictionary in defs.get("packs", []):
 		_pack_dirs[pack.get("id", "")] = pack.get("dir", "")
-	for kind: String in ["rooms", "resources", "aptitudes", "incidents"]:
+	for kind: String in ["rooms", "resources", "aptitudes", "incidents", "rarities"]:
 		var index: Dictionary = {}
 		for entry: Dictionary in defs.get(kind, []):
 			index[entry.get("id", "")] = entry
@@ -84,6 +84,18 @@ func room_aptitude(id: String) -> String:
 func incident_def(id: String) -> Dictionary:
 	var index: Dictionary = _indexes.get("incidents", {})
 	return index.get(id, {})
+
+
+## Definition of rarity `id` (`{}` if unknown).
+func rarity_def(id: String) -> Dictionary:
+	var index: Dictionary = _indexes.get("rarities", {})
+	return index.get(id, {})
+
+
+## Colour of the names of the residents of rarity `id` (its `color`).
+func rarity_color(id: String) -> Color:
+	var color: String = rarity_def(id).get("color", "")
+	return Color.from_string(color, UiStyle.TEXT)
 
 
 ## Translated name of a definition (its `name_key`), or its identifier without a key.

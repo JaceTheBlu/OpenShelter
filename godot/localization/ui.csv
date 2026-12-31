@@ -101,7 +101,7 @@ ui.assign.room,%s (floor %d),%s (étage %d)
 ui.assign.places,%d/%d places,%d/%d places
 ui.assign.unassign,Unassign,Désaffecter
 ui.assign.no_room,No room has a free place.,Aucune salle n'a de place libre.
-ui.residents.hint,Select a resident to change its room.,Sélectionnez un résident pour changer sa salle.
+ui.residents.hint,Select a resident to open its sheet.,Sélectionnez un résident pour ouvrir sa fiche.
 ui.swap.with,"Swaps with %s, who goes to: %s","Échange avec %s, qui part vers : %s"
 ui.swap.entrance,entrance,sas
 ui.assign.swap,Swap with %s,Échanger avec %s
@@ -160,3 +160,26 @@ error.not_fallen,This resident has not fallen.,Ce résident n'est pas tombé.
 error.population_full,The shelter is full: build a dormitory first.,L'abri est plein : construisez d'abord un dortoir.
 error.cannot_evict,A child or an expectant mother cannot be sent away.,Impossible de faire partir un enfant ou une femme enceinte.
 error.invalid_name,Each name needs 1 to 24 characters.,Chaque nom doit faire de 1 à 24 caractères.
+ui.residents.rarity,Rarity,Rareté
+ui.time.hours,%d h %02d min,%d h %02d min
+ui.time.minutes,%d min %02d s,%d min %02d s
+ui.sheet.level,Level %d,Niveau %d
+ui.sheet.xp,XP %d / %d,Expérience %d / %d
+ui.sheet.xp_max,XP %d (highest level),Expérience %d (niveau maximal)
+ui.sheet.health,Health %d / %d,Santé %d / %d
+ui.sheet.radiation,Radiation %d,Radiation %d
+ui.sheet.morale,Morale %d,Moral %d
+ui.sheet.room,Room: %s,Salle : %s
+ui.sheet.aptitudes,Aptitudes,Aptitudes
+ui.sheet.child,Child: grows up in %s,Enfant : devient adulte dans %s
+ui.sheet.pregnant,Pregnant: birth in %s,Enceinte : naissance dans %s
+ui.sheet.medkit,Medkit: +%d health (%d left),Trousse : +%d santé (reste %d)
+ui.sheet.antirad,Anti-rad: −%d radiation (%d left),Anti-rad : −%d radiation (reste %d)
+ui.sheet.change_room,Change room,Changer de salle
+ui.sheet.rename,Rename,Renommer
+ui.sheet.evict,Evict,Expulser
+ui.sheet.evict_confirm,%s will leave the shelter for good. Continue?,%s quittera l'abri pour toujours. Continuer ?
+ui.sheet.cannot_evict,A child or a pregnant resident cannot be evicted.,Impossible d'expulser un enfant ou une résidente enceinte.
+ui.rename.title,Rename the resident,Renommer le résident
+ui.rename.first,First name,Prénom
+ui.rename.last,Last name,Nom

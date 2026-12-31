@@ -133,6 +133,12 @@ static func _gauges(theme: Theme) -> void:
 
 
 static func _inputs(theme: Theme) -> void:
+	var field: StyleBoxFlat = _box(UiStyle.GAUGE_BACK, UiStyle.PANEL_BORDER, 12, 10)
+	theme.set_stylebox("normal", "LineEdit", field)
+	var active: StyleBoxFlat = _box(Color(0, 0, 0, 0), UiStyle.ACCENT, 12, 10)
+	active.draw_center = false
+	theme.set_stylebox("focus", "LineEdit", active)
+	theme.set_color("font_color", "LineEdit", UiStyle.TEXT)
 	var track: StyleBoxFlat = UiStyle.flat(UiStyle.GAUGE_BACK, 6)
 	track.content_margin_top = 6
 	track.content_margin_bottom = 6

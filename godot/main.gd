@@ -103,6 +103,7 @@ func _ready() -> void:
 	_shelter.room_clicked.connect(_on_room_clicked)
 	_camera.frame(_shelter.view_bounds(), _shelter.start_corner())
 	_camera.clicked.connect(_on_world_clicked)
+	_camera.grab_tapped.connect(_on_resident_tapped)
 	_camera.grab_started = func(at: Vector2) -> bool:
 		return _residents.begin_drag(_shelter.to_local(at))
 	_camera.grab_moved = func(at: Vector2) -> void: _residents.drag_to(_shelter.to_local(at))
@@ -442,6 +443,13 @@ func _pack_texts() -> Dictionary:
 
 func _on_world_clicked(world_point: Vector2) -> void:
 	_shelter.click_at(_shelter.to_local(world_point))
+
+
+## Opens the sheet of the resident tapped in the shelter view (T2.15), outside the build mode.
+func _on_resident_tapped(world_point: Vector2) -> void:
+	var id: int = _residents.resident_at(_shelter.to_local(world_point))
+	if id >= 0 and _buttons.visible:
+		ResidentSheet.new().show_for(self, _screens, id)
 
 
 func _on_room_clicked(room_id: int) -> void:
