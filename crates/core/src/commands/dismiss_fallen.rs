@@ -17,6 +17,8 @@ pub(crate) fn validate(state: &GameState, resident: ResidentId) -> Result<(), Co
 /// Removes the resident for good; the bond of its partner ends.
 pub(crate) fn execute(ctx: &mut TickContext<'_>, resident: ResidentId) {
     ctx.state.fallen.remove(&resident);
+    // The body is withdrawn: its exploration, loot and care are lost (§ 11.3.2).
+    ctx.state.expeditions.remove(&resident);
     ctx.state.end_bonds_with(resident);
     ctx.events.push(SimEvent::FallenDismissed { resident });
 }

@@ -6,6 +6,7 @@ use crate::data::Registry;
 use crate::error::CommandError;
 use crate::events::SimEvent;
 use crate::ids::RoomId;
+use crate::model::FallenPlace;
 use crate::model::{Cell, Occupant};
 use crate::queries;
 use crate::state::GameState;
@@ -50,7 +51,7 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, room: RoomId) {
     ctx.state.rooms.remove(&room);
     // Its fallen residents go to the entrance (GAME_RULES § 9.8).
     for fallen in ctx.state.fallen.values_mut() {
-        if fallen.place == Some(room) {
+        if fallen.place == Some(FallenPlace::Room(room)) {
             fallen.place = None;
         }
     }

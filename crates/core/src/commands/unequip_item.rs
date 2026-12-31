@@ -16,6 +16,9 @@ pub(crate) fn validate(
     let Some(person) = state.resident(resident) else {
         return Err(CommandError::UnknownResident { resident });
     };
+    if person.away().is_some() {
+        return Err(CommandError::ResidentAway { resident });
+    }
     if person.equipped(slot).is_none() {
         return Err(CommandError::SlotEmpty { resident, slot });
     }

@@ -664,6 +664,33 @@ pub enum CommandError {
         /// The child.
         resident: crate::ids::ResidentId,
     },
+    /// A pregnant woman does not leave the shelter.
+    #[error("resident {} is pregnant", resident.0)]
+    ResidentPregnant {
+        /// Resident.
+        resident: crate::ids::ResidentId,
+    },
+    /// The resident is out of the shelter.
+    #[error("resident {} is out of the shelter", resident.0)]
+    ResidentAway {
+        /// Resident.
+        resident: crate::ids::ResidentId,
+    },
+    /// The packs have no exploration.
+    #[error("no exploration in the loaded packs")]
+    ExplorationDisabled,
+    /// Too many explorers already.
+    #[error("no more than {max} explorers")]
+    ExplorationLimit {
+        /// Most explorers.
+        max: u32,
+    },
+    /// More medkits or anti-rads than one can carry.
+    #[error("no more than {max} of each")]
+    CarryLimit {
+        /// Most of each.
+        max: u32,
+    },
     /// The room has no free place (GAME_RULES § 3.3).
     #[error("room {room:?} is full")]
     RoomFull {
@@ -912,6 +939,11 @@ impl CommandError {
             Self::UnknownRoom { .. } => "unknown_room",
             Self::UnknownResident { .. } => "unknown_resident",
             Self::ResidentIsChild { .. } => "resident_is_child",
+            Self::ResidentPregnant { .. } => "resident_pregnant",
+            Self::ResidentAway { .. } => "resident_away",
+            Self::ExplorationDisabled => "exploration_disabled",
+            Self::ExplorationLimit { .. } => "exploration_limit",
+            Self::CarryLimit { .. } => "carry_limit",
             Self::RoomFull { .. } => "room_full",
             Self::SameRoom { .. } => "same_room",
             Self::RoomNotFull { .. } => "room_not_full",

@@ -104,6 +104,10 @@ fn step(state: &mut GameState, registry: &Registry, offline: bool, steady: &mut 
             steady.members.push(member);
             member
         };
+        // Outside, the morale is frozen (§ 11.0).
+        if resident.away.is_some() {
+            continue;
+        }
         let target = target_with(member.room.is_some(), member.best, malus);
         let target = with_bonuses(target, resident, now, radio);
         still &= resident.morale == target;

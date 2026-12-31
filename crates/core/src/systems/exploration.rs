@@ -1,0 +1,498 @@
+//! Solo explorations: rounds, fights, automatic care and falls (GAME_RULES § 11.3).
+//!
+//! Slot 10 of the step (docs/ARCHITECTURE.md § 3.3); it also runs offline, with the same
+//! rules and the same draws.
+
+use crate::commands::use_antirad::removed_by;
+use crate::commands::use_medkit::healed_by;
+use crate::data::defs::{
+    EnemyDef, EventDef, EventEffect, ExplorationDef, HealingDef, OutsideRulesDef,
+};
+use crate::events::SimEvent;
+use crate::ids::{ContentId, ResidentId};
+use crate::model::{ExpeditionPhase, Loot, Resident};
+use crate::systems::{HOUR, TickContext, health, loot, progression};
+use crate::units::{Bp, Milli, Ms};
+
+/// Damage of a resident in one exchange without aptitude nor weapon.
+const BASE_DAMAGE: i64 = 1_000;
+/// Damage added by each point of the combat aptitude.
+const DAMAGE_PER_APTITUDE: i64 = 100;
+/// Damage added by each point of `min + max` of the weapon: its mean.
+const DAMAGE_PER_WEAPON: i64 = 500;
+/// Base of the percentages of the weights and of the cells.
+const PERCENT: u64 = 100;
+
+/// Plays every round due, explorer by explorer in the order of their identifiers.
+pub(crate) fn tick(ctx: &mut TickContext<'_>) {
+    if ctx.state.expeditions.is_empty() {
+        return;
+    }
+    let registry = ctx.registry;
+    let (Some(def), Some(rules)) = (registry.exploration(), &registry.rules().outside) else {
+        return;
+    };
+    let now = ctx.state.time;
+    let due: Vec<ResidentId> = ctx
+        .state
+        .expeditions
+        .values()
+        .filter(|e| {
+            e.phase == ExpeditionPhase::Outbound && next_round(e.started, e.rounds, def) <= now
+        })
+        .map(|e| e.resident)
+        .collect();
+    for resident in due {
+        while play_due_round(ctx, def, rules, resident) {}
+    }
+}
+
+/// Game time of the round that follows `rounds` rounds.
+fn next_round(started: Ms, rounds: u32, def: &ExplorationDef) -> Ms {
+    started + def.round * u64::from(rounds.saturating_add(1))
+}
+
+/// What the current round needs of its explorer.
+struct Explorer {
+    resident: ResidentId,
+    /// Whole hours out at this round.
+    hours: u32,
+    medkits: u32,
+    antirads: u32,
+    loot: Vec<Loot>,
+}
+
+/// Plays the next round of `resident` if it is due; false if there is nothing more to play.
+fn play_due_round(
+    ctx: &mut TickContext<'_>,
+    def: &ExplorationDef,
+    rules: &OutsideRulesDef,
+    resident: ResidentId,
+) -> bool {
+    let now = ctx.state.time;
+    let Some(expedition) = ctx.state.expeditions.get_mut(&resident) else {
+        return false;
+    };
+    if expedition.phase != ExpeditionPhase::Outbound
+        || next_round(expedition.started, expedition.rounds, def) > now
+    {
+        return false;
+    }
+    expedition.rounds = expedition.rounds.saturating_add(1);
+    let out = def.round * u64::from(expedition.rounds);
+    let mut explorer = Explorer {
+        resident,
+        hours: u32::try_from(out.as_millis() / HOUR.as_millis()).unwrap_or(u32::MAX),
+        medkits: expedition.medkits,
+        antirads: expedition.antirads,
+        loot: Vec::new(),
+    };
+    let alive = round(ctx, def, rules, &mut explorer);
+    if let Some(expedition) = ctx.state.expeditions.get_mut(&resident) {
+        expedition.medkits = explorer.medkits;
+        expedition.antirads = explorer.antirads;
+        for found in explorer.loot {
+            expedition.loot.add(found);
+        }
+    }
+    if !alive {
+        fall(ctx, rules, resident);
+    }
+    alive
+}
+
+/// The four parts of a round (§ 11.3); false if the explorer fell.
+fn round(
+    ctx: &mut TickContext<'_>,
+    def: &ExplorationDef,
+    rules: &OutsideRulesDef,
+    explorer: &mut Explorer,
+) -> bool {
+    irradiate(ctx, def, explorer.resident);
+    if is_down(ctx, explorer.resident) {
+        return false;
+    }
+    encounter(ctx, def, rules, explorer);
+    if is_down(ctx, explorer.resident) {
+        return false;
+    }
+    cells(ctx, def, explorer);
+    care(ctx, rules, explorer);
+    true
+}
+
+fn person<'a>(ctx: &'a TickContext<'_>, resident: ResidentId) -> Option<&'a Resident> {
+    ctx.state.residents.get(&resident)
+}
+
+/// Effective value of `aptitude` for `resident`.
+fn aptitude(ctx: &TickContext<'_>, resident: ResidentId, aptitude: &ContentId) -> u32 {
+    let bounds = ctx.registry.aptitude_bounds();
+    match (person(ctx, resident), bounds) {
+        (Some(person), Some(bounds)) => person.effective_aptitude(aptitude, bounds),
+        _ => 0,
+    }
+}
+
+fn fortune(ctx: &TickContext<'_>, resident: ResidentId) -> u32 {
+    let fortune = ctx.registry.rules().fortune_aptitude.as_ref();
+    fortune.map_or(0, |fortune| aptitude(ctx, resident, fortune))
+}
+
+/// `100 + value × weight`.
+fn percent_with(value: u32, weight: u32) -> u64 {
+    PERCENT.saturating_add(u64::from(value).saturating_mul(u64::from(weight)))
+}
+
+fn is_down(ctx: &TickContext<'_>, resident: ResidentId) -> bool {
+    person(ctx, resident).is_none_or(|person| person.health <= Milli::ZERO)
+}
+
+/// Adds `amount` of radiation, up to the maximum health, and lowers the health to what it
+/// leaves.
+fn add_radiation(ctx: &mut TickContext<'_>, resident: ResidentId, amount: Milli) {
+    let registry = ctx.registry;
+    if let Some(person) = ctx.state.residents.get_mut(&resident) {
+        let max = person.max_health(registry.rules().base_max_health);
+        person.radiation = (person.radiation + amount).min(max);
+        let ceiling = health::effective_max_health(registry, person);
+        person.health = person.health.min(ceiling);
+    }
+}
+
+fn damage(ctx: &mut TickContext<'_>, resident: ResidentId, amount: Milli) {
+    if let Some(person) = ctx.state.residents.get_mut(&resident) {
+        person.health = (person.health - amount).max(Milli::ZERO);
+    }
+}
+
+fn heal(ctx: &mut TickContext<'_>, resident: ResidentId, amount: Milli) {
+    let registry = ctx.registry;
+    if let Some(person) = ctx.state.residents.get_mut(&resident) {
+        let ceiling = health::effective_max_health(registry, person);
+        person.health = (person.health + amount).min(ceiling.max(person.health));
+    }
+}
+
+/// Radiation of one round: `rad_per_round × 100 / (100 + stamina × weight)`.
+fn irradiate(ctx: &mut TickContext<'_>, def: &ExplorationDef, resident: ResidentId) {
+    let stamina = aptitude(ctx, resident, &def.rad_aptitude);
+    let divisor = percent_with(stamina, def.rad_aptitude_weight);
+    let dose = def.rad_per_round.as_millis().saturating_mul(100);
+    let dose = dose / i64::try_from(divisor).unwrap_or(i64::MAX);
+    add_radiation(ctx, resident, Milli::from_millis(dose));
+}
+
+/// Weights of `[quiet, combat, find, event]`, the find raised by `acuity`.
+fn encounter_weights(def: &ExplorationDef, acuity: u32) -> [u32; 4] {
+    let weights = &def.encounters;
+    let percent = percent_with(acuity, def.find_aptitude_weight);
+    let find = u64::from(weights.find).saturating_mul(percent) / PERCENT;
+    let find = u32::try_from(find).unwrap_or(u32::MAX);
+    [weights.quiet, weights.combat, find, weights.event]
+}
+
+fn encounter(
+    ctx: &mut TickContext<'_>,
+    def: &ExplorationDef,
+    rules: &OutsideRulesDef,
+    explorer: &mut Explorer,
+) {
+    let acuity = aptitude(ctx, explorer.resident, &def.find_aptitude);
+    match ctx.rng.pick_weighted(&encounter_weights(def, acuity)) {
+        Some(1) => combat(ctx, def, rules, explorer),
+        Some(2) => find(ctx, def, explorer),
+        Some(3) => event(ctx, def, explorer),
+        _ => {}
+    }
+}
+
+fn find(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explorer) {
+    let reached = def
+        .find_tables
+        .iter()
+        .filter(|t| t.min_hours <= explorer.hours);
+    let Some(table) = reached.max_by_key(|t| t.min_hours) else {
+        return;
+    };
+    let fortune = fortune(ctx, explorer.resident);
+    let found = loot::roll(ctx.registry, ctx.rng, &table.table, fortune);
+    explorer.loot.extend(found);
+}
+
+fn event(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explorer) {
+    let reached: Vec<&EventDef> = def
+        .events
+        .iter()
+        .filter(|e| e.min_hours <= explorer.hours)
+        .collect();
+    let weights: Vec<u32> = reached.iter().map(|e| e.weight).collect();
+    let chosen = ctx.rng.pick_weighted(&weights);
+    let Some(event) = chosen.and_then(|index| reached.get(index)) else {
+        return;
+    };
+    for effect in &event.effects {
+        match effect {
+            EventEffect::Resources(resources) => {
+                for (resource, &(min, max)) in resources {
+                    let max = i64::from(max).saturating_add(1);
+                    let units = ctx.rng.range(i64::from(min), max);
+                    let resource = resource.clone();
+                    let amount = Milli::from_units(units);
+                    explorer.loot.push(Loot::Resource { resource, amount });
+                }
+            }
+            &EventEffect::Xp(amount) => {
+                let (registry, events) = (ctx.registry, &mut *ctx.events);
+                progression::grant_xp(ctx.state, registry, events, explorer.resident, amount);
+            }
+            &EventEffect::Radiation(amount) => add_radiation(ctx, explorer.resident, amount),
+            &EventEffect::Damage(amount) => damage(ctx, explorer.resident, amount),
+            &EventEffect::Heal(amount) => heal(ctx, explorer.resident, amount),
+        }
+    }
+}
+
+/// The currency found in one round: a draw of the cells, raised by the fortune.
+fn cells(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explorer) {
+    let max = i64::from(def.cells_max).saturating_add(1);
+    let drawn = ctx.rng.range(i64::from(def.cells_min), max);
+    let value = aptitude(ctx, explorer.resident, &def.cells_aptitude);
+    let percent = i64::try_from(percent_with(value, def.cells_aptitude_weight));
+    let percent = percent.unwrap_or(i64::MAX);
+    // Milli-units: drawn × 1 000 × percent / 100.
+    let amount = Milli::from_millis(drawn.saturating_mul(10).saturating_mul(percent));
+    let resource = ctx.registry.rules().currency.clone();
+    explorer.loot.push(Loot::Resource { resource, amount });
+}
+
+/// Automatic care at the end of a round: at most one anti-rad, then at most one medkit.
+fn care(ctx: &mut TickContext<'_>, rules: &OutsideRulesDef, explorer: &mut Explorer) {
+    let registry = ctx.registry;
+    let Some(healing) = &registry.rules().healing else {
+        return;
+    };
+    let Some(person) = ctx.state.residents.get_mut(&explorer.resident) else {
+        return;
+    };
+    let max = person.max_health(registry.rules().base_max_health);
+    if explorer.antirads > 0 && person.radiation >= max.scale_bp(rules.auto_antirad_threshold) {
+        person.radiation -= removed_by(registry, healing, person);
+        explorer.antirads -= 1;
+    }
+    let ceiling = health::effective_max_health(registry, person);
+    if explorer.medkits > 0 && person.health <= ceiling.scale_bp(rules.auto_heal_threshold) {
+        person.health += healed_by(registry, healing, person);
+        explorer.medkits -= 1;
+    }
+}
+
+/// One fight seen from the explorer (§ 11.3.1), in milli-points.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Fight {
+    /// Health of the enemy.
+    enemy: Milli,
+    /// Damage of the resident per exchange, more than 0.
+    hit: Milli,
+    /// Damage of the enemy per exchange.
+    enemy_hit: Milli,
+    /// Health of the resident.
+    health: Milli,
+    /// Health below which (included) a medkit is used.
+    threshold: Milli,
+    /// Highest health of the resident.
+    ceiling: Milli,
+    /// Health healed by a medkit, before the ceiling.
+    medkit: Milli,
+    medkits: u32,
+    /// Most exchanges.
+    exchanges: u32,
+}
+
+/// How a fight ends, with the health and the medkits left.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct FightEnd {
+    outcome: Outcome,
+    health: Milli,
+    medkits: u32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Outcome {
+    Won,
+    Fled,
+    Fallen,
+}
+
+/// Exchanges needed to take `amount` down to 0 or less at `per_exchange` (0: never).
+fn exchanges_for(amount: Milli, per_exchange: Milli) -> i64 {
+    let (amount, per) = (amount.as_millis(), per_exchange.as_millis());
+    if per <= 0 {
+        return i64::MAX;
+    }
+    amount.max(1).saturating_add(per - 1) / per
+}
+
+/// The result of the exchanges of § 11.3.1, computed by segments: from one medkit to the
+/// next, the health of both sides falls steadily.
+fn resolve(fight: Fight) -> FightEnd {
+    let mut now = fight;
+    let mut left = i64::from(fight.exchanges);
+    while left > 0 {
+        let win = exchanges_for(now.enemy, now.hit);
+        let fall = exchanges_for(now.health, now.enemy_hit);
+        let care = if now.medkits == 0 {
+            i64::MAX
+        } else if now.health - now.enemy_hit <= now.threshold {
+            1
+        } else {
+            exchanges_for(now.health - now.threshold, now.enemy_hit)
+        };
+        let segment = win.min(fall).min(care).min(left);
+        if segment == win {
+            // The winning hit comes before the last blow of the enemy.
+            let health = now.health - now.enemy_hit * (segment - 1);
+            return FightEnd {
+                outcome: Outcome::Won,
+                health,
+                medkits: now.medkits,
+            };
+        }
+        now.enemy -= now.hit * segment;
+        now.health = (now.health - now.enemy_hit * segment).max(Milli::ZERO);
+        if now.health == Milli::ZERO {
+            return FightEnd {
+                outcome: Outcome::Fallen,
+                health: now.health,
+                medkits: now.medkits,
+            };
+        }
+        if now.medkits > 0 && now.health <= now.threshold {
+            now.health += now.medkit.min(now.ceiling - now.health).max(Milli::ZERO);
+            now.medkits -= 1;
+        }
+        left -= segment;
+    }
+    FightEnd {
+        outcome: Outcome::Fled,
+        health: now.health,
+        medkits: now.medkits,
+    }
+}
+
+/// Mean damage per second of `enemy` (§ 11.1): `(min + max) × 500 × 1 000 / interval`.
+fn enemy_dps(enemy: &EnemyDef) -> Milli {
+    let total = u64::from(enemy.damage_min).saturating_add(u64::from(enemy.damage_max));
+    let dps = total
+        .saturating_mul(500_000)
+        .checked_div(enemy.attack_interval.as_millis())
+        .unwrap_or(0);
+    Milli::from_millis(i64::try_from(dps).unwrap_or(i64::MAX))
+}
+
+/// The fight of `person` against `enemy`, with what the explorer carries.
+fn fight_of(
+    ctx: &TickContext<'_>,
+    def: &ExplorationDef,
+    rules: &OutsideRulesDef,
+    enemy: &EnemyDef,
+    explorer: &Explorer,
+) -> Option<Fight> {
+    let registry = ctx.registry;
+    let person = person(ctx, explorer.resident)?;
+    let combat = aptitude(ctx, explorer.resident, &def.combat_aptitude);
+    let hit = BASE_DAMAGE
+        + DAMAGE_PER_APTITUDE * i64::from(combat)
+        + DAMAGE_PER_WEAPON * i64::from(person.gear.damage);
+    let ceiling = health::effective_max_health(registry, person);
+    let max = person.max_health(registry.rules().base_max_health);
+    let healing: Option<&HealingDef> = registry.rules().healing.as_ref();
+    Some(Fight {
+        enemy: Milli::from_units(i64::from(enemy.health)),
+        hit: Milli::from_millis(hit),
+        enemy_hit: enemy_dps(enemy),
+        health: person.health,
+        threshold: ceiling.scale_bp(rules.auto_heal_threshold),
+        ceiling,
+        medkit: healing.map_or(Milli::ZERO, |h| max.scale_bp(h.medkit_heal)),
+        medkits: if healing.is_some() {
+            explorer.medkits
+        } else {
+            0
+        },
+        exchanges: def.combat_max_seconds,
+    })
+}
+
+fn combat(
+    ctx: &mut TickContext<'_>,
+    def: &ExplorationDef,
+    rules: &OutsideRulesDef,
+    explorer: &mut Explorer,
+) {
+    let reached: Vec<_> = def
+        .enemies
+        .iter()
+        .filter(|e| e.min_hours <= explorer.hours)
+        .collect();
+    let weights: Vec<u32> = reached.iter().map(|e| e.weight).collect();
+    let chosen = ctx.rng.pick_weighted(&weights);
+    let registry = ctx.registry;
+    let Some(enemy) = chosen
+        .and_then(|index| reached.get(index))
+        .and_then(|e| registry.enemy(&e.enemy))
+    else {
+        return;
+    };
+    let Some(fight) = fight_of(ctx, def, rules, enemy, explorer) else {
+        return;
+    };
+    let end = resolve(fight);
+    explorer.medkits = end.medkits;
+    if let Some(person) = ctx.state.residents.get_mut(&explorer.resident) {
+        person.health = end.health;
+    }
+    if end.outcome != Outcome::Won {
+        return;
+    }
+    let events = &mut *ctx.events;
+    progression::grant_xp(
+        ctx.state,
+        registry,
+        events,
+        explorer.resident,
+        enemy.xp_reward,
+    );
+    if let Some(table) = &enemy.loot {
+        let fortune = fortune(ctx, explorer.resident);
+        let found = loot::roll(registry, ctx.rng, table, fortune);
+        explorer.loot.extend(found);
+    }
+}
+
+/// Duration of the way back after `out` outside: `out × return_ratio`, rounded up.
+pub(crate) fn return_duration(out: Ms, ratio: Bp) -> Ms {
+    out.scale_bp_ceil(ratio)
+}
+
+/// The explorer falls (§ 11.3.2): it joins the fallen outside, the loot is kept.
+fn fall(ctx: &mut TickContext<'_>, rules: &OutsideRulesDef, resident: ResidentId) {
+    let now = ctx.state.time;
+    let revivable = ctx.registry.rules().revive.is_some();
+    if let Some(expedition) = ctx.state.expeditions.get_mut(&resident) {
+        let out = now.checked_sub(expedition.started).unwrap_or(Ms::ZERO);
+        let return_after = return_duration(out, rules.return_ratio);
+        expedition.phase = ExpeditionPhase::Fallen { return_after };
+    }
+    if revivable {
+        ctx.state.fall_outside(resident);
+    } else {
+        ctx.state.remove_resident(resident);
+    }
+    ctx.events.push(SimEvent::ResidentDied { resident });
+    ctx.events.push(SimEvent::ExplorerFell { resident });
+}
+
+#[cfg(test)]
+#[path = "exploration_tests.rs"]
+mod tests;

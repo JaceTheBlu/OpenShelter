@@ -6,7 +6,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::data::defs::AptitudeBounds;
 use crate::ids::{ContentId, ItemId, ResidentId, RoomId};
-use crate::model::{Bond, EquipSlot, Gear, Pregnancy, Stage};
+use crate::model::{Away, Bond, EquipSlot, Gear, Pregnancy, Stage};
 use crate::units::{Bp, Milli, Ms};
 
 /// Morale factor of a resident at morale 0 (GAME_RULES § 3.4: `0.5 + morale / 200`).
@@ -62,6 +62,9 @@ pub struct Resident {
     pub(crate) weapon: Option<ItemId>,
     /// Outfit equipped.
     pub(crate) outfit: Option<ItemId>,
+    /// Why the resident is out of the shelter (§ 11.0); `None`: inside.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) away: Option<Away>,
     /// What the equipment gives, derived from the items, never saved.
     #[serde(skip)]
     pub(crate) gear: Gear,
@@ -222,6 +225,12 @@ impl Resident {
     #[must_use]
     pub const fn rarity(&self) -> Option<&ContentId> {
         self.rarity.as_ref()
+    }
+
+    /// Why the resident is out of the shelter; `None`: inside.
+    #[must_use]
+    pub const fn away(&self) -> Option<Away> {
+        self.away
     }
 
     /// Stage of life.

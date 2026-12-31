@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::ids::RoomId;
+use crate::ids::{RoomId, TeamId};
 use crate::model::Resident;
 use crate::units::Ms;
 
@@ -15,7 +15,7 @@ pub struct Fallen {
     /// Instant of the fall.
     pub(crate) fell_at: Ms,
     /// Room the resident fell in; `None`: the entrance (not assigned).
-    pub(crate) place: Option<RoomId>,
+    pub(crate) place: Option<FallenPlace>,
 }
 
 impl Fallen {
@@ -33,7 +33,34 @@ impl Fallen {
 
     /// Room the resident fell in; `None` if not assigned.
     #[must_use]
-    pub const fn place(&self) -> Option<RoomId> {
+    pub const fn place(&self) -> Option<FallenPlace> {
         self.place
+    }
+}
+
+/// Where a resident fell (§ 9.8 and § 11.0).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FallenPlace {
+    /// Outside, exploring or after a lost quest.
+    Outside,
+    /// Away with a quest team still on its way.
+    Quest {
+        /// The team.
+        team: TeamId,
+    },
+    /// In a room of the shelter; saved as its identifier.
+    #[serde(untagged)]
+    Room(RoomId),
+}
+
+impl FallenPlace {
+    /// The room, for a fall inside the shelter.
+    #[must_use]
+    pub const fn room(self) -> Option<RoomId> {
+        match self {
+            Self::Room(room) => Some(room),
+            Self::Outside | Self::Quest { .. } => None,
+        }
     }
 }

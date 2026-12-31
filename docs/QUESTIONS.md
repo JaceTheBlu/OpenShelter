@@ -348,3 +348,12 @@ Format :
 - Options envisagées : (a) refus `accelerator_disabled` (le code prévu pour les modes de la phase 5) ; (b) un nouveau code d'erreur ; (c) bloc obligatoire avec une quête.
 - Réponse : (a), sans nouveau code.
 - Reporté dans : `DATA_FORMAT.md` § 14.6.
+
+## Q-123 — `AssignResident` et `SwapResident` d'un résident dehors
+
+- Statut : open
+- Posée par : T4.04 (2026-12-31)
+- Contexte : `GAME_RULES.md` § 11.10 donne `resident_away` pour l'équipement, les soins et l'expulsion, mais ne cite pas l'affectation ni l'échange. § 11.0 dit qu'un résident dehors n'a pas de salle.
+- Options envisagées : (a) refus `resident_away`, juste après `unknown_resident`, y compris pour le renvoi à l'entrée ; (b) affectation acceptée et appliquée au retour.
+- Réponse : (a).
+- Reporté dans : `GAME_RULES.md` § 11.10.

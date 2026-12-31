@@ -176,6 +176,11 @@ error.inventory_full,The inventory is full.,L'inventaire est plein.
 error.unknown_theme,This theme no longer exists.,Ce thème n'existe plus.
 error.theme_not_owned,This theme is not owned yet.,Ce thème n'est pas encore obtenu.
 error.theme_not_applicable,This theme does not fit this room.,Ce thème ne convient pas à cette salle.
+error.resident_pregnant,A pregnant resident stays in the shelter.,Une résidente enceinte reste dans l'abri.
+error.resident_away,This resident is outside.,Ce résident est dehors.
+error.exploration_disabled,Exploration is not available.,L'exploration n'est pas disponible.
+error.exploration_limit,Too many explorers are already outside.,Trop d'explorateurs sont déjà dehors.
+error.carry_limit,That is too much to carry.,C'est trop à porter.
 ui.residents.rarity,Rarity,Rareté
 ui.time.hours,%d h %02d min,%d h %02d min
 ui.time.minutes,%d min %02d s,%d min %02d s

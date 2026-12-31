@@ -843,6 +843,8 @@ Un explorateur à 0 tombe (`ResidentDied`, `place: outside`), l'expédition pass
 
 Événements des systèmes : `ExplorerFell`, `ExplorerReturned`, `CombatEnded { team, victory, enemies }` (`enemies` : ennemis vaincus de la salle), `CriticalReady`, `QuestCompleted`, `QuestFailed`, `QuestRoomReached { team, room }` ; en phase 5 (compteurs, § 12.4), `ExplorationRoundPlayed { resident, victory }` à chaque tour joué.
 
+`AssignResident` et `SwapResident` d'un résident dehors : `resident_away`, juste après `unknown_resident` (Q-123).
+
 ### 11.11 Sauvegarde (`save_version` 4)
 
 Nouveaux champs (défaut de la migration 3 → 4) : `Resident::away: Option<Away>` (`null`) ; `Fallen::place` accepte `outside` et `quest { team }` ; `GameState::expeditions: BTreeMap<ResidentId, Expedition>` (`{}`), `quest_teams: BTreeMap<TeamId, QuestTeam>` (`{}`), `quests_done: BTreeMap<ContentId, QuestRecord>` (`{}`). Les combats (santé des ennemis, prochaines attaques, jauges, cible choisie) et les journaux font partie de l'état sauvegardé.

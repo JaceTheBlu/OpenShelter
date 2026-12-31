@@ -5,6 +5,7 @@
 
 use openshelter_core::GameState;
 use openshelter_core::data::Registry;
+use openshelter_core::model::FallenPlace;
 use openshelter_core::model::{EquipSlot, Fallen, Resident, Stage};
 use openshelter_core::queries;
 use serde_json::{Map, Value};
@@ -75,7 +76,12 @@ pub fn fallen_to_json(state: &GameState, registry: &Registry, fallen: &Fallen) -
     let mut entry = identity_to_json(registry, resident);
     entry.insert(
         "place".to_owned(),
-        optional(fallen.place().map(|room| room.0)),
+        optional(
+            fallen
+                .place()
+                .and_then(FallenPlace::room)
+                .map(|room| room.0),
+        ),
     );
     entry.insert(
         "fell_at_ms".to_owned(),
@@ -240,7 +246,15 @@ pub(crate) mod tests {
         let entry = fallen_to_json(state, registry, fallen);
         assert_eq!(entry["id"], json!(fallen.resident().id().0));
         assert_eq!(entry["fell_at_ms"], json!(ms_to_godot(fallen.fell_at())));
-        assert_eq!(entry["place"], json!(fallen.place().map(|room| room.0)));
+        assert_eq!(
+            entry["place"],
+            json!(
+                fallen
+                    .place()
+                    .and_then(FallenPlace::room)
+                    .map(|room| room.0)
+            )
+        );
         // Price at level n: 150 + 30 × (n − 1) cells (test_minimal, as base).
         let level = f64::from(fallen.resident().level());
         assert_eq!(entry["revive_cost"], json!(150.0 + 30.0 * (level - 1.0)));

@@ -214,6 +214,7 @@ mod tests {
             Command::CancelCraft { .. } => "cancel_craft",
             Command::TestGrantPlan { .. } => "test_grant_plan",
             Command::TestRollLoot { .. } => "test_roll_loot",
+            Command::StartExploration { .. } => "start_exploration",
             Command::SetRoomTheme { .. } => "set_room_theme",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
             Command::TestStartIncident { .. } => "test_start_incident",
@@ -279,6 +280,14 @@ mod tests {
                 json!({"type": "test_grant_plan", "recipe": "test:blade"}),
                 Command::TestGrantPlan {
                     recipe: id("test:blade"),
+                },
+            ),
+            (
+                json!({"type": "start_exploration", "resident": 3, "medkits": 2, "antirads": 1}),
+                Command::StartExploration {
+                    resident: ResidentId(3),
+                    medkits: 2,
+                    antirads: 1,
                 },
             ),
             (
@@ -714,6 +723,18 @@ mod tests {
                 json!({"type": "plan_duplicated", "recipe": "test:blade", "scrap": 15_000}),
             ),
             (
+                SimEvent::ExplorationStarted {
+                    resident: ResidentId(3),
+                },
+                json!({"type": "exploration_started", "resident": 3}),
+            ),
+            (
+                SimEvent::ExplorerFell {
+                    resident: ResidentId(3),
+                },
+                json!({"type": "explorer_fell", "resident": 3}),
+            ),
+            (
                 SimEvent::PlanLearned {
                     recipe: id("test:blade"),
                 },
@@ -798,7 +819,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 46;
+    const EVENT_TYPES: usize = 48;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -830,6 +851,8 @@ mod tests {
             SimEvent::MedkitUsed { .. } => "medkit_used",
             SimEvent::AntiradUsed { .. } => "antirad_used",
             SimEvent::ResidentRevived { .. } => "resident_revived",
+            SimEvent::ExplorationStarted { .. } => "exploration_started",
+            SimEvent::ExplorerFell { .. } => "explorer_fell",
             SimEvent::FallenDismissed { .. } => "fallen_dismissed",
             SimEvent::ResidentEvicted { .. } => "resident_evicted",
             SimEvent::ResidentRenamed { .. } => "resident_renamed",
@@ -908,6 +931,11 @@ mod tests {
             }
             CommandError::UnknownIncident { .. } => "unknown_incident",
             CommandError::UnknownLootTable { .. } => "unknown_loot_table",
+            CommandError::ResidentPregnant { .. } => "resident_pregnant",
+            CommandError::ResidentAway { .. } => "resident_away",
+            CommandError::ExplorationDisabled => "exploration_disabled",
+            CommandError::ExplorationLimit { .. } => "exploration_limit",
+            CommandError::CarryLimit { .. } => "carry_limit",
         }
     }
 
@@ -964,6 +992,11 @@ mod tests {
                 incident: def.clone(),
             },
             CommandError::UnknownLootTable { table: def },
+            CommandError::ResidentPregnant { resident },
+            CommandError::ResidentAway { resident },
+            CommandError::ExplorationDisabled,
+            CommandError::ExplorationLimit { max: 20 },
+            CommandError::CarryLimit { max: 15 },
         ]
         .into_iter()
         .chain(equipment_command_errors())

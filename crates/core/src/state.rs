@@ -13,8 +13,8 @@ use crate::data::defs::ItemData;
 use crate::error::{DataError, DataErrorKind};
 use crate::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId};
 use crate::model::{
-    Cell, Courtship, Craft, Elevator, EquipSlot, Fallen, Gear, Grid, Incident, Item, Occupant,
-    Resident, Room,
+    Cell, Courtship, Craft, Elevator, EquipSlot, Expedition, ExpeditionPhase, Fallen, FallenPlace,
+    Gear, Grid, Incident, Item, Occupant, Resident, Room,
 };
 use crate::units::{Milli, Ms};
 
@@ -69,6 +69,9 @@ pub struct GameState {
     pub(crate) known_plans: BTreeSet<ContentId>,
     /// Room themes the shelter owns, for good (§ 10.7).
     pub(crate) themes_owned: BTreeSet<ContentId>,
+    /// Explorations, by explorer (§ 11.3).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) expeditions: BTreeMap<ResidentId, Expedition>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
@@ -108,6 +111,7 @@ impl GameState {
             crafts: BTreeMap::new(),
             known_plans: BTreeSet::new(),
             themes_owned: BTreeSet::new(),
+            expeditions: BTreeMap::new(),
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());
@@ -158,6 +162,7 @@ impl GameState {
     pub(crate) fn remove_resident(&mut self, resident: ResidentId) {
         self.assign(resident, None);
         self.residents.remove(&resident);
+        self.expeditions.remove(&resident);
         self.end_bonds_with(resident);
     }
 
@@ -174,9 +179,25 @@ impl GameState {
     /// Moves `resident`, at 0 health, to the fallen (GAME_RULES § 9.8). Its bond and that
     /// of its partner are kept: it may be revived (docs/QUESTIONS.md Q-081).
     pub(crate) fn fall(&mut self, resident: ResidentId) {
-        let place = self.residents.get(&resident).and_then(|person| person.room);
+        let room = self.residents.get(&resident).and_then(|person| person.room);
+        // The report of an exploration already over goes with its explorer.
+        if let Some(expedition) = self.expeditions.get(&resident)
+            && expedition.phase == ExpeditionPhase::Returned
+        {
+            self.expeditions.remove(&resident);
+        }
+        self.fall_at(resident, room.map(FallenPlace::Room));
+    }
+
+    /// Moves `resident`, at 0 health outside, to the fallen (§ 11.0).
+    pub(crate) fn fall_outside(&mut self, resident: ResidentId) {
+        self.fall_at(resident, Some(FallenPlace::Outside));
+    }
+
+    fn fall_at(&mut self, resident: ResidentId, place: Option<FallenPlace>) {
         self.assign(resident, None);
-        if let Some(person) = self.residents.remove(&resident) {
+        if let Some(mut person) = self.residents.remove(&resident) {
+            person.away = None;
             let fallen = Fallen {
                 resident: person,
                 fell_at: self.time,
@@ -322,6 +343,25 @@ impl GameState {
     #[must_use]
     pub fn population(&self) -> u32 {
         u32::try_from(self.residents.len()).unwrap_or(u32::MAX)
+    }
+
+    /// Residents out of the shelter: they count in the population but do not consume
+    /// (§ 11.0).
+    #[must_use]
+    pub fn away_count(&self) -> u32 {
+        let explorers = self.expeditions.values().filter(|e| e.is_outside()).count();
+        u32::try_from(explorers).unwrap_or(u32::MAX)
+    }
+
+    /// Every exploration, over or not, by explorer.
+    pub fn expeditions(&self) -> impl Iterator<Item = &Expedition> {
+        self.expeditions.values()
+    }
+
+    /// Exploration of `resident`, over or not.
+    #[must_use]
+    pub fn expedition(&self, resident: ResidentId) -> Option<&Expedition> {
+        self.expeditions.get(&resident)
     }
 
     /// Population capacity (cached, GAME_RULES § 3.3).

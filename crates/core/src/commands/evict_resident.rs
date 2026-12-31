@@ -15,6 +15,9 @@ pub(crate) fn validate(state: &GameState, resident: ResidentId) -> Result<(), Co
     if person.is_protected() {
         return Err(CommandError::CannotEvict { resident });
     }
+    if person.away().is_some() {
+        return Err(CommandError::ResidentAway { resident });
+    }
     Ok(())
 }
 

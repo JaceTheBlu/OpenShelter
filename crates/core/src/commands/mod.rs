@@ -29,6 +29,7 @@ mod rush;
 mod scrap_item;
 mod set_room_theme;
 pub(crate) mod start_craft;
+pub(crate) mod start_exploration;
 pub(crate) mod swap_resident;
 #[cfg(any(test, feature = "test-support"))]
 mod test_adjust_stock;
@@ -182,6 +183,15 @@ pub enum Command {
         /// Amount added.
         amount: crate::units::Milli,
     },
+    /// Sends `resident` to explore with `medkits` and `antirads` (GAME_RULES § 11.3).
+    StartExploration {
+        /// Resident.
+        resident: ResidentId,
+        /// Medkits carried.
+        medkits: u32,
+        /// Anti-rads carried.
+        antirads: u32,
+    },
     /// Test only: the shelter receives an item of type `def` (GAME_RULES § 10.2).
     #[cfg(any(test, feature = "test-support"))]
     TestGiveItem {
@@ -265,6 +275,11 @@ pub(crate) fn validate(
         }
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGiveItem { ref def } => test_give_item::validate(registry, def),
+        Command::StartExploration {
+            resident,
+            medkits,
+            antirads,
+        } => start_exploration::validate(state, registry, resident, medkits, antirads),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGrantPlan { ref recipe } => test_grant_plan::validate(registry, recipe),
         #[cfg(any(test, feature = "test-support"))]
@@ -311,6 +326,11 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         }
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGiveItem { def } => test_give_item::execute(ctx, &def),
+        Command::StartExploration {
+            resident,
+            medkits,
+            antirads,
+        } => start_exploration::execute(ctx, resident, medkits, antirads),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGrantPlan { recipe } => test_grant_plan::execute(ctx, &recipe),
         #[cfg(any(test, feature = "test-support"))]

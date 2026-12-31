@@ -6,6 +6,7 @@
 
 mod craft;
 mod elevator;
+mod expedition;
 mod fallen;
 mod family;
 mod grid;
@@ -17,7 +18,8 @@ mod room;
 
 pub use craft::Craft;
 pub use elevator::Elevator;
-pub use fallen::Fallen;
+pub use expedition::{Away, Expedition, ExpeditionPhase};
+pub use fallen::{Fallen, FallenPlace};
 pub use family::{Bond, Courtship, Pregnancy, Stage};
 pub use grid::{Cell, Grid, Occupant};
 pub use incident::{Incident, IncidentOrigin, Raid};

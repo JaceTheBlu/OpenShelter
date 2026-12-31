@@ -62,6 +62,7 @@ mod tests {
     use super::*;
     use crate::Command;
     use crate::ids::{ContentId, RoomId};
+    use crate::model::FallenPlace;
     use crate::queries::revive_cost;
     use crate::simulation::Simulation;
     use crate::systems::health;
@@ -113,7 +114,7 @@ mod tests {
         assert_eq!(state.population(), 5);
         assert!(state.room(RoomId(9)).unwrap().residents().is_empty());
         let fallen = state.fallen_resident(VICTIM).unwrap();
-        assert_eq!(fallen.place(), Some(RoomId(9)));
+        assert_eq!(fallen.place(), Some(FallenPlace::Room(RoomId(9))));
         assert_eq!(fallen.fell_at(), Ms::ZERO);
         assert_eq!(fallen.resident().training_elapsed(), Ms::ZERO);
         assert_eq!(state.fallen().count(), 1);
@@ -224,7 +225,7 @@ mod tests {
         // 10 is absorbed by 9.
         assert_eq!(sim.state().room(RoomId(10)), None);
         let fallen = sim.state().fallen_resident(VICTIM).unwrap();
-        assert_eq!(fallen.place(), Some(RoomId(9)));
+        assert_eq!(fallen.place(), Some(FallenPlace::Room(RoomId(9))));
     }
 
     #[test]

@@ -382,3 +382,30 @@ fn equipment_is_deterministic() {
     assert_eq!(a.state().hash(), b.state().hash());
     assert_eq!(a.state(), b.state());
 }
+
+/// Explorations (phase 4) on the `test_minimal` fixture.
+fn exploration_scenario() -> Vec<TimedCommand> {
+    [(1, 3), (2, 4), (3, 5)]
+        .iter()
+        .map(|&(second, resident)| {
+            let command = Command::StartExploration {
+                resident: ResidentId(resident),
+                medkits: 0,
+                antirads: 0,
+            };
+            (Ms::from_seconds(second), command)
+        })
+        .collect()
+}
+
+#[test]
+fn explorations_are_deterministic() {
+    let commands = exploration_scenario();
+    let a = run_on("test_minimal", 42, &commands, Ms::from_millis(16));
+    let b = run_on("test_minimal", 42, &commands, Ms::from_millis(100));
+    assert_eq!(a.state().expeditions().count(), 3);
+    assert!(a.state().expeditions().all(|e| e.rounds() > 0));
+    assert_eq!(a.state().hash(), b.state().hash());
+    assert_eq!(a.state(), b.state());
+    assert_eq!(a.rng(), b.rng());
+}

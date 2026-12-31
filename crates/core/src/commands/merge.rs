@@ -5,6 +5,7 @@
 use crate::data::Registry;
 use crate::events::SimEvent;
 use crate::ids::RoomId;
+use crate::model::FallenPlace;
 use crate::model::{Cell, MAX_MODULES, Occupant};
 use crate::state::GameState;
 use crate::systems::TickContext;
@@ -80,8 +81,8 @@ fn merge(ctx: &mut TickContext<'_>, a: RoomId, b: RoomId) -> RoomId {
         }
     }
     for fallen in ctx.state.fallen.values_mut() {
-        if fallen.place == Some(absorbed) {
-            fallen.place = Some(kept);
+        if fallen.place == Some(FallenPlace::Room(absorbed)) {
+            fallen.place = Some(FallenPlace::Room(kept));
         }
     }
     ctx.state.rebuild_cache(ctx.registry);

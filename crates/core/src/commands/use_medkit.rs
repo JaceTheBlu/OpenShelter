@@ -36,6 +36,9 @@ pub(crate) fn patient<'a>(
     let Some(person) = state.resident(resident) else {
         return Err(CommandError::UnknownResident { resident });
     };
+    if person.away().is_some() {
+        return Err(CommandError::ResidentAway { resident });
+    }
     let Some(healing) = &registry.rules().healing else {
         return Err(CommandError::HealingUnavailable);
     };

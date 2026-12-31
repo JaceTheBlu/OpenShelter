@@ -568,7 +568,7 @@ Objectif : les résidents explorent seuls, partent en quête en équipe et rappo
 | T4.01 | Format : ennemis, tables de butin, exploration, journal | T4.00, T3.14 | done |
 | T4.02 | Format : lieux, quêtes, bureau, `max_count`, `rules` de l'extérieur | T4.01 | done |
 | T4.03 | Tirage des tables de butin | T4.01 | done |
-| T4.04 | Exploration : départ, tours, combat d'exploration, chute | T4.03 | todo |
+| T4.04 | Exploration : départ, tours, combat d'exploration, chute | T4.03 | done |
 | T4.05 | Exploration : rappel, retour, arrivée, rapport hors ligne | T4.04 | todo |
 | T4.06 | Journal d'exploration (modèles de phrases) | T4.04 | todo |
 | T4.07 | Bureau du responsable, `max_count`, disponibilité des quêtes | T4.02 | todo |

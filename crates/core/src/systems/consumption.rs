@@ -23,7 +23,12 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     let registry = ctx.registry;
     let rules = registry.rules();
     let now = ctx.state.time;
-    let population = i64::from(ctx.state.population());
+    // Only the residents inside eat and drink (GAME_RULES § 11.0).
+    let present = ctx
+        .state
+        .population()
+        .saturating_sub(ctx.state.away_count());
+    let population = i64::from(present);
     let food = rules.food_per_resident_per_hour * population;
     let water = rules.water_per_resident_per_hour * population;
     let power = match ctx.steady.as_deref() {

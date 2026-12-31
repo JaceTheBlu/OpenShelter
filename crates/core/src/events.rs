@@ -214,6 +214,16 @@ pub enum SimEvent {
         /// The resident, which no longer exists.
         resident: crate::ids::ResidentId,
     },
+    /// `resident` left to explore (GAME_RULES § 11.3).
+    ExplorationStarted {
+        /// The explorer.
+        resident: crate::ids::ResidentId,
+    },
+    /// The explorer `resident` fell outside (§ 11.3.2); `ResidentDied` comes with it.
+    ExplorerFell {
+        /// The explorer.
+        resident: crate::ids::ResidentId,
+    },
     /// The fallen `resident` was revived for `cost` and waits at the entrance
     /// (GAME_RULES § 9.8).
     ResidentRevived {

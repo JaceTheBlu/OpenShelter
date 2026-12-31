@@ -126,6 +126,7 @@ fn create(
         pregnancy: None,
         weapon: None,
         outfit: None,
+        away: None,
         gear: Gear::default(),
     };
     state.add_resident(resident);

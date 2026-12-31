@@ -92,6 +92,13 @@ fn equipment_command() -> impl Strategy<Value = Command> {
         (0..RECIPES.len()).prop_map(|recipe| Command::TestGrantPlan {
             recipe: id(RECIPES[recipe]),
         }),
+        (1..12_u32, 0..3_u32, 0..3_u32).prop_map(|(resident, medkits, antirads)| {
+            Command::StartExploration {
+                resident: ResidentId(resident),
+                medkits,
+                antirads,
+            }
+        }),
         (0..LOOT_TABLES.len()).prop_map(|table| Command::TestRollLoot {
             table: id(LOOT_TABLES[table]),
         }),
@@ -213,6 +220,16 @@ fn check_invariants(state: &GameState, base_max_health: Milli) -> Result<(), Tes
         prop_assert!(resident.health() >= Milli::ZERO);
         prop_assert!(resident.health() <= max_health - resident.radiation());
     }
+    // Outside: an exploration of a living explorer, and no room.
+    for resident in state.residents() {
+        let outside = state
+            .expedition(resident.id())
+            .is_some_and(openshelter_core::model::Expedition::is_outside);
+        prop_assert_eq!(resident.away().is_some(), outside, "{:?}", resident.id());
+        if outside {
+            prop_assert_eq!(resident.room(), None);
+        }
+    }
     for item in state.items() {
         prop_assert!(
             ITEM_TYPES.contains(&item.def().to_string().as_str()),
@@ -239,7 +256,10 @@ fn check_invariants(state: &GameState, base_max_health: Milli) -> Result<(), Tes
     for fallen in state.fallen() {
         prop_assert!(state.resident(fallen.resident().id()).is_none());
         prop_assert!(fallen.resident().room().is_none());
-        if let Some(room) = fallen.place() {
+        if let Some(room) = fallen
+            .place()
+            .and_then(openshelter_core::model::FallenPlace::room)
+        {
             prop_assert!(
                 state.room(room).is_some(),
                 "fallen in unknown room {room:?}"

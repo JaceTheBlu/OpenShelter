@@ -22,6 +22,7 @@ pub(crate) mod crafting;
 mod crafting_tests;
 #[cfg(test)]
 mod equipment_tests;
+pub(crate) mod exploration;
 pub(crate) mod family;
 pub(crate) mod health;
 pub(crate) mod incidents;
@@ -84,6 +85,7 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
         incidents::tick(ctx);
         combat::tick(ctx);
     }
+    exploration::tick(ctx);
     unlocks::tick(ctx);
 }
 

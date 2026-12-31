@@ -39,6 +39,9 @@ pub(crate) fn plan(
     let Some(person) = state.resident(resident) else {
         return Err(CommandError::UnknownResident { resident });
     };
+    if person.away().is_some() {
+        return Err(CommandError::ResidentAway { resident });
+    }
     let Some(target) = state.room(room) else {
         return Err(CommandError::UnknownRoom { room });
     };

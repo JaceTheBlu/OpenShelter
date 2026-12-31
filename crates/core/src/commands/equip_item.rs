@@ -26,6 +26,9 @@ pub(crate) fn validate(
     if !person.is_adult() {
         return Err(CommandError::ResidentIsChild { resident });
     }
+    if person.away().is_some() {
+        return Err(CommandError::ResidentAway { resident });
+    }
     if slot_of(registry, instance.def()).is_none() {
         return Err(CommandError::NotEquippable { item });
     }

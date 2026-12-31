@@ -64,6 +64,10 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     let mut healthy = harmless;
     let mut dead = false;
     for resident in state.residents.values_mut() {
+        // Outside, the exploration and the quests handle the health (§ 11.0).
+        if resident.away.is_some() {
+            continue;
+        }
         // GAME_RULES § 3.5: no regeneration in a room with an incident.
         let regenerates = resident
             .room
