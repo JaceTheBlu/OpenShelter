@@ -3,3 +3,4 @@ godot/.godot/
 /build/
 /godot/packs/
 /godot/android/
+__pycache__/
