@@ -366,7 +366,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.10 | Tombés, réanimation, retrait des corps | T2.02 | done |
 | T2.11 | Expulsion et renommage | T2.06, T2.10 | done |
 | T2.12 | Pack `base` de la phase 2 | T2.04, T2.07, T2.09 | done |
-| T2.13 | Migration de sauvegarde (`save_version` 1 → 2) | T2.02 à T2.11 | todo |
+| T2.13 | Migration de sauvegarde (`save_version` 1 → 2) | T2.02 à T2.11 | done |
 | T2.14 | Pont phase 2 (commandes, événements, instantané, requêtes) | T2.13 | todo |
 | T2.15 | Interface : fiche du résident (niveau, rareté, soins, renommer, expulser) | T2.14 | todo |
 | T2.16 | Interface : entraînement, couples, enfants, radio, arrivées, tombés | T2.14 | todo |
@@ -437,6 +437,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.13 — Migration de sauvegarde (1 → 2)
 - **Fichiers :** `save/mod.rs` (`SAVE_VERSION` 2), `save/migrations.rs`, `crates/core/tests/save_roundtrip.rs`, `crates/core/tests/fixtures/saves/v2_test_minimal.json`.
 - **Acceptation :** `migrate_v1_to_v2` ajoute les champs de `GAME_RULES.md` § 9.13 ; la fixture `v1_test_minimal.json` se charge et donne le même hash que la partie de phase 1 rejouée puis complétée des défauts ; fixture v2 (avec un tombé, une grossesse, un enfant, un rapprochement) ; les `#[serde(default)]` provisoires sont retirés (chargement strict) ; abri de référence régénéré.
+- **Réalisé :** `SAVE_VERSION` 2, `save/migrations.rs::migrate_v1_to_v2`, `#[serde(default)]` provisoires retirés (les champs `Option` absents restent lus comme vides, comme `room`), fixtures `v1_test_minimal.json` (inchangée, migrée) et `v2_test_minimal.json`, abri de référence régénéré. L'empreinte d'une nouvelle partie change avec le format ; le test de T2.03 la compare désormais sur le texte sans les nouveaux champs. Q-070 répondue.
 
 ### T2.14 — Pont phase 2
 - **Fichiers :** `crates/godot/src/{convert,snapshot,tracker,queries,definitions}.rs`, `godot/tests/test_bridge_methods.gd`, `docs/ARCHITECTURE.md` § 6.

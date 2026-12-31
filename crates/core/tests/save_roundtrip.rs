@@ -210,3 +210,74 @@ fn save_of_version_1_loads() {
     sim.advance(Ms::from_seconds(88));
     assert!(!sim.state().incident(RoomId(1)).unwrap().is_at_door());
 }
+
+#[test]
+fn migrated_version_1_save_only_gains_default_fields() {
+    let text = fixture_save("v1_test_minimal.json");
+    let old: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let save = save::from_json(&text).unwrap();
+    assert_eq!(save.save_version, 2);
+    let mut new = serde_json::to_value(&save).unwrap();
+    let state = new["state"].as_object_mut().unwrap();
+    assert_eq!(state.remove("fallen"), Some(serde_json::json!({})));
+    assert_eq!(state.remove("courtships"), Some(serde_json::json!({})));
+    for resident in state["residents"].as_object_mut().unwrap().values_mut() {
+        let resident = resident.as_object_mut().unwrap();
+        for (field, default) in [
+            ("health_gained", serde_json::json!(0)),
+            ("rarity", serde_json::Value::Null),
+            ("training_elapsed", serde_json::json!(0)),
+            ("stage", serde_json::json!("adult")),
+            ("parents", serde_json::Value::Null),
+            ("bond", serde_json::Value::Null),
+            ("pregnancy", serde_json::Value::Null),
+        ] {
+            assert_eq!(resident.remove(field), Some(default), "{field}");
+        }
+    }
+    // Nothing else changed: every value of the phase 1 game is the same.
+    assert_eq!(new["state"], old["state"]);
+    assert_eq!(new["rng"], old["rng"]);
+}
+
+#[test]
+fn save_of_version_2_without_a_field_of_phase_2_is_refused() {
+    let text = fixture_save("v2_test_minimal.json");
+    for field in ["fallen", "courtships"] {
+        let mut value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        value["state"].as_object_mut().unwrap().remove(field);
+        let error = save::from_json(&value.to_string()).unwrap_err();
+        assert_eq!(error.code(), "invalid_save", "{field}");
+    }
+}
+
+#[test]
+fn save_of_version_2_loads_and_is_written_back_unchanged() {
+    // A generator (9), two dormitories (10, 11); resident 3 fell in the generator, a
+    // woman is expecting, a child waits and a courtship is under way.
+    let text = fixture_save("v2_test_minimal.json");
+    let save = save::from_json(&text).unwrap();
+    assert_eq!(save.save_version, 2);
+    let sim = Simulation::from_save(fixture_registry("test_minimal"), save).unwrap();
+    let state = sim.state();
+    assert_eq!(state.fallen().count(), 1);
+    assert_eq!(
+        state
+            .residents()
+            .filter(|r| r.pregnancy().is_some())
+            .count(),
+        1
+    );
+    assert_eq!(state.residents().filter(|r| !r.is_adult()).count(), 1);
+    assert_eq!(
+        state
+            .rooms()
+            .filter(|r| state.courtship(r.id()).is_some())
+            .count(),
+        1
+    );
+    let written: serde_json::Value =
+        serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
+    let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(written, stored);
+}

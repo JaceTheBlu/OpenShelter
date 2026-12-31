@@ -45,25 +45,18 @@ pub struct Resident {
     /// Room the resident works in; `None`: waiting in the entrance (GAME_RULES § 3.3).
     pub(crate) room: Option<RoomId>,
     /// Maximum health gained by the levels, in milli-points (GAME_RULES § 9.1).
-    #[serde(default, skip_serializing_if = "is_default")]
     pub(crate) health_gained: Milli,
     /// Rarity; `None` is the default rarity of the packs (GAME_RULES § 9.2).
-    #[serde(default, skip_serializing_if = "is_default")]
     pub(crate) rarity: Option<ContentId>,
     /// Advance toward the next point of the aptitude trained (GAME_RULES § 9.3).
-    #[serde(default, skip_serializing_if = "is_default")]
     pub(crate) training_elapsed: Ms,
     /// Adult or child (GAME_RULES § 9.4).
-    #[serde(default, skip_serializing_if = "is_default")]
     pub(crate) stage: Stage,
     /// Mother and father of a resident born in the shelter.
-    #[serde(default, skip_serializing_if = "is_default")]
     pub(crate) parents: Option<(ResidentId, ResidentId)>,
     /// Bond of the couple in progress.
-    #[serde(default, skip_serializing_if = "is_default")]
     pub(crate) bond: Option<Bond>,
     /// Pregnancy in progress.
-    #[serde(default, skip_serializing_if = "is_default")]
     pub(crate) pregnancy: Option<Pregnancy>,
 }
 
@@ -79,13 +72,6 @@ pub enum ArrivalSource {
     Wanderer,
     /// Found in a crate.
     Crate,
-}
-
-/// True for the default value of a field added after phase 1: such a field is not written,
-/// so that a game without it keeps the same save and hash (`save_version` 2 comes with
-/// T2.13).
-fn is_default<T: Default + PartialEq>(value: &T) -> bool {
-    *value == T::default()
 }
 
 /// Base value of each aptitude of a resident, sorted by identifier, at most one per

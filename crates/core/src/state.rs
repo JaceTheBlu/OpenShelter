@@ -54,10 +54,8 @@ pub struct GameState {
     /// Incidents in progress, by room: at most one per room (GAME_RULES § 6).
     pub(crate) incidents: BTreeMap<RoomId, Incident>,
     /// Courtships in progress, by housing room (GAME_RULES § 9.4).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) courtships: BTreeMap<RoomId, Courtship>,
     /// Residents who fell and can be revived (GAME_RULES § 9.8).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) fallen: BTreeMap<ResidentId, Fallen>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
@@ -457,6 +455,14 @@ impl GameState {
     }
 }
 
+/// FNV-1a 64-bit hash of `bytes`, the function of [`GameState::hash`].
+#[cfg(test)]
+pub(crate) fn fnv1a(bytes: &[u8]) -> u64 {
+    let mut hasher = Fnv1a(FNV_OFFSET_BASIS);
+    let _ = io::Write::write_all(&mut hasher, bytes);
+    hasher.0
+}
+
 /// FNV-1a 64-bit hash, fed as an [`io::Write`] sink.
 struct Fnv1a(u64);
 
@@ -546,7 +552,7 @@ mod tests {
                 r#""rooms":{"1":{"id":1,"def":"test:entrance","floor":0,"column":0,"#,
                 r#""modules":1,"level":1,"state":"idle","powered":true,"residents":[],"rushes":[]}},"#,
                 r#""elevators":{"2":{"id":2,"floor":0,"column":3}},"residents":{},"#,
-                r#""max_population_reached":0,"announced_population":0,"incidents":{}}"#
+                r#""max_population_reached":0,"announced_population":0,"incidents":{},"courtships":{},"fallen":{}}"#
             )
         );
     }

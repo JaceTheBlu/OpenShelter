@@ -36,7 +36,6 @@ pub struct Pregnancy {
     /// The father, who may have left the shelter since.
     pub father: ResidentId,
     /// Rarity of the father at the start of the pregnancy; `None` is the default one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub father_rarity: Option<ContentId>,
     /// Instant from which the child is born, as soon as there is room.
     pub due: Ms,

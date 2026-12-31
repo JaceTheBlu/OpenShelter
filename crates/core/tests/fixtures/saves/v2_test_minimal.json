@@ -1,0 +1,286 @@
+{
+  "packs": [
+    {
+      "id": "test",
+      "version": "0.1.0"
+    }
+  ],
+  "rng": {
+    "seed": 42,
+    "word_pos": 120
+  },
+  "save_version": 2,
+  "state": {
+    "announced_population": 6,
+    "courtships": {
+      "11": {
+        "female": 8,
+        "male": 6,
+        "progress": 1200
+      }
+    },
+    "elevators": {
+      "2": {
+        "column": 3,
+        "floor": 0,
+        "id": 2
+      }
+    },
+    "fallen": {
+      "3": {
+        "fell_at": 60000,
+        "place": 9,
+        "resident": {
+          "aptitudes": {
+            "test:acuity": 2,
+            "test:charm": 3,
+            "test:dexterity": 3,
+            "test:fortune": 3,
+            "test:knowledge": 1,
+            "test:stamina": 2,
+            "test:vigor": 2
+          },
+          "bond": null,
+          "first_name": "Ilan",
+          "health": 0,
+          "health_gained": 0,
+          "id": 3,
+          "last_name": "Moreau",
+          "level": 1,
+          "morale": 50,
+          "parents": null,
+          "pregnancy": null,
+          "radiation": 0,
+          "rarity": null,
+          "room": null,
+          "sex": "male",
+          "stage": "adult",
+          "training_elapsed": 0,
+          "xp": 0
+        }
+      }
+    },
+    "incidents": {},
+    "max_population_reached": 6,
+    "next_id": 12,
+    "residents": {
+      "4": {
+        "aptitudes": {
+          "test:acuity": 3,
+          "test:charm": 2,
+          "test:dexterity": 3,
+          "test:fortune": 2,
+          "test:knowledge": 1,
+          "test:stamina": 2,
+          "test:vigor": 3
+        },
+        "bond": {
+          "partner": 5,
+          "until": 21660000
+        },
+        "first_name": "Nora",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 4,
+        "last_name": "Berg",
+        "level": 1,
+        "morale": 50,
+        "parents": null,
+        "pregnancy": {
+          "due": 9060000,
+          "father": 5,
+          "father_rarity": "test:rare"
+        },
+        "radiation": 0,
+        "rarity": null,
+        "room": null,
+        "sex": "female",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 0
+      },
+      "5": {
+        "aptitudes": {
+          "test:acuity": 2,
+          "test:charm": 1,
+          "test:dexterity": 1,
+          "test:fortune": 3,
+          "test:knowledge": 3,
+          "test:stamina": 2,
+          "test:vigor": 3
+        },
+        "bond": {
+          "partner": 4,
+          "until": 21660000
+        },
+        "first_name": "Bruno",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 5,
+        "last_name": "Novak",
+        "level": 1,
+        "morale": 50,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": null,
+        "room": null,
+        "sex": "male",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 0
+      },
+      "6": {
+        "aptitudes": {
+          "test:acuity": 2,
+          "test:charm": 3,
+          "test:dexterity": 1,
+          "test:fortune": 1,
+          "test:knowledge": 1,
+          "test:stamina": 1,
+          "test:vigor": 3
+        },
+        "bond": null,
+        "first_name": "Bruno",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 6,
+        "last_name": "Novak",
+        "level": 1,
+        "morale": 50,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": null,
+        "room": 11,
+        "sex": "male",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 0
+      },
+      "7": {
+        "aptitudes": {
+          "test:acuity": 2,
+          "test:charm": 1,
+          "test:dexterity": 2,
+          "test:fortune": 1,
+          "test:knowledge": 1,
+          "test:stamina": 2,
+          "test:vigor": 1
+        },
+        "bond": null,
+        "first_name": "Nora",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 7,
+        "last_name": "Berg",
+        "level": 1,
+        "morale": 50,
+        "parents": [
+          4,
+          5
+        ],
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": null,
+        "room": null,
+        "sex": "female",
+        "stage": {
+          "child": {
+            "grows_at": 7260000
+          }
+        },
+        "training_elapsed": 0,
+        "xp": 0
+      },
+      "8": {
+        "aptitudes": {
+          "test:acuity": 3,
+          "test:charm": 2,
+          "test:dexterity": 2,
+          "test:fortune": 1,
+          "test:knowledge": 1,
+          "test:stamina": 2,
+          "test:vigor": 2
+        },
+        "bond": null,
+        "first_name": "Nora",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 8,
+        "last_name": "Berg",
+        "level": 1,
+        "morale": 50,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": null,
+        "room": 11,
+        "sex": "female",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 0
+      }
+    },
+    "rooms": {
+      "1": {
+        "column": 0,
+        "def": "test:entrance",
+        "floor": 0,
+        "id": 1,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [],
+        "rushes": [],
+        "state": "idle"
+      },
+      "10": {
+        "column": 7,
+        "def": "test:dormitory",
+        "floor": 0,
+        "id": 10,
+        "level": 2,
+        "modules": 1,
+        "powered": true,
+        "residents": [],
+        "rushes": [],
+        "state": "idle"
+      },
+      "11": {
+        "column": 10,
+        "def": "test:dormitory",
+        "floor": 0,
+        "id": 11,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [
+          6,
+          8
+        ],
+        "rushes": [],
+        "state": "idle"
+      },
+      "9": {
+        "column": 4,
+        "def": "test:generator",
+        "floor": 0,
+        "id": 9,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [],
+        "rushes": [],
+        "state": "idle"
+      }
+    },
+    "stocks": {
+      "test:cells": 3675000,
+      "test:food": 49700,
+      "test:power": 49884,
+      "test:water": 49700
+    },
+    "time": 60000
+  }
+}

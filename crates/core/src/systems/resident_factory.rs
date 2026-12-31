@@ -231,10 +231,25 @@ mod tests {
     /// phase 1 (before rarities and every other field of phase 2).
     const PHASE_ONE_HASH: u64 = 0x572d_973e_a9e6_7476;
 
+    /// The text of the state without the fields that `save_version` 2 added, all at their
+    /// default: the text that phase 1 hashed.
+    fn phase_one_text(state: &GameState) -> String {
+        let text = serde_json::to_string(state).unwrap();
+        let resident = concat!(
+            r#","health_gained":0,"rarity":null,"training_elapsed":0,"stage":"adult""#,
+            r#","parents":null,"bond":null,"pregnancy":null"#,
+        );
+        let state = r#","courtships":{},"fallen":{}"#;
+        assert_eq!(text.matches(resident).count(), 6, "{text}");
+        assert_eq!(text.matches(state).count(), 1, "{text}");
+        text.replace(resident, "").replace(state, "")
+    }
+
     #[test]
     fn a_new_game_draws_no_rarity_and_keeps_its_phase_one_hash() {
         let sim = fixture_sim("test_minimal");
-        assert_eq!(sim.state().hash(), PHASE_ONE_HASH);
+        let text = phase_one_text(sim.state());
+        assert_eq!(crate::state::fnv1a(text.as_bytes()), PHASE_ONE_HASH);
         for resident in sim.state().residents() {
             assert_eq!(resident.rarity(), None);
             let rarity = resident_rarity(sim.state(), sim.registry(), resident.id()).unwrap();

@@ -82,6 +82,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ### Format
 - `save_version` 1 : premier format de sauvegarde (`SaveFile { save_version, packs, rng, state }`) (T1.15).
+- `save_version` 2 : état de la phase 2 (résidents, rapprochements, tombés) ; les sauvegardes de version 1 sont migrées au chargement (T2.13).
 - `schema_version` 2 : suppression de `rules.raid_steal_per_second` ; tous les packs du dépôt passent à la version 2 (T1.13).
 - Build Android (T1.28, à valider sur la CI) : `tools/build.sh android [debug|release]` (`cargo-ndk`, ABI par `ANDROID_ABIS`), entrées Android de `godot/openshelter.gdextension`, préréglages d'export `godot/export_presets.cfg` (sans secret), compression ETC2/ASTC activée, job CI `android` (SDK et NDK, taille de la bibliothèque, APK debug en artefact, émulateur sur lancement manuel), ADR-012 proposé (packs d'un jeu exporté).
 
