@@ -1,0 +1,212 @@
+//! Saves: round trip, cache rebuilt at load time, version and pack checks, and the saves of
+//! the older versions kept in `tests/fixtures/saves/` (docs/QUALITY.md § 2).
+
+use std::path::Path;
+
+use openshelter_core::error::SaveError;
+use openshelter_core::ids::{ResidentId, RoomId};
+use openshelter_core::model::{Cell, Occupant};
+use openshelter_core::save::{self, PackRef, SAVE_VERSION, SaveFile};
+use openshelter_core::test_support::{fixture_registry, fixture_sim, id, units};
+use openshelter_core::units::Ms;
+use openshelter_core::{Command, Simulation};
+
+/// A game with rooms, residents at work, a rush, a fire and raiders, after 20 minutes.
+fn busy_game() -> Simulation {
+    let mut sim = fixture_sim("test_minimal");
+    for (def, column) in [("test:generator", 4), ("test:kitchen", 7)] {
+        sim.apply(Command::BuildRoom {
+            def: id(def),
+            floor: 0,
+            column,
+        })
+        .unwrap();
+    }
+    for (resident, room) in [(3, 9), (4, 9), (5, 10)] {
+        sim.apply(Command::AssignResident {
+            resident: ResidentId(resident),
+            room: Some(RoomId(room)),
+        })
+        .unwrap();
+    }
+    sim.advance(Ms::from_seconds(600));
+    let _ = sim.apply(Command::Rush { room: RoomId(9) });
+    let _ = sim.apply(Command::TestStartIncident {
+        room: RoomId(10),
+        incident: id("test:fire"),
+    });
+    let _ = sim.apply(Command::TestStartIncident {
+        room: RoomId(1),
+        incident: id("test:raiders"),
+    });
+    sim.advance(Ms::from_millis(600_050));
+    sim
+}
+
+/// Saves `sim` to JSON text and loads it back with the same packs.
+fn reload(sim: &Simulation) -> Simulation {
+    let text = save::to_json(&sim.to_save()).unwrap();
+    let save = save::from_json(&text).unwrap();
+    Simulation::from_save(fixture_registry("test_minimal"), save).unwrap()
+}
+
+#[test]
+fn round_trip_gives_the_same_state_and_generator() {
+    let sim = busy_game();
+    let loaded = reload(&sim);
+    assert_eq!(loaded.state().hash(), sim.state().hash());
+    // The equality covers the cache too: it was rebuilt at load time.
+    assert_eq!(loaded.state(), sim.state());
+    assert_eq!(loaded.rng(), sim.rng());
+    assert_ne!(loaded.state().incidents().count(), 0);
+}
+
+#[test]
+fn loaded_game_goes_on_like_the_original() {
+    let mut sim = busy_game();
+    let mut loaded = reload(&sim);
+    for game in [&mut sim, &mut loaded] {
+        let _ = game.apply(Command::Collect { room: RoomId(9) });
+        game.advance(Ms::from_seconds(3_600));
+    }
+    assert_eq!(loaded.state().hash(), sim.state().hash());
+}
+
+#[test]
+fn cache_is_rebuilt_at_load_time() {
+    let sim = busy_game();
+    let loaded = reload(&sim);
+    let grid = loaded.state().grid();
+    assert_eq!(
+        grid.occupant(Cell::new(4, 0)),
+        Some(Occupant::Room(RoomId(9)))
+    );
+    assert_eq!(
+        loaded.state().storage_capacity(&id("test:food")),
+        Some(units(100))
+    );
+    assert_eq!(loaded.state().population_capacity(), 8);
+}
+
+#[test]
+fn save_lists_the_packs_and_the_version() {
+    let save = busy_game().to_save();
+    assert_eq!(save.save_version, SAVE_VERSION);
+    assert_eq!(
+        save.packs,
+        [PackRef {
+            id: "test".to_owned(),
+            version: "0.1.0".to_owned()
+        }]
+    );
+}
+
+/// JSON of a save of `busy_game` with `save_version` set to `version`.
+fn with_version(version: serde_json::Value) -> String {
+    let mut value = serde_json::to_value(busy_game().to_save()).unwrap();
+    value["save_version"] = version;
+    value.to_string()
+}
+
+#[test]
+fn save_of_a_future_version_is_refused() {
+    let error = save::from_json(&with_version((SAVE_VERSION + 1).into())).unwrap_err();
+    assert_eq!(
+        error,
+        SaveError::FutureVersion {
+            found: SAVE_VERSION + 1,
+            supported: SAVE_VERSION
+        }
+    );
+    assert_eq!(error.code(), "save_from_future_version");
+}
+
+#[test]
+fn save_of_version_zero_is_unsupported() {
+    let error = save::from_json(&with_version(0.into())).unwrap_err();
+    assert_eq!(error, SaveError::UnsupportedVersion { found: 0 });
+    assert_eq!(error.code(), "unsupported_save_version");
+}
+
+#[test]
+fn text_that_is_not_a_save_is_refused() {
+    for text in [
+        "",
+        "{}",
+        "[1]",
+        r#"{"save_version": 1}"#,
+        "{\"save_version\": \"1\"}",
+    ] {
+        let error = save::from_json(text).unwrap_err();
+        assert!(
+            matches!(error, SaveError::InvalidFormat { .. }),
+            "{text}: {error}"
+        );
+        assert_eq!(error.code(), "invalid_save");
+    }
+}
+
+#[test]
+fn missing_pack_is_refused() {
+    let mut save = busy_game().to_save();
+    save.packs.push(PackRef {
+        id: "extra".to_owned(),
+        version: "1.0.0".to_owned(),
+    });
+    let error = Simulation::from_save(fixture_registry("test_minimal"), save).unwrap_err();
+    assert_eq!(
+        error,
+        SaveError::MissingPack {
+            id: "extra".to_owned()
+        }
+    );
+    assert_eq!(error.code(), "save_pack_missing");
+}
+
+#[test]
+fn pack_of_another_version_is_refused() {
+    let mut save: SaveFile = busy_game().to_save();
+    save.packs[0].version = "0.2.0".to_owned();
+    let error = Simulation::from_save(fixture_registry("test_minimal"), save).unwrap_err();
+    assert_eq!(
+        error,
+        SaveError::PackVersionMismatch {
+            id: "test".to_owned(),
+            saved: "0.2.0".to_owned(),
+            loaded: "0.1.0".to_owned()
+        }
+    );
+    assert_eq!(error.code(), "save_pack_version_mismatch");
+}
+
+/// Text of the save fixture `name` (`tests/fixtures/saves/<name>`).
+fn fixture_save(name: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/saves")
+        .join(name);
+    std::fs::read_to_string(path).unwrap()
+}
+
+#[test]
+fn save_of_version_1_loads() {
+    // Written by T1.15 on `test_minimal`: a generator (9) and a kitchen (10), rats in the
+    // kitchen and raiders at the door, at 312.3 s.
+    let save = save::from_json(&fixture_save("v1_test_minimal.json")).unwrap();
+    let mut sim = Simulation::from_save(fixture_registry("test_minimal"), save).unwrap();
+    let state = sim.state();
+    assert_eq!(state.time(), Ms::from_millis(312_300));
+    assert_eq!(state.population(), 6);
+    // Raiders since 300 s: door 300 − 12 × 3 = 264.
+    let raid = state.incident(RoomId(1)).unwrap().raid().unwrap();
+    assert_eq!(raid.door(), units(264));
+    // Rats since 300 s, one resident of vigor 3: 80 − 12 × 1.3 = 64.4.
+    let rats = state.incident(RoomId(10)).unwrap();
+    assert_eq!(
+        rats.health(),
+        openshelter_core::units::Milli::from_millis(64_400)
+    );
+    assert_eq!(sim.rng().seed(), 42);
+    // It goes on: the raiders break the door 88 s later (264 / 3).
+    sim.advance(Ms::from_seconds(88));
+    assert!(!sim.state().incident(RoomId(1)).unwrap().is_at_door());
+}

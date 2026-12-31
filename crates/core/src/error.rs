@@ -281,6 +281,63 @@ pub enum DataWarningKind {
     },
 }
 
+/// A save that cannot be read or resumed (docs/ARCHITECTURE.md § 5).
+///
+/// Each variant has a stable code ([`SaveError::code`]) translated by the interface.
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+pub enum SaveError {
+    /// The text is not a save (invalid JSON, missing or unknown field, wrong type…).
+    #[error("invalid save: {message}")]
+    InvalidFormat {
+        /// What is wrong.
+        message: String,
+    },
+    /// The save was written by a newer engine.
+    #[error("save_version {found} is newer than the supported {supported}")]
+    FutureVersion {
+        /// Version of the save.
+        found: u32,
+        /// Version written by this engine.
+        supported: u32,
+    },
+    /// No migration leads from the version of the save to the current one.
+    #[error("save_version {found} is not supported")]
+    UnsupportedVersion {
+        /// Version of the save.
+        found: u32,
+    },
+    /// A pack the game was played with is not loaded.
+    #[error("pack `{id}` of the save is not loaded")]
+    MissingPack {
+        /// Identifier of the pack.
+        id: String,
+    },
+    /// A pack the game was played with is loaded in another version.
+    #[error("pack `{id}` was {saved} in the save, {loaded} is loaded")]
+    PackVersionMismatch {
+        /// Identifier of the pack.
+        id: String,
+        /// Version in the save.
+        saved: String,
+        /// Version loaded.
+        loaded: String,
+    },
+}
+
+impl SaveError {
+    /// Stable `snake_case` code of the error, used for the `error.<code>` texts.
+    #[must_use]
+    pub const fn code(&self) -> &'static str {
+        match *self {
+            Self::InvalidFormat { .. } => "invalid_save",
+            Self::FutureVersion { .. } => "save_from_future_version",
+            Self::UnsupportedVersion { .. } => "unsupported_save_version",
+            Self::MissingPack { .. } => "save_pack_missing",
+            Self::PackVersionMismatch { .. } => "save_pack_version_mismatch",
+        }
+    }
+}
+
 /// A command refused by the simulation (docs/ARCHITECTURE.md § 3.4). A refused command
 /// changes nothing.
 ///

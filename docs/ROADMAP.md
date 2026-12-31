@@ -138,7 +138,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.12 | Incidents de salle (feu, rats) | T1.10, T1.11 | done |
 | T1.13 | Pillards | T1.12 | done |
 | T1.14 | Déblocages par population | T1.02 | done |
-| T1.15 | Sauvegarde et chargement | T1.13, T1.14 | todo |
+| T1.15 | Sauvegarde et chargement | T1.13, T1.14 | done |
 | T1.16 | Progression hors ligne | T1.15 | todo |
 | T1.17 | Pont : méthodes complètes et instantané incrémental | T1.16, T0.11 | todo |
 | T1.18 | Vue de l'abri (rendu des salles) | T1.17, T0.13 | todo |
@@ -229,6 +229,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 ### T1.15 — Sauvegarde
 - **Fichiers :** `save/codec.rs`, `save/migrations.rs`, `godot/platform/save_storage.gd`, `crates/core/tests/save_roundtrip.rs`, `crates/core/tests/fixtures/saves/v1_*.json`.
 - **Acceptation :** aller-retour → même hash (aussi en test de propriété) ; cache reconstruit au chargement ; refus explicite d'une version future ; packs manquants ou de version différente signalés ; écriture atomique et copie de secours côté Godot.
+- **Réalisé :** module `save` (`SaveFile`, `SAVE_VERSION` 1, codec, migrations vides), `Simulation::to_save` / `from_save`, `SaveError` ; fixture `v1_test_minimal.json` ; pont : `save` et `load_save` seulement (le reste en T1.17) ; `SaveStorage` (GDScript) testé par GUT. Version de pack différente refusée (Q-017).
 
 ### T1.16 — Hors ligne
 - **Acceptation :** § 8 ; `OfflineReport` ; snapshot `insta` du rapport sur un scénario fixe ; 24 h simulées dans le budget de `docs/PERFORMANCE.md`.

@@ -23,6 +23,7 @@ pub mod ids;
 pub mod model;
 pub mod queries;
 pub mod rng;
+pub mod save;
 pub mod simulation;
 pub mod state;
 mod systems;

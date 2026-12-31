@@ -325,6 +325,13 @@ Les JSON Schema de `schemas/` sont **générés** depuis les structures `raw` av
 - Sauvegarde automatique : toutes les 60 s de jeu et à la mise en arrière-plan.
 - Changement de format = `save_version` + 1, migration dans `save/migrations.rs` (transformation de `serde_json::Value`, une fonction par version), test de migration avec un fichier de sauvegarde de l'ancienne version versionné dans `crates/core/tests/fixtures/saves/`.
 
+État d'implémentation (T1.15) :
+- `save::SAVE_VERSION = 1`. `Simulation::to_save()` donne le `SaveFile` (packs chargés dans l'ordre de chargement, `PackRef { id, version }` avec la version en texte `MAJOR.MINOR.PATCH`) ; `save::to_json` / `save::from_json` font le texte JSON. `from_json` lit d'abord `save_version` : absent ou non entier → `invalid_save`, supérieur à `SAVE_VERSION` → `save_from_future_version`, 0 ou sans migration → `unsupported_save_version` ; puis les migrations (`save/migrations.rs`, aucune pour l'instant) ; puis la désérialisation stricte (`deny_unknown_fields`).
+- `Simulation::from_save(registry, save)` : chaque pack de la sauvegarde doit être chargé (`save_pack_missing`) et dans la même version exacte (`save_pack_version_mismatch`) ; un pack chargé absent de la sauvegarde est accepté. Le cache est reconstruit (`rebuild_cache`). Ne sont pas sauvegardés : le temps pas encore simulé (moins d'un pas, l'accumulateur de `advance`) et les événements non lus. Voir Q-017.
+- Erreurs : `SaveError` (`invalid_save`, `save_from_future_version`, `unsupported_save_version`, `save_pack_missing`, `save_pack_version_mismatch`), dans `error.rs`.
+- Fixture : `crates/core/tests/fixtures/saves/v1_test_minimal.json` (partie de `test_minimal` à 312,3 s, avec des rats et des pillards), chargée par `tests/save_roundtrip.rs` ; l'aller-retour est aussi un test de propriété (`tests/prop_invariants.rs`).
+- Godot : `godot/platform/save_storage.gd` (`SaveStorage.write_save(path, text)`, `read_save(path)`, `has_save(path)`) écrit dans `<path>.tmp`, renomme l'ancienne sauvegarde en `<path>.bak`, puis renomme le temporaire ; la lecture reprend la copie de secours si le fichier principal manque ou est vide. Le dossier `user://saves/` et la sauvegarde automatique arrivent avec l'interface (T1.17 et suivantes).
+
 ## 6. Le pont Godot (`openshelter-godot`)
 
 - Construit avec le crate `godot` (godot-rust / gdext), version figée (ADR-010).
@@ -352,12 +359,12 @@ Les JSON Schema de `schemas/` sont **générés** depuis les structures `raw` av
 - Quantités converties pour l'affichage : `Milli` → `float` en unités, `Ms` → `int` en millisecondes.
 
 État d'implémentation (T0.11) :
-- Méthodes exposées : `load_packs`, `new_game`, `advance`, `apply`, `drain_events`, `get_snapshot`. Les autres arrivent avec leurs tâches (T1.15 à T1.17).
+- Méthodes exposées : `load_packs`, `new_game`, `advance`, `apply`, `drain_events`, `get_snapshot`, `save` et `load_save` (T1.15 ; `save` renvoie `""` sans partie, `load_save` garde la partie en cours en cas d'échec). Les autres arrivent avec leurs tâches (T1.16, T1.17).
 - Organisation : `session.rs` (`Session`, Rust pur, sans type Godot, testé par `cargo test`) fait les appels au core ; `bridge.rs` (`SimulationBridge`) ne fait que convertir les valeurs Godot et appeler la `Session` ; `convert.rs` contient les conversions core ↔ JSON (testées en Rust) et JSON ↔ `Variant` (testées par GUT).
 - Chaque méthode passe par `session::guarded` (`std::panic::catch_unwind`) : un panic devient l'erreur `internal_error` et la partie en cours est abandonnée (elle peut être à moitié modifiée) ; les packs chargés sont gardés.
 - `load_packs(path)` reçoit un chemin du système de fichiers (`ProjectSettings.globalize_path()` côté Godot) ; chaque erreur est un `Dictionary` `{"file", "field", "message"}` ; les avertissements (traductions manquantes) vont dans la sortie Godot (`push_warning`). Charger des packs termine la partie en cours ; un échec ne laisse aucun contenu chargé.
 - `new_game(seed)` : les 64 bits de l'`int` Godot sont la graine (tout entier est valide). `advance(delta_ms)` refuse une durée négative. Ces méthodes sans valeur de retour signalent une erreur par `push_error`.
-- Codes d'erreur propres au pont (en plus de ceux de `CommandError::code()`) : `no_packs`, `no_game`, `malformed_command`, `invalid_argument`, `internal_error`.
+- Codes d'erreur propres au pont (en plus de ceux de `CommandError::code()` et de `SaveError::code()`) : `no_packs`, `no_game`, `malformed_command`, `invalid_argument`, `internal_error`.
 - `apply` convertit le `Dictionary` en arbre `serde_json::Value` (sans texte JSON) puis en `Command` ; clés texte uniquement, `float` non fini refusé ; un `float` n'est pas accepté là où la commande attend un entier.
 - `get_snapshot()` : `{"time_ms": int, "stocks": {"<ressource>": float}}` (`{}` sans partie). Il s'enrichit avec les salles, résidents et incidents de la phase 1 (T1.17).
 - `drain_events()` : les événements gardent leur forme `serde` ; une quantité `Milli` d'un événement y reste un entier de milli-unités (la conversion en unités n'est faite que dans l'instantané).

@@ -9,9 +9,10 @@ use std::sync::Arc;
 use crate::commands::{self, Command};
 use crate::constants::TICK;
 use crate::data::Registry;
-use crate::error::{CommandError, DataError};
+use crate::error::{CommandError, DataError, SaveError};
 use crate::events::SimEvent;
 use crate::rng::SimRng;
+use crate::save::{PackRef, SAVE_VERSION, SaveFile};
 use crate::state::GameState;
 use crate::systems::{self, TickContext};
 use crate::units::Ms;
@@ -47,6 +48,61 @@ impl Simulation {
             events: Vec::new(),
             accumulator: Ms::ZERO,
         })
+    }
+
+    /// Resumes a saved game with the content of `registry`: the state and the random
+    /// generator of `save`, the cache rebuilt. Time not yet run and pending events are not
+    /// part of a save.
+    ///
+    /// # Errors
+    /// [`SaveError::MissingPack`] if a pack of the save is not loaded,
+    /// [`SaveError::PackVersionMismatch`] if it is loaded in another version. Packs loaded
+    /// but absent from the save are accepted.
+    pub fn from_save(registry: Arc<Registry>, save: SaveFile) -> Result<Self, SaveError> {
+        for saved in &save.packs {
+            let Some(loaded) = registry.packs().iter().find(|pack| pack.id == saved.id) else {
+                return Err(SaveError::MissingPack {
+                    id: saved.id.clone(),
+                });
+            };
+            let loaded = loaded.version.to_string();
+            if loaded != saved.version {
+                return Err(SaveError::PackVersionMismatch {
+                    id: saved.id.clone(),
+                    saved: saved.version.clone(),
+                    loaded,
+                });
+            }
+        }
+        let mut state = save.state;
+        state.rebuild_cache(&registry);
+        Ok(Self {
+            state,
+            registry,
+            rng: save.rng,
+            events: Vec::new(),
+            accumulator: Ms::ZERO,
+        })
+    }
+
+    /// The game as a [`SaveFile`]: the loaded packs, the random generator and the state.
+    #[must_use]
+    pub fn to_save(&self) -> SaveFile {
+        let packs = self
+            .registry
+            .packs()
+            .iter()
+            .map(|pack| PackRef {
+                id: pack.id.clone(),
+                version: pack.version.to_string(),
+            })
+            .collect();
+        SaveFile {
+            save_version: SAVE_VERSION,
+            packs,
+            rng: self.rng.clone(),
+            state: self.state.clone(),
+        }
     }
 
     /// Advances the game by `delta`: runs as many steps as fit, keeps the rest for later.

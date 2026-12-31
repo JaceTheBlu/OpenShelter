@@ -136,6 +136,14 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-017 — Compatibilité des packs au chargement d'une sauvegarde
+- Statut : open
+- Posée par : T1.15 (2026-12-31)
+- Contexte : `docs/ARCHITECTURE.md` § 5 et `docs/ROADMAP.md` (T1.15) demandent de signaler les packs « manquants ou de version différente », sans dire si une version différente empêche le chargement. T1.15 applique le plus strict : une version différente (même un correctif) refuse le chargement (`save_pack_version_mismatch`) ; un pack chargé absent de la sauvegarde est accepté ; le temps pas encore simulé (moins de 100 ms) et les événements non lus ne sont pas sauvegardés.
+- Options envisagées : A. Version exacte (choix actuel) / B. Même version majeure, avec un avertissement / C. Avertissement seulement
+- Réponse :
+- Reporté dans :
+
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
 - Statut : answered
 - Posée par : T0.10 (2026-12-30)

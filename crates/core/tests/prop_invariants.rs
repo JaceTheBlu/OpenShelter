@@ -1,7 +1,10 @@
-//! Property tests: invariants of the state under random sequences of commands
-//! (docs/QUALITY.md § 2). Enriched at each phase with the new commands.
+//! Property tests: invariants of the state under random sequences of commands, and the
+//! round trip of a save (docs/QUALITY.md § 2). Enriched at each phase with the new
+//! commands.
 
+use openshelter_core::constants::TICK;
 use openshelter_core::ids::{ResidentId, RoomId};
+use openshelter_core::save;
 use openshelter_core::test_support::{fixture_registry, id, units};
 use openshelter_core::units::{Milli, Ms};
 use openshelter_core::{Command, GameState, Simulation};
@@ -15,6 +18,11 @@ const COMMANDS: usize = 200;
 const DURATION: Ms = Ms::from_seconds(3_600);
 /// Longest wait after a command: 200 waits of less than 18 s fit in one hour.
 const MAX_WAIT_MS: u64 = 18_000;
+
+/// Random cases of the save round trip.
+const SAVE_CASES: u32 = 64;
+/// Commands per case of the save round trip.
+const SAVE_COMMANDS: usize = 60;
 
 /// Room types of the `test_minimal` fixture, the entrance included (refused).
 const ROOM_TYPES: [&str; 6] = [
@@ -126,5 +134,45 @@ proptest! {
         let rest = DURATION.checked_sub(sim.state().time()).unwrap_or(Ms::ZERO);
         sim.advance(rest);
         check_invariants(sim.state(), max_health)?;
+    }
+}
+
+/// A wait of whole steps: the time not yet run (less than a step) is not part of a save,
+/// so the game is saved between two steps.
+fn whole_steps() -> impl Strategy<Value = u64> {
+    (1..MAX_WAIT_MS / TICK.as_millis()).prop_map(|steps| steps * TICK.as_millis())
+}
+
+/// Saves `sim` to JSON text and loads it back with the same packs.
+fn reload(sim: &Simulation) -> Simulation {
+    let text = save::to_json(&sim.to_save()).expect("save");
+    let file = save::from_json(&text).expect("read back");
+    Simulation::from_save(fixture_registry("test_minimal"), file).expect("resume")
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(SAVE_CASES))]
+
+    #[test]
+    fn saved_game_loads_back_and_goes_on_identically(
+        seed in any::<u64>(),
+        steps in proptest::collection::vec((command(), whole_steps()), SAVE_COMMANDS),
+        after in proptest::collection::vec((command(), whole_steps()), 10),
+    ) {
+        let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed).unwrap();
+        for (command, wait) in steps {
+            let _ = sim.apply(command);
+            sim.advance(Ms::from_millis(wait));
+        }
+        let mut loaded = reload(&sim);
+        prop_assert_eq!(loaded.state().hash(), sim.state().hash());
+        prop_assert_eq!(loaded.state(), sim.state());
+        prop_assert_eq!(loaded.rng(), sim.rng());
+        for (command, wait) in after {
+            prop_assert_eq!(sim.apply(command.clone()), loaded.apply(command));
+            sim.advance(Ms::from_millis(wait));
+            loaded.advance(Ms::from_millis(wait));
+        }
+        prop_assert_eq!(loaded.state().hash(), sim.state().hash());
     }
 }

@@ -11,7 +11,8 @@ use std::sync::Arc;
 
 use openshelter_core::Simulation;
 use openshelter_core::data::{self, Registry};
-use openshelter_core::error::{CommandError, DataError, DataWarning};
+use openshelter_core::error::{CommandError, DataError, DataWarning, SaveError};
+use openshelter_core::save;
 use openshelter_core::units::Ms;
 use serde_json::Value;
 use thiserror::Error;
@@ -42,6 +43,9 @@ pub enum BridgeError {
     /// The core refused the command.
     #[error(transparent)]
     Command(#[from] CommandError),
+    /// The save cannot be read or resumed.
+    #[error(transparent)]
+    Save(#[from] SaveError),
     /// A panic was caught; the running game was discarded.
     #[error("internal error: {message}")]
     Internal {
@@ -62,6 +66,7 @@ impl BridgeError {
             Self::MalformedCommand { .. } => "malformed_command",
             Self::InvalidArgument { .. } => "invalid_argument",
             Self::Command(ref error) => error.code(),
+            Self::Save(ref error) => error.code(),
             Self::Internal { .. } => "internal_error",
         }
     }
@@ -140,6 +145,29 @@ impl Session {
         let simulation = self.simulation_mut()?;
         let command = convert::command_from_json(command)?;
         simulation.apply(command)?;
+        Ok(())
+    }
+
+    /// JSON text of a save of the running game (docs/ARCHITECTURE.md § 5).
+    ///
+    /// # Errors
+    /// [`BridgeError::NoGame`] if no game is running, [`BridgeError::Save`] if it cannot be
+    /// serialized.
+    pub fn save(&self) -> Result<String, BridgeError> {
+        let simulation = self.simulation.as_ref().ok_or(BridgeError::NoGame)?;
+        Ok(save::to_json(&simulation.to_save())?)
+    }
+
+    /// Resumes the game saved in `text` with the loaded content, replacing the running one.
+    /// On failure the running game is kept.
+    ///
+    /// # Errors
+    /// [`BridgeError::NoPacks`] if no content is loaded, [`BridgeError::Save`] if the save
+    /// cannot be read or does not match the loaded packs.
+    pub fn load_save(&mut self, text: &str) -> Result<(), BridgeError> {
+        let registry = self.registry.clone().ok_or(BridgeError::NoPacks)?;
+        let file = save::from_json(text)?;
+        self.simulation = Some(Simulation::from_save(registry, file)?);
         Ok(())
     }
 
@@ -241,6 +269,30 @@ mod tests {
         assert_eq!(session.apply(json!({})), Err(BridgeError::NoGame));
         assert_eq!(session.drain_events(), Err(BridgeError::NoGame));
         assert_eq!(session.snapshot(), Err(BridgeError::NoGame));
+    }
+
+    #[test]
+    fn saved_game_loads_back_in_another_session() {
+        let mut session = running_session();
+        session.advance(Ms::from_millis(5_000)).unwrap();
+        let text = session.save().unwrap();
+        let mut other = Session::default();
+        assert_eq!(other.load_save(&text), Err(BridgeError::NoPacks));
+        other.load_packs(&fixture("test_minimal"));
+        other.load_save(&text).unwrap();
+        assert_eq!(other.snapshot().unwrap(), session.snapshot().unwrap());
+        assert_eq!(other.snapshot().unwrap()["time_ms"], json!(5000));
+    }
+
+    #[test]
+    fn invalid_save_is_refused_and_the_game_is_kept() {
+        let mut session = running_session();
+        assert_eq!(Session::default().save(), Err(BridgeError::NoGame));
+        let error = session.load_save("{").unwrap_err();
+        assert_eq!(error.code(), "invalid_save");
+        let error = session.load_save(r#"{"save_version": 99}"#).unwrap_err();
+        assert_eq!(error.code(), "save_from_future_version");
+        assert!(session.has_game());
     }
 
     #[test]

@@ -35,6 +35,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Incidents de salle (incendie, rats) : tirage aléatoire après le délai de grâce (un seul d'origine aléatoire à la fois), démarrage à l'échec d'une accélération, extension aux salles voisines, combat une fois par seconde (dégâts selon l'aptitude, expérience à la résolution, morts), production en pause, malus de moral, pas de régénération dans la salle, affectation au-delà de la capacité, destruction et accélération refusées (`incident_in_progress`), événements `IncidentStarted`, `IncidentSpread`, `IncidentResolved`, commande de test `TestStartIncident` (T1.12).
 - Pillards : tirage toutes les 30 minutes au-delà de la population minimale, porte du sas avec santé, combat, vol de monnaie dans les salles de production, passage de salle en salle, événements `DoorDestroyed`, `RaidersMoved` et `CurrencyStolen` (T1.13).
 - Déblocages par population maximale atteinte (`systems/unlocks.rs`) : événement `RoomUnlocked` annoncé une fois par type, pas pour les salles débloquées au départ, requête `queries::is_room_unlocked` (T1.14).
+- Sauvegarde et chargement : `Simulation::to_save` / `from_save`, texte JSON vérifié (version, packs), migrations, méthodes `save` et `load_save` du pont, écriture atomique avec copie de secours côté Godot (`platform/save_storage.gd`) (T1.15).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).
@@ -44,6 +45,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - `rules.raid_steal_per_second` : le vol des pillards est `steal_per_second` de leur incident (T1.13).
 
 ### Format
+- `save_version` 1 : premier format de sauvegarde (`SaveFile { save_version, packs, rng, state }`) (T1.15).
 - `schema_version` 2 : suppression de `rules.raid_steal_per_second` ; tous les packs du dépôt passent à la version 2 (T1.13).
 
 ### Modifié

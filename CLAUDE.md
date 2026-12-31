@@ -140,8 +140,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
-- **Dernière tâche terminée :** T1.14 — Déblocages par population
-- **Prochaine tâche :** T1.15 — Sauvegarde et chargement
+- **Dernière tâche terminée :** T1.15 — Sauvegarde et chargement
+- **Prochaine tâche :** T1.16 — Progression hors ligne
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
@@ -158,6 +158,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - `crates/core/tests/fixtures/packs/test_unmergeable/` est une copie de `test_minimal` avec une salle `test:lounge` (`mergeable: false`) : à garder alignée sur `test_minimal` ;
   - Q-015 (détails des incidents de salle) et Q-016 (détails des pillards) sont ouvertes ; T1.12 et T1.13 appliquent les choix qu'elles décrivent ;
   - format des packs : `schema_version` 2 depuis T1.13 (suppression de `rules.raid_steal_per_second`) ;
+  - sauvegardes : `save_version` 1 (T1.15) ; tout champ ajouté à `GameState` (hors cache) change le format : `save_version` + 1, migration et fixture de l'ancienne version ; Q-017 (version de pack exacte au chargement) est ouverte ;
   - `Command::TestStartIncident` (et l'erreur `unknown_incident`) n'existe qu'avec la fonction `test-support`, comme `TestAdjustStock` ;
   - le pack `test_minimal` n'a de table d'incidents aléatoires que pour le générateur : un test long qui ne veut pas d'incident aléatoire occupe une autre salle (la cuisine) ;
   - Q-010 (affectation explicite au sas) est ouverte ;

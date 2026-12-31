@@ -84,6 +84,29 @@ impl SimulationBridge {
         answer
     }
 
+    /// JSON text of a save of the running game; empty if no game is running. The writing to
+    /// disk is done by `platform/save_storage.gd`.
+    #[func]
+    fn save(&mut self) -> GString {
+        let result = guarded(&mut self.session, |session| session.save());
+        report("save", result).map_or_else(GString::new, |text| GString::from(text.as_str()))
+    }
+
+    /// Resumes the game saved in `text`: returns `{"ok": true}` or
+    /// `{"ok": false, "error": "<code>"}`; on failure the running game is kept.
+    #[func]
+    fn load_save(&mut self, text: GString) -> VarDictionary {
+        let result = guarded(&mut self.session, |session| {
+            session.load_save(&text.to_string())
+        });
+        let mut answer = VarDictionary::new();
+        answer.set(&"ok".to_variant(), &result.is_ok().to_variant());
+        if let Err(error) = result {
+            answer.set(&"error".to_variant(), &error.code().to_variant());
+        }
+        answer
+    }
+
     /// Returns the events produced since the last call (`Dictionary` each), and forgets them.
     #[func]
     fn drain_events(&mut self) -> VarArray {
