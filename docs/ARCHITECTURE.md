@@ -88,10 +88,11 @@ openshelter/
 │           ├── lib.rs            point d'entrée de l'extension
 │           ├── bridge.rs         classe SimulationBridge exposée à Godot
 │           ├── session.rs        état du pont et appels au core, sans type Godot
-│           ├── snapshot.rs       forme JSON de la partie (salles, résidents, incidents, stocks)
+│           ├── snapshot.rs       forme JSON de la partie (salles, incidents, stocks)
+│           ├── residents.rs      forme JSON des résidents et des tombés
 │           ├── tracker.rs        instantané incrémental (comparaison avec le dernier envoi)
-│           ├── queries.rs        méthode query : requêtes du core par nom
-│           ├── definitions.rs    forme JSON des définitions des packs
+│           ├── queries.rs        méthode query : requêtes du core par nom (queries/life.rs : phase 2)
+│           ├── definitions.rs    forme JSON des définitions des packs (definitions/life.rs : phase 2)
 │           └── convert.rs        conversions Dictionary <-> types core
 ├── godot/                        projet Godot
 │   ├── project.godot
@@ -412,7 +413,7 @@ Politique des versions pendant la parité (décidée par T2.00) : `save_version`
 | `advance(delta_ms: int) -> void` | |
 | `apply(command: Dictionary) -> Dictionary` | `{ "ok": true }` ou `{ "ok": false, "error": "not_adjacent" }` |
 | `drain_events() -> Array` | Tableau de `Dictionary` |
-| `catch_up(offline_ms: int) -> Dictionary` | Rapport hors ligne |
+| `catch_up(offline_ms: int) -> Dictionary` | Rapport hors ligne (`duration_ms`, `produced`, `consumed`, `deaths`, `arrivals` par source) |
 | `get_snapshot() -> Dictionary` | Instantané complet pour l'affichage (salles, monte-charges, résidents, incidents, stocks) |
 | `get_changes() -> Dictionary` | Instantané incrémental : ce qui a changé depuis le dernier `get_snapshot` ou `get_changes` |
 | `get_room(room_id: int) -> Dictionary` | Détail d'une salle |
@@ -426,7 +427,7 @@ Politique des versions pendant la parité (décidée par T2.00) : `save_version`
 
 État d'implémentation (T0.11, complété en T1.17) :
 - Toutes les méthodes du tableau sont exposées. `save` renvoie `""` sans partie, `load_save` garde la partie en cours en cas d'échec.
-- Organisation : `session.rs` (`Session`, Rust pur, sans type Godot, testé par `cargo test`) fait les appels au core ; `snapshot.rs`, `tracker.rs`, `queries.rs` et `definitions.rs` construisent les arbres `serde_json::Value` (Rust pur, testés par `cargo test`) ; `bridge.rs` (`SimulationBridge`) ne fait que convertir les valeurs Godot et appeler la `Session` ; `convert.rs` contient les conversions core ↔ JSON (testées en Rust) et JSON ↔ `Variant` (testées par GUT, `godot/tests/test_bridge_smoke.gd` et `test_bridge_methods.gd`, un test par méthode).
+- Organisation : `session.rs` (`Session`, Rust pur, sans type Godot, testé par `cargo test`) fait les appels au core ; `snapshot.rs`, `residents.rs`, `tracker.rs`, `queries.rs` et `definitions.rs` construisent les arbres `serde_json::Value` (Rust pur, testés par `cargo test`) ; `bridge.rs` (`SimulationBridge`) ne fait que convertir les valeurs Godot et appeler la `Session` ; `convert.rs` contient les conversions core ↔ JSON (testées en Rust) et JSON ↔ `Variant` (testées par GUT, `godot/tests/test_bridge_smoke.gd` et `test_bridge_methods.gd`, un test par méthode).
 - Les `Dictionary` sont construits depuis un arbre `serde_json::Value`, jamais depuis du texte JSON (`docs/PERFORMANCE.md` § 5). Clés toujours des `String` ; les listes d'entités sont des `Array` triés par identifiant (pas de `Dictionary` à clés entières).
 - Chaque méthode passe par `session::guarded` (`std::panic::catch_unwind`) : un panic devient l'erreur `internal_error` et la partie en cours est abandonnée (elle peut être à moitié modifiée) ; les packs chargés sont gardés.
 - `load_packs(path)` reçoit un chemin du système de fichiers (`ProjectSettings.globalize_path()` côté Godot) ; chaque erreur est un `Dictionary` `{"file", "field", "message"}` ; les avertissements (traductions manquantes) vont dans la sortie Godot (`push_warning`). Charger des packs termine la partie en cours ; un échec ne laisse aucun contenu chargé.
@@ -449,18 +450,30 @@ Conventions des valeurs : quantités (stocks, coûts, santé, radiation, dégât
   "elevators": [MonteCharge], "removed_elevators": [int],
   "residents": [Résident], "removed_residents": [int],
   "incidents": [Incident], "removed_incidents": [int],   (incidents : identifiant de leur salle)
+  "fallen": [Tombé], "removed_fallen": [int],             (phase 2)
   "progress": [{"room": int, "elapsed_ms": int, "cycle_ms": int}]  chaque salle "producing"
 }
 Salle      = {"id", "def", "floor", "column" (colonne de gauche), "modules", "width" (colonnes),
               "level", "state" ("idle" | "producing" | "ready"), "powered" (false : désactivée
               par une pénurie), "residents": [int], "capacity": int | null, "incident": "<type>" | null,
               "cycle_status": "running" | "ready" | "no_resident" | "unpowered" | "incident" | null
-              (null sans production, queries::cycle_status)}
+              (null sans production ni recrutement, queries::cycle_status),
+              "courtship": {"female": int, "male": int} | null}
 MonteCharge = {"id", "floor", "column"}
 Résident   = {"id", "first_name", "last_name", "sex" ("female" | "male"), "level", "xp",
-              "morale" (0-100), "health": float, "radiation": float, "max_health": float
-              (base_max_health − radiation), "room": int | null (sas),
+              "xp_current", "xp_next" (seuils du niveau courant et du suivant, queries::xp_progress ;
+              null sans niveaux, "xp_next" null au dernier), "rarity": "<rareté>" | null (celle par
+              défaut s'il n'en a pas ; null sans rarities.json), "morale" (0-100), "health": float,
+              "radiation": float, "max_health": float (maximum effectif, radiation déduite),
+              "full_health": float (maximum avant radiation), "room": int | null (sas),
+              "stage": "adult" | "child", "grows_at_ms": int | null,
+              "pregnancy": {"father": int, "due_ms": int} | null,
+              "bond": {"partner": int, "until_ms": int} | null, "parents": [mère, père] | null,
+              "training": {"aptitude", "value"} | null (dans une salle d'entraînement),
               "aptitudes": {"<aptitude>": int} (valeurs effectives), "base_aptitudes": {"<aptitude>": int}}
+Tombé      = {"id", "first_name", "last_name", "sex", "level", "rarity",
+              "place": int | null (salle où il est tombé ; null : le sas), "fell_at_ms",
+              "revive_cost": float | null}
 Incident   = {"room", "def", "origin" ("random" | "rush" | "raid"), "health": float,
               "max_health": float (santé au départ), "started_ms", "spread": bool,
               "at_door": bool (pillards devant la porte),
@@ -468,10 +481,10 @@ Incident   = {"room", "def", "origin" ("random" | "rush" | "raid"), "health": fl
                               "inside": bool, "visited": [int]}}
 ```
 
-- `get_snapshot()` renvoie tout (listes `removed_*` vides) ; à appeler au début d'une partie ou après un chargement. `get_changes()` ne renvoie, dans `rooms`, `elevators`, `residents` et `incidents`, que les entités nouvelles ou changées depuis le dernier appel de l'une des deux méthodes, et dans `removed_*` celles qui ont disparu ; les champs d'en-tête et `progress` sont toujours complets (taille fixe ou proportionnelle aux salles en production). Une nouvelle partie, un chargement de sauvegarde ou de packs remettent le suivi à zéro : le `get_changes()` suivant renvoie tout.
-- Le suivi (`tracker.rs`) garde la dernière valeur envoyée de chaque entité et la compare aux valeurs du core avant toute conversion : une entité inchangée ne coûte aucune allocation. La progression du cycle n'entre pas dans la comparaison des salles (elle change à chaque pas) : elle est envoyée dans `progress`. Un résident change dès que sa santé, son moral, son expérience ou sa salle change ; un incident dès que sa santé (ou celle de la porte) change.
+- `get_snapshot()` renvoie tout (listes `removed_*` vides) ; à appeler au début d'une partie ou après un chargement. `get_changes()` ne renvoie, dans `rooms`, `elevators`, `residents`, `incidents` et `fallen`, que les entités nouvelles ou changées depuis le dernier appel de l'une des deux méthodes, et dans `removed_*` celles qui ont disparu ; les champs d'en-tête et `progress` sont toujours complets (taille fixe ou proportionnelle aux salles en production). Une nouvelle partie, un chargement de sauvegarde ou de packs remettent le suivi à zéro : le `get_changes()` suivant renvoie tout.
+- Le suivi (`tracker.rs`) garde la dernière valeur envoyée de chaque entité et la compare aux valeurs du core avant toute conversion : une entité inchangée ne coûte aucune allocation. La progression du cycle n'entre pas dans la comparaison des salles (elle change à chaque pas) : elle est envoyée dans `progress`. Un résident change dès que sa santé, son moral, son expérience ou sa salle change (l'avance d'un entraînement, qui change à chaque pas, ne compte pas : elle est dans `trainees` du détail de la salle ; de même l'avance d'un rapprochement n'est pas envoyée) ; un incident dès que sa santé (ou celle de la porte) change.
 
-**Détail d'une salle** (`get_room(id)`) : les champs de `Salle`, plus `"elapsed_ms"`, `"cycle_ms"` (`null` hors production), `"upgrade_cost": float | null` (`null` au niveau 3), `"destroy_refund": float | null`, `"rush_heat": int`, `"rush_fail_percent": int | null` (`null` sans production), `"generator_distance": int | null` (`null` sans générateur atteignable), `"incident_detail": Incident | null`, `"collect": {"resource", "amount": float, "bonus": float, "bonus_chance": int} | null` (prochaine collecte, `null` sans production).
+**Détail d'une salle** (`get_room(id)`) : les champs de `Salle`, plus `"elapsed_ms"`, `"cycle_ms"` (`null` hors production), `"upgrade_cost": float | null` (`null` au niveau 3), `"destroy_refund": float | null`, `"rush_heat": int`, `"rush_fail_percent": int | null` (`null` sans production), `"generator_distance": int | null` (`null` sans générateur atteignable), `"incident_detail": Incident | null`, `"collect": {"resource", "amount": float, "bonus": float, "bonus_chance": int} | null` (prochaine collecte, `null` sans production), `"trainees": [{"resident", "aptitude", "value", "elapsed_ms", "remaining_ms": int | null}]` (vide hors salle d'entraînement ; `remaining_ms` null au maximum ou salle arrêtée).
 
 **Requêtes** (`query(name, args)`) : renvoie `{"ok": true, "value": …}` ou `{"ok": false, "error": "<code>"}`. Arguments exacts (manquant, en trop ou de mauvais type : `invalid_argument`) ; une valeur que le core ne connaît pas (salle inconnue…) donne `"value": null`. `elevator_cost`, `text`, `texts` et `is_room_buildable` n'ont besoin que des packs ; les autres d'une partie (`no_game`).
 
@@ -503,9 +516,15 @@ Incident   = {"room", "def", "origin" ("random" | "rush" | "raid"), "health": fl
 | `cycle_preview` | `room`, `resident` | `int` en millisecondes `\| null` (`queries::cycle_preview`) |
 | `aptitude_fit` | `resident`, `room` | `{"aptitude": String \| null, "value": int \| null, "best": bool} \| null` (`queries::aptitude_fit` : aptitude principale de la salle, valeur effective du résident, meilleure aptitude du résident, ex aequo compris ; `null` pour un résident ou une salle inconnus) |
 | `assignment_options` | `resident` | `[{"room": int, "aptitude", "value", "best" (comme `aptitude_fit`), "residents": int, "capacity": int}]` (`queries::assignment_options`, dans son ordre ; vide pour un résident inconnu) |
+| `medkit_preview` | `resident` | `float \| null` : santé qu'une trousse rendrait, 0 en pleine santé (`queries::medkit_preview`, stock non vérifié) |
+| `antirad_preview` | `resident` | `float \| null` : radiation qu'un anti-rad retirerait (`queries::antirad_preview`) |
+| `revive_cost` | `resident` | `float \| null` (`queries::revive_cost`, tombés seulement) |
+| `xp_progress` | `resident` | `{"level", "xp", "current", "next": int \| null} \| null` (`queries::xp_progress`) |
+| `resident_rarity` | `resident` | `String \| null` (`queries::resident_rarity`) |
+| `training_status` | `resident` | `{"aptitude", "value", "remaining_ms": int \| null} \| null` (`queries::training_status`) |
 | `swap_preview` | `resident`, `room` | `{"evicted": int, "destination": int \| null} \| null` (`queries::swap_preview` : qui quitterait la salle pleine et où il irait, `null` : sas ; `null` si `swap_resident` serait refusée) |
 
-**Définitions** (`get_definitions()`) : `{"packs": [{"id", "dir", "version", "name_key", "description_key"}], "rules": {"currency", "food_resource", "water_resource", "power_resource", "fortune_aptitude", "base_max_health", "elevator_cost", "door_health", "max_offline_ms", "grid_columns", "grid_floors", "module_columns", "max_modules", "max_level"}, "resources": [{"id", "pack", "name_key", "icon", "base_capacity": float | null, "shown_in_hud"}], "aptitudes": [{"id", "pack", "name_key", "short_key", "icon"}], "aptitude_bounds": {"base_min", "base_max", "bonus_max"} | null, "rooms": [TypeDeSalle], "incidents": [TypeDIncident], "languages": [String]}`. Un type de salle reprend les champs de `docs/DATA_FORMAT.md` (`category` en texte, `buildable` : `queries::is_room_buildable`, tableaux par niveau en listes de 3 valeurs, `base_cycle_ms` en millisecondes, `sprites` : liste par niveau d'une liste par largeur), un type d'incident aussi (`spread_after_ms`, `move_after_ms`). Les chemins d'assets restent relatifs à leur pack (`pack` = préfixe de l'identifiant).
+**Définitions** (`get_definitions()`) : `{"packs": [{"id", "dir", "version", "name_key", "description_key"}], "rules": {"currency", "food_resource", "water_resource", "power_resource", "fortune_aptitude", "base_max_health", "elevator_cost", "door_health", "max_offline_ms", "grid_columns", "grid_floors", "module_columns", "max_modules", "max_level" (des salles), "max_name_chars", "progression": {"max_level", "health_aptitude"} | null, "family": {"courtship_aptitude", "pregnancy_ms", "childhood_ms"} | null, "recruitment": {"radio_morale_cap"} | null, "healing": {"medkit_resource", "antirad_resource", "medkit_heal_bp", "antirad_remove_bp"} | null, "revive": {"cost_base", "cost_per_level"} | null}, "resources": [{"id", "pack", "name_key", "icon", "base_capacity": float | null, "shown_in_hud"}], "aptitudes": [{"id", "pack", "name_key", "short_key", "icon"}], "aptitude_bounds": {"base_min", "base_max", "bonus_max"} | null, "rarities": [{"id", "pack", "name_key", "rank", "color", "aptitude_min", "aptitude_max"}], "default_rarity": "<rareté>" | null, "rooms": [TypeDeSalle], "incidents": [TypeDIncident], "languages": [String]}`. Un type de salle reprend les champs de `docs/DATA_FORMAT.md` (`category` en texte, `buildable` : `queries::is_room_buildable`, tableaux par niveau en listes de 3 valeurs, `base_cycle_ms` en millisecondes, `sprites` : liste par niveau d'une liste par largeur), un type d'incident aussi (`spread_after_ms`, `move_after_ms`). Phase 2 : un type de salle a aussi `"training": {"time_per_point_ms": [3]} | null` et `"recruitment": {"base_cycle_ms": [3], "aptitude_weight", "morale_bonus": [3]} | null`, et son `storage_bonus` a `"extra_amounts": {"<ressource>": [3]}`. Les chemins d'assets restent relatifs à leur pack (`pack` = préfixe de l'identifiant).
 
 **Manques pour l'interface** : la liste établie en T1.17 (salle constructible, emplacements valides avec coût et déblocage, santé maximale d'un résident et d'un incident, production à la collecte et chance de bonus, cycle en pause, durée de cycle prévue, dossier du pack, clés de texte) est couverte depuis T1.17b (requêtes ci-dessus, `PackDef::dir`, champs ajoutés à l'instantané et aux définitions). Toute nouvelle donnée calculée dont l'UI a besoin suit le même chemin : fonction du core, puis requête ou champ du pont.
 

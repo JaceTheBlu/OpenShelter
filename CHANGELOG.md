@@ -68,6 +68,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Expulsion et renommage des résidents (commandes `evict_resident` et `rename_resident`) (T2.11).
 - Pack `base` : treize salles (infirmerie, laboratoire, radio, sept salles d'entraînement, trois grandes salles de production), raretés, trousses et anti-rad, familles, errants et réanimation (T2.12).
 - Format : `storage_bonus.extra_amounts`, quantités propres à une ressource (T2.12).
+- Pont de la phase 2 : instantané des résidents (rareté, expérience, étape de vie, grossesse, lien, entraînement), tombés, rapprochements, définitions et requêtes de la phase 2, rapport hors ligne avec les arrivées, textes des nouvelles erreurs (T2.14).
 
 ### Corrigé
 - Android : le bouton retour ferme l'écran du dessus ou ouvre la pause au lieu de quitter le jeu (T1.45).

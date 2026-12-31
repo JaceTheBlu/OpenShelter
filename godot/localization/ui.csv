@@ -150,3 +150,13 @@ ui.options.text_huge,Very large,Très grande
 ui.options.vibration,Vibrate on touch,Vibrer au toucher
 ui.options.power_saving,"Energy saving (30 frames per second, fewer effects)","Économie d'énergie (30 images/s, moins d'effets)"
 ui.options.fullscreen,Full screen,Plein écran
+error.resident_is_child,A child cannot do this.,Un enfant ne peut pas faire cela.
+error.not_collectable,The radio calls residents by itself: nothing to collect.,La radio appelle des résidents toute seule : rien à collecter.
+error.not_injured,This resident is not injured.,Ce résident n'est pas blessé.
+error.not_irradiated,This resident is not irradiated.,Ce résident n'est pas irradié.
+error.not_enough_resource,There is no dose left in stock.,Il n'y a plus de dose en stock.
+error.unknown_resource,This care is not available.,Ce soin n'est pas disponible.
+error.not_fallen,This resident has not fallen.,Ce résident n'est pas tombé.
+error.population_full,The shelter is full: build a dormitory first.,L'abri est plein : construisez d'abord un dortoir.
+error.cannot_evict,A child or an expectant mother cannot be sent away.,Impossible de faire partir un enfant ou une femme enceinte.
+error.invalid_name,Each name needs 1 to 24 characters.,Chaque nom doit faire de 1 à 24 caractères.

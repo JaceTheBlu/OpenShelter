@@ -368,7 +368,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.12 | Pack `base` de la phase 2 | T2.04, T2.07, T2.09 | done |
 | T2.13 | Migration de sauvegarde (`save_version` 1 → 2) | T2.02 à T2.11 | done |
 | T2.13b | Performance hors ligne | T2.12, T2.13 | done |
-| T2.14 | Pont phase 2 (commandes, événements, instantané, requêtes) | T2.13 | todo |
+| T2.14 | Pont phase 2 (commandes, événements, instantané, requêtes) | T2.13 | done |
 | T2.15 | Interface : fiche du résident (niveau, rareté, soins, renommer, expulser) | T2.14 | todo |
 | T2.16 | Interface : entraînement, couples, enfants, radio, arrivées, tombés | T2.14 | todo |
 | T2.17 | Benchmarks de la phase 2 | T2.12, T2.13 | todo |
@@ -448,6 +448,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.14 — Pont phase 2
 - **Fichiers :** `crates/godot/src/{convert,snapshot,tracker,queries,definitions}.rs`, `godot/tests/test_bridge_methods.gd`, `docs/ARCHITECTURE.md` § 6.
 - **Acceptation :** chaque nouvelle commande et chaque nouvel événement converti et testé ; instantané : niveau, expérience et seuils, rareté, santé max, étape, grossesse, lien, entraînement des résidents, tombés (avec leur place), rapprochements ; définitions : raretés, `training`, `recruitment`, `rules` de la phase 2 ; requêtes de T2.02 à T2.10 exposées par `query` ; formats documentés.
+- **Réalisé :** `residents.rs` (résidents et tombés), `fallen` dans l'instantané, `courtship` des salles, `trainees` du détail, `arrivals` du rapport hors ligne, requêtes `medkit_preview`, `antirad_preview`, `revive_cost`, `xp_progress`, `resident_rarity`, `training_status`, définitions de la phase 2, textes `error.<code>`, test de conversion de chaque `CommandError`. L'avance d'un entraînement ou d'un rapprochement, qui change à chaque pas, ne fait pas renvoyer un résident ou une salle.
 
 ### T2.15 — Interface : fiche du résident
 - **Fichiers :** `godot/ui/resident_sheet/*`, `godot/ui/resident_list/*`, `godot/localization/ui.csv`, `godot/tests/test_resident_sheet.gd`.

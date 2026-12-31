@@ -177,6 +177,7 @@ fn malformed(message: &str) -> BridgeError {
 
 #[cfg(test)]
 mod tests {
+    use openshelter_core::error::CommandError;
     use openshelter_core::ids::{ContentId, ElevatorId, ResidentId, RoomId};
     use openshelter_core::model::ArrivalSource;
     use serde_json::json;
@@ -678,6 +679,118 @@ mod tests {
             SimEvent::RoomDisabled { .. } => "room_disabled",
             SimEvent::RoomEnabled { .. } => "room_enabled",
             SimEvent::TestStockAdjusted { .. } => "test_stock_adjusted",
+        }
+    }
+
+    /// Code of every refusal of a command; a new variant does not compile until it is added
+    /// here and to [`every_command_error`].
+    const fn error_code(error: &CommandError) -> &'static str {
+        match *error {
+            CommandError::UnknownRoomType { .. } => "unknown_room_type",
+            CommandError::NotBuildable { .. } => "not_buildable",
+            CommandError::RoomLocked { .. } => "room_locked",
+            CommandError::OutOfGrid { .. } => "out_of_grid",
+            CommandError::CellOccupied { .. } => "cell_occupied",
+            CommandError::NotAdjacent { .. } => "not_adjacent",
+            CommandError::NotEnoughCurrency { .. } => "not_enough_currency",
+            CommandError::UnknownRoom { .. } => "unknown_room",
+            CommandError::UnknownResident { .. } => "unknown_resident",
+            CommandError::ResidentIsChild { .. } => "resident_is_child",
+            CommandError::RoomFull { .. } => "room_full",
+            CommandError::SameRoom { .. } => "same_room",
+            CommandError::RoomNotFull { .. } => "room_not_full",
+            CommandError::NotUpgradable { .. } => "not_upgradable",
+            CommandError::MaxLevel { .. } => "max_level",
+            CommandError::NotDestructible { .. } => "not_destructible",
+            CommandError::RoomNotEmpty { .. } => "room_not_empty",
+            CommandError::WouldDisconnect { .. } => "would_disconnect",
+            CommandError::NotReady { .. } => "not_ready",
+            CommandError::NotCollectable { .. } => "not_collectable",
+            CommandError::NotInjured { .. } => "not_injured",
+            CommandError::NotIrradiated { .. } => "not_irradiated",
+            CommandError::NotEnoughResource { .. } => "not_enough_resource",
+            CommandError::HealingUnavailable | CommandError::UnknownResource { .. } => {
+                "unknown_resource"
+            }
+            CommandError::NotFallen { .. } => "not_fallen",
+            CommandError::PopulationFull => "population_full",
+            CommandError::CannotEvict { .. } => "cannot_evict",
+            CommandError::InvalidName => "invalid_name",
+            CommandError::NotRushable { .. } => "not_rushable",
+            CommandError::NotProducing { .. } => "not_producing",
+            CommandError::IncidentInProgress { .. } => "incident_in_progress",
+            CommandError::UnknownIncident { .. } => "unknown_incident",
+        }
+    }
+
+    /// One value of every variant of `CommandError` (with `test-support`).
+    fn every_command_error() -> Vec<CommandError> {
+        let (def, room, resident) = (id("test:generator"), RoomId(9), ResidentId(3));
+        let (column, floor, amount) = (1, 2, Milli::from_units(1));
+        vec![
+            CommandError::UnknownRoomType { def: def.clone() },
+            CommandError::NotBuildable { def: def.clone() },
+            CommandError::RoomLocked {
+                def: def.clone(),
+                unlock_population: 10,
+            },
+            CommandError::OutOfGrid { column, floor },
+            CommandError::CellOccupied { column, floor },
+            CommandError::NotAdjacent { column, floor },
+            CommandError::UnknownRoom { room },
+            CommandError::NotCollectable { room },
+            CommandError::NotUpgradable { room },
+            CommandError::MaxLevel { room },
+            CommandError::NotDestructible { room },
+            CommandError::RoomNotEmpty { room },
+            CommandError::WouldDisconnect { room },
+            CommandError::UnknownResident { resident },
+            CommandError::ResidentIsChild { resident },
+            CommandError::RoomFull { room },
+            CommandError::SameRoom { room },
+            CommandError::RoomNotFull { room },
+            CommandError::NotReady { room },
+            CommandError::NotRushable { room },
+            CommandError::NotProducing { room },
+            CommandError::IncidentInProgress { room },
+            CommandError::NotEnoughCurrency {
+                needed: amount,
+                available: Milli::ZERO,
+            },
+            CommandError::NotInjured { resident },
+            CommandError::NotIrradiated { resident },
+            CommandError::NotEnoughResource {
+                resource: def.clone(),
+                needed: amount,
+                available: Milli::ZERO,
+            },
+            CommandError::HealingUnavailable,
+            CommandError::NotFallen { resident },
+            CommandError::PopulationFull,
+            CommandError::CannotEvict { resident },
+            CommandError::InvalidName,
+            CommandError::UnknownResource {
+                resource: def.clone(),
+            },
+            CommandError::UnknownIncident { incident: def },
+        ]
+    }
+
+    #[test]
+    fn every_command_error_has_its_code_and_its_texts() {
+        let table = std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../godot/localization/ui.csv"),
+        )
+        .unwrap();
+        for error in every_command_error() {
+            let code = error_code(&error);
+            assert_eq!(BridgeError::Command(error).code(), code);
+            // `unknown_incident` only exists for the test commands.
+            if code != "unknown_incident" {
+                let key = format!("error.{code},");
+                assert!(table.lines().any(|line| line.starts_with(&key)), "{key}");
+            }
         }
     }
 

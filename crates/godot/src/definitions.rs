@@ -19,8 +19,10 @@ use serde_json::{Map, Value};
 use crate::convert::{ms_to_godot, units_to_json};
 use crate::snapshot::optional;
 
+mod life;
+
 /// Every definition the interface needs: `{"packs", "rules", "resources", "aptitudes",
-/// "aptitude_bounds", "rooms", "incidents", "languages"}`.
+/// "aptitude_bounds", "rarities", "default_rarity", "rooms", "incidents", "languages"}`.
 #[must_use]
 pub fn definitions_to_json(registry: &Registry) -> Value {
     let mut out = Map::new();
@@ -46,6 +48,11 @@ pub fn definitions_to_json(registry: &Registry) -> Value {
                 ("bonus_max", Value::from(bounds.bonus_max)),
             ])
         }),
+    );
+    out.insert("rarities".to_owned(), life::rarities(registry));
+    out.insert(
+        "default_rarity".to_owned(),
+        optional(registry.default_rarity().map(|rarity| rarity.id.as_str())),
     );
     out.insert(
         "rooms".to_owned(),
@@ -76,7 +83,7 @@ fn pack_to_json(pack: &PackDef) -> Value {
 }
 
 fn rules_to_json(rules: &RulesDef) -> Value {
-    object([
+    let mut out = object([
         ("currency", Value::from(rules.currency.as_str())),
         ("food_resource", Value::from(rules.food_resource.as_str())),
         ("water_resource", Value::from(rules.water_resource.as_str())),
@@ -97,7 +104,11 @@ fn rules_to_json(rules: &RulesDef) -> Value {
         ("module_columns", Value::from(MODULE_COLUMNS)),
         ("max_modules", Value::from(MAX_MODULES)),
         ("max_level", Value::from(LEVEL_COUNT)),
-    ])
+    ]);
+    if let Value::Object(entry) = &mut out {
+        life::extend_rules(rules, entry);
+    }
+    out
 }
 
 fn resource_to_json(resource: &ResourceDef) -> Value {
@@ -165,6 +176,8 @@ fn room_to_json(registry: &Registry, room: &RoomDef) -> Value {
         ),
         ("production", production_to_json(room)),
         ("storage_bonus", storage_to_json(room)),
+        ("training", life::training(room)),
+        ("recruitment", life::recruitment(room)),
         ("population_bonus", population),
         ("random_incidents", weighted(&room.random_incidents)),
         ("rush_incidents", weighted(&room.rush_incidents)),
@@ -190,6 +203,7 @@ fn storage_to_json(room: &RoomDef) -> Value {
         object([
             ("resources", resources.collect()),
             ("amount", units_by_level(&storage.amount)),
+            ("extra_amounts", life::extra_amounts(room)),
         ])
     })
 }
@@ -309,10 +323,49 @@ mod tests {
                 "currency": "test:cells", "food_resource": "test:food",
                 "water_resource": "test:water", "power_resource": "test:power",
                 "fortune_aptitude": "test:fortune", "base_max_health": 100.0,
-                "elevator_cost": 50.0, "door_health": 300.0, "max_offline_ms": 86_400_000, "grid_columns": 27,
-                "grid_floors": 24, "module_columns": 3, "max_modules": 3, "max_level": 3
+                "elevator_cost": 50.0, "door_health": 300.0, "max_offline_ms": 86_400_000,
+                "grid_columns": 27, "grid_floors": 24, "module_columns": 3, "max_modules": 3,
+                "max_level": 3, "max_name_chars": 24,
+                "progression": {"max_level": 50, "health_aptitude": "test:stamina"},
+                "family": {"courtship_aptitude": "test:charm", "pregnancy_ms": 9_000_000,
+                           "childhood_ms": 7_200_000},
+                "recruitment": {"radio_morale_cap": 10},
+                "healing": {"medkit_resource": "test:medkit",
+                            "antirad_resource": "test:antirad", "medkit_heal_bp": 4000,
+                            "antirad_remove_bp": 3500},
+                "revive": {"cost_base": 150.0, "cost_per_level": 30.0}
             })
         );
+    }
+
+    #[test]
+    fn rarities_training_and_radio_are_described() {
+        let definitions = definitions_to_json(&fixture_registry("test_minimal"));
+        assert_eq!(definitions["default_rarity"], json!("test:common"));
+        assert_eq!(
+            definitions["rarities"][2],
+            json!({"id": "test:legendary", "pack": "test", "name_key": "rarity.legendary.name",
+                   "rank": 2, "color": "#e0a526", "aptitude_min": 5, "aptitude_max": 9})
+        );
+        let room = |id: &str| {
+            definitions["rooms"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|room| room["id"] == json!(id))
+                .unwrap()
+                .clone()
+        };
+        assert_eq!(
+            room("test:gym")["training"],
+            json!({"time_per_point_ms": [600_000, 520_000, 450_000]})
+        );
+        assert_eq!(
+            room("test:radio")["recruitment"],
+            json!({"base_cycle_ms": [600_000, 540_000, 480_000], "aptitude_weight": 10,
+                   "morale_bonus": [2, 3, 4]})
+        );
+        assert_eq!(room("test:generator")["training"], json!(null));
     }
 
     #[test]
