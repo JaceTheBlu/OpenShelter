@@ -34,6 +34,7 @@ var _shown_seconds: int = -1
 @onready var _resource_bar: ResourceBar = $Hud/ResourceBar
 @onready var _build_menu: BuildMenu = $Hud/BuildMenu
 @onready var _feed: NotificationFeed = $Hud/NotificationFeed
+@onready var _screens: ScreenManager = $Screens/ScreenManager
 
 
 func _ready() -> void:
@@ -48,6 +49,7 @@ func _ready() -> void:
 	_residents.setup(self, _shelter)
 	_resource_bar.setup(self)
 	_build_menu.setup(self, _shelter)
+	GameEvents.room_selected.connect(_open_room_panel)
 	_shelter.room_clicked.connect(_on_room_clicked)
 	_camera.frame(_shelter.view_bounds(), _shelter.start_corner())
 	_camera.clicked.connect(_on_world_clicked)
@@ -128,6 +130,11 @@ func feed() -> NotificationFeed:
 	return _feed
 
 
+## Screen manager: panels, dialogs, menus.
+func screens() -> ScreenManager:
+	return _screens
+
+
 ## Camera of the shelter view (for the tests).
 func camera() -> ShelterCamera:
 	return _camera
@@ -173,13 +180,22 @@ func _on_room_clicked(room_id: int) -> void:
 		GameEvents.room_selected.emit(room_id)
 
 
+func _open_room_panel(room_id: int) -> void:
+	var open: Control = _screens.find(RoomPanel)
+	if open != null:
+		_screens.close(open)
+	var panel: RoomPanel = RoomPanel.new()
+	_screens.open(panel, false)
+	panel.show_room(self, _screens, room_id)
+
+
 func _show_data_errors(errors: Array) -> void:
 	set_process(false)
 	_game_time_label.hide()
 	_resource_bar.hide()
 	_build_menu.hide()
 	var screen: DataErrorScreen = DATA_ERROR_SCREEN.instantiate()
-	$Hud.add_child(screen)
+	_screens.open(screen, false)
 	screen.show_errors(errors)
 	GameEvents.packs_load_failed.emit(errors)
 

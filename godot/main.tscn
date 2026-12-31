@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1_script"]
 [ext_resource type="Script" path="res://shelter/shelter_view.gd" id="2_shelter"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://shelter/placement_layer.gd" id="6_placement"]
 [ext_resource type="Script" path="res://ui/build_menu.gd" id="7_build"]
 [ext_resource type="Script" path="res://ui/notification_feed.gd" id="8_feed"]
+[ext_resource type="Script" path="res://ui/screen_manager.gd" id="9_screens"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
@@ -75,3 +76,16 @@ grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("8_feed")
+
+[node name="Screens" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="ScreenManager" type="Control" parent="Screens"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_screens")

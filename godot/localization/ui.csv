@@ -43,3 +43,22 @@ error.save_pack_missing,A content pack of the save is missing.,Un pack de conten
 error.save_pack_version_mismatch,A content pack of the save has another version.,Un pack de contenu de la sauvegarde a une autre version.
 error.unknown_query,Unknown request.,Requête inconnue.
 error.invalid_argument,Invalid request.,Requête invalide.
+ui.common.confirm,Confirm,Confirmer
+ui.common.close,Close,Fermer
+ui.room.collect,Collect,Collecter
+ui.room.upgrade,Upgrade (%d cells),Améliorer (%d piles)
+ui.room.max_level,Highest level,Niveau maximal
+ui.room.rush,Rush (risk %d %%),Accélérer (risque %d %%)
+ui.room.destroy,Destroy (+%d cells),Détruire (+%d piles)
+ui.room.destroy_confirm,Destroy this room? You get %d cells back.,Détruire cette salle ? Vous récupérez %d piles.
+ui.room.residents,Residents,Résidents
+ui.room.no_resident,Nobody works here.,Personne ne travaille ici.
+ui.room.capacity,Places: %d/%d,Places : %d/%d
+ui.room.production,Produces %d %s per cycle,Produit %d %s par cycle
+ui.room.bonus,Bonus: %d cells (%.0f %% chance),Bonus : %d piles (%.0f %% de chance)
+ui.room.incident,%s: %d/%d,%s : %d/%d
+ui.cycle.running,Producing,En production
+ui.cycle.ready,Ready: tap the room to collect,Prête : touchez la salle pour collecter
+ui.cycle.no_resident,Paused: no resident,En pause : aucun résident
+ui.cycle.unpowered,Paused: no power,En pause : pas d'énergie
+ui.cycle.incident,Paused: incident,En pause : incident

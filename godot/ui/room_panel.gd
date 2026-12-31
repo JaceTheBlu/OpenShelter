@@ -1,0 +1,257 @@
+class_name RoomPanel
+extends PanelContainer
+## Panel of a room (docs/ROADMAP.md T1.23): name, level, state of the cycle, production, incident,
+## residents, and the buttons collect, upgrade (cost), rush (risk), destroy (refund, after a
+## confirmation).
+##
+## Every value comes from `Main.room_detail` (`get_room` of the bridge) or the snapshots; the
+## panel is refreshed when its room appears in an incremental snapshot, and closed when the room
+## disappears. The progress bar follows `progress` each frame.
+
+const WIDTH: float = 440.0
+
+var room_id: int = -1
+
+var _game: Main
+var _screens: ScreenManager
+var _title: Label = UiStyle.label("", UiStyle.TITLE_SIZE)
+var _status: Label = UiStyle.label("")
+var _progress: ProgressBar = ProgressBar.new()
+var _production: Label = UiStyle.label("")
+var _incident: Label = UiStyle.label("")
+var _residents: VBoxContainer = VBoxContainer.new()
+var _collect: Button = UiStyle.button("ui.room.collect")
+var _upgrade: Button = UiStyle.button("")
+var _rush: Button = UiStyle.button("")
+var _destroy: Button = UiStyle.button("")
+var _detail: Dictionary = {}
+
+
+func _init() -> void:
+	add_theme_stylebox_override("panel", UiStyle.panel_style())
+	set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	offset_left = -WIDTH - 8
+	offset_right = -8
+	offset_top = 80
+	offset_bottom = -88
+	grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	var header: HBoxContainer = HBoxContainer.new()
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_title)
+	var close: Button = UiStyle.button("ui.common.close")
+	close.pressed.connect(_close)
+	header.add_child(close)
+	column.add_child(header)
+	for label: Label in [_title, _status, _production, _incident]:
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for node: Control in [_status, _progress, _production, _incident]:
+		column.add_child(node)
+	_progress.show_percentage = false
+	_progress.custom_minimum_size.y = 12
+	_progress.max_value = 1.0
+	_progress.add_theme_stylebox_override("fill", UiStyle.flat(UiStyle.GOOD))
+	_progress.add_theme_stylebox_override("background", UiStyle.flat(UiStyle.GAUGE_BACK))
+	column.add_child(UiStyle.label("ui.room.residents"))
+	column.add_child(_residents)
+	column.add_child(_build_buttons())
+	add_child(column)
+
+
+func _ready() -> void:
+	GameEvents.changes_received.connect(_on_changes_received)
+
+
+## Shows room `id` of `game`; the panel is opened in `screens` by the caller.
+func show_room(game: Main, screens: ScreenManager, id: int) -> void:
+	_game = game
+	_screens = screens
+	room_id = id
+	refresh()
+
+
+## Reads the detail of the room again and shows it.
+func refresh() -> void:
+	_detail = _game.room_detail(room_id)
+	if _detail.is_empty():
+		_close()
+		return
+	var def_id: String = _detail.get("def", "")
+	var def: Dictionary = _game.content.room_def(def_id)
+	var level: int = _detail.get("level", 1)
+	_title.text = tr("ui.room.name_level") % [_game.content.display_name(def), level]
+	_show_status()
+	_show_production()
+	_show_incident()
+	_show_residents(def)
+	_show_buttons()
+
+
+## Text of the button `name` (`collect`, `upgrade`, `rush`, `destroy`), for the tests.
+func button_text(button_name: String) -> String:
+	return _button(button_name).text
+
+
+## Presses the button `name` (for the tests).
+func press(button_name: String) -> void:
+	_button(button_name).pressed.emit()
+
+
+## Text of the state of the cycle (for the tests).
+func status_text() -> String:
+	return _status.text
+
+
+func _build_buttons() -> GridContainer:
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	for button: Button in [_collect, _upgrade, _rush, _destroy]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		grid.add_child(button)
+	_collect.pressed.connect(_send.bind("collect"))
+	_upgrade.pressed.connect(_send.bind("upgrade_room"))
+	_rush.pressed.connect(_send.bind("rush"))
+	_destroy.pressed.connect(_ask_destroy)
+	return grid
+
+
+func _show_status() -> void:
+	var status: Variant = _detail.get("cycle_status")
+	_status.visible = status != null
+	_progress.visible = status != null
+	if status != null:
+		_status.text = tr("ui.cycle.%s" % status)
+	_show_progress()
+
+
+func _show_progress() -> void:
+	var entry: Dictionary = _game.store.progress.get(room_id, {})
+	var cycle: int = entry.get("cycle_ms", 0)
+	var elapsed: int = entry.get("elapsed_ms", 0)
+	var state: String = _detail.get("state", "")
+	_progress.value = 1.0 if state == "ready" else (float(elapsed) / cycle if cycle > 0 else 0.0)
+
+
+func _show_production() -> void:
+	var collect: Variant = _detail.get("collect")
+	_production.visible = collect is Dictionary
+	if not collect is Dictionary:
+		return
+	var preview: Dictionary = collect
+	var resource_id: String = preview.get("resource", "")
+	var resource: String = _game.content.display_name(_game.content.resource_def(resource_id))
+	var amount: float = preview.get("amount", 0.0)
+	var bonus: float = preview.get("bonus", 0.0)
+	var chance: int = preview.get("bonus_chance", 0)
+	_production.text = tr("ui.room.production") % [floori(amount), resource]
+	if bonus > 0.0:
+		_production.text += "\n" + tr("ui.room.bonus") % [floori(bonus), chance / 100.0]
+
+
+func _show_incident() -> void:
+	var incident: Variant = _detail.get("incident_detail")
+	_incident.visible = incident is Dictionary
+	if not incident is Dictionary:
+		return
+	var details: Dictionary = incident
+	var def_id: String = details.get("def", "")
+	var incident_name: String = _game.content.display_name(_game.content.incident_def(def_id))
+	var health: float = details.get("health", 0.0)
+	var max_health: float = details.get("max_health", 0.0)
+	_incident.text = tr("ui.room.incident") % [incident_name, ceili(health), ceili(max_health)]
+	_incident.add_theme_color_override("font_color", UiStyle.ALERT)
+
+
+func _show_residents(def: Dictionary) -> void:
+	for child: Node in _residents.get_children():
+		child.queue_free()
+	var aptitude: String = ""
+	if def.get("aptitude") != null:
+		aptitude = def.get("aptitude")
+	for id: int in _detail.get("residents", []):
+		var resident: Dictionary = _game.store.residents.get(id, {})
+		var line: Label = UiStyle.label(_resident_line(resident, aptitude))
+		line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		line.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+		_residents.add_child(line)
+	var capacity: Variant = _detail.get("capacity")
+	if _residents.get_child_count() == 0:
+		_residents.add_child(UiStyle.label("ui.room.no_resident"))
+	if capacity != null:
+		var count: Array = _detail.get("residents", [])
+		_residents.add_child(UiStyle.label(tr("ui.room.capacity") % [count.size(), capacity]))
+
+
+func _resident_line(resident: Dictionary, aptitude: String) -> String:
+	var text: String = "%s %s" % [resident.get("first_name", ""), resident.get("last_name", "")]
+	if aptitude.is_empty():
+		return text
+	var aptitudes: Dictionary = resident.get("aptitudes", {})
+	var short_key: String = ""
+	for apt: Dictionary in _game.content.aptitude_defs():
+		if apt.get("id", "") == aptitude:
+			short_key = apt.get("short_key", "")
+	return "%s — %s %s" % [text, tr(short_key), aptitudes.get(aptitude, 0)]
+
+
+func _show_buttons() -> void:
+	var state: String = _detail.get("state", "")
+	_collect.disabled = state != "ready"
+	_collect.text = tr("ui.room.collect")
+	var upgrade_cost: Variant = _detail.get("upgrade_cost")
+	_upgrade.disabled = upgrade_cost == null
+	_upgrade.text = (
+		tr("ui.room.max_level") if upgrade_cost == null else tr("ui.room.upgrade") % upgrade_cost
+	)
+	var risk: Variant = _detail.get("rush_fail_percent")
+	_rush.visible = risk != null
+	_collect.visible = risk != null
+	if risk != null:
+		_rush.text = tr("ui.room.rush") % risk
+	var refund: Variant = _detail.get("destroy_refund")
+	_destroy.text = tr("ui.room.destroy") % (0.0 if refund == null else refund)
+
+
+func _button(button_name: String) -> Button:
+	match button_name:
+		"collect":
+			return _collect
+		"upgrade":
+			return _upgrade
+		"rush":
+			return _rush
+	return _destroy
+
+
+func _send(type: String) -> void:
+	if _game.send_command({"type": type, "room": room_id}):
+		refresh()
+
+
+func _ask_destroy() -> void:
+	var dialog: ConfirmDialog = ConfirmDialog.new()
+	dialog.confirmed.connect(_send.bind("destroy_room"))
+	var refund: Variant = _detail.get("destroy_refund")
+	dialog.ask(_screens, tr("ui.room.destroy_confirm") % (0.0 if refund == null else refund))
+
+
+func _on_changes_received(changes: Dictionary) -> void:
+	if _game == null:
+		return
+	var removed: Array = changes.get("removed_rooms", [])
+	if removed.has(room_id):
+		_close()
+		return
+	for room: Dictionary in changes.get("rooms", []):
+		if room.get("id", -1) == room_id:
+			refresh()
+			return
+	_show_progress()
+
+
+func _close() -> void:
+	if _screens != null:
+		_screens.close(self)

@@ -15,7 +15,7 @@ func test_valid_packs_start_a_game_that_advances_each_frame() -> void:
 	var main: Main = _start_main(TEST_PACKS)
 	assert_true(main.is_game_running())
 	assert_signal_emitted(GameEvents.game_started)
-	assert_null(main.get_node_or_null("Hud/DataErrorScreen"))
+	assert_eq(main.screens().count(), 0)
 	# Frames are driven by hand so that the elapsed time is exact.
 	main.set_process(false)
 	main._process(1.0)
@@ -31,7 +31,7 @@ func test_invalid_packs_show_the_data_error_screen() -> void:
 	var main: Main = _start_main(INVALID_PACKS)
 	assert_false(main.is_game_running())
 	assert_signal_emitted(GameEvents.packs_load_failed)
-	var screen: DataErrorScreen = main.get_node("Hud/DataErrorScreen")
+	var screen: DataErrorScreen = main.screens().top()
 	assert_gt(screen.error_count(), 1)
 	var label: Label = main.get_node("Hud/GameTimeLabel")
 	assert_false(label.visible)
