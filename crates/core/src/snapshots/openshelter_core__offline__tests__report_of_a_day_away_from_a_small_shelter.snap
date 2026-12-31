@@ -45,5 +45,6 @@ expression: json
       "first_name": "Nora",
       "last_name": "Berg"
     }
-  ]
+  ],
+  "arrivals": {}
 }

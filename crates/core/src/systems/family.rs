@@ -1,24 +1,26 @@
-//! Couples (GAME_RULES § 9.4): in each housing room, at most one courtship between an
-//! unrelated woman and man, which ends in the bond of a couple. No draw.
+//! Couples, pregnancies and children (GAME_RULES § 9.4): in each housing room, at most one
+//! courtship between an unrelated woman and man (no draw), which ends in the bond of a
+//! couple and, if there is room, in a pregnancy; children are born, then grow up.
 
 use crate::data::Registry;
 use crate::data::defs::{FamilyDef, RoomCategory};
 use crate::events::SimEvent;
 use crate::ids::{ResidentId, RoomId};
-use crate::model::{Bond, Courtship, Resident, Sex};
+use crate::model::{ArrivalSource, Bond, Courtship, Pregnancy, Resident, Sex, Stage};
 use crate::state::GameState;
-use crate::systems::{TickContext, production};
-use crate::units::Ms;
+use crate::systems::{TickContext, production, resident_factory};
 
 /// Progress of a finished courtship: 100 % in basis points × milliseconds.
 const COURTSHIP_GOAL: u64 = 10_000 * 1_000;
 
-/// Ends the expired bonds, then advances the courtship of every housing room.
+/// Ends the expired bonds, brings the due children, grows the children up, then advances the courtship of every housing room.
 pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     let Some(family) = &ctx.registry.rules().family else {
         return;
     };
     end_bonds(ctx.state);
+    births(ctx, family);
+    grow_up(ctx);
     drop_broken_courtships(ctx.state, ctx.registry);
     let rooms: Vec<RoomId> = ctx
         .state
@@ -43,9 +45,86 @@ fn end_bonds(state: &mut GameState) {
     }
 }
 
+/// Brings the child of every pregnancy that is due, by identifier of the mothers, while
+/// there is room; the others wait.
+fn births(ctx: &mut TickContext<'_>, family: &FamilyDef) {
+    let now = ctx.state.time;
+    let due: Vec<ResidentId> = ctx
+        .state
+        .residents()
+        .filter(|resident| resident.pregnancy().is_some_and(|p| now >= p.due))
+        .map(Resident::id)
+        .collect();
+    for mother in due {
+        birth(ctx, family, mother);
+    }
+}
+
+/// The child of `mother` (GAME_RULES § 9.4): draws its rarity from the weights of the parent
+/// of highest rank, then the draws of an arrival, with the last name of the mother.
+fn birth(ctx: &mut TickContext<'_>, family: &FamilyDef, mother: ResidentId) {
+    let registry = ctx.registry;
+    if ctx.state.population() >= ctx.state.population_capacity() {
+        return;
+    }
+    let Some(woman) = ctx.state.resident(mother) else {
+        return;
+    };
+    let Some(pregnancy) = woman.pregnancy() else {
+        return;
+    };
+    let last_name = woman.last_name().to_owned();
+    let father = pregnancy.father;
+    // `None` is the default rarity; without rarities there is nothing to draw.
+    let weights = [woman.rarity(), pregnancy.father_rarity.as_ref()]
+        .into_iter()
+        .filter_map(|id| {
+            id.and_then(|id| registry.rarity(id))
+                .or_else(|| registry.default_rarity())
+        })
+        .max_by_key(|def| def.rank)
+        .map(|def| &def.child_weights);
+    let rarity =
+        weights.and_then(|weights| resident_factory::pick_rarity(registry, ctx.rng, weights));
+    let grows_at = ctx.state.time + family.childhood;
+    let Some(child) = resident_factory::arrive(
+        ctx.state,
+        registry,
+        ctx.rng,
+        ctx.events,
+        ArrivalSource::Birth,
+        rarity,
+        Some(last_name),
+    ) else {
+        return;
+    };
+    if let Some(child) = ctx.state.residents.get_mut(&child) {
+        child.parents = Some((mother, father));
+        child.stage = Stage::Child { grows_at };
+    }
+    if let Some(woman) = ctx.state.residents.get_mut(&mother) {
+        woman.pregnancy = None;
+    }
+}
+
+/// Makes adults of the children who reached their age.
+fn grow_up(ctx: &mut TickContext<'_>) {
+    let now = ctx.state.time;
+    for resident in ctx.state.residents.values_mut() {
+        if let Stage::Child { grows_at } = resident.stage
+            && now >= grows_at
+        {
+            resident.stage = Stage::Adult;
+            ctx.events.push(SimEvent::ResidentGrewUp {
+                resident: resident.id,
+            });
+        }
+    }
+}
+
 /// True for a resident who can court (GAME_RULES § 9.4).
 fn is_candidate(resident: &Resident) -> bool {
-    resident.is_adult() && resident.bond.is_none()
+    resident.is_adult() && resident.bond.is_none() && resident.pregnancy.is_none()
 }
 
 /// True if one resident is a parent of the other or if they share a parent.
@@ -149,13 +228,14 @@ fn court(ctx: &mut TickContext<'_>, family: &FamilyDef, room: RoomId) {
         return;
     }
     state.courtships.remove(&room);
-    let until = state.time + family.couple_bond;
-    form_couple(ctx, room, courtship, until);
+    form_couple(ctx, family, room, courtship);
 }
 
-/// Bonds the two residents of a finished courtship.
-fn form_couple(ctx: &mut TickContext<'_>, room: RoomId, courtship: Courtship, until: Ms) {
+/// Bonds the two residents of a finished courtship, and starts a pregnancy if the shelter
+/// has room for one more (occupancy below the capacity).
+fn form_couple(ctx: &mut TickContext<'_>, family: &FamilyDef, room: RoomId, courtship: Courtship) {
     let Courtship { female, male, .. } = courtship;
+    let until = ctx.state.time + family.couple_bond;
     for (resident, partner) in [(female, male), (male, female)] {
         if let Some(person) = ctx.state.residents.get_mut(&resident) {
             person.bond = Some(Bond { partner, until });
@@ -163,6 +243,26 @@ fn form_couple(ctx: &mut TickContext<'_>, room: RoomId, courtship: Courtship, un
     }
     ctx.events
         .push(SimEvent::CoupleFormed { room, female, male });
+    if ctx.state.occupancy() >= ctx.state.population_capacity() {
+        return;
+    }
+    let father_rarity = ctx
+        .state
+        .resident(male)
+        .and_then(|man| man.rarity().cloned());
+    let due = ctx.state.time + family.pregnancy;
+    let Some(woman) = ctx.state.residents.get_mut(&female) else {
+        return;
+    };
+    woman.pregnancy = Some(Pregnancy {
+        father: male,
+        father_rarity,
+        due,
+    });
+    ctx.events.push(SimEvent::PregnancyStarted {
+        resident: female,
+        father: male,
+    });
 }
 
 #[cfg(test)]
@@ -171,10 +271,11 @@ mod tests {
     use crate::Command;
     use crate::constants::TICK;
     use crate::model::Stage;
+    use crate::rng::SimRng;
     use crate::simulation::Simulation;
     use crate::systems::morale;
     use crate::test_support::{fixture_sim, id, units};
-    use crate::units::Milli;
+    use crate::units::{Milli, Ms};
 
     /// The dormitory built by the tests.
     const DORMITORY: RoomId = RoomId(9);
@@ -244,13 +345,29 @@ mod tests {
         assert_eq!(couple(&sim), Some((4, 3)));
         assert_eq!(formed(&sim.drain_events()), []);
         sim.advance(TICK);
+        // Population 6, capacity 14: a pregnancy starts.
         assert_eq!(
             sim.drain_events(),
-            [SimEvent::CoupleFormed {
-                room: DORMITORY,
-                female: ResidentId(4),
-                male: ResidentId(3)
-            }]
+            [
+                SimEvent::CoupleFormed {
+                    room: DORMITORY,
+                    female: ResidentId(4),
+                    male: ResidentId(3)
+                },
+                SimEvent::PregnancyStarted {
+                    resident: ResidentId(4),
+                    father: ResidentId(3)
+                }
+            ]
+        );
+        // 9 000 s of pregnancy.
+        assert_eq!(
+            sim.state().resident(ResidentId(4)).unwrap().pregnancy(),
+            Some(&Pregnancy {
+                father: ResidentId(3),
+                father_rarity: None,
+                due: Ms::from_millis(227_300 + 9_000_000)
+            })
         );
         // Bond of 21 600 s for both.
         let until = Ms::from_millis(227_300 + 21_600_000);
@@ -453,5 +570,259 @@ mod tests {
             sim.state().resident(ResidentId(3)).unwrap().health(),
             units(100)
         );
+    }
+
+    /// A pregnancy of resident 4 by resident 3, due at once.
+    fn pregnant(sim: &mut Simulation, father_rarity: Option<&str>) {
+        let due = sim.state().time();
+        let woman = resident(sim, 4);
+        woman.sex = Sex::Female;
+        woman.pregnancy = Some(Pregnancy {
+            father: ResidentId(3),
+            father_rarity: father_rarity.map(id),
+            due,
+        });
+    }
+
+    #[test]
+    fn without_a_free_place_there_is_a_couple_but_no_pregnancy() {
+        let mut sim = fixture_sim("test_minimal");
+        // Capacity 8 without a dormitory: two more residents fill the shelter.
+        let registry = sim.registry().clone();
+        let mut rng = SimRng::from_seed(1);
+        let mut events = Vec::new();
+        for _ in 0..2 {
+            resident_factory::arrive(
+                sim.state_mut(),
+                &registry,
+                &mut rng,
+                &mut events,
+                ArrivalSource::Radio,
+                None,
+                None,
+            )
+            .unwrap();
+        }
+        resident(&mut sim, 3).sex = Sex::Male;
+        resident(&mut sim, 4).sex = Sex::Female;
+        let courtship = Courtship {
+            female: ResidentId(4),
+            male: ResidentId(3),
+            progress: 0,
+        };
+        let family = registry.rules().family.as_ref().unwrap();
+        let mut events = Vec::new();
+        form_couple(
+            &mut TickContext {
+                state: sim.state_mut(),
+                registry: &registry,
+                rng: &mut rng,
+                events: &mut events,
+                step: TICK,
+                offline: false,
+                offline_xp: None,
+            },
+            family,
+            DORMITORY,
+            courtship,
+        );
+        assert_eq!(events.len(), 1);
+        assert!(matches!(events[0], SimEvent::CoupleFormed { .. }));
+        assert_eq!(
+            sim.state().resident(ResidentId(4)).unwrap().pregnancy(),
+            None
+        );
+    }
+
+    #[test]
+    fn a_child_is_born_with_the_draws_of_its_parents_and_the_name_of_its_mother() {
+        let mut sim = sim();
+        // The father leaves before the birth: his rarity is kept by the pregnancy.
+        pregnant(&mut sim, Some("test:legendary"));
+        sim.state_mut().remove_resident(ResidentId(3));
+        let mut replay = sim.rng().clone();
+        let registry = sim.registry().clone();
+        sim.advance(TICK);
+        let events = sim.drain_events();
+        // Legendary (rank 2) is above the default rarity of the mother: weights 50, 38, 12.
+        let ranked = ["test:common", "test:rare", "test:legendary"];
+        let index = replay.pick_weighted(&[50, 38, 12]).unwrap();
+        let rarity = registry.rarity(&id(ranked[index])).unwrap();
+        let sex = *replay.pick(&[Sex::Female, Sex::Male]).unwrap();
+        let names = registry.names();
+        let first_name = replay
+            .pick(match sex {
+                Sex::Female => &names.female,
+                Sex::Male => &names.male,
+            })
+            .unwrap();
+        let (low, high) = (rarity.aptitude_min, rarity.aptitude_max);
+        let aptitudes: Vec<i64> = (0..7)
+            .map(|_| replay.range(i64::from(low), i64::from(high) + 1))
+            .collect();
+        assert_eq!(sim.rng(), &replay);
+
+        let child = sim.state().residents().last().unwrap();
+        assert_eq!(
+            events,
+            [SimEvent::ResidentArrived {
+                resident: child.id(),
+                source: ArrivalSource::Birth
+            }]
+        );
+        let mother = sim.state().resident(ResidentId(4)).unwrap();
+        assert_eq!(mother.pregnancy(), None);
+        assert_eq!(child.last_name(), mother.last_name());
+        assert_eq!(
+            (child.sex(), child.first_name()),
+            (sex, first_name.as_str())
+        );
+        assert_eq!(child.rarity(), Some(&rarity.id));
+        let values: Vec<i64> = child
+            .aptitudes
+            .values()
+            .map(|value| i64::from(*value))
+            .collect();
+        assert_eq!(values, aptitudes);
+        assert_eq!((child.level(), child.morale()), (1, 50));
+        assert_eq!(child.health(), units(100));
+        assert_eq!(child.room(), None);
+        assert_eq!(child.parents(), Some((ResidentId(4), ResidentId(3))));
+        // 7 200 s of childhood.
+        assert_eq!(
+            child.stage(),
+            Stage::Child {
+                grows_at: Ms::from_millis(100 + 7_200_000)
+            }
+        );
+        let child = child.id();
+        sim.advance(Ms::from_millis(7_199_900));
+        assert!(!sim.state().resident(child).unwrap().is_adult());
+        sim.drain_events();
+        sim.advance(TICK);
+        assert!(sim.state().resident(child).unwrap().is_adult());
+        assert!(
+            sim.drain_events()
+                .contains(&SimEvent::ResidentGrewUp { resident: child })
+        );
+    }
+
+    #[test]
+    fn a_birth_waits_for_a_free_place() {
+        let mut sim = fixture_sim("test_minimal");
+        pregnant(&mut sim, None);
+        let registry = sim.registry().clone();
+        let mut rng = SimRng::from_seed(1);
+        for _ in 0..2 {
+            resident_factory::arrive(
+                sim.state_mut(),
+                &registry,
+                &mut rng,
+                &mut Vec::new(),
+                ArrivalSource::Radio,
+                None,
+                None,
+            )
+            .unwrap();
+        }
+        sim.advance(Ms::from_seconds(10));
+        assert_eq!(sim.state().population(), 8);
+        assert_eq!(sim.state().occupancy(), 9);
+        sim.state_mut().remove_resident(ResidentId(8));
+        sim.advance(TICK);
+        assert_eq!(sim.state().population(), 8);
+        assert_eq!(sim.state().occupancy(), 8);
+    }
+
+    #[test]
+    fn a_pregnant_woman_works_but_is_neither_hurt_nor_courted() {
+        let mut sim = sim();
+        pregnant(&mut sim, None);
+        resident(&mut sim, 4).pregnancy.as_mut().unwrap().due = Ms::from_seconds(100_000);
+        move_in(&mut sim, &[(4, Sex::Female), (5, Sex::Male)]);
+        sim.advance(TICK);
+        assert_eq!(couple(&sim), None);
+        sim.apply(Command::TestStartIncident {
+            room: DORMITORY,
+            incident: id("test:fire"),
+        })
+        .unwrap();
+        sim.state_mut().assign(ResidentId(5), None);
+        let fire = sim.state().incident(DORMITORY).unwrap().health();
+        sim.advance(Ms::from_seconds(3));
+        assert_eq!(sim.state().incident(DORMITORY).unwrap().health(), fire);
+        assert_eq!(
+            sim.state().resident(ResidentId(4)).unwrap().health(),
+            units(100)
+        );
+    }
+
+    #[test]
+    fn everything_advances_offline() {
+        let mut sim = sim();
+        move_in(&mut sim, &[(3, Sex::Female), (4, Sex::Male)]);
+        // Courtship in 4 coarse steps (240 s), birth at 240 + 9 000 = 9 240 s, adult at
+        // 9 240 + 7 200 = 16 440 s, before the end of the 6 h.
+        let report = sim.catch_up(Ms::from_seconds(21_600));
+        assert_eq!(report.arrivals, [(ArrivalSource::Birth, 1)].into());
+        assert_eq!(sim.state().population(), 7);
+        let child = sim.state().residents().last().unwrap();
+        assert_eq!(child.parents(), Some((ResidentId(3), ResidentId(4))));
+        assert!(child.is_adult());
+        let mother = sim.state().resident(ResidentId(3)).unwrap();
+        assert_eq!(mother.pregnancy(), None);
+        assert_eq!(
+            mother.bond().map(|bond| bond.until),
+            Some(Ms::from_seconds(240 + 21_600))
+        );
+    }
+
+    #[test]
+    fn births_unlock_the_rooms() {
+        // The storage needs a population of 10: 6 at the start, 2 arrivals, 2 births.
+        let mut sim = sim();
+        sim.state_mut()
+            .stocks
+            .insert(id("test:cells"), units(10_000));
+        sim.apply(Command::BuildElevator {
+            floor: 1,
+            column: 3,
+        })
+        .unwrap();
+        sim.apply(Command::BuildRoom {
+            def: id("test:dormitory"),
+            floor: 1,
+            column: 4,
+        })
+        .unwrap();
+        let second = sim.state().rooms().last().unwrap().id();
+        let registry = sim.registry().clone();
+        let mut rng = SimRng::from_seed(1);
+        for _ in 0..2 {
+            resident_factory::arrive(
+                sim.state_mut(),
+                &registry,
+                &mut rng,
+                &mut Vec::new(),
+                ArrivalSource::Radio,
+                None,
+                None,
+            )
+            .unwrap();
+        }
+        move_in(&mut sim, &[(3, Sex::Female), (4, Sex::Male)]);
+        for (who, sex) in [(5, Sex::Female), (6, Sex::Male)] {
+            resident(&mut sim, who).sex = sex;
+            sim.state_mut().assign(ResidentId(who), Some(second));
+        }
+        for resource in ["test:food", "test:water", "test:power"] {
+            sim.state_mut().stocks.insert(id(resource), units(1_000));
+        }
+        sim.drain_events();
+        sim.advance(Ms::from_seconds(9_300));
+        assert_eq!(sim.state().population(), 10);
+        assert!(sim.drain_events().contains(&SimEvent::RoomUnlocked {
+            def: id("test:storage")
+        }));
     }
 }

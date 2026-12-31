@@ -304,6 +304,14 @@ impl GameState {
         self.courtships.get(&room)
     }
 
+    /// Population plus the pregnancies in progress (GAME_RULES § 9.0).
+    #[must_use]
+    pub fn occupancy(&self) -> u32 {
+        let pregnancies = self.residents().filter(|r| r.pregnancy().is_some()).count();
+        self.population()
+            .saturating_add(u32::try_from(pregnancies).unwrap_or(u32::MAX))
+    }
+
     /// Highest population the shelter has had (GAME_RULES § 7).
     #[must_use]
     pub const fn max_population_reached(&self) -> u32 {

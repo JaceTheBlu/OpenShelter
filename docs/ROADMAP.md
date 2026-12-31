@@ -330,7 +330,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.03 | Rareté et génération selon la source | T2.01 | done |
 | T2.04 | Salles d'entraînement | T2.02 | done |
 | T2.05 | Étapes de la vie, parenté, rapprochement et lien | T2.03 | done |
-| T2.06 | Grossesse, naissance, enfance | T2.05 | todo |
+| T2.06 | Grossesse, naissance, enfance | T2.05 | done |
 | T2.07 | Radio : recrutement et bonus de moral | T2.03 | todo |
 | T2.08 | Résidents errants | T2.07 | todo |
 | T2.09 | Trousses de soin et anti-rad | T2.02 | todo |
@@ -372,6 +372,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.06 — Grossesse, naissance, enfance
 - **Fichiers :** `systems/family.rs`, `model/resident.rs` (`pregnancy`), `systems/resident_factory.rs` + tests.
 - **Acceptation :** grossesse seulement si `occupation < population_capacity` ; naissance à l'échéance, différée sans place ; tirages de l'enfant dans l'ordre de § 9.4 (nom de la mère) ; rareté selon le parent de plus haut rang (test avec un père expulsé avant la naissance : `father_rarity` gardée) ; croissance à `grows_at` ; résidente enceinte hors combat et plancher de santé ; tout avance hors ligne (test : rapprochement, grossesse et naissance pendant un rattrapage de 6 h) ; `OfflineReport::arrivals` ; événements `PregnancyStarted`, `ResidentArrived { source: birth }`, `ResidentGrewUp` ; des naissances font apparaître des `RoomUnlocked` (test de bout en bout).
+- **Réalisé :** `Pregnancy`, naissances (différées sans place) et croissance dans `systems/family.rs` ; `arrive` reçoit le nom de famille de l'enfant ; `OfflineReport::arrivals` ; `GameState::occupancy` ; événements `PregnancyStarted`, `ResidentGrewUp`. Le pont n'expose pas encore `arrivals` (T2.14). `bench_offline` : même médiane qu'avant la vague sur la même machine.
 
 ### T2.07 — Radio : recrutement et bonus de moral
 - **Fichiers :** `systems/production.rs` (cycle des salles `recruitment`), `systems/recruitment.rs` (nouveau, emplacement 6, après `family`), `systems/morale.rs`, `commands/collect.rs` (`not_collectable`), `commands/rush.rs` + tests.

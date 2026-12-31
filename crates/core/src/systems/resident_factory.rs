@@ -26,7 +26,7 @@ const SEXES: [Sex; 2] = [Sex::Female, Sex::Male];
 pub(crate) fn populate(state: &mut GameState, registry: &Registry, rng: &mut SimRng) {
     for _ in 0..registry.rules().starting_population {
         // No draw of rarity: the starting population has the default one (§ 9.2).
-        create(state, registry, rng, None);
+        create(state, registry, rng, None, None);
     }
 }
 
@@ -35,10 +35,7 @@ pub(crate) fn populate(state: &mut GameState, registry: &Registry, rng: &mut Sim
 /// emitted. The highest population reached follows.
 ///
 /// `rarity` is fixed by the source, drawn beforehand with [`pick_rarity`] when it is random.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "called by the births of T2.06, same phase")
-)]
+/// `last_name` is given for a child, who takes its mother's; `None` draws it.
 pub(crate) fn arrive(
     state: &mut GameState,
     registry: &Registry,
@@ -46,21 +43,18 @@ pub(crate) fn arrive(
     events: &mut Vec<SimEvent>,
     source: ArrivalSource,
     rarity: Option<ContentId>,
+    last_name: Option<String>,
 ) -> Option<ResidentId> {
     if state.population() >= state.population_capacity() {
         return None;
     }
-    let resident = create(state, registry, rng, rarity);
+    let resident = create(state, registry, rng, rarity, last_name);
     events.push(SimEvent::ResidentArrived { resident, source });
     Some(resident)
 }
 
 /// Draws a rarity from `weights`, the rarities taken by increasing rank (GAME_RULES § 9.2).
 /// `None`, without a draw, if no rarity of the packs has a weight.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "used by the births of T2.06, same phase")
-)]
 pub(crate) fn pick_rarity(
     registry: &Registry,
     rng: &mut SimRng,
@@ -77,7 +71,7 @@ pub(crate) fn pick_rarity(
 /// Creates one resident of `rarity` and adds it to the shelter.
 ///
 /// Draws, in this order: the sex (50/50), the first name in the list of that sex, the last
-/// name, then each aptitude in identifier order, uniformly in the range of the rarity (the
+/// name (unless `last_name` gives it), then each aptitude in identifier order, uniformly in the range of the rarity (the
 /// default one for `None`), or between 1 and 3 without rarities, kept within the bounds of
 /// `aptitudes.json`. An empty name list gives an empty name.
 fn create(
@@ -85,6 +79,7 @@ fn create(
     registry: &Registry,
     rng: &mut SimRng,
     rarity: Option<ContentId>,
+    last_name: Option<String>,
 ) -> ResidentId {
     let sex = rng.pick(&SEXES).copied().unwrap_or(Sex::Female);
     let names = registry.names();
@@ -93,7 +88,7 @@ fn create(
         Sex::Male => &names.male,
     };
     let first_name = rng.pick(first_names).cloned().unwrap_or_default();
-    let last_name = rng.pick(&names.last).cloned().unwrap_or_default();
+    let last_name = last_name.unwrap_or_else(|| rng.pick(&names.last).cloned().unwrap_or_default());
     let (min, max) = rarity
         .as_ref()
         .and_then(|id| registry.rarity(id))
@@ -128,6 +123,7 @@ fn create(
         stage: Stage::Adult,
         parents: None,
         bond: None,
+        pregnancy: None,
     };
     state.add_resident(resident);
     id
@@ -207,7 +203,7 @@ mod tests {
         let registry = fixture_registry("test_minimal");
         let mut state = GameState::new(&registry).unwrap();
         let mut rng = SimRng::from_seed(FIXTURE_SEED);
-        let resident = create(&mut state, &registry, &mut rng, None);
+        let resident = create(&mut state, &registry, &mut rng, None, None);
         // Same draws, replayed in the documented order: sex, first name, last name,
         // then one value in [1, 3] per aptitude in identifier order.
         let mut replay = SimRng::from_seed(FIXTURE_SEED);
@@ -256,7 +252,7 @@ mod tests {
         let mut state = GameState::new(&registry).unwrap();
         let mut rng = SimRng::from_seed(FIXTURE_SEED);
         for _ in 0..8 {
-            create(&mut state, &registry, &mut rng, None);
+            create(&mut state, &registry, &mut rng, None, None);
         }
         for resident in state.residents() {
             assert!(resident.aptitudes.values().all(|v| (1..=3).contains(v)));
@@ -304,6 +300,7 @@ mod tests {
             &mut events,
             ArrivalSource::Radio,
             Some(id("test:legendary")),
+            None,
         )
         .unwrap();
         assert_eq!(
@@ -335,6 +332,7 @@ mod tests {
                 rng,
                 &mut events,
                 ArrivalSource::Wanderer,
+                None,
                 None,
             )
         };

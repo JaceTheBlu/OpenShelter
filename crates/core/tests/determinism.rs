@@ -209,6 +209,23 @@ fn courtships_are_deterministic() {
 }
 
 #[test]
+fn births_are_deterministic() {
+    // The six starting residents move into a dormitory of three modules: couples in the
+    // first hour, then their children during a day away.
+    let mut commands: Vec<_> = [4, 7, 10]
+        .into_iter()
+        .map(|column| (Ms::ZERO, build("test:dormitory", column, 0)))
+        .collect();
+    commands.extend((3..9).map(|resident| (Ms::from_seconds(1), assign(resident, Some(9)))));
+    let mut a = run(42, &commands, Ms::from_millis(100));
+    let mut b = run(42, &commands, Ms::from_millis(100));
+    let report = a.catch_up(Ms::from_seconds(86_400));
+    assert_eq!(report, b.catch_up(Ms::from_seconds(86_400)));
+    assert!(!report.arrivals.is_empty());
+    assert_eq!(a.state().hash(), b.state().hash());
+}
+
+#[test]
 fn offline_progression_is_deterministic() {
     let frame = Ms::from_millis(16);
     let mut a = run(42, &scenario(), frame);

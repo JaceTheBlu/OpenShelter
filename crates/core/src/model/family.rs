@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::ids::ResidentId;
+use crate::ids::{ContentId, ResidentId};
 use crate::units::Ms;
 
 /// Stage of life of a resident.
@@ -27,6 +27,19 @@ pub struct Bond {
     pub partner: ResidentId,
     /// Instant at which the bond ends.
     pub until: Ms,
+}
+
+/// Pregnancy of a woman.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pregnancy {
+    /// The father, who may have left the shelter since.
+    pub father: ResidentId,
+    /// Rarity of the father at the start of the pregnancy; `None` is the default one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub father_rarity: Option<ContentId>,
+    /// Instant from which the child is born, as soon as there is room.
+    pub due: Ms,
 }
 
 /// Courtship in progress in a housing room, at most one per room.

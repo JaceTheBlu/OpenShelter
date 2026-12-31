@@ -12,7 +12,7 @@ mod resident;
 mod room;
 
 pub use elevator::Elevator;
-pub use family::{Bond, Courtship, Stage};
+pub use family::{Bond, Courtship, Pregnancy, Stage};
 pub use grid::{Cell, Grid, Occupant};
 pub use incident::{Incident, IncidentOrigin, Raid};
 pub(crate) use resident::effective_value;

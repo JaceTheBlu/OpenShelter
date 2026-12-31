@@ -106,6 +106,9 @@ fn check_invariants(state: &GameState, base_max_health: Milli) -> Result<(), Tes
         prop_assert_eq!(listed, expected);
         let max_health = resident.max_health(base_max_health);
         prop_assert!((1..=50).contains(&resident.level()));
+        if !resident.is_adult() {
+            prop_assert_eq!(resident.room(), None, "child at work");
+        }
         prop_assert!(resident.radiation() <= max_health);
         prop_assert!(resident.health() >= Milli::ZERO);
         prop_assert!(resident.health() <= max_health - resident.radiation());

@@ -175,6 +175,18 @@ pub enum SimEvent {
         /// The man.
         male: crate::ids::ResidentId,
     },
+    /// `resident` is pregnant by `father` (GAME_RULES § 9.4).
+    PregnancyStarted {
+        /// The mother.
+        resident: crate::ids::ResidentId,
+        /// The father.
+        father: crate::ids::ResidentId,
+    },
+    /// The child `resident` became an adult (GAME_RULES § 9.4).
+    ResidentGrewUp {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+    },
     /// `resident` reached `level` and was healed (GAME_RULES § 9.1).
     ResidentLeveledUp {
         /// The resident.

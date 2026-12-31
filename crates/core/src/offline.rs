@@ -6,6 +6,7 @@ use serde::Serialize;
 
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId};
+use crate::model::ArrivalSource;
 use crate::state::GameState;
 use crate::units::{Milli, Ms};
 
@@ -22,6 +23,8 @@ pub struct OfflineReport {
     pub consumed: BTreeMap<ContentId, Milli>,
     /// Residents who died, in the order of their identifiers.
     pub deaths: Vec<OfflineDeath>,
+    /// Residents who arrived, by source.
+    pub arrivals: BTreeMap<ArrivalSource, u32>,
 }
 
 /// A resident who died during the offline progression.
@@ -65,9 +68,13 @@ impl ReportBuilder {
         }
     }
 
-    /// Counts the collections among `events`, the events of one step.
+    /// Counts the collections and the arrivals among `events`, the events of one step.
     pub(crate) fn record(&mut self, events: &[SimEvent], currency: &ContentId) {
         for event in events {
+            if let SimEvent::ResidentArrived { source, .. } = event {
+                let count = self.report.arrivals.entry(*source).or_default();
+                *count = count.saturating_add(1);
+            }
             if let SimEvent::ProductionCollected {
                 resource,
                 amount,
@@ -201,6 +208,7 @@ mod tests {
                     (id("test:water"), Milli::from_millis(600)),
                 ]),
                 deaths: Vec::new(),
+                arrivals: BTreeMap::new(),
             }
         );
         // 10 collections × 10 xp.

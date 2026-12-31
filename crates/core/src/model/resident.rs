@@ -6,7 +6,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::data::defs::AptitudeBounds;
 use crate::ids::{ContentId, ResidentId, RoomId};
-use crate::model::{Bond, Stage};
+use crate::model::{Bond, Pregnancy, Stage};
 use crate::units::{Bp, Milli, Ms};
 
 /// Morale factor of a resident at morale 0 (GAME_RULES § 3.4: `0.5 + morale / 200`).
@@ -62,6 +62,9 @@ pub struct Resident {
     /// Bond of the couple in progress.
     #[serde(default, skip_serializing_if = "is_default")]
     pub(crate) bond: Option<Bond>,
+    /// Pregnancy in progress.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub(crate) pregnancy: Option<Pregnancy>,
 }
 
 /// Where a new resident comes from (GAME_RULES § 9.0).
@@ -253,11 +256,17 @@ impl Resident {
         self.bond
     }
 
+    /// Pregnancy in progress.
+    #[must_use]
+    pub const fn pregnancy(&self) -> Option<&Pregnancy> {
+        self.pregnancy.as_ref()
+    }
+
     /// True for a resident who takes no part in the fights and whom hunger and radiation
-    /// cannot kill: a child (GAME_RULES § 9.4).
+    /// cannot kill: a child or a pregnant woman (GAME_RULES § 9.4).
     #[must_use]
     pub(crate) const fn is_protected(&self) -> bool {
-        !self.is_adult()
+        !self.is_adult() || self.pregnancy.is_some()
     }
 
     /// Advance toward the next point of the aptitude trained; 0 outside a training room.

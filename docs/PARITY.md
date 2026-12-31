@@ -47,7 +47,7 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 | P-102 | Santé gagnée selon l'endurance | Endurance HP | Santé selon stamina | T2.02 | done |
 | P-103 | Rareté | Common / Rare / Legendary | Commun / rare / légendaire | T2.03 | done |
 | P-104 | Salles d'entraînement | Training rooms | Une salle par aptitude | T2.04 | done |
-| P-105 | Couples et enfants | Pregnancy, children | Couples, grossesse, enfants | T2.05, T2.06 | todo |
+| P-105 | Couples et enfants | Pregnancy, children | Couples, grossesse, enfants | T2.05, T2.06 | done |
 | P-106 | Recrutement par la radio | Radio Studio | Radio | T2.07 | todo |
 | P-107 | Arrivants à la porte | Wasteland wanderers | Résidents errants | T2.08 | todo |
 | P-108 | Soins | Stimpak, Medbay | Trousse de soin, infirmerie | T2.09 | todo |

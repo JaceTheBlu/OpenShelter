@@ -412,6 +412,19 @@ mod tests {
                 json!({"type": "couple_formed", "room": 9, "female": 3, "male": 4}),
             ),
             (
+                SimEvent::PregnancyStarted {
+                    resident: ResidentId(3),
+                    father: ResidentId(4),
+                },
+                json!({"type": "pregnancy_started", "resident": 3, "father": 4}),
+            ),
+            (
+                SimEvent::ResidentGrewUp {
+                    resident: ResidentId(3),
+                },
+                json!({"type": "resident_grew_up", "resident": 3}),
+            ),
+            (
                 SimEvent::ResidentArrived {
                     resident: ResidentId(3),
                     source: ArrivalSource::Birth,
@@ -536,7 +549,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 27;
+    const EVENT_TYPES: usize = 29;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -562,6 +575,8 @@ mod tests {
             SimEvent::ResidentArrived { .. } => "resident_arrived",
             SimEvent::AptitudeTrained { .. } => "aptitude_trained",
             SimEvent::CoupleFormed { .. } => "couple_formed",
+            SimEvent::PregnancyStarted { .. } => "pregnancy_started",
+            SimEvent::ResidentGrewUp { .. } => "resident_grew_up",
             SimEvent::ResidentLeveledUp { .. } => "resident_leveled_up",
             SimEvent::ResidentDied { .. } => "resident_died",
             SimEvent::RoomDisabled { .. } => "room_disabled",
