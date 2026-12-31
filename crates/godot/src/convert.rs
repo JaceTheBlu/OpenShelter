@@ -178,7 +178,7 @@ fn malformed(message: &str) -> BridgeError {
 #[cfg(test)]
 mod tests {
     use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId};
-    use openshelter_core::model::{ArrivalSource, ItemSource, ScrapReason};
+    use openshelter_core::model::{ArrivalSource, EquipSlot, ItemSource, ScrapReason};
     use serde_json::json;
 
     use super::*;
@@ -206,6 +206,8 @@ mod tests {
             Command::RenameResident { .. } => "rename_resident",
             Command::SwapResident { .. } => "swap_resident",
             Command::TestGiveItem { .. } => "test_give_item",
+            Command::EquipItem { .. } => "equip_item",
+            Command::UnequipItem { .. } => "unequip_item",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
             Command::TestStartIncident { .. } => "test_start_incident",
         }
@@ -258,12 +260,28 @@ mod tests {
 
     /// Commands of the equipment (phase 3) with their JSON form.
     fn equipment_command_cases() -> Vec<(Value, Command)> {
-        vec![(
-            json!({"type": "test_give_item", "def": "test:blade"}),
-            Command::TestGiveItem {
-                def: id("test:blade"),
-            },
-        )]
+        vec![
+            (
+                json!({"type": "unequip_item", "resident": 3, "slot": "outfit"}),
+                Command::UnequipItem {
+                    resident: ResidentId(3),
+                    slot: EquipSlot::Outfit,
+                },
+            ),
+            (
+                json!({"type": "equip_item", "resident": 3, "item": 7}),
+                Command::EquipItem {
+                    resident: ResidentId(3),
+                    item: ItemId(7),
+                },
+            ),
+            (
+                json!({"type": "test_give_item", "def": "test:blade"}),
+                Command::TestGiveItem {
+                    def: id("test:blade"),
+                },
+            ),
+        ]
     }
 
     #[test]
@@ -641,6 +659,21 @@ mod tests {
     fn equipment_event_cases() -> Vec<(SimEvent, Value)> {
         vec![
             (
+                SimEvent::ItemUnequipped {
+                    resident: ResidentId(3),
+                    item: ItemId(7),
+                },
+                json!({"type": "item_unequipped", "resident": 3, "item": 7}),
+            ),
+            (
+                SimEvent::ItemEquipped {
+                    resident: ResidentId(3),
+                    item: ItemId(7),
+                    replaced: None,
+                },
+                json!({"type": "item_equipped", "resident": 3, "item": 7, "replaced": null}),
+            ),
+            (
                 SimEvent::ItemScrapped {
                     def: id("test:blade"),
                     scrap: Milli::from_units(14),
@@ -678,7 +711,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 37;
+    const EVENT_TYPES: usize = 39;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -718,6 +751,8 @@ mod tests {
             SimEvent::RoomEnabled { .. } => "room_enabled",
             SimEvent::ItemReceived { .. } => "item_received",
             SimEvent::ItemScrapped { .. } => "item_scrapped",
+            SimEvent::ItemEquipped { .. } => "item_equipped",
+            SimEvent::ItemUnequipped { .. } => "item_unequipped",
             SimEvent::TestStockAdjusted { .. } => "test_stock_adjusted",
         }
     }

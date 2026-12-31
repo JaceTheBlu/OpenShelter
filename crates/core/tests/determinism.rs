@@ -2,7 +2,7 @@
 //!
 //! Enriched at each phase with the new commands and systems (docs/QUALITY.md § 2).
 
-use openshelter_core::ids::{ResidentId, RoomId};
+use openshelter_core::ids::{ItemId, ResidentId, RoomId};
 use openshelter_core::test_support::{fixture_registry, id, units};
 use openshelter_core::units::Ms;
 use openshelter_core::{Command, Simulation};
@@ -332,6 +332,12 @@ fn equipment_scenario() -> Vec<TimedCommand> {
         .map(|item| (Ms::from_seconds(1), give(&format!("test:{item}"))))
         .collect();
     commands.push((Ms::from_seconds(2), build("test:workshop", 4, 0)));
+    // Items 9 (blade) and 10 (coverall): the identifiers follow those of the new game.
+    for (resident, item) in [(3, 9), (4, 10)] {
+        let resident = ResidentId(resident);
+        let item = ItemId(item);
+        commands.push((Ms::from_seconds(3), Command::EquipItem { resident, item }));
+    }
     commands
 }
 
@@ -341,6 +347,11 @@ fn equipment_is_deterministic() {
     let a = run_on("test_equipment", 42, &commands, Ms::from_millis(16));
     let b = run_on("test_equipment", 42, &commands, Ms::from_millis(100));
     assert_eq!(a.state().items().count(), 4);
+    let worn = a
+        .state()
+        .items()
+        .filter(|item| a.state().is_equipped(item.id()));
+    assert_eq!(worn.count(), 2);
     assert_eq!(a.state().hash(), b.state().hash());
     assert_eq!(a.state(), b.state());
 }

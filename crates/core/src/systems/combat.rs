@@ -19,6 +19,10 @@ const BASE_DAMAGE: Milli = Milli::from_units(1);
 /// Damage per second added by each point of the resolving aptitude: 0.1 (GAME_RULES § 6.2).
 const DAMAGE_PER_APTITUDE_POINT: Milli = Milli::from_millis(100);
 
+/// Damage per second added by each point of `min + max` of the weapon: half of it, the mean
+/// damage of the weapon (GAME_RULES § 10.3).
+const DAMAGE_PER_WEAPON_POINT: Milli = Milli::from_millis(500);
+
 /// Runs one second of fight in every room with an incident, then removes the dead.
 pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     if !ctx
@@ -77,8 +81,9 @@ fn fight(ctx: &mut TickContext<'_>, room: RoomId) {
     raids::steal(ctx, room, def);
 }
 
-/// Damage dealt in one second by the residents of `room` (GAME_RULES § 6.2): the sum of
-/// `1 + aptitude × 0.1` (weapons arrive with phase 3), in milli-points without rounding.
+/// Damage dealt in one second by the residents of `room` (GAME_RULES § 6.2 and § 10.3):
+/// the sum of `1 + aptitude × 0.1 + mean damage of the weapon`, in milli-points without
+/// rounding.
 fn damage_dealt(
     state: &GameState,
     registry: &Registry,
@@ -96,7 +101,9 @@ fn damage_dealt(
         .filter(|resident| !resident.is_protected())
         .map(|resident| {
             let value = bounds.map_or(0, |bounds| resident.effective_aptitude(aptitude, bounds));
-            BASE_DAMAGE + DAMAGE_PER_APTITUDE_POINT * i64::from(value)
+            BASE_DAMAGE
+                + DAMAGE_PER_APTITUDE_POINT * i64::from(value)
+                + DAMAGE_PER_WEAPON_POINT * i64::from(resident.gear.damage)
         })
         .fold(Milli::ZERO, |total, damage| total + damage)
 }

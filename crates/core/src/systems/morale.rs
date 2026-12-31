@@ -215,9 +215,21 @@ impl<'a> Aptitudes<'a> {
             return false;
         };
         let value = resident.effective_aptitude(aptitude, bounds);
-        !resident.aptitudes().as_slice().iter().any(|(id, base)| {
-            effective_value(*base, bounds) > value && self.ids.binary_search(&id).is_ok()
-        })
+        let above =
+            |id: &ContentId, other: u32| other > value && self.ids.binary_search(&id).is_ok();
+        if resident.gear.bonus.is_empty() {
+            return !resident
+                .aptitudes()
+                .as_slice()
+                .iter()
+                .any(|(id, base)| above(id, effective_value(*base, bounds)));
+        }
+        // With equipment, an aptitude can also rise by its bonus alone.
+        let base = resident.aptitudes().as_slice().iter();
+        let worn = resident.gear.bonus.as_slice().iter();
+        !base
+            .chain(worn)
+            .any(|(id, _)| above(id, resident.effective_aptitude(id, bounds)))
     }
 }
 

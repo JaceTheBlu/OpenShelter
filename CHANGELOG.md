@@ -7,6 +7,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Ajouté
+- Équiper (T3.03) : commandes `EquipItem` et `UnequipItem`, bonus de tenue plafonné sur les aptitudes, dégâts des armes au combat.
 - Objets et inventaire (T3.02) : capacité selon les entrepôts, recyclage automatique quand l'inventaire est plein, événements `ItemReceived` et `ItemScrapped`.
 - Documentation initiale : CLAUDE.md, vision, architecture, conventions, format des packs, règles de jeu, plan de développement, matrice de parité, qualité, performance, décisions, glossaire, questions ouvertes, prompts de passation.
 - Workspace Cargo (`openshelter-core`, `openshelter-cli`, `openshelter-godot`), Rust 1.100.1 figé dans `rust-toolchain.toml`, profil release, `.gitignore`, `.gitattributes`, `LICENSE` provisoire (T0.01).

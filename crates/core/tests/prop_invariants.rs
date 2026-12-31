@@ -3,7 +3,8 @@
 //! commands.
 
 use openshelter_core::constants::TICK;
-use openshelter_core::ids::{ResidentId, RoomId};
+use openshelter_core::ids::{ItemId, ResidentId, RoomId};
+use openshelter_core::model::EquipSlot;
 use openshelter_core::save;
 use openshelter_core::test_support::{fixture_registry, id, units};
 use openshelter_core::units::{Milli, Ms};
@@ -123,6 +124,18 @@ fn command() -> impl Strategy<Value = Command> {
         (0..ITEM_TYPES.len()).prop_map(|item| Command::TestGiveItem {
             def: id(ITEM_TYPES[item]),
         }),
+        (1..12_u32, 1..60_u32).prop_map(|(resident, item)| Command::EquipItem {
+            resident: ResidentId(resident),
+            item: ItemId(item),
+        }),
+        (1..12_u32, any::<bool>()).prop_map(|(resident, weapon)| Command::UnequipItem {
+            resident: ResidentId(resident),
+            slot: if weapon {
+                EquipSlot::Weapon
+            } else {
+                EquipSlot::Outfit
+            },
+        }),
         // Currency only: the other stocks change by the rules alone.
         (0..2_000_i64).prop_map(|amount| Command::TestAdjustStock {
             resource: id("test:cells"),
@@ -164,6 +177,19 @@ fn check_invariants(state: &GameState, base_max_health: Milli) -> Result<(), Tes
             ITEM_TYPES.contains(&item.def().to_string().as_str()),
             "unknown item {item:?}"
         );
+    }
+    // An equipped item exists and is worn once.
+    let fallen = state
+        .fallen()
+        .map(openshelter_core::model::Fallen::resident);
+    let mut worn = std::collections::BTreeSet::new();
+    for resident in state.residents().chain(fallen) {
+        for slot in [EquipSlot::Weapon, EquipSlot::Outfit] {
+            if let Some(item) = resident.equipped(slot) {
+                prop_assert!(state.item(item).is_some(), "unknown item {item:?}");
+                prop_assert!(worn.insert(item), "{item:?} worn twice");
+            }
+        }
     }
     for fallen in state.fallen() {
         prop_assert!(state.resident(fallen.resident().id()).is_none());

@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::data::defs::AptitudeBounds;
-use crate::ids::{ContentId, ResidentId, RoomId};
-use crate::model::{Bond, Pregnancy, Stage};
+use crate::ids::{ContentId, ItemId, ResidentId, RoomId};
+use crate::model::{Bond, EquipSlot, Gear, Pregnancy, Stage};
 use crate::units::{Bp, Milli, Ms};
 
 /// Morale factor of a resident at morale 0 (GAME_RULES § 3.4: `0.5 + morale / 200`).
@@ -58,6 +58,15 @@ pub struct Resident {
     pub(crate) bond: Option<Bond>,
     /// Pregnancy in progress.
     pub(crate) pregnancy: Option<Pregnancy>,
+    /// Weapon equipped (GAME_RULES § 10.3).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) weapon: Option<ItemId>,
+    /// Outfit equipped.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) outfit: Option<ItemId>,
+    /// What the equipment gives, derived from the items, never saved.
+    #[serde(skip)]
+    pub(crate) gear: Gear,
 }
 
 /// Where a new resident comes from (GAME_RULES § 9.0).
@@ -167,12 +176,10 @@ impl<'de> Deserialize<'de> for AptitudeValues {
     }
 }
 
-/// Effective value of an aptitude whose base value is `base` (see
-/// [`Resident::effective_aptitude`]).
+/// Effective value, without equipment, of an aptitude whose base value is `base`: the base
+/// bounded to `[base_min, base_max]` (see [`Resident::effective_aptitude`]).
 pub(crate) fn effective_value(base: u32, bounds: &AptitudeBounds) -> u32 {
-    let base = base.clamp(bounds.base_min, bounds.base_max);
-    let bonus: u32 = 0;
-    base.saturating_add(bonus.min(bounds.bonus_max))
+    base.clamp(bounds.base_min, bounds.base_max)
 }
 
 impl Resident {
@@ -282,12 +289,25 @@ impl Resident {
     }
 
     /// Effective value of `aptitude` (GAME_RULES § 3.1): base value bounded to
-    /// `[base_min, base_max]`, plus the equipment bonus bounded to `bonus_max`. The bonus
-    /// is 0 until the equipment of phase 3.
+    /// `[base_min, base_max]`, plus the equipment bonus bounded to `bonus_max`.
     #[inline]
     #[must_use]
     pub fn effective_aptitude(&self, aptitude: &ContentId, bounds: &AptitudeBounds) -> u32 {
-        effective_value(self.base_aptitude(aptitude), bounds)
+        let value = effective_value(self.base_aptitude(aptitude), bounds);
+        if self.gear.bonus.is_empty() {
+            return value;
+        }
+        let bonus = self.gear.bonus.get(aptitude).unwrap_or(0);
+        value.saturating_add(bonus.min(bounds.bonus_max))
+    }
+
+    /// Item equipped in `slot`.
+    #[must_use]
+    pub const fn equipped(&self, slot: EquipSlot) -> Option<ItemId> {
+        match slot {
+            EquipSlot::Weapon => self.weapon,
+            EquipSlot::Outfit => self.outfit,
+        }
     }
 
     /// Base value of each aptitude, sorted by identifier.

@@ -3,16 +3,18 @@
 //! Collections are ordered (`BTreeMap`), so the JSON serialization is canonical and
 //! [`GameState::hash`] is stable across runs and platforms.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 
 use serde::{Deserialize, Serialize};
 
 use crate::data::Registry;
+use crate::data::defs::ItemData;
 use crate::error::{DataError, DataErrorKind};
 use crate::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId};
 use crate::model::{
-    Cell, Courtship, Elevator, Fallen, Grid, Incident, Item, Occupant, Resident, Room,
+    Cell, Courtship, Elevator, EquipSlot, Fallen, Gear, Grid, Incident, Item, Occupant, Resident,
+    Room,
 };
 use crate::units::{Milli, Ms};
 
@@ -344,9 +346,55 @@ impl GameState {
         self.items.values()
     }
 
-    /// Items in the inventory, by identifier (GAME_RULES § 10.2).
+    /// Items equipped by the residents, fallen ones included.
+    fn equipped_items(&self) -> impl Iterator<Item = ItemId> {
+        let fallen = self.fallen.values().map(|fallen| &fallen.resident);
+        self.residents
+            .values()
+            .chain(fallen)
+            .flat_map(|resident| [resident.weapon, resident.outfit])
+            .flatten()
+    }
+
+    /// True if a resident, fallen ones included, has `item` equipped.
+    #[must_use]
+    pub fn is_equipped(&self, item: ItemId) -> bool {
+        self.equipped_items().any(|equipped| equipped == item)
+    }
+
+    /// Items in the inventory, not equipped, by identifier (GAME_RULES § 10.2).
     pub(crate) fn stored_items(&self) -> impl Iterator<Item = &Item> {
-        self.items.values()
+        let equipped: BTreeSet<ItemId> = self.equipped_items().collect();
+        self.items
+            .values()
+            .filter(move |item| !equipped.contains(&item.id))
+    }
+
+    /// Puts `item` in the `slot` of `resident` (`None`: empties it); returns what it held.
+    /// The caller checked the resident and the item.
+    pub(crate) fn set_slot(
+        &mut self,
+        registry: &Registry,
+        resident: ResidentId,
+        slot: EquipSlot,
+        item: Option<ItemId>,
+    ) -> Option<ItemId> {
+        let person = self.residents.get_mut(&resident)?;
+        let held = match slot {
+            EquipSlot::Weapon => &mut person.weapon,
+            EquipSlot::Outfit => &mut person.outfit,
+        };
+        let previous = std::mem::replace(held, item);
+        refresh_gear(&self.items, registry, person);
+        previous
+    }
+
+    /// Recomputes what the equipment of every resident gives.
+    pub(crate) fn refresh_all_gear(&mut self, registry: &Registry) {
+        let fallen = self.fallen.values_mut().map(|fallen| &mut fallen.resident);
+        for resident in self.residents.values_mut().chain(fallen) {
+            refresh_gear(&self.items, registry, resident);
+        }
     }
 
     /// Places of the inventory (cached, GAME_RULES § 10.2).
@@ -517,6 +565,26 @@ impl io::Write for Fnv1a {
     fn flush(&mut self) -> io::Result<()> {
         Ok(())
     }
+}
+
+/// Recomputes the [`Gear`] of `resident` from the items it has equipped.
+fn refresh_gear(items: &BTreeMap<ItemId, Item>, registry: &Registry, resident: &mut Resident) {
+    let mut gear = Gear::default();
+    for item in [resident.weapon, resident.outfit].into_iter().flatten() {
+        let Some(def) = items.get(&item).and_then(|item| registry.item(&item.def)) else {
+            continue;
+        };
+        match &def.data {
+            ItemData::Weapon { min, max } => gear.damage = min.saturating_add(*max),
+            ItemData::Outfit { aptitude_bonus, .. } => {
+                for (aptitude, value) in aptitude_bonus {
+                    gear.add_bonus(aptitude, *value);
+                }
+            }
+            ItemData::Junk => {}
+        }
+    }
+    resident.gear = gear;
 }
 
 #[cfg(test)]

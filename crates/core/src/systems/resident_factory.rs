@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use crate::data::Registry;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId};
-use crate::model::{AptitudeValues, ArrivalSource, Resident, Sex, Stage};
+use crate::model::{AptitudeValues, ArrivalSource, Gear, Resident, Sex, Stage};
 use crate::rng::SimRng;
 use crate::state::GameState;
 use crate::units::{Milli, Ms};
@@ -124,6 +124,9 @@ fn create(
         parents: None,
         bond: None,
         pregnancy: None,
+        weapon: None,
+        outfit: None,
+        gear: Gear::default(),
     };
     state.add_resident(resident);
     id

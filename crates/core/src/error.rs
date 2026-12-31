@@ -666,6 +666,32 @@ pub enum CommandError {
         /// Identifier of the resource.
         resource: crate::ids::ContentId,
     },
+    /// No item of the shelter has this identifier.
+    #[error("unknown item {item:?}")]
+    UnknownItem {
+        /// Identifier asked.
+        item: crate::ids::ItemId,
+    },
+    /// Junk cannot be equipped (GAME_RULES § 10.3).
+    #[error("item {item:?} cannot be equipped")]
+    NotEquippable {
+        /// The item.
+        item: crate::ids::ItemId,
+    },
+    /// The item is equipped by a resident (GAME_RULES § 10.3).
+    #[error("item {item:?} is in use")]
+    ItemInUse {
+        /// The item.
+        item: crate::ids::ItemId,
+    },
+    /// Nothing is equipped in this slot (GAME_RULES § 10.3).
+    #[error("resident {resident:?} has nothing in the {slot:?} slot")]
+    SlotEmpty {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+        /// The slot.
+        slot: crate::model::EquipSlot,
+    },
     /// The item type is not defined by any loaded pack (test-only command).
     #[cfg(any(test, feature = "test-support"))]
     #[error("unknown item type `{item}`")]
@@ -706,6 +732,10 @@ impl CommandError {
             Self::RoomNotEmpty { .. } => "room_not_empty",
             Self::WouldDisconnect { .. } => "would_disconnect",
             Self::NotReady { .. } => "not_ready",
+            Self::UnknownItem { .. } => "unknown_item",
+            Self::NotEquippable { .. } => "not_equippable",
+            Self::ItemInUse { .. } => "item_in_use",
+            Self::SlotEmpty { .. } => "slot_empty",
             Self::NotCollectable { .. } => "not_collectable",
             Self::NotInjured { .. } => "not_injured",
             Self::NotIrradiated { .. } => "not_irradiated",

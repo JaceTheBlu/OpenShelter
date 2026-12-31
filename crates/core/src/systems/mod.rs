@@ -17,6 +17,8 @@ pub(crate) const HOUR: Ms = Ms::from_seconds(3_600);
 
 mod combat;
 mod consumption;
+#[cfg(test)]
+mod equipment_tests;
 pub(crate) mod family;
 pub(crate) mod health;
 pub(crate) mod incidents;

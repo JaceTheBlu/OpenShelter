@@ -62,6 +62,7 @@ impl GameState {
             .fold(rules.starting_population_capacity, u32::saturating_add);
         let storage_capacity = self.compute_storage_capacity(registry);
         let generator_distance = self.compute_generator_distance(registry, &grid);
+        self.refresh_all_gear(registry);
         let inventory_capacity = self.compute_inventory_capacity(registry);
         self.cache = Cache {
             grid,

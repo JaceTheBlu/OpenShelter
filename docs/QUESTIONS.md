@@ -285,3 +285,12 @@ Format :
 - Options envisagées : (1) valeur de l'objet ; (2) quantité ajoutée.
 - Réponse : (2), comme `ProductionCollected` ; `TestGiveItem` utilise la source `loot`.
 - Reporté dans : `crates/core/src/events.rs`
+
+## Q-103 — Cas limites de l'équipement
+
+- Statut : open
+- Posée par : T3.03 (2026-12-31)
+- Contexte : Un résident n'a qu'un emplacement de tenue et seules les tenues donnent un bonus : « deux bonus de 3 et 4 » (critère de T3.03) ne peut pas se produire par les commandes. § 10.3 ne dit pas ce que fait l'équipement d'un objet que le résident porte déjà ; `resident_away` suppose l'exploration (phase 4).
+- Options envisagées : (1) refuser `item_in_use` ; accepter sans effet. (2) ajouter `resident_away` maintenant ou avec l'exploration.
+- Réponse : Le plafond est vérifié sur la somme des bonus. Équiper un objet déjà porté, même par soi, est refusé (`item_in_use`). `resident_away` arrivera avec la phase 4 ; un tombé est `unknown_resident`. Un mort sans réanimation rend son équipement à l'inventaire.
+- Reporté dans : `crates/core/src/commands/equip_item.rs`

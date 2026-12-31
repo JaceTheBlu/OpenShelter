@@ -266,6 +266,23 @@ pub enum SimEvent {
         /// Why.
         reason: crate::model::ScrapReason,
     },
+    /// `resident` equipped `item`; `replaced` went back to the inventory (GAME_RULES
+    /// § 10.3).
+    ItemEquipped {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+        /// The item.
+        item: crate::ids::ItemId,
+        /// Item taken off the same slot.
+        replaced: Option<crate::ids::ItemId>,
+    },
+    /// `resident` put `item` back in the inventory (GAME_RULES § 10.3).
+    ItemUnequipped {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+        /// The item.
+        item: crate::ids::ItemId,
+    },
     /// A stock was changed by the test-only command `Command::TestAdjustStock`.
     #[cfg(any(test, feature = "test-support"))]
     TestStockAdjusted {
