@@ -10,6 +10,14 @@ use crate::model::Cell;
 use crate::state::GameState;
 use crate::units::{Bp, Milli, Ms};
 
+mod display;
+
+pub use display::{
+    BuildOptions, CollectPreview, CycleStatus, collect_preview, cycle_preview, cycle_status,
+    door_max_health, elevator_build_options, incident_max_health, is_room_buildable,
+    resident_max_health, room_build_options,
+};
+
 /// Cost of the next room of type `def` (GAME_RULES § 1.4):
 /// `build_cost_base + build_cost_step × modules of this type already built`.
 /// `None` for an unknown room type.

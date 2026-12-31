@@ -1,0 +1,444 @@
+//! Queries that only serve the display: what can be built and where, bars, previews
+//! (docs/ARCHITECTURE.md § 3.10 and § 6, « Manques pour l'interface »).
+//!
+//! Each one reuses the function of the rule it shows, so a rule stays in one place.
+
+use crate::commands::{build_elevator, build_room, collect};
+use crate::data::Registry;
+use crate::data::defs::RoomCategory;
+use crate::ids::{ContentId, ResidentId, RoomId};
+use crate::model::{Cell, RoomState};
+use crate::state::GameState;
+use crate::systems::production::{self, Pause};
+use crate::systems::{health, incidents, raids};
+use crate::units::{Bp, Milli, Ms};
+
+/// What the build menu shows for one room type or for the elevator.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BuildOptions {
+    /// Cost of the next one (GAME_RULES § 1.4).
+    pub cost: Milli,
+    /// The type is unlocked (GAME_RULES § 7); always true for the elevator.
+    pub unlocked: bool,
+    /// The player has at least `cost`.
+    pub affordable: bool,
+    /// Cells where the build would be accepted now (leftmost cell of the module), all the
+    /// conditions of GAME_RULES § 1.2 included: empty if the type is locked, cannot be paid
+    /// or cannot be built by the player.
+    pub cells: Vec<Cell>,
+}
+
+/// What the next collection of a production room gives (GAME_RULES § 4.2 and § 4.3).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CollectPreview {
+    /// Resource produced.
+    pub resource: ContentId,
+    /// Quantity produced: `output(level) × modules` (before the storage limit).
+    pub amount: Milli,
+    /// Bonus currency that the draw may give: `bonus_cells(level)`.
+    pub bonus: Milli,
+    /// Chance of the bonus with the residents present now.
+    pub bonus_chance: Bp,
+}
+
+/// State of the cycle of a production room, as shown to the player.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CycleStatus {
+    /// The cycle advances.
+    Running,
+    /// The production waits for the collection.
+    Ready,
+    /// Paused: no resident in the room.
+    NoResident,
+    /// Paused: the room is disabled by a power shortage.
+    Unpowered,
+    /// Paused: an incident that blocks the production is in progress.
+    Incident,
+}
+
+impl CycleStatus {
+    /// Stable `snake_case` name, used by the bridge.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Running => "running",
+            Self::Ready => "ready",
+            Self::NoResident => "no_resident",
+            Self::Unpowered => "unpowered",
+            Self::Incident => "incident",
+        }
+    }
+}
+
+/// True if the player can build rooms of type `def`: every type but the entrance, which is
+/// created with the game (`not_buildable`). `None` for an unknown room type.
+#[must_use]
+pub fn is_room_buildable(registry: &Registry, def: &ContentId) -> Option<bool> {
+    Some(registry.room(def)?.category != RoomCategory::Entrance)
+}
+
+/// Build options of room type `def`: cost, unlocking, and the cells where `BuildRoom` would
+/// be accepted now (the same checks as the command). `None` for an unknown room type.
+#[must_use]
+pub fn room_build_options(
+    state: &GameState,
+    registry: &Registry,
+    def: &ContentId,
+) -> Option<BuildOptions> {
+    let cost = super::build_cost(state, registry, def)?;
+    let unlocked = super::is_room_unlocked(state, registry, def)?;
+    let cells = super::room_placements(state)
+        .into_iter()
+        .filter(|cell| build_room::validate(state, registry, def, cell.column, cell.floor).is_ok())
+        .collect();
+    Some(BuildOptions {
+        cost,
+        unlocked,
+        affordable: super::check_currency(state, registry, cost).is_ok(),
+        cells,
+    })
+}
+
+/// Build options of an elevator: cost and the cells where `BuildElevator` would be accepted
+/// now (the same checks as the command).
+#[must_use]
+pub fn elevator_build_options(state: &GameState, registry: &Registry) -> BuildOptions {
+    let cost = super::elevator_cost(registry);
+    let cells = super::elevator_placements(state)
+        .into_iter()
+        .filter(|cell| build_elevator::validate(state, registry, cell.column, cell.floor).is_ok())
+        .collect();
+    BuildOptions {
+        cost,
+        unlocked: true,
+        affordable: super::check_currency(state, registry, cost).is_ok(),
+        cells,
+    }
+}
+
+/// Effective maximum health of `resident` (GAME_RULES § 3.5): `max_health − radiation`.
+/// `None` for an unknown resident.
+#[must_use]
+pub fn resident_max_health(
+    state: &GameState,
+    registry: &Registry,
+    resident: ResidentId,
+) -> Option<Milli> {
+    Some(health::effective_max_health(
+        registry,
+        state.resident(resident)?,
+    ))
+}
+
+/// Health of the incident of `room` when it started (GAME_RULES § 6.2): `health × modules`
+/// of its room, or of the entrance for raiders (their health is kept from room to room,
+/// § 6.3). `None` if `room` has no incident.
+#[must_use]
+pub fn incident_max_health(state: &GameState, registry: &Registry, room: RoomId) -> Option<Milli> {
+    let incident = state.incident(room)?;
+    let def = registry.incident(incident.def())?;
+    let start_room = if incident.raid().is_some() {
+        raids::entrance(state, registry)?
+    } else {
+        room
+    };
+    Some(incidents::start_health(
+        def,
+        state.room(start_room)?.modules(),
+    ))
+}
+
+/// Health of the door of the entrance at the start of a raid (`rules.door_health`,
+/// GAME_RULES § 6.3).
+#[must_use]
+pub fn door_max_health(registry: &Registry) -> Milli {
+    registry.rules().door_health
+}
+
+/// What the next collection of `room` gives, with the residents present now. `None` for
+/// an unknown room or one without production.
+#[must_use]
+pub fn collect_preview(
+    state: &GameState,
+    registry: &Registry,
+    room: RoomId,
+) -> Option<CollectPreview> {
+    let instance = state.room(room)?;
+    let production = registry.room(instance.def())?.production.as_ref()?;
+    let level = instance.level();
+    let output = production.output.get(level).copied().unwrap_or_default();
+    Some(CollectPreview {
+        resource: production.resource.clone(),
+        amount: output * i64::from(instance.modules()),
+        bonus: production
+            .bonus_cells
+            .get(level)
+            .copied()
+            .unwrap_or_default(),
+        bonus_chance: collect::bonus_chance(state, registry, room),
+    })
+}
+
+/// State of the cycle of `room`: ready, paused (and why) or running. `None` for an unknown
+/// room or one without production.
+#[must_use]
+pub fn cycle_status(state: &GameState, registry: &Registry, room: RoomId) -> Option<CycleStatus> {
+    let instance = state.room(room)?;
+    registry.room(instance.def())?.production.as_ref()?;
+    if instance.state() == RoomState::Ready {
+        return Some(CycleStatus::Ready);
+    }
+    Some(match production::pause(state, registry, instance) {
+        None => CycleStatus::Running,
+        Some(Pause::NoResident) => CycleStatus::NoResident,
+        Some(Pause::Unpowered) => CycleStatus::Unpowered,
+        Some(Pause::Incident) => CycleStatus::Incident,
+    })
+}
+
+/// Duration of a cycle of `room` if `resident` joined its residents (GAME_RULES § 4.1): the
+/// effect of an assignment, before it is made. A resident already in the room counts once.
+/// The capacity is not checked. `None` for an unknown room or resident, or a room without
+/// production.
+#[must_use]
+pub fn cycle_preview(
+    state: &GameState,
+    registry: &Registry,
+    room: RoomId,
+    resident: ResidentId,
+) -> Option<Ms> {
+    let instance = state.room(room)?;
+    state.resident(resident)?;
+    let mut residents = instance.residents().clone();
+    residents.insert(resident);
+    production::cycle_with(state, registry, instance, residents.into_iter())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Command;
+    use crate::simulation::Simulation;
+    use crate::test_support::{fixture_registry, fixture_sim, id, units};
+
+    /// New game of `test_minimal` with a generator (room 9) right of the first elevator.
+    fn with_generator() -> Simulation {
+        let mut sim = fixture_sim("test_minimal");
+        sim.apply(Command::BuildRoom {
+            def: id("test:generator"),
+            floor: 0,
+            column: 4,
+        })
+        .unwrap();
+        sim
+    }
+
+    fn assign(sim: &mut Simulation, resident: u32, room: u32) {
+        sim.apply(Command::AssignResident {
+            resident: ResidentId(resident),
+            room: Some(RoomId(room)),
+        })
+        .unwrap();
+    }
+
+    #[test]
+    fn only_the_entrance_cannot_be_built() {
+        let registry = fixture_registry("test_minimal");
+        assert_eq!(
+            is_room_buildable(&registry, &id("test:entrance")),
+            Some(false)
+        );
+        assert_eq!(
+            is_room_buildable(&registry, &id("test:generator")),
+            Some(true)
+        );
+        assert_eq!(is_room_buildable(&registry, &id("test:castle")), None);
+    }
+
+    #[test]
+    fn build_options_list_the_cells_where_the_command_passes() {
+        let sim = fixture_sim("test_minimal");
+        let generator = room_build_options(sim.state(), sim.registry(), &id("test:generator"));
+        // 1 000 cells, a generator costs 100: right of the first elevator only.
+        assert_eq!(
+            generator,
+            Some(BuildOptions {
+                cost: units(100),
+                unlocked: true,
+                affordable: true,
+                cells: vec![Cell::new(4, 0)],
+            })
+        );
+        // Storage: locked until a population of 10 (6 reached), so no cell.
+        let storage = room_build_options(sim.state(), sim.registry(), &id("test:storage")).unwrap();
+        assert!(!storage.unlocked);
+        assert_eq!(storage.cells, Vec::<Cell>::new());
+        // The entrance is not buildable: no cell either.
+        let entrance =
+            room_build_options(sim.state(), sim.registry(), &id("test:entrance")).unwrap();
+        assert_eq!(entrance.cells, Vec::<Cell>::new());
+        assert_eq!(
+            room_build_options(sim.state(), sim.registry(), &id("test:castle")),
+            None
+        );
+    }
+
+    #[test]
+    fn build_options_are_empty_when_the_player_cannot_pay() {
+        let mut sim = fixture_sim("test_minimal");
+        // 1 000 − 950 = 50 cells left: an elevator (50) is affordable, a generator (100) not.
+        sim.apply(Command::TestAdjustStock {
+            resource: id("test:cells"),
+            amount: units(-950),
+        })
+        .unwrap();
+        let generator =
+            room_build_options(sim.state(), sim.registry(), &id("test:generator")).unwrap();
+        assert!(!generator.affordable);
+        assert_eq!(generator.cells, Vec::<Cell>::new());
+        let elevator = elevator_build_options(sim.state(), sim.registry());
+        assert_eq!(elevator.cost, units(50));
+        assert!(elevator.affordable && elevator.unlocked);
+        assert_eq!(elevator.cells, [Cell::new(4, 0), Cell::new(3, 1)]);
+    }
+
+    #[test]
+    fn resident_max_health_is_lowered_by_the_radiation() {
+        let mut sim = fixture_sim("test_minimal");
+        // base_max_health 100 − 30 radiation = 70.
+        sim.state_mut()
+            .residents
+            .get_mut(&ResidentId(3))
+            .unwrap()
+            .radiation = units(30);
+        assert_eq!(
+            resident_max_health(sim.state(), sim.registry(), ResidentId(3)),
+            Some(units(70))
+        );
+        assert_eq!(
+            resident_max_health(sim.state(), sim.registry(), ResidentId(99)),
+            None
+        );
+    }
+
+    #[test]
+    fn incident_max_health_is_the_health_times_the_modules() {
+        let mut sim = with_generator();
+        sim.apply(Command::BuildRoom {
+            def: id("test:generator"),
+            floor: 0,
+            column: 7,
+        })
+        .unwrap();
+        // Merged generator of 2 modules (room 9); fire: 60 × 2 = 120.
+        sim.apply(Command::TestStartIncident {
+            room: RoomId(9),
+            incident: id("test:fire"),
+        })
+        .unwrap();
+        assert_eq!(
+            incident_max_health(sim.state(), sim.registry(), RoomId(9)),
+            Some(units(120))
+        );
+        // Raiders: 150 × 1 module of the entrance; the door: door_health 300.
+        sim.apply(Command::TestStartIncident {
+            room: RoomId(1),
+            incident: id("test:raiders"),
+        })
+        .unwrap();
+        assert_eq!(
+            incident_max_health(sim.state(), sim.registry(), RoomId(1)),
+            Some(units(150))
+        );
+        assert_eq!(door_max_health(sim.registry()), units(300));
+        assert_eq!(
+            incident_max_health(sim.state(), sim.registry(), RoomId(2)),
+            None
+        );
+    }
+
+    #[test]
+    fn collect_preview_gives_the_output_and_the_bonus_chance() {
+        let mut sim = with_generator();
+        for resident in [3, 4] {
+            let fortune = &mut sim
+                .state_mut()
+                .residents
+                .get_mut(&ResidentId(resident))
+                .unwrap()
+                .aptitudes;
+            fortune.insert(id("test:fortune"), 3);
+        }
+        assign(&mut sim, 3, 9);
+        assign(&mut sim, 4, 9);
+        // Level 1: 10 × 1 module; bonus 5; chance (3 + 3) × 100 / 2 = 300 bp.
+        let preview = collect_preview(sim.state(), sim.registry(), RoomId(9)).unwrap();
+        assert_eq!(preview.resource, id("test:power"));
+        assert_eq!(preview.amount, units(10));
+        assert_eq!(preview.bonus, units(5));
+        assert_eq!(preview.bonus_chance, Bp::from_bp(300));
+        assert_eq!(
+            collect_preview(sim.state(), sim.registry(), RoomId(1)),
+            None
+        );
+    }
+
+    #[test]
+    fn cycle_status_tells_why_a_cycle_is_paused() {
+        let mut sim = with_generator();
+        let status = |sim: &Simulation| cycle_status(sim.state(), sim.registry(), RoomId(9));
+        assert_eq!(status(&sim), Some(CycleStatus::NoResident));
+        assign(&mut sim, 3, 9);
+        assert_eq!(status(&sim), Some(CycleStatus::Running));
+        sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap().powered = false;
+        assert_eq!(status(&sim), Some(CycleStatus::Unpowered));
+        sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap().powered = true;
+        sim.apply(Command::TestStartIncident {
+            room: RoomId(9),
+            incident: id("test:fire"),
+        })
+        .unwrap();
+        assert_eq!(status(&sim), Some(CycleStatus::Incident));
+        sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap().state = RoomState::Ready;
+        assert_eq!(status(&sim), Some(CycleStatus::Ready));
+        assert_eq!(cycle_status(sim.state(), sim.registry(), RoomId(1)), None);
+        assert_eq!(CycleStatus::NoResident.name(), "no_resident");
+    }
+
+    #[test]
+    fn cycle_preview_counts_the_new_resident() {
+        let mut sim = with_generator();
+        for (resident, vigor) in [(3, 3), (4, 5)] {
+            let state = sim.state_mut();
+            let entry = state.residents.get_mut(&ResidentId(resident)).unwrap();
+            entry.aptitudes.insert(id("test:vigor"), vigor);
+            entry.morale = 50;
+        }
+        // Alone, resident 3: 30 000 × 100 / (100 + 3 × 10 × 7 500 / 10 000 = 22) = 24 591
+        // (rounded up).
+        let preview = |sim: &Simulation, resident| {
+            cycle_preview(sim.state(), sim.registry(), RoomId(9), ResidentId(resident))
+        };
+        assert_eq!(preview(&sim, 3), Some(Ms::from_millis(24_591)));
+        assign(&mut sim, 3, 9);
+        // Already in the room: counted once.
+        assert_eq!(preview(&sim, 3), Some(Ms::from_millis(24_591)));
+        // With resident 4: 30 000 × 100 / (100 + 8 × 10 × 7 500 / 10 000 = 60) = 18 750.
+        assert_eq!(preview(&sim, 4), Some(Ms::from_millis(18_750)));
+        assert_eq!(preview(&sim, 99), None);
+        assert_eq!(
+            cycle_preview(sim.state(), sim.registry(), RoomId(1), ResidentId(3)),
+            None
+        );
+    }
+
+    #[test]
+    fn registry_gives_the_pack_directory_and_the_texts_of_a_language() {
+        let registry = fixture_registry("test_minimal");
+        assert_eq!(registry.packs()[0].dir, "test");
+        let texts: Vec<(&str, &str)> = registry.texts("en").collect();
+        assert!(texts.contains(&("resource.food.name", "Food")));
+        assert!(texts.windows(2).all(|pair| pair[0].0 < pair[1].0));
+        assert_eq!(registry.texts("xx").count(), 0);
+    }
+}

@@ -116,7 +116,7 @@ impl Tracker {
         let incident_json = |id: &RoomId| {
             state
                 .incident(*id)
-                .map(|incident| snapshot::incident_to_json(*id, incident))
+                .map(|incident| snapshot::incident_to_json(state, registry, *id, incident))
         };
         insert(&mut out, "incidents", &incidents, incident_json, |id| id.0);
         let progress: Vec<Value> = state

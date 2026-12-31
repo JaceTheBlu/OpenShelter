@@ -1,7 +1,7 @@
 //! `BuildRoom`: builds a room of one module (GAME_RULES § 1.2 and § 1.4).
 
 use crate::data::Registry;
-use crate::data::defs::{RoomCategory, RoomDef};
+use crate::data::defs::RoomDef;
 use crate::error::CommandError;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, RoomId};
@@ -49,7 +49,7 @@ fn buildable_def<'a>(registry: &'a Registry, def: &ContentId) -> Result<&'a Room
     let Some(room) = registry.room(def) else {
         return Err(CommandError::UnknownRoomType { def: def.clone() });
     };
-    if room.category == RoomCategory::Entrance {
+    if queries::is_room_buildable(registry, def) == Some(false) {
         return Err(CommandError::NotBuildable { def: def.clone() });
     }
     Ok(room)

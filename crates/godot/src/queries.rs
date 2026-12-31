@@ -13,12 +13,12 @@ use openshelter_core::queries;
 use openshelter_core::units::Bp;
 use serde_json::{Map, Value};
 
-use crate::convert::units_to_json;
+use crate::convert::{ms_to_godot, units_to_json};
 use crate::session::BridgeError;
 use crate::snapshot::{optional, optional_units};
 
 /// Names of the queries, in the order of docs/ARCHITECTURE.md § 6.
-pub const QUERY_NAMES: [&str; 15] = [
+pub const QUERY_NAMES: [&str; 24] = [
     "build_cost",
     "is_room_unlocked",
     "elevator_cost",
@@ -34,10 +34,19 @@ pub const QUERY_NAMES: [&str; 15] = [
     "storage_capacity",
     "generator_distance",
     "text",
+    "is_room_buildable",
+    "room_build_options",
+    "elevator_build_options",
+    "resident_max_health",
+    "incident_max_health",
+    "collect_preview",
+    "cycle_status",
+    "cycle_preview",
+    "texts",
 ];
 
 /// Runs the query `name` with `args` (a JSON object). `state` is `None` when no game is
-/// running: only `elevator_cost` and `text` answer then.
+/// running: only `elevator_cost`, `text`, `texts` and `is_room_buildable` answer then.
 ///
 /// # Errors
 /// [`BridgeError::UnknownQuery`] for an unknown name, [`BridgeError::InvalidArgument`] if
@@ -61,6 +70,22 @@ pub fn run(
             expect(args, &["language", "key"])?;
             let text = registry.text(text_arg(args, "language")?, text_arg(args, "key")?);
             Ok(optional(text))
+        }
+        "texts" => {
+            expect(args, &["language"])?;
+            let texts = registry.texts(text_arg(args, "language")?);
+            Ok(Value::Object(
+                texts
+                    .map(|(key, text)| (key.to_owned(), Value::from(text)))
+                    .collect(),
+            ))
+        }
+        "is_room_buildable" => {
+            expect(args, &["def"])?;
+            Ok(optional(queries::is_room_buildable(
+                registry,
+                &id_arg(args, "def")?,
+            )))
         }
         _ if QUERY_NAMES.contains(&name) => {
             game_query(name, args, registry, state.ok_or(BridgeError::NoGame)?)
@@ -110,6 +135,31 @@ fn game_query(
             let resource = id_arg(args, "resource")?;
             Ok(optional_units(state.storage_capacity(&resource)))
         }
+        "room_build_options" => {
+            expect(args, &["def"])?;
+            let options = queries::room_build_options(state, registry, &id_arg(args, "def")?);
+            Ok(options.map_or(Value::Null, build_options_to_json))
+        }
+        "elevator_build_options" => {
+            expect(args, &[])?;
+            Ok(build_options_to_json(queries::elevator_build_options(
+                state, registry,
+            )))
+        }
+        "resident_max_health" => {
+            expect(args, &["resident"])?;
+            let resident = ResidentId(int_arg(args, "resident")?);
+            Ok(optional_units(queries::resident_max_health(
+                state, registry, resident,
+            )))
+        }
+        "cycle_preview" => {
+            expect(args, &["room", "resident"])?;
+            let room = RoomId(int_arg(args, "room")?);
+            let resident = ResidentId(int_arg(args, "resident")?);
+            let cycle = queries::cycle_preview(state, registry, room, resident);
+            Ok(cycle.map_or(Value::Null, |ms| Value::from(ms_to_godot(ms))))
+        }
         _ => room_query(name, args, registry, state),
     }
 }
@@ -133,12 +183,50 @@ fn room_query(
         }
         "rush_fail_percent" => optional(queries::rush_fail_percent(state, registry, room)),
         "generator_distance" => optional(state.generator_distance(room)),
+        "incident_max_health" => {
+            optional_units(queries::incident_max_health(state, registry, room))
+        }
+        "collect_preview" => queries::collect_preview(state, registry, room)
+            .map_or(Value::Null, |preview| collect_preview_to_json(&preview)),
+        "cycle_status" => {
+            optional(queries::cycle_status(state, registry, room).map(queries::CycleStatus::name))
+        }
         _ => {
             return Err(BridgeError::UnknownQuery {
                 name: name.to_owned(),
             });
         }
     })
+}
+
+/// Build options: `{"cost": float, "unlocked": bool, "affordable": bool, "cells": [cell]}`.
+fn build_options_to_json(options: queries::BuildOptions) -> Value {
+    let mut entry = Map::new();
+    entry.insert("cost".to_owned(), units_to_json(options.cost));
+    entry.insert("unlocked".to_owned(), Value::from(options.unlocked));
+    entry.insert("affordable".to_owned(), Value::from(options.affordable));
+    entry.insert(
+        "cells".to_owned(),
+        options.cells.into_iter().map(cell_to_json).collect(),
+    );
+    Value::Object(entry)
+}
+
+/// Next collection: `{"resource", "amount": float, "bonus": float, "bonus_chance": int}`.
+#[must_use]
+pub fn collect_preview_to_json(preview: &queries::CollectPreview) -> Value {
+    let mut entry = Map::new();
+    entry.insert(
+        "resource".to_owned(),
+        Value::from(preview.resource.as_str()),
+    );
+    entry.insert("amount".to_owned(), units_to_json(preview.amount));
+    entry.insert("bonus".to_owned(), units_to_json(preview.bonus));
+    entry.insert(
+        "bonus_chance".to_owned(),
+        Value::from(preview.bonus_chance.as_bp()),
+    );
+    Value::Object(entry)
 }
 
 /// A cell: `{"column", "floor"}`.
@@ -332,15 +420,88 @@ mod tests {
     }
 
     #[test]
+    fn display_queries_without_a_game() {
+        let sim = fixture_sim("test_minimal");
+        let registry = sim.registry();
+        let texts = run("texts", &json!({"language": "en"}), registry, None).unwrap();
+        assert_eq!(texts["resource.food.name"], json!("Food"));
+        let args = json!({"def": "test:entrance"});
+        assert_eq!(
+            run("is_room_buildable", &args, registry, None).unwrap(),
+            json!(false)
+        );
+        let args = json!({"def": "test:nothing"});
+        assert_eq!(
+            run("is_room_buildable", &args, registry, None).unwrap(),
+            json!(null)
+        );
+    }
+
+    #[test]
+    fn build_options_queries() {
+        let sim = fixture_sim("test_minimal");
+        // A generator costs 100 of the 1 000 cells; only right of the first elevator.
+        assert_eq!(
+            ask(
+                &sim,
+                "room_build_options",
+                &json!({"def": "test:generator"})
+            ),
+            json!({"cost": 100.0, "unlocked": true, "affordable": true,
+                   "cells": [{"column": 4, "floor": 0}]})
+        );
+        assert_eq!(
+            ask(&sim, "room_build_options", &json!({"def": "test:nothing"})),
+            json!(null)
+        );
+        let elevator = ask(&sim, "elevator_build_options", &json!({}));
+        assert_eq!(elevator["cost"], json!(50.0));
+        assert_eq!(elevator["cells"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn bar_and_preview_queries() {
+        let mut sim = with_generator();
+        sim.apply(Command::AssignResident {
+            resident: openshelter_core::ids::ResidentId(3),
+            room: Some(RoomId(9)),
+        })
+        .unwrap();
+        // base_max_health 100, no radiation.
+        let resident = json!({"resident": 3});
+        assert_eq!(ask(&sim, "resident_max_health", &resident), json!(100.0));
+        let room = json!({"room": 9});
+        assert_eq!(ask(&sim, "incident_max_health", &room), json!(null));
+        assert_eq!(ask(&sim, "cycle_status", &room), json!("running"));
+        assert_eq!(ask(&sim, "cycle_status", &json!({"room": 1})), json!(null));
+        let preview = ask(&sim, "collect_preview", &room);
+        assert_eq!(preview["resource"], json!("test:power"));
+        assert_eq!(preview["amount"], json!(10.0));
+        assert_eq!(preview["bonus"], json!(5.0));
+        let cycle = ask(&sim, "cycle_preview", &json!({"room": 9, "resident": 3}));
+        assert!(cycle.as_u64().unwrap() <= 30_000);
+        let none = ask(&sim, "cycle_preview", &json!({"room": 1, "resident": 3}));
+        assert_eq!(none, json!(null));
+    }
+
+    #[test]
     fn every_listed_query_answers() {
         let sim = with_generator();
         for name in QUERY_NAMES {
             let args = match name {
-                "elevator_cost" | "room_placements" | "elevator_placements" => json!({}),
-                "build_cost" | "is_room_unlocked" => json!({"def": "test:generator"}),
+                "elevator_cost"
+                | "room_placements"
+                | "elevator_placements"
+                | "elevator_build_options" => json!({}),
+                "build_cost" | "is_room_unlocked" | "is_room_buildable" | "room_build_options" => {
+                    json!({"def": "test:generator"})
+                }
                 "effective_aptitude" => json!({"resident": 3, "aptitude": "test:vigor"}),
                 "storage_capacity" => json!({"resource": "test:food"}),
                 "text" => json!({"language": "en", "key": "resource.food.name"}),
+                "texts" => json!({"language": "en"}),
+                "resident_max_health" => json!({"resident": 3}),
+                "cycle_preview" => json!({"room": 9, "resident": 3}),
                 _ => json!({"room": 9}),
             };
             assert!(

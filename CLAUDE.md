@@ -140,14 +140,14 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
-- **Dernière tâche terminée :** T1.17 — Pont : méthodes complètes et instantané incrémental
+- **Dernière tâche terminée :** T1.17b — Requêtes manquantes pour l'interface
 - **Prochaine tâche :** T1.18 — Vue de l'abri (rendu des salles)
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
   - le pont (`crates/godot`) : `session.rs`, `snapshot.rs`, `tracker.rs`, `queries.rs` et `definitions.rs` sont testés par `cargo test`, `bridge.rs` et la partie `Variant` de `convert.rs` seulement par GUT (`./tools/test_godot.sh`, qui exige Godot : variable `GODOT` ou `godot` dans le `PATH`) ; chaque méthode du pont a un test GUT (`godot/tests/test_bridge_methods.gd`) ; les tests Rust du pont activent `test-support` (dépendance de développement), la bibliothèque chargée par Godot non (pas de commande `test_*` dans les tests GUT) ;
   - nouvelle variante de `Command` ou de `SimEvent` : l'ajouter aux tests de conversion de `crates/godot/src/convert.rs` (les `match` exhaustifs `command_type` et `event_type` ne compilent plus sinon) ;
-  - formats des `Dictionary` du pont (instantané, détail de salle, requêtes, définitions) : `docs/ARCHITECTURE.md` § 6 ; toute nouvelle donnée de l'instantané y est documentée ; une requête dont l'UI a besoin est d'abord une fonction du core (`queries.rs`), puis un nom de `query` (liste « Manques pour l'interface » au même endroit) ;
+  - formats des `Dictionary` du pont (instantané, détail de salle, requêtes, définitions) : `docs/ARCHITECTURE.md` § 6 ; toute nouvelle donnée de l'instantané y est documentée ; une requête dont l'UI a besoin est d'abord une fonction du core (`queries.rs`, ou `queries/display.rs` si elle ne sert qu'à l'affichage), puis un nom de `query` ou un champ de l'instantané ; la liste « Manques pour l'interface » de T1.17 est couverte depuis T1.17b ;
   - `main.gd` appelle `get_snapshot()` au début de la partie puis `get_changes()` à chaque frame (signaux `GameEvents.snapshot_received` et `changes_received`) ; il charge `res://../packs` (dossier du dépôt), le chemin des packs d'un jeu exporté reste à décider (T1.28 et suivantes) ;
   - textes de l'interface dans `godot/localization/ui.csv` ; les fichiers `.translation` générés à côté sont versionnés (relancer l'import de Godot après une modification) ;
   - `godot/addons/gut/` est gardé tel que publié : exclu de gdformat et gdlint, warnings GDScript des addons ignorés par Godot ;

@@ -176,8 +176,13 @@ pub(crate) fn convert_manifest(
             depends_on.push(PackDependency { id, min_version });
         }
     }
+    let dir = manifest
+        .file
+        .rsplit_once('/')
+        .map_or_else(String::new, |(dir, _)| dir.to_owned());
     let pack = PackDef {
         id: raw.id.clone(),
+        dir,
         version: pack_version?,
         name_key: raw.name_key.clone(),
         description_key: raw.description_key.clone(),

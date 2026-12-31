@@ -275,6 +275,8 @@ Les calculs dont l'UI a besoin (coût d'une construction, emplacements valides, 
 
 `queries.rs` (fonctions publiques sur `&GameState` et `&Registry`) : `build_cost(state, registry, def)` (coût de la prochaine salle du type, § 1.4), `elevator_cost(registry)`, `upgrade_cost(state, registry, room)` (coût du niveau suivant × modules, `None` au niveau 3), `destroy_refund(state, registry, room)`, `effective_aptitude(state, registry, resident, aptitude)`, `room_capacity(state, registry, room)`, `rush_heat(state, registry, room)` (accélérations de moins de `rush_heat_window`), `rush_fail_chance(state, registry, room) -> Option<Bp>` et `rush_fail_percent` (risque arrondi au pourcent le plus proche, moitié vers le haut, pour l'affichage), `is_room_unlocked(state, registry, def)` (§ 7), `room_placements(state)` et `elevator_placements(state)` (cellules où une salle d'un module, par sa cellule de gauche, ou un monte-charge peut être placé selon les règles de placement de § 1.2 ; le coût et le déblocage ne sont pas vérifiés, l'UI les affiche à part). Les commandes utilisent les mêmes fonctions de placement (une règle à un seul endroit).
 
+`queries/display.rs` (T1.17b, requêtes qui ne servent qu'à l'affichage, réexportées par `queries`) : `is_room_buildable(registry, def)` (tout type sauf le sas, aussi utilisé par `BuildRoom`), `room_build_options(state, registry, def)` et `elevator_build_options(state, registry)` (`BuildOptions { cost, unlocked, affordable, cells }` : `cells` = cellules où la commande serait acceptée maintenant, par `validate` de la commande), `resident_max_health` (`base_max_health − radiation`, `systems::health::effective_max_health`), `incident_max_health` (`health × modules` de la salle, du sas pour les pillards, `systems::incidents::start_health`), `door_max_health` (`rules.door_health`), `collect_preview` (`CollectPreview { resource, amount, bonus, bonus_chance }`, `collect::bonus_chance`), `cycle_status` (`CycleStatus` : `running`, `ready`, `no_resident`, `unpowered`, `incident`, par `systems::production::pause`, dans cet ordre), `cycle_preview(state, registry, room, resident)` (durée du cycle si le résident rejoignait la salle, `production::cycle_with`, capacité non vérifiée).
+
 Fusion (`commands/merge.rs`, § 1.3) : après une construction ou une amélioration, la salle fusionne avec sa voisine de gauche, puis avec celle de droite, si elles ont le même type, le même niveau, un type `mergeable` et 3 modules au plus ensemble. La salle d'identifiant le plus petit (la plus ancienne) est conservée : elle prend la colonne de gauche, la somme des modules et les résidents des deux ; l'autre disparaît (voir Q-008).
 
 Destruction (`commands/destroy_room.rs`) : la connexité est vérifiée par un parcours en largeur des occupants de la grille depuis le sas, sans la salle à détruire. Une salle est reliée à ce qui la touche sur son étage ; un monte-charge aussi aux monte-charges juste au-dessus et au-dessous (pas à une salle qui couvre sa colonne à l'étage voisin). Remboursement : `refund_percent` × coût actuel d'un module du type × modules, arrondi à l'unité inférieure (Q-009).
@@ -317,7 +319,7 @@ Toutes les erreurs sont **collectées** (`Vec<DataError>` avec fichier, chemin d
 
 Point d'entrée : `data::load_packs(&Path) -> Result<LoadedPacks, Vec<DataError>>`. `LoadedPacks` contient le `Registry` et les avertissements (`Vec<DataWarning>`, traductions manquantes hors `en`). `DataError { file, field, kind }` : `file` est relatif au dossier des packs (séparateurs `/`), `field` est le chemin du champ (`-` pour le fichier entier), `kind` est un `DataErrorKind` (une variante par règle de `docs/DATA_FORMAT.md` § 11).
 
-`Registry` (immuable, construit seulement par le chargeur) : `packs()` (ordre de chargement), `rules()`, `resource(&id)` / `resources()`, `aptitude(&id)` / `aptitudes()`, `aptitude_bounds()`, `room(&id)` / `rooms()`, `incident(&id)` / `incidents()`, `names()`, `text(langue, clé)` (repli sur `en`), `languages()`. Les itérations suivent l'ordre des identifiants. Les définitions (`defs.rs`) gardent les chemins d'assets relatifs à leur pack ; les tableaux « par niveau » sont des `ByLevel<T>` lus par `get(niveau)` (1 à 3).
+`Registry` (immuable, construit seulement par le chargeur) : `packs()` (ordre de chargement ; `PackDef::dir` est le dossier du pack relatif au dossier des packs, d'où partent ses chemins d'assets), `rules()`, `resource(&id)` / `resources()`, `aptitude(&id)` / `aptitudes()`, `aptitude_bounds()`, `room(&id)` / `rooms()`, `incident(&id)` / `incidents()`, `names()`, `text(langue, clé)` (repli sur `en`), `texts(langue)` (tous les textes d'une langue, sans repli, par clé), `languages()`. Les itérations suivent l'ordre des identifiants. Les définitions (`defs.rs`) gardent les chemins d'assets relatifs à leur pack ; les tableaux « par niveau » sont des `ByLevel<T>` lus par `get(niveau)` (1 à 3).
 
 Conversions : unités → `Milli` (× 1 000), secondes → `Ms`, heures (`max_offline_hours`) → `Ms`, pourcentages (`refund_percent`) → `Bp` (× 100), fractions → `Bp`. Santé, dégâts et radiation sont en milli-points (`Milli`).
 
@@ -399,22 +401,27 @@ Conventions des valeurs : quantités (stocks, coûts, santé, radiation, dégât
 }
 Salle      = {"id", "def", "floor", "column" (colonne de gauche), "modules", "width" (colonnes),
               "level", "state" ("idle" | "producing" | "ready"), "powered" (false : désactivée
-              par une pénurie), "residents": [int], "capacity": int | null, "incident": "<type>" | null}
+              par une pénurie), "residents": [int], "capacity": int | null, "incident": "<type>" | null,
+              "cycle_status": "running" | "ready" | "no_resident" | "unpowered" | "incident" | null
+              (null sans production, queries::cycle_status)}
 MonteCharge = {"id", "floor", "column"}
 Résident   = {"id", "first_name", "last_name", "sex" ("female" | "male"), "level", "xp",
-              "morale" (0-100), "health": float, "radiation": float, "room": int | null (sas),
+              "morale" (0-100), "health": float, "radiation": float, "max_health": float
+              (base_max_health − radiation), "room": int | null (sas),
               "aptitudes": {"<aptitude>": int} (valeurs effectives), "base_aptitudes": {"<aptitude>": int}}
 Incident   = {"room", "def", "origin" ("random" | "rush" | "raid"), "health": float,
-              "started_ms", "spread": bool, "at_door": bool (pillards devant la porte),
-              "raid": null | {"door": float (santé de la porte), "inside": bool, "visited": [int]}}
+              "max_health": float (santé au départ), "started_ms", "spread": bool,
+              "at_door": bool (pillards devant la porte),
+              "raid": null | {"door": float (santé de la porte), "door_max": float,
+                              "inside": bool, "visited": [int]}}
 ```
 
 - `get_snapshot()` renvoie tout (listes `removed_*` vides) ; à appeler au début d'une partie ou après un chargement. `get_changes()` ne renvoie, dans `rooms`, `elevators`, `residents` et `incidents`, que les entités nouvelles ou changées depuis le dernier appel de l'une des deux méthodes, et dans `removed_*` celles qui ont disparu ; les champs d'en-tête et `progress` sont toujours complets (taille fixe ou proportionnelle aux salles en production). Une nouvelle partie, un chargement de sauvegarde ou de packs remettent le suivi à zéro : le `get_changes()` suivant renvoie tout.
 - Le suivi (`tracker.rs`) garde la dernière valeur envoyée de chaque entité et la compare aux valeurs du core avant toute conversion : une entité inchangée ne coûte aucune allocation. La progression du cycle n'entre pas dans la comparaison des salles (elle change à chaque pas) : elle est envoyée dans `progress`. Un résident change dès que sa santé, son moral, son expérience ou sa salle change ; un incident dès que sa santé (ou celle de la porte) change.
 
-**Détail d'une salle** (`get_room(id)`) : les champs de `Salle`, plus `"elapsed_ms"`, `"cycle_ms"` (`null` hors production), `"upgrade_cost": float | null` (`null` au niveau 3), `"destroy_refund": float | null`, `"rush_heat": int`, `"rush_fail_percent": int | null` (`null` sans production), `"generator_distance": int | null` (`null` sans générateur atteignable), `"incident_detail": Incident | null`.
+**Détail d'une salle** (`get_room(id)`) : les champs de `Salle`, plus `"elapsed_ms"`, `"cycle_ms"` (`null` hors production), `"upgrade_cost": float | null` (`null` au niveau 3), `"destroy_refund": float | null`, `"rush_heat": int`, `"rush_fail_percent": int | null` (`null` sans production), `"generator_distance": int | null` (`null` sans générateur atteignable), `"incident_detail": Incident | null`, `"collect": {"resource", "amount": float, "bonus": float, "bonus_chance": int} | null` (prochaine collecte, `null` sans production).
 
-**Requêtes** (`query(name, args)`) : renvoie `{"ok": true, "value": …}` ou `{"ok": false, "error": "<code>"}`. Arguments exacts (manquant, en trop ou de mauvais type : `invalid_argument`) ; une valeur que le core ne connaît pas (salle inconnue…) donne `"value": null`. `elevator_cost` et `text` n'ont besoin que des packs ; les autres d'une partie (`no_game`).
+**Requêtes** (`query(name, args)`) : renvoie `{"ok": true, "value": …}` ou `{"ok": false, "error": "<code>"}`. Arguments exacts (manquant, en trop ou de mauvais type : `invalid_argument`) ; une valeur que le core ne connaît pas (salle inconnue…) donne `"value": null`. `elevator_cost`, `text`, `texts` et `is_room_buildable` n'ont besoin que des packs ; les autres d'une partie (`no_game`).
 
 | Nom | Arguments | Valeur (fonction du core) |
 |---|---|---|
@@ -433,18 +440,19 @@ Incident   = {"room", "def", "origin" ("random" | "rush" | "raid"), "health": fl
 | `storage_capacity` | `resource` | `float \| null` (`null` : illimitée, `GameState::storage_capacity`) |
 | `generator_distance` | `room` | `int \| null` (`GameState::generator_distance`) |
 | `text` | `language`, `key` | `String \| null` (`Registry::text`, repli sur `en`) |
+| `texts` | `language` | `{"<clé>": String}` (`Registry::texts`, sans repli ; vide pour une langue inconnue) |
+| `is_room_buildable` | `def` | `bool \| null` (`queries::is_room_buildable`) |
+| `room_build_options` | `def` | `{"cost": float, "unlocked": bool, "affordable": bool, "cells": [{"column", "floor"}]} \| null` (`queries::room_build_options`) |
+| `elevator_build_options` | — | même forme (`queries::elevator_build_options`) |
+| `resident_max_health` | `resident` | `float \| null` (`queries::resident_max_health`) |
+| `incident_max_health` | `room` | `float \| null` (`queries::incident_max_health`) |
+| `collect_preview` | `room` | `{"resource", "amount", "bonus", "bonus_chance"} \| null` (`queries::collect_preview`) |
+| `cycle_status` | `room` | `String \| null` (`queries::cycle_status`) |
+| `cycle_preview` | `room`, `resident` | `int` en millisecondes `\| null` (`queries::cycle_preview`) |
 
-**Définitions** (`get_definitions()`) : `{"packs": [{"id", "version", "name_key", "description_key"}], "rules": {"currency", "food_resource", "water_resource", "power_resource", "fortune_aptitude", "base_max_health", "elevator_cost", "max_offline_ms", "grid_columns", "grid_floors", "module_columns", "max_modules", "max_level"}, "resources": [{"id", "pack", "name_key", "icon", "base_capacity": float | null, "shown_in_hud"}], "aptitudes": [{"id", "pack", "name_key", "short_key", "icon"}], "aptitude_bounds": {"base_min", "base_max", "bonus_max"} | null, "rooms": [TypeDeSalle], "incidents": [TypeDIncident], "languages": [String]}`. Un type de salle reprend les champs de `docs/DATA_FORMAT.md` (`category` en texte, tableaux par niveau en listes de 3 valeurs, `base_cycle_ms` en millisecondes, `sprites` : liste par niveau d'une liste par largeur), un type d'incident aussi (`spread_after_ms`, `move_after_ms`). Les chemins d'assets restent relatifs à leur pack (`pack` = préfixe de l'identifiant).
+**Définitions** (`get_definitions()`) : `{"packs": [{"id", "dir", "version", "name_key", "description_key"}], "rules": {"currency", "food_resource", "water_resource", "power_resource", "fortune_aptitude", "base_max_health", "elevator_cost", "door_health", "max_offline_ms", "grid_columns", "grid_floors", "module_columns", "max_modules", "max_level"}, "resources": [{"id", "pack", "name_key", "icon", "base_capacity": float | null, "shown_in_hud"}], "aptitudes": [{"id", "pack", "name_key", "short_key", "icon"}], "aptitude_bounds": {"base_min", "base_max", "bonus_max"} | null, "rooms": [TypeDeSalle], "incidents": [TypeDIncident], "languages": [String]}`. Un type de salle reprend les champs de `docs/DATA_FORMAT.md` (`category` en texte, `buildable` : `queries::is_room_buildable`, tableaux par niveau en listes de 3 valeurs, `base_cycle_ms` en millisecondes, `sprites` : liste par niveau d'une liste par largeur), un type d'incident aussi (`spread_after_ms`, `move_after_ms`). Les chemins d'assets restent relatifs à leur pack (`pack` = préfixe de l'identifiant).
 
-**Manques pour l'interface** (aucune fonction du core, donc rien dans le pont ; à ajouter au core avant les tâches d'interface qui en ont besoin) :
-- type de salle constructible par le joueur (le sas ne l'est pas, `not_buildable`) : aujourd'hui l'UI ne peut que lire `category` ;
-- emplacements valides pour un type donné (largeur, coût et déblocage compris) : `room_placements` ne vérifie que le placement d'un module ;
-- santé maximale d'un résident (`base_max_health − radiation`, § 3.5) et santé maximale d'un incident (`health × modules`), pour les barres ;
-- quantité produite à la prochaine collecte (`output(niveau) × modules`) et chance de piles bonus ;
-- cycle qui avance ou en pause (sans résident, salle désactivée, incident qui bloque la production) ;
-- durée de cycle prévue avant affectation (aperçu de l'effet d'un résident sur une salle) ;
-- dossier d'un pack sur le disque pour ses assets (le `Registry` ne garde pas le dossier ; par convention il porte l'identifiant du pack) ;
-- liste des clés de texte d'une langue (seule la lecture clé par clé existe, requête `text`).
+**Manques pour l'interface** : la liste établie en T1.17 (salle constructible, emplacements valides avec coût et déblocage, santé maximale d'un résident et d'un incident, production à la collecte et chance de bonus, cycle en pause, durée de cycle prévue, dossier du pack, clés de texte) est couverte depuis T1.17b (requêtes ci-dessus, `PackDef::dir`, champs ajoutés à l'instantané et aux définitions). Toute nouvelle donnée calculée dont l'UI a besoin suit le même chemin : fonction du core, puis requête ou champ du pont.
 
 ## 7. L'affichage (`godot/`)
 - `main.gd` possède le `SimulationBridge`. Il est le seul à l'appeler ; il diffuse les événements par un bus de signaux (`game_events.gd`, autoload).

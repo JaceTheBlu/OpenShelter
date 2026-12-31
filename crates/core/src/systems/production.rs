@@ -8,7 +8,7 @@ use crate::constants::MIN_CYCLE;
 use crate::data::Registry;
 use crate::data::defs::ProductionDef;
 use crate::events::SimEvent;
-use crate::ids::RoomId;
+use crate::ids::{ResidentId, RoomId};
 use crate::model::{Room, RoomState};
 use crate::state::GameState;
 use crate::systems::TickContext;
@@ -72,13 +72,35 @@ fn collect_offline(ctx: &mut TickContext<'_>, room: RoomId, mut elapsed: Ms, mut
 /// production (§ 6.2). `None` otherwise (the cycle is paused).
 fn running_cycle(state: &GameState, registry: &Registry, room: RoomId) -> Option<Ms> {
     let instance = state.room(room)?;
-    if instance.residents().is_empty()
-        || !instance.is_powered()
-        || is_blocked_by_incident(state, registry, room)
-    {
+    if pause(state, registry, instance).is_some() {
         return None;
     }
     current_cycle(state, registry, instance)
+}
+
+/// Why the cycle of a room does not advance (GAME_RULES § 2.4, § 4.1 and § 6.2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Pause {
+    /// No resident in the room.
+    NoResident,
+    /// Disabled by a power shortage.
+    Unpowered,
+    /// An incident that blocks the production is in progress.
+    Incident,
+}
+
+/// Why the cycle of `room` is paused, checked in this order: no resident, disabled, incident
+/// that blocks the production. `None` if nothing pauses it.
+pub(crate) fn pause(state: &GameState, registry: &Registry, room: &Room) -> Option<Pause> {
+    if room.residents().is_empty() {
+        Some(Pause::NoResident)
+    } else if !room.is_powered() {
+        Some(Pause::Unpowered)
+    } else if is_blocked_by_incident(state, registry, room.id()) {
+        Some(Pause::Incident)
+    } else {
+        None
+    }
 }
 
 /// True if an incident in progress in `room` pauses its production (`blocks_production`,
@@ -93,6 +115,17 @@ pub(crate) fn is_blocked_by_incident(state: &GameState, registry: &Registry, roo
 /// Duration of a cycle of `room` with its current residents (GAME_RULES § 4.1);
 /// `None` for a room without production.
 pub(crate) fn current_cycle(state: &GameState, registry: &Registry, room: &Room) -> Option<Ms> {
+    cycle_with(state, registry, room, room.residents().iter().copied())
+}
+
+/// Duration of a cycle of `room` if `residents` worked in it (GAME_RULES § 4.1); `None`
+/// for a room without production. Unknown residents are ignored.
+pub(crate) fn cycle_with(
+    state: &GameState,
+    registry: &Registry,
+    room: &Room,
+    residents: impl Iterator<Item = ResidentId>,
+) -> Option<Ms> {
     let def = registry.room(room.def())?;
     let production = def.production.as_ref()?;
     let base = *production.base_cycle.get(room.level())?;
@@ -100,7 +133,7 @@ pub(crate) fn current_cycle(state: &GameState, registry: &Registry, room: &Room)
     let mut aptitude_sum: u64 = 0;
     let mut morale_sum: u64 = 0;
     let mut present: u64 = 0;
-    for resident in room.residents().iter().filter_map(|id| state.resident(*id)) {
+    for resident in residents.filter_map(|id| state.resident(id)) {
         if let (Some(aptitude), Some(bounds)) = (&def.aptitude, bounds) {
             let value = resident.effective_aptitude(aptitude, bounds);
             aptitude_sum = aptitude_sum.saturating_add(u64::from(value));
@@ -148,7 +181,7 @@ fn rescale(elapsed: Ms, old: Ms, new: Ms) -> Ms {
 mod tests {
     use super::*;
     use crate::Command;
-    use crate::ids::{ContentId, ResidentId};
+    use crate::ids::ContentId;
     use crate::simulation::Simulation;
     use crate::test_support::{fixture_sim, id};
 

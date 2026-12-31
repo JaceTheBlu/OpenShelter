@@ -87,8 +87,13 @@ fn apply(registry: &Registry, resident: &mut Resident, changes: &Changes, regene
     if regenerates {
         health += changes.regeneration;
     }
-    let effective_max = (max_health - resident.radiation).max(Milli::ZERO);
-    resident.health = health.clamp(Milli::ZERO, effective_max);
+    resident.health = health.clamp(Milli::ZERO, effective_max_health(registry, resident));
+}
+
+/// Effective maximum health of `resident` (GAME_RULES § 3.5): `max_health − radiation`,
+/// at least 0.
+pub(crate) fn effective_max_health(registry: &Registry, resident: &Resident) -> Milli {
+    (max_health(registry) - resident.radiation).max(Milli::ZERO)
 }
 
 /// Maximum health of a resident (GAME_RULES § 3.5): `base_max_health` in phase 1 (the gains

@@ -11,7 +11,7 @@ use openshelter_core::data::Registry;
 use openshelter_core::ids::{ContentId, RoomId};
 use openshelter_core::model::{Elevator, Incident, Resident, Room, RoomState};
 use openshelter_core::offline::OfflineReport;
-use openshelter_core::queries;
+use openshelter_core::queries::{self, CycleStatus};
 use openshelter_core::units::Milli;
 use serde_json::{Map, Value};
 
@@ -59,7 +59,7 @@ pub fn header(state: &GameState, registry: &Registry) -> Map<String, Value> {
 }
 
 /// A room: `{"id", "def", "floor", "column", "modules", "width", "level", "state",
-/// "powered", "residents", "capacity", "incident"}`.
+/// "powered", "residents", "capacity", "incident", "cycle_status"}`.
 #[must_use]
 pub fn room_to_json(state: &GameState, registry: &Registry, room: &Room) -> Value {
     let residents: Vec<Value> = room
@@ -89,6 +89,10 @@ pub fn room_to_json(state: &GameState, registry: &Registry, room: &Room) -> Valu
         optional(queries::room_capacity(state, registry, room.id())),
     );
     entry.insert("incident".to_owned(), incident);
+    entry.insert(
+        "cycle_status".to_owned(),
+        optional(queries::cycle_status(state, registry, room.id()).map(CycleStatus::name)),
+    );
     Value::Object(entry)
 }
 
@@ -108,8 +112,8 @@ pub fn progress_to_json(room: &Room) -> Option<Value> {
 
 /// Detail of a room for its panel: the fields of [`room_to_json`], plus `"elapsed_ms"`,
 /// `"cycle_ms"`, `"upgrade_cost"`, `"destroy_refund"`, `"rush_heat"`,
-/// `"rush_fail_percent"`, `"generator_distance"` and `"incident_detail"`. `None` for an
-/// unknown room.
+/// `"rush_fail_percent"`, `"generator_distance"`, `"incident_detail"` and `"collect"`
+/// (next collection, `null` without production). `None` for an unknown room.
 #[must_use]
 pub fn room_detail(state: &GameState, registry: &Registry, id: RoomId) -> Option<Value> {
     let room = state.room(id)?;
@@ -147,15 +151,21 @@ pub fn room_detail(state: &GameState, registry: &Registry, id: RoomId) -> Option
     );
     entry.insert(
         "incident_detail".to_owned(),
-        state
-            .incident(id)
-            .map_or(Value::Null, |incident| incident_to_json(id, incident)),
+        state.incident(id).map_or(Value::Null, |incident| {
+            incident_to_json(state, registry, id, incident)
+        }),
+    );
+    entry.insert(
+        "collect".to_owned(),
+        queries::collect_preview(state, registry, id).map_or(Value::Null, |preview| {
+            crate::queries::collect_preview_to_json(&preview)
+        }),
     );
     Some(Value::Object(entry))
 }
 
 /// A resident: `{"id", "first_name", "last_name", "sex", "level", "xp", "morale",
-/// "health", "radiation", "room", "aptitudes", "base_aptitudes"}`; `aptitudes` holds the
+/// "health", "radiation", "max_health", "room", "aptitudes", "base_aptitudes"}`; `aptitudes` holds the
 /// effective values (`queries::effective_aptitude`), `base_aptitudes` the base values.
 #[must_use]
 pub fn resident_to_json(state: &GameState, registry: &Registry, resident: &Resident) -> Value {
@@ -181,6 +191,10 @@ pub fn resident_to_json(state: &GameState, registry: &Registry, resident: &Resid
     entry.insert("health".to_owned(), units_to_json(resident.health()));
     entry.insert("radiation".to_owned(), units_to_json(resident.radiation()));
     entry.insert(
+        "max_health".to_owned(),
+        optional_units(queries::resident_max_health(state, registry, resident.id())),
+    );
+    entry.insert(
         "room".to_owned(),
         resident
             .room()
@@ -191,14 +205,24 @@ pub fn resident_to_json(state: &GameState, registry: &Registry, resident: &Resid
     Value::Object(entry)
 }
 
-/// The incident of `room`: `{"room", "def", "origin", "health", "started_ms", "spread",
-/// "at_door", "raid"}`; `raid` is `null`, or `{"door", "inside", "visited"}` for raiders.
+/// The incident of `room`: `{"room", "def", "origin", "health", "max_health",
+/// "started_ms", "spread", "at_door", "raid"}`; `raid` is `null`, or `{"door",
+/// "door_max", "inside", "visited"}` for raiders.
 #[must_use]
-pub fn incident_to_json(room: RoomId, incident: &Incident) -> Value {
+pub fn incident_to_json(
+    state: &GameState,
+    registry: &Registry,
+    room: RoomId,
+    incident: &Incident,
+) -> Value {
     let raid = incident.raid().map_or(Value::Null, |raid| {
         let visited: Vec<Value> = raid.visited().iter().map(|r| Value::from(r.0)).collect();
         let mut entry = Map::new();
         entry.insert("door".to_owned(), units_to_json(raid.door()));
+        entry.insert(
+            "door_max".to_owned(),
+            units_to_json(queries::door_max_health(registry)),
+        );
         entry.insert("inside".to_owned(), Value::from(raid.is_inside()));
         entry.insert("visited".to_owned(), Value::Array(visited));
         Value::Object(entry)
@@ -211,6 +235,10 @@ pub fn incident_to_json(room: RoomId, incident: &Incident) -> Value {
         serde_json::to_value(incident.origin()).unwrap_or(Value::Null),
     );
     entry.insert("health".to_owned(), units_to_json(incident.health()));
+    entry.insert(
+        "max_health".to_owned(),
+        optional_units(queries::incident_max_health(state, registry, room)),
+    );
     entry.insert(
         "started_ms".to_owned(),
         Value::from(ms_to_godot(incident.started())),
@@ -340,7 +368,7 @@ mod tests {
             json!({
                 "id": 1, "def": "test:entrance", "floor": 0, "column": 0, "modules": 1,
                 "width": 3, "level": 1, "state": "idle", "powered": true, "residents": [3],
-                "capacity": 2, "incident": null
+                "capacity": 2, "incident": null, "cycle_status": null
             })
         );
     }
@@ -367,6 +395,11 @@ mod tests {
         assert_eq!(detail["elapsed_ms"], json!(null));
         assert_eq!(detail["cycle_ms"], json!(null));
         assert_eq!(detail["incident_detail"], json!(null));
+        assert_eq!(detail["cycle_status"], json!("no_resident"));
+        assert_eq!(
+            detail["collect"],
+            json!({"resource": "test:power", "amount": 10.0, "bonus": 5.0, "bonus_chance": 0})
+        );
         assert_eq!(room_detail(sim.state(), sim.registry(), RoomId(99)), None);
     }
 
@@ -388,6 +421,7 @@ mod tests {
         assert_eq!(entry["morale"], json!(50));
         assert_eq!(entry["health"], json!(100.0));
         assert_eq!(entry["radiation"], json!(0.0));
+        assert_eq!(entry["max_health"], json!(100.0));
         assert_eq!(entry["room"], json!(null));
         let vigor = id("test:vigor");
         let base = resident.base_aptitude(&vigor);
@@ -401,19 +435,31 @@ mod tests {
     fn raiders_and_room_incidents_are_described() {
         let sim = saved_sim();
         let state = sim.state();
+        let registry = sim.registry();
         assert_eq!(
-            incident_to_json(RoomId(1), state.incident(RoomId(1)).unwrap()),
+            incident_to_json(
+                state,
+                registry,
+                RoomId(1),
+                state.incident(RoomId(1)).unwrap()
+            ),
             json!({
                 "room": 1, "def": "test:raiders", "origin": "raid", "health": 150.0,
-                "started_ms": 300_000, "spread": false, "at_door": true,
-                "raid": {"door": 264.0, "inside": false, "visited": [1]}
+                "max_health": 150.0, "started_ms": 300_000, "spread": false, "at_door": true,
+                "raid": {"door": 264.0, "door_max": 300.0, "inside": false, "visited": [1]}
             })
         );
         assert_eq!(
-            incident_to_json(RoomId(10), state.incident(RoomId(10)).unwrap()),
+            incident_to_json(
+                state,
+                registry,
+                RoomId(10),
+                state.incident(RoomId(10)).unwrap()
+            ),
             json!({
                 "room": 10, "def": "test:rats", "origin": "rush", "health": 64.4,
-                "started_ms": 300_000, "spread": false, "at_door": false, "raid": null
+                "max_health": 80.0, "started_ms": 300_000, "spread": false, "at_door": false,
+                "raid": null
             })
         );
     }

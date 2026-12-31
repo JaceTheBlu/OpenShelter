@@ -75,6 +75,9 @@ impl fmt::Display for PackVersion {
 pub struct PackDef {
     /// Identifier.
     pub id: String,
+    /// Directory of the pack, relative to the packs directory (its asset paths are relative
+    /// to it). By convention it is the identifier, but nothing requires it.
+    pub dir: String,
     /// Version.
     pub version: PackVersion,
     /// Localization key of the name.

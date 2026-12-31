@@ -141,7 +141,8 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.15 | Sauvegarde et chargement | T1.13, T1.14 | done |
 | T1.16 | Progression hors ligne | T1.15 | done |
 | T1.17 | Pont : méthodes complètes et instantané incrémental | T1.16, T0.11 | done |
-| T1.18 | Vue de l'abri (rendu des salles) | T1.17, T0.13 | todo |
+| T1.17b | Requêtes manquantes pour l'interface | T1.17 | done |
+| T1.18 | Vue de l'abri (rendu des salles) | T1.17b, T0.13 | todo |
 | T1.19 | Caméra (déplacement, zoom) | T1.18 | todo |
 | T1.20 | Rendu et déplacement des résidents | T1.18 | todo |
 | T1.21 | Barre de ressources | T1.18 | todo |
@@ -239,6 +240,11 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 - **Fichiers :** `crates/godot/src/*`.
 - **Acceptation :** toutes les méthodes de `docs/ARCHITECTURE.md` § 6 ; instantané incrémental (`docs/PERFORMANCE.md` § 5) ; tests Rust des conversions pour chaque `Command` et chaque `SimEvent` ; test GUT de chaque méthode.
 - **Réalisé :** `catch_up`, `get_changes` (instantané incrémental par comparaison avec le dernier envoi, `tracker.rs`), `get_room`, `query` (15 requêtes), `get_definitions` ; `get_snapshot` complet (salles, monte-charges, résidents, incidents et raid, stocks et capacités, population, progression). Formats dans `docs/ARCHITECTURE.md` § 6. `main.gd` appelle `get_changes()` à chaque frame. Requêtes que l'interface demandera mais que le core n'a pas encore : liste « Manques pour l'interface » de `docs/ARCHITECTURE.md` § 6, à ajouter au core par les tâches d'interface concernées (T1.20 à T1.25).
+
+### T1.17b — Requêtes manquantes pour l'interface
+- **Fichiers :** `crates/core/src/queries/display.rs`, `crates/godot/src/{queries,snapshot,definitions}.rs`, `godot/tests/test_bridge_display_queries.gd`.
+- **Acceptation :** chaque manque de la liste « Manques pour l'interface » de `docs/ARCHITECTURE.md` § 6 qui sert l'UI est une fonction du core (règle à un seul endroit, réutilisée par la commande ou le système concerné) exposée par `query` ou `get_definitions` ; tests Rust et GUT.
+- **Réalisé :** requêtes `is_room_buildable`, `room_build_options`, `elevator_build_options` (coût, déblocage, moyens, cellules où la commande passe), `resident_max_health`, `incident_max_health` (et `door_max_health`), `collect_preview` (quantité, piles bonus et leur chance), `cycle_status` (en cours, prête, en pause et pourquoi), `cycle_preview` (durée du cycle avec un résident de plus), `texts` (textes d'une langue) ; `PackDef::dir` (dossier du pack) ; instantané : `cycle_status` des salles, `max_health` des résidents et des incidents, `door_max` des raids ; `get_room` : `collect` ; `get_definitions` : `dir` des packs, `buildable` des salles, `rules.door_health`.
 
 ### T1.18 à T1.26 — Interface
 Critères communs : aucune règle de jeu dans `godot/` (uniquement des appels au pont), tous les textes via `tr()`, utilisable à la souris et au toucher, checklist `docs/QUALITY.md` § 5.

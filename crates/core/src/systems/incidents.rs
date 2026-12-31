@@ -4,12 +4,13 @@
 //! rush fails (`commands/rush.rs`, through [`start`]). Raids: `systems/raids.rs`.
 
 use crate::data::Registry;
-use crate::data::defs::{IncidentKind, WeightedIncident};
+use crate::data::defs::{IncidentDef, IncidentKind, WeightedIncident};
 use crate::events::SimEvent;
 use crate::ids::{ContentId, RoomId};
 use crate::model::{Incident, IncidentOrigin, Occupant};
 use crate::state::GameState;
 use crate::systems::{TickContext, raids};
+use crate::units::Milli;
 
 /// Runs the random and raid checks when they are due, then spreads the incidents whose
 /// delay is over and moves the raiders.
@@ -52,7 +53,7 @@ fn insert(
     if state.has_incident(room) {
         return false;
     }
-    let health = incident.health * i64::from(instance.modules());
+    let health = start_health(incident, instance.modules());
     let (origin, raid) = match incident.kind {
         IncidentKind::Room => (origin, None),
         IncidentKind::Invader => (
@@ -70,6 +71,12 @@ fn insert(
     };
     state.incidents.insert(room, incident);
     true
+}
+
+/// Health of a new incident of type `def` in a room of `modules` modules (GAME_RULES § 6.2):
+/// `health × modules`.
+pub(crate) fn start_health(def: &IncidentDef, modules: u8) -> Milli {
+    def.health * i64::from(modules)
 }
 
 /// Random check (GAME_RULES § 6.1): at each multiple of `incident_check_interval` after the

@@ -12,6 +12,7 @@ use openshelter_core::data::defs::{
 };
 use openshelter_core::ids::ContentId;
 use openshelter_core::model::{MAX_MODULES, MODULE_COLUMNS};
+use openshelter_core::queries;
 use openshelter_core::units::{Milli, Ms};
 use serde_json::{Map, Value};
 
@@ -48,7 +49,10 @@ pub fn definitions_to_json(registry: &Registry) -> Value {
     );
     out.insert(
         "rooms".to_owned(),
-        registry.rooms().map(room_to_json).collect(),
+        registry
+            .rooms()
+            .map(|room| room_to_json(registry, room))
+            .collect(),
     );
     out.insert(
         "incidents".to_owned(),
@@ -64,6 +68,7 @@ pub fn definitions_to_json(registry: &Registry) -> Value {
 fn pack_to_json(pack: &PackDef) -> Value {
     object([
         ("id", Value::from(pack.id.clone())),
+        ("dir", Value::from(pack.dir.clone())),
         ("version", Value::from(pack.version.to_string())),
         ("name_key", Value::from(pack.name_key.clone())),
         ("description_key", Value::from(pack.description_key.clone())),
@@ -82,6 +87,7 @@ fn rules_to_json(rules: &RulesDef) -> Value {
         ),
         ("base_max_health", units_to_json(rules.base_max_health)),
         ("elevator_cost", units_to_json(rules.elevator_cost)),
+        ("door_health", units_to_json(rules.door_health)),
         (
             "max_offline_ms",
             Value::from(ms_to_godot(rules.max_offline)),
@@ -118,7 +124,7 @@ fn aptitude_to_json(aptitude: &AptitudeDef) -> Value {
     ])
 }
 
-fn room_to_json(room: &RoomDef) -> Value {
+fn room_to_json(registry: &Registry, room: &RoomDef) -> Value {
     let population = room.population_bonus.as_ref().map_or(Value::Null, |bonus| {
         bonus.iter().map(|value| Value::from(*value)).collect()
     });
@@ -138,6 +144,10 @@ fn room_to_json(room: &RoomDef) -> Value {
         ("name_key", Value::from(room.name_key.clone())),
         ("description_key", Value::from(room.description_key.clone())),
         ("category", Value::from(category_name(room.category))),
+        (
+            "buildable",
+            optional(queries::is_room_buildable(registry, &room.id)),
+        ),
         ("unlock_population", Value::from(room.unlock_population)),
         ("mergeable", Value::from(room.mergeable)),
         ("destructible", Value::from(room.destructible)),
@@ -275,7 +285,7 @@ mod tests {
         let definitions = definitions_to_json(&fixture_registry("test_minimal"));
         assert_eq!(
             definitions["packs"],
-            json!([{"id": "test", "version": "0.1.0", "name_key": "pack.test.name",
+            json!([{"id": "test", "dir": "test", "version": "0.1.0", "name_key": "pack.test.name",
                     "description_key": "pack.test.description"}])
         );
         assert_eq!(definitions["languages"], json!(["en"]));
@@ -299,7 +309,7 @@ mod tests {
                 "currency": "test:cells", "food_resource": "test:food",
                 "water_resource": "test:water", "power_resource": "test:power",
                 "fortune_aptitude": "test:fortune", "base_max_health": 100.0,
-                "elevator_cost": 50.0, "max_offline_ms": 86_400_000, "grid_columns": 27,
+                "elevator_cost": 50.0, "door_health": 300.0, "max_offline_ms": 86_400_000, "grid_columns": 27,
                 "grid_floors": 24, "module_columns": 3, "max_modules": 3, "max_level": 3
             })
         );
@@ -316,6 +326,7 @@ mod tests {
             .unwrap();
         assert_eq!(generator["pack"], json!("test"));
         assert_eq!(generator["category"], json!("production"));
+        assert_eq!(generator["buildable"], json!(true));
         assert_eq!(generator["build_cost_base"], json!(100.0));
         assert_eq!(generator["upgrade_cost"], json!([0.0, 400.0, 1200.0]));
         assert_eq!(generator["aptitude"], json!("test:vigor"));

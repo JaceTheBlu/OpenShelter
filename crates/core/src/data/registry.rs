@@ -159,6 +159,16 @@ impl Registry {
             .map(String::as_str)
     }
 
+    /// Every text of `language` (without the English fallback), sorted by key: the keys a
+    /// display can translate in this language.
+    pub fn texts(&self, language: &str) -> impl Iterator<Item = (&str, &str)> {
+        self.texts
+            .get(language)
+            .into_iter()
+            .flatten()
+            .map(|(key, text)| (key.as_str(), text.as_str()))
+    }
+
     /// Languages that have at least one text, sorted.
     pub fn languages(&self) -> impl Iterator<Item = &str> {
         self.texts.keys().map(String::as_str)

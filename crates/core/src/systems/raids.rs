@@ -67,7 +67,7 @@ pub(crate) fn new_raid(state: &GameState, registry: &Registry, room: RoomId) -> 
 }
 
 /// The entrance room.
-fn entrance(state: &GameState, registry: &Registry) -> Option<RoomId> {
+pub(crate) fn entrance(state: &GameState, registry: &Registry) -> Option<RoomId> {
     let def = &registry.entrance()?.id;
     state
         .rooms()
