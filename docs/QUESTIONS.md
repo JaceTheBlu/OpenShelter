@@ -339,3 +339,21 @@ Format :
 - Options envisagées : (1) champ `icon` dans le format des thèmes (rupture à décider, hors de cette tâche) ; (2) icônes dans l'interface pour les thèmes du pack `base`, et pour les autres une partie du décor.
 - Réponse : provisoirement (2) : `godot/icons/themes/base/<thème>.png`, dessinées par `tools/art.py` ; à déplacer dans le pack si le champ est ajouté.
 - Reporté dans : `godot/game/content.gd`, `tools/art.py`
+
+## Q-130 — Inventaire empilé : quel exemplaire reçoit l'action
+
+- Statut : open
+- Posée par : T1.50 (2026-12-31)
+- Contexte : une carte « ×N » réunit les exemplaires d'un même type ; ni le ROADMAP ni `GAME_RULES.md` ne disent lequel est équipé, recyclé ou retiré.
+- Options envisagées : (1) l'exemplaire rangé de plus petit identifiant ; retrait choisi dans la liste des porteurs ; (2) demander à chaque fois.
+- Réponse : provisoirement (1) ; les exemplaires d'un même type sont identiques pour les règles.
+- Reporté dans : `godot/ui/inventory/inventory_screen.gd`
+
+## Q-133 — Sens de « inactivité » pour les 30 images/s
+
+- Statut : open
+- Posée par : T1.56 (2026-12-31)
+- Contexte : `PERFORMANCE.md` § 6 place la baisse à 30 images/s après 30 s sans entrée sous « Mobile » ; la tâche ne dit pas si le PC est concerné.
+- Options envisagées : (1) mobile seulement ; (2) toutes les plateformes.
+- Réponse : provisoirement (1), comme le texte de `PERFORMANCE.md`.
+- Reporté dans : `godot/platform/options.gd`

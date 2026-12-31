@@ -1,0 +1,267 @@
+extends GutTest
+## Touch and small screens (T1.56): targets of 44 px at least, lists scrolled with the finger,
+## nothing that only a hover shows, and 30 frames per second after 30 s without input.
+
+const MAIN_SCENE: PackedScene = preload("res://main.tscn")
+const SAVE: String = "res://../crates/core/benches/fixtures/reference_save.json"
+const SAVE_PATH: String = "user://test_touch.json"
+const MIN_TARGET: float = 44.0
+const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 720)]
+
+var _main: Main
+var _max_fps: int
+
+
+func before_all() -> void:
+	_max_fps = Engine.max_fps
+
+
+func before_each() -> void:
+	TranslationServer.set_locale("fr")
+	var envelope: Dictionary = {
+		"envelope": 1,
+		"saved_at": Time.get_unix_time_from_system(),
+		"game": FileAccess.get_file_as_string(ProjectSettings.globalize_path(SAVE)),
+	}
+	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	file.store_string(JSON.stringify(envelope))
+	file.close()
+	_main = MAIN_SCENE.instantiate()
+	_main.save_path = SAVE_PATH
+	add_child_autofree(_main)
+	_main.set_process(false)
+	_main._process(0.0)
+	while _main.screens().count() > 0:
+		_main.screens().close_top()
+
+
+func after_all() -> void:
+	Options.idle_saving = OS.has_feature("mobile")
+	Engine.max_fps = _max_fps
+	get_tree().root.content_scale_size = Vector2i.ZERO
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+
+
+func test_every_target_of_every_screen_is_44_px_at_least() -> void:
+	for name: String in _openers():
+		await _open(name)
+		for node: Node in _main.find_children("*", "Control", true, false):
+			var control: Control = node
+			if _is_target(control) and control.is_visible_in_tree():
+				var size: Vector2 = control.size
+				assert_true(
+					size.x >= MIN_TARGET and size.y >= MIN_TARGET,
+					"%s: %s %s %s" % [name, control.get_class(), _text(control), size]
+				)
+		_close_all()
+
+
+func test_the_rows_of_the_resident_list_are_targets_too() -> void:
+	await _open("list")
+	var list: ResidentList = _main.screens().top()
+	var tree: Tree = list.find_children("*", "Tree", true, false)[0]
+	var row: TreeItem = tree.get_root().get_child(0)
+	assert_gte(tree.get_item_area_rect(row).size.y, MIN_TARGET)
+	# A finger that scrolls opens no sheet; a tap does.
+	var at: Vector2 = tree.get_item_area_rect(row).get_center()
+	_press(tree, at, true)
+	_press(tree, at + Vector2(0, 80), false)
+	assert_null(_main.screens().find(ResidentSheet))
+	_press(tree, at, true)
+	_press(tree, at, false)
+	assert_not_null(_main.screens().find(ResidentSheet))
+
+
+func test_a_finger_catches_a_resident_on_a_small_view() -> void:
+	var layer: ResidentLayer = _main.residents()
+	var first: int = _main.store.residents.keys()[0]
+	var view: ResidentView = layer.resident_view(first)
+	var beside: Vector2 = view.position + Vector2(40, -ResidentView.BODY_SIZE.y / 2.0)
+	# 22 px on the screen are 60 units of the shelter at the smallest zoom.
+	var radius: float = MIN_TARGET / 2.0 / ShelterCamera.MIN_ZOOM
+	assert_gt(layer.resident_near(beside, radius), 0)
+
+
+func test_every_list_scrolls_with_the_finger() -> void:
+	for name: String in _openers():
+		await _open(name)
+		for node: Node in _main.find_children("*", "ScrollContainer", true, false):
+			var scroll: ScrollContainer = node
+			# The menu of a drop-down list is the engine's own: it scrolls by itself.
+			if _in_popup(scroll):
+				continue
+			assert_true(scroll is TouchScroll, "%s: %s" % [name, scroll.get_path()])
+			for child: Node in scroll.find_children("*", "Control", true, false):
+				var control: Control = child
+				if control is ScrollBar or TouchScroll.keeps_gesture(control):
+					continue
+				assert_ne(
+					control.mouse_filter,
+					Control.MOUSE_FILTER_STOP,
+					"%s: %s blocks the finger" % [name, _text(control)]
+				)
+		_close_all()
+
+
+func test_no_information_needs_a_hover() -> void:
+	var food: Control = _main.resource_bar().item_frame("base:food")
+	var press: InputEventMouseButton = InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	food.gui_input.emit(press)
+	var expected: String = _main.content.display_name(_main.content.resource_def("base:food"))
+	assert_eq(_main.feed().last_text, expected)
+	for name: String in _openers():
+		await _open(name)
+		for node: Node in _main.find_children("*", "Control", true, false):
+			var control: Control = node
+			# The only tooltips are those of the resources, shown on tap too.
+			if not control.tooltip_text.is_empty():
+				assert_true(_main.resource_bar().is_ancestor_of(control), control.tooltip_text)
+		_close_all()
+
+
+func test_screens_stay_inside_a_small_and_a_wide_screen() -> void:
+	for size: Vector2i in SIZES:
+		get_tree().root.content_scale_size = size
+		for name: String in _openers():
+			await _open(name)
+			var screen: Control = _main.screens().top()
+			var view: Rect2 = screen.get_viewport_rect() if screen != null else Rect2()
+			for node: Node in _main.screens().find_children("*", "Button", true, false):
+				var button: Button = node
+				if button.is_visible_in_tree() and not _in_a_list(button):
+					assert_true(
+						view.encloses(button.get_global_rect()),
+						"%s %s: %s %s" % [size, name, _text(button), button.get_global_rect()]
+					)
+			_close_all()
+
+
+func test_thirty_frames_per_second_after_thirty_seconds_without_input() -> void:
+	Options.idle_saving = true
+	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
+	Options._input(touch)
+	Options._process(29.0)
+	assert_eq(Engine.max_fps, 0)
+	Options._process(2.0)
+	assert_eq(Engine.max_fps, Options.SAVING_FPS)
+	Options._input(touch)
+	assert_eq(Engine.max_fps, 0)
+	Options.idle_saving = false
+	Options._process(60.0)
+	assert_eq(Engine.max_fps, 0)
+
+
+func _press(control: Control, at: Vector2, pressed: bool) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	event.position = at
+	control.gui_input.emit(event)
+
+
+func _openers() -> Array[String]:
+	return [
+		"hud",
+		"room",
+		"list",
+		"sheet",
+		"assign",
+		"rename",
+		"inventory",
+		"who",
+		"plans",
+		"workshop",
+		"themes",
+		"build",
+		"pause",
+		"options",
+		"credits",
+		"offline",
+		"title",
+	]
+
+
+func _open(name: String) -> void:
+	var screens: ScreenManager = _main.screens()
+	var resident: int = _main.store.residents.keys()[0]
+	match name:
+		"room":
+			GameEvents.room_selected.emit(_room("base:dormitory"))
+		"list":
+			_main.open_resident_list()
+		"sheet", "assign", "rename":
+			var sheet: ResidentSheet = ResidentSheet.new()
+			sheet.show_for(_main, screens, resident)
+			if name == "assign":
+				sheet.change_room()
+			elif name == "rename":
+				sheet.rename()
+		"inventory", "who":
+			InventoryScreen.new().show_inventory(_main, screens)
+			if name == "who":
+				var item: int = _main.store.items.keys()[0]
+				(screens.top() as InventoryScreen).equip(item)
+		"plans":
+			PlansScreen.new().show_plans(_main, screens)
+		"workshop":
+			WorkshopScreen.new().show_workshop(_main, screens, _room("base:weapon_workshop"))
+		"themes":
+			ThemeScreen.new().show_themes(_main, screens, _room("base:dormitory"))
+		"build":
+			_main.build_menu().open()
+		"pause":
+			_main.open_pause_menu()
+		"options":
+			_main._open_options()
+		"credits":
+			_main._open_credits()
+		"offline":
+			_main.catch_up(3600000)
+		"title":
+			_main._open_title()
+	await wait_seconds(Motion.SCREEN * 2.0)
+
+
+func _close_all() -> void:
+	_main.build_menu().cancel()
+	while _main.screens().count() > 0:
+		_main.screens().close_top()
+	await wait_seconds(Motion.SCREEN * 2.0)
+
+
+func _room(def: String) -> int:
+	for room: Dictionary in _main.store.rooms.values():
+		if room.get("def") == def:
+			return room.get("id", -1)
+	fail_test("no room " + def)
+	return -1
+
+
+func _is_target(control: Control) -> bool:
+	return control is BaseButton or control is Slider or control is LineEdit
+
+
+func _in_a_list(node: Node) -> bool:
+	var parent: Node = node.get_parent()
+	while parent != null:
+		if parent is ScrollContainer:
+			return true
+		parent = parent.get_parent()
+	return false
+
+
+func _in_popup(node: Node) -> bool:
+	var parent: Node = node.get_parent()
+	while parent != null:
+		if parent is Popup:
+			return true
+		parent = parent.get_parent()
+	return false
+
+
+func _text(control: Control) -> String:
+	if control is Button:
+		return (control as Button).text
+	return str(control.name)

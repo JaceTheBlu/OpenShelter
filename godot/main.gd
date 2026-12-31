@@ -117,7 +117,7 @@ func _ready() -> void:
 	_camera.clicked.connect(_on_world_clicked)
 	_camera.grab_tapped.connect(_on_resident_tapped)
 	_camera.grab_started = func(at: Vector2) -> bool:
-		return _residents.begin_drag(_shelter.to_local(at))
+		return _residents.begin_drag(_shelter.to_local(at), _touch_radius())
 	_camera.grab_moved = func(at: Vector2) -> void: _residents.drag_to(_shelter.to_local(at))
 	_camera.grab_released = func(at: Vector2) -> void: _residents.end_drag(_shelter.to_local(at))
 	if show_title:
@@ -459,7 +459,7 @@ func _on_world_clicked(world_point: Vector2) -> void:
 
 ## Opens the sheet of the resident tapped in the shelter view (T2.15), outside the build mode.
 func _on_resident_tapped(world_point: Vector2) -> void:
-	var id: int = _residents.resident_at(_shelter.to_local(world_point))
+	var id: int = _residents.resident_near(_shelter.to_local(world_point), _touch_radius())
 	if id >= 0 and _buttons.visible:
 		ResidentSheet.new().show_for(self, _screens, id)
 
@@ -474,6 +474,11 @@ func _on_room_clicked(room_id: int) -> void:
 	else:
 		GameEvents.room_selected.emit(room_id)
 		_focus_room(room_id)
+
+
+## Half a touch target of 44 px, in the coordinates of the shelter.
+func _touch_radius() -> float:
+	return UiStyle.MIN_BUTTON.x / 2.0 / _camera.zoom.x
 
 
 ## Animates the camera onto room `room_id`, in the part of the screen that its panel leaves free

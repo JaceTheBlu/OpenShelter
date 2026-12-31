@@ -152,7 +152,7 @@ static func _inputs(theme: Theme) -> void:
 		theme.set_color("font_pressed_color", type, UiStyle.TEXT)
 		theme.set_color("font_hover_color", type, UiStyle.TEXT)
 		theme.set_color("font_hover_pressed_color", type, UiStyle.TEXT)
-	theme.set_constant("v_separation", "PopupMenu", 20)
+	theme.set_constant("v_separation", "PopupMenu", 26)
 	for state: String in ["checked", "checked_disabled"]:
 		theme.set_icon(state, "CheckButton", _switch(true))
 	for state: String in ["unchecked", "unchecked_disabled"]:

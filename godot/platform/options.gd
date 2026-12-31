@@ -23,13 +23,18 @@ const DEFAULTS: Dictionary = {
 const TEXT_SCALES: Array[float] = [1.0, 1.15, 1.3]
 const LANGUAGES: Array[String] = ["fr", "en"]
 const SAVING_FPS: int = 30
+## Time without input after which a mobile saves energy, in seconds (docs/PERFORMANCE.md § 6).
+const IDLE_AFTER: float = 30.0
 const VIBRATION_MS: int = 25
 ## Simulation events felt on the device (a resident put in a room).
 const FELT_EVENTS: Array[String] = ["resident_assigned", "residents_swapped"]
 
 ## File of the options (changed by the tests).
 var path: String = PATH
+## The frame rate drops after `IDLE_AFTER` without input (a mobile; changed by the tests).
+var idle_saving: bool = OS.has_feature("mobile")
 
+var _idle: float = 0.0
 var _values: Dictionary = DEFAULTS.duplicate()
 
 
@@ -37,6 +42,28 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 	GameEvents.sim_event_received.connect(_on_sim_event)
 	load_file()
+
+
+func _process(delta: float) -> void:
+	var was: bool = is_idle()
+	_idle += delta
+	if is_idle() != was:
+		_apply_frame_rate()
+
+
+## Any touch, click or key wakes the display.
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadMotion:
+		return
+	var was: bool = is_idle()
+	_idle = 0.0
+	if was:
+		_apply_frame_rate()
+
+
+## `true` if nothing was touched for `IDLE_AFTER`, where it counts.
+func is_idle() -> bool:
+	return idle_saving and _idle >= IDLE_AFTER
 
 
 ## Value of the option `key`.
@@ -118,9 +145,14 @@ func _apply(key: String) -> void:
 
 func _apply_power_saving() -> void:
 	var saving: bool = _values["power_saving"]
-	Engine.max_fps = SAVING_FPS if saving else 0
+	_apply_frame_rate()
 	Motion.reduced = saving
 	Particles.apply_detail(get_tree())
+
+
+func _apply_frame_rate() -> void:
+	var saving: bool = _values["power_saving"]
+	Engine.max_fps = SAVING_FPS if saving or is_idle() else 0
 
 
 func _apply_volume(bus: StringName, key: String) -> void:

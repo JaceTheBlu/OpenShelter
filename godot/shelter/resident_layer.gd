@@ -75,9 +75,10 @@ func resident_near(point: Vector2, radius: float) -> int:
 	return found
 
 
-## Starts dragging the resident under `point` (local coordinates); `false` if there is none.
-func begin_drag(point: Vector2) -> bool:
-	var id: int = resident_at(point)
+## Starts dragging the resident under `point` (local coordinates), or within `radius` of it (a
+## finger on a small view); `false` if there is none.
+func begin_drag(point: Vector2, radius: float = 0.0) -> bool:
+	var id: int = resident_near(point, radius)
 	if id < 0:
 		return false
 	_held = id

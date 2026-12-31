@@ -11,7 +11,7 @@ var _game: Main
 var _screens: ScreenManager
 var _list: VBoxContainer = VBoxContainer.new()
 var _lines: Array[String] = []
-var _scroll: ScrollContainer = ScrollContainer.new()
+var _scroll: ScrollContainer = TouchScroll.new()
 
 
 func _init() -> void:

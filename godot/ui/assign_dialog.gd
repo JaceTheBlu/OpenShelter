@@ -30,7 +30,7 @@ func _init() -> void:
 	_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	column.add_child(_title)
 	column.add_child(UiStyle.label("ui.assign.choose"))
-	var scroll: ScrollContainer = ScrollContainer.new()
+	var scroll: ScrollContainer = TouchScroll.new()
 	scroll.custom_minimum_size = Vector2(560, LIST_HEIGHT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_rooms.size_flags_horizontal = Control.SIZE_EXPAND_FILL

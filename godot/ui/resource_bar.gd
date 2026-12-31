@@ -81,9 +81,26 @@ func _add_item(resource: Dictionary) -> void:
 	var frame: PanelContainer = PanelContainer.new()
 	frame.add_theme_stylebox_override("panel", _frame_style(false))
 	frame.add_child(item)
+	frame.custom_minimum_size = UiStyle.MIN_BUTTON
+	# What a mouse reads on hover, a tap shows.
+	frame.gui_input.connect(_on_item_input.bind(resource))
 	_row.add_child(frame)
 	var id: String = resource.get("id", "")
 	_items[id] = {"label": label, "gauge": gauge, "item": item, "frame": frame}
+
+
+func _on_item_input(event: InputEvent, resource: Dictionary) -> void:
+	if not event is InputEventMouseButton:
+		return
+	var button: InputEventMouseButton = event
+	if button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
+		_game.feed().push(_game.content.display_name(resource))
+
+
+## The frame of `resource`, to tap it (for the tests).
+func item_frame(resource: String) -> Control:
+	var item: Dictionary = _items.get(resource, {})
+	return item.get("frame")
 
 
 func _on_changes(_changes: Dictionary) -> void:

@@ -16,6 +16,10 @@ const FIRST_APTITUDE: int = 3
 const REBUILD_PERIOD: float = 0.5
 ## Background of the aptitude used by the room of the resident (the text takes `FitFormat`).
 const HIGHLIGHT_BACK: Color = Color(1.0, 1.0, 1.0, 0.12)
+## Space between two rows, so that a row is 44 px high at least.
+const ROW_SEPARATION: int = 20
+## Distance a finger moves before a press on a row is a scroll, in pixels.
+const TAP_DISTANCE: float = 12.0
 ## Width of the numeric columns, in pixels.
 const NARROW_WIDTH: int = 52
 
@@ -27,6 +31,8 @@ var _sort_column: int = COLUMN_NAME
 var _ascending: bool = true
 var _dirty: bool = false
 var _since_rebuild: float = 0.0
+## Where the press on the list started.
+var _pressed_at: Vector2
 ## Per resident with a room, its fit for that room (`Main.aptitude_fit`), read at each rebuild.
 var _fits: Dictionary = {}
 
@@ -51,9 +57,10 @@ func _init() -> void:
 	_tree.column_titles_visible = true
 	_tree.select_mode = Tree.SELECT_ROW
 	_tree.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_tree.add_theme_constant_override("v_separation", 12)
+	_tree.add_theme_constant_override("v_separation", ROW_SEPARATION)
 	_tree.column_title_clicked.connect(_on_column_title_clicked)
-	_tree.item_selected.connect(_on_item_selected)
+	_tree.gui_input.connect(_on_tree_input)
+	_tree.item_activated.connect(_on_item_activated)
 	column.add_child(_tree)
 	var legend: Label = UiStyle.label("ui.residents.legend", UiStyle.MUTED)
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -291,8 +298,26 @@ func select_resident(id: int) -> ResidentSheet:
 	return sheet
 
 
-func _on_item_selected() -> void:
-	var item: TreeItem = _tree.get_selected()
+## A row opens on release, where it was pressed: a finger that scrolls the list opens nothing.
+func _on_tree_input(event: InputEvent) -> void:
+	if not event is InputEventMouseButton:
+		return
+	var button: InputEventMouseButton = event
+	if button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if button.pressed:
+		_pressed_at = button.position
+	elif button.position.distance_to(_pressed_at) <= TAP_DISTANCE:
+		_open_row(_tree.get_item_at_position(button.position))
+
+
+## The keyboard opens the selected row.
+func _on_item_activated() -> void:
+	if _screens.find(ResidentSheet) == null:
+		_open_row(_tree.get_selected())
+
+
+func _open_row(item: TreeItem) -> void:
 	if item == null:
 		return
 	var id: int = item.get_metadata(COLUMN_NAME)

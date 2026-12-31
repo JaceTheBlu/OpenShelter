@@ -17,7 +17,7 @@ var _panel: PanelContainer = UiStyle.panel()
 var _title: Label = ItemFormat.text_label("", UiStyle.TITLE)
 var _top: VBoxContainer = VBoxContainer.new()
 var _list: CardList = CardList.new()
-var _scroll: ScrollContainer = ScrollContainer.new()
+var _scroll: ScrollContainer = TouchScroll.new()
 
 
 func _init() -> void:
