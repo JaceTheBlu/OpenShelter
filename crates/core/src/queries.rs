@@ -24,6 +24,13 @@ pub fn build_cost(state: &GameState, registry: &Registry, def: &ContentId) -> Op
     Some(room.build_cost_base + room.build_cost_step * modules)
 }
 
+/// True if the room type `def` is unlocked: the highest population reached is at least its
+/// `unlock_population` (GAME_RULES § 7). `None` for an unknown room type.
+#[must_use]
+pub fn is_room_unlocked(state: &GameState, registry: &Registry, def: &ContentId) -> Option<bool> {
+    crate::systems::unlocks::is_unlocked(state, registry, def)
+}
+
 /// Cost of an elevator (`rules.elevator_cost`, GAME_RULES § 1.4).
 #[must_use]
 pub fn elevator_cost(registry: &Registry) -> Milli {

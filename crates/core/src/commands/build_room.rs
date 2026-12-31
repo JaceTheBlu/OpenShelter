@@ -8,7 +8,7 @@ use crate::ids::{ContentId, RoomId};
 use crate::model::{Cell, MODULE_COLUMNS, Room};
 use crate::queries;
 use crate::state::GameState;
-use crate::systems::TickContext;
+use crate::systems::{TickContext, unlocks};
 
 /// Checks, in this order: the room type exists and can be built, it is unlocked, its cells
 /// are inside the grid and free, it touches something on its floor, the player can pay.
@@ -20,7 +20,7 @@ pub(crate) fn validate(
     floor: u8,
 ) -> Result<(), CommandError> {
     let room = buildable_def(registry, def)?;
-    if room.unlock_population > state.max_population_reached {
+    if unlocks::is_unlocked(state, registry, def) == Some(false) {
         return Err(CommandError::RoomLocked {
             def: def.clone(),
             unlock_population: room.unlock_population,

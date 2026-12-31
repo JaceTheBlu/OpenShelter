@@ -140,8 +140,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
-- **Dernière tâche terminée :** T1.13 — Pillards
-- **Prochaine tâche :** T1.14 — Déblocages par population
+- **Dernière tâche terminée :** T1.14 — Déblocages par population
+- **Prochaine tâche :** T1.15 — Sauvegarde et chargement
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
@@ -171,7 +171,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - Q-014 (détails de l'accélération) est ouverte ; T1.11 applique les choix qu'elle décrit ;
   - Q-013 (régénération pendant la faim) est ouverte ; T1.10 applique le choix strict (pas de régénération) ;
   - la durée du cycle de production est recalculée à chaque pas (`systems/production.rs`) : la progression suit donc aussi les changements de moral ;
-  - `GameState::max_population_reached` existe depuis T1.02 (déblocage des salles) et suit la population depuis T1.05 ;
+  - `GameState::max_population_reached` existe depuis T1.02 (déblocage des salles) et suit la population depuis T1.05 ; `announced_population` (T1.14) évite d'annoncer deux fois un déblocage ; en phase 1 la population ne croît jamais, aucun `RoomUnlocked` n'arrive en jeu ;
   - `new_game` crée `starting_population` résidents juste après le sas (identifiant 1) et le premier monte-charge (2) : dans `test_minimal`, les résidents ont les identifiants 3 à 8 et la première salle construite le 9 ;
   - `Simulation::from_save`, `to_save` et `catch_up` arrivent en T1.15 et T1.16 ;
   - `GameState` change à chaque tâche de la phase 1 (salles, monte-charges…) sans migration : aucune sauvegarde n'existe avant T1.15, `save_version` restera 1 jusque-là. `GameState::cache` (grille…) n'est pas sauvegardé et doit être reconstruit au chargement (`rebuild_cache`) ;

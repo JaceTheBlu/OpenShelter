@@ -137,7 +137,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.11 | Accélération de production | T1.07 | done |
 | T1.12 | Incidents de salle (feu, rats) | T1.10, T1.11 | done |
 | T1.13 | Pillards | T1.12 | done |
-| T1.14 | Déblocages par population | T1.02 | todo |
+| T1.14 | Déblocages par population | T1.02 | done |
 | T1.15 | Sauvegarde et chargement | T1.13, T1.14 | todo |
 | T1.16 | Progression hors ligne | T1.15 | todo |
 | T1.17 | Pont : méthodes complètes et instantané incrémental | T1.16, T0.11 | todo |
@@ -224,6 +224,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 ### T1.14 — Déblocages
 - **Fichiers :** `systems/unlocks.rs` + tests.
 - **Acceptation :** § 7 ; population maximale atteinte stockée dans l'état ; événement `RoomUnlocked`.
+- **Réalisé :** système `unlocks` (dernier du pas), `GameState::announced_population` (seuils déjà annoncés), requête `queries::is_room_unlocked` (aussi utilisée par `BuildRoom`). En phase 1, la population ne fait que baisser : aucun déblocage n'arrive en jeu avant les naissances et la radio de la phase 2.
 
 ### T1.15 — Sauvegarde
 - **Fichiers :** `save/codec.rs`, `save/migrations.rs`, `godot/platform/save_storage.gd`, `crates/core/tests/save_roundtrip.rs`, `crates/core/tests/fixtures/saves/v1_*.json`.

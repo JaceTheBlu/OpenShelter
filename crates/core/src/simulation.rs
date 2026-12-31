@@ -38,6 +38,8 @@ impl Simulation {
         let mut state = GameState::new(&registry)?;
         let mut rng = SimRng::from_seed(seed);
         systems::resident_factory::populate(&mut state, &registry, &mut rng);
+        // The rooms unlocked by the starting population are not announced (GAME_RULES § 7).
+        state.announced_population = state.max_population_reached;
         Ok(Self {
             state,
             registry,

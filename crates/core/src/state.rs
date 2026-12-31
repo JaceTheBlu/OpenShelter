@@ -48,6 +48,9 @@ pub struct GameState {
     pub(crate) residents: BTreeMap<ResidentId, Resident>,
     /// Highest population the shelter has had (GAME_RULES § 7).
     pub(crate) max_population_reached: u32,
+    /// Highest population whose room unlocks were announced (`RoomUnlocked`, GAME_RULES
+    /// § 7): the unlocks of the starting population are not announced.
+    pub(crate) announced_population: u32,
     /// Incidents in progress, by room: at most one per room (GAME_RULES § 6).
     pub(crate) incidents: BTreeMap<RoomId, Incident>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
@@ -81,6 +84,7 @@ impl GameState {
             elevators: BTreeMap::new(),
             residents: BTreeMap::new(),
             max_population_reached: 0,
+            announced_population: 0,
             incidents: BTreeMap::new(),
             cache: Cache::default(),
         };
@@ -243,6 +247,12 @@ impl GameState {
     #[must_use]
     pub const fn max_population_reached(&self) -> u32 {
         self.max_population_reached
+    }
+
+    /// Highest population whose room unlocks were announced (GAME_RULES § 7).
+    #[must_use]
+    pub const fn announced_population(&self) -> u32 {
+        self.announced_population
     }
 
     /// Every incident in progress, by room.
@@ -415,7 +425,7 @@ mod tests {
                 r#""rooms":{"1":{"id":1,"def":"test:entrance","floor":0,"column":0,"#,
                 r#""modules":1,"level":1,"state":"idle","powered":true,"residents":[],"rushes":[]}},"#,
                 r#""elevators":{"2":{"id":2,"floor":0,"column":3}},"residents":{},"#,
-                r#""max_population_reached":0,"incidents":{}}"#
+                r#""max_population_reached":0,"announced_population":0,"incidents":{}}"#
             )
         );
     }

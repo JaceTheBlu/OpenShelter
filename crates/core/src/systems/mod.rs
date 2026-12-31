@@ -22,6 +22,7 @@ mod raids;
 pub(crate) mod resident_factory;
 mod storage;
 mod time;
+pub(crate) mod unlocks;
 
 /// What a system or a command can read and change during one step.
 pub(crate) struct TickContext<'a> {
@@ -47,6 +48,7 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     health::tick(ctx);
     incidents::tick(ctx);
     combat::tick(ctx);
+    unlocks::tick(ctx);
 }
 
 /// Share of `rate_per_hour` that falls in the `period` ending at the game time `now`:

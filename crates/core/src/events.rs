@@ -131,6 +131,12 @@ pub enum SimEvent {
         /// Currency taken.
         amount: crate::units::Milli,
     },
+    /// The room type `def` is unlocked: the highest population reached its
+    /// `unlock_population` (GAME_RULES § 7).
+    RoomUnlocked {
+        /// Room type.
+        def: crate::ids::ContentId,
+    },
     /// `resident` died and left the shelter (GAME_RULES § 3.5; revival arrives in phase 2).
     ResidentDied {
         /// The resident, which no longer exists.
