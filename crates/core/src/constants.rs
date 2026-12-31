@@ -21,6 +21,9 @@ pub const COMBAT_PERIOD: Ms = Ms::from_seconds(1);
 /// 1 000 ms).
 pub const MIN_CYCLE: Ms = Ms::from_millis(1_000);
 
+/// Coarse step of the offline progression: 60 s (GAME_RULES § 8, docs/PERFORMANCE.md § 3).
+pub const OFFLINE_STEP: Ms = Ms::from_seconds(60);
+
 #[cfg(test)]
 mod tests {
     use super::*;

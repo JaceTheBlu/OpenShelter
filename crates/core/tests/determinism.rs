@@ -162,3 +162,16 @@ fn other_commands_give_another_hash() {
     let b = run(42, &commands, frame);
     assert_ne!(a.state().hash(), b.state().hash());
 }
+
+#[test]
+fn offline_progression_is_deterministic() {
+    let frame = Ms::from_millis(16);
+    let mut a = run(42, &scenario(), frame);
+    let mut b = run(42, &scenario(), frame);
+    let away = Ms::from_seconds(6 * 3_600 + 7);
+    let report_a = a.catch_up(away);
+    let report_b = b.catch_up(away);
+    assert_eq!(report_a, report_b);
+    assert_eq!(a.state().hash(), b.state().hash());
+    assert_eq!(a.rng(), b.rng());
+}

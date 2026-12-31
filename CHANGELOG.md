@@ -36,6 +36,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Pillards : tirage toutes les 30 minutes au-delà de la population minimale, porte du sas avec santé, combat, vol de monnaie dans les salles de production, passage de salle en salle, événements `DoorDestroyed`, `RaidersMoved` et `CurrencyStolen` (T1.13).
 - Déblocages par population maximale atteinte (`systems/unlocks.rs`) : événement `RoomUnlocked` annoncé une fois par type, pas pour les salles débloquées au départ, requête `queries::is_room_unlocked` (T1.14).
 - Sauvegarde et chargement : `Simulation::to_save` / `from_save`, texte JSON vérifié (version, packs), migrations, méthodes `save` et `load_save` du pont, écriture atomique avec copie de secours côté Godot (`platform/save_storage.gd`) (T1.15).
+- Progression hors ligne : `Simulation::catch_up` plafonné à `max_offline_hours`, pas de 60 s, collectes automatiques, sans incident, pillards ni combat, rapport `OfflineReport` (produit, consommé, morts) (T1.16).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).

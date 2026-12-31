@@ -24,6 +24,8 @@ clap = { version = "=4.6.10", features = ["derive"] }
 anyhow = "=1.0.105"
 # Tests only (ADR-011): property tests.
 proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
+# Tests only (ADR-011): snapshots.
+insta = { version = "=1.49.0", default-features = false }
 # Bridge only (ADR-010). Exact version, compatible with the Godot of `.godot-version`.
 godot = "=0.5.6"
 

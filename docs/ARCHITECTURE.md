@@ -129,7 +129,7 @@ impl Simulation {
 
 Le pont Godot n'appelle **que** ces méthodes (et les fonctions de requête de § 3.10). Les systèmes ne sont pas publics hors du crate.
 
-État d'implémentation (T0.09) : `new_game`, `advance`, `apply`, `drain_events` et `state` existent, ainsi que les accesseurs en lecture `registry()` et `rng()`. `from_save` et `to_save` (avec `SaveFile` et `SaveError`) arrivent en T1.15, `catch_up` (avec `OfflineReport`) en T1.16. `new_game` crée un `GameState` avec le temps à 0, les stocks de `rules.starting_stock` et `rules.starting_cells` dans la ressource `rules.currency` ; il ne peut pas encore échouer (le `Result` est gardé pour les tâches suivantes). Le reste de temps de `advance` (moins d'un pas) est gardé dans `Simulation`, hors de `GameState`.
+État d'implémentation (T0.09) : `new_game`, `advance`, `apply`, `drain_events` et `state` existent, ainsi que les accesseurs en lecture `registry()` et `rng()`. `from_save` et `to_save` (avec `SaveFile` et `SaveError`) existent depuis T1.15, `catch_up` (avec `OfflineReport`) depuis T1.16. `new_game` crée un `GameState` avec le temps à 0, les stocks de `rules.starting_stock` et `rules.starting_cells` dans la ressource `rules.currency` ; il ne peut pas encore échouer (le `Result` est gardé pour les tâches suivantes). Le reste de temps de `advance` (moins d'un pas) est gardé dans `Simulation`, hors de `GameState`.
 
 ### 3.2 Le pas de simulation
 - Pas fixe de **100 ms** (`constants::TICK`).
@@ -258,6 +258,13 @@ Noms au passé. Le pont les convertit en `Dictionary` (`{"type": "room_built", "
 1. plafonne à `rules.max_offline_hours` ;
 2. avance en **mode grossier** : pas de 60 s, sans incidents ni combats ;
 3. renvoie un `OfflineReport` (ressources gagnées et perdues, événements notables) affiché par Godot.
+
+État d'implémentation (T1.16) :
+- `Simulation::catch_up(offline) -> OfflineReport` (`offline.rs`). Durée simulée : `offline` plafonné à `rules.max_offline` ; pas de 100 ms jusqu'à un instant multiple de 60 s, puis pas grossiers de 60 s (`constants::OFFLINE_STEP`), puis pas de 100 ms pour le reste ; moins de 100 ms restant est gardé pour le prochain `advance`.
+- `TickContext` porte `step` (durée du pas) et `offline`. Le temps, la consommation (`share_of_hour` sur `step`) et la santé (période `max(step, HEALTH_PERIOD)`) suivent la durée du pas ; le moral tourne aux instants multiples de 60 s, donc une fois par pas grossier. Hors ligne, les systèmes `incidents` (pillards compris) et `combat` ne tournent pas : les incidents en cours sont figés (ils bloquent toujours la production de leur salle). Pas de commande, donc pas d'accélération.
+- Collecte automatique (`systems/production.rs`) : hors ligne, chaque cycle terminé est collecté par `commands::collect::execute` (bonus de monnaie, expérience, plafond de stockage compris), plusieurs fois par pas si le cycle est court ; le temps au-delà d'un cycle compte pour le suivant ; une salle `ready` au départ est collectée au premier pas.
+- `OfflineReport { duration, produced, consumed, deaths }` (`Serialize`) : `produced` somme les `ProductionCollected` (quantité stockée et monnaie bonus) ; `consumed` = stock avant + produit − stock après (ressources non nulles seulement) ; `deaths` liste les résidents disparus (`OfflineDeath { resident, first_name, last_name }`). Les événements des pas hors ligne ne sont pas gardés ; ceux non lus avant l'appel le sont. Voir Q-018.
+- Tests : `offline.rs` (valeurs à la main, snapshot `insta` du rapport dans `src/snapshots/`), `tests/determinism.rs`, `tests/prop_invariants.rs`, et `tests/offline_budget.rs` (release seulement : 24 h sous le budget PC de 20 ms ; environ 3 ms mesurées sur l'abri de test). La méthode `catch_up` du pont arrive en T1.17.
 
 ### 3.10 Requêtes pour l'interface
 Les calculs dont l'UI a besoin (coût d'une construction, emplacements valides, risque d'accélération, temps restant) sont des **fonctions de requête** du core, dans `simulation.rs` ou `queries.rs`, en lecture seule. L'UI ne recalcule jamais une règle.

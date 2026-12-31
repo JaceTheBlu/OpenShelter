@@ -3,7 +3,8 @@
 //! A production room with residents advances its cycle by one step; at the end of the
 //! cycle it becomes `Ready` and waits for the collection (`commands/collect.rs`).
 
-use crate::constants::{MIN_CYCLE, TICK};
+use crate::commands::collect;
+use crate::constants::MIN_CYCLE;
 use crate::data::Registry;
 use crate::data::defs::ProductionDef;
 use crate::events::SimEvent;
@@ -32,14 +33,37 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
                 elapsed,
                 cycle: old,
             } => rescale(elapsed, old, cycle),
+            // Offline, a ready room is collected right away (GAME_RULES § 8).
+            RoomState::Ready if ctx.offline => cycle,
             RoomState::Ready => continue,
-        } + TICK;
-        if elapsed >= cycle {
+        } + ctx.step;
+        if ctx.offline {
+            collect_offline(ctx, room, elapsed, cycle);
+        } else if elapsed >= cycle {
             instance.state = RoomState::Ready;
             ctx.events.push(SimEvent::RoomReady { room });
         } else {
             instance.state = RoomState::Producing { elapsed, cycle };
         }
+    }
+}
+
+/// Offline (GAME_RULES § 8): collects every cycle completed by `elapsed` (several in one
+/// coarse step if the cycle is short), the time beyond a completed cycle counting for the
+/// next one, then keeps the progress of the cycle in progress.
+fn collect_offline(ctx: &mut TickContext<'_>, room: RoomId, mut elapsed: Ms, mut cycle: Ms) {
+    while elapsed >= cycle {
+        elapsed -= cycle;
+        collect::execute(ctx, room);
+        // The collection restarted the cycle with the current residents.
+        let Some(RoomState::Producing { cycle: next, .. }) = ctx.state.room(room).map(Room::state)
+        else {
+            return;
+        };
+        cycle = next;
+    }
+    if let Some(instance) = ctx.state.rooms.get_mut(&room) {
+        instance.state = RoomState::Producing { elapsed, cycle };
     }
 }
 

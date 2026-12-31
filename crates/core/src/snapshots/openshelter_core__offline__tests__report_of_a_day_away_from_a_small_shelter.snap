@@ -1,0 +1,49 @@
+---
+source: crates/core/src/offline.rs
+expression: json
+---
+{
+  "duration": 86400000,
+  "produced": {
+    "test:cells": 450000,
+    "test:food": 499500,
+    "test:power": 186500
+  },
+  "consumed": {
+    "test:food": 409800,
+    "test:power": 144000,
+    "test:water": 50000
+  },
+  "deaths": [
+    {
+      "resident": 3,
+      "first_name": "Ilan",
+      "last_name": "Moreau"
+    },
+    {
+      "resident": 4,
+      "first_name": "Nora",
+      "last_name": "Berg"
+    },
+    {
+      "resident": 5,
+      "first_name": "Bruno",
+      "last_name": "Novak"
+    },
+    {
+      "resident": 6,
+      "first_name": "Bruno",
+      "last_name": "Novak"
+    },
+    {
+      "resident": 7,
+      "first_name": "Nora",
+      "last_name": "Berg"
+    },
+    {
+      "resident": 8,
+      "first_name": "Nora",
+      "last_name": "Berg"
+    }
+  ]
+}

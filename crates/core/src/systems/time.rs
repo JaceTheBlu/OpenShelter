@@ -1,11 +1,10 @@
 //! Game clock: advances the game time by one step.
 
-use crate::constants::TICK;
 use crate::systems::TickContext;
 
-/// Advances the game time by one step ([`TICK`]).
+/// Advances the game time by one step (`ctx.step`).
 pub(crate) fn tick(ctx: &mut TickContext<'_>) {
-    ctx.state.time += TICK;
+    ctx.state.time += ctx.step;
 }
 
 #[cfg(test)]

@@ -7,10 +7,11 @@ use std::mem;
 use std::sync::Arc;
 
 use crate::commands::{self, Command};
-use crate::constants::TICK;
+use crate::constants::{OFFLINE_STEP, TICK};
 use crate::data::Registry;
 use crate::error::{CommandError, DataError, SaveError};
 use crate::events::SimEvent;
+use crate::offline::{OfflineReport, ReportBuilder};
 use crate::rng::SimRng;
 use crate::save::{PackRef, SAVE_VERSION, SaveFile};
 use crate::state::GameState;
@@ -48,6 +49,44 @@ impl Simulation {
             events: Vec::new(),
             accumulator: Ms::ZERO,
         })
+    }
+
+    /// Offline progression (GAME_RULES § 8): simulates `offline`, the real time away, capped
+    /// at `rules.max_offline_hours`, without incident, raid, fight or rush, with automatic
+    /// collections, and returns what happened.
+    ///
+    /// Steps of 100 ms until the game time is a multiple of 60 s, then coarse steps of 60 s
+    /// ([`OFFLINE_STEP`]), then steps of 100 ms for the rest; less than a step is kept for
+    /// the next [`Simulation::advance`]. The events of these steps are not kept (the report
+    /// sums them up); events not yet read before the call are kept.
+    pub fn catch_up(&mut self, offline: Ms) -> OfflineReport {
+        let duration = offline.min(self.registry.rules().max_offline);
+        let mut report = ReportBuilder::start(&self.state, duration);
+        let currency = self.registry.rules().currency.clone();
+        let pending = mem::take(&mut self.events);
+        let mut remaining = duration;
+        while remaining >= TICK {
+            let aligned = self
+                .state
+                .time
+                .as_millis()
+                .is_multiple_of(OFFLINE_STEP.as_millis());
+            let step = if aligned && remaining >= OFFLINE_STEP {
+                OFFLINE_STEP
+            } else {
+                TICK
+            };
+            remaining -= step;
+            let mut ctx = self.context();
+            ctx.step = step;
+            ctx.offline = true;
+            systems::run_step(&mut ctx);
+            report.record(&self.events, &currency);
+            self.events.clear();
+        }
+        self.accumulator += remaining;
+        self.events = pending;
+        report.finish(&self.state)
     }
 
     /// Resumes a saved game with the content of `registry`: the state and the random
@@ -156,6 +195,8 @@ impl Simulation {
             registry: &self.registry,
             rng: &mut self.rng,
             events: &mut self.events,
+            step: TICK,
+            offline: false,
         }
     }
 }

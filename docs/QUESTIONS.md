@@ -144,6 +144,14 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-018 — Détails de la progression hors ligne
+- Statut : open
+- Posée par : T1.16 (2026-12-31)
+- Contexte : `docs/GAME_RULES.md` § 8 ne précise pas plusieurs points. T1.16 applique : (1) les incidents en cours au départ sont figés (ni combat, ni propagation, ni fin) et bloquent toujours la production de leur salle ; (2) la collecte automatique a lieu à la fin du pas de 60 s où le cycle se termine, le temps en trop comptant pour le cycle suivant (aucune production perdue) ; une salle prête au départ est collectée ; une salle sans résident n'est pas collectée ; (3) le bonus de monnaie est tiré à chaque collecte comme en jeu ; (4) les événements produits hors ligne ne sont pas transmis à l'interface : seul le rapport l'est ; (5) « consommées » est la différence des stocks corrigée de la production, donc les pertes dues au stockage plein ne comptent ni en production ni en consommation ; (6) la durée « depuis la dernière sauvegarde » est mesurée côté Godot et passée à `catch_up` (le core n'a pas d'horloge).
+- Options envisagées : (1) A. Figés / B. Résolus au retour / C. Combattus aussi en mode grossier ; (4) A. Rapport seul / B. Rapport et événements résumés
+- Réponse :
+- Reporté dans :
+
 ## Q-006 — Valeurs du pack `base` non fixées par `GAME_RULES.md`
 - Statut : answered
 - Posée par : T0.10 (2026-12-30)

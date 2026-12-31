@@ -139,7 +139,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.13 | Pillards | T1.12 | done |
 | T1.14 | Déblocages par population | T1.02 | done |
 | T1.15 | Sauvegarde et chargement | T1.13, T1.14 | done |
-| T1.16 | Progression hors ligne | T1.15 | todo |
+| T1.16 | Progression hors ligne | T1.15 | done |
 | T1.17 | Pont : méthodes complètes et instantané incrémental | T1.16, T0.11 | todo |
 | T1.18 | Vue de l'abri (rendu des salles) | T1.17, T0.13 | todo |
 | T1.19 | Caméra (déplacement, zoom) | T1.18 | todo |
@@ -233,6 +233,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 
 ### T1.16 — Hors ligne
 - **Acceptation :** § 8 ; `OfflineReport` ; snapshot `insta` du rapport sur un scénario fixe ; 24 h simulées dans le budget de `docs/PERFORMANCE.md`.
+- **Réalisé :** `Simulation::catch_up`, `offline.rs` (`OfflineReport`, `OfflineDeath`), pas variable dans `TickContext`, collecte automatique ; `insta` ajouté en dépendance de développement (ADR-011) ; budget vérifié par `tests/offline_budget.rs` en release (environ 3 ms pour 24 h sur l'abri de test, budget PC 20 ms) en attendant `bench_offline` (T1.27). Méthode `catch_up` du pont laissée à T1.17. Choix non spécifiés dans Q-018.
 
 ### T1.17 — Pont complet
 - **Fichiers :** `crates/godot/src/*`.

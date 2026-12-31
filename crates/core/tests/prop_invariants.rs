@@ -176,3 +176,29 @@ proptest! {
         prop_assert_eq!(loaded.state().hash(), sim.state().hash());
     }
 }
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(SAVE_CASES))]
+
+    #[test]
+    fn offline_progression_keeps_the_invariants_and_starts_no_incident(
+        seed in any::<u64>(),
+        steps in proptest::collection::vec((command(), 100..MAX_WAIT_MS), SAVE_COMMANDS),
+        away in 0..48 * 3_600_000_u64,
+    ) {
+        let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed).unwrap();
+        for (command, wait) in steps {
+            let _ = sim.apply(command);
+            sim.advance(Ms::from_millis(wait));
+        }
+        let before: Vec<_> = sim.state().incidents().map(|(room, _)| room).collect();
+        let max_health = sim.registry().rules().base_max_health;
+        let report = sim.catch_up(Ms::from_millis(away));
+        prop_assert!(report.duration <= sim.registry().rules().max_offline);
+        check_invariants(sim.state(), max_health)?;
+        // Incidents are frozen: no new one, none removed except with its room.
+        for (room, _) in sim.state().incidents() {
+            prop_assert!(before.contains(&room));
+        }
+    }
+}

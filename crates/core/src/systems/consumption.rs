@@ -5,7 +5,6 @@
 //! consumed is at most the power produced; they are enabled again, nearest first, once the
 //! stock is above 5 % of its capacity.
 
-use crate::constants::TICK;
 use crate::data::Registry;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, RoomId};
@@ -31,17 +30,17 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     consume(
         ctx.state,
         &rules.food_resource,
-        share_of_hour(food, now, TICK),
+        share_of_hour(food, now, ctx.step),
     );
     consume(
         ctx.state,
         &rules.water_resource,
-        share_of_hour(water, now, TICK),
+        share_of_hour(water, now, ctx.step),
     );
     consume(
         ctx.state,
         &rules.power_resource,
-        share_of_hour(power, now, TICK),
+        share_of_hour(power, now, ctx.step),
     );
     let stock = ctx.state.stock(&rules.power_resource);
     if stock == Milli::ZERO {

@@ -15,7 +15,7 @@ use crate::systems::TickContext;
 mod assign_resident;
 pub(crate) mod build_elevator;
 pub(crate) mod build_room;
-mod collect;
+pub(crate) mod collect;
 mod destroy_room;
 mod merge;
 mod rush;

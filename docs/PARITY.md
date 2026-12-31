@@ -37,7 +37,7 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 | P-022 | Déblocage des salles par population | Unlock by dwellers | Déblocage par population maximale | T1.14 | done |
 | P-023 | Logement et limite de population | Living Quarters | Dortoir | T1.05 | done |
 | P-024 | Sauvegarde | Save | Sauvegarde JSON | T1.15 | todo |
-| P-025 | Progression hors ligne | Offline | Rattrapage plafonné | T1.16 | todo |
+| P-025 | Progression hors ligne | Offline | Rattrapage plafonné | T1.16 | done |
 
 ## Phase 2 — La vie de l'abri
 

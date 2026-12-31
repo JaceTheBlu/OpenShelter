@@ -34,11 +34,19 @@ pub(crate) struct TickContext<'a> {
     pub rng: &'a mut SimRng,
     /// Events produced during the step.
     pub events: &'a mut Vec<SimEvent>,
+    /// Duration of the step: [`crate::constants::TICK`], or a coarse step of the offline
+    /// progression ([`crate::constants::OFFLINE_STEP`]).
+    pub step: Ms,
+    /// True during the offline progression (GAME_RULES § 8): automatic collections, no
+    /// incident, no raid, no fight.
+    pub offline: bool,
 }
 
 /// Runs one step: every system, in the order of docs/ARCHITECTURE.md § 3.3.
 ///
 /// Only the systems that exist are called; the next ones take their place in the order.
+/// During the offline progression the incidents (raids included) and the fights are not
+/// run: the incidents in progress are frozen (GAME_RULES § 8).
 pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     time::tick(ctx);
     production::tick(ctx);
@@ -46,8 +54,10 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     storage::tick(ctx);
     morale::tick(ctx);
     health::tick(ctx);
-    incidents::tick(ctx);
-    combat::tick(ctx);
+    if !ctx.offline {
+        incidents::tick(ctx);
+        combat::tick(ctx);
+    }
     unlocks::tick(ctx);
 }
 

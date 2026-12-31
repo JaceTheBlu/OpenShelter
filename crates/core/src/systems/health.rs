@@ -31,7 +31,9 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     let rules = ctx.registry.rules();
     let starving = ctx.state.stock(&rules.food_resource) <= Milli::ZERO;
     let thirsty = ctx.state.stock(&rules.water_resource) <= Milli::ZERO;
-    let share = |rate| share_of_hour(rate, now, HEALTH_PERIOD);
+    // A coarse offline step (60 s) covers several periods.
+    let period = ctx.step.max(HEALTH_PERIOD);
+    let share = |rate| share_of_hour(rate, now, period);
     let changes = Changes {
         starvation: if starving {
             share(rules.starvation_damage_per_hour)
