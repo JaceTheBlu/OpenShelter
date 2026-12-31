@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::ids::{ResidentId, TeamId};
-use crate::model::LootBag;
+use crate::model::{Journal, LootBag};
 use crate::units::Ms;
 
 /// Why a resident is out of the shelter.
@@ -53,6 +53,7 @@ pub struct Expedition {
     pub(crate) antirads: u32,
     pub(crate) phase: ExpeditionPhase,
     pub(crate) loot: LootBag,
+    pub(crate) journal: Journal,
 }
 
 impl Expedition {
@@ -96,6 +97,12 @@ impl Expedition {
     #[must_use]
     pub const fn loot(&self) -> &LootBag {
         &self.loot
+    }
+
+    /// What happened outside.
+    #[must_use]
+    pub const fn journal(&self) -> &Journal {
+        &self.journal
     }
 
     /// True while the explorer is alive and out of the shelter.

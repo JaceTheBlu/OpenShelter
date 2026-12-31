@@ -6,12 +6,12 @@
 use crate::commands::use_antirad::removed_by;
 use crate::commands::use_medkit::healed_by;
 use crate::data::defs::{
-    EnemyDef, EventDef, EventEffect, ExplorationDef, HealingDef, OutsideRulesDef,
+    EnemyDef, EventDef, EventEffect, ExplorationDef, HealingDef, JournalKind, OutsideRulesDef,
 };
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId};
-use crate::model::{ExpeditionPhase, ItemSource, Loot, Resident};
-use crate::systems::{HOUR, TickContext, health, loot, progression};
+use crate::model::{EntryKind, ExpeditionPhase, ItemSource, Loot, Resident};
+use crate::systems::{HOUR, TickContext, health, journal, loot, progression};
 use crate::units::{Bp, Milli, Ms};
 
 /// Damage of a resident in one exchange without aptitude nor weapon.
@@ -86,6 +86,7 @@ fn arrive(ctx: &mut TickContext<'_>, resident: ResidentId) {
     if let Some(person) = ctx.state.residents.get_mut(&resident) {
         person.away = None;
     }
+    journal::note(ctx, resident, JournalKind::Returned);
     ctx.events.push(SimEvent::ExplorerReturned { resident });
 }
 
@@ -101,7 +102,13 @@ struct Explorer {
     hours: u32,
     medkits: u32,
     antirads: u32,
-    loot: Vec<Loot>,
+}
+
+/// Puts one find in the bag of the explorer.
+fn keep(ctx: &mut TickContext<'_>, resident: ResidentId, found: Loot) {
+    if let Some(expedition) = ctx.state.expeditions.get_mut(&resident) {
+        expedition.loot.add(found);
+    }
 }
 
 /// Plays the next round of `resident` if it is due; false if there is nothing more to play.
@@ -127,15 +134,11 @@ fn play_due_round(
         hours: u32::try_from(out.as_millis() / HOUR.as_millis()).unwrap_or(u32::MAX),
         medkits: expedition.medkits,
         antirads: expedition.antirads,
-        loot: Vec::new(),
     };
     let alive = round(ctx, def, rules, &mut explorer);
     if let Some(expedition) = ctx.state.expeditions.get_mut(&resident) {
         expedition.medkits = explorer.medkits;
         expedition.antirads = explorer.antirads;
-        for found in explorer.loot {
-            expedition.loot.add(found);
-        }
     }
     if !alive {
         fall(ctx, rules, resident);
@@ -258,8 +261,10 @@ fn find(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explorer
         return;
     };
     let fortune = fortune(ctx, explorer.resident);
-    let found = loot::roll(ctx.registry, ctx.rng, &table.table, fortune);
-    explorer.loot.extend(found);
+    for found in loot::roll(ctx.registry, ctx.rng, &table.table, fortune) {
+        journal::found(ctx, explorer.resident, &found);
+        keep(ctx, explorer.resident, found);
+    }
 }
 
 fn event(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explorer) {
@@ -281,7 +286,7 @@ fn event(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explore
                     let units = ctx.rng.range(i64::from(min), max);
                     let resource = resource.clone();
                     let amount = Milli::from_units(units);
-                    explorer.loot.push(Loot::Resource { resource, amount });
+                    keep(ctx, explorer.resident, Loot::Resource { resource, amount });
                 }
             }
             &EventEffect::Xp(amount) => {
@@ -293,6 +298,9 @@ fn event(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explore
             &EventEffect::Heal(amount) => heal(ctx, explorer.resident, amount),
         }
     }
+    let params = journal::params(ctx.state, ctx.registry, explorer.resident);
+    let kind = EntryKind::Event(event.id.clone());
+    journal::write(ctx, explorer.resident, kind, params);
 }
 
 /// The currency found in one round: a draw of the cells, raised by the fortune.
@@ -305,7 +313,7 @@ fn cells(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explore
     // Milli-units: drawn × 1 000 × percent / 100.
     let amount = Milli::from_millis(drawn.saturating_mul(10).saturating_mul(percent));
     let resource = ctx.registry.rules().currency.clone();
-    explorer.loot.push(Loot::Resource { resource, amount });
+    keep(ctx, explorer.resident, Loot::Resource { resource, amount });
 }
 
 /// Automatic care at the end of a round: at most one anti-rad, then at most one medkit.
@@ -318,14 +326,26 @@ fn care(ctx: &mut TickContext<'_>, rules: &OutsideRulesDef, explorer: &mut Explo
         return;
     };
     let max = person.max_health(registry.rules().base_max_health);
+    let mut removed = None;
     if explorer.antirads > 0 && person.radiation >= max.scale_bp(rules.auto_antirad_threshold) {
-        person.radiation -= removed_by(registry, healing, person);
+        let dose = removed_by(registry, healing, person);
+        person.radiation -= dose;
         explorer.antirads -= 1;
+        removed = Some(dose);
     }
     let ceiling = health::effective_max_health(registry, person);
+    let mut healed = None;
     if explorer.medkits > 0 && person.health <= ceiling.scale_bp(rules.auto_heal_threshold) {
-        person.health += healed_by(registry, healing, person);
+        let gain = healed_by(registry, healing, person);
+        person.health += gain;
         explorer.medkits -= 1;
+        healed = Some(gain);
+    }
+    if let Some(amount) = removed {
+        journal::about_amount(ctx, explorer.resident, JournalKind::AntiradUsed, amount);
+    }
+    if let Some(amount) = healed {
+        journal::about_amount(ctx, explorer.resident, JournalKind::Healed, amount);
     }
 }
 
@@ -495,6 +515,13 @@ fn combat(
         person.health = end.health;
     }
     if end.outcome != Outcome::Won {
+        // The fall is told with the enemy that caused it.
+        let kind = if end.outcome == Outcome::Fled {
+            JournalKind::CombatFled
+        } else {
+            JournalKind::Fell
+        };
+        journal::about_enemy(ctx, explorer.resident, kind, &enemy.name_key);
         return;
     }
     let events = &mut *ctx.events;
@@ -507,9 +534,16 @@ fn combat(
     );
     if let Some(table) = &enemy.loot {
         let fortune = fortune(ctx, explorer.resident);
-        let found = loot::roll(registry, ctx.rng, table, fortune);
-        explorer.loot.extend(found);
+        for found in loot::roll(registry, ctx.rng, table, fortune) {
+            keep(ctx, explorer.resident, found);
+        }
     }
+    journal::about_enemy(
+        ctx,
+        explorer.resident,
+        JournalKind::CombatWon,
+        &enemy.name_key,
+    );
 }
 
 /// Duration of the way back after `out` outside: `out × return_ratio`, rounded up.
@@ -521,6 +555,15 @@ pub(crate) fn return_duration(out: Ms, ratio: Bp) -> Ms {
 fn fall(ctx: &mut TickContext<'_>, rules: &OutsideRulesDef, resident: ResidentId) {
     let now = ctx.state.time;
     let revivable = ctx.registry.rules().revive.is_some();
+    let told = ctx.state.expedition(resident).is_some_and(|expedition| {
+        let last = expedition.journal.entries().last();
+        last.is_some_and(|e| {
+            e.round == expedition.rounds && e.kind == EntryKind::Model(JournalKind::Fell)
+        })
+    });
+    if !told {
+        journal::note(ctx, resident, JournalKind::Fell);
+    }
     if let Some(expedition) = ctx.state.expeditions.get_mut(&resident) {
         let out = now.checked_sub(expedition.started).unwrap_or(Ms::ZERO);
         let return_after = return_duration(out, rules.return_ratio);

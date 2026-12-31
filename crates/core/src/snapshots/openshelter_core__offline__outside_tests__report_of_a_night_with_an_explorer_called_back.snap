@@ -15,15 +15,13 @@ expression: "serde_json::to_string_pretty(&report).unwrap()"
   "explorers_returned": [
     {
       "resident": 3,
-      "cells": 202950,
+      "cells": 242700,
       "items": [
-        "test:gear",
         "test:wire",
         "test:coverall",
+        "test:wire",
         "test:gear",
-        "test:wire",
-        "test:wire",
-        "test:wire"
+        "test:coverall"
       ]
     }
   ],

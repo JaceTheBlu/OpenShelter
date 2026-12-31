@@ -7,6 +7,7 @@ use crate::data::Registry;
 use crate::error::CommandError;
 use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::{Cell, Item};
+use crate::model::{Expedition, Journal};
 use crate::state::GameState;
 use crate::units::{Bp, Milli, Ms};
 
@@ -287,6 +288,12 @@ pub fn craft_status(state: &GameState, room: RoomId) -> Option<CraftStatus> {
 #[must_use]
 pub fn inventory_capacity(state: &GameState) -> u32 {
     state.inventory_capacity()
+}
+
+/// The journal of the exploration of `resident`, over or not (GAME_RULES § 11.6).
+#[must_use]
+pub fn expedition_journal(state: &GameState, resident: ResidentId) -> Option<&Journal> {
+    state.expedition(resident).map(Expedition::journal)
 }
 
 #[cfg(test)]

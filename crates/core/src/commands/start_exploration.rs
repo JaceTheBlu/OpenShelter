@@ -2,13 +2,13 @@
 //! the stock (GAME_RULES § 11.3 and § 11.10).
 
 use crate::data::Registry;
-use crate::data::defs::OutsideRulesDef;
+use crate::data::defs::{JournalKind, OutsideRulesDef};
 use crate::error::CommandError;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId};
-use crate::model::{Away, Expedition, ExpeditionPhase, LootBag};
+use crate::model::{Away, Expedition, ExpeditionPhase, Journal, LootBag};
 use crate::state::GameState;
-use crate::systems::TickContext;
+use crate::systems::{TickContext, journal};
 use crate::units::Milli;
 
 /// Checks, in the order of § 11.10.
@@ -122,7 +122,9 @@ pub(crate) fn execute(
         antirads,
         phase: ExpeditionPhase::Outbound,
         loot: LootBag::default(),
+        journal: Journal::default(),
     };
     ctx.state.expeditions.insert(resident, expedition);
+    journal::note(ctx, resident, JournalKind::Departed);
     ctx.events.push(SimEvent::ExplorationStarted { resident });
 }

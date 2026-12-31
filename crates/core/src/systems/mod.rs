@@ -27,6 +27,7 @@ pub(crate) mod family;
 pub(crate) mod health;
 pub(crate) mod incidents;
 pub(crate) mod inventory;
+pub(crate) mod journal;
 pub(crate) mod loot;
 pub(crate) mod morale;
 pub(crate) mod production;

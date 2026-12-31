@@ -357,3 +357,12 @@ Format :
 - Options envisagées : (a) refus `resident_away`, juste après `unknown_resident`, y compris pour le renvoi à l'entrée ; (b) affectation acceptée et appliquée au retour.
 - Réponse : (a).
 - Reporté dans : `GAME_RULES.md` § 11.10.
+
+## Q-124 — Entrées de journal des combats et des événements
+
+- Statut : open
+- Posée par : T4.06 (2026-12-31)
+- Contexte : `GAME_RULES.md` § 11.3 donne des entrées `found_*` pour une trouvaille et `healed` pour les soins de fin de tour, sans dire si le butin d'un ennemi, les ressources d'un événement ou les trousses utilisées pendant un combat ont leur entrée.
+- Options envisagées : (a) non : `combat_won` et l'entrée de l'événement suffisent ; (b) une entrée par butin et par trousse.
+- Réponse : (a). Les paramètres d'une entrée sont `resident` et `hours`, plus `enemy` (combats et chute en combat), `item` (objet ou plan), `resource` et `amount` (ressource trouvée), `amount` (soin, anti-rad) : un texte n'utilise que ceux de son genre.
+- Reporté dans : `GAME_RULES.md` § 11.6.

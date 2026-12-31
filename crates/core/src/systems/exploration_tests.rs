@@ -199,7 +199,6 @@ fn care_is_used_at_the_thresholds() {
                 hours: 0,
                 medkits: 1,
                 antirads: 1,
-                loot: Vec::new(),
             };
             care(ctx, &rules, &mut current);
             assert_eq!(current.antirads, 0);

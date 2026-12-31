@@ -10,6 +10,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
 
 ### Ajouté
+- Journal d'exploration : entrées en clés de localisation et valeurs, variantes tirées, taille maximale (T4.06).
 - Retour d'exploration : rappel, arrivée avec butin et soins, rapport à fermer, explorateurs dans le rapport hors ligne (T4.05).
 - Exploration en solitaire : départ, tours, combats, soins automatiques et chute, résidents dehors (T4.04).
 - Tirage des tables de butin et livraison du butin, poids rares ajustés par la fortune (T4.03).
