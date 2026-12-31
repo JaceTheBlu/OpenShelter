@@ -14,7 +14,7 @@ var resident_id: int = -1
 
 var _game: Main
 var _screens: ScreenManager
-var _title: Label = UiStyle.label("", UiStyle.TITLE_SIZE)
+var _title: Label = UiStyle.label("", UiStyle.TITLE)
 var _rooms: VBoxContainer = VBoxContainer.new()
 var _unassign: Button = UiStyle.button("ui.assign.unassign")
 ## Per room identifier, its button (for the tests).

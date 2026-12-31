@@ -30,7 +30,6 @@ var _fits: Dictionary = {}
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UiStyle.panel_style())
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	offset_left = 48
 	offset_top = 80
@@ -38,7 +37,7 @@ func _init() -> void:
 	offset_bottom = -32
 	var column: VBoxContainer = VBoxContainer.new()
 	var header: HBoxContainer = HBoxContainer.new()
-	var title: Label = UiStyle.label("ui.residents.title", UiStyle.TITLE_SIZE)
+	var title: Label = UiStyle.label("ui.residents.title", UiStyle.TITLE)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	var close: Button = UiStyle.button("ui.common.close")
@@ -50,18 +49,14 @@ func _init() -> void:
 	_tree.column_titles_visible = true
 	_tree.select_mode = Tree.SELECT_ROW
 	_tree.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_tree.add_theme_font_size_override("font_size", UiStyle.FONT_SIZE)
-	_tree.add_theme_font_size_override("title_button_font_size", UiStyle.FONT_SIZE)
 	_tree.add_theme_constant_override("v_separation", 12)
 	_tree.column_title_clicked.connect(_on_column_title_clicked)
 	_tree.item_selected.connect(_on_item_selected)
 	column.add_child(_tree)
-	var legend: Label = UiStyle.label("ui.residents.legend")
-	legend.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	var legend: Label = UiStyle.label("ui.residents.legend", UiStyle.MUTED)
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(legend)
-	var hint: Label = UiStyle.label("ui.residents.hint")
-	hint.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	var hint: Label = UiStyle.label("ui.residents.hint", UiStyle.MUTED)
 	column.add_child(hint)
 	add_child(column)
 

@@ -318,7 +318,7 @@ Demandée par le porteur du projet : amener l'interface au niveau d'un jeu publi
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
 | T1.40 | Infrastructure de test : échec sur un script de test cassé | T1.26 | done |
-| T1.41 | Thème graphique unique, icônes lisibles | T1.40 | todo |
+| T1.41 | Thème graphique unique, icônes lisibles | T1.40 | done |
 | T1.42 | Animations | T1.41 | todo |
 | T1.43 | Effets (particules, alertes, mode économie) | T1.42 | todo |
 | T1.44 | Sons et musique | T1.43 | todo |
@@ -334,6 +334,7 @@ Demandée par le porteur du projet : amener l'interface au niveau d'un jeu publi
 - **T1.46 — Options.** Volumes, langue à chaud, taille du texte (3 niveaux), vibrations (Android), économie d'énergie (30 images/s, effets réduits), plein écran (PC) ; `user://settings.cfg`.
 
 - **Réalisé T1.40 :** `test_godot.sh` cherche dans la sortie de l'import et de GUT les erreurs de script et les scripts ignorés, et vérifie que chaque fichier `test_*.gd` a été exécuté ; auto-test `test_godot_selftest.sh` (erreur de syntaxe, erreur de type, erreur à l'exécution), lancé par `check.sh` et la CI.
+- **Réalisé T1.41 :** `UiTheme` (thème unique construit par code, fusionné dans le thème par défaut du moteur : panneaux arrondis et ombrés, boutons principaux et de danger, jauges, listes, curseurs, police du moteur), `UiStyle` réduit à la palette et aux fabriques ; plaque de nom des salles, ciel et sol dessinés, monte-charge avec cabine ; icônes de ressources, badges d'incidents et intérieurs de salles originaux dessinés par `tools/art.py` (appelé par `make_placeholders.py`) ; test `test_theme.gd`.
 
 **Fin de phase 1 :** toutes les lignes « Phase 1 » de `docs/PARITY.md` sont `done`. Tag `v0.1.0`.
 

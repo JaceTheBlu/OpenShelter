@@ -26,7 +26,6 @@ var _buttons: Dictionary = {}
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UiStyle.panel_style())
 	set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	offset_left = 8
 	offset_top = 8
@@ -35,7 +34,7 @@ func _init() -> void:
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	var header: HBoxContainer = HBoxContainer.new()
-	var title: Label = UiStyle.label("ui.build.title", UiStyle.TITLE_SIZE)
+	var title: Label = UiStyle.label("ui.build.title", UiStyle.TITLE)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	var close: Button = UiStyle.button("ui.common.close")
@@ -142,8 +141,7 @@ static func entry_name(game: Main, id: String) -> String:
 
 
 func _add_section(title_key: String, ids: Array) -> void:
-	var title: Label = UiStyle.label(title_key)
-	title.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	var title: Label = UiStyle.label(title_key, UiStyle.MUTED)
 	_entries.add_child(title)
 	for id: String in ids:
 		_add_entry(id)

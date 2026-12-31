@@ -19,7 +19,6 @@ var _blinks: Dictionary = {}
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UiStyle.panel_style())
 	_row.add_theme_constant_override("separation", 24)
 	add_child(_row)
 	GameEvents.snapshot_received.connect(_on_changes)
@@ -71,8 +70,6 @@ func _add_item(resource: Dictionary) -> void:
 	var gauge: ProgressBar = ProgressBar.new()
 	gauge.show_percentage = false
 	gauge.custom_minimum_size = GAUGE_SIZE
-	gauge.add_theme_stylebox_override("fill", UiStyle.flat(UiStyle.GOOD))
-	gauge.add_theme_stylebox_override("background", UiStyle.flat(UiStyle.GAUGE_BACK))
 	column.add_child(gauge)
 	item.add_child(column)
 	_row.add_child(item)

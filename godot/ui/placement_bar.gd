@@ -13,7 +13,6 @@ var _hint: Label = UiStyle.label("")
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UiStyle.panel_style())
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 16)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BEGIN

@@ -68,6 +68,7 @@ var _background_since: float = -1.0
 
 
 func _ready() -> void:
+	UiTheme.apply(get_tree())
 	var packs_dir: String = _packs_dir()
 	var errors: Array = _bridge.load_packs(packs_dir)
 	if not errors.is_empty():

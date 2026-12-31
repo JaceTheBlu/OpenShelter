@@ -14,22 +14,21 @@ var room_id: int = -1
 
 var _game: Main
 var _screens: ScreenManager
-var _title: Label = UiStyle.label("", UiStyle.TITLE_SIZE)
+var _title: Label = UiStyle.label("", UiStyle.TITLE)
 var _status: Label = UiStyle.label("")
 var _aptitude: Label = UiStyle.label("")
 var _progress: ProgressBar = ProgressBar.new()
 var _production: Label = UiStyle.label("")
 var _incident: Label = UiStyle.label("")
 var _residents: VBoxContainer = VBoxContainer.new()
-var _collect: Button = UiStyle.button("ui.room.collect")
+var _collect: Button = UiStyle.button("ui.room.collect", UiStyle.PRIMARY)
 var _upgrade: Button = UiStyle.button("")
 var _rush: Button = UiStyle.button("")
-var _destroy: Button = UiStyle.button("")
+var _destroy: Button = UiStyle.button("", UiStyle.DANGER)
 var _detail: Dictionary = {}
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UiStyle.panel_style())
 	set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	offset_left = -WIDTH - 8
 	offset_right = -8
@@ -54,8 +53,6 @@ func _init() -> void:
 	_progress.show_percentage = false
 	_progress.custom_minimum_size.y = 12
 	_progress.max_value = 1.0
-	_progress.add_theme_stylebox_override("fill", UiStyle.flat(UiStyle.GOOD))
-	_progress.add_theme_stylebox_override("background", UiStyle.flat(UiStyle.GAUGE_BACK))
 	column.add_child(UiStyle.label("ui.room.residents"))
 	column.add_child(_residents)
 	column.add_child(_build_buttons())

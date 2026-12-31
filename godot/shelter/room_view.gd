@@ -6,7 +6,7 @@ extends Node2D
 ## none), its name, its residents, the progress of its cycle and markers for a ready production
 ## or a disabled room. Every value comes from the snapshot: it computes no rule.
 
-const BACKGROUND: Color = Color(0.16, 0.18, 0.21)
+const BACKGROUND: Color = Color(0.16, 0.18, 0.23)
 const BORDER: Color = Color(0.05, 0.06, 0.07)
 const TEXT_COLOR: Color = Color(1.0, 1.0, 1.0)
 const TEXT_OUTLINE: Color = Color(0.0, 0.0, 0.0)
@@ -16,7 +16,11 @@ const PROGRESS_BACK: Color = Color(0.0, 0.0, 0.0, 0.55)
 const UNPOWERED_SHADE: Color = Color(0.0, 0.0, 0.05, 0.6)
 const PADDING: float = 6.0
 const PROGRESS_HEIGHT: float = 6.0
-const FONT_SIZE: int = 18
+## Top of the name plate and width kept for the count of residents, in pixels.
+const PLATE_TOP: float = 13.0
+const COUNT_WIDTH: float = 36.0
+const FONT_SIZE: int = 15
+const PLATE_COLOR: Color = Color(0.05, 0.07, 0.1, 0.72)
 const READY_SIZE: float = 34.0
 
 ## Identifier of the room shown.
@@ -29,6 +33,7 @@ var _progress: float = -1.0
 
 var _sprite: Sprite2D = Sprite2D.new()
 var _name_label: Label = Label.new()
+var _plate: Panel = Panel.new()
 var _count_label: Label = Label.new()
 var _progress_back: ColorRect = ColorRect.new()
 var _progress_fill: ColorRect = ColorRect.new()
@@ -48,15 +53,20 @@ func _init() -> void:
 	_unpowered.color = UNPOWERED_SHADE
 	_unpowered.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_unpowered)
+	_plate.add_theme_stylebox_override("panel", UiStyle.flat(PLATE_COLOR, 6))
+	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_plate)
 	for label: Label in [_name_label, _count_label]:
 		label.add_theme_font_size_override("font_size", FONT_SIZE)
 		label.add_theme_color_override("font_color", TEXT_COLOR)
 		label.add_theme_color_override("font_outline_color", TEXT_OUTLINE)
-		label.add_theme_constant_override("outline_size", 4)
+		label.add_theme_constant_override("outline_size", 3)
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(label)
 	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_name_label.clip_text = true
+	_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_progress_back.color = PROGRESS_BACK
 	_progress_fill.color = PROGRESS_COLOR
 	for rect: ColorRect in [_progress_back, _progress_fill]:
@@ -191,10 +201,7 @@ func _layout() -> void:
 	if _sprite.texture != null:
 		_sprite.scale = size / _sprite.texture.get_size()
 	_unpowered.size = size
-	_name_label.position = Vector2(PADDING, PADDING)
-	_name_label.size = Vector2(size.x * 0.7, FONT_SIZE + 8)
-	_count_label.position = Vector2(size.x * 0.7 - PADDING, PADDING)
-	_count_label.size = Vector2(size.x * 0.3, FONT_SIZE + 8)
+	_layout_plate()
 	var bar_y: float = size.y - PADDING - PROGRESS_HEIGHT
 	_progress_back.position = Vector2(PADDING, bar_y)
 	_progress_back.size = Vector2(size.x - 2.0 * PADDING, PROGRESS_HEIGHT)
@@ -204,8 +211,20 @@ func _layout() -> void:
 	_frame.position = Vector2.ZERO
 	_frame.size = size
 	_hint_box.reset_size()
-	_hint_box.position = Vector2((size.x - _hint_box.size.x) / 2.0, FONT_SIZE + 2.0 * PADDING)
+	_hint_box.position = Vector2((size.x - _hint_box.size.x) / 2.0, PLATE_TOP + 2.0 * FONT_SIZE)
 	queue_redraw()
+
+
+## The name plate under the ceiling: name on the left, residents on the right.
+func _layout_plate() -> void:
+	var height: float = FONT_SIZE + 7
+	var top: float = PLATE_TOP
+	_plate.position = Vector2(PADDING, top)
+	_plate.size = Vector2(size.x - 2.0 * PADDING, height)
+	_count_label.size = Vector2(COUNT_WIDTH, height)
+	_count_label.position = Vector2(size.x - PADDING - COUNT_WIDTH - 4.0, top - 1.0)
+	_name_label.position = Vector2(PADDING + 6.0, top - 1.0)
+	_name_label.size = Vector2(size.x - 2.0 * PADDING - COUNT_WIDTH - 10.0, height)
 
 
 func _build_ready_marker() -> void:

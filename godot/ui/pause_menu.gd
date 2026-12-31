@@ -14,7 +14,7 @@ func _init() -> void:
 	var panel: PanelContainer = UiStyle.panel()
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 14)
-	var title: Label = UiStyle.label("ui.pause.title", UiStyle.TITLE_SIZE)
+	var title: Label = UiStyle.label("ui.pause.title", UiStyle.TITLE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	for action: String in ["resume", "save", "quit"]:
