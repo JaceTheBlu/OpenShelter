@@ -770,7 +770,7 @@ Un explorateur à 0 tombe (`ResidentDied`, `place: outside`), l'expédition pass
 
 ### 11.7 Bureau du responsable et quêtes (P-304, P-305)
 
-- **Bureau** : salle qui a le champ `quest_office` (`slots` par niveau : nombre d'équipes en quête en même temps). Champ général de salle `max_count` : nombre maximal de salles de ce type (le bureau : 1) ; `BuildRoom` au-delà : `room_limit_reached`.
+- **Bureau** : salle qui a le champ `quest_office` (`slots` par niveau : nombre d'équipes en quête en même temps). Champ général de salle `max_count` : nombre maximal de salles de ce type (le bureau : 1) ; `BuildRoom` au-delà : `room_limit_reached` (dès que le nombre de salles de ce type atteint `max_count`, même si la nouvelle fusionnerait : Q-125).
 - **Lieux** (`locations/<id>.json`) : position sur la carte (`map: [x, y]`, de 0 à 100) et durée du trajet `travel_seconds`.
 - **Quêtes** (`quests/<id>.json`) : lieu, taille d'équipe (1 à 3), conditions (`requires` : population maximale atteinte, niveau du bureau, quêtes faites), répétition (`repeat_after_hours`, `null` : une seule fois), suite de **salles de quête** (dialogue facultatif, ennemis, table de butin) et récompenses.
 - Une quête est **disponible** si un bureau existe, si ses conditions sont remplies, si elle n'est pas en cours, et si elle n'a jamais été faite ou est répétable et `now ≥ dernière réussite + repeat_after_hours`. Requête `available_quests`.

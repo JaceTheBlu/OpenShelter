@@ -14,7 +14,7 @@ use crate::error::{DataError, DataErrorKind};
 use crate::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId};
 use crate::model::{
     Cell, Courtship, Craft, Elevator, EquipSlot, Expedition, ExpeditionPhase, Fallen, FallenPlace,
-    Gear, Grid, Incident, Item, Occupant, Resident, Room,
+    Gear, Grid, Incident, Item, Occupant, QuestRecord, Resident, Room,
 };
 use crate::units::{Milli, Ms};
 
@@ -72,6 +72,9 @@ pub struct GameState {
     /// Explorations, by explorer (§ 11.3).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) expeditions: BTreeMap<ResidentId, Expedition>,
+    /// Successes of the quests done (§ 11.7).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) quests_done: BTreeMap<ContentId, QuestRecord>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
@@ -112,6 +115,7 @@ impl GameState {
             known_plans: BTreeSet::new(),
             themes_owned: BTreeSet::new(),
             expeditions: BTreeMap::new(),
+            quests_done: BTreeMap::new(),
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());

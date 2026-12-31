@@ -366,3 +366,12 @@ Format :
 - Options envisagées : (a) non : `combat_won` et l'entrée de l'événement suffisent ; (b) une entrée par butin et par trousse.
 - Réponse : (a). Les paramètres d'une entrée sont `resident` et `hours`, plus `enemy` (combats et chute en combat), `item` (objet ou plan), `resource` et `amount` (ressource trouvée), `amount` (soin, anti-rad) : un texte n'utilise que ceux de son genre.
 - Reporté dans : `GAME_RULES.md` § 11.6.
+
+## Q-125 — `max_count` et fusion
+
+- Statut : open
+- Posée par : T4.07 (2026-12-31)
+- Contexte : une salle fusionnée compte pour une. Construire contre une salle existante du même type n'ajouterait pas de salle quand `max_count` est déjà atteint.
+- Options envisagées : (a) refuser dès que `max_count` est atteint ; (b) accepter la construction qui fusionne.
+- Réponse : (a), la plus stricte. Sans effet dans `base` (le bureau n'est pas fusionnable).
+- Reporté dans : `GAME_RULES.md` § 11.7.

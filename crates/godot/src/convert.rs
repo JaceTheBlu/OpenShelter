@@ -917,6 +917,7 @@ mod tests {
             CommandError::UnknownRoomType { .. } => "unknown_room_type",
             CommandError::NotBuildable { .. } => "not_buildable",
             CommandError::RoomLocked { .. } => "room_locked",
+            CommandError::RoomLimitReached { .. } => "room_limit_reached",
             CommandError::OutOfGrid { .. } => "out_of_grid",
             CommandError::CellOccupied { .. } => "cell_occupied",
             CommandError::NotAdjacent { .. } => "not_adjacent",
@@ -1037,6 +1038,10 @@ mod tests {
             CommandError::NotExploring { resident },
             CommandError::AlreadyReturning { resident },
             CommandError::NoReport { resident },
+            CommandError::RoomLimitReached {
+                def: id("test:office"),
+                max: 1,
+            },
             CommandError::ExplorationLimit { max: 20 },
             CommandError::CarryLimit { max: 15 },
         ]

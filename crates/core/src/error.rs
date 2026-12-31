@@ -586,6 +586,14 @@ pub enum CommandError {
         /// Highest population needed.
         unlock_population: u32,
     },
+    /// The shelter already has as many rooms of this type as allowed (§ 11.7).
+    #[error("no more than {max} rooms of type `{def}`")]
+    RoomLimitReached {
+        /// Identifier of the room type.
+        def: crate::ids::ContentId,
+        /// Most rooms of this type.
+        max: u32,
+    },
     /// A cell of the placement is outside the grid.
     #[error("column {column} of floor {floor} is outside the grid")]
     OutOfGrid {
@@ -950,6 +958,7 @@ impl CommandError {
             Self::UnknownRoomType { .. } => "unknown_room_type",
             Self::NotBuildable { .. } => "not_buildable",
             Self::RoomLocked { .. } => "room_locked",
+            Self::RoomLimitReached { .. } => "room_limit_reached",
             Self::OutOfGrid { .. } => "out_of_grid",
             Self::CellOccupied { .. } => "cell_occupied",
             Self::NotAdjacent { .. } => "not_adjacent",

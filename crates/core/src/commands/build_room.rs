@@ -26,6 +26,16 @@ pub(crate) fn validate(
             unlock_population: room.unlock_population,
         });
     }
+    if let Some(max) = room.max_count {
+        // A merged room counts once (GAME_RULES § 11.7).
+        let built = state.rooms().filter(|other| other.def() == def).count();
+        if u32::try_from(built).unwrap_or(u32::MAX) >= max {
+            return Err(CommandError::RoomLimitReached {
+                def: def.clone(),
+                max,
+            });
+        }
+    }
     check_placement(state, column, floor)?;
     let needed = queries::build_cost(state, registry, def).unwrap_or_default();
     queries::check_currency(state, registry, needed)

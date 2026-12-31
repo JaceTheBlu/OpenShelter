@@ -180,6 +180,7 @@ error.resident_pregnant,A pregnant resident stays in the shelter.,Une résidente
 error.resident_away,This resident is outside.,Ce résident est dehors.
 error.exploration_disabled,Exploration is not available.,L'exploration n'est pas disponible.
 error.exploration_limit,Too many explorers are already outside.,Trop d'explorateurs sont déjà dehors.
+error.room_limit_reached,This room cannot be built again.,Cette salle ne peut pas être construite en plus.
 error.not_exploring,This resident is not exploring.,Ce résident n'est pas en exploration.
 error.already_returning,This explorer is already on the way back.,Cet explorateur est déjà sur le retour.
 error.no_report,There is no report to close.,Il n'y a pas de rapport à fermer.
