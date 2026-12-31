@@ -163,6 +163,29 @@ Ordre **fixe**. Le changer est une décision (ADR).
 
 Systèmes implémentés, dans cet ordre : `time`, `production` (`systems/production.rs`, T1.07), `consumption` et `storage` (`systems/consumption.rs`, `systems/storage.rs`, T1.08), `morale` puis `health` (`systems/morale.rs`, T1.09, et `systems/health.rs`, T1.10, à la place « residents »), `incidents` et `combat` (`systems/incidents.rs`, `systems/combat.rs`, T1.12), `unlocks` (`systems/unlocks.rs`, T1.14). Les taux horaires (consommation, plus tard santé) sont répartis par `systems::share_of_hour(taux, maintenant, période)` = `taux × maintenant / 1 h − taux × (maintenant − période) / 1 h`, chacun arrondi vers le bas : la somme sur des périodes consécutives donne le taux exact, sans état ni arrondi cumulé.
 
+Systèmes prévus par les phases 2 à 5 (`docs/GAME_RULES.md` § 9 à 12). Ils se rangent **dans** les emplacements ci-dessus, sans changer l'ordre existant ; à l'intérieur d'un emplacement, l'ordre donné ici est fixe :
+
+| Emplacement | Phase | Sous-étapes, dans l'ordre | Hors ligne |
+|---|---|---|---|
+| 3 `production` | 2 | `production` (cycles des salles de production et des radios) | oui |
+| 3 `production` | 3 | `crafting` (chantiers des ateliers), après `production` | oui |
+| 6 `residents` | 2 | `morale`, `health` (planchers de santé des enfants et des résidentes enceintes), `family` (fin des liens, naissances, croissance, rapprochements), `recruitment` (radios prêtes, errants) | oui |
+| 7 `training` | 2 | `training` | oui |
+| 10 `exploration` | 4 | `exploration` (arrivées, puis tours dus, expéditions par résident) | oui |
+| 11 `quests` | 4 | `quests` (transitions des équipes), `quest_combat` (attaques dues) | oui |
+| 3 `production` | 5 | `robots` (collecte), après `crafting` | non |
+| 9 `combat` | 5 | robots, après les résidents | non |
+| 10 `exploration` | 5 | robots en exploration, après les expéditions | oui |
+| 12 `objectives` | 5 | `stats`, `objectives`, `achievements`, `visitor` | oui, sauf `visitor` |
+
+Nouveaux modules de la phase 2 : `systems/progression.rs` (`grant_xp`, seuils, pas de `tick`), `systems/family.rs`, `systems/recruitment.rs`, `systems/training.rs`, `model/fallen.rs`, `commands/{use_medkit,use_antirad,revive_resident,dismiss_fallen,evict_resident,rename_resident}.rs` ; `systems::periods_crossed(now, step, period)` (contrôles périodiques, `GAME_RULES.md` § 9.0).
+
+Nouveaux modules de la phase 3 : `model/item.rs` (`Item`, `ItemId`), `model/craft.rs`, `systems/inventory.rs` (`receive`, `give_back`, capacité en cache), `systems/crafting.rs` (`tick`, `grant_plan`), `commands/{equip_item,unequip_item,scrap_item,start_craft,cancel_craft,set_room_theme}.rs` ; données `items/`, `recipes/`, `themes/`.
+
+Nouveaux modules de la phase 4 : `model/expedition.rs`, `model/journal.rs`, `model/quest_team.rs` (`TeamId` dans `ids.rs`), `systems/loot.rs` (`roll`, `deliver`), `systems/exploration.rs`, `systems/quests.rs`, `systems/quest_combat.rs`, `queries/quests.rs`, `commands/{start_exploration,recall_explorer,clear_expedition_report,start_quest,quest_choose,quest_target,quest_use_medkit,quest_critical,abandon_quest,use_accelerator}.rs` ; données `enemies/`, `loot_tables/`, `locations/`, `quests/`, `exploration.json`, `journal.json`. Le core ne produit aucun texte : le journal garde des clés de localisation et des paramètres.
+
+Nouveaux modules de la phase 5 : `model/robot.rs` (`RobotId`), `model/objective.rs`, `systems/{pets,robots,crates,objectives,modes,visitor,seasons}.rs`, `queries/notifications.rs`, `commands/{place_robot,send_robot,recall_robot,repair_robot,open_crate,claim_objective,reroll_objective,catch_visitor,set_calendar_date}.rs` ; `Simulation::new_game(registry, seed, NewGameOptions)` (mode de jeu) ; `TickContext` garde l'indice du premier événement du pas (compteurs). La date du calendrier est une commande (`SetCalendarDate`) : le core n'a toujours aucune horloge.
+
 Chaque système est un module avec une fonction libre :
 
 ```rust
@@ -341,6 +364,8 @@ Les JSON Schema de `schemas/` sont **générés** depuis les structures `raw` av
 - Écriture sur disque côté Godot (`godot/platform/save_storage.gd`, dossier `user://saves/`), atomique (fichier temporaire puis renommage) avec copie de secours. Le core ne touche pas au disque pour les sauvegardes.
 - Sauvegarde automatique : toutes les 60 s de jeu et à la mise en arrière-plan.
 - Changement de format = `save_version` + 1, migration dans `save/migrations.rs` (transformation de `serde_json::Value`, une fonction par version), test de migration avec un fichier de sauvegarde de l'ancienne version versionné dans `crates/core/tests/fixtures/saves/`.
+
+Politique des versions pendant la parité (décidée par T2.00) : `save_version` augmente **une fois par phase** (2 à la fin de la phase 2, 3, 4, 5 ensuite), dans la tâche de migration de la phase. Pendant la phase, les tâches qui ajoutent un champ à `GameState` lui donnent la valeur par défaut neutre écrite dans `GAME_RULES.md` (§ 9.13, 10.10, 11.11, 12.12), avec `#[serde(default)]` provisoire ; la tâche de migration écrit la fonction `migrate_v<n>_to_v<n+1>` (qui ajoute ces valeurs), la fixture de l'ancienne version et retire les défauts provisoires. Aucune version intermédiaire n'est publiée, donc aucune sauvegarde intermédiaire n'est à migrer.
 
 État d'implémentation (T1.15) :
 - `save::SAVE_VERSION = 1`. `Simulation::to_save()` donne le `SaveFile` (packs chargés dans l'ordre de chargement, `PackRef { id, version }` avec la version en texte `MAJOR.MINOR.PATCH`) ; `save::to_json` / `save::from_json` font le texte JSON. `from_json` lit d'abord `save_version` : absent ou non entier → `invalid_save`, supérieur à `SAVE_VERSION` → `save_from_future_version`, 0 ou sans migration → `unsupported_save_version` ; puis les migrations (`save/migrations.rs`, aucune pour l'instant) ; puis la désérialisation stricte (`deny_unknown_fields`).

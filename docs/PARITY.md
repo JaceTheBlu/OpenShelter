@@ -7,7 +7,7 @@ Statuts :
 - `done` : implémenté et testé (tâche de la ROADMAP terminée) ;
 - `verified` : vérifié en jeu par un humain, comportement jugé équivalent.
 
-La liste a été établie à partir de la connaissance générale du jeu. Elle doit être vérifiée en jouant à Fallout Shelter (tâche T5.11). Toute mécanique manquante est ajoutée ici avec un nouvel identifiant.
+La liste a été établie à partir de la connaissance générale du jeu. Elle doit être vérifiée en jouant à Fallout Shelter (tâche T5.22). Toute mécanique manquante est ajoutée ici avec un nouvel identifiant.
 
 ## Phase 1 — Le cœur
 
@@ -43,56 +43,59 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 
 | ID | Mécanique | Référence FS | Équivalent OpenShelter | Tâche | Statut |
 |---|---|---|---|---|---|
-| P-101 | Niveaux 1 à 50 | Dweller level | Niveaux | T2.01 | todo |
-| P-102 | Santé gagnée selon l'endurance | Endurance HP | Santé selon stamina | T2.01 | todo |
-| P-103 | Rareté | Common / Rare / Legendary | Commun / rare / légendaire | T2.02 | todo |
-| P-104 | Salles d'entraînement | Training rooms | Une salle par aptitude | T2.03 | todo |
-| P-105 | Couples et enfants | Pregnancy, children | Couples, grossesse, enfants | T2.04 | todo |
-| P-106 | Recrutement par la radio | Radio Studio | Radio | T2.05 | todo |
-| P-107 | Arrivants à la porte | Wasteland wanderers | Résidents errants | T2.06 | todo |
-| P-108 | Soins | Stimpak, Medbay | Trousse de soin, infirmerie | T2.07 | todo |
-| P-109 | Anti-radiations | RadAway, Science Lab | Anti-rad, laboratoire | T2.07 | todo |
-| P-110 | Réanimation | Revive | Réanimation | T2.08 | todo |
-| P-111 | Expulsion | Evict | Expulsion | T2.09 | todo |
+| P-101 | Niveaux 1 à 50 | Dweller level | Niveaux | T2.02 | todo |
+| P-102 | Santé gagnée selon l'endurance | Endurance HP | Santé selon stamina | T2.02 | todo |
+| P-103 | Rareté | Common / Rare / Legendary | Commun / rare / légendaire | T2.03 | todo |
+| P-104 | Salles d'entraînement | Training rooms | Une salle par aptitude | T2.04 | todo |
+| P-105 | Couples et enfants | Pregnancy, children | Couples, grossesse, enfants | T2.05, T2.06 | todo |
+| P-106 | Recrutement par la radio | Radio Studio | Radio | T2.07 | todo |
+| P-107 | Arrivants à la porte | Wasteland wanderers | Résidents errants | T2.08 | todo |
+| P-108 | Soins | Stimpak, Medbay | Trousse de soin, infirmerie | T2.09 | todo |
+| P-109 | Anti-radiations | RadAway, Science Lab | Anti-rad, laboratoire | T2.09 | todo |
+| P-110 | Réanimation | Revive | Réanimation | T2.10 | todo |
+| P-111 | Expulsion | Evict | Expulsion | T2.11 | todo |
+| P-112 | Renommer un résident | Rename | Renommage | T2.11 | todo |
+| P-113 | Salles de production avancées | Nuclear Reactor, Garden, Water Purification | Centrale, serre, purificateur | T2.12 | todo |
 
 ## Phase 3 — L'équipement
 
 | ID | Mécanique | Référence FS | Équivalent OpenShelter | Tâche | Statut |
 |---|---|---|---|---|---|
-| P-201 | Armes | Weapons | Armes | T3.02 | todo |
-| P-202 | Tenues avec bonus | Outfits | Tenues | T3.02 | todo |
-| P-203 | Inventaire limité | Storage capacity | Inventaire | T3.01 | todo |
-| P-204 | Débris et recyclage | Junk, Scrap | Ferraille, recyclage | T3.03 | todo |
-| P-205 | Ateliers de fabrication | Weapon / Outfit Workshop | Ateliers | T3.04 | todo |
-| P-206 | Plans | Recipes | Plans | T3.05 | todo |
-| P-207 | Thèmes de salles | Theme Workshop | Thèmes | T3.06 | todo |
+| P-201 | Armes | Weapons | Armes | T3.03 | todo |
+| P-202 | Tenues avec bonus | Outfits | Tenues | T3.03 | todo |
+| P-203 | Inventaire limité | Storage capacity | Inventaire | T3.02 | todo |
+| P-204 | Débris et recyclage | Junk, Scrap | Ferraille, recyclage | T3.04 | todo |
+| P-205 | Ateliers de fabrication | Weapon / Outfit Workshop | Ateliers | T3.05 | todo |
+| P-206 | Plans | Recipes | Plans | T3.06 | todo |
+| P-207 | Thèmes de salles | Theme Workshop | Thèmes | T3.07 | todo |
 
 ## Phase 4 — L'extérieur
 
 | ID | Mécanique | Référence FS | Équivalent OpenShelter | Tâche | Statut |
 |---|---|---|---|---|---|
-| P-301 | Exploration solo | Wasteland exploration | Exploration | T4.01 | todo |
-| P-302 | Journal d'exploration | Exploration log | Journal | T4.02 | todo |
+| P-301 | Exploration solo | Wasteland exploration | Exploration | T4.04, T4.05 | todo |
+| P-302 | Journal d'exploration | Exploration log | Journal | T4.06 | todo |
 | P-303 | Butin | Loot | Tables de butin | T4.03 | todo |
-| P-304 | Bureau qui débloque les quêtes | Overseer's Office | Bureau du responsable | T4.04 | todo |
-| P-305 | Quêtes en équipe sur une carte | Quests | Quêtes | T4.05 | todo |
-| P-306 | Combat de quête | Quest combat | Combat de quête | T4.06 | todo |
-| P-307 | Coup critique | Critical hit | Coup critique | T4.06 | todo |
-| P-308 | Accélérer une attente | Nuka-Cola Quantum | Accélérateur | T4.07 | todo |
+| P-304 | Bureau qui débloque les quêtes | Overseer's Office | Bureau du responsable | T4.07 | todo |
+| P-305 | Quêtes en équipe sur une carte | Quests | Quêtes | T4.08 | todo |
+| P-306 | Combat de quête | Quest combat | Combat de quête | T4.09 | todo |
+| P-307 | Coup critique | Critical hit | Coup critique | T4.09 | todo |
+| P-308 | Accélérer une attente | Nuka-Cola Quantum | Accélérateur | T4.10 | todo |
 
 ## Phase 5 — Les compléments
 
 | ID | Mécanique | Référence FS | Équivalent OpenShelter | Tâche | Statut |
 |---|---|---|---|---|---|
-| P-401 | Animaux | Pets | Animaux | T5.01 | todo |
-| P-402 | Robots | Mr. Handy | Robots de service | T5.02 | todo |
-| P-403 | Caisses de récompenses | Lunchbox, Pet Carrier | Caisses de ravitaillement | T5.03 | todo |
-| P-404 | Objectifs quotidiens | Objectives | Objectifs | T5.04 | todo |
-| P-405 | Mode Survie | Survival Mode | Mode Survie | T5.05 | todo |
-| P-406 | Visiteur à attraper | Mysterious Stranger | Visiteur rare | T5.06 | todo |
-| P-407 | Améliorations de la porte | Vault Door upgrades | Porte du sas | T5.07 | todo |
-| P-408 | Events saisonniers | Halloween, Christmas | Thèmes saisonniers | T5.08 | todo |
-| P-409 | Notifications | Push notifications | Notifications système | T5.09 | todo |
+| P-401 | Animaux | Pets | Animaux | T5.03 | todo |
+| P-402 | Robots | Mr. Handy | Robots de service | T5.04, T5.05 | todo |
+| P-403 | Caisses de récompenses | Lunchbox, Pet Carrier | Caisses de ravitaillement | T5.06 | todo |
+| P-404 | Objectifs quotidiens | Objectives | Objectifs | T5.07 | todo |
+| P-405 | Mode Survie | Survival Mode | Mode Survie | T5.09 | todo |
+| P-406 | Visiteur à attraper | Mysterious Stranger | Visiteur rare | T5.10 | todo |
+| P-407 | Améliorations de la porte | Vault Door upgrades | Porte du sas | T5.11 | todo |
+| P-408 | Events saisonniers | Halloween, Christmas | Thèmes saisonniers | T5.12 | todo |
+| P-409 | Notifications | Push notifications | Notifications système | T5.13, T5.19 | todo |
+| P-410 | Succès | Achievements | Succès internes au jeu | T5.08 | todo |
 
 ## Hors parité (volontairement)
 

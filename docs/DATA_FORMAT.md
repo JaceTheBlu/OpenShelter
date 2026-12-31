@@ -106,7 +106,7 @@ packs/base/
 | `authors` | array de string | Auteurs |
 | `license` | string, *obligatoire* | Identifiant SPDX |
 | `depends_on` | array de `{ "id": string, "version": string }` | Packs requis, version minimale |
-| `files` | object, *obligatoire* | Chemins relatifs des fichiers et dossiers du pack. Chaque entrée (`resources`, `aptitudes`, `rooms`, `incidents`, `names`, `localization`) est facultative : absente, le pack ne fournit pas ce contenu |
+| `files` | object, *obligatoire* | Chemins relatifs des fichiers et dossiers du pack. Chaque entrée (`resources`, `aptitudes`, `rooms`, `incidents`, `names`, `localization`, et celles des phases suivantes, § 10) est facultative : absente, le pack ne fournit pas ce contenu |
 | `rules` | object | Paramètres globaux (voir `docs/GAME_RULES.md`). Un seul pack chargé peut définir `rules` en phase 1 |
 
 Dans `rules`, `fortune_aptitude` (string, facultatif, défaut `null`) est l'aptitude des règles de chance : piles bonus à la collecte (`GAME_RULES.md` § 4.3) et risque d'accélération (§ 4.4). Absente, aucun résident n'a de fortune (voir `docs/QUESTIONS.md` Q-011). Les autres champs de `rules` sont décrits dans `docs/GAME_RULES.md` § 5.
@@ -327,7 +327,16 @@ Au moins 50 prénoms par liste et 100 noms de famille dans le pack `base`. Les n
 
 ## 10. Fichiers des phases suivantes
 
-`items/`, `recipes/`, `pets/`, `quests/`, `locations/`, `loot_tables/`, `objectives/` : leur format sera spécifié ici avant leur phase (voir `docs/ROADMAP.md`). Ne pas les créer avant.
+Les formats des phases 2 à 5 sont spécifiés aux sections suivantes, en ajouts **facultatifs** au format de la phase 1 (`schema_version` reste 2) :
+
+| Phase | Section | Nouvelles entrées de `files` | Nouveaux champs |
+|---|---|---|---|
+| 2 | § 12 | `rarities` (fichier) | salles : `training`, `recruitment` ; `rules` : `progression`, `family`, `recruitment`, `healing`, `revive` |
+| 3 | § 13 | `items`, `recipes`, `themes` (dossiers) | salles : `crafting`, `inventory_bonus` ; `rules` : `equipment` |
+| 4 | § 14 | `enemies`, `loot_tables`, `locations`, `quests` (dossiers), `exploration`, `journal` (fichiers) | salles : `max_count`, `quest_office` ; `rules` : `outside`, `quests`, `accelerator` |
+| 5 | § 15 | `robots`, `crates`, `objectives`, `seasons` (dossiers), `modes` (fichier) | objets : `pet` ; sas : `door` ; tables : entrées `resident`, `robot`, `crate` ; `rules` : `robots`, `crates`, `objectives`, `visitor` |
+
+Une entrée de `files` absente veut dire que le pack ne fournit pas ce contenu. Les dossiers de contenu se lisent comme `rooms/` (§ 11 : ordre alphabétique, fichiers `.json`, nom du fichier = identifiant).
 
 ## 11. Chargement et validation
 
@@ -344,3 +353,734 @@ Au moins 50 prénoms par liste et 100 noms de famille dans le pack `base`. Les n
 - **Localisation** : une clé est requise si une définition la nomme (`name_key`, `description_key`, `short_key`) ou si une langue la définit. Absente en `en` : erreur ; absente dans une autre langue : avertissement (le texte `en` est utilisé). Une même clé définie par deux packs dans la même langue est une erreur (voir Q-005).
 
 Les avertissements n'empêchent pas le chargement ; `openshelter-cli validate` les affiche avec le préfixe `warning:`.
+
+## 12. Phase 2 — rareté, entraînement, radio, règles de la vie de l'abri
+
+Toutes les additions de la phase 2 sont **facultatives** : un pack sans elles reste valide et désactive la mécanique (`GAME_RULES.md` § 9.0). `schema_version` reste 2.
+
+### 12.1 `rarities.json`
+
+Entrée `files.rarities` du manifeste (facultative).
+
+```json
+{
+  "default": "common",
+  "rarities": [
+    {
+      "id": "common",
+      "name_key": "rarity.common.name",
+      "rank": 0,
+      "color": "#b8b8b8",
+      "aptitude_range": [1, 3],
+      "child_weights": { "common": 95, "rare": 5, "legendary": 0 }
+    },
+    {
+      "id": "rare",
+      "name_key": "rarity.rare.name",
+      "rank": 1,
+      "color": "#4f8fd6",
+      "aptitude_range": [3, 6],
+      "child_weights": { "common": 70, "rare": 27, "legendary": 3 }
+    },
+    {
+      "id": "legendary",
+      "name_key": "rarity.legendary.name",
+      "rank": 2,
+      "color": "#e0a526",
+      "aptitude_range": [5, 9],
+      "child_weights": { "common": 50, "rare": 38, "legendary": 12 }
+    }
+  ]
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `default` | string, *obligatoire* | Rareté par défaut (population de départ, résidents d'une sauvegarde de phase 1) |
+| `rarities[].id` | string, *obligatoire* | Identifiant |
+| `rarities[].name_key` | string, *obligatoire* | Clé de localisation |
+| `rarities[].rank` | int, *obligatoire* | Rang, 0 = la plus commune ; unique |
+| `rarities[].color` | string, *obligatoire* | Couleur d'affichage `#rrggbb` |
+| `rarities[].aptitude_range` | array de 2 int, *obligatoire* | Plage des aptitudes de base tirées (`[min, max]`) |
+| `rarities[].child_weights` | object rareté → int, *obligatoire* | Poids de la rareté d'un enfant dont le parent de plus haut rang a cette rareté |
+
+Validation : au plus un pack chargé fournit `rarities.json` (en phase de parité) ; `default` et les clés de `child_weights` sont des raretés du fichier ; les rangs sont uniques ; `aptitude_range` vérifie `base_min ≤ min ≤ max ≤ base_max` ; chaque `child_weights` a au moins un poids non nul ; `color` respecte `#[0-9a-f]{6}`. Les raretés servent aussi aux objets (phase 3) et aux animaux (phase 5).
+
+### 12.2 Champs de salle (`rooms/<id>.json`)
+
+```json
+{
+  "id": "weight_room",
+  "category": "training",
+  "aptitude": "vigor",
+  "training": { "seconds_per_point": [600, 520, 450] }
+}
+```
+
+```json
+{
+  "id": "radio",
+  "category": "special",
+  "aptitude": "charm",
+  "recruitment": {
+    "base_cycle_seconds": [600, 540, 480],
+    "aptitude_weight": 10,
+    "morale_bonus": [2, 3, 4]
+  }
+}
+```
+
+(Les autres champs d'une salle sont ceux de § 5, inchangés.)
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `training` | object ou null | `null` | Salle d'entraînement (`GAME_RULES.md` § 9.3) |
+| `training.seconds_per_point` | array de 3 int, *obligatoire* | | Secondes par point d'aptitude et par point de valeur actuelle, par niveau |
+| `recruitment` | object ou null | `null` | Radio (`GAME_RULES.md` § 9.5) |
+| `recruitment.base_cycle_seconds` | array de 3 int, *obligatoire* | | Durée de base d'un cycle de recrutement, par niveau |
+| `recruitment.aptitude_weight` | int, *obligatoire* | | Poids de l'aptitude (formule de § 4.1) |
+| `recruitment.morale_bonus` | array de 3 int, *obligatoire* | | Moral cible ajouté par module, par niveau |
+
+Validation : une salle a au plus un des champs `production`, `training`, `recruitment` (et, phase 3, `crafting`) ; `training` et `recruitment` exigent `aptitude` ; `seconds_per_point` et `base_cycle_seconds` sont non nuls ; `rush_incidents` doit être vide sans `production` (pas d'accélération sans production).
+
+### 12.3 Nouveaux objets de `rules`
+
+```json
+"rules": {
+  "progression": {
+    "max_level": 50,
+    "xp_level_base": 100,
+    "xp_level_step": 60,
+    "xp_level_square": 6,
+    "health_aptitude": "stamina",
+    "health_per_level_base": 2,
+    "health_per_level_per_aptitude": 0.5
+  },
+  "family": {
+    "courtship_aptitude": "charm",
+    "courtship_base": 20,
+    "courtship_per_aptitude": 6,
+    "couple_bond_seconds": 21600,
+    "pregnancy_seconds": 9000,
+    "childhood_seconds": 7200
+  },
+  "recruitment": {
+    "wanderer_check_interval_seconds": 2400,
+    "wanderer_chance": 0.20,
+    "radio_rarity": { "common": 88, "rare": 11, "legendary": 1 },
+    "wanderer_rarity": { "common": 93, "rare": 6, "legendary": 1 },
+    "radio_morale_cap": 10
+  },
+  "healing": {
+    "medkit_resource": "medkit",
+    "antirad_resource": "antirad",
+    "medkit_heal": 0.40,
+    "antirad_remove": 0.35
+  },
+  "revive": {
+    "revive_cost_base": 150,
+    "revive_cost_per_level": 30
+  }
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `progression` | object ou absent | Niveaux (`GAME_RULES.md` § 9.1). Absent : pas de niveaux |
+| `progression.max_level` | int ≥ 1 | Niveau maximal |
+| `progression.xp_level_base`, `xp_level_step`, `xp_level_square` | int | Coefficients de `xp_requise(n)` |
+| `progression.health_aptitude` | string | Aptitude du gain de santé par niveau |
+| `progression.health_per_level_base`, `health_per_level_per_aptitude` | number (quantité) | Gain de santé par niveau, en points |
+| `family` | object ou absent | Couples et enfants (§ 9.4) |
+| `family.courtship_aptitude` | string | Aptitude du rapprochement |
+| `family.courtship_base`, `courtship_per_aptitude` | int | Vitesse du rapprochement, en `Bp` par seconde |
+| `family.couple_bond_seconds`, `pregnancy_seconds`, `childhood_seconds` | int > 0 | Durées |
+| `recruitment` | object ou absent | Radio et errants (§ 9.5, § 9.6) |
+| `recruitment.wanderer_check_interval_seconds` | int > 0 | Période du contrôle des errants |
+| `recruitment.wanderer_chance` | number (fraction) | Chance par contrôle |
+| `recruitment.radio_rarity`, `wanderer_rarity` | object rareté → int | Poids de rareté des arrivants |
+| `recruitment.radio_morale_cap` | int | Plafond du bonus de moral des radios |
+| `healing` | object ou absent | Trousses et anti-rad (§ 9.7) |
+| `healing.medkit_resource`, `antirad_resource` | string | Ressources consommées |
+| `healing.medkit_heal`, `antirad_remove` | number (fraction) | Part de la santé maximale soignée ou retirée de la radiation |
+| `revive` | object ou absent | Réanimation (§ 9.8). Absent : mort définitive |
+| `revive.revive_cost_base`, `revive_cost_per_level` | int | Coût en monnaie |
+
+Validation : les aptitudes et ressources nommées existent ; les clés de `radio_rarity` et `wanderer_rarity` sont des raretés de `rarities.json` (le fichier est alors obligatoire) avec au moins un poids non nul ; `family` exige une salle de catégorie `housing` dans un pack chargé (avertissement sinon) ; `seuil(max_level)` tient dans un `u32` (erreur sinon). Les fractions sont des `number` lus en `Bp` (4 décimales au plus), les quantités en `Milli` (3 décimales au plus).
+
+### 12.4 Pack `base`
+
+`pack.json` (`files.rarities: "rarities.json"`, objets de `rules` ci-dessus), `rarities.json`, `resources.json` (`medkit`, `antirad`), treize salles (`GAME_RULES.md` § 9.12), textes `fr` et `en` des raretés, salles et ressources, sprites placeholders (`tools/make_placeholders.py`).
+
+## 13. Phase 3 — objets, recettes, thèmes
+
+Additions facultatives (`schema_version` 2). Elles exigent `rarities.json` (§ 12.1) dès qu'un objet, une recette ou un thème existe.
+
+### 13.1 `items/<id>.json`
+
+Entrée `files.items` (dossier). Un fichier par objet, nommé d'après son identifiant.
+
+```json
+{
+  "id": "revolver",
+  "name_key": "item.revolver.name",
+  "description_key": "item.revolver.description",
+  "kind": "weapon",
+  "rarity": "rare",
+  "scrap_value": 15,
+  "icon": "assets/items/revolver.png",
+  "weapon": { "damage": [5, 9] }
+}
+```
+
+```json
+{
+  "id": "padded_jacket",
+  "name_key": "item.padded_jacket.name",
+  "description_key": "item.padded_jacket.description",
+  "kind": "outfit",
+  "rarity": "rare",
+  "scrap_value": 14,
+  "icon": "assets/items/padded_jacket.png",
+  "outfit": { "aptitude_bonus": { "vigor": 2, "stamina": 2 }, "sprite": "assets/residents/outfit_padded_jacket.png" }
+}
+```
+
+```json
+{
+  "id": "gear",
+  "name_key": "item.gear.name",
+  "description_key": "item.gear.description",
+  "kind": "junk",
+  "rarity": "rare",
+  "scrap_value": 4,
+  "icon": "assets/items/gear.png"
+}
+```
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `id`, `name_key`, `description_key` | string, *obligatoire* | | |
+| `kind` | enum, *obligatoire* | | `weapon`, `outfit`, `junk` (`pet` : § 15.1) |
+| `rarity` | string, *obligatoire* | | Rareté de `rarities.json` |
+| `scrap_value` | int | `0` | Ferraille obtenue au recyclage |
+| `icon` | string, *obligatoire* | | Icône |
+| `weapon` | object | | Obligatoire si `kind: weapon`, interdit sinon : `damage` (array de 2 int, `min ≤ max`) |
+| `outfit` | object | | Obligatoire si `kind: outfit`, interdit sinon : `aptitude_bonus` (aptitude → int de 1 à `bonus_max`, au moins une entrée), `sprite` (string, facultatif) |
+
+### 13.2 `recipes/<id>.json`
+
+Entrée `files.recipes` (dossier).
+
+```json
+{
+  "id": "revolver",
+  "kind": "weapon",
+  "result": "revolver",
+  "cost": { "cells": 600, "scrap": 40 },
+  "ingredients": [
+    { "item": "spring", "count": 1 },
+    { "item": "gear", "count": 1 },
+    { "item": "copper_wire", "count": 1 }
+  ],
+  "base_seconds": 7200,
+  "requires_plan": true
+}
+```
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `id` | string, *obligatoire* | | Identifiant (peut être celui du résultat) |
+| `kind` | enum, *obligatoire* | | `weapon`, `outfit`, `theme` |
+| `result` | string, *obligatoire* | | Objet (`weapon`, `outfit`) dont le genre est `kind`, ou thème (`theme`) |
+| `cost` | object ressource → int | `{}` | Coût payé au départ |
+| `ingredients` | array de `{ item, count }` | `[]` | Objets rangés consommés (`count` ≥ 1, pas deux fois le même objet) |
+| `base_seconds` | int > 0, *obligatoire* | | Durée de base (`GAME_RULES.md` § 10.5) |
+| `requires_plan` | bool | `false` | Recette inconnue sans son plan |
+
+### 13.3 `themes/<id>.json`
+
+Entrée `files.themes` (dossier).
+
+```json
+{
+  "id": "rustic",
+  "name_key": "theme.rustic.name",
+  "rarity": "common",
+  "rooms": {
+    "dormitory": {
+      "1": ["assets/themes/rustic_dormitory_l1_w1.png", "assets/themes/rustic_dormitory_l1_w2.png", "assets/themes/rustic_dormitory_l1_w3.png"],
+      "2": ["assets/themes/rustic_dormitory_l2_w1.png", "assets/themes/rustic_dormitory_l2_w2.png", "assets/themes/rustic_dormitory_l2_w3.png"],
+      "3": ["assets/themes/rustic_dormitory_l3_w1.png", "assets/themes/rustic_dormitory_l3_w2.png", "assets/themes/rustic_dormitory_l3_w3.png"]
+    }
+  }
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `id`, `name_key` | string, *obligatoire* | |
+| `rarity` | string, *obligatoire* | Rareté (rang des recettes de ce thème) |
+| `rooms` | object type de salle → sprites, *obligatoire* | Au moins une salle ; les sprites suivent la règle de `sprites` de la salle (§ 5) |
+
+### 13.4 Champs de salle
+
+```json
+{
+  "id": "weapon_workshop",
+  "category": "crafting",
+  "aptitude": "dexterity",
+  "crafting": { "kinds": ["weapon"], "max_rank": [0, 1, 2], "aptitude_weight": 10 }
+}
+```
+
+```json
+{ "id": "storage", "inventory_bonus": [10, 14, 18] }
+```
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `crafting` | object ou null | `null` | Atelier : `kinds` (array d'enums `weapon`, `outfit`, `theme`, non vide, sans doublon), `max_rank` (array de 3 int, croissant), `aptitude_weight` (int) ; exige `aptitude` |
+| `inventory_bonus` | array de 3 int ou null | `null` | Places d'inventaire ajoutées par module, par niveau |
+
+### 13.5 `rules.equipment`
+
+```json
+"equipment": {
+  "scrap_resource": "scrap",
+  "inventory_base_capacity": 12,
+  "xp_per_craft": 40,
+  "plan_duplicate_scrap": 15
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `scrap_resource` | string, *obligatoire* | Ressource de la ferraille |
+| `inventory_base_capacity` | int, *obligatoire* | Capacité de l'inventaire sans entrepôt |
+| `xp_per_craft` | int | Expérience par résident présent à la collecte d'un atelier (défaut 0) |
+| `plan_duplicate_scrap` | int | Ferraille donnée pour un plan déjà connu (défaut 0) |
+
+Validation : références existantes (rareté, objet, ressource, thème, type de salle d'un thème, aptitude) ; `result` du bon genre ; `rules.equipment` obligatoire si un pack chargé a des objets ; les rangs de `max_rank` existent dans `rarities.json` ; un thème ne nomme que des salles existantes, avec 3 largeurs si la salle est fusionnable.
+
+### 13.6 Pack `base`
+
+`files.items`, `files.recipes`, `files.themes` ; 11 armes, 11 tenues, 8 débris, 25 recettes, 3 thèmes, 3 ateliers, `inventory_bonus` et `storage_bonus` de l'entrepôt, ressource `scrap` (`GAME_RULES.md` § 10.11) ; textes `fr` et `en` ; placeholders dans `assets/items/`, `assets/themes/`.
+
+## 14. Phase 4 — extérieur
+
+Additions facultatives (`schema_version` 2). Sans `exploration.json`, `StartExploration` est refusée (`exploration_disabled`) ; sans quêtes ni bureau, aucune quête n'est disponible.
+
+### 14.1 `enemies/<id>.json`
+
+Entrée `files.enemies` (dossier).
+
+```json
+{
+  "id": "marauder",
+  "name_key": "enemy.marauder.name",
+  "health": 60,
+  "damage": [4, 8],
+  "attack_interval_seconds": 2.0,
+  "xp_reward": 35,
+  "loot": null,
+  "sprite": "assets/enemies/marauder.png"
+}
+```
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `id`, `name_key` | string, *obligatoire* | | |
+| `health` | int > 0, *obligatoire* | | Points de vie |
+| `damage` | array de 2 int, *obligatoire* | | Dégâts par attaque, `min ≤ max` |
+| `attack_interval_seconds` | number (durée) > 0, *obligatoire* | | Intervalle entre deux attaques (3 décimales) |
+| `xp_reward` | int | `0` | Expérience de la victoire |
+| `loot` | string ou null | `null` | Table tirée à la victoire (exploration et salle de quête) |
+| `sprite` | string, *obligatoire* | | |
+
+### 14.2 `loot_tables/<id>.json`
+
+Entrée `files.loot_tables` (dossier).
+
+```json
+{
+  "id": "explore_mid",
+  "rolls": 1,
+  "entries": [
+    { "weight": 30, "type": "nothing" },
+    { "weight": 25, "type": "table", "table": "junk_common" },
+    { "weight": 8, "type": "item_rarity", "kind": "weapon", "rarity": "common" },
+    { "weight": 4, "type": "item_rarity", "kind": "weapon", "rarity": "rare" },
+    { "weight": 2, "type": "table", "table": "plans_rare" },
+    { "weight": 6, "type": "resource", "resource": "medkit", "amount": [1, 1] },
+    { "weight": 1, "type": "item", "item": "revolver" },
+    { "weight": 1, "type": "plan", "recipe": "carbine" }
+  ]
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `id` | string, *obligatoire* | |
+| `rolls` | int ≥ 1, *obligatoire* | Nombre de tirages |
+| `entries[].weight` | int, *obligatoire* | Poids (au moins une entrée de poids non nul) |
+| `entries[].type` | enum, *obligatoire* | `nothing`, `resource` (`resource`, `amount: [min, max]`), `item` (`item`), `item_rarity` (`kind`, `rarity` ; au moins un objet correspond), `plan` (`recipe`, avec `requires_plan: true`), `table` (`table`) ; phase 5 : `resident` (`rarity`), `robot` (`robot`), `crate` (`crate`, `count`) |
+
+Validation : références existantes ; pas de cycle entre tables ; profondeur d'imbrication 4 au plus ; champs propres au `type` présents, les autres absents.
+
+### 14.3 `exploration.json`
+
+Entrée `files.exploration` (fichier, un seul pack chargé au plus).
+
+```json
+{
+  "round_seconds": 60,
+  "combat_aptitude": "vigor",
+  "combat_max_seconds": 120,
+  "rad_per_round": 0.8,
+  "rad_aptitude": "stamina",
+  "rad_aptitude_weight": 8,
+  "find_aptitude": "acuity",
+  "find_aptitude_weight": 4,
+  "cells": [1, 4],
+  "cells_aptitude": "fortune",
+  "cells_aptitude_weight": 5,
+  "encounter_weights": { "quiet": 45, "combat": 25, "find": 22, "event": 8 },
+  "find_tables": [
+    { "min_hours": 0, "table": "explore_early" },
+    { "min_hours": 4, "table": "explore_mid" },
+    { "min_hours": 12, "table": "explore_late" }
+  ],
+  "enemies": [
+    { "enemy": "feral_dog", "weight": 30, "min_hours": 0 },
+    { "enemy": "warlord", "weight": 3, "min_hours": 24 }
+  ],
+  "events": [
+    {
+      "id": "abandoned_cache",
+      "weight": 30,
+      "min_hours": 0,
+      "effects": [{ "type": "resources", "resources": { "cells": [10, 30] } }],
+      "journal": ["journal.event.abandoned_cache.1", "journal.event.abandoned_cache.2", "journal.event.abandoned_cache.3"]
+    }
+  ]
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `round_seconds` | int > 0 | Durée d'un tour |
+| `combat_aptitude`, `rad_aptitude`, `find_aptitude`, `cells_aptitude` | string | Aptitudes (`GAME_RULES.md` § 11.3) |
+| `combat_max_seconds` | int > 0 | Échanges au plus par combat |
+| `rad_per_round` | number (quantité) | Radiation de base par tour, en points |
+| `rad_aptitude_weight`, `find_aptitude_weight`, `cells_aptitude_weight` | int | Poids en pourcent par point d'aptitude |
+| `cells` | array de 2 int | Piles par tour avant la fortune |
+| `encounter_weights` | object `quiet`, `combat`, `find`, `event` → int | Poids des rencontres |
+| `find_tables` | array de `{ min_hours, table }` | Tables de trouvaille par tranche, `min_hours` strictement croissants, le premier à 0 |
+| `enemies` | array de `{ enemy, weight, min_hours }` | Ennemis possibles ; au moins un à `min_hours` 0 |
+| `events[].effects` | array | `{ "type": "resources", "resources": { ressource: [min, max] } }`, `{ "type": "xp", "amount": int }`, `{ "type": "radiation" \| "damage" \| "heal", "amount": number }` |
+| `events[].journal` | array de string, non vide | Variantes de texte de l'événement |
+
+### 14.4 `journal.json`
+
+Entrée `files.journal` (fichier).
+
+```json
+{
+  "entries": {
+    "departed": ["journal.departed.1", "journal.departed.2", "journal.departed.3"],
+    "combat_won": ["journal.combat_won.1", "journal.combat_won.2", "journal.combat_won.3"],
+    "combat_fled": ["journal.combat_fled.1", "journal.combat_fled.2", "journal.combat_fled.3"],
+    "fell": ["journal.fell.1", "journal.fell.2", "journal.fell.3"],
+    "found_item": ["journal.found_item.1", "journal.found_item.2", "journal.found_item.3"],
+    "found_plan": ["journal.found_plan.1", "journal.found_plan.2", "journal.found_plan.3"],
+    "found_resource": ["journal.found_resource.1", "journal.found_resource.2", "journal.found_resource.3"],
+    "healed": ["journal.healed.1", "journal.healed.2", "journal.healed.3"],
+    "antirad_used": ["journal.antirad_used.1", "journal.antirad_used.2", "journal.antirad_used.3"],
+    "recalled": ["journal.recalled.1", "journal.recalled.2", "journal.recalled.3"],
+    "returned": ["journal.returned.1", "journal.returned.2", "journal.returned.3"]
+  }
+}
+```
+
+Toutes les clés de genre sont obligatoires, chacune avec au moins une variante. Les textes vivent dans `localization/` avec les marqueurs `{resident}`, `{enemy}`, `{item}`, `{resource}`, `{amount}`, `{hours}` ; exemple `fr` : `"journal.combat_won.1": "{resident} a mis en fuite un {enemy} sans trop de casse."`. Validation : un marqueur inconnu dans un texte est une erreur.
+
+### 14.5 `locations/<id>.json` et `quests/<id>.json`
+
+Entrées `files.locations` et `files.quests` (dossiers).
+
+```json
+{ "id": "radio_mast", "name_key": "location.radio_mast.name", "map": [45, 30], "travel_seconds": 1500, "icon": "assets/map/radio_mast.png" }
+```
+
+```json
+{
+  "id": "lost_signal",
+  "name_key": "quest.lost_signal.name",
+  "description_key": "quest.lost_signal.description",
+  "location": "radio_mast",
+  "team_size": 2,
+  "recommended_level": 5,
+  "requires": { "population": 0, "office_level": 1, "quests": ["first_steps"] },
+  "repeat_after_hours": null,
+  "rooms": [
+    { "enemies": [{ "enemy": "scavenger", "count": 2 }] },
+    {
+      "dialogue": {
+        "text_key": "quest.lost_signal.dialogue.text",
+        "options": [
+          {
+            "text_key": "quest.lost_signal.dialogue.talk",
+            "check": { "aptitude": "charm", "difficulty": 8 },
+            "success": [{ "type": "skip_combat" }],
+            "failure": [{ "type": "add_enemies", "enemies": [{ "enemy": "burrower", "count": 2 }] }]
+          },
+          { "text_key": "quest.lost_signal.dialogue.fight", "default": true, "check": null, "success": [], "failure": [] }
+        ]
+      },
+      "enemies": [{ "enemy": "burrower", "count": 1 }]
+    },
+    { "enemies": [{ "enemy": "rust_crawler", "count": 1 }], "loot": "explore_early" }
+  ],
+  "rewards": { "resources": { "cells": 400 }, "xp": 120, "items": [], "plans": ["revolver"], "loot": null }
+}
+```
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `map` | array de 2 int (0 à 100), *obligatoire* | | Position sur la carte |
+| `travel_seconds` | int > 0, *obligatoire* | | Trajet depuis l'abri |
+| `location` | string, *obligatoire* | | Lieu |
+| `team_size` | int 1 à 3, *obligatoire* | | Taille maximale de l'équipe |
+| `recommended_level` | int | `1` | Indication affichée |
+| `requires` | object | `{}` | `population` (int), `office_level` (int, défaut 1), `quests` (identifiants) |
+| `repeat_after_hours` | int ou null | `null` | `null` : une seule réussite |
+| `rooms` | array non vide | | Salles de quête : `enemies` (`[{ enemy, count ≥ 1 }]`, défaut `[]`), `loot` (table ou `null`), `dialogue` (ou absent) |
+| `dialogue.options` | array non vide | | Exactement une option `default: true` ; `check` : `{ aptitude, difficulty }` ou `null` ; `success`, `failure` : effets `skip_combat`, `add_enemies` (`enemies`), `resources` (`resources` : ressource → int), `loot` (`table`), `xp` (`amount`), `damage` (`amount`, number) |
+| `rewards` | object | `{}` | `resources`, `xp`, `items`, `plans`, `loot` ; phase 5 : `crates` |
+
+Validation : références existantes ; `requires.quests` sans cycle ; une salle a des ennemis, un dialogue ou les deux.
+
+### 14.6 Champs de salle et `rules`
+
+```json
+{ "id": "warden_office", "category": "special", "mergeable": false, "max_count": 1, "residents_per_module": 0, "quest_office": { "slots": [1, 2, 3] } }
+```
+
+```json
+"outside": {
+  "max_explorers": 20, "max_carried": 15, "return_ratio": 0.5,
+  "auto_heal_threshold": 0.35, "auto_antirad_threshold": 0.40,
+  "journal_max_entries": 100, "loot_fortune_weight": 3
+},
+"quests": {
+  "room_walk_seconds": 15, "dialogue_timeout_seconds": 30,
+  "attack_base_seconds": 2, "min_attack_seconds": 0.3,
+  "attack_aptitude": "dexterity", "attack_aptitude_weight": 5,
+  "damage_aptitude": "vigor", "damage_per_aptitude": 0.2,
+  "defense_aptitude": "stamina", "defense_aptitude_weight": 2,
+  "unarmed_damage": [1, 2], "max_carried": 15,
+  "crit_base": 0.15, "crit_aptitude": "fortune", "crit_per_aptitude": 0.015,
+  "crit_cycle_seconds": 1.2, "crit_perfect_seconds": 0.1,
+  "crit_min_multiplier": 1.5, "crit_max_multiplier": 3
+},
+"accelerator": { "resource": "accelerator", "seconds_per_unit": 1800 }
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| salle `max_count` | int ou null (défaut `null`) | Nombre maximal de salles de ce type (une salle fusionnée compte pour une) |
+| salle `quest_office.slots` | array de 3 int | Équipes simultanées par niveau ; au plus un type de salle a `quest_office` |
+| salle `residents_per_module` | int | Peut valoir 0 (salle sans résident) |
+| `outside.*` | | `GAME_RULES.md` § 11.0 à 11.4 ; `return_ratio` et seuils : fractions |
+| `quests.*` | | § 11.7 et 11.8 ; durées en secondes décimales (3 décimales), multiplicateurs et fractions en `Bp` (`crit_max_multiplier` jusqu'à 10) |
+| `accelerator.resource`, `seconds_per_unit` | string, int > 0 | § 11.9 |
+
+`rules.outside` est obligatoire si `exploration.json` ou une quête existe ; `rules.quests` si une quête existe ; `crit_min_multiplier ≤ crit_max_multiplier` ; `crit_perfect_seconds ≤ crit_cycle_seconds / 2`.
+
+### 14.7 Pack `base`
+
+`files` : `enemies`, `loot_tables`, `exploration`, `journal`, `locations`, `quests` ; 7 ennemis, 8 tables, 5 événements, 5 lieux, 6 quêtes, le bureau, la ressource `accelerator`, objets de `rules` (`GAME_RULES.md` § 11.12) ; textes `fr` et `en` (au moins 3 variantes originales par genre de journal et par événement) ; placeholders `assets/enemies/`, `assets/map/`.
+
+## 15. Phase 5 — animaux, robots, caisses, objectifs, modes, saisons
+
+Additions facultatives (`schema_version` 2). Sans le fichier ou l'objet de `rules` d'une mécanique, elle est absente (pas de robot, d'objectif, de visiteur… ; un seul mode neutre).
+
+### 15.1 Animaux (`items/<id>.json`, `kind: pet`)
+
+```json
+{
+  "id": "shepherd_dog",
+  "name_key": "item.shepherd_dog.name",
+  "description_key": "item.shepherd_dog.description",
+  "kind": "pet",
+  "rarity": "rare",
+  "scrap_value": 0,
+  "icon": "assets/pets/shepherd_dog.png",
+  "pet": { "bonus": "damage", "value": [0.10, 0.20], "sprite": "assets/pets/shepherd_dog_walk.png" }
+}
+```
+
+`pet` est obligatoire si `kind: pet`, interdit sinon : `bonus` (enum de `GAME_RULES.md` § 12.1 : `xp_gain`, `max_health`, `production_speed`, `crafting_speed`, `training_speed`, `damage`, `damage_resist`, `explore_find`, `explore_cells`, `return_speed`, `radiation_resist`, `child_rarity`), `value` (2 fractions, `min ≤ max`), `sprite`.
+
+### 15.2 `robots/<id>.json`
+
+Entrée `files.robots` (dossier).
+
+```json
+{
+  "id": "service_bot",
+  "name_key": "robot.service_bot.name",
+  "rarity": "rare",
+  "health": 300,
+  "collect_interval_seconds": 5,
+  "combat_dps": 4,
+  "repair_cost": 300,
+  "explore": { "cells": [3, 8], "max_hours": 12 },
+  "sprite": "assets/robots/service_bot.png"
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `health` | int > 0 | Santé |
+| `collect_interval_seconds` | int > 0 | Période de collecte |
+| `combat_dps` | number (quantité) | Dégâts par seconde contre un incident |
+| `repair_cost` | int | Piles |
+| `explore` | object ou null (défaut `null` : n'explore pas) | `cells` (2 int), `max_hours` (int > 0) |
+
+### 15.3 `crates/<id>.json`
+
+Entrée `files.crates` (dossier).
+
+```json
+{
+  "id": "supply_crate",
+  "name_key": "crate.supply_crate.name",
+  "icon": "assets/crates/supply_crate.png",
+  "cards": 4,
+  "table": "crate_supply",
+  "guaranteed": { "min_rank": 1, "table": "crate_supply_rare" }
+}
+```
+
+`cards` ≥ 1 ; `guaranteed` facultatif (`null`). Entrées de table de butin ajoutées en phase 5 (§ 14.2) : `{ "type": "resident", "rarity": "rare" }`, `{ "type": "robot", "robot": "service_bot" }`, `{ "type": "crate", "crate": "pet_crate", "count": 1 }` (une caisse ne peut pas se contenir elle-même, même indirectement). Récompenses de quête : `rewards.crates` (caisse → nombre).
+
+### 15.4 `objectives/<id>.json`
+
+Entrée `files.objectives` (dossier).
+
+```json
+{
+  "id": "daily_collect_food",
+  "kind": "daily",
+  "text_key": "objective.daily_collect_food.text",
+  "stat": "collected:food",
+  "target_range": [100, 400],
+  "target_step": 50,
+  "weight": 10,
+  "min_population": 0,
+  "season": null,
+  "reward": { "resources": { "cells": 150 }, "crates": {}, "loot": null }
+}
+```
+
+```json
+{
+  "id": "ach_firefighter",
+  "kind": "achievement",
+  "text_key": "objective.ach_firefighter.text",
+  "stat": "incidents_resolved:fire",
+  "target": 50,
+  "reward": { "crates": { "supply_crate": 1 } }
+}
+```
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `kind` | enum, *obligatoire* | | `daily` ou `achievement` |
+| `text_key` | string, *obligatoire* | | Texte, avec le marqueur `{target}` |
+| `stat` | string, *obligatoire* | | Genre de compteur (`GAME_RULES.md` § 12.4), suivi de `:` et d'un identifiant pour les genres qui l'acceptent (préfixe du pack complété) |
+| `target_range`, `target_step` | array de 2 int, int ≥ 1 | | `daily` seulement, obligatoires ; `(max − min)` multiple de `target_step` |
+| `target` | int ≥ 1 | | `achievement` seulement, obligatoire |
+| `weight` | int | `1` | `daily` : poids du tirage |
+| `min_population` | int | `0` | `daily` : population maximale atteinte nécessaire |
+| `season` | string ou null | `null` | `daily` : seulement pendant cette saison |
+| `reward` | object | `{}` | `resources`, `crates`, `loot` (table) |
+
+### 15.5 `modes.json`
+
+Entrée `files.modes` (fichier).
+
+```json
+{
+  "default": "normal",
+  "modes": [
+    { "id": "normal", "name_key": "mode.normal.name", "description_key": "mode.normal.description" },
+    {
+      "id": "survival",
+      "name_key": "mode.survival.name",
+      "description_key": "mode.survival.description",
+      "revive_allowed": false,
+      "incident_chance": 1.5,
+      "raid_chance": 1.5,
+      "incident_damage": 1.5,
+      "enemy_damage": 1.25,
+      "consumption": 1.25,
+      "rush_fail_bonus": 0.10,
+      "accelerator_allowed": true,
+      "reward": 1.5
+    }
+  ]
+}
+```
+
+Modificateurs facultatifs : booléens (défaut `true`), multiplicateurs (number, fraction, 4 décimales, de 0 à 10, défaut 1), `rush_fail_bonus` (fraction, défaut 0).
+
+### 15.6 `seasons/<id>.json`
+
+Entrée `files.seasons` (dossier).
+
+```json
+{
+  "id": "longest_night",
+  "name_key": "season.longest_night.name",
+  "start": "12-15",
+  "end": "01-05",
+  "decor": "longest_night",
+  "gift": { "crates": { "supply_crate": 2, "pet_crate": 1 } },
+  "themes": ["lanterns"],
+  "visitor_reward": 1.0
+}
+```
+
+`start`, `end` : `"MM-DD"` valides (le 29 février est refusé) ; `gift`, `themes` (défaut `[]`), `visitor_reward` (fraction, défaut 1), `decor` (string, défaut `null`).
+
+### 15.7 Champs de salle et `rules`
+
+```json
+{ "id": "entrance", "category": "entrance", "upgrade_cost": [0, 500, 1500], "door": { "health": [300, 600, 1000] } }
+```
+
+```json
+"robots": { "max_count": 5, "robot_fallback_cells": 500 },
+"crates": { "resident_fallback_cells": 300 },
+"objectives": { "slots": 3, "reroll_cooldown_seconds": 86400 },
+"visitor": {
+  "check_interval_seconds": 60, "chance_base": 0.02, "chance_per_fortune": 0.002,
+  "stay_seconds": 8, "cells": [50, 250], "cells_fortune_weight": 5,
+  "crate_chance": 0.05, "crate": "supply_crate"
+}
+```
+
+| Champ | Description |
+|---|---|
+| salle `door.health` | array de 3 int > 0, sur le type `entrance` seulement (`GAME_RULES.md` § 12.7) |
+| `robots` | Exigé si un robot existe |
+| `crates.resident_fallback_cells` | Piles données à la place d'un résident sans place |
+| `objectives.slots` | 1 à 5 ; `reroll_cooldown_seconds` > 0 |
+| `visitor.*` | § 12.6 ; chances en fractions ; `crate` facultatif |
+
+### 15.8 Pack `base`
+
+`files` : `robots`, `crates`, `objectives`, `modes`, `seasons` ; 13 animaux, 1 robot, 2 caisses et 3 tables, 29 objectifs (17 quotidiens dont 3 de saison, 12 succès), 2 modes, 3 saisons, le thème `lanterns`, `door` et `upgrade_cost` du sas, objets de `rules` (`GAME_RULES.md` § 12.13) ; textes `fr` et `en` ; placeholders `assets/pets/`, `assets/robots/`, `assets/crates/`.

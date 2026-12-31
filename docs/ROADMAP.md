@@ -318,73 +318,399 @@ Demandés par le porteur du projet après l'essai de l'APK de T1.28. Critères c
 
 ## Phase 2 — La vie de l'abri
 
+Objectif : les résidents progressent, se reproduisent, arrivent de l'extérieur, se soignent et peuvent être réanimés. Règles : `docs/GAME_RULES.md` § 9 ; formats : `docs/DATA_FORMAT.md` § 12.
+
+Règles communes de la phase : les tâches core n'ajoutent que des champs facultatifs aux packs (pas de `schema_version` 3) ; un champ ajouté à `GameState` porte la valeur par défaut de `GAME_RULES.md` § 9.13 (`#[serde(default)]`), `save_version` passe à 2 dans T2.13 seulement ; chaque nouvelle commande est ajoutée à `tests/prop_invariants.rs` et chaque nouvelle variante de `Command`, `SimEvent` ou `CommandError` aux tests de conversion du pont dans T2.14 ; les fixtures `test_minimal` (et `test_unmergeable`) reçoivent le contenu de test nécessaire (identifiants `test:*`).
+
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
-| T2.00 | Spécifier les règles de la phase 2 (`GAME_RULES.md` § 9) [CONCEPTION] | phase 1 | todo |
-| T2.01 | Expérience et niveaux, santé par niveau | T2.00 | todo |
-| T2.02 | Rareté des résidents | T2.00 | todo |
-| T2.03 | Salles d'entraînement | T2.01 | todo |
-| T2.04 | Couples, grossesse, enfants | T2.02 | todo |
-| T2.05 | Radio : recrutement et bonus de moral | T2.02 | todo |
-| T2.06 | Résidents errants au sas | T2.02 | todo |
-| T2.07 | Infirmerie, laboratoire, trousses de soin et anti-rad | T2.01 | todo |
-| T2.08 | Réanimation | T2.07 | todo |
-| T2.09 | Expulsion d'un résident | T2.01 | todo |
-| T2.10 | Interface phase 2 (fiche résident, entraînement, couples, radio) | T2.01 à T2.09 | todo |
-| T2.11 | Migration de sauvegarde (`save_version` 1 → 2) | T2.01 à T2.09 | todo |
-| T2.12 | Playtest et équilibrage [CONCEPTION] | T2.10 | todo |
+| T2.00 | Spécifier les règles de la phase 2 (`GAME_RULES.md` § 9) [CONCEPTION] | phase 1 | done |
+| T2.01 | Format des données de la phase 2 (`rarities.json`, `training`, `recruitment`, objets de `rules`) | T2.00, T1.29 | todo |
+| T2.02 | Expérience, niveaux, santé par niveau | T2.01 | todo |
+| T2.03 | Rareté et génération selon la source | T2.01 | todo |
+| T2.04 | Salles d'entraînement | T2.02 | todo |
+| T2.05 | Étapes de la vie, parenté, rapprochement et lien | T2.03 | todo |
+| T2.06 | Grossesse, naissance, enfance | T2.05 | todo |
+| T2.07 | Radio : recrutement et bonus de moral | T2.03 | todo |
+| T2.08 | Résidents errants | T2.07 | todo |
+| T2.09 | Trousses de soin et anti-rad | T2.02 | todo |
+| T2.10 | Tombés, réanimation, retrait des corps | T2.02 | todo |
+| T2.11 | Expulsion et renommage | T2.06, T2.10 | todo |
+| T2.12 | Pack `base` de la phase 2 | T2.04, T2.07, T2.09 | todo |
+| T2.13 | Migration de sauvegarde (`save_version` 1 → 2) | T2.02 à T2.11 | todo |
+| T2.14 | Pont phase 2 (commandes, événements, instantané, requêtes) | T2.13 | todo |
+| T2.15 | Interface : fiche du résident (niveau, rareté, soins, renommer, expulser) | T2.14 | todo |
+| T2.16 | Interface : entraînement, couples, enfants, radio, arrivées, tombés | T2.14 | todo |
+| T2.17 | Benchmarks de la phase 2 | T2.12, T2.13 | todo |
+| T2.18 | Playtest et équilibrage de la phase 2 [CONCEPTION] | T2.15, T2.16, T2.17 | todo |
+
+### T2.01 — Format des données de la phase 2
+- **Fichiers :** `data/raw.rs`, `data/raw/rules.rs`, `data/defs.rs`, `data/convert*.rs`, `data/validate*.rs`, `data/registry.rs`, `schemas/` (régénérés), fixtures `crates/core/tests/fixtures/packs/valid_phase2/` et `invalid_*` (une par nouvelle règle), `test_minimal` (raretés, une salle d'entraînement `test:gym`, une radio `test:radio`, objets de `rules`).
+- **Acceptation :** structures `RawRarities`, `RawTraining`, `RawRecruitment`, `RawProgression`, `RawFamily`, `RawRecruitmentRules`, `RawHealing`, `RawRevive` ; définitions converties (secondes → `Ms`, fractions → `Bp`, quantités → `Milli`) ; toutes les règles de validation de `DATA_FORMAT.md` § 12 avec une variante de `DataErrorKind` chacune et une fixture invalide chacune ; `Registry::rarities()`, `rarity(&id)`, `default_rarity()` ; `seuil(n)` précalculé dans la définition de `progression` (tableau de `max_level` valeurs) ; le pack `base` actuel se charge sans changement.
+
+### T2.02 — Expérience, niveaux, santé par niveau
+- **Fichiers :** `systems/progression.rs` (nouveau, `grant_xp`, `xp_threshold`), `model/resident.rs` (`health_gained`, `max_health`), `systems/health.rs`, `commands/collect.rs`, `commands/rush.rs`, `systems/combat.rs`, `offline.rs`, `queries/display.rs` + tests.
+- **Acceptation :** `GAME_RULES.md` § 9.1 ; tests de `seuil(2)`, `seuil(3)`, `seuil(10)`, `seuil(50)` du § 9.1 ; plusieurs niveaux en un gain ; rien au niveau maximal ni pour un enfant (l'étape existe à partir de T2.05 : le test est ajouté par T2.05) ; gain de santé avec l'endurance effective du moment (calcul à la main en milli-points) et soin complet ; toutes les lectures de `base_max_health` comme plafond passent par `Resident::max_health` ; l'expérience hors ligne passe par `grant_xp` ; événement `ResidentLeveledUp` ; requête `xp_progress(resident)` (seuils du niveau courant et du suivant) ; sans `rules.progression`, comportement de la phase 1 (test).
+
+### T2.03 — Rareté et génération selon la source
+- **Fichiers :** `systems/resident_factory.rs` (`arrive`, `ArrivalSource`), `model/resident.rs` (`rarity`) + tests.
+- **Acceptation :** § 9.2 et § 9.0 (« arrivée ») ; ordre des tirages (rareté puis § 3.2) ; la population de départ ne tire pas de rareté : le hash d'une nouvelle partie de `test_minimal` est inchangé (test qui compare à la valeur de la phase 1) ; arrivée refusée sans place ; population maximale atteinte mise à jour ; événement `ResidentArrived` ; requête `resident_rarity` (rareté par défaut pour `None`) ; sans `rarities.json`, aptitudes de 1 à 3.
+
+### T2.04 — Salles d'entraînement
+- **Fichiers :** `systems/training.rs` (nouveau, emplacement 7), `model/resident.rs` (`training_elapsed`), `commands/assign_resident.rs` (remise à 0) + tests.
+- **Acceptation :** § 9.3 ; durée calculée à la main avec moral 50 et 100 et niveau de salle 1 et 3 ; pas de progression dans une salle désactivée ou en incident ; remise à 0 en quittant la salle, gardée à l'amélioration et à la fusion ; arrêt à `base_max` ; événement `AptitudeTrained` ; progression hors ligne égale à celle d'un jeu continu pour une salle sans aléatoire (test sur 2 h) ; requête `training_status(resident)` (aptitude, valeur, temps restant).
+
+### T2.05 — Étapes de la vie, parenté, rapprochement et lien
+- **Fichiers :** `systems/family.rs` (nouveau, emplacement 6, après `health`), `model/resident.rs` (`stage`, `parents`, `bond`), `state.rs` (`courtships`), `systems/morale.rs`, `systems/combat.rs`, `systems/health.rs` + tests.
+- **Acceptation :** § 9.4 jusqu'au lien (sans grossesse) ; choix déterministe du couple (identifiants les plus petits, apparentés exclus : tests mère-fils, frère-sœur, demi-frère) ; vitesse calculée à la main (charme 2 + 2 : 227 300 ms, arrondi au pas de 100 ms) ; pause en incident et sans énergie ; effacement quand un des deux part ; + 10 de moral pendant le lien ; enfants exclus du combat, plancher de santé à 1 point ; `AssignResident` d'un enfant refusé (`resident_is_child`) ; événement `CoupleFormed`.
+
+### T2.06 — Grossesse, naissance, enfance
+- **Fichiers :** `systems/family.rs`, `model/resident.rs` (`pregnancy`), `systems/resident_factory.rs` + tests.
+- **Acceptation :** grossesse seulement si `occupation < population_capacity` ; naissance à l'échéance, différée sans place ; tirages de l'enfant dans l'ordre de § 9.4 (nom de la mère) ; rareté selon le parent de plus haut rang (test avec un père expulsé avant la naissance : `father_rarity` gardée) ; croissance à `grows_at` ; résidente enceinte hors combat et plancher de santé ; tout avance hors ligne (test : rapprochement, grossesse et naissance pendant un rattrapage de 6 h) ; `OfflineReport::arrivals` ; événements `PregnancyStarted`, `ResidentArrived { source: birth }`, `ResidentGrewUp` ; des naissances font apparaître des `RoomUnlocked` (test de bout en bout).
+
+### T2.07 — Radio : recrutement et bonus de moral
+- **Fichiers :** `systems/production.rs` (cycle des salles `recruitment`), `systems/recruitment.rs` (nouveau, emplacement 6, après `family`), `systems/morale.rs`, `commands/collect.rs` (`not_collectable`), `commands/rush.rs` + tests.
+- **Acceptation :** § 9.5 ; cycle avec la formule de § 4.1 (valeur à la main) ; radio `ready` sans place qui recrute dès qu'une place se libère ; rareté tirée dans `radio_rarity` ; bonus de moral plafonné (test avec deux radios) et nul pour une radio vide ou désactivée ; `Collect` et `Rush` refusés ; recrutement hors ligne.
+
+### T2.08 — Résidents errants
+- **Fichiers :** `systems/recruitment.rs`, `systems/mod.rs` (`periods_crossed`) + tests.
+- **Acceptation :** § 9.6 et contrôles périodiques de § 9.0 ; `periods_crossed` testé avec des pas de 100 ms et de 60 s (même nombre de contrôles) ; pas de contrôle pendant la grâce ni pendant un raid ; pas d'arrivée ni de tirage sans place ; hors ligne compris.
+- **Note :** le tirage `roll_bp` n'a lieu que si la place et l'absence de raid le permettent (aucun tirage sinon), comme pour les incidents (Q-015).
+
+### T2.09 — Trousses de soin et anti-rad
+- **Fichiers :** `commands/use_medkit.rs`, `commands/use_antirad.rs` + tests.
+- **Acceptation :** § 9.7 et table de § 9.11 (erreurs dans l'ordre) ; valeurs à la main (santé max 135,5, soin 40 % = 54,2) ; plafonds ; événements ; requêtes `medkit_preview` et `antirad_preview` pour l'interface.
+
+### T2.10 — Tombés, réanimation, retrait des corps
+- **Fichiers :** `model/fallen.rs` (nouveau), `state.rs` (`fallen`), `systems/health.rs` (`remove_dead`), `commands/revive_resident.rs`, `commands/dismiss_fallen.rs`, `commands/destroy_room.rs`, `offline.rs` + tests.
+- **Acceptation :** § 9.8 ; un résident à 0 passe dans `fallen` avec sa place ; population, consommation et moral l'ignorent ; coût à la main (niveau 1 et 50) ; refus sans place (`population_full`) et sans monnaie ; corps rendus au sas quand leur salle est détruite ; sans `rules.revive`, mort définitive comme en phase 1 (test) ; `OfflineReport::deaths` inchangé ; requête `revive_cost(resident)`.
+
+### T2.11 — Expulsion et renommage
+- **Fichiers :** `commands/evict_resident.rs`, `commands/rename_resident.rs` + tests.
+- **Acceptation :** § 9.9 ; refus pour un enfant et une résidente enceinte ; lien du partenaire et rapprochement effacés ; validation des noms (vide, 25 caractères, caractère de contrôle, accents permis) ; événements.
+
+### T2.12 — Pack `base` de la phase 2
+- **Fichiers :** `packs/base/pack.json`, `rarities.json`, `resources.json`, `rooms/*.json` (treize salles), `rooms/storage.json`, `localization/{fr,en}.json`, `assets/` (placeholders régénérés).
+- **Acceptation :** valeurs de `GAME_RULES.md` § 9.12 au caractère près ; `openshelter-cli validate packs` sans avertissement ; textes originaux en `fr` et `en` ; `forbidden` passe ; `simulate --hours 24 --seed 42` termine sans erreur.
+
+### T2.13 — Migration de sauvegarde (1 → 2)
+- **Fichiers :** `save/mod.rs` (`SAVE_VERSION` 2), `save/migrations.rs`, `crates/core/tests/save_roundtrip.rs`, `crates/core/tests/fixtures/saves/v2_test_minimal.json`.
+- **Acceptation :** `migrate_v1_to_v2` ajoute les champs de `GAME_RULES.md` § 9.13 ; la fixture `v1_test_minimal.json` se charge et donne le même hash que la partie de phase 1 rejouée puis complétée des défauts ; fixture v2 (avec un tombé, une grossesse, un enfant, un rapprochement) ; les `#[serde(default)]` provisoires sont retirés (chargement strict) ; abri de référence régénéré.
+
+### T2.14 — Pont phase 2
+- **Fichiers :** `crates/godot/src/{convert,snapshot,tracker,queries,definitions}.rs`, `godot/tests/test_bridge_methods.gd`, `docs/ARCHITECTURE.md` § 6.
+- **Acceptation :** chaque nouvelle commande et chaque nouvel événement converti et testé ; instantané : niveau, expérience et seuils, rareté, santé max, étape, grossesse, lien, entraînement des résidents, tombés (avec leur place), rapprochements ; définitions : raretés, `training`, `recruitment`, `rules` de la phase 2 ; requêtes de T2.02 à T2.10 exposées par `query` ; formats documentés.
+
+### T2.15 — Interface : fiche du résident
+- **Fichiers :** `godot/ui/resident_sheet/*`, `godot/ui/resident_list/*`, `godot/localization/ui.csv`, `godot/tests/test_resident_sheet.gd`.
+- **Acceptation :** critères communs des tâches d'interface (T1.18 à T1.26) ; fiche : niveau et barre d'expérience, rareté (couleur), aptitudes effectives, santé et radiation, boutons trousse et anti-rad (aperçu de l'effet), renommer, expulser (confirmation) ; colonne et tri par niveau et rareté dans la liste.
+
+### T2.16 — Interface : vie de l'abri
+- **Fichiers :** `godot/shelter/*`, `godot/ui/*`, `godot/tests/test_family_and_training.gd`.
+- **Acceptation :** critères communs ; progression de l'entraînement dans le panneau de salle ; couples (cœur au-dessus de la salle), grossesse, enfants (sprite réduit) ; radio (cycle et bonus de moral) ; notification des arrivées, naissances, passages de niveau ; corps des tombés dans leur salle, avec réanimer (coût) et retirer.
+
+### T2.17 — Benchmarks de la phase 2
+- **Fichiers :** `crates/core/tests/reference_save.rs`, `crates/core/benches/*`, `docs/PERFORMANCE.md`.
+- **Acceptation :** l'abri de référence gagne des salles d'entraînement, une radio, des couples et des enfants ; tous les budgets de `docs/PERFORMANCE.md` § 3 tiennent (en particulier `bench_offline`, déjà à 90 % : mesure avant et après dans la PR) ; tout dépassement est une tâche `perf` dédiée avant T2.18.
+
+### T2.18 — Playtest [CONCEPTION]
+- **Acceptation :** 3 sessions d'au moins 1 heure sur une partie avancée (population 30) ; valeurs ajustées et reportées dans `GAME_RULES.md` § 9.12.
 
 Tag de fin : `v0.2.0`.
 
 ## Phase 3 — L'équipement
 
+Objectif : les résidents s'équipent d'armes et de tenues, l'abri recycle et fabrique. Règles : `docs/GAME_RULES.md` § 10 ; formats : `docs/DATA_FORMAT.md` § 13. Mêmes règles communes que la phase 2 (champs facultatifs, `save_version` 3 dans T3.09 seulement, commandes dans `prop_invariants.rs`, `test_minimal` complété).
+
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
-| T3.00 | Spécifier les règles et les formats (`items/`, `recipes/`) [CONCEPTION] | phase 2 | todo |
-| T3.01 | Objets, inventaire, capacité | T3.00 | todo |
-| T3.02 | Équiper armes et tenues, effets sur les aptitudes et le combat | T3.01 | todo |
-| T3.03 | Ferraille et recyclage | T3.01 | todo |
-| T3.04 | Ateliers et fabrication | T3.03 | todo |
-| T3.05 | Plans | T3.04 | todo |
-| T3.06 | Thèmes de salles (atelier de thèmes) | T3.04 | todo |
-| T3.07 | Interface phase 3 (inventaire, ateliers) | T3.01 à T3.06 | todo |
-| T3.08 | Migration de sauvegarde, playtest [CONCEPTION] | T3.07 | todo |
+| T3.00 | Spécifier les règles et les formats (`items/`, `recipes/`, `themes/`) [CONCEPTION] | phase 2 | done |
+| T3.01 | Format des données de la phase 3 | T3.00, T2.18 | todo |
+| T3.02 | Objets et inventaire (capacité, recevoir, rendre) | T3.01 | todo |
+| T3.03 | Équiper : tenues sur les aptitudes, armes au combat | T3.02 | todo |
+| T3.04 | Ferraille et recyclage | T3.02 | todo |
+| T3.05 | Ateliers et fabrication | T3.04 | todo |
+| T3.06 | Plans | T3.05 | todo |
+| T3.07 | Thèmes de salles | T3.05 | todo |
+| T3.08 | Pack `base` de la phase 3 | T3.03, T3.06, T3.07 | todo |
+| T3.09 | Migration de sauvegarde (`save_version` 2 → 3) | T3.02 à T3.07 | todo |
+| T3.10 | Pont phase 3 | T3.09 | todo |
+| T3.11 | Interface : inventaire et équipement | T3.10 | todo |
+| T3.12 | Interface : ateliers, plans, thèmes | T3.10 | todo |
+| T3.13 | Benchmarks de la phase 3 | T3.08, T3.09 | todo |
+| T3.14 | Playtest et équilibrage de la phase 3 [CONCEPTION] | T3.11, T3.12, T3.13 | todo |
+
+### T3.01 — Format des données de la phase 3
+- **Fichiers :** `data/raw.rs` (`RawItem`, `RawRecipe`, `RawTheme`, `RawCrafting`, `RawEquipmentRules`), `data/defs.rs`, `data/convert*.rs`, `data/validate*.rs`, `data/registry.rs`, `data/loader.rs` (dossiers `items/`, `recipes/`, `themes/`), `schemas/` (`item`, `recipe`, `theme`), fixtures valides et invalides, `test_minimal` (une arme, une tenue, deux débris, un atelier `test:workshop`, deux recettes dont une avec plan, un thème).
+- **Acceptation :** toutes les règles de `DATA_FORMAT.md` § 13 avec une variante de `DataErrorKind` et une fixture invalide chacune ; `Registry::items()`, `item()`, `recipes()`, `recipe()`, `themes()`, `theme()` ; le pack `base` de la phase 2 se charge sans changement.
+
+### T3.02 — Objets et inventaire
+- **Fichiers :** `model/item.rs` (`Item`, `ItemId` dans `ids.rs`), `systems/inventory.rs` (`receive`, `give_back`, capacité), `state.rs` (`items`), `state/cache.rs` (`inventory_capacity`) + tests.
+- **Acceptation :** § 10.1 et § 10.2 ; capacité recalculée à la construction, l'amélioration, la fusion et la destruction ; recyclage automatique quand l'inventaire est plein (ferraille plafonnée) ; rendre au-delà de la capacité ; événements `ItemReceived`, `ItemScrapped { reason: inventory_full }` ; requêtes `inventory()` (objets rangés), `inventory_capacity()` ; commande de test `TestGiveItem { def }` (fonction `test-support`).
+
+### T3.03 — Équiper
+- **Fichiers :** `commands/equip_item.rs`, `commands/unequip_item.rs`, `model/resident.rs` (`weapon`, `outfit`), `queries.rs` (`effective_aptitude`), `systems/combat.rs`, `commands/evict_resident.rs`, `commands/dismiss_fallen.rs` + tests.
+- **Acceptation :** § 10.3 et la table de § 10.9 ; échange avec rendu de l'ancien objet ; bonus plafonné à `bonus_max` (test avec deux bonus de 3 et 4 sur la même aptitude : + 5) ; effet immédiat sur la durée d'un cycle (valeur à la main) et sur le gain de santé du passage de niveau ; `dps_resident` à la main avec une arme 5 – 9 (1 000 + 100 × 3 + 14 × 500 = 8 300 milli-points) ; équipement rendu à l'expulsion et au retrait d'un corps, gardé par un tombé et un résident réanimé.
+
+### T3.04 — Ferraille et recyclage
+- **Fichiers :** `commands/scrap_item.rs` + tests.
+- **Acceptation :** § 10.4 ; ferraille plafonnée avec `StorageFull` ; refus d'un objet équipé.
+
+### T3.05 — Ateliers et fabrication
+- **Fichiers :** `systems/crafting.rs` (emplacement 3, après `production`), `model/craft.rs`, `commands/start_craft.rs`, `commands/cancel_craft.rs`, `commands/collect.rs`, `commands/merge.rs`, `commands/destroy_room.rs`, `offline.rs` + tests.
+- **Acceptation :** § 10.5 et la table de § 10.9 (erreurs dans l'ordre) ; durée à la main (atelier de 2 résidents d'aptitude 4, moral 75) ; mise à l'échelle quand les résidents changent ; pauses ; collecte refusée inventaire plein ; expérience `xp_per_craft` ; annulation qui rend coût et ingrédients ; pas de fusion ni de destruction avec un chantier ; chantiers hors ligne et `OfflineReport::crafts_ready` ; requêtes `craft_options(room)` (recettes, possible ou cause du refus) et `craft_status(room)`.
+
+### T3.06 — Plans
+- **Fichiers :** `systems/crafting.rs` (`grant_plan`), `state.rs` (`known_plans`), `commands/test_grant_plan.rs` (fonction `test-support`) + tests.
+- **Acceptation :** § 10.6 ; recette à plan refusée (`plan_unknown`) puis acceptée après `TestGrantPlan` ; doublon converti en ferraille ; événements.
+
+### T3.07 — Thèmes de salles
+- **Fichiers :** `commands/set_room_theme.rs`, `model/room.rs` (`theme`), `state.rs` (`themes_owned`) + tests.
+- **Acceptation :** § 10.7 ; possession par la collecte d'un chantier de thème ; refus pour un thème non possédé ou une salle non concernée ; thème gardé par la salle conservée à la fusion ; aucun effet sur les règles (hash identique à une partie sans thème, au champ `theme` près).
+
+### T3.08 — Pack `base` de la phase 3
+- **Fichiers :** `packs/base/{pack.json,resources.json}`, `items/`, `recipes/`, `themes/`, `rooms/{weapon_workshop,outfit_workshop,theme_workshop,storage}.json`, `localization/`, `assets/` (placeholders, `tools/make_placeholders.py` étendu aux objets et thèmes).
+- **Acceptation :** valeurs de `GAME_RULES.md` § 10.11 au caractère près ; `validate` sans avertissement ; textes originaux ; `forbidden` passe.
+
+### T3.09 — Migration de sauvegarde (2 → 3)
+- **Fichiers :** `save/mod.rs` (`SAVE_VERSION` 3), `save/migrations.rs`, `tests/save_roundtrip.rs`, `tests/fixtures/saves/v3_test_minimal.json`.
+- **Acceptation :** `migrate_v2_to_v3` (champs de § 10.10) ; la fixture v2 se charge (et, par la chaîne de migrations, la fixture v1) ; fixture v3 avec des objets équipés, un chantier et un thème ; défauts provisoires retirés ; abri de référence régénéré.
+
+### T3.10 — Pont phase 3
+- **Fichiers :** `crates/godot/src/*`, `godot/tests/test_bridge_methods.gd`, `docs/ARCHITECTURE.md` § 6.
+- **Acceptation :** commandes et événements convertis et testés ; instantané : inventaire (objets rangés, capacité), équipement des résidents, chantiers, plans connus, thèmes possédés, thème des salles ; définitions : objets, recettes, thèmes, `crafting`, `inventory_bonus` ; requêtes de T3.02 à T3.07.
+
+### T3.11 — Interface : inventaire et équipement
+- **Fichiers :** `godot/ui/inventory/*`, `godot/ui/resident_sheet/*`, `godot/tests/test_inventory.gd`.
+- **Acceptation :** critères communs des tâches d'interface ; inventaire filtré par genre et rareté, capacité affichée ; équiper par glisser-déposer ou bouton depuis la fiche ; comparaison des aptitudes avant / après ; recycler avec confirmation.
+
+### T3.12 — Interface : ateliers, plans, thèmes
+- **Fichiers :** `godot/ui/workshop/*`, `godot/shelter/room_view.gd`, `godot/tests/test_workshop.gd`.
+- **Acceptation :** critères communs ; liste des recettes de l'atelier (coût, ingrédients possédés, cause du refus) ; progression et collecte ; annulation ; liste des plans connus ; choix du thème d'une salle et sprites de thème.
+
+### T3.13 — Benchmarks de la phase 3
+- **Fichiers :** `crates/core/tests/reference_save.rs`, `crates/core/benches/*`, `docs/PERFORMANCE.md`.
+- **Acceptation :** l'abri de référence a 200 résidents équipés, 3 ateliers en fabrication et un inventaire plein ; budgets tenus (mesure avant et après de `bench_tick` et `bench_offline` dans la PR).
+
+### T3.14 — Playtest [CONCEPTION]
+- **Acceptation :** 3 sessions d'au moins 1 heure ; valeurs ajustées et reportées dans `GAME_RULES.md` § 10.11.
 
 Tag de fin : `v0.3.0`.
 
 ## Phase 4 — L'extérieur
 
+Objectif : les résidents explorent seuls, partent en quête en équipe et rapportent du butin. Règles : `docs/GAME_RULES.md` § 11 ; formats : `docs/DATA_FORMAT.md` § 14. Mêmes règles communes que la phase 2 (`save_version` 4 dans T4.13 seulement). Tout tirage passe par `SimRng` ; chaque tâche core a un test hors ligne (rattrapage) en plus des tests en jeu.
+
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
-| T4.00 | Spécifier exploration, quêtes, combat, formats [CONCEPTION] | phase 3 | todo |
-| T4.01 | Exploration : départ, déroulé, rencontres, retour | T4.00 | todo |
-| T4.02 | Journal d'exploration (modèles de phrases) | T4.01 | todo |
-| T4.03 | Tables de butin | T4.01 | todo |
-| T4.04 | Bureau du responsable et déblocage des quêtes | T4.00 | todo |
-| T4.05 | Carte et lieux de quête, déplacement des équipes | T4.04 | todo |
-| T4.06 | Combat de quête et coup critique | T4.05 | todo |
-| T4.07 | Accélérateur (terminer une attente) | T4.01 | todo |
-| T4.08 | Interface phase 4 (exploration, carte, combat) | T4.01 à T4.07 | todo |
-| T4.09 | Migration, playtest [CONCEPTION] | T4.08 | todo |
+| T4.00 | Spécifier exploration, quêtes, combat, formats [CONCEPTION] | phase 3 | done |
+| T4.01 | Format : ennemis, tables de butin, exploration, journal | T4.00, T3.14 | todo |
+| T4.02 | Format : lieux, quêtes, bureau, `max_count`, `rules` de l'extérieur | T4.01 | todo |
+| T4.03 | Tirage des tables de butin | T4.01 | todo |
+| T4.04 | Exploration : départ, tours, combat d'exploration, chute | T4.03 | todo |
+| T4.05 | Exploration : rappel, retour, arrivée, rapport hors ligne | T4.04 | todo |
+| T4.06 | Journal d'exploration (modèles de phrases) | T4.04 | todo |
+| T4.07 | Bureau du responsable, `max_count`, disponibilité des quêtes | T4.02 | todo |
+| T4.08 | Équipes de quête : départ, trajets, salles, dialogues, récompenses, abandon | T4.07, T4.03 | todo |
+| T4.09 | Combat de quête et coup critique | T4.08 | todo |
+| T4.10 | Accélérateur | T4.05, T4.08 | todo |
+| T4.11 | Pack `base` de la phase 4 | T4.06, T4.09 | todo |
+| T4.12 | Réanimation dehors et équipes décimées | T4.05, T4.09 | todo |
+| T4.13 | Migration de sauvegarde (`save_version` 3 → 4) | T4.03 à T4.12 | todo |
+| T4.14 | Pont phase 4 | T4.13 | todo |
+| T4.15 | Interface : exploration et journal | T4.14 | todo |
+| T4.16 | Interface : carte, quêtes, combat de quête | T4.14 | todo |
+| T4.17 | Benchmarks de la phase 4 | T4.11, T4.13 | todo |
+| T4.18 | Playtest et équilibrage de la phase 4 [CONCEPTION] | T4.15, T4.16, T4.17 | todo |
+
+### T4.01 — Format : ennemis, tables de butin, exploration, journal
+- **Fichiers :** `data/raw.rs` (`RawEnemy`, `RawLootTable`, `RawLootEntry`, `RawExploration`, `RawJournal`), `data/defs.rs`, `data/convert*.rs`, `data/validate*.rs` (cycles et profondeur des tables, marqueurs des textes), `data/loader.rs`, `data/registry.rs`, `schemas/`, fixtures valides et invalides, `test_minimal` (deux ennemis, trois tables, une exploration courte, un journal).
+- **Acceptation :** règles de `DATA_FORMAT.md` § 14.1 à 14.4 (une variante de `DataErrorKind` et une fixture invalide par règle) ; durées décimales converties en `Ms` depuis le texte ; le pack `base` de la phase 3 se charge.
+
+### T4.02 — Format : lieux, quêtes, bureau, `rules` de l'extérieur
+- **Fichiers :** mêmes modules que T4.01 (`RawLocation`, `RawQuest`, `RawQuestRoom`, `RawDialogue`, `RawQuestOffice`, `max_count`, `RawOutside`, `RawQuests`, `RawAccelerator`), fixtures, `test_minimal` (un lieu, deux quêtes dont une avec dialogue, un bureau `test:office`).
+- **Acceptation :** règles de § 14.5 et § 14.6 ; `residents_per_module` 0 accepté ; exactement une option par défaut ; cycles de `requires.quests` refusés.
+
+### T4.03 — Tirage des tables de butin
+- **Fichiers :** `systems/loot.rs` (`roll(table, fortune) -> LootResult`, `deliver`), tests.
+- **Acceptation :** `GAME_RULES.md` § 11.2 ; poids ajustés calculés à la main (fortune 5, rang 1, poids 4 : `4 × 115 / 100 = 4`) ; ordre des tirages documenté et figé par un test (graine fixe, suite de résultats) ; tables imbriquées ; `deliver` reçoit les objets (inventaire, § 10.2), les plans (`grant_plan`) et les ressources (plafonnées) ; commande de test `TestRollLoot { table }`.
+
+### T4.04 — Exploration : départ, tours, combat, chute
+- **Fichiers :** `systems/exploration.rs` (emplacement 10), `model/expedition.rs`, `model/resident.rs` (`away`), `commands/start_exploration.rs`, `systems/consumption.rs`, `systems/morale.rs`, `systems/health.rs` + tests.
+- **Acceptation :** § 11.0, 11.3 (tours dus par pas, en jeu et hors ligne identiques à pas égaux), 11.3.1 et 11.3.2 ; radiation à la main (endurance 5 : 571 milli-points) ; combat calculé par segments égal à la simulation seconde par seconde (test de propriété sur 256 combats) ; soins automatiques ; chute avec butin gardé ; les explorateurs ne consomment pas et ne régénèrent pas ; table de § 11.10 pour `StartExploration`.
+
+### T4.05 — Exploration : rappel, retour, arrivée
+- **Fichiers :** `systems/exploration.rs`, `commands/recall_explorer.rs`, `commands/clear_expedition_report.rs`, `offline.rs` + tests.
+- **Acceptation :** § 11.4 ; durée du retour à la main (2 h 0 min 30 s dehors : retour de 3 615 000 ms) ; arrivée avec butin reçu (inventaire plein : recyclage), soins rendus au stock, rapport gardé ; `OfflineReport::explorers_returned` et `explorers_fallen` ; snapshot `insta` du rapport d'une nuit (8 h) avec un explorateur rappelé avant de partir.
+
+### T4.06 — Journal
+- **Fichiers :** `model/journal.rs`, `systems/exploration.rs` + tests.
+- **Acceptation :** § 11.6 ; une entrée par genre dans un scénario fixe ; variante tirée à la création ; paramètres ; plafond et `dropped` ; requête `expedition_journal(resident)` ; aucun texte produit par le core.
+
+### T4.07 — Bureau du responsable et disponibilité
+- **Fichiers :** `commands/build_room.rs` (`room_limit_reached`), `queries/quests.rs` (`available_quests`, `quest_slots`), `state.rs` (`quests_done`) + tests.
+- **Acceptation :** § 11.7 (bureau, disponibilité) ; `max_count` ; disponibilité selon la population maximale atteinte, le niveau du bureau, les quêtes faites et la répétition (test à `repeat_after_hours` − 1 pas et à l'échéance).
+
+### T4.08 — Équipes de quête
+- **Fichiers :** `systems/quests.rs` (emplacement 11), `model/quest_team.rs`, `commands/{start_quest,quest_choose,abandon_quest,quest_use_medkit}.rs` + tests.
+- **Acceptation :** § 11.7 sans le combat (une quête sans ennemis de bout en bout) ; trajets, marche, dialogue avec choix, échéance et option par défaut, chance du test à la main (aptitude 6, difficulté 8 : 3 000) ; effets ; récompenses à l'arrivée ; abandon ; erreurs de § 11.10 dans l'ordre ; quête hors ligne de bout en bout.
+
+### T4.09 — Combat de quête et coup critique
+- **Fichiers :** `systems/quest_combat.rs`, `commands/{quest_target,quest_critical}.rs`, `queries/quests.rs` (`critical_window`) + tests.
+- **Acceptation :** § 11.8 ; intervalles et dégâts à la main ; ordre des attaques à égalité ; cible choisie et par défaut ; expérience de victoire ; jauge et `CriticalReady` ; multiplicateur de l'exemple de § 11.8 (× 2,25) et coup parfait ; pas de critique hors ligne, soins automatiques hors ligne seulement ; combat identique à pas de 100 ms et de 60 s quand aucune commande n'arrive.
+
+### T4.10 — Accélérateur
+- **Fichiers :** `commands/use_accelerator.rs` + tests.
+- **Acceptation :** § 11.9 ; coût à la main (31 min restantes : 2) ; chaque cible (retour, trajet, marche, chantier) ; refus pendant un combat ou un dialogue (`nothing_to_accelerate`).
+
+### T4.11 — Pack `base` de la phase 4
+- **Fichiers :** `packs/base/{pack.json,resources.json,exploration.json,journal.json}`, `enemies/`, `loot_tables/`, `locations/`, `quests/`, `rooms/warden_office.json`, `localization/`, `assets/` (placeholders).
+- **Acceptation :** valeurs de `GAME_RULES.md` § 11.12 au caractère près ; textes du journal originaux (3 variantes par genre et par événement, `fr` et `en`) ; `validate` sans avertissement ; `forbidden` passe ; `simulate --hours 24` avec un explorateur (option `--explorers <n>` de la CLI ajoutée ici).
+
+### T4.12 — Réanimation dehors et équipes décimées
+- **Fichiers :** `commands/revive_resident.rs`, `commands/dismiss_fallen.rs`, `systems/exploration.rs`, `systems/quests.rs` + tests.
+- **Acceptation :** § 11.0, 11.3.2, 11.7 (équipe décimée, membre réanimé qui rejoint l'équipe ou rentre seul) ; corps des membres tombés rendus au sas à l'arrivée de l'équipe.
+
+### T4.13 — Migration de sauvegarde (3 → 4)
+- **Fichiers :** `save/mod.rs` (`SAVE_VERSION` 4), `save/migrations.rs`, `tests/save_roundtrip.rs`, `tests/fixtures/saves/v4_test_minimal.json`.
+- **Acceptation :** `migrate_v3_to_v4` (§ 11.11) ; chaîne v1 → v4 testée ; fixture v4 avec un explorateur en tours, un en retour, une équipe en combat (jauge, cible) et un dialogue en attente ; défauts provisoires retirés.
+
+### T4.14 — Pont phase 4
+- **Fichiers :** `crates/godot/src/*`, `godot/tests/test_bridge_methods.gd`, `docs/ARCHITECTURE.md` § 6.
+- **Acceptation :** commandes (la cible de `UseAccelerator` comprise) et événements convertis et testés ; instantané : expéditions (phase, échéance, soins, nombre d'entrées de journal), équipes (phase, salle, combat : santés, prochaines attaques, jauges, `crit_ready_at`), quêtes faites ; requêtes `available_quests`, `expedition_journal`, `critical_window`, `accelerator_cost` ; définitions : ennemis, lieux, quêtes, journal.
+
+### T4.15 — Interface : exploration et journal
+- **Fichiers :** `godot/ui/exploration/*`, `godot/tests/test_exploration_ui.gd`.
+- **Acceptation :** critères communs des tâches d'interface ; envoyer un résident (choix des soins emportés), liste des explorateurs (temps dehors, santé, radiation, butin), journal formaté depuis les modèles (`tr` et marqueurs), rappel, retour avec bilan ; accélérer le retour (coût affiché).
+
+### T4.16 — Interface : carte, quêtes, combat
+- **Fichiers :** `godot/ui/map/*`, `godot/ui/quest_combat/*`, `godot/tests/test_quests_ui.gd`.
+- **Acceptation :** critères communs ; carte des lieux et quêtes disponibles ; composition de l'équipe ; suivi du trajet ; dialogue avec options ; combat : santés, cible au toucher, soins, indicateur de critique dessiné depuis `critical_window` (mi-cycle = parfait) ; abandon.
+
+### T4.17 — Benchmarks de la phase 4
+- **Fichiers :** `crates/core/tests/reference_save.rs`, `crates/core/benches/*`, `docs/PERFORMANCE.md`.
+- **Acceptation :** l'abri de référence a 20 explorateurs (dont 10 dehors depuis 12 h) et 3 équipes en quête ; nouveau benchmark `bench_offline_outside` (24 h de 20 explorateurs) dans le budget du rattrapage ; `bench_tick` avec 3 combats de quête ; mesures dans la PR.
+
+### T4.18 — Playtest [CONCEPTION]
+- **Acceptation :** 3 sessions d'au moins 1 heure, dont une nuit hors ligne avec des explorateurs ; valeurs ajustées et reportées dans `GAME_RULES.md` § 11.12.
 
 Tag de fin : `v0.4.0`.
 
 ## Phase 5 — Les compléments
 
+Objectif : toutes les mécaniques restantes de la parité. Règles : `docs/GAME_RULES.md` § 12 ; formats : `docs/DATA_FORMAT.md` § 15. Mêmes règles communes que la phase 2 (`save_version` 5 dans T5.15 seulement). Aucune mécanique ne vend quoi que ce soit : tout se gagne en jeu (`docs/VISION.md`). Le core ne lit jamais l'horloge : la date vient de Godot (`SetCalendarDate`).
+
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
-| T5.00 | Spécifier les compléments [CONCEPTION] | phase 4 | todo |
-| T5.01 | Animaux | T5.00 | todo |
-| T5.02 | Robots de service | T5.00 | todo |
-| T5.03 | Caisses de ravitaillement | T5.00 | todo |
-| T5.04 | Objectifs quotidiens et succès | T5.00 | todo |
-| T5.05 | Mode Survie | T5.00 | todo |
-| T5.06 | Visiteur rare | T5.00 | todo |
-| T5.07 | Améliorations de la porte | T5.00 | todo |
-| T5.08 | Events saisonniers | T5.00 | todo |
-| T5.09 | Notifications système (mobile) | T5.00 | todo |
-| T5.10 | Interface phase 5 | T5.01 à T5.09 | todo |
-| T5.11 | Audit de parité complet [CONCEPTION] | T5.10 | todo |
+| T5.00 | Spécifier les compléments [CONCEPTION] | phase 4 | done |
+| T5.01 | Format : animaux, robots, caisses, entrées de butin, porte | T5.00, T4.18 | todo |
+| T5.02 | Format : objectifs, modes, saisons, visiteur | T5.01 | todo |
+| T5.03 | Animaux | T5.01 | todo |
+| T5.04 | Robots : placement, collecte, incidents, réparation | T5.01 | todo |
+| T5.05 | Robots : exploration | T5.04 | todo |
+| T5.06 | Caisses | T5.01 | todo |
+| T5.07 | Compteurs et objectifs quotidiens | T5.02, T5.06 | todo |
+| T5.08 | Succès | T5.07 | todo |
+| T5.09 | Modes de jeu et mode Survie | T5.02 | todo |
+| T5.10 | Visiteur rare | T5.02, T5.06 | todo |
+| T5.11 | Améliorations de la porte | T5.01 | todo |
+| T5.12 | Calendrier et saisons | T5.07 | todo |
+| T5.13 | Prévision des notifications (core) | T5.05 | todo |
+| T5.14 | Pack `base` de la phase 5 | T5.03 à T5.12 | todo |
+| T5.15 | Migration de sauvegarde (`save_version` 4 → 5) | T5.03 à T5.13 | todo |
+| T5.16 | Pont phase 5 | T5.15 | todo |
+| T5.17 | Interface : animaux, robots, caisses | T5.16 | todo |
+| T5.18 | Interface : objectifs, succès, visiteur, saisons, porte, choix du mode | T5.16 | todo |
+| T5.19 | Notifications du système (mobile) | T5.16, ADR-013 `accepted` | todo |
+| T5.20 | Benchmarks de la phase 5 | T5.14, T5.15 | todo |
+| T5.21 | Playtest et équilibrage de la phase 5 [CONCEPTION] | T5.17, T5.18, T5.20 | todo |
+| T5.22 | Audit de parité complet [CONCEPTION] | T5.21 | todo |
+
+### T5.01 — Format : animaux, robots, caisses, butin, porte
+- **Fichiers :** `data/raw.rs` (`RawPet`, `RawRobot`, `RawCrate`, entrées `resident`, `robot`, `crate` des tables, `rewards.crates`, `RawDoor`, `RawRobotsRules`, `RawCratesRules`), `data/defs.rs`, `data/convert*.rs`, `data/validate*.rs`, `data/loader.rs`, `data/registry.rs`, `schemas/`, fixtures, `test_minimal` (un animal, un robot, une caisse, `door` du sas).
+- **Acceptation :** règles de `DATA_FORMAT.md` § 15.1 à 15.3 et `door` de § 15.7 ; caisses qui se contiennent refusées ; le pack `base` de la phase 4 se charge.
+
+### T5.02 — Format : objectifs, modes, saisons, visiteur
+- **Fichiers :** mêmes modules (`RawObjective`, `RawModes`, `RawSeason`, `RawObjectivesRules`, `RawVisitor`), `ids` des compteurs (`StatKey`, analyse de `stat`), fixtures, `test_minimal` (deux objectifs quotidiens, un succès, deux modes, une saison qui passe le nouvel an).
+- **Acceptation :** règles de § 15.4 à 15.7 ; `stat` analysé en genre et identifiant (genres inconnus et identifiants refusés) ; `MM-DD` validé.
+
+### T5.03 — Animaux
+- **Fichiers :** `model/item.rs` (`bonus`), `model/resident.rs` (`pet`), `commands/equip_item.rs`, `systems/pets.rs` (fonctions d'effet, sans `tick`) et chaque point d'application de la table de `GAME_RULES.md` § 12.1 (`progression`, `production`, `crafting`, `training`, `combat`, `exploration`, `quest_combat`, `health`, `family`) + tests.
+- **Acceptation :** valeur tirée à la réception ; un test par ligne de la table de § 12.1 avec la valeur à la main (exemple : cycle de 30 000 ms, deux résidents dont un avec `production_speed` 0,10 : `v_moyen` 500, `30 000 × 10 000 / 10 500 = 28 572` ms vers le haut) ; `Pregnancy::father_pet_bonus`.
+
+### T5.04 — Robots : placement, collecte, incidents, réparation
+- **Fichiers :** `model/robot.rs` (`RobotId` dans `ids.rs`), `systems/robots.rs` (emplacement 3 et 9), `commands/{place_robot,repair_robot}.rs`, `systems/combat.rs` + tests.
+- **Acceptation :** § 12.2 (placement, un par étage, collecte périodique de la salle prête la plus à gauche, aucune collecte hors ligne, combat avec et sans résident, robot cassé, réparation) ; limite `max_count` et conversion en piles ; commande de test `TestGiveRobot { def }`.
+
+### T5.05 — Robots : exploration
+- **Fichiers :** `systems/robots.rs` (emplacement 10), `commands/{send_robot,recall_robot}.rs` + tests.
+- **Acceptation :** tours de piles, retour automatique à `max_hours`, rappel, arrivée ; hors ligne identique à pas égaux ; `RobotReturned`.
+
+### T5.06 — Caisses
+- **Fichiers :** `systems/crates.rs` (`receive_crate`), `systems/loot.rs` (nouvelles entrées), `commands/open_crate.rs`, `state.rs` (`crates`) + tests.
+- **Acceptation :** § 12.3 ; garantie de rang (test qui force la dernière carte) ; résident sans place converti ; robot au-delà de la limite converti ; caisse dans une caisse ajoutée sans ouverture ; ordre des tirages figé par un test ; commande de test `TestGiveCrate { crate }`.
+
+### T5.07 — Compteurs et objectifs quotidiens
+- **Fichiers :** `systems/objectives.rs` (emplacement 12 : `stats`, `objectives`), `model/objective.rs`, `simulation.rs` (lecture des événements des commandes), `systems/mod.rs` (début des événements du pas dans `TickContext`), `commands/{claim_objective,reroll_objective}.rs`, nouvel événement `ExplorationRoundPlayed` + tests.
+- **Acceptation :** chaque ligne de la table des compteurs de § 12.4 (un test par genre) ; compteurs mis à jour par une commande et par un pas, et hors ligne ; tirage des emplacements (filtres, pas de doublon, cible au pas) ; récompense et nouveau tirage ; délai du nouveau tirage ; emplacements vides remplis au premier pas d'une sauvegarde migrée.
+
+### T5.08 — Succès
+- **Fichiers :** `systems/objectives.rs` (`achievements`) + tests.
+- **Acceptation :** obtention unique, récompense, `AchievementUnlocked` ; succès atteint hors ligne obtenu pendant le rattrapage.
+
+### T5.09 — Modes de jeu et mode Survie
+- **Fichiers :** `simulation.rs` (`NewGameOptions`), `state.rs` (`mode`), `systems/modes.rs` (accès aux modificateurs) et les points d'application de § 12.5 + tests.
+- **Acceptation :** un test par modificateur (valeurs à la main : incident 0,15 × 1,5 = 2 250 `Bp`) ; mort définitive en Survie ; mode gardé par la sauvegarde ; `new_game` sans option : mode par défaut (hash inchangé pour `test_minimal` sans `modes.json`).
+
+### T5.10 — Visiteur rare
+- **Fichiers :** `systems/visitor.rs` (emplacement 12), `commands/catch_visitor.rs` + tests.
+- **Acceptation :** § 12.6 ; chance à la main ; pas hors ligne, ni pendant un raid ou la grâce ; départ à l'échéance ; récompense avec mode et saison.
+
+### T5.11 — Améliorations de la porte
+- **Fichiers :** `commands/upgrade_room.rs`, `systems/raids.rs` + tests.
+- **Acceptation :** § 12.7 ; amélioration du sas permise avec `door`, refusée sans (`not_upgradable`, test de la phase 1 gardé) et pendant un raid ; santé de la porte selon le niveau.
+
+### T5.12 — Calendrier et saisons
+- **Fichiers :** `commands/set_calendar_date.rs`, `systems/seasons.rs` (`is_active`, occurrence), `state.rs` (`calendar`, `season_gifts`, `active_seasons`) + tests.
+- **Acceptation :** § 12.8 ; validation des dates (29 février des années bissextiles) ; saison qui passe le nouvel an (occurrence du 3 janvier = année précédente) ; cadeau une fois par occurrence ; thèmes possédés ; objectifs de saison dans le tirage ; aucune lecture d'horloge dans le core (`clippy.toml` le garantit déjà).
+
+### T5.13 — Prévision des notifications
+- **Fichiers :** `queries/notifications.rs` + tests.
+- **Acceptation :** § 12.9 ; un test par genre ; aucune modification de l'état (hash avant et après).
+
+### T5.14 — Pack `base` de la phase 5
+- **Fichiers :** `packs/base/{pack.json,modes.json}`, `items/` (animaux), `robots/`, `crates/`, `loot_tables/` (tables de caisse), `objectives/`, `seasons/`, `themes/lanterns.json`, `rooms/entrance.json`, `localization/`, `assets/`.
+- **Acceptation :** valeurs de `GAME_RULES.md` § 12.13 au caractère près ; textes originaux, aucun nom de fête réelle protégé ni terme de `CLAUDE.md` § 2 ; `validate` sans avertissement ; `forbidden` passe.
+
+### T5.15 — Migration de sauvegarde (4 → 5)
+- **Fichiers :** `save/mod.rs` (`SAVE_VERSION` 5), `save/migrations.rs`, `tests/save_roundtrip.rs`, `tests/fixtures/saves/v5_test_minimal.json`.
+- **Acceptation :** `migrate_v4_to_v5` (§ 12.12) ; chaîne v1 → v5 ; fixture v5 avec un robot sur un étage, un autre dehors, des caisses, des objectifs en cours, un visiteur, une date et une saison active ; défauts provisoires retirés.
+
+### T5.16 — Pont phase 5
+- **Fichiers :** `crates/godot/src/*`, `godot/tests/test_bridge_methods.gd`, `docs/ARCHITECTURE.md` § 6.
+- **Acceptation :** commandes et événements convertis et testés ; `new_game(seed, mode)` ; instantané : robots, caisses, objectifs (progrès, cible), succès, visiteur, saisons actives et `decor`, mode ; requête `notification_forecast` ; définitions : animaux, robots, caisses, objectifs, modes, saisons.
+
+### T5.17 — Interface : animaux, robots, caisses
+- **Fichiers :** `godot/ui/pets/*`, `godot/ui/robots/*`, `godot/ui/crates/*`, `godot/tests/test_phase5_items.gd`.
+- **Acceptation :** critères communs des tâches d'interface ; animal à côté de son résident ; robots sur leur étage, envoi et rappel ; ouverture de caisse carte par carte (animation, résultats du core) ; aucun bouton d'achat nulle part.
+
+### T5.18 — Interface : objectifs, succès, visiteur, saisons, porte, mode
+- **Fichiers :** `godot/ui/objectives/*`, `godot/ui/new_game/*`, `godot/shelter/*`, `godot/platform/calendar.gd` (date locale envoyée au core), `godot/tests/test_phase5_ui.gd`.
+- **Acceptation :** critères communs ; objectifs et succès ; visiteur cliquable dans sa salle ; décorations de saison selon `decor` ; amélioration de la porte dans le panneau du sas ; choix du mode à la nouvelle partie, un seul emplacement de sauvegarde en Survie ; `SetCalendarDate` au lancement, après un rattrapage et au changement de jour.
+
+### T5.19 — Notifications du système
+- **Fichiers :** `godot/platform/notifications.gd`, greffon selon ADR-013, `godot/tests/test_notifications.gd`.
+- **Acceptation :** ne démarre qu'avec ADR-013 `accepted` ; notifications programmées depuis `notification_forecast` au passage en arrière-plan et annulées au retour ; réglages par genre ; permission Android demandée une fois ; sans effet sur PC.
+
+### T5.20 — Benchmarks de la phase 5
+- **Fichiers :** `crates/core/tests/reference_save.rs`, `crates/core/benches/*`, `docs/PERFORMANCE.md`.
+- **Acceptation :** abri de référence avec animaux, 5 robots, objectifs et saison active ; tous les budgets tenus ; mesures dans la PR.
+
+### T5.21 — Playtest [CONCEPTION]
+- **Acceptation :** 3 sessions d'au moins 1 heure, dont une en Survie ; valeurs ajustées et reportées dans `GAME_RULES.md` § 12.13.
+
+### T5.22 — Audit de parité [CONCEPTION]
+- **Acceptation :** chaque ligne de `docs/PARITY.md` vérifiée en jeu face à Fallout Shelter et passée à `verified`, ou une tâche ouverte pour l'écart ; mécaniques manquantes ajoutées à `PARITY.md`.
 
 **Fin de la parité :** toutes les lignes de `docs/PARITY.md` sont `verified`. Tag `v1.0.0`.
 
