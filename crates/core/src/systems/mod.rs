@@ -88,10 +88,46 @@ pub(crate) fn share_of_hour(rate_per_hour: Milli, now: Ms, period: Ms) -> Milli 
     Milli::from_millis(i64::try_from(share).unwrap_or(i64::MAX))
 }
 
+/// Number of periodic checks due during the `step` ending at the game time `now`, the
+/// checks being at the multiples of `period` (GAME_RULES § 9.0): `now / period −
+/// (now − step) / period`. A coarse step of the offline progression can cover several of
+/// them. 0 if `period` is 0.
+pub(crate) fn periods_crossed(now: Ms, step: Ms, period: Ms) -> u64 {
+    let start = now.checked_sub(step).unwrap_or(Ms::ZERO);
+    let count = |time: Ms| {
+        time.as_millis()
+            .checked_div(period.as_millis())
+            .unwrap_or(0)
+    };
+    count(now).saturating_sub(count(start))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::constants::TICK;
+
+    #[test]
+    fn checks_are_as_many_with_coarse_steps() {
+        let period = Ms::from_seconds(2_400);
+        let count = |step: Ms| {
+            let mut now = Ms::ZERO;
+            let mut checks = 0;
+            while now < HOUR * 2 {
+                now += step;
+                checks += periods_crossed(now, step, period);
+            }
+            checks
+        };
+        // 2 h = 7 200 s: checks at 2 400, 4 800 and 7 200 s.
+        assert_eq!(count(TICK), 3);
+        assert_eq!(count(Ms::from_seconds(60)), 3);
+        // A step longer than the period covers several checks: 7 200 / 2 400 = 3.
+        assert_eq!(periods_crossed(HOUR * 2, HOUR * 2, period), 3);
+        assert_eq!(periods_crossed(period, TICK, period), 1);
+        assert_eq!(periods_crossed(period + TICK, TICK, period), 0);
+        assert_eq!(periods_crossed(HOUR, HOUR, Ms::ZERO), 0);
+    }
 
     #[test]
     fn shares_of_an_hour_add_up_to_the_rate() {

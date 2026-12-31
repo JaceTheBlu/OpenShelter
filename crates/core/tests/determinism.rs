@@ -253,3 +253,15 @@ fn recruitment_is_deterministic() {
     assert_eq!(a.catch_up(away), b.catch_up(away));
     assert_eq!(a.state().hash(), b.state().hash());
 }
+
+#[test]
+fn wanderers_are_deterministic() {
+    // Two days away with room for two: wanderers knock at the door.
+    let mut a = run(7, &[], Ms::from_millis(100));
+    let mut b = run(7, &[], Ms::from_millis(100));
+    let away = Ms::from_seconds(86_400);
+    let report = a.catch_up(away);
+    assert_eq!(report, b.catch_up(away));
+    assert!(!report.arrivals.is_empty());
+    assert_eq!(a.state().hash(), b.state().hash());
+}

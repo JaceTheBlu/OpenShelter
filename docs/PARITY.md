@@ -49,7 +49,7 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 | P-104 | Salles d'entraînement | Training rooms | Une salle par aptitude | T2.04 | done |
 | P-105 | Couples et enfants | Pregnancy, children | Couples, grossesse, enfants | T2.05, T2.06 | done |
 | P-106 | Recrutement par la radio | Radio Studio | Radio | T2.07 | done |
-| P-107 | Arrivants à la porte | Wasteland wanderers | Résidents errants | T2.08 | todo |
+| P-107 | Arrivants à la porte | Wasteland wanderers | Résidents errants | T2.08 | done |
 | P-108 | Soins | Stimpak, Medbay | Trousse de soin, infirmerie | T2.09 | todo |
 | P-109 | Anti-radiations | RadAway, Science Lab | Anti-rad, laboratoire | T2.09 | todo |
 | P-110 | Réanimation | Revive | Réanimation | T2.10 | todo |

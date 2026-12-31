@@ -62,6 +62,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Couples : dans un dortoir, une femme et un homme non apparentés se rapprochent selon leur charme et forment un lien (+ 10 de moral), événement `couple_formed` ; les enfants ne travaillent pas, ne combattent pas et ne meurent ni de faim ni de radiation (erreur `resident_is_child`) (T2.05).
 - Grossesses et enfants : un couple attend un enfant s'il reste de la place ; l'enfant naît, grandit puis devient adulte, hors ligne compris ; événements `pregnancy_started` et `resident_grew_up`, arrivées dans le rapport hors ligne (T2.06).
 - Radio : une salle de radio recrute des résidents au bout de son cycle (hors ligne compris) et les radios actives montent le moral de tous ; erreur `not_collectable` (T2.07).
+- Résidents errants : de temps en temps un nouveau résident frappe à la porte s'il reste de la place, hors ligne compris (T2.08).
 
 ### Corrigé
 - Android : le bouton retour ferme l'écran du dessus ou ouvre la pause au lieu de quitter le jeu (T1.45).

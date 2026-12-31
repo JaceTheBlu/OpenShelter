@@ -1,14 +1,60 @@
-//! Arrivals that come from outside (GAME_RULES § 9.5): the ready radios call a new
-//! resident, after `family` (§ 9.10).
+//! Arrivals that come from outside (GAME_RULES § 9.5 and § 9.6): the ready radios call a
+//! new resident, then the wanderers knock at the door, after `family` (§ 9.10).
 
 use crate::ids::RoomId;
 use crate::model::{ArrivalSource, RoomState};
-use crate::systems::{TickContext, production, resident_factory};
+use crate::systems::{TickContext, periods_crossed, production, resident_factory};
 use crate::units::Ms;
 
-/// The ready radios recruit, by identifier.
+/// The ready radios recruit, by identifier, then the wanderers are checked.
 pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     recruit(ctx);
+    wanderers(ctx);
+}
+
+/// Checks due during the `step` ending at `now`: the multiples of `period` in that step
+/// that are strictly after the `grace` delay.
+fn due_checks(now: Ms, step: Ms, period: Ms, grace: Ms) -> u64 {
+    let after_grace = now.checked_sub(grace).unwrap_or(Ms::ZERO);
+    periods_crossed(now, step.min(after_grace), period)
+}
+
+/// At each `wanderer_check_interval` after `incident_grace`, if there is room and no raid
+/// is in progress, a draw of `wanderer_chance` brings a wanderer of a rarity drawn in
+/// `wanderer_rarity`. Without room or during a raid nothing is drawn.
+fn wanderers(ctx: &mut TickContext<'_>) {
+    let registry = ctx.registry;
+    let Some(rules) = &registry.rules().recruitment else {
+        return;
+    };
+    let checks = due_checks(
+        ctx.state.time,
+        ctx.step,
+        rules.wanderer_check_interval,
+        registry.rules().incident_grace,
+    );
+    for _ in 0..checks {
+        let raid = ctx
+            .state
+            .incidents()
+            .any(|(_, incident)| incident.raid().is_some());
+        if raid || ctx.state.population() >= ctx.state.population_capacity() {
+            return;
+        }
+        if !ctx.rng.roll_bp(rules.wanderer_chance) {
+            continue;
+        }
+        let rarity = resident_factory::pick_rarity(registry, ctx.rng, &rules.wanderer_rarity);
+        resident_factory::arrive(
+            ctx.state,
+            registry,
+            ctx.rng,
+            ctx.events,
+            ArrivalSource::Wanderer,
+            rarity,
+            None,
+        );
+    }
 }
 
 /// Each ready radio that is not paused (`production::pause`, Q-080) calls a resident while
@@ -294,5 +340,115 @@ mod tests {
         let report = sim.catch_up(Ms::from_seconds(600));
         assert_eq!(report.arrivals.get(&ArrivalSource::Radio), Some(&1));
         assert_eq!(sim.state().population(), 7);
+    }
+
+    /// Residents who wandered in, from the pending events.
+    fn wanderers(sim: &mut Simulation) -> usize {
+        sim.drain_events()
+            .iter()
+            .filter(|event| {
+                matches!(
+                    event,
+                    SimEvent::ResidentArrived {
+                        source: ArrivalSource::Wanderer,
+                        ..
+                    }
+                )
+            })
+            .count()
+    }
+
+    /// Checks at which the draws of a new game of `test_minimal` (seed 42) succeed, over
+    /// `checks` checks, replaying the draws of the generator: chance, then rarity, then
+    /// the draws of the resident.
+    fn replay(sim: &Simulation, checks: u32) -> u32 {
+        let rules = sim.registry().rules().recruitment.clone().unwrap();
+        let mut rng = sim.rng().clone();
+        let mut state = sim.state().clone();
+        let mut arrived = 0;
+        for _ in 0..checks {
+            if state.population() >= state.population_capacity() {
+                break;
+            }
+            if !rng.roll_bp(rules.wanderer_chance) {
+                continue;
+            }
+            let rarity =
+                resident_factory::pick_rarity(sim.registry(), &mut rng, &rules.wanderer_rarity);
+            resident_factory::arrive(
+                &mut state,
+                sim.registry(),
+                &mut rng,
+                &mut Vec::new(),
+                ArrivalSource::Wanderer,
+                rarity,
+                None,
+            );
+            arrived += 1;
+        }
+        arrived
+    }
+
+    #[test]
+    fn wanderers_arrive_at_the_checks_while_there_is_room() {
+        let mut sim = fixture_sim("test_minimal");
+        // Room for more than the arrivals of 24 checks of 20 %.
+        sim.state_mut().cache.population_capacity = 100;
+        let expected = replay(&sim, 24);
+        assert!(expected > 0);
+        // The 24 checks, alone: the other systems draw nothing.
+        for check in 1..=24 {
+            sim.state_mut().time = Ms::from_seconds(2_400) * check;
+            sim.run_system(tick);
+        }
+        assert_eq!(wanderers(&mut sim), usize::try_from(expected).unwrap());
+        assert_eq!(sim.state().population(), 6 + expected);
+    }
+
+    #[test]
+    fn offline_checks_are_as_many_as_online() {
+        let mut sim = fixture_sim("test_minimal");
+        sim.state_mut().cache.population_capacity = 100;
+        let expected = replay(&sim, 24);
+        let report = sim.catch_up(Ms::from_seconds(57_600));
+        assert_eq!(
+            report.arrivals.get(&ArrivalSource::Wanderer),
+            Some(&expected)
+        );
+    }
+
+    #[test]
+    fn no_check_draws_without_room_during_the_grace_or_a_raid() {
+        // Full shelter: no draw at all (offline, nothing else draws either).
+        let mut sim = fixture_sim("test_minimal");
+        fill(&mut sim, 8);
+        let rng = sim.rng().clone();
+        sim.catch_up(Ms::from_seconds(9_600));
+        assert_eq!(sim.rng(), &rng);
+        assert_eq!(wanderers(&mut sim), 0);
+        // A raid at the door (frozen offline): no draw either.
+        let mut sim = fixture_sim("test_minimal");
+        sim.apply(Command::TestStartIncident {
+            room: RoomId(1),
+            incident: id("test:raiders"),
+        })
+        .unwrap();
+        let rng = sim.rng().clone();
+        sim.catch_up(Ms::from_seconds(9_600));
+        assert_eq!(sim.rng(), &rng);
+        assert_eq!(sim.state().population(), 6);
+    }
+
+    #[test]
+    fn the_first_check_is_strictly_after_the_grace_delay() {
+        let (grace, tick) = (Ms::from_seconds(600), Ms::from_millis(100));
+        // A check at the very end of the grace delay does not count; the next one does.
+        assert_eq!(due_checks(grace, tick, grace, grace), 0);
+        assert_eq!(due_checks(grace, grace, grace, grace), 0);
+        assert_eq!(due_checks(grace * 2, tick, grace, grace), 1);
+        // A coarse step over both: only the second one.
+        assert_eq!(due_checks(grace * 2, grace * 2, grace, grace), 1);
+        // Without grace, both.
+        assert_eq!(due_checks(grace * 2, grace * 2, grace, Ms::ZERO), 2);
     }
 }

@@ -163,10 +163,10 @@ func test_catch_up_returns_the_offline_report() -> void:
 	var report: Dictionary = _bridge.catch_up(3600000)
 	var duration: int = report.get("duration_ms")
 	var consumed: Dictionary = report.get("consumed")
-	# One hour: 6 residents × 3 food per hour.
+	# One hour: 6 residents × 3 food per hour, plus the wanderer who arrives at 2 400 s.
 	var food: float = consumed.get("test:food")
 	assert_eq(duration, 3600000)
-	assert_almost_eq(food, 18.0, 0.001)
+	assert_almost_eq(food, 19.0, 0.001)
 
 
 func test_save_then_load_save_resumes_the_game() -> void:

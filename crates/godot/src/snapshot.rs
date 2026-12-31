@@ -480,14 +480,15 @@ mod tests {
     fn offline_report_is_in_units() {
         let mut sim = fixture_sim("test_minimal");
         let report = sim.catch_up(Ms::from_seconds(3_600));
-        // One hour: 6 residents × 3 food and 3 water per hour = 18 each; the entrance
-        // consumes no power, nothing is produced, nobody dies.
+        // One hour: 6 residents × 3 food and 3 water per hour = 18 each, plus the wanderer
+        // of seed 42 who arrives at the check at 2 400 s and eats 1 of each over the last
+        // 1 200 s; the entrance consumes no power, nothing is produced, nobody dies.
         assert_eq!(
             report_to_json(&report),
             json!({
                 "duration_ms": 3_600_000,
                 "produced": {},
-                "consumed": {"test:food": 18.0, "test:water": 18.0},
+                "consumed": {"test:food": 19.0, "test:water": 19.0},
                 "deaths": []
             })
         );

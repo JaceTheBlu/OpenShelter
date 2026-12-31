@@ -361,7 +361,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.05 | Étapes de la vie, parenté, rapprochement et lien | T2.03 | done |
 | T2.06 | Grossesse, naissance, enfance | T2.05 | done |
 | T2.07 | Radio : recrutement et bonus de moral | T2.03 | done |
-| T2.08 | Résidents errants | T2.07 | todo |
+| T2.08 | Résidents errants | T2.07 | done |
 | T2.09 | Trousses de soin et anti-rad | T2.02 | todo |
 | T2.10 | Tombés, réanimation, retrait des corps | T2.02 | todo |
 | T2.11 | Expulsion et renommage | T2.06, T2.10 | todo |
@@ -412,6 +412,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 - **Fichiers :** `systems/recruitment.rs`, `systems/mod.rs` (`periods_crossed`) + tests.
 - **Acceptation :** § 9.6 et contrôles périodiques de § 9.0 ; `periods_crossed` testé avec des pas de 100 ms et de 60 s (même nombre de contrôles) ; pas de contrôle pendant la grâce ni pendant un raid ; pas d'arrivée ni de tirage sans place ; hors ligne compris.
 - **Note :** le tirage `roll_bp` n'a lieu que si la place et l'absence de raid le permettent (aucun tirage sinon), comme pour les incidents (Q-015).
+- **Réalisé :** `systems::periods_crossed` et `recruitment::wanderers` (contrôles après le délai de grâce, sans tirage sans place ni pendant un raid). Les tests de phase 1 qui comptent les résidents sur plusieurs heures retirent `rules.recruitment` (`Simulation::without_wanderers`), sans changer leurs valeurs attendues.
 
 ### T2.09 — Trousses de soin et anti-rad
 - **Fichiers :** `commands/use_medkit.rs`, `commands/use_antirad.rs` + tests.

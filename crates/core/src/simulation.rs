@@ -223,6 +223,11 @@ impl Simulation {
         &mut self.state
     }
 
+    /// Test only: plays on without `rules.recruitment`, hence without wanderers.
+    pub(crate) fn without_wanderers(&mut self) {
+        Arc::make_mut(&mut self.registry).remove_recruitment_rules();
+    }
+
     /// Test only: runs one system on the current state.
     pub(crate) fn run_system(&mut self, system: fn(&mut TickContext<'_>)) {
         let mut ctx = self.context();

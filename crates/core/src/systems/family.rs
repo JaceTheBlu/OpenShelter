@@ -760,6 +760,7 @@ mod tests {
     #[test]
     fn everything_advances_offline() {
         let mut sim = sim();
+        sim.without_wanderers();
         move_in(&mut sim, &[(3, Sex::Female), (4, Sex::Male)]);
         // Courtship in 4 coarse steps (240 s), birth at 240 + 9 000 = 9 240 s, adult at
         // 9 240 + 7 200 = 16 440 s, before the end of the 6 h.
@@ -781,6 +782,7 @@ mod tests {
     fn births_unlock_the_rooms() {
         // The storage needs a population of 10: 6 at the start, 2 arrivals, 2 births.
         let mut sim = sim();
+        sim.without_wanderers();
         sim.state_mut()
             .stocks
             .insert(id("test:cells"), units(10_000));

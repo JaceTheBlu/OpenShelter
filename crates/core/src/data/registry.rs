@@ -53,6 +53,13 @@ impl Registry {
         Some(registry)
     }
 
+    /// Test only: removes `rules.recruitment`, so that no wanderer comes to the door of a
+    /// test that runs for a long time and counts its residents.
+    #[cfg(test)]
+    pub(crate) fn remove_recruitment_rules(&mut self) {
+        self.rules.recruitment = None;
+    }
+
     /// Makes the references to an aptitude (main aptitude of the rooms, aptitude of the
     /// incidents, fortune aptitude) the copy held by the aptitude itself, so that the
     /// systems find it among the aptitudes of a resident by a pointer comparison

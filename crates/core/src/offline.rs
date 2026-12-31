@@ -258,6 +258,8 @@ mod tests {
     fn consumption_is_the_same_as_online() {
         let mut offline = fixture_sim("test_minimal");
         let mut online = fixture_sim("test_minimal");
+        offline.without_wanderers();
+        online.without_wanderers();
         offline.catch_up(HOUR);
         online.advance(HOUR);
         assert_eq!(offline.state().time(), online.state().time());
@@ -275,6 +277,7 @@ mod tests {
     #[test]
     fn the_duration_is_capped_and_deaths_are_reported() {
         let mut sim = fixture_sim("test_minimal");
+        sim.without_wanderers();
         let names: Vec<(String, String)> = sim
             .state()
             .residents()
@@ -302,6 +305,7 @@ mod tests {
         // Fixed scenario: the kitchen of `kitchen`, a generator (room 10) with residents 5
         // and 6, seed 42, 24 h away.
         let mut sim = kitchen();
+        sim.without_wanderers();
         sim.apply(Command::BuildRoom {
             def: id("test:generator"),
             floor: 0,

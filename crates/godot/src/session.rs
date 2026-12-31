@@ -436,8 +436,9 @@ mod tests {
         let mut session = running_session();
         let report = session.catch_up(Ms::from_seconds(3_600)).unwrap();
         assert_eq!(report["duration_ms"], json!(3_600_000));
-        // 6 residents × 3 food per hour.
-        assert_eq!(report["consumed"]["test:food"], json!(18.0));
+        // 6 residents × 3 food per hour, plus the wanderer of seed 42 who arrives at the
+        // check at 2 400 s and eats 1 over the last 1 200 s.
+        assert_eq!(report["consumed"]["test:food"], json!(19.0));
     }
 
     #[test]

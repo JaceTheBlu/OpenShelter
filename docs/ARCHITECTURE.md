@@ -192,6 +192,8 @@ Grossesses et enfants (T2.06) : `systems/family.rs` fait, dans l'ordre, les lien
 
 Radio (T2.07) : `systems/production.rs` avance aussi le cycle des salles `recruitment` (sans collecte) ; `systems/recruitment.rs`, après `family`, fait arriver une recrue par radio prête et non en pause ; `morale::radio_bonus` est ajouté à la cible de moral de tous.
 
+Errants (T2.08) : `recruitment` contrôle les errants aux multiples de `wanderer_check_interval` après `incident_grace` (`systems::periods_crossed`), sans tirage sans place ni pendant un raid.
+
 Nouveaux modules de la phase 2 : `systems/progression.rs` (`grant_xp`, seuils, pas de `tick`), `systems/family.rs`, `systems/recruitment.rs`, `systems/training.rs`, `model/fallen.rs`, `commands/{use_medkit,use_antirad,revive_resident,dismiss_fallen,evict_resident,rename_resident}.rs` ; `systems::periods_crossed(now, step, period)` (contrôles périodiques, `GAME_RULES.md` § 9.0).
 
 Nouveaux modules de la phase 3 : `model/item.rs` (`Item`, `ItemId`), `model/craft.rs`, `systems/inventory.rs` (`receive`, `give_back`, capacité en cache), `systems/crafting.rs` (`tick`, `grant_plan`), `commands/{equip_item,unequip_item,scrap_item,start_craft,cancel_craft,set_room_theme}.rs` ; données `items/`, `recipes/`, `themes/`.
