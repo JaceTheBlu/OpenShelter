@@ -338,6 +338,9 @@ fn equipment_scenario() -> Vec<TimedCommand> {
         let item = ItemId(item);
         commands.push((Ms::from_seconds(3), Command::EquipItem { resident, item }));
     }
+    // Item 11 is a wire.
+    let item = ItemId(11);
+    commands.push((Ms::from_seconds(4), Command::ScrapItem { item }));
     commands
 }
 
@@ -346,7 +349,7 @@ fn equipment_is_deterministic() {
     let commands = equipment_scenario();
     let a = run_on("test_equipment", 42, &commands, Ms::from_millis(16));
     let b = run_on("test_equipment", 42, &commands, Ms::from_millis(100));
-    assert_eq!(a.state().items().count(), 4);
+    assert_eq!(a.state().items().count(), 3);
     let worn = a
         .state()
         .items()

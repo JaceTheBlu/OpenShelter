@@ -237,6 +237,10 @@ fn equipment_returns_on_eviction_and_follows_the_fallen() {
     // A fallen resident keeps its equipment, and has it again once revived.
     sim.state_mut().fall(ADA);
     assert_eq!(stored(&sim), [blade]);
+    assert_eq!(
+        sim.apply(Command::ScrapItem { item: coverall }),
+        Err(CommandError::ItemInUse { item: coverall })
+    );
     sim.apply(Command::ReviveResident { resident: ADA })
         .unwrap();
     let person = sim.state().resident(ADA).unwrap();

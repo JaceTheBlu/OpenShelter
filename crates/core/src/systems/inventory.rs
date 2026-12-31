@@ -46,7 +46,6 @@ pub(crate) fn give_back(state: &mut GameState, def: ContentId) -> ItemId {
 }
 
 /// Adds `amount` of scrap, up to the capacity; returns what was added.
-#[allow(dead_code)] // Unused without `test-support` until the workshops (T3.05).
 pub(crate) fn add_scrap(state: &mut GameState, registry: &Registry, amount: Milli) -> Milli {
     match &registry.rules().equipment {
         Some(rules) => state.store(&rules.scrap_resource, amount),

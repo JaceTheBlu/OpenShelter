@@ -136,6 +136,7 @@ fn command() -> impl Strategy<Value = Command> {
                 EquipSlot::Outfit
             },
         }),
+        (1..60_u32).prop_map(|item| Command::ScrapItem { item: ItemId(item) }),
         // Currency only: the other stocks change by the rules alone.
         (0..2_000_i64).prop_map(|amount| Command::TestAdjustStock {
             resource: id("test:cells"),

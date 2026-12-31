@@ -25,6 +25,7 @@ mod merge;
 mod rename_resident;
 pub(crate) mod revive_resident;
 mod rush;
+mod scrap_item;
 pub(crate) mod swap_resident;
 #[cfg(any(test, feature = "test-support"))]
 mod test_adjust_stock;
@@ -142,6 +143,11 @@ pub enum Command {
         /// Slot.
         slot: EquipSlot,
     },
+    /// Recycles the stored `item` into scrap (GAME_RULES § 10.4).
+    ScrapItem {
+        /// Item.
+        item: ItemId,
+    },
     /// Test only: adds `amount` (negative: removes) to the stock of `resource`.
     #[cfg(any(test, feature = "test-support"))]
     TestAdjustStock {
@@ -207,6 +213,7 @@ pub(crate) fn validate(
             equip_item::validate(state, registry, resident, item)
         }
         Command::UnequipItem { resident, slot } => unequip_item::validate(state, resident, slot),
+        Command::ScrapItem { item } => scrap_item::validate(state, item),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { ref resource, .. } => {
             test_adjust_stock::validate(state, registry, resource)
@@ -245,6 +252,7 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::UseAntirad { resident } => use_antirad::execute(ctx, resident),
         Command::EquipItem { resident, item } => equip_item::execute(ctx, resident, item),
         Command::UnequipItem { resident, slot } => unequip_item::execute(ctx, resident, slot),
+        Command::ScrapItem { item } => scrap_item::execute(ctx, item),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { resource, amount } => {
             test_adjust_stock::execute(ctx, resource, amount);

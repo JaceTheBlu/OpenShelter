@@ -208,6 +208,7 @@ mod tests {
             Command::TestGiveItem { .. } => "test_give_item",
             Command::EquipItem { .. } => "equip_item",
             Command::UnequipItem { .. } => "unequip_item",
+            Command::ScrapItem { .. } => "scrap_item",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
             Command::TestStartIncident { .. } => "test_start_incident",
         }
@@ -261,6 +262,10 @@ mod tests {
     /// Commands of the equipment (phase 3) with their JSON form.
     fn equipment_command_cases() -> Vec<(Value, Command)> {
         vec![
+            (
+                json!({"type": "scrap_item", "item": 7}),
+                Command::ScrapItem { item: ItemId(7) },
+            ),
             (
                 json!({"type": "unequip_item", "resident": 3, "slot": "outfit"}),
                 Command::UnequipItem {
