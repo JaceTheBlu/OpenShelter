@@ -532,9 +532,155 @@ Nouveaux champs (défaut entre parenthèses, utilisé par la migration 1 → 2) 
 
 La migration `v1 → v2` ajoute ces champs avec leurs valeurs par défaut ; l'expérience garde son sens (total). Une sauvegarde de phase 1 se joue donc à l'identique jusqu'au premier gain d'expérience.
 
-## 10. Phase 3 — Équipement — À SPÉCIFIER
+## 10. Phase 3 — Équipement — SPÉCIFIÉ
 
-À compléter : catalogue d'armes (dégâts min-max) et de tenues (bonus d'aptitudes), rareté des objets, inventaire et capacité (lié aux entrepôts), ateliers (armes, tenues, thèmes), plans, ferraille et recyclage, recettes et temps de fabrication.
+Objets (armes, tenues, débris), inventaire, équipement, recyclage, ateliers et fabrication, plans, thèmes de salles. Règles communes : § 9.0. Format : `docs/DATA_FORMAT.md` § 13. Paramètres : `rules.equipment` ; absent, aucun objet n'existe (les commandes de cette section sont refusées avec `unknown_item` ou `not_a_workshop`).
+
+### 10.1 Objets
+
+- Une définition d'objet (`items/<id>.json`) a un genre (`kind`) : `weapon` (arme), `outfit` (tenue), `junk` (débris) ; `pet` (animal) arrive en phase 5. Chaque objet a une rareté (`rarities.json`, § 9.2) et une valeur de ferraille (`scrap_value`, unités de `rules.equipment.scrap_resource`).
+- Arme : dégâts `damage: [min, max]` (entiers, `0 ≤ min ≤ max`). Tenue : bonus d'aptitude `aptitude_bonus` (aptitude → entier de 1 à `bonus_max`). Débris : pas d'effet, sert d'ingrédient (§ 10.5).
+- Instance : `Item { id: ItemId, def }` dans `GameState::items`. `ItemId` est tiré du compteur commun `next_id`. Un objet est soit **rangé** (dans l'inventaire), soit **équipé** par un résident (`Resident::weapon`, `Resident::outfit` : `Option<ItemId>`), y compris un résident dehors ou tombé.
+
+### 10.2 Inventaire (P-203)
+
+```
+capacite_inventaire = inventory_base_capacity + Σ inventory_bonus[niveau] × modules     (salles qui ont inventory_bonus)
+objets_ranges       = nombre d'objets non équipés
+```
+- La capacité est en cache, recalculée avec les autres capacités (§ 2.2) à chaque changement de salle.
+- **Recevoir** un objet (fabrication, butin, caisse) : fonction commune `inventory::receive(def, source)`. Si `objets_ranges < capacite_inventaire`, l'objet est créé, événement `ItemReceived { item, def, source }`. Sinon il est **recyclé aussitôt** : sa `scrap_value` est ajoutée au stock de ferraille (plafonné, § 2.2), événement `ItemScrapped { def, scrap, reason: inventory_full }`.
+- **Rendre** un objet (déséquipement, expulsion, corps retiré, remplacement à l'équipement) : il entre **toujours** dans l'inventaire, même au-delà de la capacité. Tant que `objets_ranges ≥ capacite_inventaire`, plus aucun objet n'est reçu (règle ci-dessus) et la collecte d'un atelier est refusée (`inventory_full`). La destruction d'un entrepôt est permise même si l'inventaire dépasse alors sa capacité ; rien n'est perdu.
+
+### 10.3 Équiper (P-201, P-202)
+
+- `EquipItem { resident, item }` : l'objet va dans l'emplacement de son genre (`weapon` ou `outfit` ; un débris n'est pas équipable). Si l'emplacement est occupé, l'ancien objet est rendu à l'inventaire. Un objet équipé par un autre résident est refusé (`item_in_use`). Événement `ItemEquipped { resident, item, replaced }`.
+- `UnequipItem { resident, slot }` (`slot` : `weapon`, `outfit`) : l'objet est rendu. Événement `ItemUnequipped { resident, item }`.
+- Un enfant ne s'équipe pas. On ne change pas l'équipement d'un résident dehors ou tombé.
+- **Tenue** : aptitude effective (§ 3.1)
+  ```
+  aptitude_effective = base + min(Σ bonus d'équipement de l'aptitude, bonus_max)
+  ```
+  (la somme comprendra les animaux en phase 5). Toutes les règles qui lisent une aptitude effective (production, combat, moral, fortune, rapprochement, santé par niveau…) la prennent en compte aussitôt.
+- **Arme**, combat d'un incident dans l'abri (§ 6.2) : `dégâts_arme = (min + max) / 2` par seconde, soit en milli-points
+  ```
+  dps_resident = 1 000 + 100 × aptitude_resolve_effective + (min + max) × 500
+  ```
+  Sans arme, le terme vaut 0 (phase 1). L'abri n'utilise pas de tirage pour les armes ; les combats de l'extérieur tirent les dégâts (§ 11).
+
+### 10.4 Ferraille et recyclage (P-204)
+
+- La ferraille est la ressource `rules.equipment.scrap_resource` (`base:scrap`), avec un plafond (§ 2.2) que l'entrepôt augmente.
+- `ScrapItem { item }` : un objet rangé est détruit et sa `scrap_value` ajoutée au stock (le surplus au-delà du plafond est perdu, `StorageFull`). Objet équipé : `item_in_use`. Événement `ItemScrapped { def, scrap, reason: player }`.
+- Les débris (`junk`) se trouvent dehors et dans les caisses (phases 4 et 5) ; ils servent d'ingrédients ou se recyclent.
+
+### 10.5 Ateliers et fabrication (P-205)
+
+- Un atelier est une salle qui a le champ `crafting` : genres fabriqués (`kinds` : `weapon`, `outfit`, `theme`), rang maximal par niveau (`max_rank`), poids de l'aptitude ; et une aptitude principale.
+- Une **recette** (`recipes/<id>.json`) donne un résultat (objet, ou thème si `kind: theme`), un coût en ressources (`cost`, la monnaie comprise), des ingrédients (`ingredients` : débris ou autres objets rangés), une durée de base et `requires_plan`. Le rang d'une recette est le rang de la rareté de son résultat.
+- `StartCraft { room, recipe }` (erreurs : § 10.9) : paie aussitôt le coût et retire les ingrédients (objets rangés du bon type, identifiants les plus petits d'abord). L'atelier garde un chantier `Craft { recipe, elapsed, cycle }` (`GameState::crafts`, un par salle). Événement `CraftStarted { room, recipe }`.
+- Avancée, à chaque pas, comme un cycle de production (§ 4.1) :
+  ```
+  cycle_ms = base_seconds × 1 000 × 100 / (100 + somme_aptitude × aptitude_weight × moral_moyen)     (vers le haut, minimum 1 000 ms)
+  ```
+  avec `somme_aptitude` et `moral_moyen` des résidents présents ; pause sans résident, salle désactivée ou incident qui bloque la production ; si la durée change, `elapsed` est mis à l'échelle comme en production. À la fin, le chantier est **prêt** : événement `CraftReady { room }`.
+- `Collect { room }` sur un atelier prêt : refusé si `objets_ranges ≥ capacite_inventaire` (`inventory_full`, sauf pour un thème) ; sinon le résultat est reçu (objet créé, ou thème possédé, § 10.7), chaque résident présent gagne `xp_per_craft` (`grant_xp`), le chantier est effacé. Événement `CraftCollected { room, recipe, item }` (`item` : `null` pour un thème).
+- `CancelCraft { room }` : rend 100 % du coût (dans la limite des plafonds) et les ingrédients (rendus, § 10.2). Événement `CraftCancelled { room, recipe }`.
+- Un atelier avec un chantier ne fusionne pas, ni comme salle gardée ni comme salle absorbée, et ne se détruit pas (`craft_in_progress`) ; il s'améliore (le chantier continue, avec le nouveau `max_rank` pour les chantiers suivants). Un atelier ne s'accélère pas.
+- Hors ligne : les chantiers avancent ; un chantier prêt attend la collecte du joueur (pas de collecte automatique). Le rapport hors ligne ajoute `crafts_ready` (salles prêtes au retour).
+
+### 10.6 Plans (P-206)
+
+- `GameState::known_plans` : recettes connues. Une recette `requires_plan: false` est toujours connue ; sinon il faut son plan.
+- Recevoir un plan (butin, caisse, quête : phases 4 et 5) : fonction commune `crafting::grant_plan(recipe)` : inconnu, il est ajouté, événement `PlanLearned { recipe }` ; déjà connu, il est converti en `plan_duplicate_scrap` ferraille, événement `PlanDuplicated { recipe, scrap }`.
+- En phase 3 seule, aucune source de plan n'existe encore en jeu : la commande de test `TestGrantPlan { recipe }` (fonction `test-support`) appelle `grant_plan`.
+
+### 10.7 Thèmes de salles (P-207)
+
+- Un thème (`themes/<id>.json`) est purement visuel : pour chaque type de salle auquel il s'applique, il donne des sprites qui remplacent ceux de la salle (même forme que `sprites`, § 5 de `DATA_FORMAT.md`). Il a une rareté (rang de sa recette).
+- `GameState::themes_owned` : thèmes possédés (une fabrication, ou une saison en phase 5, en donne la possession définitive, utilisable sur autant de salles qu'on veut).
+- `SetRoomTheme { room, theme }` (`theme: null` : thème par défaut) : `Room::theme`. Événement `RoomThemeChanged { room, theme }`. Fusion : la salle gardée garde son thème. Le thème ne change aucune règle.
+
+### 10.8 Ordre du pas et hors ligne
+
+- Emplacement 3 `production` : `production`, puis `crafting` (chantiers des ateliers).
+- Le combat (emplacement 9) lit les armes ; les aptitudes effectives lisent les tenues partout.
+- Tout avance hors ligne (§ 10.5). Aucune sous-étape ne tire de nombre aléatoire.
+
+### 10.9 Commandes et événements de la phase 3
+
+| Commande | Erreurs, dans l'ordre des vérifications | Événements |
+|---|---|---|
+| `EquipItem { resident, item }` | `unknown_resident`, `unknown_item`, `resident_is_child`, `resident_away`, `not_equippable`, `item_in_use` | `ItemEquipped { resident, item, replaced }` |
+| `UnequipItem { resident, slot }` | `unknown_resident`, `resident_away`, `slot_empty` | `ItemUnequipped { resident, item }` |
+| `ScrapItem { item }` | `unknown_item`, `item_in_use` | `ItemScrapped { def, scrap, reason }`, puis `StorageFull` éventuel |
+| `StartCraft { room, recipe }` | `unknown_room`, `not_a_workshop`, `unknown_recipe`, `recipe_not_allowed` (genre absent de `kinds`), `rarity_too_high` (rang > `max_rank[niveau]`), `plan_unknown`, `craft_in_progress`, `incident_in_progress`, `not_enough_resource` (une ressource du coût, la monnaie comprise : `not_enough_currency`), `missing_ingredients` | `CraftStarted { room, recipe }` |
+| `CancelCraft { room }` | `unknown_room`, `no_craft` | `CraftCancelled { room, recipe }` |
+| `Collect { room }` (atelier) | `unknown_room`, `not_ready`, `inventory_full` | `CraftCollected { room, recipe, item }`, `ItemReceived` |
+| `SetRoomTheme { room, theme }` | `unknown_room`, `unknown_theme`, `theme_not_owned`, `theme_not_applicable` | `RoomThemeChanged { room, theme }` |
+| `DestroyRoom` (complétée) | … `craft_in_progress` après `incident_in_progress` | inchangés |
+
+Événements des systèmes : `CraftReady { room }`, `ItemReceived { item, def, source }` (`source` : `craft`, `loot`, `crate`, `quest`), `PlanLearned { recipe }`, `PlanDuplicated { recipe, scrap }`.
+
+### 10.10 Sauvegarde (`save_version` 3)
+
+Nouveaux champs (défaut de la migration 2 → 3) : `GameState::items: BTreeMap<ItemId, Item>` (`{}`), `crafts: BTreeMap<RoomId, Craft>` (`{}`), `known_plans: BTreeSet<ContentId>` (`[]`), `themes_owned: BTreeSet<ContentId>` (`[]`) ; `Resident::weapon`, `Resident::outfit` (`null`), aussi dans le résident gardé par un tombé ; `Room::theme` (`null`).
+
+### 10.11 Valeurs du pack `base` (phase 3)
+
+`rules.equipment` : `scrap_resource` `scrap`, `inventory_base_capacity` 12, `xp_per_craft` 40, `plan_duplicate_scrap` 15. Ressource `base:scrap` : `base_capacity` 200, ajoutée à `storage_bonus` de l'entrepôt. Entrepôt : `inventory_bonus` `[10, 14, 18]` par module.
+
+Ateliers (2 résidents par module, fusionnables, catégorie `crafting`, coût 600 / 100, amélioration 1 200 / 3 600, énergie 5 / 6 / 7, `max_rank` `[0, 1, 2]`, `aptitude_weight` 10 ; incidents aléatoires : incendie 2, rats 2 ; pas d'accélération) :
+
+| Identifiant | Nom provisoire | Aptitude | Déblocage | Genres |
+|---|---|---|---|---|
+| `base:weapon_workshop` | Atelier d'armes | dexterity | 21 | `weapon` |
+| `base:outfit_workshop` | Atelier de couture | acuity | 33 | `outfit` |
+| `base:theme_workshop` | Atelier de décoration | charm | 45 | `theme` |
+
+Armes (rareté, dégâts, ferraille) :
+
+| Identifiant | Nom provisoire | Rareté | Dégâts | Ferraille |
+|---|---|---|---|---|
+| `base:wrench` | Clé à molette | commun | 1 – 3 | 4 |
+| `base:crowbar` | Pied-de-biche | commun | 2 – 4 | 5 |
+| `base:slingshot` | Fronde | commun | 2 – 5 | 5 |
+| `base:nail_gun` | Cloueuse | commun | 3 – 6 | 6 |
+| `base:hunting_bow` | Arc de chasse | rare | 4 – 8 | 14 |
+| `base:revolver` | Revolver | rare | 5 – 9 | 15 |
+| `base:carbine` | Carabine | rare | 6 – 11 | 16 |
+| `base:shotgun` | Fusil à pompe | rare | 7 – 13 | 18 |
+| `base:storm_lance` | Lance d'orage | légendaire | 11 – 16 | 40 |
+| `base:ember_rifle` | Fusil braise | légendaire | 13 – 19 | 45 |
+| `base:iron_verdict` | Verdict de fer | légendaire | 15 – 21 | 50 |
+
+Tenues (bonus d'aptitude, ferraille commun 4, rare 14, légendaire 40) :
+
+| Identifiant | Nom provisoire | Rareté | Bonus |
+|---|---|---|---|
+| `base:work_overalls` | Bleu de travail | commun | vigor + 1, stamina + 1 |
+| `base:lab_coat` | Blouse | commun | knowledge + 2 |
+| `base:hiking_gear` | Tenue de randonnée | commun | acuity + 1, stamina + 1 |
+| `base:apron` | Tablier | commun | dexterity + 2 |
+| `base:padded_jacket` | Veste matelassée | rare | vigor + 2, stamina + 2 |
+| `base:formal_suit` | Costume | rare | charm + 3, fortune + 1 |
+| `base:athletic_wear` | Tenue de sport | rare | dexterity + 2, stamina + 2 |
+| `base:scout_cloak` | Cape d'éclaireur | rare | acuity + 3, fortune + 1 |
+| `base:pioneer_coat` | Manteau de pionnier | légendaire | vigor + 3, stamina + 3, acuity + 2 |
+| `base:gambler_vest` | Gilet du joueur | légendaire | fortune + 5, charm + 3 |
+| `base:scholar_robe` | Robe d'érudit | légendaire | knowledge + 5, acuity + 2, charm + 1 |
+
+Débris (rareté, ferraille) : `base:copper_wire` Fil de cuivre (commun, 2), `base:screws` Vis (commun, 1), `base:adhesive_tape` Ruban adhésif (commun, 2), `base:glass_jar` Bocal (commun, 1), `base:fabric_roll` Rouleau de tissu (commun, 2), `base:spring` Ressort (commun, 2), `base:gear` Engrenage (rare, 4), `base:circuit_board` Carte électronique (rare, 5).
+
+Recettes : une par arme, tenue et thème, de même identifiant que son résultat. Coût, durée et ingrédients selon le rang du résultat :
+
+| Rang | Piles | Ferraille | Durée de base | Plan | Ingrédients (arme) | Ingrédients (tenue) | Ingrédients (thème) |
+|---|---|---|---|---|---|---|---|
+| 0 | 150 | 10 | 1 800 s | non | fil de cuivre, vis | rouleau de tissu, ruban adhésif | ruban adhésif, bocal |
+| 1 | 600 | 40 | 7 200 s | oui | ressort, engrenage, fil de cuivre | 2 rouleaux de tissu, engrenage | 2 rubans adhésifs, engrenage |
+| 2 | 2 000 | 120 | 21 600 s | oui | 2 engrenages, 2 cartes électroniques | 2 rouleaux de tissu, 2 cartes électroniques | 2 engrenages, 2 cartes électroniques |
+
+Thèmes (salles concernées) : `base:rustic` Rustique (commun : dortoir, cuisine), `base:neon` Néon (rare : dortoir, salon, salle de jeux), `base:greenery` Verdure (légendaire : dortoir, serre, salon).
 
 ## 11. Phase 4 — Extérieur — À SPÉCIFIER
 

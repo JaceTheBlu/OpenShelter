@@ -397,17 +397,80 @@ Tag de fin : `v0.2.0`.
 
 ## Phase 3 — L'équipement
 
+Objectif : les résidents s'équipent d'armes et de tenues, l'abri recycle et fabrique. Règles : `docs/GAME_RULES.md` § 10 ; formats : `docs/DATA_FORMAT.md` § 13. Mêmes règles communes que la phase 2 (champs facultatifs, `save_version` 3 dans T3.09 seulement, commandes dans `prop_invariants.rs`, `test_minimal` complété).
+
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
-| T3.00 | Spécifier les règles et les formats (`items/`, `recipes/`) [CONCEPTION] | phase 2 | todo |
-| T3.01 | Objets, inventaire, capacité | T3.00 | todo |
-| T3.02 | Équiper armes et tenues, effets sur les aptitudes et le combat | T3.01 | todo |
-| T3.03 | Ferraille et recyclage | T3.01 | todo |
-| T3.04 | Ateliers et fabrication | T3.03 | todo |
-| T3.05 | Plans | T3.04 | todo |
-| T3.06 | Thèmes de salles (atelier de thèmes) | T3.04 | todo |
-| T3.07 | Interface phase 3 (inventaire, ateliers) | T3.01 à T3.06 | todo |
-| T3.08 | Migration de sauvegarde, playtest [CONCEPTION] | T3.07 | todo |
+| T3.00 | Spécifier les règles et les formats (`items/`, `recipes/`, `themes/`) [CONCEPTION] | phase 2 | done |
+| T3.01 | Format des données de la phase 3 | T3.00, T2.18 | todo |
+| T3.02 | Objets et inventaire (capacité, recevoir, rendre) | T3.01 | todo |
+| T3.03 | Équiper : tenues sur les aptitudes, armes au combat | T3.02 | todo |
+| T3.04 | Ferraille et recyclage | T3.02 | todo |
+| T3.05 | Ateliers et fabrication | T3.04 | todo |
+| T3.06 | Plans | T3.05 | todo |
+| T3.07 | Thèmes de salles | T3.05 | todo |
+| T3.08 | Pack `base` de la phase 3 | T3.03, T3.06, T3.07 | todo |
+| T3.09 | Migration de sauvegarde (`save_version` 2 → 3) | T3.02 à T3.07 | todo |
+| T3.10 | Pont phase 3 | T3.09 | todo |
+| T3.11 | Interface : inventaire et équipement | T3.10 | todo |
+| T3.12 | Interface : ateliers, plans, thèmes | T3.10 | todo |
+| T3.13 | Benchmarks de la phase 3 | T3.08, T3.09 | todo |
+| T3.14 | Playtest et équilibrage de la phase 3 [CONCEPTION] | T3.11, T3.12, T3.13 | todo |
+
+### T3.01 — Format des données de la phase 3
+- **Fichiers :** `data/raw.rs` (`RawItem`, `RawRecipe`, `RawTheme`, `RawCrafting`, `RawEquipmentRules`), `data/defs.rs`, `data/convert*.rs`, `data/validate*.rs`, `data/registry.rs`, `data/loader.rs` (dossiers `items/`, `recipes/`, `themes/`), `schemas/` (`item`, `recipe`, `theme`), fixtures valides et invalides, `test_minimal` (une arme, une tenue, deux débris, un atelier `test:workshop`, deux recettes dont une avec plan, un thème).
+- **Acceptation :** toutes les règles de `DATA_FORMAT.md` § 13 avec une variante de `DataErrorKind` et une fixture invalide chacune ; `Registry::items()`, `item()`, `recipes()`, `recipe()`, `themes()`, `theme()` ; le pack `base` de la phase 2 se charge sans changement.
+
+### T3.02 — Objets et inventaire
+- **Fichiers :** `model/item.rs` (`Item`, `ItemId` dans `ids.rs`), `systems/inventory.rs` (`receive`, `give_back`, capacité), `state.rs` (`items`), `state/cache.rs` (`inventory_capacity`) + tests.
+- **Acceptation :** § 10.1 et § 10.2 ; capacité recalculée à la construction, l'amélioration, la fusion et la destruction ; recyclage automatique quand l'inventaire est plein (ferraille plafonnée) ; rendre au-delà de la capacité ; événements `ItemReceived`, `ItemScrapped { reason: inventory_full }` ; requêtes `inventory()` (objets rangés), `inventory_capacity()` ; commande de test `TestGiveItem { def }` (fonction `test-support`).
+
+### T3.03 — Équiper
+- **Fichiers :** `commands/equip_item.rs`, `commands/unequip_item.rs`, `model/resident.rs` (`weapon`, `outfit`), `queries.rs` (`effective_aptitude`), `systems/combat.rs`, `commands/evict_resident.rs`, `commands/dismiss_fallen.rs` + tests.
+- **Acceptation :** § 10.3 et la table de § 10.9 ; échange avec rendu de l'ancien objet ; bonus plafonné à `bonus_max` (test avec deux bonus de 3 et 4 sur la même aptitude : + 5) ; effet immédiat sur la durée d'un cycle (valeur à la main) et sur le gain de santé du passage de niveau ; `dps_resident` à la main avec une arme 5 – 9 (1 000 + 100 × 3 + 14 × 500 = 8 300 milli-points) ; équipement rendu à l'expulsion et au retrait d'un corps, gardé par un tombé et un résident réanimé.
+
+### T3.04 — Ferraille et recyclage
+- **Fichiers :** `commands/scrap_item.rs` + tests.
+- **Acceptation :** § 10.4 ; ferraille plafonnée avec `StorageFull` ; refus d'un objet équipé.
+
+### T3.05 — Ateliers et fabrication
+- **Fichiers :** `systems/crafting.rs` (emplacement 3, après `production`), `model/craft.rs`, `commands/start_craft.rs`, `commands/cancel_craft.rs`, `commands/collect.rs`, `commands/merge.rs`, `commands/destroy_room.rs`, `offline.rs` + tests.
+- **Acceptation :** § 10.5 et la table de § 10.9 (erreurs dans l'ordre) ; durée à la main (atelier de 2 résidents d'aptitude 4, moral 75) ; mise à l'échelle quand les résidents changent ; pauses ; collecte refusée inventaire plein ; expérience `xp_per_craft` ; annulation qui rend coût et ingrédients ; pas de fusion ni de destruction avec un chantier ; chantiers hors ligne et `OfflineReport::crafts_ready` ; requêtes `craft_options(room)` (recettes, possible ou cause du refus) et `craft_status(room)`.
+
+### T3.06 — Plans
+- **Fichiers :** `systems/crafting.rs` (`grant_plan`), `state.rs` (`known_plans`), `commands/test_grant_plan.rs` (fonction `test-support`) + tests.
+- **Acceptation :** § 10.6 ; recette à plan refusée (`plan_unknown`) puis acceptée après `TestGrantPlan` ; doublon converti en ferraille ; événements.
+
+### T3.07 — Thèmes de salles
+- **Fichiers :** `commands/set_room_theme.rs`, `model/room.rs` (`theme`), `state.rs` (`themes_owned`) + tests.
+- **Acceptation :** § 10.7 ; possession par la collecte d'un chantier de thème ; refus pour un thème non possédé ou une salle non concernée ; thème gardé par la salle conservée à la fusion ; aucun effet sur les règles (hash identique à une partie sans thème, au champ `theme` près).
+
+### T3.08 — Pack `base` de la phase 3
+- **Fichiers :** `packs/base/{pack.json,resources.json}`, `items/`, `recipes/`, `themes/`, `rooms/{weapon_workshop,outfit_workshop,theme_workshop,storage}.json`, `localization/`, `assets/` (placeholders, `tools/make_placeholders.py` étendu aux objets et thèmes).
+- **Acceptation :** valeurs de `GAME_RULES.md` § 10.11 au caractère près ; `validate` sans avertissement ; textes originaux ; `forbidden` passe.
+
+### T3.09 — Migration de sauvegarde (2 → 3)
+- **Fichiers :** `save/mod.rs` (`SAVE_VERSION` 3), `save/migrations.rs`, `tests/save_roundtrip.rs`, `tests/fixtures/saves/v3_test_minimal.json`.
+- **Acceptation :** `migrate_v2_to_v3` (champs de § 10.10) ; la fixture v2 se charge (et, par la chaîne de migrations, la fixture v1) ; fixture v3 avec des objets équipés, un chantier et un thème ; défauts provisoires retirés ; abri de référence régénéré.
+
+### T3.10 — Pont phase 3
+- **Fichiers :** `crates/godot/src/*`, `godot/tests/test_bridge_methods.gd`, `docs/ARCHITECTURE.md` § 6.
+- **Acceptation :** commandes et événements convertis et testés ; instantané : inventaire (objets rangés, capacité), équipement des résidents, chantiers, plans connus, thèmes possédés, thème des salles ; définitions : objets, recettes, thèmes, `crafting`, `inventory_bonus` ; requêtes de T3.02 à T3.07.
+
+### T3.11 — Interface : inventaire et équipement
+- **Fichiers :** `godot/ui/inventory/*`, `godot/ui/resident_sheet/*`, `godot/tests/test_inventory.gd`.
+- **Acceptation :** critères communs des tâches d'interface ; inventaire filtré par genre et rareté, capacité affichée ; équiper par glisser-déposer ou bouton depuis la fiche ; comparaison des aptitudes avant / après ; recycler avec confirmation.
+
+### T3.12 — Interface : ateliers, plans, thèmes
+- **Fichiers :** `godot/ui/workshop/*`, `godot/shelter/room_view.gd`, `godot/tests/test_workshop.gd`.
+- **Acceptation :** critères communs ; liste des recettes de l'atelier (coût, ingrédients possédés, cause du refus) ; progression et collecte ; annulation ; liste des plans connus ; choix du thème d'une salle et sprites de thème.
+
+### T3.13 — Benchmarks de la phase 3
+- **Fichiers :** `crates/core/tests/reference_save.rs`, `crates/core/benches/*`, `docs/PERFORMANCE.md`.
+- **Acceptation :** l'abri de référence a 200 résidents équipés, 3 ateliers en fabrication et un inventaire plein ; budgets tenus (mesure avant et après de `bench_tick` et `bench_offline` dans la PR).
+
+### T3.14 — Playtest [CONCEPTION]
+- **Acceptation :** 3 sessions d'au moins 1 heure ; valeurs ajustées et reportées dans `GAME_RULES.md` § 10.11.
 
 Tag de fin : `v0.3.0`.
 

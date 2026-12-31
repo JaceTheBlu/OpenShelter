@@ -332,6 +332,7 @@ Les formats des phases 2 à 5 sont spécifiés aux sections suivantes, en ajouts
 | Phase | Section | Nouvelles entrées de `files` | Nouveaux champs |
 |---|---|---|---|
 | 2 | § 12 | `rarities` (fichier) | salles : `training`, `recruitment` ; `rules` : `progression`, `family`, `recruitment`, `healing`, `revive` |
+| 3 | § 13 | `items`, `recipes`, `themes` (dossiers) | salles : `crafting`, `inventory_bonus` ; `rules` : `equipment` |
 
 Une entrée de `files` absente veut dire que le pack ne fournit pas ce contenu. Les dossiers de contenu se lisent comme `rooms/` (§ 11 : ordre alphabétique, fichiers `.json`, nom du fichier = identifiant).
 
@@ -508,3 +509,158 @@ Validation : les aptitudes et ressources nommées existent ; les clés de `radio
 ### 12.4 Pack `base`
 
 `pack.json` (`files.rarities: "rarities.json"`, objets de `rules` ci-dessus), `rarities.json`, `resources.json` (`medkit`, `antirad`), treize salles (`GAME_RULES.md` § 9.12), textes `fr` et `en` des raretés, salles et ressources, sprites placeholders (`tools/make_placeholders.py`).
+
+## 13. Phase 3 — objets, recettes, thèmes
+
+Additions facultatives (`schema_version` 2). Elles exigent `rarities.json` (§ 12.1) dès qu'un objet, une recette ou un thème existe.
+
+### 13.1 `items/<id>.json`
+
+Entrée `files.items` (dossier). Un fichier par objet, nommé d'après son identifiant.
+
+```json
+{
+  "id": "revolver",
+  "name_key": "item.revolver.name",
+  "description_key": "item.revolver.description",
+  "kind": "weapon",
+  "rarity": "rare",
+  "scrap_value": 15,
+  "icon": "assets/items/revolver.png",
+  "weapon": { "damage": [5, 9] }
+}
+```
+
+```json
+{
+  "id": "padded_jacket",
+  "name_key": "item.padded_jacket.name",
+  "description_key": "item.padded_jacket.description",
+  "kind": "outfit",
+  "rarity": "rare",
+  "scrap_value": 14,
+  "icon": "assets/items/padded_jacket.png",
+  "outfit": { "aptitude_bonus": { "vigor": 2, "stamina": 2 }, "sprite": "assets/residents/outfit_padded_jacket.png" }
+}
+```
+
+```json
+{
+  "id": "gear",
+  "name_key": "item.gear.name",
+  "description_key": "item.gear.description",
+  "kind": "junk",
+  "rarity": "rare",
+  "scrap_value": 4,
+  "icon": "assets/items/gear.png"
+}
+```
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `id`, `name_key`, `description_key` | string, *obligatoire* | | |
+| `kind` | enum, *obligatoire* | | `weapon`, `outfit`, `junk` (`pet` : § 15.1) |
+| `rarity` | string, *obligatoire* | | Rareté de `rarities.json` |
+| `scrap_value` | int | `0` | Ferraille obtenue au recyclage |
+| `icon` | string, *obligatoire* | | Icône |
+| `weapon` | object | | Obligatoire si `kind: weapon`, interdit sinon : `damage` (array de 2 int, `min ≤ max`) |
+| `outfit` | object | | Obligatoire si `kind: outfit`, interdit sinon : `aptitude_bonus` (aptitude → int de 1 à `bonus_max`, au moins une entrée), `sprite` (string, facultatif) |
+
+### 13.2 `recipes/<id>.json`
+
+Entrée `files.recipes` (dossier).
+
+```json
+{
+  "id": "revolver",
+  "kind": "weapon",
+  "result": "revolver",
+  "cost": { "cells": 600, "scrap": 40 },
+  "ingredients": [
+    { "item": "spring", "count": 1 },
+    { "item": "gear", "count": 1 },
+    { "item": "copper_wire", "count": 1 }
+  ],
+  "base_seconds": 7200,
+  "requires_plan": true
+}
+```
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `id` | string, *obligatoire* | | Identifiant (peut être celui du résultat) |
+| `kind` | enum, *obligatoire* | | `weapon`, `outfit`, `theme` |
+| `result` | string, *obligatoire* | | Objet (`weapon`, `outfit`) dont le genre est `kind`, ou thème (`theme`) |
+| `cost` | object ressource → int | `{}` | Coût payé au départ |
+| `ingredients` | array de `{ item, count }` | `[]` | Objets rangés consommés (`count` ≥ 1, pas deux fois le même objet) |
+| `base_seconds` | int > 0, *obligatoire* | | Durée de base (`GAME_RULES.md` § 10.5) |
+| `requires_plan` | bool | `false` | Recette inconnue sans son plan |
+
+### 13.3 `themes/<id>.json`
+
+Entrée `files.themes` (dossier).
+
+```json
+{
+  "id": "rustic",
+  "name_key": "theme.rustic.name",
+  "rarity": "common",
+  "rooms": {
+    "dormitory": {
+      "1": ["assets/themes/rustic_dormitory_l1_w1.png", "assets/themes/rustic_dormitory_l1_w2.png", "assets/themes/rustic_dormitory_l1_w3.png"],
+      "2": ["assets/themes/rustic_dormitory_l2_w1.png", "assets/themes/rustic_dormitory_l2_w2.png", "assets/themes/rustic_dormitory_l2_w3.png"],
+      "3": ["assets/themes/rustic_dormitory_l3_w1.png", "assets/themes/rustic_dormitory_l3_w2.png", "assets/themes/rustic_dormitory_l3_w3.png"]
+    }
+  }
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `id`, `name_key` | string, *obligatoire* | |
+| `rarity` | string, *obligatoire* | Rareté (rang des recettes de ce thème) |
+| `rooms` | object type de salle → sprites, *obligatoire* | Au moins une salle ; les sprites suivent la règle de `sprites` de la salle (§ 5) |
+
+### 13.4 Champs de salle
+
+```json
+{
+  "id": "weapon_workshop",
+  "category": "crafting",
+  "aptitude": "dexterity",
+  "crafting": { "kinds": ["weapon"], "max_rank": [0, 1, 2], "aptitude_weight": 10 }
+}
+```
+
+```json
+{ "id": "storage", "inventory_bonus": [10, 14, 18] }
+```
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `crafting` | object ou null | `null` | Atelier : `kinds` (array d'enums `weapon`, `outfit`, `theme`, non vide, sans doublon), `max_rank` (array de 3 int, croissant), `aptitude_weight` (int) ; exige `aptitude` |
+| `inventory_bonus` | array de 3 int ou null | `null` | Places d'inventaire ajoutées par module, par niveau |
+
+### 13.5 `rules.equipment`
+
+```json
+"equipment": {
+  "scrap_resource": "scrap",
+  "inventory_base_capacity": 12,
+  "xp_per_craft": 40,
+  "plan_duplicate_scrap": 15
+}
+```
+
+| Champ | Type | Description |
+|---|---|---|
+| `scrap_resource` | string, *obligatoire* | Ressource de la ferraille |
+| `inventory_base_capacity` | int, *obligatoire* | Capacité de l'inventaire sans entrepôt |
+| `xp_per_craft` | int | Expérience par résident présent à la collecte d'un atelier (défaut 0) |
+| `plan_duplicate_scrap` | int | Ferraille donnée pour un plan déjà connu (défaut 0) |
+
+Validation : références existantes (rareté, objet, ressource, thème, type de salle d'un thème, aptitude) ; `result` du bon genre ; `rules.equipment` obligatoire si un pack chargé a des objets ; les rangs de `max_rank` existent dans `rarities.json` ; un thème ne nomme que des salles existantes, avec 3 largeurs si la salle est fusionnable.
+
+### 13.6 Pack `base`
+
+`files.items`, `files.recipes`, `files.themes` ; 11 armes, 11 tenues, 8 débris, 25 recettes, 3 thèmes, 3 ateliers, `inventory_bonus` et `storage_bonus` de l'entrepôt, ressource `scrap` (`GAME_RULES.md` § 10.11) ; textes `fr` et `en` ; placeholders dans `assets/items/`, `assets/themes/`.

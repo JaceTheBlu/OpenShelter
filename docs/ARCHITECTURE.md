@@ -168,10 +168,13 @@ Systèmes prévus par les phases 2 à 5 (`docs/GAME_RULES.md` § 9 à 12). Ils s
 | Emplacement | Phase | Sous-étapes, dans l'ordre | Hors ligne |
 |---|---|---|---|
 | 3 `production` | 2 | `production` (cycles des salles de production et des radios) | oui |
+| 3 `production` | 3 | `crafting` (chantiers des ateliers), après `production` | oui |
 | 6 `residents` | 2 | `morale`, `health` (planchers de santé des enfants et des résidentes enceintes), `family` (fin des liens, naissances, croissance, rapprochements), `recruitment` (radios prêtes, errants) | oui |
 | 7 `training` | 2 | `training` | oui |
 
 Nouveaux modules de la phase 2 : `systems/progression.rs` (`grant_xp`, seuils, pas de `tick`), `systems/family.rs`, `systems/recruitment.rs`, `systems/training.rs`, `model/fallen.rs`, `commands/{use_medkit,use_antirad,revive_resident,dismiss_fallen,evict_resident,rename_resident}.rs` ; `systems::periods_crossed(now, step, period)` (contrôles périodiques, `GAME_RULES.md` § 9.0).
+
+Nouveaux modules de la phase 3 : `model/item.rs` (`Item`, `ItemId`), `model/craft.rs`, `systems/inventory.rs` (`receive`, `give_back`, capacité en cache), `systems/crafting.rs` (`tick`, `grant_plan`), `commands/{equip_item,unequip_item,scrap_item,start_craft,cancel_craft,set_room_theme}.rs` ; données `items/`, `recipes/`, `themes/`.
 
 Chaque système est un module avec une fonction libre :
 

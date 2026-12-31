@@ -132,3 +132,35 @@ Vocabulaire du projet : terme français utilisé dans la documentation et le jeu
 | Purificateur | `base:purifier` |
 | Serre | `base:greenhouse` |
 
+## Phase 3 — Équipement
+
+| Français | Code / données | Remarque |
+|---|---|---|
+| Objet | `item` (`ItemId`) | Genre : `kind` |
+| Arme | `weapon` | Dégâts `damage: [min, max]` |
+| Tenue | `outfit` | Bonus d'aptitude |
+| Débris | `junk` | Ingrédient, se recycle |
+| Ferraille | `scrap` (`base:scrap`) | Ressource |
+| Recycler | `scrap` (`ScrapItem`) | |
+| Inventaire | `inventory` | Objets rangés (non équipés) |
+| Ranger, rendre, recevoir | `store`, `give_back`, `receive` | |
+| Équiper, déséquiper | `equip`, `unequip` | Emplacements `weapon`, `outfit` |
+| Atelier | `workshop` (champ `crafting`) | |
+| Fabrication, chantier | `craft` | |
+| Recette | `recipe` | |
+| Ingrédient | `ingredient` | |
+| Plan | `plan` | Débloque une recette ; jamais « blueprint » de la licence |
+| Thème de salle | `theme` | Visuel seulement |
+
+### Contenu (pack `base`, phase 3)
+
+| Français | Identifiant |
+|---|---|
+| Atelier d'armes | `base:weapon_workshop` |
+| Atelier de couture | `base:outfit_workshop` |
+| Atelier de décoration | `base:theme_workshop` |
+| Armes | `base:wrench`, `base:crowbar`, `base:slingshot`, `base:nail_gun`, `base:hunting_bow`, `base:revolver`, `base:carbine`, `base:shotgun`, `base:storm_lance`, `base:ember_rifle`, `base:iron_verdict` |
+| Tenues | `base:work_overalls`, `base:lab_coat`, `base:hiking_gear`, `base:apron`, `base:padded_jacket`, `base:formal_suit`, `base:athletic_wear`, `base:scout_cloak`, `base:pioneer_coat`, `base:gambler_vest`, `base:scholar_robe` |
+| Débris | `base:copper_wire`, `base:screws`, `base:adhesive_tape`, `base:glass_jar`, `base:fabric_roll`, `base:spring`, `base:gear`, `base:circuit_board` |
+| Thèmes | `base:rustic` (Rustique), `base:neon` (Néon), `base:greenery` (Verdure) |
+
