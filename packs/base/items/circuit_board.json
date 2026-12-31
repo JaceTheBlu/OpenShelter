@@ -1,0 +1,9 @@
+{
+  "id": "circuit_board",
+  "name_key": "item.circuit_board.name",
+  "description_key": "item.circuit_board.description",
+  "kind": "junk",
+  "rarity": "rare",
+  "scrap_value": 5,
+  "icon": "assets/items/circuit_board.png"
+}

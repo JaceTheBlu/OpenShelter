@@ -41,6 +41,13 @@
       "icon": "assets/ui/icon_antirad.png",
       "base_capacity": 10,
       "shown_in_hud": true
+    },
+    {
+      "id": "scrap",
+      "name_key": "resource.scrap.name",
+      "icon": "assets/ui/icon_scrap.png",
+      "base_capacity": 200,
+      "shown_in_hud": true
     }
   ]
 }

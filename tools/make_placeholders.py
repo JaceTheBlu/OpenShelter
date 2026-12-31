@@ -5,7 +5,7 @@ else solid rectangles labelled with their name.
 Usage: python3 tools/make_placeholders.py [pack_dir]   (default: packs/base)
 
 The list of images comes from the pack data itself: room sprites (`sprites`, one width per
-entry), resource and aptitude icons (`icon`) and incident effects (`effect`). Only the
+entry), resource, aptitude and item icons (`icon`), theme sprites and incident effects (`effect`). Only the
 Python standard library is used (zlib + struct), and the output is byte-for-byte
 reproducible. The images are CC0 (see CREDITS.md). Sizes are provisional, until the
 shelter view (T1.18) fixes the real ones.
@@ -158,6 +158,17 @@ def images(pack_dir):
             for level in sorted(room["sprites"]):
                 for width, sprite in enumerate(room["sprites"][level], start=1):
                     yield sprite, MODULE_WIDTH * width, FLOOR_HEIGHT
+    if "items" in files:
+        for item_file in sorted((pack_dir / files["items"]).glob("*.json")):
+            item = json.loads(item_file.read_text(encoding="utf-8"))
+            yield item["icon"], ICON_SIZE, ICON_SIZE
+    if "themes" in files:
+        for theme_file in sorted((pack_dir / files["themes"]).glob("*.json")):
+            theme = json.loads(theme_file.read_text(encoding="utf-8"))
+            for room in sorted(theme["rooms"]):
+                for level in sorted(theme["rooms"][room]):
+                    for width, sprite in enumerate(theme["rooms"][room][level], start=1):
+                        yield sprite, MODULE_WIDTH * width, FLOOR_HEIGHT
     if "incidents" in files:
         for incident_file in sorted((pack_dir / files["incidents"]).glob("*.json")):
             incident = json.loads(incident_file.read_text(encoding="utf-8"))

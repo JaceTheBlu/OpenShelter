@@ -1,0 +1,20 @@
+{
+  "id": "work_overalls",
+  "kind": "outfit",
+  "result": "work_overalls",
+  "cost": {
+    "cells": 150,
+    "scrap": 10
+  },
+  "ingredients": [
+    {
+      "item": "fabric_roll",
+      "count": 1
+    },
+    {
+      "item": "adhesive_tape",
+      "count": 1
+    }
+  ],
+  "base_seconds": 1800
+}

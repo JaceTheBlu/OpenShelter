@@ -79,6 +79,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Android : le bouton retour ferme l'écran du dessus ou ouvre la pause au lieu de quitter le jeu (T1.45).
 
 ### Données
+- Pack `base`, phase 3 (T3.08) : 11 armes, 11 tenues, 8 débris, 25 recettes, 3 thèmes, 3 ateliers, ressource ferraille, places d'inventaire de l'entrepôt, textes `fr` et `en`, sprites originaux.
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).
 - Pack `base` de la phase 1 (`packs/base/`) : manifeste et `rules`, 4 ressources, 7 aptitudes, 6 salles et 3 incidents selon `docs/GAME_RULES.md` § 5 et § 6, noms (58 prénoms par liste, 105 noms de famille), localisation fr/en, sprites placeholders (T0.10).
 

@@ -1,0 +1,25 @@
+{
+  "id": "shotgun",
+  "kind": "weapon",
+  "result": "shotgun",
+  "cost": {
+    "cells": 600,
+    "scrap": 40
+  },
+  "ingredients": [
+    {
+      "item": "spring",
+      "count": 1
+    },
+    {
+      "item": "gear",
+      "count": 1
+    },
+    {
+      "item": "copper_wire",
+      "count": 1
+    }
+  ],
+  "base_seconds": 7200,
+  "requires_plan": true
+}

@@ -1,0 +1,15 @@
+{
+  "id": "storm_lance",
+  "name_key": "item.storm_lance.name",
+  "description_key": "item.storm_lance.description",
+  "kind": "weapon",
+  "rarity": "legendary",
+  "scrap_value": 40,
+  "icon": "assets/items/storm_lance.png",
+  "weapon": {
+    "damage": [
+      11,
+      16
+    ]
+  }
+}

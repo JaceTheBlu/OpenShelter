@@ -1,0 +1,15 @@
+{
+  "id": "hiking_gear",
+  "name_key": "item.hiking_gear.name",
+  "description_key": "item.hiking_gear.description",
+  "kind": "outfit",
+  "rarity": "common",
+  "scrap_value": 4,
+  "icon": "assets/items/hiking_gear.png",
+  "outfit": {
+    "aptitude_bonus": {
+      "acuity": 1,
+      "stamina": 1
+    }
+  }
+}

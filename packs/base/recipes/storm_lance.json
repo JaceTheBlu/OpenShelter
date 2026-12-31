@@ -1,0 +1,21 @@
+{
+  "id": "storm_lance",
+  "kind": "weapon",
+  "result": "storm_lance",
+  "cost": {
+    "cells": 2000,
+    "scrap": 120
+  },
+  "ingredients": [
+    {
+      "item": "gear",
+      "count": 2
+    },
+    {
+      "item": "circuit_board",
+      "count": 2
+    }
+  ],
+  "base_seconds": 21600,
+  "requires_plan": true
+}

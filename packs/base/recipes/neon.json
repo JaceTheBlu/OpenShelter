@@ -1,0 +1,21 @@
+{
+  "id": "neon",
+  "kind": "theme",
+  "result": "neon",
+  "cost": {
+    "cells": 600,
+    "scrap": 40
+  },
+  "ingredients": [
+    {
+      "item": "adhesive_tape",
+      "count": 2
+    },
+    {
+      "item": "gear",
+      "count": 1
+    }
+  ],
+  "base_seconds": 7200,
+  "requires_plan": true
+}

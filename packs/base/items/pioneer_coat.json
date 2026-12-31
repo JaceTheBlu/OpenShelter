@@ -1,0 +1,16 @@
+{
+  "id": "pioneer_coat",
+  "name_key": "item.pioneer_coat.name",
+  "description_key": "item.pioneer_coat.description",
+  "kind": "outfit",
+  "rarity": "legendary",
+  "scrap_value": 40,
+  "icon": "assets/items/pioneer_coat.png",
+  "outfit": {
+    "aptitude_bonus": {
+      "vigor": 3,
+      "stamina": 3,
+      "acuity": 2
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "slingshot",
+  "name_key": "item.slingshot.name",
+  "description_key": "item.slingshot.description",
+  "kind": "weapon",
+  "rarity": "common",
+  "scrap_value": 5,
+  "icon": "assets/items/slingshot.png",
+  "weapon": {
+    "damage": [
+      2,
+      5
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "iron_verdict",
+  "kind": "weapon",
+  "result": "iron_verdict",
+  "cost": {
+    "cells": 2000,
+    "scrap": 120
+  },
+  "ingredients": [
+    {
+      "item": "gear",
+      "count": 2
+    },
+    {
+      "item": "circuit_board",
+      "count": 2
+    }
+  ],
+  "base_seconds": 21600,
+  "requires_plan": true
+}

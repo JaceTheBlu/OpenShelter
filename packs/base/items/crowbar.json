@@ -1,0 +1,15 @@
+{
+  "id": "crowbar",
+  "name_key": "item.crowbar.name",
+  "description_key": "item.crowbar.description",
+  "kind": "weapon",
+  "rarity": "common",
+  "scrap_value": 5,
+  "icon": "assets/items/crowbar.png",
+  "weapon": {
+    "damage": [
+      2,
+      4
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "pioneer_coat",
+  "kind": "outfit",
+  "result": "pioneer_coat",
+  "cost": {
+    "cells": 2000,
+    "scrap": 120
+  },
+  "ingredients": [
+    {
+      "item": "fabric_roll",
+      "count": 2
+    },
+    {
+      "item": "circuit_board",
+      "count": 2
+    }
+  ],
+  "base_seconds": 21600,
+  "requires_plan": true
+}

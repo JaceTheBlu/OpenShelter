@@ -1,0 +1,16 @@
+{
+  "id": "scholar_robe",
+  "name_key": "item.scholar_robe.name",
+  "description_key": "item.scholar_robe.description",
+  "kind": "outfit",
+  "rarity": "legendary",
+  "scrap_value": 40,
+  "icon": "assets/items/scholar_robe.png",
+  "outfit": {
+    "aptitude_bonus": {
+      "knowledge": 5,
+      "acuity": 2,
+      "charm": 1
+    }
+  }
+}

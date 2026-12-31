@@ -1,0 +1,15 @@
+{
+  "id": "work_overalls",
+  "name_key": "item.work_overalls.name",
+  "description_key": "item.work_overalls.description",
+  "kind": "outfit",
+  "rarity": "common",
+  "scrap_value": 4,
+  "icon": "assets/items/work_overalls.png",
+  "outfit": {
+    "aptitude_bonus": {
+      "vigor": 1,
+      "stamina": 1
+    }
+  }
+}

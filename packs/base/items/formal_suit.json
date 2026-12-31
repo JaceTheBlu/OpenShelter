@@ -1,0 +1,15 @@
+{
+  "id": "formal_suit",
+  "name_key": "item.formal_suit.name",
+  "description_key": "item.formal_suit.description",
+  "kind": "outfit",
+  "rarity": "rare",
+  "scrap_value": 14,
+  "icon": "assets/items/formal_suit.png",
+  "outfit": {
+    "aptitude_bonus": {
+      "charm": 3,
+      "fortune": 1
+    }
+  }
+}

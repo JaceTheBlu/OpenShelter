@@ -1,0 +1,15 @@
+{
+  "id": "iron_verdict",
+  "name_key": "item.iron_verdict.name",
+  "description_key": "item.iron_verdict.description",
+  "kind": "weapon",
+  "rarity": "legendary",
+  "scrap_value": 50,
+  "icon": "assets/items/iron_verdict.png",
+  "weapon": {
+    "damage": [
+      15,
+      21
+    ]
+  }
+}

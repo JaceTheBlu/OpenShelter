@@ -2,7 +2,7 @@
 """Original drawings of the `base` pack, used by `tools/make_placeholders.py`.
 
 A small software rasterizer (polygons, supersampled for smooth edges) and the drawings: resource
-icons, incident badges and room interiors. An image whose name has no drawing here keeps the
+and item icons, incident badges, room interiors and room themes. An image whose name has no drawing here keeps the
 labelled rectangle of `make_placeholders.py`. Standard library only; the output is reproducible.
 The images are CC0 (see CREDITS.md).
 """
@@ -226,7 +226,278 @@ def antirad(c):
     c.ellipse(21, 30, 3, 8, (255, 214, 150))
 
 
+# Items (64 × 64): weapons, outfits and junk.
+
+WOOD = (150, 98, 58)
+STEEL = (170, 182, 198)
+BRASS = (222, 176, 80)
+
+
+def wrench(c):
+    c.line(16, 50, 44, 22, 10, DARK)
+    c.line(16, 50, 44, 22, 6, STEEL)
+    c.circle(48, 18, 13, DARK)
+    c.circle(48, 18, 10, STEEL)
+    c.polygon([(48, 18), (52, 2), (64, 14)], DARK)
+
+
+def crowbar(c):
+    c.line(12, 56, 46, 14, 9, DARK)
+    c.line(12, 56, 46, 14, 5, (190, 64, 56))
+    c.line(46, 14, 56, 16, 9, DARK)
+    c.line(46, 14, 55, 16, 5, (190, 64, 56))
+    c.line(12, 56, 8, 60, 6, STEEL)
+
+
+def slingshot(c):
+    c.line(32, 62, 32, 38, 9, WOOD)
+    c.line(32, 38, 16, 14, 8, WOOD)
+    c.line(32, 38, 48, 14, 8, WOOD)
+    c.line(16, 14, 32, 28, 3, (190, 64, 56))
+    c.line(48, 14, 32, 28, 3, (190, 64, 56))
+    c.circle(32, 28, 5, STEEL)
+
+
+def nail_gun(c):
+    c.rect(10, 14, 40, 22, DARK, radius=6)
+    c.rect(13, 17, 34, 16, (240, 156, 52), radius=4)
+    c.line(24, 34, 18, 56, 11, DARK)
+    c.rect(48, 21, 10, 8, STEEL)
+    c.line(58, 25, 63, 25, 2, STEEL)
+    c.rect(32, 36, 10, 16, METAL_DARK, radius=3)
+
+
+def hunting_bow(c):
+    for points in (((20, 4), (40, 14)), ((40, 14), (46, 32)), ((46, 32), (40, 50)),
+                   ((40, 50), (20, 60))):
+        (x0, y0), (x1, y1) = points
+        c.line(x0, y0, x1, y1, 6, WOOD)
+    c.line(20, 4, 20, 60, 2, (230, 230, 220))
+    c.line(6, 32, 56, 32, 3, BRASS)
+    c.polygon([(62, 32), (52, 26), (52, 38)], STEEL)
+
+
+def revolver(c):
+    c.rect(20, 16, 42, 11, DARK, radius=2)
+    c.rect(22, 18, 38, 6, STEEL)
+    c.circle(24, 27, 12, DARK)
+    c.circle(24, 27, 9, METAL)
+    for dx, dy in ((0, -4), (4, 2), (-4, 2)):
+        c.circle(24 + dx, 27 + dy, 2, DARK)
+    c.polygon([(8, 26), (22, 30), (16, 58), (4, 52)], WOOD)
+
+
+def carbine(c):
+    c.rect(20, 22, 42, 7, DARK)
+    c.rect(18, 24, 30, 13, METAL_DARK, radius=3)
+    c.polygon([(2, 28), (20, 24), (20, 40), (4, 48)], WOOD)
+    c.rect(28, 35, 8, 16, DARK, radius=2)
+    c.rect(52, 17, 4, 6, STEEL)
+
+
+def shotgun(c):
+    c.rect(20, 20, 43, 6, DARK)
+    c.rect(20, 29, 40, 6, METAL_DARK)
+    c.rect(34, 27, 16, 11, WOOD, radius=3)
+    c.polygon([(1, 30), (22, 20), (24, 34), (6, 50)], WOOD)
+    c.rect(18, 20, 10, 17, METAL, radius=2)
+
+
+def storm_lance(c):
+    c.line(10, 58, 46, 20, 6, METAL_DARK)
+    c.polygon([(42, 16), (62, 2), (48, 24)], (150, 220, 250))
+    for x0, y0, x1, y1 in ((34, 16, 42, 24), (50, 30, 44, 38), (44, 38, 56, 42)):
+        c.line(x0, y0, x1, y1, 3, (90, 190, 255))
+    c.circle(45, 21, 6, (220, 250, 255))
+
+
+def ember_rifle(c):
+    c.rect(18, 20, 44, 10, (90, 40, 34), radius=4)
+    for x in (32, 42, 52):
+        c.rect(x, 18, 5, 14, (250, 128, 30), radius=2)
+    c.polygon([(2, 30), (20, 22), (22, 36), (6, 50)], DARK)
+    c.rect(24, 30, 9, 16, METAL_DARK, radius=2)
+    c.circle(60, 25, 4, (255, 214, 80))
+
+
+def iron_verdict(c):
+    c.line(14, 58, 36, 30, 8, DARK)
+    c.line(14, 58, 36, 30, 4, WOOD)
+    c.polygon([(24, 16), (44, 2), (62, 24), (44, 40)], DARK)
+    c.polygon([(28, 17), (43, 7), (57, 24), (43, 35)], METAL)
+    c.line(34, 14, 50, 30, 4, BRASS)
+
+
+def garment(c, color, trim, long=False):
+    """Torso and sleeves, down to the knees if `long`."""
+    bottom = 62 if long else 50
+    for grow, paint in ((2, DARK), (0, color)):
+        c.polygon(
+            [(20 - grow, 8 - grow), (44 + grow, 8 - grow), (60 + grow, 24), (52, 34 + grow),
+             (46, 28), (48 + grow, bottom + grow), (16 - grow, bottom + grow), (18, 28),
+             (12, 34 + grow), (4 - grow, 24)],
+            paint,
+        )
+    c.polygon([(24, 8), (40, 8), (32, 20)], trim)
+
+
+def work_overalls(c):
+    garment(c, (68, 108, 160), (230, 232, 236), long=True)
+    c.rect(22, 26, 20, 14, (50, 84, 130), radius=2)
+    c.line(32, 44, 32, 61, 3, DARK)
+
+
+def lab_coat(c):
+    garment(c, (232, 234, 238), (110, 188, 190), long=True)
+    c.line(32, 20, 32, 61, 2, METAL)
+    c.rect(36, 30, 8, 9, (196, 206, 216))
+
+
+def hiking_gear(c):
+    garment(c, (96, 140, 86), (240, 190, 70))
+    for x in (22, 39):
+        c.rect(x, 10, 4, 40, WOOD)
+    c.rect(20, 52, 24, 10, (100, 64, 44), radius=3)
+
+
+def apron(c):
+    c.line(22, 4, 26, 18, 4, DARK)
+    c.line(42, 4, 38, 18, 4, DARK)
+    c.polygon([(22, 16), (42, 16), (44, 30), (52, 60), (12, 60), (20, 30)], (170, 116, 76))
+    c.line(6, 32, 58, 32, 4, (122, 76, 50))
+    c.rect(22, 38, 20, 14, (122, 76, 50), radius=2)
+
+
+def padded_jacket(c):
+    garment(c, (170, 92, 60), (240, 214, 160))
+    for y in (26, 36, 44):
+        c.line(18, y, 46, y, 2, (122, 62, 40))
+
+
+def formal_suit(c):
+    garment(c, (58, 62, 78), (244, 244, 240), long=True)
+    c.polygon([(30, 16), (34, 16), (36, 36), (32, 42), (28, 36)], (190, 64, 56))
+
+
+def athletic_wear(c):
+    garment(c, (214, 80, 60), (244, 244, 240))
+    c.line(10, 24, 18, 14, 3, (244, 244, 240))
+    c.line(54, 24, 46, 14, 3, (244, 244, 240))
+    c.rect(18, 52, 28, 10, DARK, radius=3)
+
+
+def scout_cloak(c):
+    c.polygon([(32, 2), (48, 16), (60, 62), (4, 62), (16, 16)], DARK)
+    c.polygon([(32, 5), (45, 17), (56, 59), (8, 59), (19, 17)], (90, 110, 82))
+    c.ellipse(32, 18, 9, 11, (40, 46, 40))
+    c.circle(32, 31, 4, BRASS)
+
+
+def pioneer_coat(c):
+    garment(c, (130, 90, 56), (240, 214, 160), long=True)
+    c.rect(17, 36, 30, 5, DARK)
+    c.rect(28, 35, 8, 7, BRASS)
+    c.circle(22, 22, 4, BRASS)
+
+
+def gambler_vest(c):
+    garment(c, (60, 110, 84), (244, 244, 240))
+    for y in (26, 34, 42):
+        c.circle(32, y, 2.5, BRASS)
+    c.rect(37, 28, 8, 11, (244, 244, 240), radius=1)
+    c.circle(41, 33, 2, (214, 60, 56))
+
+
+def scholar_robe(c):
+    garment(c, (96, 74, 140), BRASS, long=True)
+    c.line(32, 20, 32, 61, 3, BRASS)
+    for x, y in ((24, 34), (40, 44), (24, 52)):
+        c.circle(x, y, 2.5, BRASS)
+
+
+def copper_wire(c):
+    c.rect(10, 8, 44, 8, WOOD, radius=3)
+    c.rect(10, 48, 44, 8, WOOD, radius=3)
+    c.rect(18, 16, 28, 32, (214, 128, 72))
+    for y in range(20, 48, 6):
+        c.line(18, y, 46, y - 3, 2, (150, 80, 40))
+
+
+def screws(c):
+    for x, y in ((16, 14), (38, 8), (30, 30)):
+        c.rect(x - 7, y, 16, 7, STEEL, radius=3)
+        c.polygon([(x - 2, y + 7), (x + 4, y + 7), (x + 1, y + 28)], METAL)
+        c.line(x - 2, y + 12, x + 4, y + 15, 2, DARK)
+
+
+def adhesive_tape(c):
+    c.circle(32, 34, 27, (96, 104, 120))
+    c.circle(32, 34, 23, (188, 192, 200))
+    c.circle(32, 34, 11, (150, 98, 58))
+    c.circle(32, 34, 7, DARK)
+    c.line(50, 52, 62, 56, 7, (188, 192, 200))
+
+
+def glass_jar(c):
+    c.rect(18, 4, 28, 10, METAL, radius=3)
+    c.rect(12, 14, 40, 48, (90, 150, 170), radius=10)
+    c.rect(16, 18, 32, 40, (190, 230, 238), radius=8)
+    c.rect(20, 22, 6, 30, (240, 252, 255), radius=3)
+
+
+def fabric_roll(c):
+    c.rect(8, 18, 44, 32, (170, 82, 92), radius=4)
+    c.ellipse(52, 34, 8, 16, (200, 110, 118))
+    c.ellipse(52, 34, 3, 6, WOOD)
+    c.polygon([(8, 46), (34, 50), (30, 62), (6, 58)], (150, 66, 80))
+
+
+def spring(c):
+    for y in range(8, 56, 9):
+        c.line(16, y + 6, 48, y, 5, STEEL)
+        c.line(48, y, 16, y + 15, 3, METAL_DARK)
+
+
+def cog(c, cx, cy, radius, color):
+    for step in range(8):
+        angle = math.radians(step * 45)
+        c.line(cx, cy, cx + (radius + 6) * math.cos(angle), cy + (radius + 6) * math.sin(angle),
+               8, color)
+    c.circle(cx, cy, radius, color)
+    c.circle(cx, cy, radius * 0.4, DARK)
+
+
+def gear(c):
+    cog(c, 32, 32, 20, BRASS)
+
+
+def circuit_board(c):
+    c.rect(6, 10, 52, 44, (40, 110, 72), radius=4)
+    for x0, y0, x1, y1 in ((12, 18, 30, 18), (30, 18, 30, 34), (30, 34, 52, 34), (12, 46, 40, 46)):
+        c.line(x0, y0, x1, y1, 2, BRASS)
+    c.rect(36, 16, 16, 12, DARK, radius=2)
+    c.rect(14, 26, 10, 14, DARK, radius=2)
+    for x in (12, 52):
+        c.circle(x, 46, 3, STEEL)
+
+
+def scrap(c):
+    cog(c, 24, 40, 13, METAL)
+    c.line(30, 22, 58, 10, 8, STEEL)
+    c.polygon([(36, 34), (60, 30), (56, 56), (40, 52)], (170, 112, 72))
+    c.circle(48, 42, 4, DARK)
+
+
+ITEMS = (
+    wrench, crowbar, slingshot, nail_gun, hunting_bow, revolver, carbine, shotgun, storm_lance,
+    ember_rifle, iron_verdict, work_overalls, lab_coat, hiking_gear, apron, padded_jacket,
+    formal_suit, athletic_wear, scout_cloak, pioneer_coat, gambler_vest, scholar_robe,
+    copper_wire, screws, adhesive_tape, glass_jar, fabric_roll, spring, gear, circuit_board,
+)
+
 ICONS = {
+    **{draw.__name__: draw for draw in ITEMS},
+    "icon_scrap": scrap,
     "icon_medkit": medkit,
     "icon_antirad": antirad,
     "icon_power": bolt,
@@ -609,6 +880,101 @@ def greenhouse(c, x, level):
                 c.circle(cx, y - height - 3, 3, (228, 90, 62))
 
 
+def weapon_workshop(c, x, level):
+    c.rect(x + 14, 84, 120, 8, (150, 96, 62), radius=2)
+    for leg in (20, 122):
+        c.rect(x + leg, 92, 7, 22, METAL_DARK)
+    c.rect(x + 26, 70, 26, 14, METAL, radius=3)
+    c.line(x + 60, 80, x + 118, 74, 6, DARK)
+    c.rect(x + 96, 78, 12, 7, (150, 96, 62))
+    c.rect(x + 16, 28, 104, 34, (60, 52, 46), radius=4)
+    for i in range(level + 2):
+        left = x + 26 + i * 18
+        c.line(left, 56, left + 6, 34, 4, STEEL)
+        c.rect(left - 2, 52, 6, 8, (150, 96, 62))
+    c.rect(x + 142, 76, 38, 38, (90, 40, 36), radius=4)
+    for y in (84, 96):
+        c.rect(x + 148, y, 26, 6, METAL, radius=2)
+
+
+def outfit_workshop(c, x, level):
+    c.rect(x + 14, 86, 90, 7, (208, 200, 188), radius=2)
+    for leg in (20, 92):
+        c.rect(x + leg, 92, 6, 22, METAL_DARK)
+    c.rect(x + 34, 62, 46, 14, (70, 80, 96), radius=5)
+    c.rect(x + 68, 70, 12, 16, (70, 80, 96))
+    c.line(x + 40, 76, x + 40, 84, 2, STEEL)
+    c.circle(x + 80, 60, 6, (190, 64, 56))
+    c.line(x + 136, 90, x + 136, FLOOR, 5, (122, 76, 50))
+    dress = ((170, 82, 92), (86, 130, 190), (150, 90, 160))[level - 1]
+    c.circle(x + 136, 38, 7, (214, 190, 160))
+    c.polygon([(x + 124, 48), (x + 148, 48), (x + 142, 68), (x + 152, 92), (x + 120, 92),
+               (x + 130, 68)], dress)
+    for i in range(3):
+        c.ellipse(x + 168, 56 + i * 20, 12, 8, ((96, 150, 106), (222, 176, 80), dress)[i])
+
+
+def theme_workshop(c, x, level):
+    c.line(x + 34, 36, x + 20, FLOOR, 4, (150, 96, 62))
+    c.line(x + 66, 36, x + 80, FLOOR, 4, (150, 96, 62))
+    c.rect(x + 22, 40, 56, 44, (244, 244, 236), radius=2)
+    c.polygon([(x + 26, 80), (x + 44, 56), (x + 58, 72), (x + 66, 64), (x + 74, 80)],
+              (96, 150, 106))
+    c.circle(x + 64, 50, 6, (240, 190, 70))
+    c.rect(x + 96, 86, 84, 7, (150, 96, 62), radius=2)
+    for leg in (100, 170):
+        c.rect(x + leg, 92, 6, 22, (122, 76, 50))
+    paints = ((226, 92, 70), (110, 188, 80), (100, 170, 220), (240, 190, 70))
+    for i in range(level + 1):
+        c.rect(x + 102 + i * 18, 70, 13, 16, METAL, radius=3)
+        c.rect(x + 102 + i * 18, 70, 13, 5, paints[i], radius=2)
+    for i in range(3):
+        c.rect(x + 104 + i * 26, 28 + i % 2 * 8, 18, 24, paints[i], radius=2)
+
+
+LIGHT_WOOD = (176, 126, 76)
+
+
+def rustic(c, x, level):
+    """Wooden beams and plank floor."""
+    for left in (10, 90, 178):
+        c.rect(x + left, 12, 8, 102, (112, 74, 46))
+        c.rect(x + left + 2, 12, 2, 102, LIGHT_WOOD)
+    c.rect(x, 12, 192, 7, (112, 74, 46))
+    for i in range(8):
+        c.rect(x + i * 24, FLOOR, 23, 5, LIGHT_WOOD if i % 2 else (150, 98, 58))
+
+
+def neon(c, x, level):
+    """Glowing tubes along the walls."""
+    for y, color in ((18, (255, 70, 190)), (66, (70, 230, 255))):
+        c.rect(x + 8, y - 3, 176, 9, color, 60)
+        c.rect(x + 8, y, 176, 3, color)
+    c.line(x + 100, 46, x + 112, 28, 3, (255, 240, 120))
+    c.line(x + 112, 28, x + 124, 46, 3, (255, 240, 120))
+
+
+def greenery(c, x, level):
+    """Vines hanging from the ceiling and pots on the floor."""
+    for i, left in enumerate((16, 62, 118, 172)):
+        length = 20 + (i + level) % 3 * 10
+        c.line(x + left, 12, x + left + 4, 12 + length, 3, (72, 140, 66))
+        for y in range(18, 12 + length, 8):
+            c.ellipse(x + left + (y % 16) - 4, y, 6, 3, (110, 196, 80))
+    for left in (6, 170):
+        c.rect(x + left, 104, 16, 10, (170, 92, 60), radius=2)
+        for dx, dy in ((4, 98), (12, 96), (8, 90)):
+            c.ellipse(x + left + dx, dy, 6, 7, (96, 170, 90))
+
+
+# Back wall colour and decoration of each theme of the `base` pack.
+THEMES = {
+    "rustic": ((128, 94, 66), rustic),
+    "neon": ((34, 30, 58), neon),
+    "greenery": ((62, 96, 70), greenery),
+}
+
+
 # Back wall colour and furniture of each room of the `base` pack.
 ROOMS = {
     "generator": ((86, 72, 66), generator),
@@ -630,6 +996,9 @@ ROOMS = {
     "power_station": ((68, 70, 88), power_station),
     "purifier": ((62, 96, 108), purifier),
     "greenhouse": ((66, 82, 66), greenhouse),
+    "weapon_workshop": ((88, 70, 66), weapon_workshop),
+    "outfit_workshop": ((102, 76, 96), outfit_workshop),
+    "theme_workshop": ((74, 84, 108), theme_workshop),
 }
 ROOM_NAME = re.compile(r"^([a-z_]+?)_l([123])(?:_w([123]))?$")
 
@@ -641,13 +1010,23 @@ def drawing(stem, width, height):
         ICONS[stem](canvas)
         return canvas.png()
     match = ROOM_NAME.match(stem)
-    if not match or match[1] not in ROOMS:
+    if not match:
         return None
-    wall, furniture = ROOMS[match[1]]
+    theme, decorate = None, None
+    room = match[1]
+    for name, (color, decoration) in THEMES.items():
+        if room.startswith(f"{name}_"):
+            room, theme, decorate = room[len(name) + 1 :], color, decoration
+    if room not in ROOMS:
+        return None
+    wall, furniture = ROOMS[room]
+    wall = theme or wall
     level = int(match[2])
     canvas = Canvas(width, height)
     shell(canvas, wall, level)
     for module in range(width // 192):
         lamp(canvas, module * 192 + 96, level)
         furniture(canvas, module * 192, level)
+        if decorate:
+            decorate(canvas, module * 192, level)
     return canvas.png()

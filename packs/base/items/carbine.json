@@ -1,0 +1,15 @@
+{
+  "id": "carbine",
+  "name_key": "item.carbine.name",
+  "description_key": "item.carbine.description",
+  "kind": "weapon",
+  "rarity": "rare",
+  "scrap_value": 16,
+  "icon": "assets/items/carbine.png",
+  "weapon": {
+    "damage": [
+      6,
+      11
+    ]
+  }
+}

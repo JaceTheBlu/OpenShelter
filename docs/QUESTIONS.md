@@ -303,3 +303,12 @@ Format :
 - Options envisagées : Ajouter des refus et des événements ; suivre la table de § 10.9 telle quelle.
 - Réponse : La table est exhaustive : départ sans résident permis (le chantier attend), thème déjà possédé permis, pas de `StorageFull` à l'annulation, les ingrédients rendus sont de nouveaux objets, `crafts_ready` liste toutes les salles prêtes au retour.
 - Reporté dans : `crates/core/src/commands/start_craft.rs`, `crates/core/src/offline.rs`
+
+## Q-105 — Pack `base` de la phase 3 : points non précisés
+
+- Statut : open
+- Posée par : T3.08 (2026-12-31)
+- Contexte : § 10.11 ne dit pas si la ferraille s'affiche dans le bandeau, quelle quantité l'entrepôt ajoute à son plafond, ni si les tenues ont un sprite de résident.
+- Options envisagées : (1) ferraille cachée / affichée ; (2) quantité propre / commune ; (3) sprites de tenue / aucun.
+- Réponse : Ferraille affichée ; l'entrepôt l'ajoute à sa quantité commune (+ 50 / + 75 / + 100) ; aucune tenue n'a de sprite (champ facultatif).
+- Reporté dans : `packs/base/`

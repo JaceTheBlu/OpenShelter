@@ -1,0 +1,15 @@
+{
+  "id": "gambler_vest",
+  "name_key": "item.gambler_vest.name",
+  "description_key": "item.gambler_vest.description",
+  "kind": "outfit",
+  "rarity": "legendary",
+  "scrap_value": 40,
+  "icon": "assets/items/gambler_vest.png",
+  "outfit": {
+    "aptitude_bonus": {
+      "fortune": 5,
+      "charm": 3
+    }
+  }
+}

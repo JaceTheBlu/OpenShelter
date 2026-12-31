@@ -1,0 +1,15 @@
+{
+  "id": "scout_cloak",
+  "name_key": "item.scout_cloak.name",
+  "description_key": "item.scout_cloak.description",
+  "kind": "outfit",
+  "rarity": "rare",
+  "scrap_value": 14,
+  "icon": "assets/items/scout_cloak.png",
+  "outfit": {
+    "aptitude_bonus": {
+      "acuity": 3,
+      "fortune": 1
+    }
+  }
+}

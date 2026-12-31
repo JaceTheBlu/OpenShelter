@@ -1,0 +1,9 @@
+{
+  "id": "spring",
+  "name_key": "item.spring.name",
+  "description_key": "item.spring.description",
+  "kind": "junk",
+  "rarity": "common",
+  "scrap_value": 2,
+  "icon": "assets/items/spring.png"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "nail_gun",
+  "kind": "weapon",
+  "result": "nail_gun",
+  "cost": {
+    "cells": 150,
+    "scrap": 10
+  },
+  "ingredients": [
+    {
+      "item": "copper_wire",
+      "count": 1
+    },
+    {
+      "item": "screws",
+      "count": 1
+    }
+  ],
+  "base_seconds": 1800
+}

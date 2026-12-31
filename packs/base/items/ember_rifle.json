@@ -1,0 +1,15 @@
+{
+  "id": "ember_rifle",
+  "name_key": "item.ember_rifle.name",
+  "description_key": "item.ember_rifle.description",
+  "kind": "weapon",
+  "rarity": "legendary",
+  "scrap_value": 45,
+  "icon": "assets/items/ember_rifle.png",
+  "weapon": {
+    "damage": [
+      13,
+      19
+    ]
+  }
+}

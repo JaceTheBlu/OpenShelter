@@ -1,0 +1,15 @@
+{
+  "id": "wrench",
+  "name_key": "item.wrench.name",
+  "description_key": "item.wrench.description",
+  "kind": "weapon",
+  "rarity": "common",
+  "scrap_value": 4,
+  "icon": "assets/items/wrench.png",
+  "weapon": {
+    "damage": [
+      1,
+      3
+    ]
+  }
+}

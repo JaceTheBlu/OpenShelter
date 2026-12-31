@@ -1,9 +1,9 @@
-//! The phase 2 values of the `base` pack, as written in `docs/GAME_RULES.md` § 9.12.
+//! The values of the `base` pack, as written in `docs/GAME_RULES.md` § 9.12 and § 10.11.
 
 use std::path::Path;
 use std::sync::Arc;
 
-use openshelter_core::data::defs::{RoomCategory, RoomDef};
+use openshelter_core::data::defs::{CraftKind, ItemData, RoomCategory, RoomDef};
 use openshelter_core::data::{Registry, load_packs};
 use openshelter_core::save;
 use openshelter_core::test_support::{id, units};
@@ -233,4 +233,195 @@ fn medkits_and_antirad_are_stored_in_their_rooms_and_in_the_storage_room() {
         .unwrap();
         assert_eq!(capacities(&sim), expected.map(|v| Some(units(v))), "{name}");
     }
+}
+
+#[test]
+fn the_rules_and_the_storage_of_phase_three() {
+    let registry = registry();
+    let rules = registry.rules().equipment.as_ref().unwrap();
+    assert_eq!(rules.scrap_resource, id("base:scrap"));
+    assert_eq!(rules.inventory_base_capacity, 12);
+    assert_eq!(rules.xp_per_craft, 40);
+    assert_eq!(rules.plan_duplicate_scrap, units(15));
+    let scrap = registry.resource(&id("base:scrap")).unwrap();
+    assert_eq!(scrap.base_capacity, Some(units(200)));
+    let storage = room(&registry, "storage");
+    let bonus = storage.storage_bonus.as_ref().unwrap();
+    assert!(bonus.resources.contains(&id("base:scrap")));
+    let places = storage.inventory_bonus.as_ref().unwrap();
+    assert_eq!(places.iter().copied().collect::<Vec<_>>(), [10, 14, 18]);
+}
+
+#[test]
+fn the_workshops() {
+    let registry = registry();
+    for (name, aptitude, unlock, kind) in [
+        ("weapon_workshop", "dexterity", 21, CraftKind::Weapon),
+        ("outfit_workshop", "acuity", 33, CraftKind::Outfit),
+        ("theme_workshop", "charm", 45, CraftKind::Theme),
+    ] {
+        let def = room(&registry, name);
+        check_costs(def, [600, 100], [1_200, 3_600], [5, 6, 7], unlock);
+        assert_eq!(def.category, RoomCategory::Crafting, "{name}");
+        assert_eq!(
+            def.aptitude,
+            Some(id(&format!("base:{aptitude}"))),
+            "{name}"
+        );
+        let crafting = def.crafting.as_ref().unwrap();
+        assert_eq!(crafting.kinds, [kind], "{name}");
+        let ranks: Vec<u32> = crafting.max_rank.iter().copied().collect();
+        assert_eq!((ranks, crafting.aptitude_weight), (vec![0, 1, 2], 10));
+        let incidents: Vec<_> = def
+            .random_incidents
+            .iter()
+            .map(|entry| (entry.incident.to_string(), entry.weight))
+            .collect();
+        assert_eq!(
+            incidents,
+            [("base:fire".to_owned(), 2), ("base:rats".to_owned(), 2)]
+        );
+        assert!(def.rush_incidents.is_empty(), "{name}");
+    }
+}
+
+/// `(rarity rank, scrap value)` of the item `base:name`.
+fn item_values(registry: &Registry, name: &str) -> (u32, i64) {
+    let item = registry.item(&id(&format!("base:{name}"))).unwrap();
+    let rank = registry.rarity(&item.rarity).unwrap().rank;
+    (rank, item.scrap_value.as_millis() / 1_000)
+}
+
+#[test]
+fn the_weapons_and_the_junk() {
+    let registry = registry();
+    for (name, rank, min, max, scrap) in [
+        ("wrench", 0, 1, 3, 4),
+        ("crowbar", 0, 2, 4, 5),
+        ("slingshot", 0, 2, 5, 5),
+        ("nail_gun", 0, 3, 6, 6),
+        ("hunting_bow", 1, 4, 8, 14),
+        ("revolver", 1, 5, 9, 15),
+        ("carbine", 1, 6, 11, 16),
+        ("shotgun", 1, 7, 13, 18),
+        ("storm_lance", 2, 11, 16, 40),
+        ("ember_rifle", 2, 13, 19, 45),
+        ("iron_verdict", 2, 15, 21, 50),
+    ] {
+        assert_eq!(item_values(&registry, name), (rank, scrap), "{name}");
+        let item = registry.item(&id(&format!("base:{name}"))).unwrap();
+        assert_eq!(item.data, ItemData::Weapon { min, max }, "{name}");
+    }
+    for (name, rank, scrap) in [
+        ("copper_wire", 0, 2),
+        ("screws", 0, 1),
+        ("adhesive_tape", 0, 2),
+        ("glass_jar", 0, 1),
+        ("fabric_roll", 0, 2),
+        ("spring", 0, 2),
+        ("gear", 1, 4),
+        ("circuit_board", 1, 5),
+    ] {
+        assert_eq!(item_values(&registry, name), (rank, scrap), "{name}");
+    }
+    assert_eq!(registry.items().count(), 11 + 11 + 8);
+}
+
+/// An outfit: its name, rank and bonuses.
+type Outfit = (&'static str, u32, &'static [(&'static str, u32)]);
+
+#[test]
+fn the_outfits() {
+    let registry = registry();
+    let outfits: [Outfit; 11] = [
+        ("work_overalls", 0, &[("vigor", 1), ("stamina", 1)]),
+        ("lab_coat", 0, &[("knowledge", 2)]),
+        ("hiking_gear", 0, &[("acuity", 1), ("stamina", 1)]),
+        ("apron", 0, &[("dexterity", 2)]),
+        ("padded_jacket", 1, &[("vigor", 2), ("stamina", 2)]),
+        ("formal_suit", 1, &[("charm", 3), ("fortune", 1)]),
+        ("athletic_wear", 1, &[("dexterity", 2), ("stamina", 2)]),
+        ("scout_cloak", 1, &[("acuity", 3), ("fortune", 1)]),
+        (
+            "pioneer_coat",
+            2,
+            &[("vigor", 3), ("stamina", 3), ("acuity", 2)],
+        ),
+        ("gambler_vest", 2, &[("fortune", 5), ("charm", 3)]),
+        (
+            "scholar_robe",
+            2,
+            &[("knowledge", 5), ("acuity", 2), ("charm", 1)],
+        ),
+    ];
+    for (name, rank, bonus) in outfits {
+        let scrap = [4, 14, 40][rank as usize];
+        assert_eq!(item_values(&registry, name), (rank, scrap), "{name}");
+        let item = registry.item(&id(&format!("base:{name}"))).unwrap();
+        let aptitude_bonus = bonus
+            .iter()
+            .map(|&(aptitude, value)| (id(&format!("base:{aptitude}")), value))
+            .collect();
+        let expected = ItemData::Outfit {
+            aptitude_bonus,
+            sprite: None,
+        };
+        assert_eq!(item.data, expected, "{name}");
+    }
+}
+
+#[test]
+fn the_recipes_and_the_themes() {
+    let registry = registry();
+    assert_eq!(registry.recipes().count(), 25);
+    for recipe in registry.recipes() {
+        assert_eq!(recipe.result, recipe.id);
+        let rarity = match recipe.kind {
+            CraftKind::Theme => &registry.theme(&recipe.result).unwrap().rarity,
+            _ => &registry.item(&recipe.result).unwrap().rarity,
+        };
+        let rank = registry.rarity(rarity).unwrap().rank;
+        let (cells, scrap, seconds) =
+            [(150, 10, 1_800), (600, 40, 7_200), (2_000, 120, 21_600)][rank as usize];
+        assert_eq!(recipe.cost[&id("base:cells")], units(cells), "{recipe:?}");
+        assert_eq!(recipe.cost[&id("base:scrap")], units(scrap), "{recipe:?}");
+        assert_eq!(recipe.base_time, Ms::from_seconds(seconds), "{recipe:?}");
+        assert_eq!(recipe.requires_plan, rank > 0, "{recipe:?}");
+        let ingredients: Vec<(&str, u32)> = recipe
+            .ingredients
+            .iter()
+            .map(|i| (i.item.thing(), i.count))
+            .collect();
+        let expected: &[(&str, u32)] = match (recipe.kind, rank) {
+            (CraftKind::Weapon, 0) => &[("copper_wire", 1), ("screws", 1)],
+            (CraftKind::Weapon, 1) => &[("spring", 1), ("gear", 1), ("copper_wire", 1)],
+            (CraftKind::Outfit, 0) => &[("fabric_roll", 1), ("adhesive_tape", 1)],
+            (CraftKind::Outfit, 1) => &[("fabric_roll", 2), ("gear", 1)],
+            (CraftKind::Outfit, _) => &[("fabric_roll", 2), ("circuit_board", 2)],
+            (CraftKind::Theme, 0) => &[("adhesive_tape", 1), ("glass_jar", 1)],
+            (CraftKind::Theme, 1) => &[("adhesive_tape", 2), ("gear", 1)],
+            (CraftKind::Weapon | CraftKind::Theme, _) => &[("gear", 2), ("circuit_board", 2)],
+        };
+        assert_eq!(ingredients, expected, "{recipe:?}");
+    }
+    let themes: Vec<(String, Vec<String>)> = registry
+        .themes()
+        .map(|theme| {
+            let rooms = theme.rooms.keys().map(|r| r.thing().to_owned()).collect();
+            (theme.id.thing().to_owned(), rooms)
+        })
+        .collect();
+    let expected = [
+        ("greenery", vec!["dormitory", "greenhouse", "lounge"]),
+        ("neon", vec!["card_room", "dormitory", "lounge"]),
+        ("rustic", vec!["dormitory", "kitchen"]),
+    ];
+    let expected: Vec<(String, Vec<String>)> = expected
+        .into_iter()
+        .map(|(theme, rooms)| {
+            let rooms = rooms.into_iter().map(str::to_owned).collect();
+            (theme.to_owned(), rooms)
+        })
+        .collect();
+    assert_eq!(themes, expected);
 }

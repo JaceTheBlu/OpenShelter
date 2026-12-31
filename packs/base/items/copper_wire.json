@@ -1,0 +1,9 @@
+{
+  "id": "copper_wire",
+  "name_key": "item.copper_wire.name",
+  "description_key": "item.copper_wire.description",
+  "kind": "junk",
+  "rarity": "common",
+  "scrap_value": 2,
+  "icon": "assets/items/copper_wire.png"
+}

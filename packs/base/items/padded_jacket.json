@@ -1,0 +1,15 @@
+{
+  "id": "padded_jacket",
+  "name_key": "item.padded_jacket.name",
+  "description_key": "item.padded_jacket.description",
+  "kind": "outfit",
+  "rarity": "rare",
+  "scrap_value": 14,
+  "icon": "assets/items/padded_jacket.png",
+  "outfit": {
+    "aptitude_bonus": {
+      "vigor": 2,
+      "stamina": 2
+    }
+  }
+}

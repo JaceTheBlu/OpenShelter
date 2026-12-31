@@ -1,0 +1,15 @@
+{
+  "id": "nail_gun",
+  "name_key": "item.nail_gun.name",
+  "description_key": "item.nail_gun.description",
+  "kind": "weapon",
+  "rarity": "common",
+  "scrap_value": 6,
+  "icon": "assets/items/nail_gun.png",
+  "weapon": {
+    "damage": [
+      3,
+      6
+    ]
+  }
+}

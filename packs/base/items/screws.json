@@ -1,0 +1,9 @@
+{
+  "id": "screws",
+  "name_key": "item.screws.name",
+  "description_key": "item.screws.description",
+  "kind": "junk",
+  "rarity": "common",
+  "scrap_value": 1,
+  "icon": "assets/items/screws.png"
+}

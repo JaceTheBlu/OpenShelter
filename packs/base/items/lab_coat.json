@@ -1,0 +1,14 @@
+{
+  "id": "lab_coat",
+  "name_key": "item.lab_coat.name",
+  "description_key": "item.lab_coat.description",
+  "kind": "outfit",
+  "rarity": "common",
+  "scrap_value": 4,
+  "icon": "assets/items/lab_coat.png",
+  "outfit": {
+    "aptitude_bonus": {
+      "knowledge": 2
+    }
+  }
+}

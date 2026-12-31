@@ -1,0 +1,21 @@
+{
+  "id": "scout_cloak",
+  "kind": "outfit",
+  "result": "scout_cloak",
+  "cost": {
+    "cells": 600,
+    "scrap": 40
+  },
+  "ingredients": [
+    {
+      "item": "fabric_roll",
+      "count": 2
+    },
+    {
+      "item": "gear",
+      "count": 1
+    }
+  ],
+  "base_seconds": 7200,
+  "requires_plan": true
+}

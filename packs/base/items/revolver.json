@@ -1,0 +1,15 @@
+{
+  "id": "revolver",
+  "name_key": "item.revolver.name",
+  "description_key": "item.revolver.description",
+  "kind": "weapon",
+  "rarity": "rare",
+  "scrap_value": 15,
+  "icon": "assets/items/revolver.png",
+  "weapon": {
+    "damage": [
+      5,
+      9
+    ]
+  }
+}

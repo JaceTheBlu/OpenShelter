@@ -1,0 +1,9 @@
+{
+  "id": "glass_jar",
+  "name_key": "item.glass_jar.name",
+  "description_key": "item.glass_jar.description",
+  "kind": "junk",
+  "rarity": "common",
+  "scrap_value": 1,
+  "icon": "assets/items/glass_jar.png"
+}

@@ -1,0 +1,59 @@
+{
+  "id": "weapon_workshop",
+  "name_key": "room.weapon_workshop.name",
+  "description_key": "room.weapon_workshop.description",
+  "category": "crafting",
+  "unlock_population": 21,
+  "residents_per_module": 2,
+  "build_cost_base": 600,
+  "build_cost_step": 100,
+  "upgrade_cost": [
+    0,
+    1200,
+    3600
+  ],
+  "power_per_hour": [
+    5,
+    6,
+    7
+  ],
+  "aptitude": "dexterity",
+  "crafting": {
+    "kinds": [
+      "weapon"
+    ],
+    "max_rank": [
+      0,
+      1,
+      2
+    ],
+    "aptitude_weight": 10
+  },
+  "sprites": {
+    "1": [
+      "assets/rooms/weapon_workshop_l1_w1.png",
+      "assets/rooms/weapon_workshop_l1_w2.png",
+      "assets/rooms/weapon_workshop_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/weapon_workshop_l2_w1.png",
+      "assets/rooms/weapon_workshop_l2_w2.png",
+      "assets/rooms/weapon_workshop_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/weapon_workshop_l3_w1.png",
+      "assets/rooms/weapon_workshop_l3_w2.png",
+      "assets/rooms/weapon_workshop_l3_w3.png"
+    ]
+  },
+  "random_incidents": [
+    {
+      "incident": "fire",
+      "weight": 2
+    },
+    {
+      "incident": "rats",
+      "weight": 2
+    }
+  ]
+}

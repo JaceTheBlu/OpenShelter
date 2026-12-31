@@ -1,0 +1,14 @@
+{
+  "id": "apron",
+  "name_key": "item.apron.name",
+  "description_key": "item.apron.description",
+  "kind": "outfit",
+  "rarity": "common",
+  "scrap_value": 4,
+  "icon": "assets/items/apron.png",
+  "outfit": {
+    "aptitude_bonus": {
+      "dexterity": 2
+    }
+  }
+}

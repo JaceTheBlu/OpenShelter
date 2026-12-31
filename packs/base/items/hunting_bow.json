@@ -1,0 +1,15 @@
+{
+  "id": "hunting_bow",
+  "name_key": "item.hunting_bow.name",
+  "description_key": "item.hunting_bow.description",
+  "kind": "weapon",
+  "rarity": "rare",
+  "scrap_value": 14,
+  "icon": "assets/items/hunting_bow.png",
+  "weapon": {
+    "damage": [
+      4,
+      8
+    ]
+  }
+}

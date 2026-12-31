@@ -1,0 +1,58 @@
+{
+  "id": "neon",
+  "name_key": "theme.neon.name",
+  "rarity": "rare",
+  "rooms": {
+    "dormitory": {
+      "1": [
+        "assets/themes/neon_dormitory_l1_w1.png",
+        "assets/themes/neon_dormitory_l1_w2.png",
+        "assets/themes/neon_dormitory_l1_w3.png"
+      ],
+      "2": [
+        "assets/themes/neon_dormitory_l2_w1.png",
+        "assets/themes/neon_dormitory_l2_w2.png",
+        "assets/themes/neon_dormitory_l2_w3.png"
+      ],
+      "3": [
+        "assets/themes/neon_dormitory_l3_w1.png",
+        "assets/themes/neon_dormitory_l3_w2.png",
+        "assets/themes/neon_dormitory_l3_w3.png"
+      ]
+    },
+    "lounge": {
+      "1": [
+        "assets/themes/neon_lounge_l1_w1.png",
+        "assets/themes/neon_lounge_l1_w2.png",
+        "assets/themes/neon_lounge_l1_w3.png"
+      ],
+      "2": [
+        "assets/themes/neon_lounge_l2_w1.png",
+        "assets/themes/neon_lounge_l2_w2.png",
+        "assets/themes/neon_lounge_l2_w3.png"
+      ],
+      "3": [
+        "assets/themes/neon_lounge_l3_w1.png",
+        "assets/themes/neon_lounge_l3_w2.png",
+        "assets/themes/neon_lounge_l3_w3.png"
+      ]
+    },
+    "card_room": {
+      "1": [
+        "assets/themes/neon_card_room_l1_w1.png",
+        "assets/themes/neon_card_room_l1_w2.png",
+        "assets/themes/neon_card_room_l1_w3.png"
+      ],
+      "2": [
+        "assets/themes/neon_card_room_l2_w1.png",
+        "assets/themes/neon_card_room_l2_w2.png",
+        "assets/themes/neon_card_room_l2_w3.png"
+      ],
+      "3": [
+        "assets/themes/neon_card_room_l3_w1.png",
+        "assets/themes/neon_card_room_l3_w2.png",
+        "assets/themes/neon_card_room_l3_w3.png"
+      ]
+    }
+  }
+}

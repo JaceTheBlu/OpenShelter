@@ -1,0 +1,15 @@
+{
+  "id": "shotgun",
+  "name_key": "item.shotgun.name",
+  "description_key": "item.shotgun.description",
+  "kind": "weapon",
+  "rarity": "rare",
+  "scrap_value": 18,
+  "icon": "assets/items/shotgun.png",
+  "weapon": {
+    "damage": [
+      7,
+      13
+    ]
+  }
+}

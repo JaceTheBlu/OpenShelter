@@ -1,0 +1,58 @@
+{
+  "id": "greenery",
+  "name_key": "theme.greenery.name",
+  "rarity": "legendary",
+  "rooms": {
+    "dormitory": {
+      "1": [
+        "assets/themes/greenery_dormitory_l1_w1.png",
+        "assets/themes/greenery_dormitory_l1_w2.png",
+        "assets/themes/greenery_dormitory_l1_w3.png"
+      ],
+      "2": [
+        "assets/themes/greenery_dormitory_l2_w1.png",
+        "assets/themes/greenery_dormitory_l2_w2.png",
+        "assets/themes/greenery_dormitory_l2_w3.png"
+      ],
+      "3": [
+        "assets/themes/greenery_dormitory_l3_w1.png",
+        "assets/themes/greenery_dormitory_l3_w2.png",
+        "assets/themes/greenery_dormitory_l3_w3.png"
+      ]
+    },
+    "greenhouse": {
+      "1": [
+        "assets/themes/greenery_greenhouse_l1_w1.png",
+        "assets/themes/greenery_greenhouse_l1_w2.png",
+        "assets/themes/greenery_greenhouse_l1_w3.png"
+      ],
+      "2": [
+        "assets/themes/greenery_greenhouse_l2_w1.png",
+        "assets/themes/greenery_greenhouse_l2_w2.png",
+        "assets/themes/greenery_greenhouse_l2_w3.png"
+      ],
+      "3": [
+        "assets/themes/greenery_greenhouse_l3_w1.png",
+        "assets/themes/greenery_greenhouse_l3_w2.png",
+        "assets/themes/greenery_greenhouse_l3_w3.png"
+      ]
+    },
+    "lounge": {
+      "1": [
+        "assets/themes/greenery_lounge_l1_w1.png",
+        "assets/themes/greenery_lounge_l1_w2.png",
+        "assets/themes/greenery_lounge_l1_w3.png"
+      ],
+      "2": [
+        "assets/themes/greenery_lounge_l2_w1.png",
+        "assets/themes/greenery_lounge_l2_w2.png",
+        "assets/themes/greenery_lounge_l2_w3.png"
+      ],
+      "3": [
+        "assets/themes/greenery_lounge_l3_w1.png",
+        "assets/themes/greenery_lounge_l3_w2.png",
+        "assets/themes/greenery_lounge_l3_w3.png"
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "athletic_wear",
+  "name_key": "item.athletic_wear.name",
+  "description_key": "item.athletic_wear.description",
+  "kind": "outfit",
+  "rarity": "rare",
+  "scrap_value": 14,
+  "icon": "assets/items/athletic_wear.png",
+  "outfit": {
+    "aptitude_bonus": {
+      "dexterity": 2,
+      "stamina": 2
+    }
+  }
+}

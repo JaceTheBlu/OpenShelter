@@ -1,0 +1,9 @@
+{
+  "id": "adhesive_tape",
+  "name_key": "item.adhesive_tape.name",
+  "description_key": "item.adhesive_tape.description",
+  "kind": "junk",
+  "rarity": "common",
+  "scrap_value": 2,
+  "icon": "assets/items/adhesive_tape.png"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "fabric_roll",
+  "name_key": "item.fabric_roll.name",
+  "description_key": "item.fabric_roll.description",
+  "kind": "junk",
+  "rarity": "common",
+  "scrap_value": 2,
+  "icon": "assets/items/fabric_roll.png"
+}
