@@ -7,6 +7,8 @@ var _game: Main
 var _shelter: ShelterView
 ## Per room identifier, its incident view.
 var _views: Dictionary = {}
+## Views of the resolved incidents, reused by the next ones (docs/PERFORMANCE.md § 6).
+var _pool: Array[IncidentView] = []
 
 
 ## Binds the layer to `game` and to the view of the rooms.
@@ -28,9 +30,8 @@ func shown_count() -> int:
 
 func _on_rooms_updated(changes: Dictionary, full: bool) -> void:
 	if full:
-		for view: IncidentView in _views.values():
-			view.queue_free()
-		_views.clear()
+		for id: int in _views.keys():
+			_remove(id)
 	for id: int in changes.get("removed_incidents", []):
 		_remove(id)
 	for incident: Dictionary in changes.get("incidents", []):
@@ -40,9 +41,8 @@ func _on_rooms_updated(changes: Dictionary, full: bool) -> void:
 			continue
 		var view: IncidentView = _views.get(room_id)
 		if view == null:
-			view = IncidentView.new()
+			view = _take()
 			_views[room_id] = view
-			add_child(view)
 		view.show_incident(incident, room, _game.content)
 	# A room that moved (merged, upgraded) carries its incident with it.
 	for room: Dictionary in changes.get("rooms", []):
@@ -58,5 +58,16 @@ func _on_rooms_updated(changes: Dictionary, full: bool) -> void:
 func _remove(room_id: int) -> void:
 	var view: IncidentView = _views.get(room_id)
 	if view != null:
-		view.queue_free()
+		view.release()
+		_pool.append(view)
 		_views.erase(room_id)
+
+
+func _take() -> IncidentView:
+	if _pool.is_empty():
+		var view: IncidentView = IncidentView.new()
+		add_child(view)
+		return view
+	var reused: IncidentView = _pool.pop_back()
+	reused.show()
+	return reused

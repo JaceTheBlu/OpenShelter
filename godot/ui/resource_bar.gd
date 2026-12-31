@@ -24,7 +24,7 @@ var _counts: Dictionary = {}
 
 
 func _ready() -> void:
-	_row.add_theme_constant_override("separation", 24)
+	_row.add_theme_constant_override("separation", 12)
 	add_child(_row)
 	GameEvents.snapshot_received.connect(_on_changes)
 	GameEvents.changes_received.connect(_on_changes)
@@ -77,9 +77,12 @@ func _add_item(resource: Dictionary) -> void:
 	gauge.custom_minimum_size = GAUGE_SIZE
 	column.add_child(gauge)
 	item.add_child(column)
-	_row.add_child(item)
+	var frame: PanelContainer = PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", _frame_style(false))
+	frame.add_child(item)
+	_row.add_child(frame)
 	var id: String = resource.get("id", "")
-	_items[id] = {"label": label, "gauge": gauge, "item": item}
+	_items[id] = {"label": label, "gauge": gauge, "item": item, "frame": frame}
 
 
 func _on_changes(_changes: Dictionary) -> void:
@@ -148,6 +151,8 @@ func _set_alert(id: String, item: Dictionary, alert: bool) -> void:
 		return
 	var label: Label = item["label"]
 	var node: Control = item["item"]
+	var frame: PanelContainer = item["frame"]
+	frame.add_theme_stylebox_override("panel", _frame_style(alert))
 	if alert:
 		label.add_theme_color_override("font_color", UiStyle.ALERT)
 		var tween: Tween = create_tween().set_loops()
@@ -160,6 +165,16 @@ func _set_alert(id: String, item: Dictionary, alert: bool) -> void:
 		tween.kill()
 		_blinks.erase(id)
 		node.modulate.a = 1.0
+
+
+## Frame of a resource: red during a shortage, else invisible (same margins).
+func _frame_style(alert: bool) -> StyleBoxFlat:
+	var style: StyleBoxFlat = UiStyle.flat(Color(UiStyle.ALERT, 0.22 if alert else 0.0), 8)
+	style.border_color = Color(UiStyle.ALERT, 1.0 if alert else 0.0)
+	style.set_border_width_all(2)
+	style.content_margin_left = 6
+	style.content_margin_right = 6
+	return style
 
 
 func _set_text(label: Label, text: String) -> void:

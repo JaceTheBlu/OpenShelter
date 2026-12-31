@@ -320,7 +320,7 @@ Demandée par le porteur du projet : amener l'interface au niveau d'un jeu publi
 | T1.40 | Infrastructure de test : échec sur un script de test cassé | T1.26 | done |
 | T1.41 | Thème graphique unique, icônes lisibles | T1.40 | done |
 | T1.42 | Animations | T1.41 | done |
-| T1.43 | Effets (particules, alertes, mode économie) | T1.42 | todo |
+| T1.43 | Effets (particules, alertes, mode économie) | T1.42 | done |
 | T1.44 | Sons et musique | T1.43 | todo |
 | T1.45 | Menus : écran titre, pause, crédits, confirmation | T1.44 | todo |
 | T1.46 | Options | T1.45 | todo |
@@ -336,6 +336,7 @@ Demandée par le porteur du projet : amener l'interface au niveau d'un jeu publi
 - **Réalisé T1.40 :** `test_godot.sh` cherche dans la sortie de l'import et de GUT les erreurs de script et les scripts ignorés, et vérifie que chaque fichier `test_*.gd` a été exécuté ; auto-test `test_godot_selftest.sh` (erreur de syntaxe, erreur de type, erreur à l'exécution), lancé par `check.sh` et la CI.
 - **Réalisé T1.41 :** `UiTheme` (thème unique construit par code, fusionné dans le thème par défaut du moteur : panneaux arrondis et ombrés, boutons principaux et de danger, jauges, listes, curseurs, police du moteur), `UiStyle` réduit à la palette et aux fabriques ; plaque de nom des salles, ciel et sol dessinés, monte-charge avec cabine ; icônes de ressources, badges d'incidents et intérieurs de salles originaux dessinés par `tools/art.py` (appelé par `make_placeholders.py`) ; test `test_theme.gd`.
 - **Réalisé T1.42 :** transition d'ouverture et de fermeture des écrans (`ScreenManager`), `BuildEffect` (échafaudage puis éclair) à la construction, à l'amélioration et à la fusion, résidents redessinés (marche avec rebond, coups de marteau dans une salle qui produit, saut au lâcher), barre de cycle lissée, compteur qui monte avec un léger grossissement lors d'un gain, nombres flottants à la collecte (`EffectsLayer`, pool) ; rien n'est animé hors écran ; `Motion.reduced` coupe les mouvements décoratifs ; test `test_animations.gd`.
+- **Réalisé T1.43 :** `Particles` (particules CPU, texture faite par code), `IncidentEffect` (flammes et fumée, rats qui courent, impacts des combats, teinte pulsée, figé hors écran), `IncidentStyle` + `effects/incident_styles.json` (Q-060), étincelles des salles sans énergie (`RoomAmbience`), repère de production prête qui bat, scintillement à la collecte (pool), cadre rouge clignotant des ressources en pénurie, vues d'incidents réutilisées ; mode réduit : un tiers des particules, sans fumée ni pulsation ; test `test_effects.gd`.
 
 **Fin de phase 1 :** toutes les lignes « Phase 1 » de `docs/PARITY.md` sont `done`. Tag `v0.1.0`.
 

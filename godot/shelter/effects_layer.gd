@@ -1,19 +1,22 @@
 class_name EffectsLayer
 extends Node2D
-## Short effects of the game events over the shelter (T1.42): the numbers that float up from a
-## collected room. The labels are pooled (docs/PERFORMANCE.md § 6). Effects of rooms off screen
-## are not played.
+## Short effects of the game events over the shelter (T1.42, T1.43): the numbers that float up
+## from a collected room and a burst of glitter. Labels and emitters are pooled
+## (docs/PERFORMANCE.md § 6). Effects of rooms off screen are not played.
 
 const RISE: float = 56.0
 const DURATION: float = 1.3
 const AMOUNT: Color = Color(0.62, 1.0, 0.66)
 const BONUS: Color = Color(1.0, 0.84, 0.35)
 const FONT_SIZE: int = 26
+const GLITTER_POOL: int = 4
 
 var _game: Main
 var _shelter: ShelterView
 var _pool: Array[Label] = []
 var _shown: Array[String] = []
+var _glitter: Array[CPUParticles2D] = []
+var _next_glitter: int = 0
 
 
 ## Binds the layer to `game` and to the view of the rooms.
@@ -30,7 +33,25 @@ func floating_texts() -> Array[String]:
 
 ## Number of labels ever created (for the tests).
 func label_count() -> int:
-	return get_child_count()
+	return get_children().filter(func(node: Node) -> bool: return node is Label).size()
+
+
+## Number of glitter emitters ever created (for the tests).
+func glitter_count() -> int:
+	return _glitter.size()
+
+
+## A burst of glitter at `at`, reusing the oldest emitter once `GLITTER_POOL` exist.
+func sparkle(at: Vector2) -> void:
+	if _glitter.size() < GLITTER_POOL:
+		var created: CPUParticles2D = Particles.glitter()
+		add_child(created)
+		_glitter.append(created)
+		_next_glitter = _glitter.size() - 1
+	var emitter: CPUParticles2D = _glitter[_next_glitter]
+	_next_glitter = (_next_glitter + 1) % GLITTER_POOL
+	emitter.position = at
+	emitter.restart()
 
 
 ## Floats `text` in `color` up from `at` (coordinates of the shelter).
@@ -86,6 +107,7 @@ func _on_sim_event(event: Dictionary) -> void:
 	var center: Vector2 = room.position + room.size / 2.0
 	if not is_on_screen(center):
 		return
+	sparkle(center)
 	var resource_id: String = event.get("resource", "")
 	var resource: String = _game.content.display_name(_game.content.resource_def(resource_id))
 	# Quantities of an event stay in thousandths (docs/ARCHITECTURE.md § 6).

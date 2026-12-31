@@ -21,6 +21,9 @@ const PLATE_TOP: float = 13.0
 const COUNT_WIDTH: float = 36.0
 ## Speed of the smoothed progress bar, in bar lengths per second.
 const PROGRESS_SPEED: float = 0.6
+## Beat of the ready marker.
+const PULSE_SCALE: float = 1.25
+const PULSE_HALF: float = 0.45
 const FONT_SIZE: int = 15
 const PLATE_COLOR: Color = Color(0.05, 0.07, 0.1, 0.72)
 const READY_SIZE: float = 34.0
@@ -53,6 +56,9 @@ var _frame: Panel = Panel.new()
 var _frame_style: StyleBoxFlat = StyleBoxFlat.new()
 var _notifier: VisibleOnScreenNotifier2D = VisibleOnScreenNotifier2D.new()
 var _effect: BuildEffect
+var _ambience: RoomAmbience = RoomAmbience.new()
+var _pulse: Tween
+var _off_screen: bool = false
 
 
 func _init() -> void:
@@ -61,6 +67,7 @@ func _init() -> void:
 	_unpowered.color = UNPOWERED_SHADE
 	_unpowered.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_unpowered)
+	add_child(_ambience)
 	_plate.add_theme_stylebox_override("panel", UiStyle.flat(PLATE_COLOR, 6))
 	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_plate)
@@ -129,6 +136,8 @@ func show_room(room: Dictionary, content: Content, cell: Vector2) -> void:
 	var powered: bool = room.get("powered", true)
 	_ready_marker.visible = state == "ready"
 	_unpowered.visible = not powered
+	_ambience.show_state(size, powered)
+	_show_pulse(state == "ready")
 	var production: Variant = def.get("production")
 	if _ready_marker.visible and production is Dictionary:
 		var production_def: Dictionary = production
@@ -136,6 +145,16 @@ func show_room(room: Dictionary, content: Content, cell: Vector2) -> void:
 		_ready_icon.texture = content.icon(content.resource_def(resource_id))
 	if state != "producing":
 		set_progress(-1.0)
+
+
+## Effects of the state of the room (for the tests).
+func ambience() -> RoomAmbience:
+	return _ambience
+
+
+## `true` while the ready marker beats.
+func is_pulsing() -> bool:
+	return _pulse != null and _pulse.is_running()
 
 
 ## Notes the level and width of `room` and returns `true` if they changed (not the first time).
@@ -228,8 +247,25 @@ func _fill_progress() -> void:
 	_progress_fill.size.x = (size.x - 2.0 * PADDING) * _shown_progress
 
 
+## The ready marker beats to call for a collection (not in reduced mode).
+func _show_pulse(ready_to_collect: bool) -> void:
+	var beat: bool = ready_to_collect and not Motion.reduced and not _off_screen
+	if beat == is_pulsing():
+		return
+	if not beat:
+		if _pulse != null:
+			_pulse.kill()
+		_ready_marker.scale = Vector2.ONE
+		return
+	_pulse = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	_pulse.tween_property(_ready_marker, "scale", Vector2.ONE * PULSE_SCALE, PULSE_HALF)
+	_pulse.tween_property(_ready_marker, "scale", Vector2.ONE, PULSE_HALF)
+
+
 ## Off screen, nothing is animated (docs/PERFORMANCE.md § 6).
 func _on_screen_changed(on_screen: bool) -> void:
+	_off_screen = not on_screen
+	_show_pulse(_ready_marker.visible)
 	if not on_screen:
 		_shown_progress = clampf(_progress, 0.0, 1.0)
 		_fill_progress()
@@ -296,6 +332,7 @@ func _build_ready_marker() -> void:
 	style.border_color = BORDER
 	_ready_marker.add_theme_stylebox_override("panel", style)
 	_ready_marker.size = Vector2(READY_SIZE, READY_SIZE)
+	_ready_marker.pivot_offset = _ready_marker.size / 2.0
 	_ready_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ready_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_ready_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

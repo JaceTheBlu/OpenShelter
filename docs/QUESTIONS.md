@@ -205,3 +205,10 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-060 — Effet visuel d'un type d'incident : champ du format des packs
+- Statut : open
+- Posée par : T1.43 (2026-12-31)
+- Contexte : `docs/DATA_FORMAT.md` § 6 donne à un incident `kind`, `effect` (image) et `sound`, mais rien qui dise quel effet animé l'affichage doit jouer (flammes, nuée, combat). La passe qualité ne modifie pas le format des packs. Choix provisoire : l'association est une donnée de l'affichage (`godot/effects/incident_styles.json`, par identifiant), avec un repli selon `kind` (`invader` : impacts ; `room` : fumée) pour les incidents des mods.
+- Options envisagées : A. Champ facultatif du pack (`style`, liste fermée d'effets du moteur) / B. Garder la table côté affichage.
+- Réponse :
+- Reporté dans :
