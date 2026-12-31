@@ -6,6 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::data::convert::PackContent;
+use crate::data::validate::outside;
 use crate::error::{DataError, DataErrorKind, DataWarning, DataWarningKind};
 
 /// Language that must define every key.
@@ -127,6 +128,12 @@ fn referenced_keys(contents: &[PackContent]) -> BTreeMap<String, Origin> {
         }
         for i in &content.incidents {
             add(&i.value.name_key, &i.file, "name_key");
+        }
+        for e in &content.enemies {
+            add(&e.value.name_key, &e.file, "name_key");
+        }
+        for (key, file) in outside::journal_keys(content) {
+            add(key, file, key);
         }
     }
     keys

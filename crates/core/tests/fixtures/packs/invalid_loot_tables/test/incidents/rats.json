@@ -1,0 +1,13 @@
+{
+  "id": "rats",
+  "name_key": "incident.rats.name",
+  "kind": "room",
+  "health": 80,
+  "damage_per_second": 1.5,
+  "resolve_aptitude": "vigor",
+  "spread_after_seconds": 25,
+  "blocks_production": true,
+  "min_population": 0,
+  "effect": "assets/incidents/rats.png",
+  "xp_reward": 15
+}

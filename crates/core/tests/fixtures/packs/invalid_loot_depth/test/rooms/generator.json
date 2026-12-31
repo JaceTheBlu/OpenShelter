@@ -1,0 +1,68 @@
+{
+  "id": "generator",
+  "name_key": "room.generator.name",
+  "description_key": "room.generator.description",
+  "category": "production",
+  "residents_per_module": 2,
+  "build_cost_base": 100,
+  "build_cost_step": 25,
+  "upgrade_cost": [
+    0,
+    400,
+    1200
+  ],
+  "power_per_hour": [
+    3,
+    4,
+    5
+  ],
+  "aptitude": "vigor",
+  "production": {
+    "resource": "power",
+    "output": [
+      10,
+      13,
+      16
+    ],
+    "base_cycle_seconds": [
+      30,
+      28,
+      26
+    ],
+    "aptitude_weight": 10,
+    "bonus_cells": [
+      5,
+      8,
+      12
+    ]
+  },
+  "random_incidents": [
+    {
+      "incident": "fire",
+      "weight": 1
+    }
+  ],
+  "rush_incidents": [
+    {
+      "incident": "fire",
+      "weight": 1
+    }
+  ],
+  "sprites": {
+    "1": [
+      "assets/rooms/generator_l1_w1.png",
+      "assets/rooms/generator_l1_w2.png",
+      "assets/rooms/generator_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/generator_l2_w1.png",
+      "assets/rooms/generator_l2_w2.png",
+      "assets/rooms/generator_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/generator_l3_w1.png",
+      "assets/rooms/generator_l3_w2.png",
+      "assets/rooms/generator_l3_w3.png"
+    ]
+  }
+}

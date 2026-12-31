@@ -220,6 +220,22 @@
           ],
           "default": null
         },
+        "enemies": {
+          "description": "Directory of the enemy files (phase 4).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "exploration": {
+          "description": "Exploration file (phase 4).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
         "incidents": {
           "description": "Directory of the incident files.",
           "type": [
@@ -236,8 +252,24 @@
           ],
           "default": null
         },
+        "journal": {
+          "description": "Journal file (phase 4).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
         "localization": {
           "description": "Directory of the localization files.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "loot_tables": {
+          "description": "Directory of the loot tables (phase 4).",
           "type": [
             "string",
             "null"

@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawJournal",
+  "description": "`journal.json`: the text variants of each kind of entry (localization keys).",
+  "type": "object",
+  "properties": {
+    "entries": {
+      "description": "Variants by kind.",
+      "$ref": "#/$defs/RawJournalEntries"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "entries"
+  ],
+  "$defs": {
+    "RawJournalEntries": {
+      "description": "One list of variants per kind of entry; every kind is mandatory.",
+      "type": "object",
+      "properties": {
+        "antirad_used": {
+          "description": "An anti-rad used.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "combat_fled": {
+          "description": "The enemy fled.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "combat_won": {
+          "description": "Combat won.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "departed": {
+          "description": "Departure.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fell": {
+          "description": "The explorer fell.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "found_item": {
+          "description": "An item found.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "found_plan": {
+          "description": "A plan found.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "found_resource": {
+          "description": "A resource found.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "healed": {
+          "description": "A medkit used.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recalled": {
+          "description": "Recalled.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "returned": {
+          "description": "Back at the shelter.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "departed",
+        "combat_won",
+        "combat_fled",
+        "fell",
+        "found_item",
+        "found_plan",
+        "found_resource",
+        "healed",
+        "antirad_used",
+        "recalled",
+        "returned"
+      ]
+    }
+  }
+}

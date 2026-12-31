@@ -727,7 +727,7 @@ Entrée `files.loot_tables` (dossier).
 | `entries[].weight` | int, *obligatoire* | Poids (au moins une entrée de poids non nul) |
 | `entries[].type` | enum, *obligatoire* | `nothing`, `resource` (`resource`, `amount: [min, max]`), `item` (`item`), `item_rarity` (`kind`, `rarity` ; au moins un objet correspond), `plan` (`recipe`, avec `requires_plan: true`), `table` (`table`) ; phase 5 : `resident` (`rarity`), `robot` (`robot`), `crate` (`crate`, `count`) |
 
-Validation : références existantes ; pas de cycle entre tables ; profondeur d'imbrication 4 au plus ; champs propres au `type` présents, les autres absents.
+Validation : références existantes (la recette d'une entrée `plan` a `requires_plan: true`, au moins un objet a le genre et la rareté d'une entrée `item_rarity`) ; `rolls` ≥ 1 ; au moins un poids non nul ; `amount` avec `min ≤ max` ; pas de cycle entre tables ; une chaîne de tables contenues les unes dans les autres en compte 4 au plus (Q-120) ; champs propres au `type` présents, les autres absents.
 
 ### 14.3 `exploration.json`
 
@@ -804,7 +804,9 @@ Entrée `files.journal` (fichier).
 }
 ```
 
-Toutes les clés de genre sont obligatoires, chacune avec au moins une variante. Les textes vivent dans `localization/` avec les marqueurs `{resident}`, `{enemy}`, `{item}`, `{resource}`, `{amount}`, `{hours}` ; exemple `fr` : `"journal.combat_won.1": "{resident} a mis en fuite un {enemy} sans trop de casse."`. Validation : un marqueur inconnu dans un texte est une erreur.
+Entrée dans un seul pack chargé au plus (Q-121). Toutes les clés de genre sont obligatoires, chacune avec au moins une variante. Les textes vivent dans `localization/` avec les marqueurs `{resident}`, `{enemy}`, `{item}`, `{resource}`, `{amount}`, `{hours}` ; exemple `fr` : `"journal.combat_won.1": "{resident} a mis en fuite un {enemy} sans trop de casse."`. Validation : un marqueur inconnu (ou une accolade jamais fermée) dans un texte du journal ou d'un événement est une erreur, dans toutes les langues.
+
+Validation d'`exploration.json` : `round_seconds` et `combat_max_seconds` > 0 ; `cells` avec `min ≤ max` ; au moins un poids de rencontre non nul ; `find_tables` strictement croissant à partir de 0 ; au moins un ennemi de poids non nul à `min_hours` 0 ; identifiants d'événements uniques et `journal` non vide ; `amount` entier pour `xp`.
 
 ### 14.5 `locations/<id>.json` et `quests/<id>.json`
 

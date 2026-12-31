@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "id": "other",
+  "version": "0.1.0",
+  "name_key": "pack.other.name",
+  "description_key": "pack.other.description",
+  "license": "CC0-1.0",
+  "depends_on": [
+    {
+      "id": "test",
+      "version": "0.1.0"
+    }
+  ],
+  "files": {
+    "exploration": "exploration.json",
+    "journal": "journal.json",
+    "localization": "localization/"
+  }
+}

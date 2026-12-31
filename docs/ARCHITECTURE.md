@@ -183,6 +183,8 @@ Données de la phase 2 (T2.01) : `data/raw/life.rs`, `data/convert/rarities.rs`,
 
 Données de la phase 3 (T3.01) : `data/raw/equipment.rs`, `data/convert/equipment.rs`, `data/validate/equipment.rs`, `data/defs/equipment.rs` (`ItemDef`, `RecipeDef`, `ThemeDef`, `CraftingDef`, `EquipmentRulesDef`) ; dossiers `items/`, `recipes/`, `themes/` du pack.
 
+Données de la phase 4 (T4.01) : `data/raw/outside.rs`, `data/convert/outside.rs`, `data/validate/outside.rs`, `data/defs/outside.rs` (`EnemyDef`, `LootTableDef`, `ExplorationDef`, `JournalDef`, `JournalKind`) ; dossiers `enemies/`, `loot_tables/`, fichiers `exploration.json` et `journal.json` ; le registre les expose par `enemy`, `loot_table`, `exploration`, `journal`.
+
 Inventaire (T3.02) : `model/item.rs` (`Item`, `ItemId`), `GameState::items`, `systems/inventory.rs` (`receive`, `give_back`, appelé hors de la boucle des systèmes), capacité en cache ; requêtes `inventory`, `inventory_capacity` ; événements `ItemReceived`, `ItemScrapped` ; commande de test `TestGiveItem`.
 
 Équipement (T3.03) : `Resident::weapon` et `outfit` (identifiants d'objets ; un objet rangé est un objet qu'aucun résident ni tombé ne porte), commandes `EquipItem` et `UnequipItem`. Les bonus et les dégâts sont dérivés des objets dans `Resident::gear`, jamais sauvegardés, recalculés à l'équipement et par `rebuild_cache` ; `effective_aptitude` et le combat les lisent sans le registre des objets.

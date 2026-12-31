@@ -565,7 +565,7 @@ Objectif : les résidents explorent seuls, partent en quête en équipe et rappo
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
 | T4.00 | Spécifier exploration, quêtes, combat, formats [CONCEPTION] | phase 3 | done |
-| T4.01 | Format : ennemis, tables de butin, exploration, journal | T4.00, T3.14 | todo |
+| T4.01 | Format : ennemis, tables de butin, exploration, journal | T4.00, T3.14 | done |
 | T4.02 | Format : lieux, quêtes, bureau, `max_count`, `rules` de l'extérieur | T4.01 | todo |
 | T4.03 | Tirage des tables de butin | T4.01 | todo |
 | T4.04 | Exploration : départ, tours, combat d'exploration, chute | T4.03 | todo |

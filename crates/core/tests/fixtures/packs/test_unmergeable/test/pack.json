@@ -19,7 +19,11 @@
     "rarities": "rarities.json",
     "items": "items/",
     "recipes": "recipes/",
-    "themes": "themes/"
+    "themes": "themes/",
+    "enemies": "enemies/",
+    "loot_tables": "loot_tables/",
+    "exploration": "exploration.json",
+    "journal": "journal.json"
   },
   "rules": {
     "starting_cells": 1000,

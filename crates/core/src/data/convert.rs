@@ -4,19 +4,21 @@
 //! identifiers are completed with the pack prefix. Problems are collected.
 
 use crate::data::defs::{
-    AptitudeBounds, AptitudeDef, ByLevel, IncidentDef, IncidentKind, ItemDef, LEVEL_COUNT,
-    NamePool, PackDef, PackDependency, PackVersion, RarityDef, RecipeDef, ResourceDef,
-    RoomCategory, RoomDef, ThemeDef,
+    AptitudeBounds, AptitudeDef, ByLevel, EnemyDef, ExplorationDef, IncidentDef, IncidentKind,
+    ItemDef, ItemKind, JournalDef, LEVEL_COUNT, LootTableDef, NamePool, PackDef, PackDependency,
+    PackVersion, RarityDef, RecipeDef, ResourceDef, RoomCategory, RoomDef, ThemeDef,
 };
 use crate::data::loader::{PackSource, Sourced, file_stem};
 use crate::data::raw::{
-    RawDecimal, RawIncident, RawIncidentKind, RawLocalization, RawPack, RawRoomCategory,
+    RawDecimal, RawIncident, RawIncidentKind, RawItemKind, RawLocalization, RawPack,
+    RawRoomCategory,
 };
 use crate::error::{DataError, DataErrorKind, DecimalError};
 use crate::ids::{ContentId, is_valid_pack_id};
 use crate::units::{Bp, Milli, Ms};
 
 mod equipment;
+mod outside;
 mod rarities;
 mod rooms;
 mod rules;
@@ -53,6 +55,14 @@ pub(crate) struct PackContent {
     pub recipes: Vec<Sourced<RecipeDef>>,
     /// Room themes.
     pub themes: Vec<Sourced<ThemeDef>>,
+    /// Enemies.
+    pub enemies: Vec<Sourced<EnemyDef>>,
+    /// Loot tables.
+    pub loot_tables: Vec<Sourced<LootTableDef>>,
+    /// Exploration, if the pack has the file.
+    pub exploration: Option<Sourced<ExplorationDef>>,
+    /// Journal, if the pack has the file.
+    pub journal: Option<Sourced<JournalDef>>,
     /// Texts, by language.
     pub localization: Vec<(String, Sourced<RawLocalization>)>,
 }
@@ -268,7 +278,47 @@ pub(crate) fn convert_content(
         items: equipment::convert_all(&id, &source.items, errors, equipment::item),
         recipes: equipment::convert_all(&id, &source.recipes, errors, equipment::recipe),
         themes: equipment::convert_all(&id, &source.themes, errors, equipment::theme),
+        enemies: equipment::convert_all(&id, &source.enemies, errors, outside::enemy),
+        loot_tables: equipment::convert_all(&id, &source.loot_tables, errors, outside::loot_table),
+        exploration: convert_one(
+            &id,
+            source.exploration.as_ref(),
+            errors,
+            outside::exploration,
+        ),
+        journal: convert_one(&id, source.journal.as_ref(), errors, |ctx, raw| {
+            Some(outside::journal(ctx, raw))
+        }),
         pack,
+    }
+}
+
+/// Converts the single file `file`, if the pack has it.
+fn convert_one<R, T>(
+    pack: &str,
+    file: Option<&Sourced<R>>,
+    errors: &mut Vec<DataError>,
+    convert: impl Fn(&mut Ctx<'_>, &R) -> Option<T>,
+) -> Option<Sourced<T>> {
+    let file = file?;
+    let mut ctx = Ctx {
+        pack,
+        file: &file.file,
+        errors,
+    };
+    let value = convert(&mut ctx, &file.value)?;
+    Some(Sourced {
+        file: file.file.clone(),
+        value,
+    })
+}
+
+/// Kind of the items of the definitions from the raw kind.
+pub(crate) const fn item_kind(raw: RawItemKind) -> ItemKind {
+    match raw {
+        RawItemKind::Weapon => ItemKind::Weapon,
+        RawItemKind::Outfit => ItemKind::Outfit,
+        RawItemKind::Junk => ItemKind::Junk,
     }
 }
 

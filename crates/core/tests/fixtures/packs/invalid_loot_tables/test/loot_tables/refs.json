@@ -1,0 +1,15 @@
+{
+  "id": "refs",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 1,
+      "type": "resource",
+      "resource": "scrap",
+      "amount": [
+        3,
+        2
+      ]
+    }
+  ]
+}

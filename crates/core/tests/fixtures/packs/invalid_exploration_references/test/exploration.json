@@ -1,0 +1,61 @@
+{
+  "round_seconds": 60,
+  "combat_aptitude": "luck",
+  "combat_max_seconds": 120,
+  "rad_per_round": 0.8,
+  "rad_aptitude": "vigor",
+  "rad_aptitude_weight": 8,
+  "find_aptitude": "fortune",
+  "find_aptitude_weight": 4,
+  "cells": [
+    1,
+    4
+  ],
+  "cells_aptitude": "fortune",
+  "cells_aptitude_weight": 5,
+  "encounter_weights": {
+    "quiet": 1,
+    "combat": 1,
+    "find": 1,
+    "event": 1
+  },
+  "find_tables": [
+    {
+      "min_hours": 0,
+      "table": "gone"
+    }
+  ],
+  "enemies": [
+    {
+      "enemy": "dog",
+      "weight": 1,
+      "min_hours": 0
+    },
+    {
+      "enemy": "wolf",
+      "weight": 1,
+      "min_hours": 0
+    }
+  ],
+  "events": [
+    {
+      "id": "cache",
+      "weight": 1,
+      "min_hours": 0,
+      "effects": [
+        {
+          "type": "resources",
+          "resources": {
+            "gold": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "journal": [
+        "journal.event.cache.1"
+      ]
+    }
+  ]
+}

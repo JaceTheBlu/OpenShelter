@@ -7,8 +7,9 @@ use std::collections::BTreeMap;
 
 use crate::data::convert::PackContent;
 use crate::data::defs::{
-    AptitudeBounds, AptitudeDef, IncidentDef, ItemData, ItemDef, NamePool, PackDef, RarityDef,
-    RecipeDef, ResourceDef, RoomCategory, RoomDef, RulesDef, ThemeDef,
+    AptitudeBounds, AptitudeDef, EnemyDef, ExplorationDef, IncidentDef, ItemData, ItemDef,
+    JournalDef, LootTableDef, NamePool, PackDef, RarityDef, RecipeDef, ResourceDef, RoomCategory,
+    RoomDef, RulesDef, ThemeDef,
 };
 use crate::ids::ContentId;
 
@@ -29,6 +30,10 @@ pub struct Registry {
     items: BTreeMap<ContentId, ItemDef>,
     recipes: BTreeMap<ContentId, RecipeDef>,
     themes: BTreeMap<ContentId, ThemeDef>,
+    enemies: BTreeMap<ContentId, EnemyDef>,
+    loot_tables: BTreeMap<ContentId, LootTableDef>,
+    exploration: Option<ExplorationDef>,
+    journal: Option<JournalDef>,
     texts: BTreeMap<String, BTreeMap<String, String>>,
 }
 
@@ -50,6 +55,10 @@ impl Registry {
             items: BTreeMap::new(),
             recipes: BTreeMap::new(),
             themes: BTreeMap::new(),
+            enemies: BTreeMap::new(),
+            loot_tables: BTreeMap::new(),
+            exploration: None,
+            journal: None,
             texts: BTreeMap::new(),
         };
         for content in contents {
@@ -94,6 +103,12 @@ impl Registry {
             }
         }
         self.rules.fortune_aptitude.as_mut().map(shared);
+        if let Some(exploration) = &mut self.exploration {
+            shared(&mut exploration.combat_aptitude);
+            shared(&mut exploration.rad_aptitude);
+            shared(&mut exploration.find_aptitude);
+            shared(&mut exploration.cells_aptitude);
+        }
         if let Some(progression) = &mut self.rules.progression {
             shared(&mut progression.health_aptitude);
         }
@@ -137,9 +152,55 @@ impl Registry {
         for t in content.themes {
             self.themes.insert(t.value.id.clone(), t.value);
         }
+        for e in content.enemies {
+            self.enemies.insert(e.value.id.clone(), e.value);
+        }
+        for t in content.loot_tables {
+            self.loot_tables.insert(t.value.id.clone(), t.value);
+        }
+        if let Some(file) = content.exploration {
+            self.exploration = Some(file.value);
+        }
+        if let Some(file) = content.journal {
+            self.journal = Some(file.value);
+        }
         for (language, file) in content.localization {
             self.texts.entry(language).or_default().extend(file.value);
         }
+    }
+
+    /// Enemy type `id`.
+    #[must_use]
+    pub fn enemy(&self, id: &ContentId) -> Option<&EnemyDef> {
+        self.enemies.get(id)
+    }
+
+    /// Every enemy type, by identifier.
+    pub fn enemies(&self) -> impl Iterator<Item = &EnemyDef> {
+        self.enemies.values()
+    }
+
+    /// Loot table `id`.
+    #[must_use]
+    pub fn loot_table(&self, id: &ContentId) -> Option<&LootTableDef> {
+        self.loot_tables.get(id)
+    }
+
+    /// Every loot table, by identifier.
+    pub fn loot_tables(&self) -> impl Iterator<Item = &LootTableDef> {
+        self.loot_tables.values()
+    }
+
+    /// The exploration, if a pack defines it.
+    #[must_use]
+    pub const fn exploration(&self) -> Option<&ExplorationDef> {
+        self.exploration.as_ref()
+    }
+
+    /// The journal texts, if a pack defines them.
+    #[must_use]
+    pub const fn journal(&self) -> Option<&JournalDef> {
+        self.journal.as_ref()
     }
 
     /// Loaded packs, in load order (dependencies first).

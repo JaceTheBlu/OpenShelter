@@ -1,0 +1,9 @@
+{
+  "id": "gear",
+  "name_key": "item.gear.name",
+  "description_key": "item.gear.description",
+  "kind": "junk",
+  "rarity": "rare",
+  "scrap_value": 4,
+  "icon": "assets/items/gear.png"
+}

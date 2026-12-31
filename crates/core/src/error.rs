@@ -369,6 +369,79 @@ pub enum DataErrorKind {
         /// Localization key.
         key: String,
     },
+    /// The lowest value of a range is above the highest.
+    #[error("range [{min}, {max}] has a minimum above the maximum")]
+    InvalidRange {
+        /// Lowest value.
+        min: u32,
+        /// Highest value.
+        max: u32,
+    },
+    /// A field that the type of an entry needs is absent.
+    #[error("`{field}` is needed for this type")]
+    MissingField {
+        /// Name of the field.
+        field: &'static str,
+    },
+    /// A field does not belong to the type of an entry.
+    #[error("`{field}` is not allowed for this type")]
+    UnexpectedField {
+        /// Name of the field.
+        field: &'static str,
+    },
+    /// No item has the kind and the rarity of an `item_rarity` entry.
+    #[error("no item of this kind has rarity `{rarity}`")]
+    NoMatchingItem {
+        /// Rarity asked for.
+        rarity: String,
+    },
+    /// A loot entry gives the plan of a recipe that needs none.
+    #[error("recipe `{recipe}` does not need a plan")]
+    NotAPlanRecipe {
+        /// The recipe.
+        recipe: String,
+    },
+    /// Loot tables contain each other.
+    #[error("cycle between the loot tables {}", tables.join(", "))]
+    TableCycle {
+        /// Tables of the cycle, sorted.
+        tables: Vec<String>,
+    },
+    /// Loot tables are nested too deeply.
+    #[error("loot tables are nested more than {max} deep")]
+    TableTooDeep {
+        /// Deepest nesting accepted.
+        max: u32,
+    },
+    /// The hours of the find tables do not start at 0 or do not strictly increase.
+    #[error("min_hours must start at 0 and strictly increase")]
+    InvalidHourSteps,
+    /// No enemy can be met from the first hour.
+    #[error("at least one enemy must have a positive weight at min_hours 0")]
+    NoEarlyEnemy,
+    /// A list that needs at least one value is empty.
+    #[error("must not be empty")]
+    EmptyList,
+    /// A text of the journal has a marker that the engine does not know.
+    #[error("unknown marker `{marker}` in the `{language}` text")]
+    UnknownMarker {
+        /// Marker read, with its braces.
+        marker: String,
+        /// Language of the text.
+        language: String,
+    },
+    /// Several packs have an `exploration.json`.
+    #[error("exploration is defined by several packs: {}", packs.join(", "))]
+    MultipleExploration {
+        /// Packs that define it.
+        packs: Vec<String>,
+    },
+    /// Several packs have a `journal.json`.
+    #[error("the journal is defined by several packs: {}", packs.join(", "))]
+    MultipleJournals {
+        /// Packs that define it.
+        packs: Vec<String>,
+    },
 }
 
 /// A problem that does not prevent the game from starting, reported at load time.

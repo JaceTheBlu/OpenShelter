@@ -1,0 +1,11 @@
+{
+  "id": "t_a",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 1,
+      "type": "table",
+      "table": "t_b"
+    }
+  ]
+}

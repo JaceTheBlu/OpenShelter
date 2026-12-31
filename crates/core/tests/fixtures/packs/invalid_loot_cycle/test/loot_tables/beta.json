@@ -1,0 +1,15 @@
+{
+  "id": "beta",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 1,
+      "type": "nothing"
+    },
+    {
+      "weight": 1,
+      "type": "table",
+      "table": "alpha"
+    }
+  ]
+}

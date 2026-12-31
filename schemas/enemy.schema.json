@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawEnemy",
+  "description": "`enemies/<id>.json`.",
+  "type": "object",
+  "properties": {
+    "attack_interval_seconds": {
+      "description": "Seconds between two attacks, above 0.",
+      "$ref": "#/$defs/Decimal"
+    },
+    "damage": {
+      "description": "Lowest and highest damage of an attack.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0
+      },
+      "maxItems": 2,
+      "minItems": 2
+    },
+    "health": {
+      "description": "Health points, above 0.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "id": {
+      "description": "Identifier.",
+      "type": "string"
+    },
+    "loot": {
+      "description": "Loot table drawn at the victory.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "name_key": {
+      "description": "Localization key of the name.",
+      "type": "string"
+    },
+    "sprite": {
+      "description": "Sprite, relative to the pack.",
+      "type": "string"
+    },
+    "xp_reward": {
+      "description": "Experience of the victory.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 0,
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name_key",
+    "health",
+    "damage",
+    "attack_interval_seconds",
+    "sprite"
+  ],
+  "$defs": {
+    "Decimal": {
+      "description": "Decimal number: at most 3 decimal places for a quantity, 4 for a fraction.",
+      "type": "number"
+    }
+  }
+}

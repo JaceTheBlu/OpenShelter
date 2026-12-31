@@ -1,0 +1,19 @@
+{
+  "pack.test.name": "Test pack",
+  "pack.test.description": "Small pack for the tests.",
+  "resource.power.name": "Power",
+  "resource.water.name": "Water",
+  "resource.food.name": "Food",
+  "resource.cells.name": "Cells",
+  "aptitude.vigor.name": "Vigor",
+  "aptitude.vigor.short": "VIG",
+  "aptitude.fortune.name": "Fortune",
+  "aptitude.fortune.short": "FOR",
+  "room.entrance.name": "Entrance",
+  "room.entrance.description": "Way in.",
+  "room.generator.name": "Generator",
+  "room.generator.description": "Makes power.",
+  "incident.fire.name": "Fire",
+  "enemy.dog.name": "Text",
+  "journal.event.cache.1": "Text"
+}

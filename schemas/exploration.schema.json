@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawExploration",
+  "description": "`exploration.json` (`docs/GAME_RULES.md` § 11.3).",
+  "type": "object",
+  "properties": {
+    "cells": {
+      "description": "Lowest and highest currency of a round.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0
+      },
+      "maxItems": 2,
+      "minItems": 2
+    },
+    "cells_aptitude": {
+      "description": "Aptitude of the currency.",
+      "type": "string"
+    },
+    "cells_aptitude_weight": {
+      "description": "Weight of `cells_aptitude`, percent per point.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "combat_aptitude": {
+      "description": "Aptitude of the combat.",
+      "type": "string"
+    },
+    "combat_max_seconds": {
+      "description": "Exchanges of a combat, at most.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "encounter_weights": {
+      "description": "Weights of the encounters.",
+      "$ref": "#/$defs/RawEncounterWeights"
+    },
+    "enemies": {
+      "description": "Possible enemies.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawExplorationEnemy"
+      }
+    },
+    "events": {
+      "description": "Possible events.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawExplorationEvent"
+      }
+    },
+    "find_aptitude": {
+      "description": "Aptitude of the finds.",
+      "type": "string"
+    },
+    "find_aptitude_weight": {
+      "description": "Weight of `find_aptitude`, percent per point.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "find_tables": {
+      "description": "Find tables by hours.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawFindTable"
+      }
+    },
+    "rad_aptitude": {
+      "description": "Aptitude that lowers the radiation.",
+      "type": "string"
+    },
+    "rad_aptitude_weight": {
+      "description": "Weight of `rad_aptitude`, percent per point.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "rad_per_round": {
+      "description": "Radiation of a round, in points.",
+      "$ref": "#/$defs/Decimal"
+    },
+    "round_seconds": {
+      "description": "Duration of a round, in seconds.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "round_seconds",
+    "combat_aptitude",
+    "combat_max_seconds",
+    "rad_per_round",
+    "rad_aptitude",
+    "rad_aptitude_weight",
+    "find_aptitude",
+    "find_aptitude_weight",
+    "cells",
+    "cells_aptitude",
+    "cells_aptitude_weight",
+    "encounter_weights",
+    "find_tables",
+    "enemies"
+  ],
+  "$defs": {
+    "Decimal": {
+      "description": "Decimal number: at most 3 decimal places for a quantity, 4 for a fraction.",
+      "type": "number"
+    },
+    "RawEncounterWeights": {
+      "description": "Weights of the encounters of a round.",
+      "type": "object",
+      "properties": {
+        "combat": {
+          "description": "An enemy.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "event": {
+          "description": "An event.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "find": {
+          "description": "A find.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "quiet": {
+          "description": "Nothing happens.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "quiet",
+        "combat",
+        "find",
+        "event"
+      ]
+    },
+    "RawEventEffect": {
+      "description": "An effect of an event: `resources` for resources, `amount` for the others.",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "description": "Experience (integer) or points.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resources": {
+          "description": "Lowest and highest quantity of each resource.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "maxItems": 2,
+            "minItems": 2
+          },
+          "default": null
+        },
+        "type": {
+          "description": "Type.",
+          "$ref": "#/$defs/RawEventEffectType"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ]
+    },
+    "RawEventEffectType": {
+      "description": "Type of an effect of an event.",
+      "oneOf": [
+        {
+          "description": "Resources.",
+          "type": "string",
+          "const": "resources"
+        },
+        {
+          "description": "Experience.",
+          "type": "string",
+          "const": "xp"
+        },
+        {
+          "description": "Radiation.",
+          "type": "string",
+          "const": "radiation"
+        },
+        {
+          "description": "Damage.",
+          "type": "string",
+          "const": "damage"
+        },
+        {
+          "description": "Healing.",
+          "type": "string",
+          "const": "heal"
+        }
+      ]
+    },
+    "RawExplorationEnemy": {
+      "description": "An enemy of the exploration.",
+      "type": "object",
+      "properties": {
+        "enemy": {
+          "description": "Enemy.",
+          "type": "string"
+        },
+        "min_hours": {
+          "description": "Hours outside from which it can be met.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "weight": {
+          "description": "Weight.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "enemy",
+        "weight",
+        "min_hours"
+      ]
+    },
+    "RawExplorationEvent": {
+      "description": "An event of the exploration.",
+      "type": "object",
+      "properties": {
+        "effects": {
+          "description": "Effects, applied in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RawEventEffect"
+          }
+        },
+        "id": {
+          "description": "Identifier, completed with the pack prefix.",
+          "type": "string"
+        },
+        "journal": {
+          "description": "Text variants (localization keys).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "min_hours": {
+          "description": "Hours outside from which it can happen.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "weight": {
+          "description": "Weight.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "weight",
+        "min_hours",
+        "journal"
+      ]
+    },
+    "RawFindTable": {
+      "description": "The find table used from `min_hours` on.",
+      "type": "object",
+      "properties": {
+        "min_hours": {
+          "description": "Hours outside from which the table is used.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "table": {
+          "description": "Loot table.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min_hours",
+        "table"
+      ]
+    }
+  }
+}

@@ -321,3 +321,21 @@ Format :
 - Options envisagées : (1) ferraille cachée / affichée ; (2) quantité propre / commune ; (3) sprites de tenue / aucun.
 - Réponse : Ferraille affichée ; l'entrepôt l'ajoute à sa quantité commune (+ 50 / + 75 / + 100) ; aucune tenue n'a de sprite (champ facultatif).
 - Reporté dans : `packs/base/`
+
+## Q-120 — Profondeur d'imbrication des tables de butin
+
+- Statut : open
+- Posée par : T4.01 (2026-12-31)
+- Contexte : `DATA_FORMAT.md` § 14.2 dit « profondeur d'imbrication 4 au plus » sans dire si la table de départ compte.
+- Options envisagées : (a) 4 tables au plus dans une chaîne, table de départ comprise ; (b) 4 entrées `table` successives, soit 5 tables.
+- Réponse : (a), la plus stricte (le pack `base` en compte 2).
+- Reporté dans : `DATA_FORMAT.md` § 14.2.
+
+## Q-121 — Plusieurs `journal.json`
+
+- Statut : open
+- Posée par : T4.01 (2026-12-31)
+- Contexte : `exploration.json` est limité à un pack chargé ; rien n'est dit pour `journal.json`.
+- Options envisagées : (a) un seul pack le définit ; (b) les variantes des packs s'ajoutent ; (c) le dernier pack l'emporte.
+- Réponse : (a), la plus simple et la plus stricte ; l'ajout de variantes par un mod pourra venir ensuite.
+- Reporté dans : `DATA_FORMAT.md` § 14.4.

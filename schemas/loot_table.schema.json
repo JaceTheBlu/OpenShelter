@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawLootTable",
+  "description": "`loot_tables/<id>.json`.",
+  "type": "object",
+  "properties": {
+    "entries": {
+      "description": "Weighted results.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawLootEntry"
+      }
+    },
+    "id": {
+      "description": "Identifier.",
+      "type": "string"
+    },
+    "rolls": {
+      "description": "Number of draws, at least 1.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "rolls",
+    "entries"
+  ],
+  "$defs": {
+    "RawItemKind": {
+      "description": "Kind of an item.",
+      "oneOf": [
+        {
+          "description": "Weapon.",
+          "type": "string",
+          "const": "weapon"
+        },
+        {
+          "description": "Outfit.",
+          "type": "string",
+          "const": "outfit"
+        },
+        {
+          "description": "Junk, used as an ingredient.",
+          "type": "string",
+          "const": "junk"
+        }
+      ]
+    },
+    "RawLootEntry": {
+      "description": "An entry of a loot table: the fields of its `type`, and only those.",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "description": "`resource`: lowest and highest quantity.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "item": {
+          "description": "`item`: the item type.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "kind": {
+          "description": "`item_rarity`: the kind of the item.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawItemKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rarity": {
+          "description": "`item_rarity`: the rarity of the item.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "recipe": {
+          "description": "`plan`: the recipe.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "resource": {
+          "description": "`resource`: the resource.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "table": {
+          "description": "`table`: the table.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "type": {
+          "description": "Type of the result.",
+          "$ref": "#/$defs/RawLootType"
+        },
+        "weight": {
+          "description": "Weight in the table.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "weight",
+        "type"
+      ]
+    },
+    "RawLootType": {
+      "description": "Type of an entry of a loot table.",
+      "oneOf": [
+        {
+          "description": "Nothing.",
+          "type": "string",
+          "const": "nothing"
+        },
+        {
+          "description": "A quantity of a resource.",
+          "type": "string",
+          "const": "resource"
+        },
+        {
+          "description": "An item type.",
+          "type": "string",
+          "const": "item"
+        },
+        {
+          "description": "An item drawn among those of a kind and a rarity.",
+          "type": "string",
+          "const": "item_rarity"
+        },
+        {
+          "description": "A plan of a recipe.",
+          "type": "string",
+          "const": "plan"
+        },
+        {
+          "description": "The result of another table.",
+          "type": "string",
+          "const": "table"
+        }
+      ]
+    }
+  }
+}

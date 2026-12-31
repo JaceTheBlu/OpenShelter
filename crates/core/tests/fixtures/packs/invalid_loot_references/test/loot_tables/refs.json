@@ -1,0 +1,47 @@
+{
+  "id": "refs",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 1,
+      "type": "resource",
+      "resource": "gold",
+      "amount": [
+        2,
+        3
+      ]
+    },
+    {
+      "weight": 1,
+      "type": "item",
+      "item": "sword"
+    },
+    {
+      "weight": 1,
+      "type": "item_rarity",
+      "kind": "weapon",
+      "rarity": "common"
+    },
+    {
+      "weight": 1,
+      "type": "item_rarity",
+      "kind": "weapon",
+      "rarity": "mythic"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "coverall"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "nothing"
+    },
+    {
+      "weight": 1,
+      "type": "table",
+      "table": "gone"
+    }
+  ]
+}

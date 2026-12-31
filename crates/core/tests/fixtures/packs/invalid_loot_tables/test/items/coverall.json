@@ -1,0 +1,14 @@
+{
+  "id": "coverall",
+  "name_key": "item.coverall.name",
+  "description_key": "item.coverall.description",
+  "kind": "outfit",
+  "rarity": "common",
+  "scrap_value": 4,
+  "outfit": {
+    "aptitude_bonus": {
+      "vigor": 3
+    }
+  },
+  "icon": "assets/items/coverall.png"
+}

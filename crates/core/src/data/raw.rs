@@ -11,6 +11,7 @@ use serde::{Deserialize, Deserializer};
 
 mod equipment;
 mod life;
+mod outside;
 mod rules;
 
 pub use equipment::{
@@ -18,6 +19,11 @@ pub use equipment::{
     RawRecipe, RawTheme, RawWeapon,
 };
 pub use life::{RawRarities, RawRarity, RawRecruitment, RawTraining};
+pub use outside::{
+    RawEncounterWeights, RawEnemy, RawEventEffect, RawEventEffectType, RawExploration,
+    RawExplorationEnemy, RawExplorationEvent, RawFindTable, RawJournal, RawJournalEntries,
+    RawLootEntry, RawLootTable, RawLootType,
+};
 pub use rules::{RawFamily, RawHealing, RawProgression, RawRecruitmentRules, RawRevive, RawRules};
 
 /// A decimal number kept as its JSON text (`0.15`), never read through a float.
@@ -133,6 +139,18 @@ pub struct RawPackFiles {
     /// Directory of the theme files (phase 3).
     #[serde(default)]
     pub themes: Option<String>,
+    /// Directory of the enemy files (phase 4).
+    #[serde(default)]
+    pub enemies: Option<String>,
+    /// Directory of the loot tables (phase 4).
+    #[serde(default)]
+    pub loot_tables: Option<String>,
+    /// Exploration file (phase 4).
+    #[serde(default)]
+    pub exploration: Option<String>,
+    /// Journal file (phase 4).
+    #[serde(default)]
+    pub journal: Option<String>,
 }
 
 /// `resources.json` (`docs/DATA_FORMAT.md` § 3).
@@ -432,6 +450,16 @@ pub fn schemas() -> Result<Vec<SchemaFile>, serde_json::Error> {
         ("item.schema.json", schemars::schema_for!(RawItem)),
         ("recipe.schema.json", schemars::schema_for!(RawRecipe)),
         ("theme.schema.json", schemars::schema_for!(RawTheme)),
+        ("enemy.schema.json", schemars::schema_for!(RawEnemy)),
+        (
+            "loot_table.schema.json",
+            schemars::schema_for!(RawLootTable),
+        ),
+        (
+            "exploration.schema.json",
+            schemars::schema_for!(RawExploration),
+        ),
+        ("journal.schema.json", schemars::schema_for!(RawJournal)),
         (
             "localization.schema.json",
             schemars::schema_for!(RawLocalization),
@@ -524,6 +552,10 @@ mod tests {
                 "item.schema.json",
                 "recipe.schema.json",
                 "theme.schema.json",
+                "enemy.schema.json",
+                "loot_table.schema.json",
+                "exploration.schema.json",
+                "journal.schema.json",
                 "localization.schema.json",
             ]
         );

@@ -1,0 +1,11 @@
+{
+  "id": "dog",
+  "name_key": "enemy.dog.name",
+  "health": 10,
+  "damage": [
+    1,
+    2
+  ],
+  "attack_interval_seconds": 2,
+  "sprite": "assets/enemies/dog.png"
+}

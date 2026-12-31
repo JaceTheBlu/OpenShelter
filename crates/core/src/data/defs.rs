@@ -10,10 +10,15 @@ use crate::ids::ContentId;
 use crate::units::{Bp, Milli, Ms};
 
 mod equipment;
+mod outside;
 
 pub use equipment::{
     CraftKind, CraftingDef, EquipmentRulesDef, Ingredient, ItemData, ItemDef, ItemKind, RecipeDef,
     ThemeDef,
+};
+pub use outside::{
+    EncounterWeights, EnemyDef, EventDef, EventEffect, ExplorationDef, ExplorationEnemy, FindTable,
+    JournalDef, JournalKind, LootEntry, LootKind, LootTableDef,
 };
 
 /// Number of levels of a room (GAME_RULES § 1.5).

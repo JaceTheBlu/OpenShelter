@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "departed": [
+      "journal.departed.1"
+    ],
+    "combat_won": [
+      "journal.combat_won.1"
+    ],
+    "combat_fled": [
+      "journal.combat_fled.1"
+    ],
+    "fell": [
+      "journal.fell.1"
+    ],
+    "found_item": [
+      "journal.found_item.1"
+    ],
+    "found_plan": [
+      "journal.found_plan.1"
+    ],
+    "found_resource": [
+      "journal.found_resource.1"
+    ],
+    "healed": [],
+    "antirad_used": [
+      "journal.antirad_used.1"
+    ],
+    "recalled": [
+      "journal.recalled.1"
+    ],
+    "returned": [
+      "journal.returned.1"
+    ]
+  }
+}

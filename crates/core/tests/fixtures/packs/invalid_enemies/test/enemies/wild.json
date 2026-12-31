@@ -1,0 +1,12 @@
+{
+  "id": "wild",
+  "name_key": "enemy.dog.name",
+  "health": 10,
+  "damage": [
+    3,
+    1
+  ],
+  "attack_interval_seconds": 2,
+  "sprite": "assets/enemies/dog.png",
+  "loot": "gone"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "late",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 20,
+      "type": "nothing"
+    },
+    {
+      "weight": 20,
+      "type": "table",
+      "table": "junk"
+    },
+    {
+      "weight": 4,
+      "type": "item_rarity",
+      "kind": "weapon",
+      "rarity": "rare"
+    },
+    {
+      "weight": 4,
+      "type": "plan",
+      "recipe": "blade"
+    },
+    {
+      "weight": 4,
+      "type": "item",
+      "item": "blade"
+    }
+  ]
+}

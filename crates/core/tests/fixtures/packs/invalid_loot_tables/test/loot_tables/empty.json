@@ -1,0 +1,10 @@
+{
+  "id": "empty",
+  "rolls": 0,
+  "entries": [
+    {
+      "weight": 0,
+      "type": "nothing"
+    }
+  ]
+}

@@ -6,8 +6,8 @@ use std::fs;
 use std::path::Path;
 
 use openshelter_core::data::raw::{
-    RawAptitudesFile, RawIncident, RawLocalization, RawNames, RawPack, RawRarities,
-    RawResourcesFile, RawRoom, RawRules,
+    RawAptitudesFile, RawEnemy, RawExploration, RawIncident, RawJournal, RawLocalization,
+    RawLootTable, RawNames, RawPack, RawRarities, RawResourcesFile, RawRoom, RawRules,
 };
 use serde::de::DeserializeOwned;
 
@@ -103,4 +103,17 @@ fn phase_two_rules_example_completes_the_rules_of_the_manifest() {
     assert_eq!(rules.recruitment.unwrap().radio_morale_cap, 10);
     assert_eq!(rules.healing.unwrap().medkit_heal.as_text(), "0.40");
     assert_eq!(rules.revive.unwrap().revive_cost_base, 150);
+}
+
+#[test]
+fn outside_examples_deserialize() {
+    let enemy: RawEnemy = parse("### 14.1 `enemies/<id>.json`");
+    assert_eq!(enemy.damage, [4, 8]);
+    let table: RawLootTable = parse("### 14.2 `loot_tables/<id>.json`");
+    assert_eq!((table.id.as_str(), table.entries.len()), ("explore_mid", 8));
+    let exploration: RawExploration = parse("### 14.3 `exploration.json`");
+    assert_eq!(exploration.round_seconds, 60);
+    assert_eq!(exploration.events.len(), 1);
+    let journal: RawJournal = parse("### 14.4 `journal.json`");
+    assert_eq!(journal.entries.returned.len(), 3);
 }

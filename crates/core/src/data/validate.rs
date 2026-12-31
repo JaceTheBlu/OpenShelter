@@ -16,6 +16,7 @@ use crate::model::MODULE_COLUMNS;
 mod equipment;
 mod life;
 mod localization;
+mod outside;
 
 pub(crate) use localization::REFERENCE_LANGUAGE;
 
@@ -63,6 +64,7 @@ pub(crate) fn validate(
     check_aptitude_bounds(contents, errors);
     life::check(contents, &known, errors, warnings);
     equipment::check(contents, &known, errors);
+    outside::check(contents, &known, errors);
     localization::check(contents, errors, warnings);
 }
 

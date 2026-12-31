@@ -1,0 +1,92 @@
+{
+  "round_seconds": 60,
+  "combat_aptitude": "vigor",
+  "combat_max_seconds": 120,
+  "rad_per_round": 0.8,
+  "rad_aptitude": "stamina",
+  "rad_aptitude_weight": 8,
+  "find_aptitude": "acuity",
+  "find_aptitude_weight": 4,
+  "cells": [
+    1,
+    4
+  ],
+  "cells_aptitude": "fortune",
+  "cells_aptitude_weight": 5,
+  "encounter_weights": {
+    "quiet": 45,
+    "combat": 25,
+    "find": 22,
+    "event": 8
+  },
+  "find_tables": [
+    {
+      "min_hours": 0,
+      "table": "early"
+    },
+    {
+      "min_hours": 4,
+      "table": "late"
+    }
+  ],
+  "enemies": [
+    {
+      "enemy": "dog",
+      "weight": 30,
+      "min_hours": 0
+    },
+    {
+      "enemy": "brute",
+      "weight": 10,
+      "min_hours": 2
+    }
+  ],
+  "events": [
+    {
+      "id": "cache",
+      "weight": 30,
+      "min_hours": 0,
+      "effects": [
+        {
+          "type": "resources",
+          "resources": {
+            "cells": [
+              10,
+              30
+            ]
+          }
+        },
+        {
+          "type": "xp",
+          "amount": 20
+        }
+      ],
+      "journal": [
+        "journal.event.cache.1",
+        "journal.event.cache.2"
+      ]
+    },
+    {
+      "id": "storm",
+      "weight": 10,
+      "min_hours": 1,
+      "effects": [
+        {
+          "type": "radiation",
+          "amount": 5
+        },
+        {
+          "type": "damage",
+          "amount": 8
+        },
+        {
+          "type": "heal",
+          "amount": 1.5
+        }
+      ],
+      "journal": [
+        "journal.event.storm.1"
+      ]
+    }
+  ]
+}

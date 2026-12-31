@@ -1,0 +1,16 @@
+{
+  "id": "junk",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 1,
+      "type": "item",
+      "item": "wire"
+    },
+    {
+      "weight": 1,
+      "type": "item",
+      "item": "gear"
+    }
+  ]
+}
