@@ -56,6 +56,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Mode construction séparé : le bouton « Construire » ouvre un tiroir avec les salles par catégorie (coût, aptitude, déblocage), puis les emplacements valides avec une barre « Autre salle » / « Annuler » ; Échap ou retour quitte le mode ; HUD réduit aux ressources, à la population et aux boutons Construire, Résidents et Menu (T1.33).
 - Clic ou toucher sur une salle : la caméra centre et zoome la salle à côté de son panneau (animation courte), puis revient à la vue d'avant à la fermeture du panneau (T1.34).
 
+### Corrigé
+- Android : le bouton retour ferme l'écran du dessus ou ouvre la pause au lieu de quitter le jeu (T1.45).
+
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).
 - Pack `base` de la phase 1 (`packs/base/`) : manifeste et `rules`, 4 ressources, 7 aptitudes, 6 salles et 3 incidents selon `docs/GAME_RULES.md` § 5 et § 6, noms (58 prénoms par liste, 105 noms de famille), localisation fr/en, sprites placeholders (T0.10).
@@ -74,6 +77,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Animations de l'interface : transitions d'écrans, chantier à la construction et à l'amélioration, résidents animés (marche, travail, réaction au lâcher), compteurs de ressources et chiffres flottants à la collecte (T1.42).
 - Effets visuels : particules d'incendie et de fumée, rats, impacts des pillards, étincelles sans énergie, scintillement de collecte, salle prête qui bat, alerte de pénurie encadrée (T1.43).
 - Sons et musique d'ambiance originaux, générés par `tools/make_sounds.py`, joués par l'autoload `Audio` (T1.44).
+- Écran titre, écran des crédits et retour à l'écran titre depuis le menu pause ; confirmation avant de remplacer un abri (T1.45).
 
 ### Modifié
 - `openshelter-cli forbidden` ignore aussi `godot/android/` (modèle de build Android de Godot et sortie de Gradle) et `build/` (exports) (T1.28).

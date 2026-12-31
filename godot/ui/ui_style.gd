@@ -19,6 +19,7 @@ const MARGIN: int = 14
 
 ## Theme type variations (`UiTheme`).
 const TITLE: StringName = &"TitleLabel"
+const HERO: StringName = &"HeroLabel"
 const MUTED: StringName = &"MutedLabel"
 const PILL: StringName = &"PillLabel"
 const PRIMARY: StringName = &"PrimaryButton"

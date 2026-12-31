@@ -10,6 +10,9 @@ signal screen_closed(screen: Control)
 ## The "back" action was used with no screen open.
 signal back_on_empty
 
+## Meta of a screen that "back" does not close (the title screen): back leaves the application
+## there, as expected on Android.
+const STICKY: StringName = &"sticky"
 const DIM: Color = Color(0.02, 0.03, 0.06, 0.62)
 ## Scale of a screen when it starts to open.
 const OPEN_SCALE: float = 0.96
@@ -113,7 +116,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
+	_back()
+
+
+## The back button of Android (`application/config/quit_on_go_back` is off).
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if top() != null and top().has_meta(STICKY):
+		get_tree().quit()
+	else:
+		_back()
+
+
+func _back() -> void:
 	if _stack.is_empty():
 		back_on_empty.emit()
-	else:
+	elif not top().has_meta(STICKY):
 		close_top()

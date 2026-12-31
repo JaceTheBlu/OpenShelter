@@ -8,6 +8,7 @@ extends RefCounted
 
 const FONT_SIZE: int = 19
 const TITLE_SIZE: int = 26
+const HERO_SIZE: int = 68
 const RADIUS: int = 10
 
 
@@ -67,7 +68,7 @@ static func _panels(theme: Theme) -> void:
 
 static func _labels(theme: Theme, text_scale: float) -> void:
 	theme.set_color("font_color", "Label", UiStyle.TEXT)
-	for variation: StringName in [UiStyle.TITLE, UiStyle.MUTED, UiStyle.PILL]:
+	for variation: StringName in [UiStyle.TITLE, UiStyle.HERO, UiStyle.MUTED, UiStyle.PILL]:
 		theme.set_type_variation(variation, "Label")
 	var bold: FontVariation = FontVariation.new()
 	bold.base_font = ThemeDB.fallback_font
@@ -75,6 +76,11 @@ static func _labels(theme: Theme, text_scale: float) -> void:
 	theme.set_font("font", UiStyle.TITLE, bold)
 	theme.set_font_size("font_size", UiStyle.TITLE, roundi(TITLE_SIZE * text_scale))
 	theme.set_color("font_color", UiStyle.TITLE, UiStyle.ACCENT)
+	theme.set_font("font", UiStyle.HERO, bold)
+	theme.set_font_size("font_size", UiStyle.HERO, roundi(HERO_SIZE * text_scale))
+	theme.set_color("font_color", UiStyle.HERO, UiStyle.ACCENT)
+	theme.set_color("font_outline_color", UiStyle.HERO, UiStyle.DARK_TEXT)
+	theme.set_constant("outline_size", UiStyle.HERO, 14)
 	theme.set_color("font_color", UiStyle.MUTED, UiStyle.TEXT_MUTED)
 	var pill: StyleBoxFlat = _box(UiStyle.PANEL_COLOR, UiStyle.PANEL_BORDER, 14, 8)
 	theme.set_stylebox("normal", UiStyle.PILL, _shadow(pill, 4))

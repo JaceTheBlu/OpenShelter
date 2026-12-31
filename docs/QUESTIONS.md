@@ -177,6 +177,7 @@ Format :
   5. Une ressource limitée est en alerte (rouge, clignotante) quand son stock est à 0 ; aucune alerte avant (pas de seuil « bas »).
   6. Notifications montrées : incident (début, extension, entrée des pillards, fin), porte détruite, mort, déblocage, stockage plein, salle privée d'énergie ; un message encore affiché n'est pas répété ; chacun s'efface après 4 s.
   7. Le glisser-déposer d'un résident commence après 12 px de déplacement sur lui (seuil commun avec le déplacement de la caméra) ; lâché hors d'une salle ou sur sa salle, il ne se passe rien.
+  8. Depuis T1.45 : la sauvegarde est chargée par « Continuer » (et non au lancement) ; « Nouvelle partie » la remplace après confirmation (l'ancienne reste en copie de secours `.bak`) ; retourner à l'écran titre sauvegarde d'abord.
 - Options envisagées : confirmer, ou fixer d'autres valeurs (seuil du rapport, pause de la simulation, seuil d'alerte des ressources, plusieurs emplacements de sauvegarde).
 - Réponse :
 - Reporté dans :
