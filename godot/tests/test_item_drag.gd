@@ -90,6 +90,8 @@ func test_dropping_on_the_sheet_equips_its_resident() -> void:
 	drag.move(at)
 	assert_eq(drag.target(), 5)
 	assert_string_contains(drag.preview_text(), "Vigor 3 → 6")
+	await wait_process_frames(2)
+	assert_lt(drag.card_height(), 150.0)
 	drag.release(at)
 	_main._process(0.0)
 	var owner: int = _item(14).get("equipped_by")

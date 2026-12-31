@@ -356,7 +356,7 @@ Retours d'usage après la phase 3. Mêmes critères communs que la passe qualit�
 | T1.52 | Icônes des recettes de thèmes | T3.12 | done |
 | T1.53 | Lisibilité de l'atelier | T3.12 | done |
 | T1.54 | Glisser-déposer d'un objet sur un résident | T1.50 | done |
-| T1.55 | Passe anglais sur tous les écrans | T1.54 | todo |
+| T1.55 | Passe anglais sur tous les écrans | T1.54 | done |
 | T1.56 | Passe tactile et petit écran, 30 images/s à l'inactivité | T1.55 | todo |
 
 - **T1.50 — Inventaire.** Les objets de même définition forment une carte « ×N » dont les actions portent sur un exemplaire ; seules les cartes qui changent sont reconstruites ; au-delà de 50 cartes, les suivantes sont construites à l'approche de la fin de la liste ; mesure sur l'abri de référence (388 objets) : ouverture et mise à jour en moins de 16 ms.

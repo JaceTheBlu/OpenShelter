@@ -41,6 +41,9 @@ func _init() -> void:
 	column.add_child(_name)
 	column.add_child(_detail)
 	_detail.add_theme_color_override("font_color", UiStyle.ACCENT)
+	# Wrapped texts need a width, else the card grows tall.
+	for label: Label in [_name, _detail]:
+		label.custom_minimum_size.x = 340
 	_card.add_child(column)
 	add_child(_card)
 	_ghost.hide()
@@ -95,6 +98,11 @@ func is_dragging() -> bool:
 ## Resident that a release would equip, or `-1` (for the tests).
 func target() -> int:
 	return _target
+
+
+## Height of the card of the gain (for the tests).
+func card_height() -> float:
+	return _card.size.y
 
 
 ## Text of the card of the gain, `""` when hidden (for the tests).
