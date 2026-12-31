@@ -326,7 +326,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 |---|---|---|---|
 | T2.00 | Spécifier les règles de la phase 2 (`GAME_RULES.md` § 9) [CONCEPTION] | phase 1 | done |
 | T2.01 | Format des données de la phase 2 (`rarities.json`, `training`, `recruitment`, objets de `rules`) | T2.00, T1.29 | done |
-| T2.02 | Expérience, niveaux, santé par niveau | T2.01 | todo |
+| T2.02 | Expérience, niveaux, santé par niveau | T2.01 | done |
 | T2.03 | Rareté et génération selon la source | T2.01 | todo |
 | T2.04 | Salles d'entraînement | T2.02 | todo |
 | T2.05 | Étapes de la vie, parenté, rapprochement et lien | T2.03 | todo |
@@ -352,6 +352,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.02 — Expérience, niveaux, santé par niveau
 - **Fichiers :** `systems/progression.rs` (nouveau, `grant_xp`, `xp_threshold`), `model/resident.rs` (`health_gained`, `max_health`), `systems/health.rs`, `commands/collect.rs`, `commands/rush.rs`, `systems/combat.rs`, `offline.rs`, `queries/display.rs` + tests.
 - **Acceptation :** `GAME_RULES.md` § 9.1 ; tests de `seuil(2)`, `seuil(3)`, `seuil(10)`, `seuil(50)` du § 9.1 ; plusieurs niveaux en un gain ; rien au niveau maximal ni pour un enfant (l'étape existe à partir de T2.05 : le test est ajouté par T2.05) ; gain de santé avec l'endurance effective du moment (calcul à la main en milli-points) et soin complet ; toutes les lectures de `base_max_health` comme plafond passent par `Resident::max_health` ; l'expérience hors ligne passe par `grant_xp` ; événement `ResidentLeveledUp` ; requête `xp_progress(resident)` (seuils du niveau courant et du suivant) ; sans `rules.progression`, comportement de la phase 1 (test).
+- **Réalisé :** `systems::progression::grant_xp` (et `grant_room_xp`) remplace `GameState::give_xp` chez tous les appelants, hors ligne compris ; `Resident::health_gained` et `max_health` ; événement `ResidentLeveledUp` ; requête `xp_progress`. Le champ ajouté n'est pas écrit tant qu'il vaut 0 (Q-070).
 
 ### T2.03 — Rareté et génération selon la source
 - **Fichiers :** `systems/resident_factory.rs` (`arrive`, `ArrivalSource`), `model/resident.rs` (`rarity`) + tests.

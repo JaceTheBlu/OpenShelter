@@ -63,6 +63,7 @@ pub(crate) fn create(state: &mut GameState, registry: &Registry, rng: &mut SimRn
         health: registry.rules().base_max_health,
         radiation: Milli::ZERO,
         room: None,
+        health_gained: Milli::ZERO,
     };
     state.add_resident(resident);
     id

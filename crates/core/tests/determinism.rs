@@ -164,6 +164,20 @@ fn other_commands_give_another_hash() {
 }
 
 #[test]
+fn levels_gained_are_deterministic() {
+    // Collections every 40 s for one hour: resident 4 reaches several levels.
+    let mut commands = vec![
+        (Ms::ZERO, build("test:generator", 4, 0)),
+        (Ms::from_seconds(1), assign(4, Some(9))),
+    ];
+    commands.extend((1..90).map(|n| (Ms::from_seconds(40 * n), collect(9))));
+    let a = run(42, &commands, Ms::from_millis(100));
+    let b = run(42, &commands, Ms::from_millis(100));
+    assert!(a.state().resident(ResidentId(4)).unwrap().level() > 1);
+    assert_eq!(a.state().hash(), b.state().hash());
+}
+
+#[test]
 fn offline_progression_is_deterministic() {
     let frame = Ms::from_millis(16);
     let mut a = run(42, &scenario(), frame);

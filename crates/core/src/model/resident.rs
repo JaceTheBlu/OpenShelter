@@ -43,6 +43,16 @@ pub struct Resident {
     pub(crate) radiation: Milli,
     /// Room the resident works in; `None`: waiting in the entrance (GAME_RULES § 3.3).
     pub(crate) room: Option<RoomId>,
+    /// Maximum health gained by the levels, in milli-points (GAME_RULES § 9.1).
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub(crate) health_gained: Milli,
+}
+
+/// True for the default value of a field added after phase 1: such a field is not written,
+/// so that a game without it keeps the same save and hash (`save_version` 2 comes with
+/// T2.13).
+fn is_default<T: Default + PartialEq>(value: &T) -> bool {
+    *value == T::default()
 }
 
 /// Base value of each aptitude of a resident, sorted by identifier, at most one per
@@ -181,6 +191,19 @@ impl Resident {
     #[must_use]
     pub const fn xp(&self) -> u32 {
         self.xp
+    }
+
+    /// Maximum health gained by the levels, in milli-points.
+    #[must_use]
+    pub const fn health_gained(&self) -> Milli {
+        self.health_gained
+    }
+
+    /// Maximum health (GAME_RULES § 9.1): `base_max_health` of the rules plus the gains of
+    /// the levels.
+    #[must_use]
+    pub fn max_health(&self, base_max_health: Milli) -> Milli {
+        base_max_health + self.health_gained
     }
 
     /// Base value of `aptitude` (0 if the resident has none for it).

@@ -11,7 +11,7 @@ use crate::events::SimEvent;
 use crate::ids::RoomId;
 use crate::model::Incident;
 use crate::state::GameState;
-use crate::systems::{TickContext, health, raids};
+use crate::systems::{TickContext, health, progression, raids};
 use crate::units::Milli;
 
 /// Damage per second of a resident without aptitude nor weapon: 1 (GAME_RULES § 6.2).
@@ -57,7 +57,7 @@ fn fight(ctx: &mut TickContext<'_>, room: RoomId) {
     incident.health -= dealt;
     if incident.health <= Milli::ZERO {
         ctx.state.incidents.remove(&room);
-        ctx.state.give_xp(room, def.xp_reward);
+        progression::grant_room_xp(ctx.state, registry, ctx.events, room, def.xp_reward);
         let incident = def.id.clone();
         ctx.events
             .push(SimEvent::IncidentResolved { room, incident });

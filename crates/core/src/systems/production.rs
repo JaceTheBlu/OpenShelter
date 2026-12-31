@@ -11,7 +11,7 @@ use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::{Resident, Room, RoomState};
 use crate::state::GameState;
-use crate::systems::TickContext;
+use crate::systems::{TickContext, progression};
 use crate::units::{Bp, Ms};
 
 /// Percentage base of the cycle formula (`× 100 / (100 + …)`, GAME_RULES § 4.1).
@@ -100,7 +100,7 @@ fn collect_offline(
             let total = pending.entry(room).or_insert(0);
             *total = total.saturating_add(xp);
         }
-        None => ctx.state.give_xp(room, xp),
+        None => progression::grant_room_xp(ctx.state, ctx.registry, ctx.events, room, xp),
     }
 }
 

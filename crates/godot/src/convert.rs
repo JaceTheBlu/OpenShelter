@@ -458,6 +458,13 @@ mod tests {
                 json!({"type": "room_unlocked", "def": "test:storage"}),
             ),
             (
+                SimEvent::ResidentLeveledUp {
+                    resident: ResidentId(3),
+                    level: 2,
+                },
+                json!({"type": "resident_leveled_up", "resident": 3, "level": 2}),
+            ),
+            (
                 SimEvent::ResidentDied {
                     resident: ResidentId(3),
                 },
@@ -497,7 +504,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 23;
+    const EVENT_TYPES: usize = 24;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -520,6 +527,7 @@ mod tests {
             SimEvent::RaidersMoved { .. } => "raiders_moved",
             SimEvent::CurrencyStolen { .. } => "currency_stolen",
             SimEvent::RoomUnlocked { .. } => "room_unlocked",
+            SimEvent::ResidentLeveledUp { .. } => "resident_leveled_up",
             SimEvent::ResidentDied { .. } => "resident_died",
             SimEvent::RoomDisabled { .. } => "room_disabled",
             SimEvent::RoomEnabled { .. } => "room_enabled",

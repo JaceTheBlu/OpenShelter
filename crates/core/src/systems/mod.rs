@@ -21,6 +21,7 @@ pub(crate) mod health;
 pub(crate) mod incidents;
 pub(crate) mod morale;
 pub(crate) mod production;
+pub(crate) mod progression;
 pub(crate) mod raids;
 pub(crate) mod resident_factory;
 mod storage;

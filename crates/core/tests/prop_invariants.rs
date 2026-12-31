@@ -84,9 +84,10 @@ fn command() -> impl Strategy<Value = Command> {
 }
 
 /// No stock below 0 nor above its capacity; each resident in at most one room, listed by it;
-/// radiation at most `max_health`, health between 0 and `max_health − radiation`; each
+/// radiation at most `max_health`, health between 0 and `max_health − radiation`, level within the
+/// progression; each
 /// incident in an existing room, with health left; raiders have been in their room.
-fn check_invariants(state: &GameState, max_health: Milli) -> Result<(), TestCaseError> {
+fn check_invariants(state: &GameState, base_max_health: Milli) -> Result<(), TestCaseError> {
     for (resource, stock) in state.stocks() {
         prop_assert!(stock >= Milli::ZERO, "{resource} is negative: {stock:?}");
         if let Some(capacity) = state.storage_capacity(resource) {
@@ -101,6 +102,8 @@ fn check_invariants(state: &GameState, max_health: Milli) -> Result<(), TestCase
             .collect();
         let expected: Vec<RoomId> = resident.room().into_iter().collect();
         prop_assert_eq!(listed, expected);
+        let max_health = resident.max_health(base_max_health);
+        prop_assert!((1..=50).contains(&resident.level()));
         prop_assert!(resident.radiation() <= max_health);
         prop_assert!(resident.health() >= Milli::ZERO);
         prop_assert!(resident.health() <= max_health - resident.radiation());
@@ -128,16 +131,16 @@ proptest! {
         steps in proptest::collection::vec((command(), 100..MAX_WAIT_MS), COMMANDS),
     ) {
         let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed).unwrap();
-        let max_health = sim.registry().rules().base_max_health;
+        let base_max_health = sim.registry().rules().base_max_health;
         for (command, wait) in steps {
             let _ = sim.apply(command);
             sim.advance(Ms::from_millis(wait));
             sim.drain_events();
-            check_invariants(sim.state(), max_health)?;
+            check_invariants(sim.state(), base_max_health)?;
         }
         let rest = DURATION.checked_sub(sim.state().time()).unwrap_or(Ms::ZERO);
         sim.advance(rest);
-        check_invariants(sim.state(), max_health)?;
+        check_invariants(sim.state(), base_max_health)?;
     }
 }
 
@@ -196,10 +199,10 @@ proptest! {
             sim.advance(Ms::from_millis(wait));
         }
         let before: Vec<_> = sim.state().incidents().map(|(room, _)| room).collect();
-        let max_health = sim.registry().rules().base_max_health;
+        let base_max_health = sim.registry().rules().base_max_health;
         let report = sim.catch_up(Ms::from_millis(away));
         prop_assert!(report.duration <= sim.registry().rules().max_offline);
-        check_invariants(sim.state(), max_health)?;
+        check_invariants(sim.state(), base_max_health)?;
         // Incidents are frozen: no new one, none removed except with its room.
         for (room, _) in sim.state().incidents() {
             prop_assert!(before.contains(&room));

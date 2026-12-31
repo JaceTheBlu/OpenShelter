@@ -56,6 +56,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Mode construction séparé : le bouton « Construire » ouvre un tiroir avec les salles par catégorie (coût, aptitude, déblocage), puis les emplacements valides avec une barre « Autre salle » / « Annuler » ; Échap ou retour quitte le mode ; HUD réduit aux ressources, à la population et aux boutons Construire, Résidents et Menu (T1.33).
 - Clic ou toucher sur une salle : la caméra centre et zoome la salle à côté de son panneau (animation courte), puis revient à la vue d'avant à la fermeture du panneau (T1.34).
 - Format des données de la phase 2 : `rarities.json`, champs de salle `training` et `recruitment`, objets `progression`, `family`, `recruitment`, `healing` et `revive` de `rules`, tous facultatifs, avec leurs règles de validation (T2.01).
+- Expérience et niveaux : chaque niveau augmente la santé maximale selon l'endurance et soigne le résident ; événement `resident_leveled_up`, requête `xp_progress` (T2.02).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).

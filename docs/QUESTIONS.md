@@ -205,3 +205,12 @@ Format :
 - Réponse :
 - Reporté dans :
 
+## Q-070 — Champs d'état de la phase 2 avant `save_version` 2
+
+- Statut : open
+- Posée par : T2.02 (2026-12-31)
+- Contexte : T2.02 à T2.06 ajoutent des champs à l'état, alors que `save_version` 2 et la migration n'arrivent qu'avec T2.13.
+- Options envisagées : écrire tous les champs tout de suite (les sauvegardes et les empreintes de phase 1 changent) ; ne pas écrire un champ tant qu'il a sa valeur par défaut.
+- Réponse : la deuxième (la plus stricte) : `#[serde(default, skip_serializing_if = …)]`. Une sauvegarde de phase 1 se recharge et une nouvelle partie garde la même empreinte. T2.13 fixe le format définitif.
+- Reporté dans : ARCHITECTURE § 3.11
+

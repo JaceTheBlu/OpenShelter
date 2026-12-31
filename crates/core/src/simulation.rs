@@ -88,7 +88,14 @@ impl Simulation {
             self.events.clear();
         }
         for (room, xp) in offline_xp {
-            self.state.give_xp(room, xp);
+            // The level events go to `self.events`, dropped just below.
+            systems::progression::grant_room_xp(
+                &mut self.state,
+                &self.registry,
+                &mut self.events,
+                room,
+                xp,
+            );
         }
         self.accumulator += remaining;
         self.events = pending;

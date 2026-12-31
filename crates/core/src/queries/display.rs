@@ -239,6 +239,40 @@ pub fn resident_max_health(
     ))
 }
 
+/// Experience of a resident toward its next level (GAME_RULES § 9.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct XpProgress {
+    /// Current level.
+    pub level: u8,
+    /// Total experience.
+    pub xp: u32,
+    /// Total experience of the current level.
+    pub current: u32,
+    /// Total experience of the next level; `None` at the highest one.
+    pub next: Option<u32>,
+}
+
+/// Experience of `resident` and the thresholds of its level. `None` for an unknown resident
+/// or without `rules.progression`.
+#[must_use]
+pub fn xp_progress(
+    state: &GameState,
+    registry: &Registry,
+    resident: ResidentId,
+) -> Option<XpProgress> {
+    let person = state.resident(resident)?;
+    let progression = registry.rules().progression.as_ref()?;
+    let level = person.level();
+    Some(XpProgress {
+        level,
+        xp: person.xp(),
+        current: progression.threshold(level)?,
+        next: level
+            .checked_add(1)
+            .and_then(|next| progression.threshold(next)),
+    })
+}
+
 /// Health of the incident of `room` when it started (GAME_RULES § 6.2): `health × modules`
 /// of its room, or of the entrance for raiders (their health is kept from room to room,
 /// § 6.3). `None` if `room` has no incident.

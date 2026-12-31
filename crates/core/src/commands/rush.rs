@@ -8,7 +8,7 @@ use crate::ids::RoomId;
 use crate::model::{IncidentOrigin, RoomState};
 use crate::queries;
 use crate::state::GameState;
-use crate::systems::{TickContext, incidents};
+use crate::systems::{TickContext, incidents, progression};
 
 /// Checks, in this order: the room exists, its type can be rushed (production and a
 /// non-empty `rush_incidents` table), no incident is in progress in it, a cycle is in
@@ -66,7 +66,8 @@ fn succeed(ctx: &mut TickContext<'_>, room: RoomId) {
     instance.state = RoomState::Ready;
     let cells = ctx.registry.rules().rush_success_cells * i64::from(instance.level);
     ctx.state.earn(ctx.registry, cells);
-    ctx.state.give_xp(room, ctx.registry.rules().xp_per_rush);
+    let xp = ctx.registry.rules().xp_per_rush;
+    progression::grant_room_xp(ctx.state, ctx.registry, ctx.events, room, xp);
     ctx.events.push(SimEvent::RushSucceeded { room, cells });
     ctx.events.push(SimEvent::RoomReady { room });
 }

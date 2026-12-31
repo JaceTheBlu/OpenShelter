@@ -87,7 +87,7 @@ pub(crate) fn remove_dead(ctx: &mut TickContext<'_>) {
 /// room without incident): radiation up to the maximum health, then health bounded between
 /// 0 and the effective maximum (`max_health − radiation`).
 fn apply(registry: &Registry, resident: &mut Resident, changes: &Changes, regenerates: bool) {
-    let max_health = max_health(registry);
+    let max_health = resident.max_health(registry.rules().base_max_health);
     resident.radiation = (resident.radiation + changes.radiation).min(max_health);
     let mut health = resident.health - changes.starvation;
     if regenerates {
@@ -99,13 +99,8 @@ fn apply(registry: &Registry, resident: &mut Resident, changes: &Changes, regene
 /// Effective maximum health of `resident` (GAME_RULES § 3.5): `max_health − radiation`,
 /// at least 0.
 pub(crate) fn effective_max_health(registry: &Registry, resident: &Resident) -> Milli {
-    (max_health(registry) - resident.radiation).max(Milli::ZERO)
-}
-
-/// Maximum health of a resident (GAME_RULES § 3.5): `base_max_health` in phase 1 (the gains
-/// per level arrive with phase 2).
-fn max_health(registry: &Registry) -> Milli {
-    registry.rules().base_max_health
+    let max_health = resident.max_health(registry.rules().base_max_health);
+    (max_health - resident.radiation).max(Milli::ZERO)
 }
 
 #[cfg(test)]

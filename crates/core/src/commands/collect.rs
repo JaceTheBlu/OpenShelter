@@ -8,8 +8,8 @@ use crate::ids::{ContentId, RoomId};
 use crate::model::{Room, RoomState};
 use crate::queries;
 use crate::state::GameState;
-use crate::systems::TickContext;
 use crate::systems::production;
+use crate::systems::{TickContext, progression};
 use crate::units::{Bp, Milli, Ms};
 
 /// Chance of bonus currency per point of average fortune: 1 % (GAME_RULES § 4.3).
@@ -51,7 +51,13 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, room: RoomId) {
     };
     let chance = bonus_chance(ctx.state, registry, room);
     take_output(ctx, room, &output, 1, chance);
-    ctx.state.give_xp(room, registry.rules().xp_per_collect);
+    progression::grant_room_xp(
+        ctx.state,
+        registry,
+        ctx.events,
+        room,
+        registry.rules().xp_per_collect,
+    );
     restart(ctx, room);
 }
 

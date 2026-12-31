@@ -149,6 +149,13 @@ pub enum SimEvent {
         /// Room type.
         def: crate::ids::ContentId,
     },
+    /// `resident` reached `level` and was healed (GAME_RULES § 9.1).
+    ResidentLeveledUp {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+        /// Its new level.
+        level: u8,
+    },
     /// `resident` died and left the shelter (GAME_RULES § 3.5; revival arrives in phase 2).
     ResidentDied {
         /// The resident, which no longer exists.

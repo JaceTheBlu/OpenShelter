@@ -344,18 +344,6 @@ impl GameState {
         }
     }
 
-    /// Gives `xp` experience points to each resident of `room`.
-    pub(crate) fn give_xp(&mut self, room: RoomId, xp: u32) {
-        let Some(instance) = self.rooms.get(&room) else {
-            return;
-        };
-        for id in &instance.residents {
-            if let Some(resident) = self.residents.get_mut(id) {
-                resident.xp = resident.xp.saturating_add(xp);
-            }
-        }
-    }
-
     /// Adds `amount` to the currency.
     pub(crate) fn earn(&mut self, registry: &Registry, amount: Milli) {
         self.add_stock(&registry.rules().currency, amount);
