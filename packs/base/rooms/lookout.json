@@ -1,0 +1,55 @@
+{
+  "id": "lookout",
+  "name_key": "room.lookout.name",
+  "description_key": "room.lookout.description",
+  "category": "training",
+  "unlock_population": 20,
+  "residents_per_module": 2,
+  "build_cost_base": 400,
+  "build_cost_step": 75,
+  "upgrade_cost": [
+    0,
+    800,
+    2400
+  ],
+  "power_per_hour": [
+    3,
+    4,
+    5
+  ],
+  "aptitude": "acuity",
+  "training": {
+    "seconds_per_point": [
+      600,
+      520,
+      450
+    ]
+  },
+  "random_incidents": [
+    {
+      "incident": "fire",
+      "weight": 1
+    },
+    {
+      "incident": "rats",
+      "weight": 3
+    }
+  ],
+  "sprites": {
+    "1": [
+      "assets/rooms/lookout_l1_w1.png",
+      "assets/rooms/lookout_l1_w2.png",
+      "assets/rooms/lookout_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/lookout_l2_w1.png",
+      "assets/rooms/lookout_l2_w2.png",
+      "assets/rooms/lookout_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/lookout_l3_w1.png",
+      "assets/rooms/lookout_l3_w2.png",
+      "assets/rooms/lookout_l3_w3.png"
+    ]
+  }
+}

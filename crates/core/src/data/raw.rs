@@ -290,6 +290,10 @@ pub struct RawStorageBonus {
     pub resources: Vec<String>,
     /// Capacity added per module, per level.
     pub amount: Vec<u32>,
+    /// Resources whose capacity grows by amounts of their own: resource to capacity added
+    /// per module, per level. Added to `amount` for a resource also listed in `resources`.
+    #[serde(default)]
+    pub extra_amounts: BTreeMap<String, Vec<u32>>,
 }
 
 /// An entry of a weighted incident table.

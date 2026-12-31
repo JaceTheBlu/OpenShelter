@@ -426,6 +426,8 @@ pub struct StorageBonusDef {
     pub resources: Vec<ContentId>,
     /// Capacity added per module.
     pub amount: ByLevel<Milli>,
+    /// Resources with amounts of their own, added per module.
+    pub extra_amounts: BTreeMap<ContentId, ByLevel<Milli>>,
 }
 
 /// An entry of a weighted incident table.

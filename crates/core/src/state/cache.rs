@@ -19,7 +19,7 @@ pub(crate) struct Cache {
     /// `population_bonus(level) × modules` of each housing room.
     pub population_capacity: u32,
     /// Storage capacity of each limited resource (GAME_RULES § 2.2): `base_capacity` plus
-    /// `storage_bonus.amount(level) × modules` of each room that stores it. A resource
+    /// `storage_bonus` amount of its level `× modules` of each room that stores it. A resource
     /// absent from the map is unlimited.
     pub storage_capacity: BTreeMap<ContentId, Milli>,
     /// Distance of each room to the nearest room producing power, in cells walked
@@ -111,10 +111,14 @@ impl GameState {
             let Some(amount) = bonus.amount.get(room.level) else {
                 continue;
             };
-            let added = *amount * i64::from(room.modules);
-            for resource in &bonus.resources {
+            let common = bonus.resources.iter().map(|resource| (resource, amount));
+            let own = bonus
+                .extra_amounts
+                .iter()
+                .filter_map(|(resource, amounts)| Some((resource, amounts.get(room.level)?)));
+            for (resource, amount) in common.chain(own) {
                 if let Some(total) = capacity.get_mut(resource) {
-                    *total += added;
+                    *total += *amount * i64::from(room.modules);
                 }
             }
         }

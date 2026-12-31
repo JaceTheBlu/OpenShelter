@@ -249,3 +249,12 @@ Format :
 - Options envisagées : (1) lien effacé à la chute / gardé jusqu'au retrait ; (2) tombé renvoyé au sas / suit la salle conservée.
 - Réponse : (1) « perdu » = retiré définitivement : le lien est gardé des deux côtés à la chute, effacé par `DismissFallen`, l'expulsion ou une mort sans réanimation ; (2) le tombé suit la salle conservée, comme ses anciens voisins.
 - Reporté dans : —
+
+## Q-082 — Deux quantités de stockage pour une salle
+
+- Statut : open
+- Posée par : T2.12 (2026-12-31)
+- Contexte : § 9.12 ajoute les trousses et l'anti-rad au `storage_bonus` de l'entrepôt avec + 5 / + 8 / + 10, alors que `storage_bonus` n'avait qu'une quantité (+ 50 / + 75 / + 100) pour toutes ses ressources.
+- Options envisagées : (1) même quantité pour toutes ; (2) champ facultatif de quantités par ressource ; (3) plusieurs bonus par salle.
+- Réponse : (2) `storage_bonus.extra_amounts`, facultatif, ajouté à la quantité commune : les packs existants restent valides et `schema_version` ne change pas.
+- Reporté dans : `data/raw.rs`, `state/cache.rs`, `packs/base/rooms/storage.json`

@@ -228,6 +228,7 @@ Le pack `base` en définit exactement 7 : `vigor`, `acuity`, `stamina`, `charm`,
 | `aptitude` | string ou null | `null` | Aptitude principale |
 | `production` | object ou null | `null` | Voir ci-dessous |
 | `storage_bonus` | object ou null | `null` | `{ "resources": ["power","water","food"], "amount": [50,75,100] }` par module |
+| `storage_bonus.extra_amounts` | object ressource → array de 3 int | `{}` | Ressources stockées avec leurs propres quantités par module et par niveau ; ajoutées à `amount` si la ressource est aussi dans `resources` |
 | `population_bonus` | array de 3 int ou null | `null` | Capacité de population ajoutée par module |
 | `random_incidents` | array | `[]` | Table pondérée des incidents aléatoires |
 | `rush_incidents` | array | `[]` | Table pondérée des incidents en cas d'échec d'accélération. Vide = pas d'accélération possible |

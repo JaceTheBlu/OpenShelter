@@ -329,6 +329,19 @@
             "minimum": 0
           }
         },
+        "extra_amounts": {
+          "description": "Resources whose capacity grows by amounts of their own: resource to capacity added\nper module, per level. Added to `amount` for a resource also listed in `resources`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "default": {}
+        },
         "resources": {
           "description": "Resources whose capacity grows.",
           "type": "array",

@@ -12,6 +12,43 @@
   "save_version": 1,
   "state": {
     "announced_population": 200,
+    "courtships": {
+      "226": {
+        "female": 3,
+        "male": 5,
+        "progress": 2280000
+      },
+      "230": {
+        "female": 12,
+        "male": 11,
+        "progress": 2280000
+      },
+      "234": {
+        "female": 20,
+        "male": 19,
+        "progress": 3360000
+      },
+      "238": {
+        "female": 28,
+        "male": 27,
+        "progress": 2280000
+      },
+      "242": {
+        "female": 37,
+        "male": 35,
+        "progress": 2280000
+      },
+      "246": {
+        "female": 43,
+        "male": 44,
+        "progress": 1920000
+      },
+      "250": {
+        "female": 51,
+        "male": 52,
+        "progress": 2280000
+      }
+    },
     "elevators": {
       "2": {
         "column": 3,

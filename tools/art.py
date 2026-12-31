@@ -208,7 +208,27 @@ def raider(c):
         c.rect(x - 2, 46, 4, 11, (196, 186, 170))
 
 
+def medkit(c):
+    c.rect(22, 8, 20, 14, METAL_DARK, radius=5)
+    c.rect(4, 16, 56, 42, (34, 84, 56), radius=8)
+    c.rect(8, 20, 48, 34, (232, 232, 226), radius=5)
+    c.rect(27, 26, 10, 22, (58, 158, 92))
+    c.rect(21, 32, 22, 10, (58, 158, 92))
+
+
+def antirad(c):
+    c.rect(23, 2, 18, 9, METAL, radius=3)
+    c.rect(26, 10, 12, 8, METAL_DARK)
+    c.rect(12, 16, 40, 46, (86, 52, 16), radius=10)
+    c.rect(16, 20, 32, 38, (240, 156, 52), radius=7)
+    c.circle(32, 39, 13, (244, 236, 214))
+    c.line(25, 39, 39, 39, 5, (86, 52, 16))
+    c.ellipse(21, 30, 3, 8, (255, 214, 150))
+
+
 ICONS = {
+    "icon_medkit": medkit,
+    "icon_antirad": antirad,
     "icon_power": bolt,
     "icon_water": drop,
     "icon_food": apple,
@@ -363,6 +383,232 @@ def entrance(c, x, level):
         c.rect(x + 159, y, 12, 3, METAL)
 
 
+def bed(c, x, y, blanket):
+    c.rect(x, y + 6, 72, 7, METAL, radius=2)
+    for post in (x + 2, x + 66):
+        c.rect(post, y + 12, 4, FLOOR - y - 12, METAL_DARK)
+    c.rect(x + 2, y - 3, 68, 10, (232, 234, 238), radius=4)
+    c.rect(x + 30, y - 5, 40, 12, blanket, radius=4)
+    c.rect(x + 4, y - 8, 18, 9, (250, 250, 246), radius=4)
+
+
+def shelf_of_vials(c, x, y, level, colors):
+    c.rect(x, y, 52, 4, METAL)
+    for i in range(3 + (level > 1)):
+        c.rect(x + 3 + i * 12, y - 15, 8, 15, colors[i % len(colors)], radius=3)
+        c.rect(x + 4 + i * 12, y - 18, 6, 4, METAL_DARK)
+
+
+def infirmary(c, x, level):
+    bed(c, x + 14, 90, (110, 190, 180))
+    c.line(x + 96, 40, x + 96, FLOOR, 4, METAL)
+    c.rect(x + 87, 38, 18, 24, (196, 226, 236), radius=5)
+    c.rect(x + 87, 50 - level * 2, 18, 12 + level * 2, (214, 92, 88), radius=4)
+    c.rect(x + 120, 34, 50, 44, (228, 232, 236), radius=4)
+    c.rect(x + 140, 42, 10, 28, (58, 158, 92))
+    c.rect(x + 131, 51, 28, 10, (58, 158, 92))
+    c.rect(x + 126, 88, 40, 26, METAL_DARK, radius=4)
+    c.rect(x + 130, 92, 32, 5, METAL)
+
+
+def laboratory(c, x, level):
+    c.rect(x + 14, 86, 130, 7, (208, 200, 188), radius=2)
+    for leg in (20, 132):
+        c.rect(x + leg, 92, 6, 22, METAL_DARK)
+    for i, color in enumerate(((110, 220, 140), (240, 156, 52), (150, 130, 240))[: level + 1]):
+        left = x + 28 + i * 34
+        c.polygon([(left, 86), (left + 26, 86), (left + 16, 66), (left + 10, 66)], color)
+        c.rect(left + 10, 54, 6, 13, (200, 230, 240))
+        c.circle(left + 13, 46 - i * 3, 2.5, color, 150)
+    c.line(x + 41, 56, x + 75, 40, 4, METAL)
+    shelf_of_vials(c, x + 122, 52, level, ((240, 190, 70), (110, 188, 80), (100, 170, 220)))
+    c.rect(x + 154, 66, 26, 48, (90, 108, 128), radius=4)
+    c.circle(x + 167, 80, 6, (240, 214, 80))
+
+
+def radio(c, x, level):
+    c.line(x + 34, 114, x + 46, 24, 4, METAL)
+    c.line(x + 58, 114, x + 46, 24, 4, METAL)
+    for y in (48, 74, 98):
+        c.line(x + 40, y, x + 52, y, 3, METAL_DARK)
+    c.circle(x + 46, 22, 5, (240, 90, 80))
+    for i in range(level):
+        radius = 12 + i * 7
+        for side in (-1, 1):
+            c.line(x + 46 + side * radius, 22 - radius / 2, x + 46 + side * radius,
+                   22 + radius / 2, 3, YELLOW)
+    c.rect(x + 82, 84, 96, 8, (150, 96, 62), radius=2)
+    for leg in (86, 168):
+        c.rect(x + leg, 92, 6, 22, (122, 76, 50))
+    c.rect(x + 94, 54, 60, 30, (60, 68, 84), radius=5)
+    for i in range(4):
+        c.circle(x + 104 + i * 13, 76, 4, METAL)
+    c.rect(x + 102, 60, 44, 8, (130, 230, 160), radius=2)
+    c.line(x + 164, 84, x + 164, 64, 4, DARK)
+    c.ellipse(x + 164, 60, 7, 10, METAL_DARK)
+
+
+def weight_room(c, x, level):
+    c.rect(x + 20, 92, 70, 9, (170, 60, 56), radius=4)
+    for leg in (26, 80):
+        c.rect(x + leg, 100, 5, 14, METAL_DARK)
+    for post in (26, 84):
+        c.rect(x + post, 54, 5, 40, METAL_DARK)
+    c.line(x + 12, 56, x + 100, 56, 5, METAL)
+    for dx in (14, 98):
+        c.circle(x + dx, 56, 11 + level * 2, DARK)
+        c.circle(x + dx, 56, 4, METAL)
+    c.rect(x + 118, 70, 62, 5, METAL)
+    c.rect(x + 118, 98, 62, 5, METAL)
+    for i in range(3):
+        for y in (64, 92):
+            c.circle(x + 128 + i * 20, y, 6, DARK)
+    for post in (118, 176):
+        c.rect(x + post, 66, 4, 48, METAL_DARK)
+
+
+def lookout(c, x, level):
+    c.rect(x + 18, 28, 86, 50, (44, 50, 62), radius=5)
+    c.rect(x + 23, 33, 76, 40, (120, 180, 220))
+    c.polygon([(x + 23, 73), (x + 48, 52), (x + 66, 66), (x + 80, 56), (x + 99, 73)], (84, 112, 90))
+    c.circle(x + 84, 43, 6, (255, 232, 150))
+    for foot in (122, 148, 170):
+        c.line(x + 146, 76, x + foot, FLOOR - 2, 4, METAL_DARK)
+    c.line(x + 116, 80, x + 164, 62, 13 + level, METAL)
+    c.circle(x + 168, 60, 9, DARK)
+    c.circle(x + 168, 60, 5, (150, 220, 250))
+    c.rect(x + 30, 90, 44, 24, (150, 96, 62), radius=3)
+
+
+def cardio_room(c, x, level):
+    c.rect(x + 14, 100, 90, 14, DARK, radius=7)
+    c.rect(x + 20, 102, 78, 5, METAL_DARK)
+    c.line(x + 92, 100, x + 100, 54, 6, METAL)
+    c.rect(x + 82, 46, 34, 14, (60, 68, 84), radius=4)
+    c.rect(x + 88, 49, 8 + level * 5, 6, (130, 230, 160))
+    for cx in (130, 170):
+        c.circle(x + cx, 96, 17, DARK)
+        c.circle(x + cx, 96, 12, METAL)
+        c.circle(x + cx, 96, 3, DARK)
+    c.line(x + 130, 96, x + 150, 70, 5, (170, 60, 56))
+    c.line(x + 150, 70, x + 170, 96, 5, (170, 60, 56))
+    c.line(x + 150, 70, x + 146, 60, 4, METAL)
+    c.rect(x + 138, 56, 16, 5, DARK, radius=2)
+
+
+def library(c, x, level):
+    covers = ((190, 76, 66), (86, 130, 190), (96, 150, 106), (222, 176, 80))
+    for left in (14, 72):
+        c.rect(x + left, 30, 52, 84, (122, 76, 50), radius=3)
+        for row in range(3):
+            y = 36 + row * 26
+            c.rect(x + left + 4, y, 44, 22, (70, 46, 34))
+            for i in range(5 + level // 2):
+                height = 15 + (i + row) % 3 * 2
+                c.rect(x + left + 5 + i * 7, y + 22 - height, 6, height, covers[(i + row) % 4])
+    c.rect(x + 136, 88, 44, 6, (150, 96, 62), radius=2)
+    c.rect(x + 154, 94, 6, 20, (122, 76, 50))
+    c.polygon([(x + 142, 88), (x + 157, 82), (x + 157, 88)], (244, 244, 240))
+    c.polygon([(x + 172, 88), (x + 157, 82), (x + 157, 88)], (232, 232, 226))
+
+
+def games_room(c, x, level):
+    c.rect(x + 16, 84, 108, 7, (150, 96, 62), radius=2)
+    for leg in (22, 112):
+        c.rect(x + leg, 90, 6, 24, (122, 76, 50))
+    c.rect(x + 36, 76, 22, 8, METAL_DARK, radius=2)
+    for i in range(level + 1):
+        c.circle(x + 70 + i * 13, 79, 5, METAL)
+        c.circle(x + 70 + i * 13, 79, 2, DARK)
+    c.rect(x + 20, 32, 88, 36, (170, 140, 104), radius=3)
+    for i in range(4):
+        left = x + 30 + i * 20
+        c.line(left, 40, left, 58, 3, METAL_DARK)
+        c.circle(left, 40, 4, METAL)
+    for radius, color in ((24, (244, 244, 240)), (17, (214, 60, 56)), (10, (244, 244, 240)),
+                          (4, (214, 60, 56))):
+        c.circle(x + 152, 56, radius, color)
+    c.line(x + 154, 54, x + 172, 40, 3, DARK)
+
+
+def lounge(c, x, level):
+    seat = ((150, 90, 130), (90, 130, 160), (180, 120, 70))[level - 1]
+    c.rect(x + 16, 72, 96, 30, shade(seat, 0.8), radius=10)
+    c.rect(x + 22, 88, 84, 18, seat, radius=6)
+    for arm in (12, 102):
+        c.rect(x + arm, 82, 16, 26, shade(seat, 1.15), radius=6)
+    for leg in (22, 100):
+        c.rect(x + leg, 106, 6, 8, DARK)
+    c.rect(x + 126, 34, 34, 56, (214, 170, 100), radius=4)
+    c.rect(x + 130, 38, 26, 48, (190, 220, 232), radius=3)
+    c.line(x + 134, 62, x + 148, 46, 3, (244, 250, 252))
+    c.rect(x + 166, 92, 16, 22, (170, 92, 60), radius=3)
+    for dx, dy in ((174, 76), (167, 84), (180, 84)):
+        c.ellipse(x + dx, dy, 7, 10, (96, 170, 90))
+
+
+def card_room(c, x, level):
+    c.ellipse(x + 76, 84, 54, 13, (122, 76, 50))
+    c.ellipse(x + 76, 82, 46, 9, (60, 130, 90))
+    c.rect(x + 72, 92, 9, 22, (122, 76, 50))
+    c.rect(x + 56, 108, 40, 6, (100, 64, 44), radius=2)
+    for i in range(level + 2):
+        c.rect(x + 46 + i * 13, 76 + i % 2 * 4, 9, 7, (244, 244, 240), radius=1)
+    for left in (8, 130):
+        c.rect(x + left, 96, 18, 6, (170, 60, 56), radius=2)
+        c.rect(x + left + 6, 100, 5, 14, METAL_DARK)
+    c.rect(x + 148, 40, 32, 32, (244, 244, 240), radius=6)
+    for dx, dy in ((156, 48), (164, 56), (172, 64), (172, 48), (156, 64)):
+        c.circle(x + dx, dy, 3, DARK)
+
+
+def power_station(c, x, level):
+    c.rect(x + 16, 40, 70, 74, METAL_DARK, radius=8)
+    c.circle(x + 51, 72, 24, DARK)
+    c.circle(x + 51, 72, 18, (90, 220, 240))
+    c.circle(x + 51, 72, 7 + level * 2, (220, 250, 255))
+    c.rect(x + 24, 100, 54, 6, YELLOW, radius=2)
+    for i in range(3):
+        left = x + 100 + i * 28
+        c.rect(left, 58, 18, 56, (60, 68, 84), radius=5)
+        for j in range(level + 1):
+            c.rect(left - 2, 64 + j * 11, 22, 5, (214, 128, 52), radius=2)
+        c.line(left + 9, 58, left + 9, 30, 4, METAL)
+        c.circle(left + 9, 30, 5, YELLOW)
+    c.line(x + 51, 40, x + 51, 30, 5, METAL)
+    c.line(x + 51, 30, x + 165, 30, 4, METAL)
+
+
+def purifier(c, x, level):
+    for i in range(3):
+        left = x + 16 + i * 40
+        c.rect(left, 30, 30, 84, (80, 94, 114), radius=12)
+        c.rect(left + 5, 40, 20, 62, (168, 214, 240), radius=8)
+        for j in range(level + 1):
+            c.rect(left + 5, 50 + j * 13, 20, 6, ((208, 180, 120), (60, 70, 84))[j % 2])
+    c.line(x + 46, 34, x + 56, 34, 7, METAL)
+    c.line(x + 86, 108, x + 96, 108, 7, METAL)
+    c.line(x + 126, 34, x + 158, 34, 7, METAL)
+    c.line(x + 158, 34, x + 158, 80, 7, METAL)
+    c.rect(x + 140, 80, 38, 34, (58, 150, 214), radius=8)
+    c.rect(x + 140, 80, 38, 6, (158, 220, 250))
+
+
+def greenhouse(c, x, level):
+    for y in (60, 102):
+        c.rect(x + 12, y - 40, 168, 4, (214, 130, 230))
+        c.polygon([(x + 16, y - 36), (x + 176, y - 36), (x + 184, y), (x + 8, y)],
+                  (220, 150, 240), 36)
+        c.rect(x + 12, y, 168, 11, (122, 76, 50), radius=3)
+        for i in range(7):
+            cx, height = x + 24 + i * 24, 10 + level * 3 + (i % 3) * 2
+            c.line(cx, y, cx, y - height, 3, (72, 140, 66))
+            c.ellipse(cx - 5, y - height + 4, 6, 4, (96, 190, 76))
+            c.ellipse(cx + 5, y - height, 6, 4, (120, 210, 90))
+            if (i + level) % 3 == 0:
+                c.circle(cx, y - height - 3, 3, (228, 90, 62))
+
+
 # Back wall colour and furniture of each room of the `base` pack.
 ROOMS = {
     "generator": ((86, 72, 66), generator),
@@ -371,6 +617,19 @@ ROOMS = {
     "dormitory": ((80, 70, 102), dormitory),
     "storage": ((80, 82, 76), storage),
     "entrance": ((72, 80, 92), entrance),
+    "infirmary": ((84, 108, 112), infirmary),
+    "laboratory": ((66, 92, 84), laboratory),
+    "radio": ((74, 64, 92), radio),
+    "weight_room": ((108, 68, 62), weight_room),
+    "lookout": ((58, 74, 96), lookout),
+    "cardio_room": ((104, 78, 58), cardio_room),
+    "library": ((94, 72, 64), library),
+    "games_room": ((76, 88, 70), games_room),
+    "lounge": ((110, 74, 96), lounge),
+    "card_room": ((60, 86, 82), card_room),
+    "power_station": ((68, 70, 88), power_station),
+    "purifier": ((62, 96, 108), purifier),
+    "greenhouse": ((66, 82, 66), greenhouse),
 }
 ROOM_NAME = re.compile(r"^([a-z_]+?)_l([123])(?:_w([123]))?$")
 

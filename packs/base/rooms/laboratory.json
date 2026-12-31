@@ -1,0 +1,87 @@
+{
+  "id": "laboratory",
+  "name_key": "room.laboratory.name",
+  "description_key": "room.laboratory.description",
+  "category": "production",
+  "unlock_population": 16,
+  "residents_per_module": 2,
+  "build_cost_base": 300,
+  "build_cost_step": 50,
+  "upgrade_cost": [
+    0,
+    600,
+    1800
+  ],
+  "power_per_hour": [
+    4,
+    5,
+    6
+  ],
+  "aptitude": "knowledge",
+  "production": {
+    "resource": "antirad",
+    "output": [
+      1,
+      1,
+      1
+    ],
+    "base_cycle_seconds": [
+      180,
+      160,
+      140
+    ],
+    "aptitude_weight": 10,
+    "bonus_cells": [
+      8,
+      12,
+      18
+    ]
+  },
+  "storage_bonus": {
+    "resources": [
+      "antirad"
+    ],
+    "amount": [
+      5,
+      8,
+      10
+    ]
+  },
+  "random_incidents": [
+    {
+      "incident": "fire",
+      "weight": 2
+    },
+    {
+      "incident": "rats",
+      "weight": 2
+    }
+  ],
+  "rush_incidents": [
+    {
+      "incident": "fire",
+      "weight": 1
+    },
+    {
+      "incident": "rats",
+      "weight": 1
+    }
+  ],
+  "sprites": {
+    "1": [
+      "assets/rooms/laboratory_l1_w1.png",
+      "assets/rooms/laboratory_l1_w2.png",
+      "assets/rooms/laboratory_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/laboratory_l2_w1.png",
+      "assets/rooms/laboratory_l2_w2.png",
+      "assets/rooms/laboratory_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/laboratory_l3_w1.png",
+      "assets/rooms/laboratory_l3_w2.png",
+      "assets/rooms/laboratory_l3_w3.png"
+    ]
+  }
+}

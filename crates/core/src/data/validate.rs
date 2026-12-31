@@ -145,6 +145,10 @@ fn check_room(room: &Sourced<RoomDef>, known: &Known, errors: &mut Vec<DataError
             let field = format!("storage_bonus.resources[{index}]");
             check_ref(&known.resources, "resource", resource, file, &field, errors);
         }
+        for resource in bonus.extra_amounts.keys() {
+            let field = format!("storage_bonus.extra_amounts.{resource}");
+            check_ref(&known.resources, "resource", resource, file, &field, errors);
+        }
     }
     let tables = [
         ("random_incidents", &def.random_incidents),

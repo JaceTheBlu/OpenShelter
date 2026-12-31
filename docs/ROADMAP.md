@@ -365,7 +365,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.09 | Trousses de soin et anti-rad | T2.02 | done |
 | T2.10 | Tombés, réanimation, retrait des corps | T2.02 | done |
 | T2.11 | Expulsion et renommage | T2.06, T2.10 | done |
-| T2.12 | Pack `base` de la phase 2 | T2.04, T2.07, T2.09 | todo |
+| T2.12 | Pack `base` de la phase 2 | T2.04, T2.07, T2.09 | done |
 | T2.13 | Migration de sauvegarde (`save_version` 1 → 2) | T2.02 à T2.11 | todo |
 | T2.14 | Pont phase 2 (commandes, événements, instantané, requêtes) | T2.13 | todo |
 | T2.15 | Interface : fiche du résident (niveau, rareté, soins, renommer, expulser) | T2.14 | todo |
@@ -432,6 +432,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.12 — Pack `base` de la phase 2
 - **Fichiers :** `packs/base/pack.json`, `rarities.json`, `resources.json`, `rooms/*.json` (treize salles), `rooms/storage.json`, `localization/{fr,en}.json`, `assets/` (placeholders régénérés).
 - **Acceptation :** valeurs de `GAME_RULES.md` § 9.12 au caractère près ; `openshelter-cli validate packs` sans avertissement ; textes originaux en `fr` et `en` ; `forbidden` passe ; `simulate --hours 24 --seed 42` termine sans erreur.
+- **Réalisé :** raretés, objets de `rules`, ressources `base:medkit` et `base:antirad`, treize salles de § 9.12, bonus d'entrepôt pour les deux nouvelles ressources (champ facultatif `storage_bonus.extra_amounts`, Q-082), textes `fr` et `en`, dessins des salles et icônes dans `tools/art.py`, tests `tests/base_pack.rs`, abri de référence régénéré. La version du pack reste 0.1.0 (Q-017).
 
 ### T2.13 — Migration de sauvegarde (1 → 2)
 - **Fichiers :** `save/mod.rs` (`SAVE_VERSION` 2), `save/migrations.rs`, `crates/core/tests/save_roundtrip.rs`, `crates/core/tests/fixtures/saves/v2_test_minimal.json`.

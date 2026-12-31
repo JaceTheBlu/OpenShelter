@@ -1,0 +1,77 @@
+{
+  "id": "power_station",
+  "name_key": "room.power_station.name",
+  "description_key": "room.power_station.description",
+  "category": "production",
+  "unlock_population": 40,
+  "residents_per_module": 2,
+  "build_cost_base": 1200,
+  "build_cost_step": 150,
+  "upgrade_cost": [
+    0,
+    2400,
+    7200
+  ],
+  "power_per_hour": [
+    0,
+    0,
+    0
+  ],
+  "aptitude": "vigor",
+  "production": {
+    "resource": "power",
+    "output": [
+      24,
+      30,
+      36
+    ],
+    "base_cycle_seconds": [
+      40,
+      38,
+      36
+    ],
+    "aptitude_weight": 10,
+    "bonus_cells": [
+      15,
+      22,
+      30
+    ]
+  },
+  "random_incidents": [
+    {
+      "incident": "fire",
+      "weight": 2
+    },
+    {
+      "incident": "rats",
+      "weight": 2
+    }
+  ],
+  "rush_incidents": [
+    {
+      "incident": "fire",
+      "weight": 1
+    },
+    {
+      "incident": "rats",
+      "weight": 1
+    }
+  ],
+  "sprites": {
+    "1": [
+      "assets/rooms/power_station_l1_w1.png",
+      "assets/rooms/power_station_l1_w2.png",
+      "assets/rooms/power_station_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/power_station_l2_w1.png",
+      "assets/rooms/power_station_l2_w2.png",
+      "assets/rooms/power_station_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/power_station_l3_w1.png",
+      "assets/rooms/power_station_l3_w2.png",
+      "assets/rooms/power_station_l3_w3.png"
+    ]
+  }
+}

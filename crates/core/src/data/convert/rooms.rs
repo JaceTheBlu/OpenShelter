@@ -135,9 +135,20 @@ fn storage_bonus(ctx: &mut Ctx<'_>, raw: &RawStorageBonus) -> Option<StorageBonu
         .map(|(index, r)| ctx.id(&format!("storage_bonus.resources[{index}]"), r))
         .collect();
     let amount = ctx.levels("storage_bonus.amount", &raw.amount, units);
+    let extra_amounts: Vec<_> = raw
+        .extra_amounts
+        .iter()
+        .map(|(resource, values)| {
+            let field = format!("storage_bonus.extra_amounts.{resource}");
+            let id = ctx.id(&field, resource);
+            let amounts = ctx.levels(&field, values, units);
+            Some((id?, amounts?))
+        })
+        .collect();
     Some(StorageBonusDef {
         resources: resources.into_iter().collect::<Option<_>>()?,
         amount: amount?,
+        extra_amounts: extra_amounts.into_iter().collect::<Option<_>>()?,
     })
 }
 

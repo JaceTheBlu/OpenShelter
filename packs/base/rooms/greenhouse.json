@@ -1,0 +1,77 @@
+{
+  "id": "greenhouse",
+  "name_key": "room.greenhouse.name",
+  "description_key": "room.greenhouse.description",
+  "category": "production",
+  "unlock_population": 50,
+  "residents_per_module": 2,
+  "build_cost_base": 1200,
+  "build_cost_step": 150,
+  "upgrade_cost": [
+    0,
+    2400,
+    7200
+  ],
+  "power_per_hour": [
+    5,
+    6,
+    7
+  ],
+  "aptitude": "dexterity",
+  "production": {
+    "resource": "food",
+    "output": [
+      22,
+      28,
+      34
+    ],
+    "base_cycle_seconds": [
+      42,
+      40,
+      38
+    ],
+    "aptitude_weight": 10,
+    "bonus_cells": [
+      15,
+      22,
+      30
+    ]
+  },
+  "random_incidents": [
+    {
+      "incident": "fire",
+      "weight": 2
+    },
+    {
+      "incident": "rats",
+      "weight": 2
+    }
+  ],
+  "rush_incidents": [
+    {
+      "incident": "fire",
+      "weight": 1
+    },
+    {
+      "incident": "rats",
+      "weight": 1
+    }
+  ],
+  "sprites": {
+    "1": [
+      "assets/rooms/greenhouse_l1_w1.png",
+      "assets/rooms/greenhouse_l1_w2.png",
+      "assets/rooms/greenhouse_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/greenhouse_l2_w1.png",
+      "assets/rooms/greenhouse_l2_w2.png",
+      "assets/rooms/greenhouse_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/greenhouse_l3_w1.png",
+      "assets/rooms/greenhouse_l3_w2.png",
+      "assets/rooms/greenhouse_l3_w3.png"
+    ]
+  }
+}

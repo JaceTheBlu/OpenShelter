@@ -66,6 +66,8 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Soins : trousses de soin et anti-rad utilisables sur un résident (commandes `use_medkit` et `use_antirad`) (T2.09).
 - Réanimation : un résident à 0 de santé tombe et peut être réanimé contre de la monnaie ou retiré définitivement (T2.10).
 - Expulsion et renommage des résidents (commandes `evict_resident` et `rename_resident`) (T2.11).
+- Pack `base` : treize salles (infirmerie, laboratoire, radio, sept salles d'entraînement, trois grandes salles de production), raretés, trousses et anti-rad, familles, errants et réanimation (T2.12).
+- Format : `storage_bonus.extra_amounts`, quantités propres à une ressource (T2.12).
 
 ### Corrigé
 - Android : le bouton retour ferme l'écran du dessus ou ouvre la pause au lieu de quitter le jeu (T1.45).
