@@ -59,10 +59,8 @@ pub struct Resident {
     /// Pregnancy in progress.
     pub(crate) pregnancy: Option<Pregnancy>,
     /// Weapon equipped (GAME_RULES § 10.3).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) weapon: Option<ItemId>,
     /// Outfit equipped.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) outfit: Option<ItemId>,
     /// What the equipment gives, derived from the items, never saved.
     #[serde(skip)]

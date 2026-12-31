@@ -51,7 +51,6 @@ pub struct Room {
     /// dropped at the next rush.
     pub(crate) rushes: Vec<Ms>,
     /// Theme shown (GAME_RULES § 10.7); `None`: the plain look.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) theme: Option<ContentId>,
 }
 

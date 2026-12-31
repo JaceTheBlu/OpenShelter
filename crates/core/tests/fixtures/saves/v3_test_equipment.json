@@ -1,0 +1,293 @@
+{
+  "packs": [
+    {
+      "id": "test",
+      "version": "0.1.0"
+    }
+  ],
+  "rng": {
+    "seed": 42,
+    "word_pos": 120
+  },
+  "save_version": 3,
+  "state": {
+    "announced_population": 6,
+    "courtships": {},
+    "crafts": {
+      "9": {
+        "cycle": 555556,
+        "elapsed": 60000,
+        "recipe": "test:coverall"
+      }
+    },
+    "elevators": {
+      "2": {
+        "column": 3,
+        "floor": 0,
+        "id": 2
+      }
+    },
+    "fallen": {
+      "4": {
+        "fell_at": 961200,
+        "place": null,
+        "resident": {
+          "aptitudes": {
+            "test:acuity": 3,
+            "test:charm": 2,
+            "test:dexterity": 3,
+            "test:fortune": 2,
+            "test:knowledge": 1,
+            "test:stamina": 2,
+            "test:vigor": 3
+          },
+          "bond": null,
+          "first_name": "Nora",
+          "health": 0,
+          "health_gained": 0,
+          "id": 4,
+          "last_name": "Berg",
+          "level": 1,
+          "morale": 50,
+          "outfit": null,
+          "parents": null,
+          "pregnancy": null,
+          "radiation": 0,
+          "rarity": null,
+          "room": null,
+          "sex": "female",
+          "stage": "adult",
+          "training_elapsed": 0,
+          "weapon": 12,
+          "xp": 0
+        }
+      }
+    },
+    "incidents": {},
+    "items": {
+      "11": {
+        "def": "test:coverall",
+        "id": 11
+      },
+      "12": {
+        "def": "test:blade",
+        "id": 12
+      },
+      "14": {
+        "def": "test:coverall",
+        "id": 14
+      }
+    },
+    "known_plans": [
+      "test:blade"
+    ],
+    "max_population_reached": 6,
+    "next_id": 15,
+    "residents": {
+      "3": {
+        "aptitudes": {
+          "test:acuity": 2,
+          "test:charm": 3,
+          "test:dexterity": 3,
+          "test:fortune": 3,
+          "test:knowledge": 1,
+          "test:stamina": 2,
+          "test:vigor": 2
+        },
+        "bond": null,
+        "first_name": "Ilan",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 3,
+        "last_name": "Moreau",
+        "level": 1,
+        "morale": 50,
+        "outfit": 11,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": null,
+        "room": null,
+        "sex": "male",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "weapon": null,
+        "xp": 0
+      },
+      "5": {
+        "aptitudes": {
+          "test:acuity": 2,
+          "test:charm": 1,
+          "test:dexterity": 1,
+          "test:fortune": 3,
+          "test:knowledge": 3,
+          "test:stamina": 2,
+          "test:vigor": 3
+        },
+        "bond": null,
+        "first_name": "Bruno",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 5,
+        "last_name": "Novak",
+        "level": 1,
+        "morale": 60,
+        "outfit": null,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": null,
+        "room": 9,
+        "sex": "male",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "weapon": null,
+        "xp": 40
+      },
+      "6": {
+        "aptitudes": {
+          "test:acuity": 2,
+          "test:charm": 3,
+          "test:dexterity": 1,
+          "test:fortune": 1,
+          "test:knowledge": 1,
+          "test:stamina": 1,
+          "test:vigor": 3
+        },
+        "bond": null,
+        "first_name": "Bruno",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 6,
+        "last_name": "Novak",
+        "level": 1,
+        "morale": 50,
+        "outfit": null,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": null,
+        "room": null,
+        "sex": "male",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "weapon": null,
+        "xp": 0
+      },
+      "7": {
+        "aptitudes": {
+          "test:acuity": 2,
+          "test:charm": 1,
+          "test:dexterity": 2,
+          "test:fortune": 1,
+          "test:knowledge": 1,
+          "test:stamina": 2,
+          "test:vigor": 1
+        },
+        "bond": null,
+        "first_name": "Nora",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 7,
+        "last_name": "Berg",
+        "level": 1,
+        "morale": 50,
+        "outfit": null,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": null,
+        "room": null,
+        "sex": "female",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "weapon": null,
+        "xp": 0
+      },
+      "8": {
+        "aptitudes": {
+          "test:acuity": 3,
+          "test:charm": 2,
+          "test:dexterity": 2,
+          "test:fortune": 1,
+          "test:knowledge": 1,
+          "test:stamina": 2,
+          "test:vigor": 2
+        },
+        "bond": null,
+        "first_name": "Nora",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 8,
+        "last_name": "Berg",
+        "level": 1,
+        "morale": 50,
+        "outfit": null,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": null,
+        "room": null,
+        "sex": "female",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "weapon": null,
+        "xp": 0
+      }
+    },
+    "rooms": {
+      "1": {
+        "column": 0,
+        "def": "test:entrance",
+        "floor": 0,
+        "id": 1,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [],
+        "rushes": [],
+        "state": "idle",
+        "theme": null
+      },
+      "10": {
+        "column": 7,
+        "def": "test:dormitory",
+        "floor": 0,
+        "id": 10,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [],
+        "rushes": [],
+        "state": "idle",
+        "theme": "test:calm"
+      },
+      "9": {
+        "column": 4,
+        "def": "test:workshop",
+        "floor": 0,
+        "id": 9,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [
+          5
+        ],
+        "rushes": [],
+        "state": "idle",
+        "theme": null
+      }
+    },
+    "stocks": {
+      "test:cells": 740000,
+      "test:food": 45194,
+      "test:power": 48932,
+      "test:scrap": 45000,
+      "test:water": 45194
+    },
+    "themes_owned": [
+      "test:calm"
+    ],
+    "time": 961200
+  }
+}

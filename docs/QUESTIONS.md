@@ -266,7 +266,7 @@ Format :
 - Contexte : La fiche T3.01 demande d'ajouter à `test_minimal` un atelier et des objets ; les tests du pont et les tests GUT comptent les salles de `test_minimal`, et `godot/` ne devait pas être modifié (un autre travail y est en cours).
 - Options envisagées : (1) compléter `test_minimal` et modifier les tests de `godot/` ; (2) pack de test séparé, copie de `test_minimal` complétée.
 - Réponse : (2) `test_equipment` ; à fusionner dans `test_minimal` avec le pont (T3.10) si souhaité.
-- Reporté dans : `crates/core/tests/fixtures/packs/test_equipment/`
+- Reporté dans : `crates/core/tests/fixtures/packs/test_equipment/`, `tests/fixtures/saves/v3_test_equipment.json` (la ROADMAP prévoit `v3_test_minimal.json`)
 
 ## Q-101 — Fonctions d'un atelier et ordre de `max_rank`
 

@@ -13,7 +13,7 @@ use crate::save::SAVE_VERSION;
 type Migration = fn(Value) -> Result<Value, SaveError>;
 
 /// Migrations, from version 1 up.
-const MIGRATIONS: &[Migration] = &[migrate_v1_to_v2];
+const MIGRATIONS: &[Migration] = &[migrate_v1_to_v2, migrate_v2_to_v3];
 
 /// Version 2 (phase 2, GAME_RULES § 9.13): the life of the residents. Adds each new field
 /// with its default value. A field already there is kept: saves written while phase 2 was
@@ -26,11 +26,7 @@ fn migrate_v1_to_v2(mut value: Value) -> Result<Value, SaveError> {
     };
     insert_absent(state, "courtships", json!({}));
     insert_absent(state, "fallen", json!({}));
-    let residents = state.get_mut("residents").and_then(Value::as_object_mut);
-    for resident in residents.into_iter().flat_map(Map::values_mut) {
-        let Some(resident) = resident.as_object_mut() else {
-            continue;
-        };
+    for resident in objects(state, "residents") {
         for (field, default) in [
             ("health_gained", json!(0)),
             ("rarity", Value::Null),
@@ -44,6 +40,49 @@ fn migrate_v1_to_v2(mut value: Value) -> Result<Value, SaveError> {
         }
     }
     Ok(value)
+}
+
+/// Version 3 (phase 3, GAME_RULES § 10.10): the equipment. Same principle: each new field
+/// gets its default value, and one already there is kept.
+#[allow(clippy::unnecessary_wraps)] // the signature of every migration
+fn migrate_v2_to_v3(mut value: Value) -> Result<Value, SaveError> {
+    let Some(state) = value.get_mut("state").and_then(Value::as_object_mut) else {
+        return Ok(value);
+    };
+    insert_absent(state, "items", json!({}));
+    insert_absent(state, "crafts", json!({}));
+    insert_absent(state, "known_plans", json!([]));
+    insert_absent(state, "themes_owned", json!([]));
+    for room in objects(state, "rooms") {
+        insert_absent(room, "theme", Value::Null);
+    }
+    for resident in objects(state, "residents") {
+        add_equipment_slots(resident);
+    }
+    for fallen in objects(state, "fallen") {
+        if let Some(resident) = fallen.get_mut("resident").and_then(Value::as_object_mut) {
+            add_equipment_slots(resident);
+        }
+    }
+    Ok(value)
+}
+
+/// Gives a resident of version 2 its two empty slots.
+fn add_equipment_slots(resident: &mut Map<String, Value>) {
+    insert_absent(resident, "weapon", Value::Null);
+    insert_absent(resident, "outfit", Value::Null);
+}
+
+/// The objects of the collection `field` of `state`.
+fn objects<'a>(
+    state: &'a mut Map<String, Value>,
+    field: &str,
+) -> impl Iterator<Item = &'a mut Map<String, Value>> {
+    let collection = state.get_mut(field).and_then(Value::as_object_mut);
+    collection
+        .into_iter()
+        .flat_map(Map::values_mut)
+        .filter_map(Value::as_object_mut)
 }
 
 /// Adds `field` to `object` unless it is already there.
@@ -91,7 +130,7 @@ mod tests {
         });
         let resident = json!({
             "health_gained": 0, "rarity": null, "training_elapsed": 0, "stage": "adult",
-            "parents": null, "bond": null, "pregnancy": null
+            "parents": null, "bond": null, "pregnancy": null, "weapon": null, "outfit": null
         });
         let mut first = resident.clone();
         first["xp"] = json!(7);
@@ -100,10 +139,38 @@ mod tests {
         assert_eq!(
             migrate(old, 1).unwrap(),
             json!({
-                "save_version": 2,
+                "save_version": 3,
                 "state": {
                     "courtships": {}, "fallen": {},
+                    "items": {}, "crafts": {}, "known_plans": [], "themes_owned": [],
                     "residents": { "3": first, "4": second }
+                }
+            })
+        );
+    }
+
+    #[test]
+    fn version_2_gets_the_fields_of_phase_three() {
+        let old = json!({
+            "save_version": 2,
+            "state": {
+                "rooms": { "1": { "level": 2 } },
+                "residents": { "3": { "xp": 7 } },
+                "fallen": { "4": { "fell_at": 9, "resident": { "xp": 1 } } }
+            }
+        });
+        assert_eq!(
+            migrate(old, 2).unwrap(),
+            json!({
+                "save_version": 3,
+                "state": {
+                    "items": {}, "crafts": {}, "known_plans": [], "themes_owned": [],
+                    "rooms": { "1": { "level": 2, "theme": null } },
+                    "residents": { "3": { "xp": 7, "weapon": null, "outfit": null } },
+                    "fallen": { "4": {
+                        "fell_at": 9,
+                        "resident": { "xp": 1, "weapon": null, "outfit": null }
+                    } }
                 }
             })
         );

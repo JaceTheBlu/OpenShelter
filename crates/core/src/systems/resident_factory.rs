@@ -234,8 +234,8 @@ mod tests {
     /// phase 1 (before rarities and every other field of phase 2).
     const PHASE_ONE_HASH: u64 = 0x572d_973e_a9e6_7476;
 
-    /// The text of the state without the fields that `save_version` 2 added, all at their
-    /// default: the text that phase 1 hashed.
+    /// The text of the state without the fields that `save_version` 2 and 3 added, all at
+    /// their default: the text that phase 1 hashed.
     fn phase_one_text(state: &GameState) -> String {
         let text = serde_json::to_string(state).unwrap();
         let resident = concat!(
@@ -245,7 +245,21 @@ mod tests {
         let state = r#","courtships":{},"fallen":{}"#;
         assert_eq!(text.matches(resident).count(), 6, "{text}");
         assert_eq!(text.matches(state).count(), 1, "{text}");
-        text.replace(resident, "").replace(state, "")
+        let mut text = text.replace(resident, "").replace(state, "");
+        // Version 3: two empty slots per resident, no theme on the entrance, no item,
+        // craft, plan or theme.
+        for (field, count) in [
+            (r#","weapon":null,"outfit":null"#, 6),
+            (r#","theme":null"#, 1),
+            (
+                r#","items":{},"crafts":{},"known_plans":[],"themes_owned":[]"#,
+                1,
+            ),
+        ] {
+            assert_eq!(text.matches(field).count(), count, "{text}");
+            text = text.replace(field, "");
+        }
+        text
     }
 
     #[test]

@@ -9,7 +9,7 @@ use openshelter_core::model::{Cell, Occupant};
 use openshelter_core::save::{self, PackRef, SAVE_VERSION, SaveFile};
 use openshelter_core::test_support::{fixture_registry, fixture_sim, id, units};
 use openshelter_core::units::Ms;
-use openshelter_core::{Command, Simulation};
+use openshelter_core::{Command, Simulation, queries};
 
 /// A game with rooms, residents at work, a rush, a fire and raiders, after 20 minutes.
 fn busy_game() -> Simulation {
@@ -216,11 +216,12 @@ fn migrated_version_1_save_only_gains_default_fields() {
     let text = fixture_save("v1_test_minimal.json");
     let old: serde_json::Value = serde_json::from_str(&text).unwrap();
     let save = save::from_json(&text).unwrap();
-    assert_eq!(save.save_version, 2);
+    assert_eq!(save.save_version, 3);
     let mut new = serde_json::to_value(&save).unwrap();
     let state = new["state"].as_object_mut().unwrap();
     assert_eq!(state.remove("fallen"), Some(serde_json::json!({})));
     assert_eq!(state.remove("courtships"), Some(serde_json::json!({})));
+    remove_phase_three_fields(state);
     for resident in state["residents"].as_object_mut().unwrap().values_mut() {
         let resident = resident.as_object_mut().unwrap();
         for (field, default) in [
@@ -240,6 +241,33 @@ fn migrated_version_1_save_only_gains_default_fields() {
     assert_eq!(new["rng"], old["rng"]);
 }
 
+/// Removes the fields of version 3 from `state`, each holding its default value.
+fn remove_phase_three_fields(state: &mut serde_json::Map<String, serde_json::Value>) {
+    for field in ["items", "crafts"] {
+        assert_eq!(state.remove(field), Some(serde_json::json!({})), "{field}");
+    }
+    for field in ["known_plans", "themes_owned"] {
+        assert_eq!(state.remove(field), Some(serde_json::json!([])), "{field}");
+    }
+    let null = Some(serde_json::Value::Null);
+    for room in state["rooms"].as_object_mut().unwrap().values_mut() {
+        assert_eq!(room.as_object_mut().unwrap().remove("theme"), null);
+    }
+    for resident in state["residents"].as_object_mut().unwrap().values_mut() {
+        for field in ["weapon", "outfit"] {
+            assert_eq!(resident.as_object_mut().unwrap().remove(field), null);
+        }
+    }
+    if let Some(fallen) = state.get_mut("fallen").and_then(|f| f.as_object_mut()) {
+        for one in fallen.values_mut() {
+            for field in ["weapon", "outfit"] {
+                let resident = one["resident"].as_object_mut().unwrap();
+                assert_eq!(resident.remove(field), null);
+            }
+        }
+    }
+}
+
 #[test]
 fn save_of_version_2_without_a_field_of_phase_2_is_refused() {
     let text = fixture_save("v2_test_minimal.json");
@@ -252,12 +280,12 @@ fn save_of_version_2_without_a_field_of_phase_2_is_refused() {
 }
 
 #[test]
-fn save_of_version_2_loads_and_is_written_back_unchanged() {
+fn save_of_version_2_loads_and_only_gains_default_fields() {
     // A generator (9), two dormitories (10, 11); resident 3 fell in the generator, a
     // woman is expecting, a child waits and a courtship is under way.
     let text = fixture_save("v2_test_minimal.json");
     let save = save::from_json(&text).unwrap();
-    assert_eq!(save.save_version, 2);
+    assert_eq!(save.save_version, 3);
     let sim = Simulation::from_save(fixture_registry("test_minimal"), save).unwrap();
     let state = sim.state();
     assert_eq!(state.fallen().count(), 1);
@@ -275,6 +303,49 @@ fn save_of_version_2_loads_and_is_written_back_unchanged() {
             .filter(|r| state.courtship(r.id()).is_some())
             .count(),
         1
+    );
+    let mut written: serde_json::Value =
+        serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
+    let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
+    remove_phase_three_fields(written["state"].as_object_mut().unwrap());
+    written["save_version"] = 2.into();
+    assert_eq!(written, stored);
+}
+
+#[test]
+fn save_of_version_3_without_a_field_of_phase_3_is_refused() {
+    let text = fixture_save("v3_test_equipment.json");
+    for field in ["items", "crafts", "known_plans", "themes_owned"] {
+        let mut value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        value["state"].as_object_mut().unwrap().remove(field);
+        let error = save::from_json(&value.to_string()).unwrap_err();
+        assert_eq!(error.code(), "invalid_save", "{field}");
+    }
+}
+
+#[test]
+fn save_of_version_3_loads_and_is_written_back_unchanged() {
+    // A workshop (9) with a craft under way, a themed dormitory, residents 3 and 4
+    // equipped (4 has fallen), a known plan and a stored item.
+    let text = fixture_save("v3_test_equipment.json");
+    let save = save::from_json(&text).unwrap();
+    assert_eq!(save.save_version, 3);
+    let registry = fixture_registry("test_equipment");
+    let sim = Simulation::from_save(registry, save).unwrap();
+    let state = sim.state();
+    assert_eq!(state.items().count(), 3);
+    assert_eq!(queries::inventory(state).len(), 1);
+    assert!(state.craft(RoomId(9)).is_some());
+    assert_eq!(state.known_plans().count(), 1);
+    assert!(state.owns_theme(&id("test:calm")));
+    assert!(state.rooms().any(|room| room.theme().is_some()));
+    assert_eq!(state.fallen().count(), 1);
+    // Resident 3 wears the coverall: its bonus of 3 is counted after loading.
+    let resident = state.resident(ResidentId(3)).unwrap();
+    let vigor = id("test:vigor");
+    assert_eq!(
+        queries::effective_aptitude(state, sim.registry(), ResidentId(3), &vigor),
+        Some(resident.base_aptitude(&vigor) + 3)
     );
     let written: serde_json::Value =
         serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();

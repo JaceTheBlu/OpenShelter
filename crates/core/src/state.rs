@@ -62,16 +62,12 @@ pub struct GameState {
     /// Residents who fell and can be revived (GAME_RULES § 9.8).
     pub(crate) fallen: BTreeMap<ResidentId, Fallen>,
     /// Every item of the shelter, stored or equipped (GAME_RULES § 10.1).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) items: BTreeMap<ItemId, Item>,
     /// Crafts in progress, by workshop (GAME_RULES § 10.5).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) crafts: BTreeMap<RoomId, Craft>,
     /// Recipes whose plan the shelter has (§ 10.6).
-    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub(crate) known_plans: BTreeSet<ContentId>,
     /// Room themes the shelter owns, for good (§ 10.7).
-    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub(crate) themes_owned: BTreeSet<ContentId>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
@@ -697,9 +693,10 @@ mod tests {
             concat!(
                 r#"{"time":0,"next_id":3,"stocks":{"test:food":1000,"test:water":2000},"#,
                 r#""rooms":{"1":{"id":1,"def":"test:entrance","floor":0,"column":0,"#,
-                r#""modules":1,"level":1,"state":"idle","powered":true,"residents":[],"rushes":[]}},"#,
+                r#""modules":1,"level":1,"state":"idle","powered":true,"residents":[],"rushes":[],"theme":null}},"#,
                 r#""elevators":{"2":{"id":2,"floor":0,"column":3}},"residents":{},"#,
-                r#""max_population_reached":0,"announced_population":0,"incidents":{},"courtships":{},"fallen":{}}"#
+                r#""max_population_reached":0,"announced_population":0,"incidents":{},"courtships":{},"fallen":{},"#,
+                r#""items":{},"crafts":{},"known_plans":[],"themes_owned":[]}"#
             )
         );
     }
