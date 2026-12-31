@@ -371,8 +371,9 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.14 | Pont phase 2 (commandes, événements, instantané, requêtes) | T2.13 | done |
 | T2.15 | Interface : fiche du résident (niveau, rareté, soins, renommer, expulser) | T2.14 | done |
 | T2.16 | Interface : entraînement, couples, enfants, radio, arrivées, tombés | T2.14 | done |
-| T2.17 | Benchmarks de la phase 2 | T2.12, T2.13 | todo |
-| T2.18 | Playtest et équilibrage de la phase 2 [CONCEPTION] | T2.15, T2.16, T2.17 | todo |
+| T2.17 | Benchmarks de la phase 2 | T2.12, T2.13 | done |
+| T2.17b | Performance : `offline_24h` sous le budget PC (20 ms) avec l'abri de référence de la phase 2 | T2.17 | todo |
+| T2.18 | Playtest et équilibrage de la phase 2 [CONCEPTION] | T2.15, T2.16, T2.17, T2.17b | todo |
 
 ### T2.01 — Format des données de la phase 2
 - **Fichiers :** `data/raw.rs`, `data/raw/rules.rs`, `data/defs.rs`, `data/convert*.rs`, `data/validate*.rs`, `data/registry.rs`, `schemas/` (régénérés), fixtures `crates/core/tests/fixtures/packs/valid_phase2/` et `invalid_*` (une par nouvelle règle), `test_minimal` (raretés, une salle d'entraînement `test:gym`, une radio `test:radio`, objets de `rules`).
@@ -463,6 +464,11 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.17 — Benchmarks de la phase 2
 - **Fichiers :** `crates/core/tests/reference_save.rs`, `crates/core/benches/*`, `docs/PERFORMANCE.md`.
 - **Acceptation :** l'abri de référence gagne des salles d'entraînement, une radio, des couples et des enfants ; tous les budgets de `docs/PERFORMANCE.md` § 3 tiennent (en particulier `bench_offline`, déjà à 90 % : mesure avant et après dans la PR) ; tout dépassement est une tâche `perf` dédiée avant T2.18.
+- **Réalisé :** abri de référence de la phase 2 (`tests/reference_save.rs`, fixture régénérée), mesures avant et après dans `docs/PERFORMANCE.md` § 9. Tous les budgets tiennent sauf `bench_offline` (déjà dépassé avant sur la machine de mesure) : tâche T2.17b.
+
+### T2.17b — Performance : rattrapage de 24 h
+- **Fichiers :** `crates/core/src/*`, `docs/PERFORMANCE.md`.
+- **Acceptation :** `./tools/bench.sh offline` sous 20 ms sur une machine au repos avec l'abri de référence de la phase 2, résultats de la simulation inchangés (mêmes hash et rapports) ; si le budget n'est pas atteignable, mesure sur l'appareil de référence et décision notée.
 
 ### T2.18 — Playtest [CONCEPTION]
 - **Acceptation :** 3 sessions d'au moins 1 heure sur une partie avancée (population 30) ; valeurs ajustées et reportées dans `GAME_RULES.md` § 9.12.

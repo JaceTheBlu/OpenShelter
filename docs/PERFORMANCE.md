@@ -7,7 +7,7 @@
 ## 2. Configuration de référence
 
 - **Abri de référence** (`crates/core/benches/fixtures/reference_save.json`, créé en T1.27) : 200 résidents, 60 salles (dont 20 fusionnées en 3 modules), 24 étages, 2 incidents actifs.
-  Il est généré par `crates/core/tests/reference_save.rs` (graine fixe) avec une copie du pack `base` dont seules `starting_population` et `starting_population_capacity` passent à 200 : la sauvegarde se charge donc avec le vrai pack `base`. Contenu : un monte-charge par étage, sur les étages 0 à 19 une salle de 3 modules (7 dortoirs niveau 3, 5 générateurs, 4 cuisines, 4 stations d'eau) et une salle d'un module, sur les étages 20 à 23 cinq salles d'un module ; les 200 résidents affectés, une minute de jeu écoulée, un incendie et des rats. Régénération après un changement du format, du pack `base` ou des règles : `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save`.
+  Il est généré par `crates/core/tests/reference_save.rs` (graine fixe) avec une copie du pack `base` dont seules `starting_population` et `starting_population_capacity` passent à 200 : la sauvegarde se charge donc avec le vrai pack `base`. Contenu : un monte-charge par étage, sur les étages 0 à 19 une salle de 3 modules (7 dortoirs niveau 3, 5 générateurs, 4 cuisines, 4 stations d'eau) et une salle d'un module, sur les étages 20 à 23 cinq salles d'un module ; les 200 résidents affectés, une minute de jeu écoulée, un incendie et des rats. Depuis T2.17 : 8 des salles d'un module des étages 20 à 23 sont les sept salles d'entraînement et la radio ; la partie commence avec 180 résidents puis passe 2 h 38 hors ligne, ce qui donne des couples (13), des enfants (9), des grossesses (4) et des arrivées par la radio, tous issus de la simulation ; les arrivées au-delà de 200 sont expulsées, les adultes sont tous affectés (les enfants ne peuvent pas l'être). Régénération après un changement du format, du pack `base` ou des règles : `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save`.
 - **Appareil de référence bas de gamme :** téléphone Android avec 4 Go de RAM et un processeur de milieu de gamme de 2021. Les mesures sur PC servent d'indication : on vise 5 fois moins que le budget sur PC.
 
 ## 3. Budgets
@@ -97,3 +97,16 @@ Répartition restante (instructions) : production 50 % (dont résidents des sall
 La piste « garder les sommes d'aptitudes des salles pendant le rattrapage » a été essayée et écartée : − 3 % seulement (le moral des résidents est relu à chaque pas), pour un cache à invalider à chaque mort et à chaque point d'entraînement.
 
 Temps : la machine était trop chargée pour un chiffre stable. `./tools/bench.sh offline` : 27,2 ms avant, 22,6 ms après lors des mesures les plus calmes ; en alternant les deux binaires plus tard, 39 à 44 ms avant contre 30 à 34 ms après. **Le budget PC de 20 ms n'est pas tenu sur cette machine** (le budget mobile de 100 ms garde une large marge) : à remesurer en T2.17 sur une machine au repos. Répartition restante (instructions, environ) : production 40 %, moral 26 %, familles 12 %, santé 10 %.
+
+**Phase 2 : abri de référence avec entraînement, radio, couples et enfants (T2.17).** `./tools/bench.sh`, avant (abri de référence précédent) et après, même machine virtuelle partagée (charge de 1 à 3, mesures bruitées) :
+
+| Benchmark | Avant | Après | Budget PC |
+|---|---|---|---|
+| `tick` | 16 µs | 14 µs | 100 µs |
+| `frame` (core) | 16 µs | 12 µs | 400 µs |
+| `offline_24h` | 24 à 35 ms | 33 à 42 ms | 20 ms (**dépassé**) |
+| `load_packs` | 0,30 ms | 0,38 ms | 40 ms |
+| `save_serialize` | 0,16 ms | 0,18 ms | 4 ms |
+| `save_load` | 1,9 ms | 1,2 ms | 10 ms |
+
+Instructions de `catch_up(24 h)` (callgrind, stable) : 387 millions avant, 447 millions après (+ 15 %). `offline_24h` dépasse le budget PC sur cette machine avant comme après (le budget mobile de 100 ms garde de la marge, à vérifier sur l'appareil de référence) : tâche `perf` T2.17b, à faire avant T2.18.

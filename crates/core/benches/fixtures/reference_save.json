@@ -7,198 +7,162 @@
   ],
   "rng": {
     "seed": 2027,
-    "word_pos": 4106
+    "word_pos": 38090
   },
   "save_version": 2,
   "state": {
-    "announced_population": 200,
-    "courtships": {
-      "226": {
-        "female": 3,
-        "male": 5,
-        "progress": 2280000
-      },
-      "230": {
-        "female": 12,
-        "male": 11,
-        "progress": 2280000
-      },
-      "234": {
-        "female": 20,
-        "male": 19,
-        "progress": 3360000
-      },
-      "238": {
-        "female": 28,
-        "male": 27,
-        "progress": 2280000
-      },
-      "242": {
-        "female": 37,
-        "male": 35,
-        "progress": 2280000
-      },
-      "246": {
-        "female": 43,
-        "male": 44,
-        "progress": 1920000
-      },
-      "250": {
-        "female": 51,
-        "male": 52,
-        "progress": 2280000
-      }
-    },
+    "announced_population": 208,
+    "courtships": {},
     "elevators": {
+      "183": {
+        "column": 3,
+        "floor": 1,
+        "id": 183
+      },
+      "184": {
+        "column": 3,
+        "floor": 2,
+        "id": 184
+      },
+      "185": {
+        "column": 3,
+        "floor": 3,
+        "id": 185
+      },
+      "186": {
+        "column": 3,
+        "floor": 4,
+        "id": 186
+      },
+      "187": {
+        "column": 3,
+        "floor": 5,
+        "id": 187
+      },
+      "188": {
+        "column": 3,
+        "floor": 6,
+        "id": 188
+      },
+      "189": {
+        "column": 3,
+        "floor": 7,
+        "id": 189
+      },
+      "190": {
+        "column": 3,
+        "floor": 8,
+        "id": 190
+      },
+      "191": {
+        "column": 3,
+        "floor": 9,
+        "id": 191
+      },
+      "192": {
+        "column": 3,
+        "floor": 10,
+        "id": 192
+      },
+      "193": {
+        "column": 3,
+        "floor": 11,
+        "id": 193
+      },
+      "194": {
+        "column": 3,
+        "floor": 12,
+        "id": 194
+      },
+      "195": {
+        "column": 3,
+        "floor": 13,
+        "id": 195
+      },
+      "196": {
+        "column": 3,
+        "floor": 14,
+        "id": 196
+      },
+      "197": {
+        "column": 3,
+        "floor": 15,
+        "id": 197
+      },
+      "198": {
+        "column": 3,
+        "floor": 16,
+        "id": 198
+      },
+      "199": {
+        "column": 3,
+        "floor": 17,
+        "id": 199
+      },
       "2": {
         "column": 3,
         "floor": 0,
         "id": 2
       },
+      "200": {
+        "column": 3,
+        "floor": 18,
+        "id": 200
+      },
+      "201": {
+        "column": 3,
+        "floor": 19,
+        "id": 201
+      },
+      "202": {
+        "column": 3,
+        "floor": 20,
+        "id": 202
+      },
       "203": {
         "column": 3,
-        "floor": 1,
+        "floor": 21,
         "id": 203
       },
       "204": {
         "column": 3,
-        "floor": 2,
+        "floor": 22,
         "id": 204
       },
       "205": {
         "column": 3,
-        "floor": 3,
-        "id": 205
-      },
-      "206": {
-        "column": 3,
-        "floor": 4,
-        "id": 206
-      },
-      "207": {
-        "column": 3,
-        "floor": 5,
-        "id": 207
-      },
-      "208": {
-        "column": 3,
-        "floor": 6,
-        "id": 208
-      },
-      "209": {
-        "column": 3,
-        "floor": 7,
-        "id": 209
-      },
-      "210": {
-        "column": 3,
-        "floor": 8,
-        "id": 210
-      },
-      "211": {
-        "column": 3,
-        "floor": 9,
-        "id": 211
-      },
-      "212": {
-        "column": 3,
-        "floor": 10,
-        "id": 212
-      },
-      "213": {
-        "column": 3,
-        "floor": 11,
-        "id": 213
-      },
-      "214": {
-        "column": 3,
-        "floor": 12,
-        "id": 214
-      },
-      "215": {
-        "column": 3,
-        "floor": 13,
-        "id": 215
-      },
-      "216": {
-        "column": 3,
-        "floor": 14,
-        "id": 216
-      },
-      "217": {
-        "column": 3,
-        "floor": 15,
-        "id": 217
-      },
-      "218": {
-        "column": 3,
-        "floor": 16,
-        "id": 218
-      },
-      "219": {
-        "column": 3,
-        "floor": 17,
-        "id": 219
-      },
-      "220": {
-        "column": 3,
-        "floor": 18,
-        "id": 220
-      },
-      "221": {
-        "column": 3,
-        "floor": 19,
-        "id": 221
-      },
-      "222": {
-        "column": 3,
-        "floor": 20,
-        "id": 222
-      },
-      "223": {
-        "column": 3,
-        "floor": 21,
-        "id": 223
-      },
-      "224": {
-        "column": 3,
-        "floor": 22,
-        "id": 224
-      },
-      "225": {
-        "column": 3,
         "floor": 23,
-        "id": 225
+        "id": 205
       }
     },
     "fallen": {},
     "incidents": {
-      "229": {
+      "209": {
         "def": "base:rats",
         "health": 80000,
         "origin": "rush",
         "raid": null,
         "spread": false,
-        "started": 60000
+        "started": 9560000
       },
-      "274": {
+      "254": {
         "def": "base:fire",
         "health": 180000,
         "origin": "rush",
         "raid": null,
         "spread": false,
-        "started": 60000
+        "started": 9560000
       }
     },
-    "max_population_reached": 200,
-    "next_id": 326,
+    "max_population_reached": 208,
+    "next_id": 334,
     "residents": {
       "10": {
         "aptitudes": {
           "base:acuity": 1,
           "base:charm": 3,
           "base:dexterity": 3,
-          "base:fortune": 3,
+          "base:fortune": 6,
           "base:knowledge": 3,
           "base:stamina": 1,
           "base:vigor": 2
@@ -210,16 +174,16 @@
         "id": 10,
         "last_name": "Olsen",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 229,
+        "room": 294,
         "sex": "male",
         "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
+        "training_elapsed": 1647911,
+        "xp": 0
       },
       "100": {
         "aptitudes": {
@@ -233,21 +197,21 @@
         },
         "bond": null,
         "first_name": "Omar",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 100,
         "last_name": "Molina",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 274,
+        "room": 246,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6400
       },
       "101": {
         "aptitudes": {
@@ -261,21 +225,21 @@
         },
         "bond": null,
         "first_name": "Tariq",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 101,
         "last_name": "Owusu",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 274,
+        "room": 246,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6400
       },
       "102": {
         "aptitudes": {
@@ -289,21 +253,21 @@
         },
         "bond": null,
         "first_name": "Nadia",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 102,
         "last_name": "Yildiz",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 274,
+        "room": 246,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6400
       },
       "103": {
         "aptitudes": {
@@ -317,21 +281,21 @@
         },
         "bond": null,
         "first_name": "Beatriz",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 103,
         "last_name": "Mishra",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 274,
+        "room": 246,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6400
       },
       "104": {
         "aptitudes": {
@@ -345,21 +309,21 @@
         },
         "bond": null,
         "first_name": "Isabel",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 104,
         "last_name": "Farouk",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 274,
+        "room": 246,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6400
       },
       "105": {
         "aptitudes": {
@@ -373,21 +337,21 @@
         },
         "bond": null,
         "first_name": "Ahmed",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 128000,
+        "health_gained": 28000,
         "id": 105,
         "last_name": "Torres",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 277,
+        "room": 249,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3970
       },
       "106": {
         "aptitudes": {
@@ -401,21 +365,21 @@
         },
         "bond": null,
         "first_name": "Saanvi",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 120000,
+        "health_gained": 20000,
         "id": 106,
         "last_name": "Duarte",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 277,
+        "room": 249,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3970
       },
       "107": {
         "aptitudes": {
@@ -429,21 +393,21 @@
         },
         "bond": null,
         "first_name": "Amina",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 107,
         "last_name": "Vasquez",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 278,
+        "room": 250,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5810
       },
       "108": {
         "aptitudes": {
@@ -457,21 +421,21 @@
         },
         "bond": null,
         "first_name": "Emre",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 108,
         "last_name": "Alvarez",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 278,
+        "room": 250,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5810
       },
       "109": {
         "aptitudes": {
@@ -485,21 +449,21 @@
         },
         "bond": null,
         "first_name": "Uma",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 109,
         "last_name": "Ochoa",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 278,
+        "room": 250,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5810
       },
       "11": {
         "aptitudes": {
@@ -507,7 +471,7 @@
           "base:charm": 1,
           "base:dexterity": 1,
           "base:fortune": 2,
-          "base:knowledge": 3,
+          "base:knowledge": 6,
           "base:stamina": 3,
           "base:vigor": 1
         },
@@ -518,15 +482,15 @@
         "id": 11,
         "last_name": "Hoffmann",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 230,
+        "room": 297,
         "sex": "male",
         "stage": "adult",
-        "training_elapsed": 0,
+        "training_elapsed": 1647911,
         "xp": 0
       },
       "110": {
@@ -541,21 +505,21 @@
         },
         "bond": null,
         "first_name": "Felix",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 110,
         "last_name": "Navarro",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 278,
+        "room": 250,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5810
       },
       "111": {
         "aptitudes": {
@@ -569,21 +533,21 @@
         },
         "bond": null,
         "first_name": "Hugo",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 111,
         "last_name": "Dubois",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 278,
+        "room": 250,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5810
       },
       "112": {
         "aptitudes": {
@@ -597,21 +561,21 @@
         },
         "bond": null,
         "first_name": "Diego",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 112,
         "last_name": "Bondarenko",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 278,
+        "room": 250,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5810
       },
       "113": {
         "aptitudes": {
@@ -625,21 +589,21 @@
         },
         "bond": null,
         "first_name": "Yusuf",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 128000,
+        "health_gained": 28000,
         "id": 113,
         "last_name": "Mishra",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 281,
+        "room": 253,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3680
       },
       "114": {
         "aptitudes": {
@@ -653,21 +617,21 @@
         },
         "bond": null,
         "first_name": "Bilal",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 114,
         "last_name": "Keller",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 281,
+        "room": 253,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3680
       },
       "115": {
         "aptitudes": {
@@ -681,21 +645,21 @@
         },
         "bond": null,
         "first_name": "Ines",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 115,
         "last_name": "Okafor",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 282,
+        "room": 254,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5630
       },
       "116": {
         "aptitudes": {
@@ -709,21 +673,21 @@
         },
         "bond": null,
         "first_name": "Nora",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 116,
         "last_name": "Carvalho",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 282,
+        "room": 254,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5630
       },
       "117": {
         "aptitudes": {
@@ -737,21 +701,21 @@
         },
         "bond": null,
         "first_name": "Valeria",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 117,
         "last_name": "Bakker",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 282,
+        "room": 254,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5630
       },
       "118": {
         "aptitudes": {
@@ -765,21 +729,21 @@
         },
         "bond": null,
         "first_name": "Lale",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 118,
         "last_name": "Teixeira",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 282,
+        "room": 254,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5630
       },
       "119": {
         "aptitudes": {
@@ -793,21 +757,21 @@
         },
         "bond": null,
         "first_name": "Priya",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 119,
         "last_name": "Silva",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 282,
+        "room": 254,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5630
       },
       "12": {
         "aptitudes": {
@@ -815,7 +779,7 @@
           "base:charm": 2,
           "base:dexterity": 2,
           "base:fortune": 1,
-          "base:knowledge": 1,
+          "base:knowledge": 5,
           "base:stamina": 1,
           "base:vigor": 2
         },
@@ -826,15 +790,15 @@
         "id": 12,
         "last_name": "Ruiz",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 230,
+        "room": 297,
         "sex": "female",
         "stage": "adult",
-        "training_elapsed": 0,
+        "training_elapsed": 2885192,
         "xp": 0
       },
       "120": {
@@ -849,21 +813,21 @@
         },
         "bond": null,
         "first_name": "Lucia",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 120,
         "last_name": "Ibarra",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 282,
+        "room": 254,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5630
       },
       "121": {
         "aptitudes": {
@@ -877,21 +841,21 @@
         },
         "bond": null,
         "first_name": "Milan",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 122500,
+        "health_gained": 22500,
         "id": 121,
         "last_name": "Lambert",
-        "level": 1,
-        "morale": 51,
+        "level": 10,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 285,
+        "room": 257,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4290
       },
       "122": {
         "aptitudes": {
@@ -905,21 +869,21 @@
         },
         "bond": null,
         "first_name": "Amina",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 127000,
+        "health_gained": 27000,
         "id": 122,
         "last_name": "Dubois",
-        "level": 1,
-        "morale": 51,
+        "level": 10,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 285,
+        "room": 257,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4290
       },
       "123": {
         "aptitudes": {
@@ -933,21 +897,21 @@
         },
         "bond": null,
         "first_name": "Amara",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 123,
         "last_name": "Lopes",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 286,
+        "room": 258,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6180
       },
       "124": {
         "aptitudes": {
@@ -961,21 +925,21 @@
         },
         "bond": null,
         "first_name": "Samir",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 124,
         "last_name": "Kariuki",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 286,
+        "room": 258,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6180
       },
       "125": {
         "aptitudes": {
@@ -989,21 +953,21 @@
         },
         "bond": null,
         "first_name": "Hugo",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 125,
         "last_name": "Jovanovic",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 286,
+        "room": 258,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6180
       },
       "126": {
         "aptitudes": {
@@ -1017,21 +981,21 @@
         },
         "bond": null,
         "first_name": "Darius",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 126,
         "last_name": "Farouk",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 286,
+        "room": 258,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6180
       },
       "127": {
         "aptitudes": {
@@ -1045,21 +1009,21 @@
         },
         "bond": null,
         "first_name": "Malik",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 127,
         "last_name": "Keller",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 286,
+        "room": 258,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6180
       },
       "128": {
         "aptitudes": {
@@ -1073,21 +1037,21 @@
         },
         "bond": null,
         "first_name": "Anders",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 128,
         "last_name": "Nielsen",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 286,
+        "room": 258,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6180
       },
       "129": {
         "aptitudes": {
@@ -1101,25 +1065,25 @@
         },
         "bond": null,
         "first_name": "Zoran",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 129,
         "last_name": "Kaplan",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 289,
+        "room": 261,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4240
       },
       "13": {
         "aptitudes": {
-          "base:acuity": 3,
+          "base:acuity": 6,
           "base:charm": 1,
           "base:dexterity": 1,
           "base:fortune": 2,
@@ -1134,15 +1098,15 @@
         "id": 13,
         "last_name": "Diallo",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 230,
+        "room": 299,
         "sex": "male",
         "stage": "adult",
-        "training_elapsed": 0,
+        "training_elapsed": 1647911,
         "xp": 0
       },
       "130": {
@@ -1157,21 +1121,21 @@
         },
         "bond": null,
         "first_name": "Olga",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 128000,
+        "health_gained": 28000,
         "id": 130,
         "last_name": "Bauer",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 289,
+        "room": 261,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4240
       },
       "131": {
         "aptitudes": {
@@ -1185,21 +1149,21 @@
         },
         "bond": null,
         "first_name": "Sigrid",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 131,
         "last_name": "Pereira",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 290,
+        "room": 262,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5940
       },
       "132": {
         "aptitudes": {
@@ -1213,21 +1177,21 @@
         },
         "bond": null,
         "first_name": "Greta",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 132,
         "last_name": "Dahl",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 290,
+        "room": 262,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5940
       },
       "133": {
         "aptitudes": {
@@ -1241,21 +1205,21 @@
         },
         "bond": null,
         "first_name": "Sofia",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 133,
         "last_name": "Owusu",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 290,
+        "room": 262,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5940
       },
       "134": {
         "aptitudes": {
@@ -1269,21 +1233,21 @@
         },
         "bond": null,
         "first_name": "Sigrid",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 134,
         "last_name": "Adeyemi",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 290,
+        "room": 262,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5940
       },
       "135": {
         "aptitudes": {
@@ -1297,21 +1261,21 @@
         },
         "bond": null,
         "first_name": "Maeve",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 135,
         "last_name": "Carvalho",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 290,
+        "room": 262,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5940
       },
       "136": {
         "aptitudes": {
@@ -1325,21 +1289,21 @@
         },
         "bond": null,
         "first_name": "Rania",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 136,
         "last_name": "Nowak",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 290,
+        "room": 262,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5940
       },
       "137": {
         "aptitudes": {
@@ -1353,21 +1317,21 @@
         },
         "bond": null,
         "first_name": "Malik",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 128000,
+        "health_gained": 28000,
         "id": 137,
         "last_name": "Okafor",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 293,
+        "room": 265,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3710
       },
       "138": {
         "aptitudes": {
@@ -1381,21 +1345,21 @@
         },
         "bond": null,
         "first_name": "Kalani",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 138,
         "last_name": "Owusu",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 293,
+        "room": 265,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3710
       },
       "139": {
         "aptitudes": {
@@ -1409,25 +1373,25 @@
         },
         "bond": null,
         "first_name": "Ravi",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 139,
         "last_name": "Meyer",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 294,
+        "room": 266,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5680
       },
       "14": {
         "aptitudes": {
-          "base:acuity": 2,
+          "base:acuity": 6,
           "base:charm": 3,
           "base:dexterity": 2,
           "base:fortune": 3,
@@ -1442,15 +1406,15 @@
         "id": 14,
         "last_name": "Jansen",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 230,
+        "room": 299,
         "sex": "male",
         "stage": "adult",
-        "training_elapsed": 0,
+        "training_elapsed": 166429,
         "xp": 0
       },
       "140": {
@@ -1465,21 +1429,21 @@
         },
         "bond": null,
         "first_name": "Bianca",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 140,
         "last_name": "Molina",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 294,
+        "room": 266,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5680
       },
       "141": {
         "aptitudes": {
@@ -1493,21 +1457,21 @@
         },
         "bond": null,
         "first_name": "Ewa",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 141,
         "last_name": "Olsen",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 294,
+        "room": 266,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5680
       },
       "142": {
         "aptitudes": {
@@ -1521,21 +1485,21 @@
         },
         "bond": null,
         "first_name": "Darius",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 142,
         "last_name": "Nakamura",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 294,
+        "room": 266,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5680
       },
       "143": {
         "aptitudes": {
@@ -1549,21 +1513,21 @@
         },
         "bond": null,
         "first_name": "Esi",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 143,
         "last_name": "Vasquez",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 294,
+        "room": 266,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5680
       },
       "144": {
         "aptitudes": {
@@ -1577,21 +1541,21 @@
         },
         "bond": null,
         "first_name": "Amina",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 144,
         "last_name": "Lambert",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 294,
+        "room": 266,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5680
       },
       "145": {
         "aptitudes": {
@@ -1605,21 +1569,21 @@
         },
         "bond": null,
         "first_name": "Chidi",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 127000,
+        "health_gained": 27000,
         "id": 145,
         "last_name": "Arslan",
-        "level": 1,
-        "morale": 51,
+        "level": 10,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 297,
+        "room": 269,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4520
       },
       "146": {
         "aptitudes": {
@@ -1633,21 +1597,21 @@
         },
         "bond": null,
         "first_name": "Zofia",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 131500,
+        "health_gained": 31500,
         "id": 146,
         "last_name": "Haddad",
-        "level": 1,
-        "morale": 51,
+        "level": 10,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 297,
+        "room": 269,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4520
       },
       "147": {
         "aptitudes": {
@@ -1661,21 +1625,21 @@
         },
         "bond": null,
         "first_name": "Noor",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 147,
         "last_name": "Pereira",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 298,
+        "room": 270,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6550
       },
       "148": {
         "aptitudes": {
@@ -1689,21 +1653,21 @@
         },
         "bond": null,
         "first_name": "Ana",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 148,
         "last_name": "Hoffmann",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 298,
+        "room": 270,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6550
       },
       "149": {
         "aptitudes": {
@@ -1717,26 +1681,26 @@
         },
         "bond": null,
         "first_name": "Kai",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 149,
         "last_name": "Szabo",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 298,
+        "room": 270,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6550
       },
       "15": {
         "aptitudes": {
           "base:acuity": 1,
-          "base:charm": 3,
+          "base:charm": 6,
           "base:dexterity": 3,
           "base:fortune": 2,
           "base:knowledge": 1,
@@ -1750,15 +1714,15 @@
         "id": 15,
         "last_name": "Ozturk",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 230,
+        "room": 302,
         "sex": "male",
         "stage": "adult",
-        "training_elapsed": 0,
+        "training_elapsed": 1647911,
         "xp": 0
       },
       "150": {
@@ -1773,21 +1737,21 @@
         },
         "bond": null,
         "first_name": "Goran",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 150,
         "last_name": "Bauer",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 298,
+        "room": 270,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6550
       },
       "151": {
         "aptitudes": {
@@ -1801,21 +1765,21 @@
         },
         "bond": null,
         "first_name": "Ines",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 151,
         "last_name": "Bianchi",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 298,
+        "room": 270,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6550
       },
       "152": {
         "aptitudes": {
@@ -1829,21 +1793,21 @@
         },
         "bond": null,
         "first_name": "Ewa",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 152,
         "last_name": "Gomez",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 298,
+        "room": 270,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6550
       },
       "153": {
         "aptitudes": {
@@ -1857,21 +1821,21 @@
         },
         "bond": null,
         "first_name": "Priya",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 120000,
+        "health_gained": 20000,
         "id": 153,
         "last_name": "Duarte",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 301,
+        "room": 273,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3680
       },
       "154": {
         "aptitudes": {
@@ -1885,21 +1849,21 @@
         },
         "bond": null,
         "first_name": "Rosa",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 120000,
+        "health_gained": 20000,
         "id": 154,
         "last_name": "Ibarra",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 301,
+        "room": 273,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3680
       },
       "155": {
         "aptitudes": {
@@ -1913,21 +1877,21 @@
         },
         "bond": null,
         "first_name": "Jana",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 155,
         "last_name": "Ochoa",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 302,
+        "room": 274,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5680
       },
       "156": {
         "aptitudes": {
@@ -1941,21 +1905,21 @@
         },
         "bond": null,
         "first_name": "Sven",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 156,
         "last_name": "Keller",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 302,
+        "room": 274,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5680
       },
       "157": {
         "aptitudes": {
@@ -1969,21 +1933,21 @@
         },
         "bond": null,
         "first_name": "Goran",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 157,
         "last_name": "Moreau",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 302,
+        "room": 274,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5680
       },
       "158": {
         "aptitudes": {
@@ -1997,21 +1961,21 @@
         },
         "bond": null,
         "first_name": "Amara",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 158,
         "last_name": "Nowak",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 302,
+        "room": 274,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5680
       },
       "159": {
         "aptitudes": {
@@ -2025,26 +1989,26 @@
         },
         "bond": null,
         "first_name": "Jabari",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 159,
         "last_name": "Bianchi",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 302,
+        "room": 274,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5680
       },
       "16": {
         "aptitudes": {
           "base:acuity": 1,
-          "base:charm": 1,
+          "base:charm": 5,
           "base:dexterity": 1,
           "base:fortune": 3,
           "base:knowledge": 3,
@@ -2058,15 +2022,15 @@
         "id": 16,
         "last_name": "Quispe",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 230,
+        "room": 302,
         "sex": "male",
         "stage": "adult",
-        "training_elapsed": 0,
+        "training_elapsed": 2722392,
         "xp": 0
       },
       "160": {
@@ -2081,21 +2045,21 @@
         },
         "bond": null,
         "first_name": "Kamal",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 160,
         "last_name": "Kariuki",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 302,
+        "room": 274,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5680
       },
       "161": {
         "aptitudes": {
@@ -2109,21 +2073,21 @@
         },
         "bond": null,
         "first_name": "Rosa",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 161,
         "last_name": "Ochoa",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 305,
+        "room": 277,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3930
       },
       "162": {
         "aptitudes": {
@@ -2137,21 +2101,21 @@
         },
         "bond": null,
         "first_name": "Yara",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 162,
         "last_name": "Mahlangu",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 305,
+        "room": 277,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3930
       },
       "163": {
         "aptitudes": {
@@ -2165,21 +2129,21 @@
         },
         "bond": null,
         "first_name": "Nikolai",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 163,
         "last_name": "Mendes",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 306,
+        "room": 278,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6180
       },
       "164": {
         "aptitudes": {
@@ -2193,21 +2157,21 @@
         },
         "bond": null,
         "first_name": "Viktor",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 164,
         "last_name": "Mendes",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 306,
+        "room": 278,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6180
       },
       "165": {
         "aptitudes": {
@@ -2221,21 +2185,21 @@
         },
         "bond": null,
         "first_name": "Felix",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 165,
         "last_name": "Kowalski",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 307,
+        "room": 278,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6180
       },
       "166": {
         "aptitudes": {
@@ -2249,21 +2213,21 @@
         },
         "bond": null,
         "first_name": "Goran",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 166,
         "last_name": "Eriksen",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 307,
+        "room": 278,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6180
       },
       "167": {
         "aptitudes": {
@@ -2277,21 +2241,21 @@
         },
         "bond": null,
         "first_name": "Akira",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 167,
         "last_name": "Ruiz",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 308,
+        "room": 278,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6180
       },
       "168": {
         "aptitudes": {
@@ -2305,21 +2269,21 @@
         },
         "bond": null,
         "first_name": "Kwame",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 168,
         "last_name": "Jansen",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 308,
+        "room": 278,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6180
       },
       "169": {
         "aptitudes": {
@@ -2333,21 +2297,21 @@
         },
         "bond": null,
         "first_name": "Ilan",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 169,
         "last_name": "Barros",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 309,
+        "room": 281,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3920
       },
       "17": {
         "aptitudes": {
@@ -2366,16 +2330,16 @@
         "id": 17,
         "last_name": "Lindqvist",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 233,
+        "room": 304,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "170": {
         "aptitudes": {
@@ -2389,21 +2353,21 @@
         },
         "bond": null,
         "first_name": "Milan",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 170,
         "last_name": "Chen",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 309,
+        "room": 281,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3920
       },
       "171": {
         "aptitudes": {
@@ -2417,21 +2381,21 @@
         },
         "bond": null,
         "first_name": "Bastien",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 171,
         "last_name": "Kumar",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 310,
+        "room": 282,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5940
       },
       "172": {
         "aptitudes": {
@@ -2445,21 +2409,21 @@
         },
         "bond": null,
         "first_name": "Naledi",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 172,
         "last_name": "Carvalho",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 310,
+        "room": 282,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5940
       },
       "173": {
         "aptitudes": {
@@ -2473,21 +2437,21 @@
         },
         "bond": null,
         "first_name": "Anders",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 173,
         "last_name": "Tran",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 311,
+        "room": 282,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5940
       },
       "174": {
         "aptitudes": {
@@ -2501,21 +2465,21 @@
         },
         "bond": null,
         "first_name": "Yuna",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 174,
         "last_name": "Bakker",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 311,
+        "room": 282,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5940
       },
       "175": {
         "aptitudes": {
@@ -2529,21 +2493,21 @@
         },
         "bond": null,
         "first_name": "Mirko",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 175,
         "last_name": "Ochoa",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 312,
+        "room": 282,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5940
       },
       "176": {
         "aptitudes": {
@@ -2557,21 +2521,21 @@
         },
         "bond": null,
         "first_name": "Luca",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 176,
         "last_name": "Quispe",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 312,
+        "room": 282,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 5940
       },
       "177": {
         "aptitudes": {
@@ -2585,21 +2549,21 @@
         },
         "bond": null,
         "first_name": "Saanvi",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 122500,
+        "health_gained": 22500,
         "id": 177,
         "last_name": "Alvarez",
-        "level": 1,
-        "morale": 51,
+        "level": 10,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 313,
+        "room": 285,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4850
       },
       "178": {
         "aptitudes": {
@@ -2613,21 +2577,21 @@
         },
         "bond": null,
         "first_name": "Ravi",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 131500,
+        "health_gained": 31500,
         "id": 178,
         "last_name": "Alvarez",
-        "level": 1,
-        "morale": 51,
+        "level": 10,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 313,
+        "room": 285,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4850
       },
       "179": {
         "aptitudes": {
@@ -2641,21 +2605,21 @@
         },
         "bond": null,
         "first_name": "Malia",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 179,
         "last_name": "Zielinski",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 314,
+        "room": 286,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4230
       },
       "18": {
         "aptitudes": {
@@ -2674,16 +2638,16 @@
         "id": 18,
         "last_name": "Fonseca",
         "level": 1,
-        "morale": 51,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 233,
+        "room": 304,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "180": {
         "aptitudes": {
@@ -2697,21 +2661,21 @@
         },
         "bond": null,
         "first_name": "Dalia",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 120000,
+        "health_gained": 20000,
         "id": 180,
         "last_name": "Kato",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 314,
+        "room": 286,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4230
       },
       "181": {
         "aptitudes": {
@@ -2725,21 +2689,21 @@
         },
         "bond": null,
         "first_name": "Kalani",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 128000,
+        "health_gained": 28000,
         "id": 181,
         "last_name": "Kowalski",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 315,
+        "room": 288,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3450
       },
       "182": {
         "aptitudes": {
@@ -2753,217 +2717,21 @@
         },
         "bond": null,
         "first_name": "Lars",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 182,
         "last_name": "Aguilar",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 315,
+        "room": 288,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
-      },
-      "183": {
-        "aptitudes": {
-          "base:acuity": 2,
-          "base:charm": 2,
-          "base:dexterity": 2,
-          "base:fortune": 1,
-          "base:knowledge": 3,
-          "base:stamina": 2,
-          "base:vigor": 1
-        },
-        "bond": null,
-        "first_name": "Ana",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 183,
-        "last_name": "Ruiz",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 316,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "184": {
-        "aptitudes": {
-          "base:acuity": 3,
-          "base:charm": 1,
-          "base:dexterity": 2,
-          "base:fortune": 1,
-          "base:knowledge": 2,
-          "base:stamina": 1,
-          "base:vigor": 1
-        },
-        "bond": null,
-        "first_name": "Selin",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 184,
-        "last_name": "Ibarra",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 316,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "185": {
-        "aptitudes": {
-          "base:acuity": 1,
-          "base:charm": 1,
-          "base:dexterity": 2,
-          "base:fortune": 1,
-          "base:knowledge": 2,
-          "base:stamina": 2,
-          "base:vigor": 1
-        },
-        "bond": null,
-        "first_name": "Maeve",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 185,
-        "last_name": "Castillo",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 317,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "186": {
-        "aptitudes": {
-          "base:acuity": 2,
-          "base:charm": 1,
-          "base:dexterity": 1,
-          "base:fortune": 1,
-          "base:knowledge": 2,
-          "base:stamina": 1,
-          "base:vigor": 2
-        },
-        "bond": null,
-        "first_name": "Ilan",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 186,
-        "last_name": "Bauer",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 317,
-        "sex": "male",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "187": {
-        "aptitudes": {
-          "base:acuity": 3,
-          "base:charm": 1,
-          "base:dexterity": 3,
-          "base:fortune": 2,
-          "base:knowledge": 3,
-          "base:stamina": 1,
-          "base:vigor": 2
-        },
-        "bond": null,
-        "first_name": "Alma",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 187,
-        "last_name": "Kovacs",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 318,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "188": {
-        "aptitudes": {
-          "base:acuity": 1,
-          "base:charm": 1,
-          "base:dexterity": 3,
-          "base:fortune": 2,
-          "base:knowledge": 3,
-          "base:stamina": 1,
-          "base:vigor": 3
-        },
-        "bond": null,
-        "first_name": "Maren",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 188,
-        "last_name": "Bianchi",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 318,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "189": {
-        "aptitudes": {
-          "base:acuity": 1,
-          "base:charm": 1,
-          "base:dexterity": 2,
-          "base:fortune": 3,
-          "base:knowledge": 1,
-          "base:stamina": 2,
-          "base:vigor": 3
-        },
-        "bond": null,
-        "first_name": "Leila",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 189,
-        "last_name": "Gomez",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 319,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
+        "xp": 3450
       },
       "19": {
         "aptitudes": {
@@ -2975,303 +2743,26 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
-        "bond": null,
+        "bond": {
+          "partner": 20,
+          "until": 21780000
+        },
         "first_name": "Ahmed",
         "health": 100000,
         "health_gained": 0,
         "id": 19,
         "last_name": "Sato",
         "level": 1,
-        "morale": 51,
+        "morale": 92,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 234,
+        "room": 206,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
         "xp": 0
-      },
-      "190": {
-        "aptitudes": {
-          "base:acuity": 1,
-          "base:charm": 3,
-          "base:dexterity": 1,
-          "base:fortune": 1,
-          "base:knowledge": 2,
-          "base:stamina": 2,
-          "base:vigor": 1
-        },
-        "bond": null,
-        "first_name": "Uma",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 190,
-        "last_name": "Lund",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 319,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "191": {
-        "aptitudes": {
-          "base:acuity": 2,
-          "base:charm": 3,
-          "base:dexterity": 2,
-          "base:fortune": 3,
-          "base:knowledge": 1,
-          "base:stamina": 1,
-          "base:vigor": 2
-        },
-        "bond": null,
-        "first_name": "Nadia",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 191,
-        "last_name": "Owusu",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 320,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "192": {
-        "aptitudes": {
-          "base:acuity": 3,
-          "base:charm": 2,
-          "base:dexterity": 1,
-          "base:fortune": 2,
-          "base:knowledge": 2,
-          "base:stamina": 2,
-          "base:vigor": 1
-        },
-        "bond": null,
-        "first_name": "Amara",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 192,
-        "last_name": "Carvalho",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 320,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "193": {
-        "aptitudes": {
-          "base:acuity": 1,
-          "base:charm": 2,
-          "base:dexterity": 1,
-          "base:fortune": 2,
-          "base:knowledge": 3,
-          "base:stamina": 2,
-          "base:vigor": 3
-        },
-        "bond": null,
-        "first_name": "Adebayo",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 193,
-        "last_name": "Ruiz",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 321,
-        "sex": "male",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "194": {
-        "aptitudes": {
-          "base:acuity": 2,
-          "base:charm": 2,
-          "base:dexterity": 2,
-          "base:fortune": 2,
-          "base:knowledge": 3,
-          "base:stamina": 2,
-          "base:vigor": 1
-        },
-        "bond": null,
-        "first_name": "Nora",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 194,
-        "last_name": "Keller",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 321,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "195": {
-        "aptitudes": {
-          "base:acuity": 3,
-          "base:charm": 1,
-          "base:dexterity": 3,
-          "base:fortune": 2,
-          "base:knowledge": 2,
-          "base:stamina": 2,
-          "base:vigor": 1
-        },
-        "bond": null,
-        "first_name": "Umar",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 195,
-        "last_name": "Lund",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 322,
-        "sex": "male",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "196": {
-        "aptitudes": {
-          "base:acuity": 1,
-          "base:charm": 1,
-          "base:dexterity": 1,
-          "base:fortune": 3,
-          "base:knowledge": 2,
-          "base:stamina": 1,
-          "base:vigor": 2
-        },
-        "bond": null,
-        "first_name": "Mirko",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 196,
-        "last_name": "Sato",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 322,
-        "sex": "male",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "197": {
-        "aptitudes": {
-          "base:acuity": 1,
-          "base:charm": 2,
-          "base:dexterity": 2,
-          "base:fortune": 1,
-          "base:knowledge": 3,
-          "base:stamina": 3,
-          "base:vigor": 3
-        },
-        "bond": null,
-        "first_name": "Nadia",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 197,
-        "last_name": "Ibarra",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 323,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "198": {
-        "aptitudes": {
-          "base:acuity": 2,
-          "base:charm": 3,
-          "base:dexterity": 2,
-          "base:fortune": 3,
-          "base:knowledge": 2,
-          "base:stamina": 1,
-          "base:vigor": 1
-        },
-        "bond": null,
-        "first_name": "Hiroshi",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 198,
-        "last_name": "Novak",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 323,
-        "sex": "male",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "199": {
-        "aptitudes": {
-          "base:acuity": 3,
-          "base:charm": 2,
-          "base:dexterity": 1,
-          "base:fortune": 1,
-          "base:knowledge": 1,
-          "base:stamina": 3,
-          "base:vigor": 2
-        },
-        "bond": null,
-        "first_name": "Yuna",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 199,
-        "last_name": "Mensah",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 324,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
       },
       "20": {
         "aptitudes": {
@@ -3283,107 +2774,26 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
-        "bond": null,
+        "bond": {
+          "partner": 19,
+          "until": 21780000
+        },
         "first_name": "Nora",
         "health": 100000,
         "health_gained": 0,
         "id": 20,
         "last_name": "Bauer",
         "level": 1,
-        "morale": 51,
+        "morale": 92,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 234,
+        "room": 206,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
         "xp": 0
-      },
-      "200": {
-        "aptitudes": {
-          "base:acuity": 2,
-          "base:charm": 2,
-          "base:dexterity": 3,
-          "base:fortune": 1,
-          "base:knowledge": 1,
-          "base:stamina": 2,
-          "base:vigor": 3
-        },
-        "bond": null,
-        "first_name": "Bogdan",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 200,
-        "last_name": "Kariuki",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 324,
-        "sex": "male",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "201": {
-        "aptitudes": {
-          "base:acuity": 3,
-          "base:charm": 1,
-          "base:dexterity": 3,
-          "base:fortune": 2,
-          "base:knowledge": 3,
-          "base:stamina": 1,
-          "base:vigor": 3
-        },
-        "bond": null,
-        "first_name": "Paloma",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 201,
-        "last_name": "Hansen",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 325,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
-      },
-      "202": {
-        "aptitudes": {
-          "base:acuity": 1,
-          "base:charm": 3,
-          "base:dexterity": 3,
-          "base:fortune": 1,
-          "base:knowledge": 3,
-          "base:stamina": 3,
-          "base:vigor": 1
-        },
-        "bond": null,
-        "first_name": "Saanvi",
-        "health": 100000,
-        "health_gained": 0,
-        "id": 202,
-        "last_name": "Adeyemi",
-        "level": 1,
-        "morale": 51,
-        "parents": null,
-        "pregnancy": null,
-        "radiation": 0,
-        "rarity": null,
-        "room": 325,
-        "sex": "female",
-        "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
       },
       "21": {
         "aptitudes": {
@@ -3402,12 +2812,12 @@
         "id": 21,
         "last_name": "Nowak",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 234,
+        "room": 206,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -3430,12 +2840,12 @@
         "id": 22,
         "last_name": "Costa",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 234,
+        "room": 206,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -3458,12 +2868,12 @@
         "id": 23,
         "last_name": "Santos",
         "level": 1,
-        "morale": 51,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 234,
+        "room": 206,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -3486,12 +2896,12 @@
         "id": 24,
         "last_name": "Jovanovic",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 234,
+        "room": 206,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -3509,21 +2919,21 @@
         },
         "bond": null,
         "first_name": "Anders",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 128000,
+        "health_gained": 28000,
         "id": 25,
         "last_name": "Huang",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 237,
+        "room": 209,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4180
       },
       "26": {
         "aptitudes": {
@@ -3537,21 +2947,21 @@
         },
         "bond": null,
         "first_name": "Zoran",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 26,
         "last_name": "Lambert",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 237,
+        "room": 209,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4180
       },
       "27": {
         "aptitudes": {
@@ -3563,19 +2973,22 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
-        "bond": null,
+        "bond": {
+          "partner": 28,
+          "until": 21900000
+        },
         "first_name": "Akira",
         "health": 100000,
         "health_gained": 0,
         "id": 27,
         "last_name": "Vasquez",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 238,
+        "room": 210,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -3591,19 +3004,22 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
-        "bond": null,
+        "bond": {
+          "partner": 27,
+          "until": 21900000
+        },
         "first_name": "Mira",
         "health": 100000,
         "health_gained": 0,
         "id": 28,
         "last_name": "Larsen",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 238,
+        "room": 210,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
@@ -3619,19 +3035,22 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
-        "bond": null,
+        "bond": {
+          "partner": 30,
+          "until": 22140000
+        },
         "first_name": "Isabel",
         "health": 100000,
         "health_gained": 0,
         "id": 29,
         "last_name": "Mensah",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 238,
+        "room": 210,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
@@ -3645,7 +3064,7 @@
           "base:fortune": 1,
           "base:knowledge": 1,
           "base:stamina": 3,
-          "base:vigor": 3
+          "base:vigor": 6
         },
         "bond": null,
         "first_name": "Sofia",
@@ -3654,15 +3073,15 @@
         "id": 3,
         "last_name": "Hoffmann",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 226,
+        "room": 287,
         "sex": "female",
         "stage": "adult",
-        "training_elapsed": 0,
+        "training_elapsed": 1647911,
         "xp": 0
       },
       "30": {
@@ -3675,23 +3094,138 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
-        "bond": null,
+        "bond": {
+          "partner": 29,
+          "until": 22140000
+        },
         "first_name": "Emre",
         "health": 100000,
         "health_gained": 0,
         "id": 30,
         "last_name": "Torres",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 238,
+        "room": 210,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
         "xp": 0
+      },
+      "306": {
+        "aptitudes": {
+          "base:acuity": 2,
+          "base:charm": 1,
+          "base:dexterity": 1,
+          "base:fortune": 1,
+          "base:knowledge": 1,
+          "base:stamina": 1,
+          "base:vigor": 1
+        },
+        "bond": null,
+        "first_name": "Lars",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 306,
+        "last_name": "Rossi",
+        "level": 1,
+        "morale": 53,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": 290,
+        "sex": "male",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 10
+      },
+      "307": {
+        "aptitudes": {
+          "base:acuity": 1,
+          "base:charm": 2,
+          "base:dexterity": 3,
+          "base:fortune": 1,
+          "base:knowledge": 3,
+          "base:stamina": 1,
+          "base:vigor": 3
+        },
+        "bond": null,
+        "first_name": "Erik",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 307,
+        "last_name": "Garcia",
+        "level": 1,
+        "morale": 53,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": 290,
+        "sex": "male",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 10
+      },
+      "308": {
+        "aptitudes": {
+          "base:acuity": 2,
+          "base:charm": 1,
+          "base:dexterity": 3,
+          "base:fortune": 3,
+          "base:knowledge": 2,
+          "base:stamina": 2,
+          "base:vigor": 2
+        },
+        "bond": null,
+        "first_name": "Ahmed",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 308,
+        "last_name": "Vasquez",
+        "level": 1,
+        "morale": 53,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": 291,
+        "sex": "male",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 10
+      },
+      "309": {
+        "aptitudes": {
+          "base:acuity": 3,
+          "base:charm": 1,
+          "base:dexterity": 1,
+          "base:fortune": 1,
+          "base:knowledge": 1,
+          "base:stamina": 3,
+          "base:vigor": 2
+        },
+        "bond": null,
+        "first_name": "Wei",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 309,
+        "last_name": "Okafor",
+        "level": 1,
+        "morale": 53,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": 291,
+        "sex": "male",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 10
       },
       "31": {
         "aptitudes": {
@@ -3710,16 +3244,212 @@
         "id": 31,
         "last_name": "Yildiz",
         "level": 1,
-        "morale": 51,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 238,
+        "room": 210,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
         "xp": 0
+      },
+      "310": {
+        "aptitudes": {
+          "base:acuity": 1,
+          "base:charm": 1,
+          "base:dexterity": 3,
+          "base:fortune": 1,
+          "base:knowledge": 2,
+          "base:stamina": 3,
+          "base:vigor": 3
+        },
+        "bond": null,
+        "first_name": "Kalani",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 310,
+        "last_name": "Carvalho",
+        "level": 1,
+        "morale": 53,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": 293,
+        "sex": "female",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 10
+      },
+      "311": {
+        "aptitudes": {
+          "base:acuity": 2,
+          "base:charm": 3,
+          "base:dexterity": 2,
+          "base:fortune": 1,
+          "base:knowledge": 2,
+          "base:stamina": 2,
+          "base:vigor": 1
+        },
+        "bond": null,
+        "first_name": "Bastien",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 311,
+        "last_name": "Petrov",
+        "level": 1,
+        "morale": 53,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": 293,
+        "sex": "male",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 10
+      },
+      "312": {
+        "aptitudes": {
+          "base:acuity": 2,
+          "base:charm": 3,
+          "base:dexterity": 3,
+          "base:fortune": 3,
+          "base:knowledge": 3,
+          "base:stamina": 1,
+          "base:vigor": 1
+        },
+        "bond": null,
+        "first_name": "Ahmed",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 312,
+        "last_name": "Kowalski",
+        "level": 1,
+        "morale": 53,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": 295,
+        "sex": "male",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 10
+      },
+      "313": {
+        "aptitudes": {
+          "base:acuity": 3,
+          "base:charm": 1,
+          "base:dexterity": 1,
+          "base:fortune": 1,
+          "base:knowledge": 1,
+          "base:stamina": 3,
+          "base:vigor": 1
+        },
+        "bond": null,
+        "first_name": "Chidi",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 313,
+        "last_name": "Wagner",
+        "level": 1,
+        "morale": 53,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": 295,
+        "sex": "male",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 10
+      },
+      "314": {
+        "aptitudes": {
+          "base:acuity": 1,
+          "base:charm": 2,
+          "base:dexterity": 1,
+          "base:fortune": 3,
+          "base:knowledge": 3,
+          "base:stamina": 1,
+          "base:vigor": 2
+        },
+        "bond": null,
+        "first_name": "Sofia",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 314,
+        "last_name": "Nielsen",
+        "level": 1,
+        "morale": 53,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": 296,
+        "sex": "female",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 10
+      },
+      "315": {
+        "aptitudes": {
+          "base:acuity": 4,
+          "base:charm": 4,
+          "base:dexterity": 3,
+          "base:fortune": 6,
+          "base:knowledge": 5,
+          "base:stamina": 5,
+          "base:vigor": 5
+        },
+        "bond": null,
+        "first_name": "Arjun",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 315,
+        "last_name": "Sokolov",
+        "level": 1,
+        "morale": 53,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:rare",
+        "room": 296,
+        "sex": "male",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 10
+      },
+      "316": {
+        "aptitudes": {
+          "base:acuity": 1,
+          "base:charm": 1,
+          "base:dexterity": 3,
+          "base:fortune": 2,
+          "base:knowledge": 3,
+          "base:stamina": 3,
+          "base:vigor": 1
+        },
+        "bond": null,
+        "first_name": "Ines",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 316,
+        "last_name": "Tanaka",
+        "level": 1,
+        "morale": 53,
+        "parents": null,
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": 298,
+        "sex": "female",
+        "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 10
       },
       "32": {
         "aptitudes": {
@@ -3738,14 +3468,189 @@
         "id": 32,
         "last_name": "Bauer",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 238,
+        "room": 210,
         "sex": "female",
         "stage": "adult",
+        "training_elapsed": 0,
+        "xp": 0
+      },
+      "325": {
+        "aptitudes": {
+          "base:acuity": 3,
+          "base:charm": 1,
+          "base:dexterity": 2,
+          "base:fortune": 2,
+          "base:knowledge": 1,
+          "base:stamina": 1,
+          "base:vigor": 3
+        },
+        "bond": null,
+        "first_name": "Adaeze",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 325,
+        "last_name": "Bauer",
+        "level": 1,
+        "morale": 52,
+        "parents": [
+          20,
+          19
+        ],
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": null,
+        "sex": "female",
+        "stage": {
+          "child": {
+            "grows_at": 16380000
+          }
+        },
+        "training_elapsed": 0,
+        "xp": 0
+      },
+      "326": {
+        "aptitudes": {
+          "base:acuity": 1,
+          "base:charm": 1,
+          "base:dexterity": 3,
+          "base:fortune": 1,
+          "base:knowledge": 2,
+          "base:stamina": 2,
+          "base:vigor": 2
+        },
+        "bond": null,
+        "first_name": "Mira",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 326,
+        "last_name": "Kaplan",
+        "level": 1,
+        "morale": 52,
+        "parents": [
+          60,
+          59
+        ],
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": null,
+        "sex": "female",
+        "stage": {
+          "child": {
+            "grows_at": 16440000
+          }
+        },
+        "training_elapsed": 0,
+        "xp": 0
+      },
+      "327": {
+        "aptitudes": {
+          "base:acuity": 1,
+          "base:charm": 1,
+          "base:dexterity": 2,
+          "base:fortune": 2,
+          "base:knowledge": 2,
+          "base:stamina": 2,
+          "base:vigor": 1
+        },
+        "bond": null,
+        "first_name": "Bastien",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 327,
+        "last_name": "Larsen",
+        "level": 1,
+        "morale": 52,
+        "parents": [
+          28,
+          27
+        ],
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": null,
+        "sex": "male",
+        "stage": {
+          "child": {
+            "grows_at": 16500000
+          }
+        },
+        "training_elapsed": 0,
+        "xp": 0
+      },
+      "328": {
+        "aptitudes": {
+          "base:acuity": 3,
+          "base:charm": 3,
+          "base:dexterity": 2,
+          "base:fortune": 1,
+          "base:knowledge": 3,
+          "base:stamina": 1,
+          "base:vigor": 2
+        },
+        "bond": null,
+        "first_name": "Mira",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 328,
+        "last_name": "Marin",
+        "level": 1,
+        "morale": 52,
+        "parents": [
+          37,
+          35
+        ],
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": null,
+        "sex": "female",
+        "stage": {
+          "child": {
+            "grows_at": 16500000
+          }
+        },
+        "training_elapsed": 0,
+        "xp": 0
+      },
+      "329": {
+        "aptitudes": {
+          "base:acuity": 2,
+          "base:charm": 2,
+          "base:dexterity": 1,
+          "base:fortune": 3,
+          "base:knowledge": 1,
+          "base:stamina": 1,
+          "base:vigor": 1
+        },
+        "bond": null,
+        "first_name": "Jana",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 329,
+        "last_name": "Castillo",
+        "level": 1,
+        "morale": 52,
+        "parents": [
+          51,
+          52
+        ],
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": null,
+        "sex": "female",
+        "stage": {
+          "child": {
+            "grows_at": 16500000
+          }
+        },
         "training_elapsed": 0,
         "xp": 0
       },
@@ -3761,21 +3666,161 @@
         },
         "bond": null,
         "first_name": "Greta",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 122500,
+        "health_gained": 22500,
         "id": 33,
         "last_name": "Kumar",
-        "level": 1,
-        "morale": 51,
+        "level": 10,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 241,
+        "room": 213,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4550
+      },
+      "330": {
+        "aptitudes": {
+          "base:acuity": 2,
+          "base:charm": 3,
+          "base:dexterity": 3,
+          "base:fortune": 3,
+          "base:knowledge": 2,
+          "base:stamina": 1,
+          "base:vigor": 1
+        },
+        "bond": null,
+        "first_name": "Malia",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 330,
+        "last_name": "Meyer",
+        "level": 1,
+        "morale": 52,
+        "parents": [
+          67,
+          69
+        ],
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": null,
+        "sex": "female",
+        "stage": {
+          "child": {
+            "grows_at": 16500000
+          }
+        },
+        "training_elapsed": 0,
+        "xp": 0
+      },
+      "331": {
+        "aptitudes": {
+          "base:acuity": 1,
+          "base:charm": 1,
+          "base:dexterity": 1,
+          "base:fortune": 2,
+          "base:knowledge": 1,
+          "base:stamina": 3,
+          "base:vigor": 2
+        },
+        "bond": null,
+        "first_name": "Ana",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 331,
+        "last_name": "Sahin",
+        "level": 1,
+        "morale": 52,
+        "parents": [
+          43,
+          44
+        ],
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": null,
+        "sex": "female",
+        "stage": {
+          "child": {
+            "grows_at": 16560000
+          }
+        },
+        "training_elapsed": 0,
+        "xp": 0
+      },
+      "332": {
+        "aptitudes": {
+          "base:acuity": 2,
+          "base:charm": 3,
+          "base:dexterity": 2,
+          "base:fortune": 3,
+          "base:knowledge": 3,
+          "base:stamina": 2,
+          "base:vigor": 1
+        },
+        "bond": null,
+        "first_name": "Viktor",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 332,
+        "last_name": "Mensah",
+        "level": 1,
+        "morale": 50,
+        "parents": [
+          29,
+          30
+        ],
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": null,
+        "sex": "male",
+        "stage": {
+          "child": {
+            "grows_at": 16740000
+          }
+        },
+        "training_elapsed": 0,
+        "xp": 0
+      },
+      "333": {
+        "aptitudes": {
+          "base:acuity": 1,
+          "base:charm": 2,
+          "base:dexterity": 1,
+          "base:fortune": 3,
+          "base:knowledge": 3,
+          "base:stamina": 1,
+          "base:vigor": 2
+        },
+        "bond": null,
+        "first_name": "Faisal",
+        "health": 100000,
+        "health_gained": 0,
+        "id": 333,
+        "last_name": "Reyes",
+        "level": 1,
+        "morale": 50,
+        "parents": [
+          54,
+          53
+        ],
+        "pregnancy": null,
+        "radiation": 0,
+        "rarity": "base:common",
+        "room": null,
+        "sex": "male",
+        "stage": {
+          "child": {
+            "grows_at": 16740000
+          }
+        },
+        "training_elapsed": 0,
+        "xp": 0
       },
       "34": {
         "aptitudes": {
@@ -3789,21 +3834,21 @@
         },
         "bond": null,
         "first_name": "Felix",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 127000,
+        "health_gained": 27000,
         "id": 34,
         "last_name": "Olsen",
-        "level": 1,
-        "morale": 51,
+        "level": 10,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 241,
+        "room": 213,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4550
       },
       "35": {
         "aptitudes": {
@@ -3815,19 +3860,22 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
-        "bond": null,
+        "bond": {
+          "partner": 37,
+          "until": 21900000
+        },
         "first_name": "Ivan",
         "health": 100000,
         "health_gained": 0,
         "id": 35,
         "last_name": "Gomez",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 242,
+        "room": 214,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -3850,12 +3898,12 @@
         "id": 36,
         "last_name": "Torres",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 242,
+        "room": 214,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -3871,19 +3919,22 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
-        "bond": null,
+        "bond": {
+          "partner": 35,
+          "until": 21900000
+        },
         "first_name": "Alma",
         "health": 100000,
         "health_gained": 0,
         "id": 37,
         "last_name": "Marin",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 242,
+        "room": 214,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
@@ -3906,12 +3957,12 @@
         "id": 38,
         "last_name": "Sahin",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 242,
+        "room": 214,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -3934,12 +3985,12 @@
         "id": 39,
         "last_name": "Sahin",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 242,
+        "room": 214,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -3953,7 +4004,7 @@
           "base:fortune": 3,
           "base:knowledge": 1,
           "base:stamina": 1,
-          "base:vigor": 2
+          "base:vigor": 6
         },
         "bond": null,
         "first_name": "Ximena",
@@ -3962,15 +4013,15 @@
         "id": 4,
         "last_name": "Novak",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 226,
+        "room": 287,
         "sex": "female",
         "stage": "adult",
-        "training_elapsed": 0,
+        "training_elapsed": 166429,
         "xp": 0
       },
       "40": {
@@ -3990,12 +4041,12 @@
         "id": 40,
         "last_name": "Lambert",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 242,
+        "room": 214,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -4013,21 +4064,21 @@
         },
         "bond": null,
         "first_name": "Priya",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 120000,
+        "health_gained": 20000,
         "id": 41,
         "last_name": "Pereira",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 245,
+        "room": 217,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3680
       },
       "42": {
         "aptitudes": {
@@ -4041,21 +4092,21 @@
         },
         "bond": null,
         "first_name": "Mirko",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 128000,
+        "health_gained": 28000,
         "id": 42,
         "last_name": "Morales",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 245,
+        "room": 217,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3680
       },
       "43": {
         "aptitudes": {
@@ -4067,19 +4118,22 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
-        "bond": null,
+        "bond": {
+          "partner": 44,
+          "until": 21960000
+        },
         "first_name": "Isabel",
         "health": 100000,
         "health_gained": 0,
         "id": 43,
         "last_name": "Sahin",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 246,
+        "room": 218,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
@@ -4095,19 +4149,22 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
-        "bond": null,
+        "bond": {
+          "partner": 43,
+          "until": 21960000
+        },
         "first_name": "Adebayo",
         "health": 100000,
         "health_gained": 0,
         "id": 44,
         "last_name": "Dubois",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 246,
+        "room": 218,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -4123,19 +4180,26 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
-        "bond": null,
+        "bond": {
+          "partner": 46,
+          "until": 22200000
+        },
         "first_name": "Nadia",
         "health": 100000,
         "health_gained": 0,
         "id": 45,
         "last_name": "Morales",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
-        "pregnancy": null,
+        "pregnancy": {
+          "due": 9600000,
+          "father": 46,
+          "father_rarity": null
+        },
         "radiation": 0,
         "rarity": null,
-        "room": 246,
+        "room": 218,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
@@ -4151,19 +4215,22 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
-        "bond": null,
+        "bond": {
+          "partner": 45,
+          "until": 22200000
+        },
         "first_name": "Adebayo",
         "health": 100000,
         "health_gained": 0,
         "id": 46,
         "last_name": "Bakker",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 246,
+        "room": 218,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -4179,19 +4246,26 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
-        "bond": null,
+        "bond": {
+          "partner": 48,
+          "until": 22440000
+        },
         "first_name": "Thandi",
         "health": 100000,
         "health_gained": 0,
         "id": 47,
         "last_name": "Tanaka",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
-        "pregnancy": null,
+        "pregnancy": {
+          "due": 9840000,
+          "father": 48,
+          "father_rarity": null
+        },
         "radiation": 0,
         "rarity": null,
-        "room": 246,
+        "room": 218,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
@@ -4207,19 +4281,22 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
-        "bond": null,
+        "bond": {
+          "partner": 47,
+          "until": 22440000
+        },
         "first_name": "Adebayo",
         "health": 100000,
         "health_gained": 0,
         "id": 48,
         "last_name": "Popescu",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 246,
+        "room": 218,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -4237,21 +4314,21 @@
         },
         "bond": null,
         "first_name": "Milan",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 128000,
+        "health_gained": 28000,
         "id": 49,
         "last_name": "Wagner",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 249,
+        "room": 221,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4240
       },
       "5": {
         "aptitudes": {
@@ -4260,7 +4337,7 @@
           "base:dexterity": 2,
           "base:fortune": 1,
           "base:knowledge": 3,
-          "base:stamina": 2,
+          "base:stamina": 6,
           "base:vigor": 1
         },
         "bond": null,
@@ -4270,15 +4347,15 @@
         "id": 5,
         "last_name": "Achterberg",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 226,
+        "room": 289,
         "sex": "male",
         "stage": "adult",
-        "training_elapsed": 0,
+        "training_elapsed": 166429,
         "xp": 0
       },
       "50": {
@@ -4293,21 +4370,21 @@
         },
         "bond": null,
         "first_name": "Viktor",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 128000,
+        "health_gained": 28000,
         "id": 50,
         "last_name": "Huang",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 249,
+        "room": 221,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4240
       },
       "51": {
         "aptitudes": {
@@ -4319,19 +4396,22 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
-        "bond": null,
+        "bond": {
+          "partner": 52,
+          "until": 21900000
+        },
         "first_name": "Naledi",
         "health": 100000,
         "health_gained": 0,
         "id": 51,
         "last_name": "Castillo",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 250,
+        "room": 222,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
@@ -4347,19 +4427,22 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
-        "bond": null,
+        "bond": {
+          "partner": 51,
+          "until": 21900000
+        },
         "first_name": "Jonas",
         "health": 100000,
         "health_gained": 0,
         "id": 52,
         "last_name": "Aguilar",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 250,
+        "room": 222,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -4375,19 +4458,22 @@
           "base:stamina": 3,
           "base:vigor": 1
         },
-        "bond": null,
+        "bond": {
+          "partner": 54,
+          "until": 22140000
+        },
         "first_name": "Emil",
         "health": 100000,
         "health_gained": 0,
         "id": 53,
         "last_name": "Keller",
         "level": 1,
-        "morale": 51,
+        "morale": 92,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 250,
+        "room": 222,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
@@ -4403,19 +4489,22 @@
           "base:stamina": 2,
           "base:vigor": 2
         },
-        "bond": null,
+        "bond": {
+          "partner": 53,
+          "until": 22140000
+        },
         "first_name": "Amina",
         "health": 100000,
         "health_gained": 0,
         "id": 54,
         "last_name": "Reyes",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 250,
+        "room": 222,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
@@ -4438,12 +4527,12 @@
         "id": 55,
         "last_name": "Petrov",
         "level": 1,
-        "morale": 51,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 250,
+        "room": 222,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
@@ -4466,12 +4555,12 @@
         "id": 56,
         "last_name": "Nakamura",
         "level": 1,
-        "morale": 51,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 250,
+        "room": 222,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
@@ -4489,21 +4578,21 @@
         },
         "bond": null,
         "first_name": "Tariq",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 57,
         "last_name": "Chen",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 253,
+        "room": 225,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3680
       },
       "58": {
         "aptitudes": {
@@ -4517,21 +4606,21 @@
         },
         "bond": null,
         "first_name": "Jonas",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 128000,
+        "health_gained": 28000,
         "id": 58,
         "last_name": "Ortiz",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 253,
+        "room": 225,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3680
       },
       "59": {
         "aptitudes": {
@@ -4543,23 +4632,26 @@
           "base:stamina": 1,
           "base:vigor": 2
         },
-        "bond": null,
+        "bond": {
+          "partner": 60,
+          "until": 21840000
+        },
         "first_name": "Kamal",
         "health": 100000,
         "health_gained": 0,
         "id": 59,
         "last_name": "Jansen",
         "level": 1,
-        "morale": 51,
+        "morale": 92,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 254,
+        "room": 226,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "6": {
         "aptitudes": {
@@ -4568,7 +4660,7 @@
           "base:dexterity": 1,
           "base:fortune": 3,
           "base:knowledge": 2,
-          "base:stamina": 2,
+          "base:stamina": 6,
           "base:vigor": 1
         },
         "bond": null,
@@ -4578,15 +4670,15 @@
         "id": 6,
         "last_name": "Olsen",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 226,
+        "room": 289,
         "sex": "female",
         "stage": "adult",
-        "training_elapsed": 0,
+        "training_elapsed": 166429,
         "xp": 0
       },
       "60": {
@@ -4599,23 +4691,26 @@
           "base:stamina": 2,
           "base:vigor": 1
         },
-        "bond": null,
+        "bond": {
+          "partner": 59,
+          "until": 21840000
+        },
         "first_name": "Lina",
         "health": 100000,
         "health_gained": 0,
         "id": 60,
         "last_name": "Kaplan",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 254,
+        "room": 226,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "61": {
         "aptitudes": {
@@ -4634,16 +4729,16 @@
         "id": 61,
         "last_name": "Barros",
         "level": 1,
-        "morale": 51,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 254,
+        "room": 226,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "62": {
         "aptitudes": {
@@ -4662,16 +4757,16 @@
         "id": 62,
         "last_name": "Haddad",
         "level": 1,
-        "morale": 51,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 254,
+        "room": 226,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "63": {
         "aptitudes": {
@@ -4690,16 +4785,16 @@
         "id": 63,
         "last_name": "Santos",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 254,
+        "room": 226,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "64": {
         "aptitudes": {
@@ -4718,16 +4813,16 @@
         "id": 64,
         "last_name": "Schmidt",
         "level": 1,
-        "morale": 51,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 254,
+        "room": 226,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "65": {
         "aptitudes": {
@@ -4741,21 +4836,21 @@
         },
         "bond": null,
         "first_name": "Hiroshi",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 128000,
+        "health_gained": 28000,
         "id": 65,
         "last_name": "Rahman",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 257,
+        "room": 229,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3920
       },
       "66": {
         "aptitudes": {
@@ -4769,21 +4864,21 @@
         },
         "bond": null,
         "first_name": "Thandi",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 66,
         "last_name": "Achterberg",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 257,
+        "room": 229,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3920
       },
       "67": {
         "aptitudes": {
@@ -4795,23 +4890,26 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
-        "bond": null,
+        "bond": {
+          "partner": 69,
+          "until": 21900000
+        },
         "first_name": "Nadia",
         "health": 100000,
         "health_gained": 0,
         "id": 67,
         "last_name": "Meyer",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 258,
+        "room": 230,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "68": {
         "aptitudes": {
@@ -4823,23 +4921,30 @@
           "base:stamina": 3,
           "base:vigor": 3
         },
-        "bond": null,
+        "bond": {
+          "partner": 71,
+          "until": 22260000
+        },
         "first_name": "Farah",
         "health": 100000,
         "health_gained": 0,
         "id": 68,
         "last_name": "Ivanov",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
-        "pregnancy": null,
+        "pregnancy": {
+          "due": 9660000,
+          "father": 71,
+          "father_rarity": null
+        },
         "radiation": 0,
         "rarity": null,
-        "room": 258,
+        "room": 230,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "69": {
         "aptitudes": {
@@ -4851,29 +4956,32 @@
           "base:stamina": 1,
           "base:vigor": 1
         },
-        "bond": null,
+        "bond": {
+          "partner": 67,
+          "until": 21900000
+        },
         "first_name": "Mirko",
         "health": 100000,
         "health_gained": 0,
         "id": 69,
         "last_name": "Molina",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 258,
+        "room": 230,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "7": {
         "aptitudes": {
           "base:acuity": 3,
           "base:charm": 3,
-          "base:dexterity": 3,
+          "base:dexterity": 6,
           "base:fortune": 3,
           "base:knowledge": 3,
           "base:stamina": 2,
@@ -4886,15 +4994,15 @@
         "id": 7,
         "last_name": "Morales",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 226,
+        "room": 292,
         "sex": "male",
         "stage": "adult",
-        "training_elapsed": 0,
+        "training_elapsed": 1647911,
         "xp": 0
       },
       "70": {
@@ -4907,23 +5015,30 @@
           "base:stamina": 2,
           "base:vigor": 3
         },
-        "bond": null,
+        "bond": {
+          "partner": 72,
+          "until": 22620000
+        },
         "first_name": "Ingrid",
         "health": 100000,
         "health_gained": 0,
         "id": 70,
         "last_name": "Bondarenko",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
-        "pregnancy": null,
+        "pregnancy": {
+          "due": 10020000,
+          "father": 72,
+          "father_rarity": null
+        },
         "radiation": 0,
         "rarity": null,
-        "room": 258,
+        "room": 230,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "71": {
         "aptitudes": {
@@ -4935,23 +5050,26 @@
           "base:stamina": 1,
           "base:vigor": 3
         },
-        "bond": null,
+        "bond": {
+          "partner": 68,
+          "until": 22260000
+        },
         "first_name": "Lars",
         "health": 100000,
         "health_gained": 0,
         "id": 71,
         "last_name": "Wagner",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 258,
+        "room": 230,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "72": {
         "aptitudes": {
@@ -4963,23 +5081,26 @@
           "base:stamina": 3,
           "base:vigor": 2
         },
-        "bond": null,
+        "bond": {
+          "partner": 70,
+          "until": 22620000
+        },
         "first_name": "Jabari",
         "health": 100000,
         "health_gained": 0,
         "id": 72,
         "last_name": "Esposito",
         "level": 1,
-        "morale": 51,
+        "morale": 72,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 258,
+        "room": 230,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 0
       },
       "73": {
         "aptitudes": {
@@ -4993,21 +5114,21 @@
         },
         "bond": null,
         "first_name": "Rania",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 127000,
+        "health_gained": 27000,
         "id": 73,
         "last_name": "Reyes",
-        "level": 1,
-        "morale": 51,
+        "level": 10,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 261,
+        "room": 233,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4570
       },
       "74": {
         "aptitudes": {
@@ -5021,21 +5142,21 @@
         },
         "bond": null,
         "first_name": "Greta",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 122500,
+        "health_gained": 22500,
         "id": 74,
         "last_name": "Zielinski",
-        "level": 1,
-        "morale": 51,
+        "level": 10,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 261,
+        "room": 233,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4570
       },
       "75": {
         "aptitudes": {
@@ -5049,21 +5170,21 @@
         },
         "bond": null,
         "first_name": "Malik",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 75,
         "last_name": "Barros",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 262,
+        "room": 234,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6590
       },
       "76": {
         "aptitudes": {
@@ -5077,21 +5198,21 @@
         },
         "bond": null,
         "first_name": "Zoran",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 76,
         "last_name": "Varga",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 262,
+        "room": 234,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6590
       },
       "77": {
         "aptitudes": {
@@ -5105,21 +5226,21 @@
         },
         "bond": null,
         "first_name": "Amara",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 77,
         "last_name": "Rossi",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 262,
+        "room": 234,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6590
       },
       "78": {
         "aptitudes": {
@@ -5133,21 +5254,21 @@
         },
         "bond": null,
         "first_name": "Jabari",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 78,
         "last_name": "Mendes",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 262,
+        "room": 234,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6590
       },
       "79": {
         "aptitudes": {
@@ -5161,27 +5282,27 @@
         },
         "bond": null,
         "first_name": "Sigrid",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 79,
         "last_name": "Berg",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 262,
+        "room": 234,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6590
       },
       "8": {
         "aptitudes": {
           "base:acuity": 2,
           "base:charm": 3,
-          "base:dexterity": 3,
+          "base:dexterity": 6,
           "base:fortune": 2,
           "base:knowledge": 2,
           "base:stamina": 1,
@@ -5194,15 +5315,15 @@
         "id": 8,
         "last_name": "Navarro",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 226,
+        "room": 292,
         "sex": "male",
         "stage": "adult",
-        "training_elapsed": 0,
+        "training_elapsed": 1647911,
         "xp": 0
       },
       "80": {
@@ -5217,21 +5338,21 @@
         },
         "bond": null,
         "first_name": "Ingrid",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 80,
         "last_name": "Mendes",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 262,
+        "room": 234,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6590
       },
       "81": {
         "aptitudes": {
@@ -5245,21 +5366,21 @@
         },
         "bond": null,
         "first_name": "Akira",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 128000,
+        "health_gained": 28000,
         "id": 81,
         "last_name": "Eriksen",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 265,
+        "room": 237,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4230
       },
       "82": {
         "aptitudes": {
@@ -5273,21 +5394,21 @@
         },
         "bond": null,
         "first_name": "Zainab",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 82,
         "last_name": "Banerjee",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 265,
+        "room": 237,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 4230
       },
       "83": {
         "aptitudes": {
@@ -5301,21 +5422,21 @@
         },
         "bond": null,
         "first_name": "Thandi",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 83,
         "last_name": "Kumar",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 266,
+        "room": 238,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6650
       },
       "84": {
         "aptitudes": {
@@ -5329,21 +5450,21 @@
         },
         "bond": null,
         "first_name": "Akira",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 84,
         "last_name": "Lopes",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 266,
+        "room": 238,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6650
       },
       "85": {
         "aptitudes": {
@@ -5357,21 +5478,21 @@
         },
         "bond": null,
         "first_name": "Ana",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 85,
         "last_name": "Meyer",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 266,
+        "room": 238,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6650
       },
       "86": {
         "aptitudes": {
@@ -5385,21 +5506,21 @@
         },
         "bond": null,
         "first_name": "Elif",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 135000,
+        "health_gained": 35000,
         "id": 86,
         "last_name": "Rossi",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 266,
+        "room": 238,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6650
       },
       "87": {
         "aptitudes": {
@@ -5413,21 +5534,21 @@
         },
         "bond": null,
         "first_name": "Jana",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 125000,
+        "health_gained": 25000,
         "id": 87,
         "last_name": "Molina",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 266,
+        "room": 238,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6650
       },
       "88": {
         "aptitudes": {
@@ -5441,21 +5562,21 @@
         },
         "bond": null,
         "first_name": "Nadia",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 88,
         "last_name": "Kumar",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 266,
+        "room": 238,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6650
       },
       "89": {
         "aptitudes": {
@@ -5469,28 +5590,28 @@
         },
         "bond": null,
         "first_name": "Olga",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 89,
         "last_name": "Huang",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 269,
+        "room": 241,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3680
       },
       "9": {
         "aptitudes": {
           "base:acuity": 3,
           "base:charm": 1,
           "base:dexterity": 2,
-          "base:fortune": 1,
+          "base:fortune": 5,
           "base:knowledge": 1,
           "base:stamina": 1,
           "base:vigor": 1
@@ -5502,16 +5623,16 @@
         "id": 9,
         "last_name": "Chen",
         "level": 1,
-        "morale": 51,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 229,
+        "room": 294,
         "sex": "female",
         "stage": "adult",
-        "training_elapsed": 0,
-        "xp": 10
+        "training_elapsed": 2722392,
+        "xp": 0
       },
       "90": {
         "aptitudes": {
@@ -5525,21 +5646,21 @@
         },
         "bond": null,
         "first_name": "Carlos",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 128000,
+        "health_gained": 28000,
         "id": 90,
         "last_name": "Demir",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 269,
+        "room": 241,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3680
       },
       "91": {
         "aptitudes": {
@@ -5553,21 +5674,21 @@
         },
         "bond": null,
         "first_name": "Ahmed",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 138500,
+        "health_gained": 38500,
         "id": 91,
         "last_name": "Banerjee",
-        "level": 1,
-        "morale": 51,
+        "level": 12,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 270,
+        "room": 242,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6930
       },
       "92": {
         "aptitudes": {
@@ -5581,21 +5702,21 @@
         },
         "bond": null,
         "first_name": "Ravi",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 127500,
+        "health_gained": 27500,
         "id": 92,
         "last_name": "Popescu",
-        "level": 1,
-        "morale": 51,
+        "level": 12,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 270,
+        "room": 242,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6930
       },
       "93": {
         "aptitudes": {
@@ -5609,21 +5730,21 @@
         },
         "bond": null,
         "first_name": "Carmen",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 138500,
+        "health_gained": 38500,
         "id": 93,
         "last_name": "Moreau",
-        "level": 1,
-        "morale": 51,
+        "level": 12,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 270,
+        "room": 242,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6930
       },
       "94": {
         "aptitudes": {
@@ -5637,21 +5758,21 @@
         },
         "bond": null,
         "first_name": "Amina",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 138500,
+        "health_gained": 38500,
         "id": 94,
         "last_name": "Carvalho",
-        "level": 1,
-        "morale": 51,
+        "level": 12,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 270,
+        "room": 242,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6930
       },
       "95": {
         "aptitudes": {
@@ -5665,21 +5786,21 @@
         },
         "bond": null,
         "first_name": "Priya",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 133000,
+        "health_gained": 33000,
         "id": 95,
         "last_name": "Nielsen",
-        "level": 1,
-        "morale": 51,
+        "level": 12,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 270,
+        "room": 242,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6930
       },
       "96": {
         "aptitudes": {
@@ -5693,21 +5814,21 @@
         },
         "bond": null,
         "first_name": "Elif",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 138500,
+        "health_gained": 38500,
         "id": 96,
         "last_name": "Alvarez",
-        "level": 1,
-        "morale": 51,
+        "level": 12,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 270,
+        "room": 242,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6930
       },
       "97": {
         "aptitudes": {
@@ -5721,21 +5842,21 @@
         },
         "bond": null,
         "first_name": "Darius",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 124000,
+        "health_gained": 24000,
         "id": 97,
         "last_name": "Lindqvist",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 273,
+        "room": 245,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3970
       },
       "98": {
         "aptitudes": {
@@ -5749,21 +5870,21 @@
         },
         "bond": null,
         "first_name": "Freya",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 120000,
+        "health_gained": 20000,
         "id": 98,
         "last_name": "Sato",
-        "level": 1,
-        "morale": 51,
+        "level": 9,
+        "morale": 62,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 273,
+        "room": 245,
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 3970
       },
       "99": {
         "aptitudes": {
@@ -5777,21 +5898,21 @@
         },
         "bond": null,
         "first_name": "Emil",
-        "health": 100000,
-        "health_gained": 0,
+        "health": 130000,
+        "health_gained": 30000,
         "id": 99,
         "last_name": "Weber",
-        "level": 1,
-        "morale": 51,
+        "level": 11,
+        "morale": 82,
         "parents": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
-        "room": 274,
+        "room": 246,
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
-        "xp": 10
+        "xp": 6400
       }
     },
     "rooms": {
@@ -5807,89 +5928,11 @@
         "rushes": [],
         "state": "idle"
       },
-      "226": {
+      "206": {
         "column": 4,
         "def": "base:dormitory",
         "floor": 0,
-        "id": 226,
-        "level": 3,
-        "modules": 3,
-        "powered": true,
-        "residents": [
-          3,
-          4,
-          5,
-          6,
-          7,
-          8
-        ],
-        "rushes": [],
-        "state": "idle"
-      },
-      "229": {
-        "column": 13,
-        "def": "base:generator",
-        "floor": 0,
-        "id": 229,
-        "level": 1,
-        "modules": 1,
-        "powered": true,
-        "residents": [
-          9,
-          10
-        ],
-        "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 24591,
-            "elapsed": 0
-          }
-        }
-      },
-      "230": {
-        "column": 4,
-        "def": "base:dormitory",
-        "floor": 1,
-        "id": 230,
-        "level": 3,
-        "modules": 3,
-        "powered": true,
-        "residents": [
-          11,
-          12,
-          13,
-          14,
-          15,
-          16
-        ],
-        "rushes": [],
-        "state": "idle"
-      },
-      "233": {
-        "column": 13,
-        "def": "base:kitchen",
-        "floor": 1,
-        "id": 233,
-        "level": 1,
-        "modules": 1,
-        "powered": true,
-        "residents": [
-          17,
-          18
-        ],
-        "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 26230,
-            "elapsed": 0
-          }
-        }
-      },
-      "234": {
-        "column": 4,
-        "def": "base:dormitory",
-        "floor": 2,
-        "id": 234,
+        "id": 206,
         "level": 3,
         "modules": 3,
         "powered": true,
@@ -5904,11 +5947,11 @@
         "rushes": [],
         "state": "idle"
       },
-      "237": {
+      "209": {
         "column": 13,
-        "def": "base:water_plant",
-        "floor": 2,
-        "id": 237,
+        "def": "base:generator",
+        "floor": 0,
+        "id": 209,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -5919,16 +5962,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 22069,
+            "cycle": 22728,
             "elapsed": 0
           }
         }
       },
-      "238": {
+      "210": {
         "column": 4,
         "def": "base:dormitory",
-        "floor": 3,
-        "id": 238,
+        "floor": 1,
+        "id": 210,
         "level": 3,
         "modules": 3,
         "powered": true,
@@ -5943,11 +5986,11 @@
         "rushes": [],
         "state": "idle"
       },
-      "241": {
+      "213": {
         "column": 13,
-        "def": "base:generator",
-        "floor": 3,
-        "id": 241,
+        "def": "base:kitchen",
+        "floor": 1,
+        "id": 213,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -5958,16 +6001,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 24591,
+            "cycle": 20780,
             "elapsed": 0
           }
         }
       },
-      "242": {
+      "214": {
         "column": 4,
         "def": "base:dormitory",
-        "floor": 4,
-        "id": 242,
+        "floor": 2,
+        "id": 214,
         "level": 3,
         "modules": 3,
         "powered": true,
@@ -5982,11 +6025,11 @@
         "rushes": [],
         "state": "idle"
       },
-      "245": {
+      "217": {
         "column": 13,
-        "def": "base:kitchen",
-        "floor": 4,
-        "id": 245,
+        "def": "base:water_plant",
+        "floor": 2,
+        "id": 217,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -5997,16 +6040,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 22069,
+            "cycle": 25807,
             "elapsed": 0
           }
         }
       },
-      "246": {
+      "218": {
         "column": 4,
         "def": "base:dormitory",
-        "floor": 5,
-        "id": 246,
+        "floor": 3,
+        "id": 218,
         "level": 3,
         "modules": 3,
         "powered": true,
@@ -6021,11 +6064,11 @@
         "rushes": [],
         "state": "idle"
       },
-      "249": {
+      "221": {
         "column": 13,
-        "def": "base:water_plant",
-        "floor": 5,
-        "id": 249,
+        "def": "base:generator",
+        "floor": 3,
+        "id": 221,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6036,16 +6079,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 26230,
+            "cycle": 22389,
             "elapsed": 0
           }
         }
       },
-      "250": {
+      "222": {
         "column": 4,
         "def": "base:dormitory",
-        "floor": 6,
-        "id": 250,
+        "floor": 4,
+        "id": 222,
         "level": 3,
         "modules": 3,
         "powered": true,
@@ -6060,11 +6103,11 @@
         "rushes": [],
         "state": "idle"
       },
-      "253": {
+      "225": {
         "column": 13,
-        "def": "base:generator",
-        "floor": 6,
-        "id": 253,
+        "def": "base:kitchen",
+        "floor": 4,
+        "id": 225,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6075,17 +6118,17 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 20690,
+            "cycle": 25807,
             "elapsed": 0
           }
         }
       },
-      "254": {
+      "226": {
         "column": 4,
-        "def": "base:generator",
-        "floor": 7,
-        "id": 254,
-        "level": 1,
+        "def": "base:dormitory",
+        "floor": 5,
+        "id": 226,
+        "level": 3,
         "modules": 3,
         "powered": true,
         "residents": [
@@ -6097,18 +6140,13 @@
           64
         ],
         "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 16394,
-            "elapsed": 0
-          }
-        }
+        "state": "idle"
       },
-      "257": {
+      "229": {
         "column": 13,
-        "def": "base:kitchen",
-        "floor": 7,
-        "id": 257,
+        "def": "base:water_plant",
+        "floor": 5,
+        "id": 229,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6119,17 +6157,17 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 22069,
+            "cycle": 24243,
             "elapsed": 0
           }
         }
       },
-      "258": {
+      "230": {
         "column": 4,
-        "def": "base:generator",
-        "floor": 8,
-        "id": 258,
-        "level": 1,
+        "def": "base:dormitory",
+        "floor": 6,
+        "id": 230,
+        "level": 3,
         "modules": 3,
         "powered": true,
         "residents": [
@@ -6141,18 +6179,13 @@
           72
         ],
         "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 15152,
-            "elapsed": 0
-          }
-        }
+        "state": "idle"
       },
-      "261": {
+      "233": {
         "column": 13,
-        "def": "base:water_plant",
-        "floor": 8,
-        "id": 261,
+        "def": "base:generator",
+        "floor": 6,
+        "id": 233,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6163,16 +6196,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 24616,
+            "cycle": 20690,
             "elapsed": 0
           }
         }
       },
-      "262": {
+      "234": {
         "column": 4,
         "def": "base:generator",
-        "floor": 9,
-        "id": 262,
+        "floor": 7,
+        "id": 234,
         "level": 1,
         "modules": 3,
         "powered": true,
@@ -6187,16 +6220,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 15152,
+            "cycle": 14355,
             "elapsed": 0
           }
         }
       },
-      "265": {
+      "237": {
         "column": 13,
         "def": "base:kitchen",
-        "floor": 9,
-        "id": 265,
+        "floor": 7,
+        "id": 237,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6207,16 +6240,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 23358,
+            "cycle": 22378,
             "elapsed": 0
           }
         }
       },
-      "266": {
+      "238": {
         "column": 4,
         "def": "base:generator",
-        "floor": 10,
-        "id": 266,
+        "floor": 8,
+        "id": 238,
         "level": 1,
         "modules": 3,
         "powered": true,
@@ -6231,16 +6264,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 15152,
+            "cycle": 14219,
             "elapsed": 0
           }
         }
       },
-      "269": {
+      "241": {
         "column": 13,
         "def": "base:water_plant",
-        "floor": 10,
-        "id": 269,
+        "floor": 8,
+        "id": 241,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6251,16 +6284,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 26230,
+            "cycle": 25807,
             "elapsed": 0
           }
         }
       },
-      "270": {
+      "242": {
         "column": 4,
         "def": "base:generator",
-        "floor": 11,
-        "id": 270,
+        "floor": 9,
+        "id": 242,
         "level": 1,
         "modules": 3,
         "powered": true,
@@ -6275,16 +6308,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 14635,
+            "cycle": 13637,
             "elapsed": 0
           }
         }
       },
-      "273": {
+      "245": {
         "column": 13,
         "def": "base:kitchen",
-        "floor": 11,
-        "id": 273,
+        "floor": 9,
+        "id": 245,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6295,16 +6328,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 24616,
+            "cycle": 23881,
             "elapsed": 0
           }
         }
       },
-      "274": {
+      "246": {
         "column": 4,
-        "def": "base:kitchen",
-        "floor": 12,
-        "id": 274,
+        "def": "base:generator",
+        "floor": 10,
+        "id": 246,
         "level": 1,
         "modules": 3,
         "powered": true,
@@ -6319,16 +6352,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 16162,
+            "cycle": 14779,
             "elapsed": 0
           }
         }
       },
-      "277": {
+      "249": {
         "column": 13,
         "def": "base:water_plant",
-        "floor": 12,
-        "id": 277,
+        "floor": 10,
+        "id": 249,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6339,16 +6372,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 24616,
+            "cycle": 23881,
             "elapsed": 0
           }
         }
       },
-      "278": {
+      "250": {
         "column": 4,
-        "def": "base:kitchen",
-        "floor": 13,
-        "id": 278,
+        "def": "base:generator",
+        "floor": 11,
+        "id": 250,
         "level": 1,
         "modules": 3,
         "powered": true,
@@ -6363,16 +6396,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 16843,
+            "cycle": 16305,
             "elapsed": 0
           }
         }
       },
-      "281": {
+      "253": {
         "column": 13,
-        "def": "base:generator",
-        "floor": 13,
-        "id": 281,
+        "def": "base:kitchen",
+        "floor": 11,
+        "id": 253,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6383,16 +6416,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 23077,
+            "cycle": 25807,
             "elapsed": 0
           }
         }
       },
-      "282": {
+      "254": {
         "column": 4,
         "def": "base:kitchen",
-        "floor": 14,
-        "id": 282,
+        "floor": 12,
+        "id": 254,
         "level": 1,
         "modules": 3,
         "powered": true,
@@ -6407,16 +6440,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 17487,
+            "cycle": 16843,
             "elapsed": 0
           }
         }
       },
-      "285": {
+      "257": {
         "column": 13,
         "def": "base:water_plant",
-        "floor": 14,
-        "id": 285,
+        "floor": 12,
+        "id": 257,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6427,16 +6460,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 23358,
+            "cycle": 22069,
             "elapsed": 0
           }
         }
       },
-      "286": {
+      "258": {
         "column": 4,
         "def": "base:kitchen",
-        "floor": 15,
-        "id": 286,
+        "floor": 13,
+        "id": 258,
         "level": 1,
         "modules": 3,
         "powered": true,
@@ -6451,16 +6484,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 16162,
+            "cycle": 15312,
             "elapsed": 0
           }
         }
       },
-      "289": {
+      "261": {
         "column": 13,
         "def": "base:generator",
-        "floor": 15,
-        "id": 289,
+        "floor": 13,
+        "id": 261,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6471,16 +6504,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 23077,
+            "cycle": 22389,
             "elapsed": 0
           }
         }
       },
-      "290": {
+      "262": {
         "column": 4,
-        "def": "base:water_plant",
-        "floor": 16,
-        "id": 290,
+        "def": "base:kitchen",
+        "floor": 14,
+        "id": 262,
         "level": 1,
         "modules": 3,
         "powered": true,
@@ -6495,16 +6528,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 16843,
+            "cycle": 15921,
             "elapsed": 0
           }
         }
       },
-      "293": {
+      "265": {
         "column": 13,
-        "def": "base:kitchen",
-        "floor": 16,
-        "id": 293,
+        "def": "base:water_plant",
+        "floor": 14,
+        "id": 265,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6515,16 +6548,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 26230,
+            "cycle": 25600,
             "elapsed": 0
           }
         }
       },
-      "294": {
+      "266": {
         "column": 4,
-        "def": "base:water_plant",
-        "floor": 17,
-        "id": 294,
+        "def": "base:kitchen",
+        "floor": 15,
+        "id": 266,
         "level": 1,
         "modules": 3,
         "powered": true,
@@ -6539,16 +6572,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 16843,
+            "cycle": 16667,
             "elapsed": 0
           }
         }
       },
-      "297": {
+      "269": {
         "column": 13,
         "def": "base:generator",
-        "floor": 17,
-        "id": 297,
+        "floor": 15,
+        "id": 269,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6559,16 +6592,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 21898,
+            "cycle": 20980,
             "elapsed": 0
           }
         }
       },
-      "298": {
+      "270": {
         "column": 4,
         "def": "base:water_plant",
-        "floor": 18,
-        "id": 298,
+        "floor": 16,
+        "id": 270,
         "level": 1,
         "modules": 3,
         "powered": true,
@@ -6583,16 +6616,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 15610,
+            "cycle": 14415,
             "elapsed": 0
           }
         }
       },
-      "301": {
+      "273": {
         "column": 13,
         "def": "base:kitchen",
-        "floor": 18,
-        "id": 301,
+        "floor": 16,
+        "id": 273,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6603,16 +6636,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 26230,
+            "cycle": 25807,
             "elapsed": 0
           }
         }
       },
-      "302": {
+      "274": {
         "column": 4,
         "def": "base:water_plant",
-        "floor": 19,
-        "id": 302,
+        "floor": 17,
+        "id": 274,
         "level": 1,
         "modules": 3,
         "powered": true,
@@ -6627,16 +6660,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 17487,
+            "cycle": 16667,
             "elapsed": 0
           }
         }
       },
-      "305": {
+      "277": {
         "column": 13,
         "def": "base:generator",
-        "floor": 19,
-        "id": 305,
+        "floor": 17,
+        "id": 277,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6647,76 +6680,40 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 24591,
+            "cycle": 24194,
             "elapsed": 0
           }
         }
       },
-      "306": {
+      "278": {
         "column": 4,
-        "def": "base:kitchen",
-        "floor": 20,
-        "id": 306,
+        "def": "base:water_plant",
+        "floor": 18,
+        "id": 278,
         "level": 1,
-        "modules": 1,
+        "modules": 3,
         "powered": true,
         "residents": [
           163,
-          164
-        ],
-        "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 24616,
-            "elapsed": 0
-          }
-        }
-      },
-      "307": {
-        "column": 7,
-        "def": "base:water_plant",
-        "floor": 20,
-        "id": 307,
-        "level": 1,
-        "modules": 1,
-        "powered": true,
-        "residents": [
+          164,
           165,
-          166
-        ],
-        "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 22069,
-            "elapsed": 0
-          }
-        }
-      },
-      "308": {
-        "column": 10,
-        "def": "base:generator",
-        "floor": 20,
-        "id": 308,
-        "level": 1,
-        "modules": 1,
-        "powered": true,
-        "residents": [
+          166,
           167,
           168
         ],
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 24591,
+            "cycle": 15312,
             "elapsed": 0
           }
         }
       },
-      "309": {
+      "281": {
         "column": 13,
         "def": "base:kitchen",
-        "floor": 20,
-        "id": 309,
+        "floor": 18,
+        "id": 281,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6727,76 +6724,40 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 24616,
+            "cycle": 24243,
             "elapsed": 0
           }
         }
       },
-      "310": {
-        "column": 16,
+      "282": {
+        "column": 4,
         "def": "base:water_plant",
-        "floor": 20,
-        "id": 310,
+        "floor": 19,
+        "id": 282,
         "level": 1,
-        "modules": 1,
+        "modules": 3,
         "powered": true,
         "residents": [
           171,
-          172
-        ],
-        "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 27827,
-            "elapsed": 0
-          }
-        }
-      },
-      "311": {
-        "column": 4,
-        "def": "base:generator",
-        "floor": 21,
-        "id": 311,
-        "level": 1,
-        "modules": 1,
-        "powered": true,
-        "residents": [
+          172,
           173,
-          174
-        ],
-        "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 21898,
-            "elapsed": 0
-          }
-        }
-      },
-      "312": {
-        "column": 7,
-        "def": "base:kitchen",
-        "floor": 21,
-        "id": 312,
-        "level": 1,
-        "modules": 1,
-        "powered": true,
-        "residents": [
+          174,
           175,
           176
         ],
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 24616,
+            "cycle": 15921,
             "elapsed": 0
           }
         }
       },
-      "313": {
-        "column": 10,
-        "def": "base:water_plant",
-        "floor": 21,
-        "id": 313,
+      "285": {
+        "column": 13,
+        "def": "base:generator",
+        "floor": 19,
+        "id": 285,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6807,16 +6768,16 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 24616,
+            "cycle": 19481,
             "elapsed": 0
           }
         }
       },
-      "314": {
-        "column": 13,
-        "def": "base:generator",
-        "floor": 21,
-        "id": 314,
+      "286": {
+        "column": 4,
+        "def": "base:kitchen",
+        "floor": 20,
+        "id": 286,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6827,16 +6788,31 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 26087,
+            "cycle": 22378,
             "elapsed": 0
           }
         }
       },
-      "315": {
-        "column": 16,
-        "def": "base:kitchen",
-        "floor": 21,
-        "id": 315,
+      "287": {
+        "column": 7,
+        "def": "base:weight_room",
+        "floor": 20,
+        "id": 287,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [
+          3,
+          4
+        ],
+        "rushes": [],
+        "state": "idle"
+      },
+      "288": {
+        "column": 10,
+        "def": "base:water_plant",
+        "floor": 20,
+        "id": 288,
         "level": 1,
         "modules": 1,
         "powered": true,
@@ -6847,162 +6823,37 @@
         "rushes": [],
         "state": {
           "producing": {
-            "cycle": 26230,
+            "cycle": 27587,
             "elapsed": 0
           }
         }
       },
-      "316": {
-        "column": 4,
-        "def": "base:water_plant",
-        "floor": 22,
-        "id": 316,
-        "level": 1,
-        "modules": 1,
-        "powered": true,
-        "residents": [
-          183,
-          184
-        ],
-        "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 23358,
-            "elapsed": 0
-          }
-        }
-      },
-      "317": {
-        "column": 7,
-        "def": "base:generator",
-        "floor": 22,
-        "id": 317,
-        "level": 1,
-        "modules": 1,
-        "powered": true,
-        "residents": [
-          185,
-          186
-        ],
-        "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 24591,
-            "elapsed": 0
-          }
-        }
-      },
-      "318": {
-        "column": 10,
-        "def": "base:kitchen",
-        "floor": 22,
-        "id": 318,
-        "level": 1,
-        "modules": 1,
-        "powered": true,
-        "residents": [
-          187,
-          188
-        ],
-        "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 22069,
-            "elapsed": 0
-          }
-        }
-      },
-      "319": {
+      "289": {
         "column": 13,
-        "def": "base:water_plant",
-        "floor": 22,
-        "id": 319,
+        "def": "base:cardio_room",
+        "floor": 20,
+        "id": 289,
         "level": 1,
         "modules": 1,
         "powered": true,
         "residents": [
-          189,
-          190
+          5,
+          6
         ],
         "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 27827,
-            "elapsed": 0
-          }
-        }
+        "state": "idle"
       },
-      "320": {
+      "290": {
         "column": 16,
         "def": "base:generator",
-        "floor": 22,
-        "id": 320,
+        "floor": 20,
+        "id": 290,
         "level": 1,
         "modules": 1,
         "powered": true,
         "residents": [
-          191,
-          192
-        ],
-        "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 24591,
-            "elapsed": 0
-          }
-        }
-      },
-      "321": {
-        "column": 4,
-        "def": "base:kitchen",
-        "floor": 23,
-        "id": 321,
-        "level": 1,
-        "modules": 1,
-        "powered": true,
-        "residents": [
-          193,
-          194
-        ],
-        "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 26230,
-            "elapsed": 0
-          }
-        }
-      },
-      "322": {
-        "column": 7,
-        "def": "base:water_plant",
-        "floor": 23,
-        "id": 322,
-        "level": 1,
-        "modules": 1,
-        "powered": true,
-        "residents": [
-          195,
-          196
-        ],
-        "rushes": [],
-        "state": {
-          "producing": {
-            "cycle": 24616,
-            "elapsed": 0
-          }
-        }
-      },
-      "323": {
-        "column": 10,
-        "def": "base:generator",
-        "floor": 23,
-        "id": 323,
-        "level": 1,
-        "modules": 1,
-        "powered": true,
-        "residents": [
-          197,
-          198
+          306,
+          307
         ],
         "rushes": [],
         "state": {
@@ -7012,17 +6863,17 @@
           }
         }
       },
-      "324": {
-        "column": 13,
+      "291": {
+        "column": 4,
         "def": "base:kitchen",
-        "floor": 23,
-        "id": 324,
+        "floor": 21,
+        "id": 291,
         "level": 1,
         "modules": 1,
         "powered": true,
         "residents": [
-          199,
-          200
+          308,
+          309
         ],
         "rushes": [],
         "state": {
@@ -7032,17 +6883,87 @@
           }
         }
       },
-      "325": {
-        "column": 16,
-        "def": "base:water_plant",
-        "floor": 23,
-        "id": 325,
+      "292": {
+        "column": 7,
+        "def": "base:games_room",
+        "floor": 21,
+        "id": 292,
         "level": 1,
         "modules": 1,
         "powered": true,
         "residents": [
-          201,
-          202
+          7,
+          8
+        ],
+        "rushes": [],
+        "state": "idle"
+      },
+      "293": {
+        "column": 10,
+        "def": "base:water_plant",
+        "floor": 21,
+        "id": 293,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [
+          310,
+          311
+        ],
+        "rushes": [],
+        "state": {
+          "producing": {
+            "cycle": 26230,
+            "elapsed": 0
+          }
+        }
+      },
+      "294": {
+        "column": 13,
+        "def": "base:card_room",
+        "floor": 21,
+        "id": 294,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [
+          9,
+          10
+        ],
+        "rushes": [],
+        "state": "idle"
+      },
+      "295": {
+        "column": 16,
+        "def": "base:generator",
+        "floor": 21,
+        "id": 295,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [
+          312,
+          313
+        ],
+        "rushes": [],
+        "state": {
+          "producing": {
+            "cycle": 26087,
+            "elapsed": 0
+          }
+        }
+      },
+      "296": {
+        "column": 4,
+        "def": "base:kitchen",
+        "floor": 22,
+        "id": 296,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [
+          314,
+          315
         ],
         "rushes": [],
         "state": {
@@ -7051,14 +6972,166 @@
             "elapsed": 0
           }
         }
+      },
+      "297": {
+        "column": 7,
+        "def": "base:library",
+        "floor": 22,
+        "id": 297,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [
+          11,
+          12
+        ],
+        "rushes": [],
+        "state": "idle"
+      },
+      "298": {
+        "column": 10,
+        "def": "base:water_plant",
+        "floor": 22,
+        "id": 298,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [
+          316
+        ],
+        "rushes": [],
+        "state": {
+          "producing": {
+            "cycle": 29907,
+            "elapsed": 0
+          }
+        }
+      },
+      "299": {
+        "column": 13,
+        "def": "base:lookout",
+        "floor": 22,
+        "id": 299,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [
+          13,
+          14
+        ],
+        "rushes": [],
+        "state": "idle"
+      },
+      "300": {
+        "column": 16,
+        "def": "base:generator",
+        "floor": 22,
+        "id": 300,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [],
+        "rushes": [],
+        "state": {
+          "producing": {
+            "cycle": 30000,
+            "elapsed": 0
+          }
+        }
+      },
+      "301": {
+        "column": 4,
+        "def": "base:kitchen",
+        "floor": 23,
+        "id": 301,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [],
+        "rushes": [],
+        "state": {
+          "producing": {
+            "cycle": 32000,
+            "elapsed": 0
+          }
+        }
+      },
+      "302": {
+        "column": 7,
+        "def": "base:lounge",
+        "floor": 23,
+        "id": 302,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [
+          15,
+          16
+        ],
+        "rushes": [],
+        "state": "idle"
+      },
+      "303": {
+        "column": 10,
+        "def": "base:water_plant",
+        "floor": 23,
+        "id": 303,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [],
+        "rushes": [],
+        "state": {
+          "producing": {
+            "cycle": 32000,
+            "elapsed": 0
+          }
+        }
+      },
+      "304": {
+        "column": 13,
+        "def": "base:radio",
+        "floor": 23,
+        "id": 304,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [
+          17,
+          18
+        ],
+        "rushes": [],
+        "state": {
+          "producing": {
+            "cycle": 447762,
+            "elapsed": 440000
+          }
+        }
+      },
+      "305": {
+        "column": 16,
+        "def": "base:generator",
+        "floor": 23,
+        "id": 305,
+        "level": 1,
+        "modules": 1,
+        "powered": true,
+        "residents": [],
+        "rushes": [],
+        "state": {
+          "producing": {
+            "cycle": 30000,
+            "elapsed": 0
+          }
+        }
       }
     },
     "stocks": {
-      "base:cells": 5000000,
+      "base:cells": 5015000,
       "base:food": 100000,
       "base:power": 100000,
       "base:water": 100000
     },
-    "time": 60000
+    "time": 9560000
   }
 }
