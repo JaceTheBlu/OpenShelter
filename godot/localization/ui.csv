@@ -5,3 +5,41 @@ ui.room.name_level,%s  L%d,%s  N%d
 ui.room.residents_count,%d/%d,%d/%d
 ui.hud.population,Residents: %d/%d,Résidents : %d/%d
 ui.hud.stock_of,%d/%d,%d/%d
+ui.build.open,Build,Construire
+ui.build.title,Build,Construire
+ui.build.choose_place,Choose a place,Choisissez un emplacement
+ui.build.entry,%s — %d cells,%s — %d piles
+ui.build.locked,Unlocked at %d residents,Débloqué à %d résidents
+ui.build.too_expensive,Not enough cells,Pas assez de piles
+ui.build.elevator,Elevator,Monte-charge
+ui.common.cancel,Cancel,Annuler
+error.unknown_room_type,Unknown room type.,Type de salle inconnu.
+error.not_buildable,This room cannot be built.,Cette salle ne peut pas être construite.
+error.room_locked,This room is not unlocked yet.,Cette salle n'est pas encore débloquée.
+error.out_of_grid,This place is outside the shelter.,Cet emplacement est hors de l'abri.
+error.cell_occupied,This place is already taken.,Cet emplacement est déjà occupé.
+error.not_adjacent,Build next to a room or an elevator.,Construisez à côté d'une salle ou d'un monte-charge.
+error.not_enough_currency,Not enough cells.,Pas assez de piles.
+error.unknown_room,This room no longer exists.,Cette salle n'existe plus.
+error.unknown_resident,This resident no longer exists.,Ce résident n'existe plus.
+error.room_full,This room is full.,Cette salle est pleine.
+error.not_upgradable,This room cannot be upgraded.,Cette salle ne peut pas être améliorée.
+error.max_level,This room is at its highest level.,Cette salle est à son niveau maximal.
+error.not_destructible,This room cannot be destroyed.,Cette salle ne peut pas être détruite.
+error.room_not_empty,Move the residents out first.,Faites d'abord sortir les résidents.
+error.would_disconnect,This would cut the shelter in two.,Cela couperait l'abri en deux.
+error.not_ready,Nothing to collect yet.,Rien à collecter pour l'instant.
+error.not_rushable,This room cannot be rushed.,Cette salle ne peut pas être accélérée.
+error.not_producing,This room is not producing.,Cette salle ne produit pas.
+error.incident_in_progress,An incident is in progress here.,Un incident est en cours ici.
+error.no_packs,No content is loaded.,Aucun contenu n'est chargé.
+error.no_game,No game is running.,Aucune partie en cours.
+error.malformed_command,Invalid action.,Action invalide.
+error.internal_error,Internal error.,Erreur interne.
+error.invalid_save,The save cannot be read.,La sauvegarde est illisible.
+error.save_from_future_version,The save comes from a newer version.,La sauvegarde vient d'une version plus récente.
+error.unsupported_save_version,This save version is no longer supported.,Cette version de sauvegarde n'est plus prise en charge.
+error.save_pack_missing,A content pack of the save is missing.,Un pack de contenu de la sauvegarde manque.
+error.save_pack_version_mismatch,A content pack of the save has another version.,Un pack de contenu de la sauvegarde a une autre version.
+error.unknown_query,Unknown request.,Requête inconnue.
+error.invalid_argument,Invalid request.,Requête invalide.

@@ -13,6 +13,8 @@ signal room_clicked(room_id: int)
 ## The rooms and elevators of `changes` are shown (`full`: a full snapshot); the layers drawn on
 ## top of the rooms update themselves then.
 signal rooms_updated(changes: Dictionary, full: bool)
+## During a placement, the player chose `cell` (`{"column", "floor"}`).
+signal placement_chosen(cell: Dictionary)
 
 ## Size of a grid cell in pixels: a module (3 columns) matches the 192 × 128 room sprites.
 const CELL: Vector2 = Vector2(64, 128)
@@ -31,6 +33,7 @@ var _grid_size: Vector2i = Vector2i.ZERO
 
 @onready var _room_layer: Node2D = $Rooms
 @onready var _elevator_layer: Node2D = $Elevators
+@onready var _placement: PlacementLayer = $Placement
 
 
 func _ready() -> void:
@@ -86,8 +89,34 @@ func room_at(point: Vector2) -> int:
 	return -1
 
 
-## Reports a click at `point` (local coordinates) on a room, if any.
+## Shows the valid places `cells` of a building `width` cells wide; clicks then choose a place.
+func show_placements(cells: Array, width: int) -> void:
+	_placement.show_cells(cells, width, CELL)
+
+
+## Ends the placement.
+func hide_placements() -> void:
+	_placement.clear()
+
+
+## `true` while valid places are shown.
+func is_placing() -> bool:
+	return _placement.visible
+
+
+## Number of valid places shown.
+func placement_count() -> int:
+	return _placement.cell_count()
+
+
+## Reports a click at `point` (local coordinates): on a valid place during a placement, else on
+## a room, if any.
 func click_at(point: Vector2) -> void:
+	if is_placing():
+		var cell: Dictionary = _placement.cell_at(point)
+		if not cell.is_empty():
+			placement_chosen.emit(cell)
+		return
 	var room_id: int = room_at(point)
 	if room_id >= 0:
 		room_clicked.emit(room_id)

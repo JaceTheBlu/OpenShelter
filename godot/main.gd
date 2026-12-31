@@ -32,6 +32,8 @@ var _shown_seconds: int = -1
 @onready var _residents: ResidentLayer = $World/Shelter/Residents
 @onready var _game_time_label: Label = $Hud/GameTimeLabel
 @onready var _resource_bar: ResourceBar = $Hud/ResourceBar
+@onready var _build_menu: BuildMenu = $Hud/BuildMenu
+@onready var _feed: NotificationFeed = $Hud/NotificationFeed
 
 
 func _ready() -> void:
@@ -45,6 +47,7 @@ func _ready() -> void:
 	_shelter.setup(self)
 	_residents.setup(self, _shelter)
 	_resource_bar.setup(self)
+	_build_menu.setup(self, _shelter)
 	_shelter.room_clicked.connect(_on_room_clicked)
 	_camera.frame(_shelter.view_bounds(), _shelter.start_corner())
 	_camera.clicked.connect(_on_world_clicked)
@@ -115,6 +118,16 @@ func resource_bar() -> ResourceBar:
 	return _resource_bar
 
 
+## Build menu (for the tests).
+func build_menu() -> BuildMenu:
+	return _build_menu
+
+
+## Messages at the bottom right of the screen (for the tests).
+func feed() -> NotificationFeed:
+	return _feed
+
+
 ## Camera of the shelter view (for the tests).
 func camera() -> ShelterCamera:
 	return _camera
@@ -164,6 +177,7 @@ func _show_data_errors(errors: Array) -> void:
 	set_process(false)
 	_game_time_label.hide()
 	_resource_bar.hide()
+	_build_menu.hide()
 	var screen: DataErrorScreen = DATA_ERROR_SCREEN.instantiate()
 	$Hud.add_child(screen)
 	screen.show_errors(errors)

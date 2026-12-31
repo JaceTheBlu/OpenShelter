@@ -1,10 +1,13 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1_script"]
 [ext_resource type="Script" path="res://shelter/shelter_view.gd" id="2_shelter"]
 [ext_resource type="Script" path="res://shelter/shelter_camera.gd" id="3_camera"]
 [ext_resource type="Script" path="res://shelter/resident_layer.gd" id="4_residents"]
 [ext_resource type="Script" path="res://ui/resource_bar.gd" id="5_resources"]
+[ext_resource type="Script" path="res://shelter/placement_layer.gd" id="6_placement"]
+[ext_resource type="Script" path="res://ui/build_menu.gd" id="7_build"]
+[ext_resource type="Script" path="res://ui/notification_feed.gd" id="8_feed"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
@@ -20,6 +23,10 @@ script = ExtResource("2_shelter")
 
 [node name="Residents" type="Node2D" parent="World/Shelter"]
 script = ExtResource("4_residents")
+
+[node name="Placement" type="Node2D" parent="World/Shelter"]
+visible = false
+script = ExtResource("6_placement")
 
 [node name="Camera" type="Camera2D" parent="World"]
 script = ExtResource("3_camera")
@@ -43,3 +50,28 @@ offset_right = -16.0
 offset_bottom = 48.0
 grow_horizontal = 0
 horizontal_alignment = 2
+
+[node name="BuildMenu" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_build")
+
+[node name="NotificationFeed" type="VBoxContainer" parent="Hud"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -420.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("8_feed")

@@ -146,7 +146,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.19 | Caméra (déplacement, zoom) | T1.18 | done |
 | T1.20 | Rendu et déplacement des résidents | T1.18 | done |
 | T1.21 | Barre de ressources | T1.18 | done |
-| T1.22 | Menu de construction | T1.18 | todo |
+| T1.22 | Menu de construction | T1.18 | done |
 | T1.23 | Panneau de salle (infos, améliorer, accélérer, détruire) | T1.22 | todo |
 | T1.24 | Glisser-déposer des résidents et liste des résidents | T1.20 | todo |
 | T1.25 | Affichage des incidents et notifications | T1.20 | todo |
@@ -265,6 +265,8 @@ Critères communs : aucune règle de jeu dans `godot/` (uniquement des appels au
 - **Réalisé T1.20 :** `ResidentLayer` et `ResidentView` (pool, marche d'un bout à l'autre de la salle, pause hors écran) ; test `test_resident_layer.gd`.
 
 - **Réalisé T1.21 :** `ResourceBar` (stock, capacité, jauge, population, alerte de pénurie), `UiStyle` ; test `test_resource_bar.gd`.
+
+- **Réalisé T1.22 :** `BuildMenu`, `PlacementLayer`, `NotificationFeed` (erreurs traduites, clés `error.<code>` de toutes les erreurs du core et du pont) ; test `test_build_menu.gd`.
 
 ### T1.27 — Benchmarks
 - **Fichiers :** `crates/core/benches/*.rs`, `crates/core/benches/fixtures/reference_save.json`.
