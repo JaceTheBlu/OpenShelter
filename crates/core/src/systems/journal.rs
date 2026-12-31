@@ -108,6 +108,8 @@ pub(crate) fn found(ctx: &mut TickContext<'_>, resident: ResidentId, loot: &Loot
 
 #[cfg(test)]
 mod tests {
+    use std::collections::VecDeque;
+
     use super::*;
     use crate::Command;
     use crate::model::Journal;
@@ -130,16 +132,16 @@ mod tests {
         sim
     }
 
-    fn entries(sim: &Simulation) -> &[JournalEntry] {
+    fn entries(sim: &Simulation) -> &VecDeque<JournalEntry> {
         expedition_journal(sim.state(), EXPLORER).unwrap().entries()
     }
 
     #[test]
     fn a_departure_is_the_first_entry() {
         let sim = sim();
-        let [entry] = entries(&sim) else {
-            panic!("{:?}", entries(&sim));
-        };
+        let written = entries(&sim);
+        assert_eq!(written.len(), 1, "{written:?}");
+        let entry = &written[0];
         assert_eq!(entry.kind, EntryKind::Model(JournalKind::Departed));
         assert_eq!((entry.round, entry.params.hours), (0, 0));
         let person = sim.state().resident(EXPLORER).unwrap();

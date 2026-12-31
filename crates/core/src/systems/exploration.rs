@@ -102,6 +102,12 @@ struct Explorer {
     hours: u32,
     medkits: u32,
     antirads: u32,
+    /// Effective values of the aptitudes every round reads; nothing changes them outside,
+    /// so they are read once per round rather than at each use (a day away is played round
+    /// by round, docs/PERFORMANCE.md § 9).
+    stamina: u32,
+    acuity: u32,
+    luck: u32,
 }
 
 /// Puts one find in the bag of the explorer.
@@ -129,11 +135,22 @@ fn play_due_round(
     }
     expedition.rounds = expedition.rounds.saturating_add(1);
     let out = def.round * u64::from(expedition.rounds);
+    let (rounds_medkits, rounds_antirads) = (expedition.medkits, expedition.antirads);
+    let (Some(person), Some(bounds)) = (
+        ctx.state.residents.get(&resident),
+        ctx.registry.aptitude_bounds(),
+    ) else {
+        return false;
+    };
+    let value = |aptitude| person.effective_aptitude(aptitude, bounds);
     let mut explorer = Explorer {
         resident,
         hours: u32::try_from(out.as_millis() / HOUR.as_millis()).unwrap_or(u32::MAX),
-        medkits: expedition.medkits,
-        antirads: expedition.antirads,
+        medkits: rounds_medkits,
+        antirads: rounds_antirads,
+        stamina: value(&def.rad_aptitude),
+        acuity: value(&def.find_aptitude),
+        luck: value(&def.cells_aptitude),
     };
     let alive = round(ctx, def, rules, &mut explorer);
     if let Some(expedition) = ctx.state.expeditions.get_mut(&resident) {
@@ -153,7 +170,7 @@ fn round(
     rules: &OutsideRulesDef,
     explorer: &mut Explorer,
 ) -> bool {
-    irradiate(ctx, def, explorer.resident);
+    irradiate(ctx, def, explorer);
     if is_down(ctx, explorer.resident) {
         return false;
     }
@@ -220,12 +237,11 @@ fn heal(ctx: &mut TickContext<'_>, resident: ResidentId, amount: Milli) {
 }
 
 /// Radiation of one round: `rad_per_round × 100 / (100 + stamina × weight)`.
-fn irradiate(ctx: &mut TickContext<'_>, def: &ExplorationDef, resident: ResidentId) {
-    let stamina = aptitude(ctx, resident, &def.rad_aptitude);
-    let divisor = percent_with(stamina, def.rad_aptitude_weight);
+fn irradiate(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &Explorer) {
+    let divisor = percent_with(explorer.stamina, def.rad_aptitude_weight);
     let dose = def.rad_per_round.as_millis().saturating_mul(100);
     let dose = dose / i64::try_from(divisor).unwrap_or(i64::MAX);
-    add_radiation(ctx, resident, Milli::from_millis(dose));
+    add_radiation(ctx, explorer.resident, Milli::from_millis(dose));
 }
 
 /// Weights of `[quiet, combat, find, event]`, the find raised by `acuity`.
@@ -243,8 +259,10 @@ fn encounter(
     rules: &OutsideRulesDef,
     explorer: &mut Explorer,
 ) {
-    let acuity = aptitude(ctx, explorer.resident, &def.find_aptitude);
-    match ctx.rng.pick_weighted(&encounter_weights(def, acuity)) {
+    match ctx
+        .rng
+        .pick_weighted(&encounter_weights(def, explorer.acuity))
+    {
         Some(1) => combat(ctx, def, rules, explorer),
         Some(2) => find(ctx, def, explorer),
         Some(3) => event(ctx, def, explorer),
@@ -307,8 +325,7 @@ fn event(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explore
 fn cells(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explorer) {
     let max = i64::from(def.cells_max).saturating_add(1);
     let drawn = ctx.rng.range(i64::from(def.cells_min), max);
-    let value = aptitude(ctx, explorer.resident, &def.cells_aptitude);
-    let percent = i64::try_from(percent_with(value, def.cells_aptitude_weight));
+    let percent = i64::try_from(percent_with(explorer.luck, def.cells_aptitude_weight));
     let percent = percent.unwrap_or(i64::MAX);
     // Milli-units: drawn × 1 000 × percent / 100.
     let amount = Milli::from_millis(drawn.saturating_mul(10).saturating_mul(percent));
@@ -556,7 +573,7 @@ fn fall(ctx: &mut TickContext<'_>, rules: &OutsideRulesDef, resident: ResidentId
     let now = ctx.state.time;
     let revivable = ctx.registry.rules().revive.is_some();
     let told = ctx.state.expedition(resident).is_some_and(|expedition| {
-        let last = expedition.journal.entries().last();
+        let last = expedition.journal.entries().back();
         last.is_some_and(|e| {
             e.round == expedition.rounds && e.kind == EntryKind::Model(JournalKind::Fell)
         })

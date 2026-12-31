@@ -581,7 +581,7 @@ Objectif : les résidents explorent seuls, partent en quête en équipe et rappo
 | T4.14 | Pont phase 4 | T4.13 | todo |
 | T4.15 | Interface : exploration et journal | T4.14 | todo |
 | T4.16 | Interface : carte, quêtes, combat de quête | T4.14 | todo |
-| T4.17 | Benchmarks de la phase 4 | T4.11, T4.13 | todo |
+| T4.17 | Benchmarks de la phase 4 | T4.11, T4.13 | done |
 | T4.18 | Playtest et équilibrage de la phase 4 [CONCEPTION] | T4.15, T4.16, T4.17 | todo |
 
 ### T4.01 — Format : ennemis, tables de butin, exploration, journal

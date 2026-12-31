@@ -138,3 +138,17 @@ Résultats inchangés : les états et les rapports des deux binaires ont été c
 3. trois systèmes ne font rien quand rien ne peut changer : le moral quand chacun est à sa cible (et tant que le malus, le bonus des radios et les couples sont les mêmes), la santé sans dégât quand personne ne peut regagner de santé, les familles avant la prochaine échéance (lien, naissance, croissance).
 
 Un nouveau système hors ligne qui change le moral, la santé, les membres d'une salle ou leurs aptitudes doit le signaler par un événement écouté par `Steady::observe`, sinon le test d'équivalence échoue (ou ne le couvre pas : l'ajouter à l'abri qu'il secoue).
+
+**Phase 4 (T4.17).** L'abri de référence ajoute un bureau de niveau 3, 3 équipes en combat et 20 explorateurs, dont 10 dehors depuis plus de 12 h. Machine virtuelle à 4 cœurs, charge 1 :
+
+| Benchmark | Médiane | Budget PC | Part du budget |
+|---|---|---|---|
+| `tick` (3 combats de quête) | 14,2 µs | 100 µs | 14 % |
+| `frame` (core) | 14,3 µs | 400 µs | 4 % |
+| `offline_24h` | 19,1 ms | 20 ms | 96 % |
+| `offline_outside` (24 h de 20 explorateurs) | 11,9 ms | 20 ms | 59 % |
+| `load_packs` | 1,1 ms | 40 ms | 3 % |
+| `save_serialize` | 0,40 ms | 4 ms | 10 % |
+| `save_load` | 2,9 ms | 10 ms | 29 % |
+
+Instructions de `catch_up(24 h)` (callgrind) : 157 millions sur l'abri de référence de la phase 3 (inchangé), 257 millions sur celui de la phase 4. L'extérieur coûte environ 100 millions (28 800 tours joués un à un, avec leurs tirages et leur journal) ; la marge sur le budget est faible. Une première mesure donnait 478 millions : le journal plein décalait ses 100 entrées à chaque ajout (`VecDeque` depuis), et le rang des entrées de butin était recherché à chaque tirage (calculé au chargement depuis).

@@ -1,6 +1,8 @@
 //! The journal of an exploration (GAME_RULES § 11.6): localization keys and values only,
 //! no text.
 
+use std::collections::VecDeque;
+
 use serde::{Deserialize, Serialize};
 
 use crate::data::Registry;
@@ -105,7 +107,9 @@ fn variants<'a>(registry: &'a Registry, kind: &EntryKind) -> Option<&'a [String]
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Journal {
-    pub(crate) entries: Vec<JournalEntry>,
+    /// A queue: dropping the oldest entry of a full journal moves nothing (a day outside
+    /// writes far more entries than it keeps). Saved as a list.
+    pub(crate) entries: VecDeque<JournalEntry>,
     /// Number of entries removed.
     pub(crate) dropped: u32,
 }
@@ -113,7 +117,7 @@ pub struct Journal {
 impl Journal {
     /// The entries kept, oldest first.
     #[must_use]
-    pub fn entries(&self) -> &[JournalEntry] {
+    pub const fn entries(&self) -> &VecDeque<JournalEntry> {
         &self.entries
     }
 
@@ -125,7 +129,7 @@ impl Journal {
 
     /// Adds `entry`, then removes the oldest beyond `max`.
     pub(crate) fn push(&mut self, entry: JournalEntry, max: u32) {
-        self.entries.push(entry);
+        self.entries.push_back(entry);
         let max = usize::try_from(max).unwrap_or(usize::MAX);
         let excess = self.entries.len().saturating_sub(max);
         if excess > 0 {

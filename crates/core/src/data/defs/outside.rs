@@ -48,6 +48,9 @@ pub struct LootEntry {
     pub weight: u32,
     /// What it gives.
     pub result: LootKind,
+    /// Rank of the rarity of what it gives, 0 for none: derived from the whole content by
+    /// the registry, so that a draw looks nothing up.
+    pub rank: u32,
 }
 
 /// What an entry of a loot table gives.

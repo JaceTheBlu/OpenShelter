@@ -32,6 +32,7 @@ BUDGETS_US = [
     ("tick", 100),            # 0.5 ms
     ("frame", 400),           # 2 ms
     ("offline_24h", 20_000),  # 100 ms
+    ("offline_outside", 20_000),  # 100 ms
     ("load_packs", 40_000),   # 200 ms
     ("save_serialize", 4_000),  # 20 ms
     ("save_load", 10_000),    # 50 ms

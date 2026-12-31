@@ -7,7 +7,12 @@
 //! - rooms on the 24 floors of the grid, one elevator column;
 //! - 2 incidents in progress (a fire and rats);
 //! - a weapon and an outfit per adult, 3 workshops crafting and a full inventory
-//!   (phase 3).
+//!   (phase 3);
+//! - an office of level 3, 3 quest teams in combat, and 20 explorers, 10 of them out for
+//!   12 hours (phase 4).
+//!
+//! The explorers are given 100 000 health through the save text, so that they survive the
+//! measured day; the quests are hurried to their first fight with the accelerator.
 //!
 //! The shelter starts with the residents of a copy of the `base` pack whose
 //! `starting_population` and `starting_population_capacity` alone are changed (180 and 182).
@@ -24,13 +29,16 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use openshelter_core::constants::TICK;
 use openshelter_core::data::{Registry, load_packs};
 use openshelter_core::ids::{ItemId, ResidentId, RoomId};
-use openshelter_core::model::{EquipSlot, MODULE_COLUMNS, Resident, Room, RoomState};
+use openshelter_core::model::{
+    EquipSlot, MODULE_COLUMNS, QuestPhase, QuestTeam, Resident, Room, RoomState,
+};
 use openshelter_core::save;
 use openshelter_core::test_support::{id, units};
 use openshelter_core::units::{Milli, Ms};
-use openshelter_core::{Command, Simulation, queries};
+use openshelter_core::{AcceleratorTarget, Command, Simulation, queries};
 
 /// Seed of the reference shelter.
 const SEED: u64 = 2_027;
@@ -81,6 +89,20 @@ const WORKSHOPS: [(&str, &str); 3] = [
     ("base:outfit_workshop", "base:apron"),
     ("base:theme_workshop", "base:rustic"),
 ];
+/// Explorers sent before the long absence, then as many just before the save.
+const EXPLORERS: usize = 10;
+/// Time the first explorers have been out.
+const EXPEDITION_AGE: Ms = Ms::from_seconds(12 * 3_600);
+/// Health added to the explorers, in points.
+const EXPLORER_HEALTH: u64 = 100_000;
+/// The quests under way, each with the size of its team.
+const QUESTS: [(&str, usize); 3] = [
+    ("base:first_steps", 1),
+    ("base:supply_run", 2),
+    ("base:rail_yard", 3),
+];
+/// Floor and module of the office of the quests, in place of a producer.
+const OFFICE: (u8, u8) = (MERGED_FLOORS, 0);
 /// The weapons given to the residents, in turn.
 const WEAPONS: [&str; 11] = [
     "base:wrench",
@@ -208,14 +230,18 @@ fn build_shelter(sim: &mut Simulation) {
             // The workshops: the other modules of the top floor.
             let workshop = (floor == FLOORS - 1 && module % 2 == 0)
                 .then(|| WORKSHOPS[usize::from(module / 2)].0);
+            let office = ((floor, module) == OFFICE).then_some("base:warden_office");
             let def = trainer
                 .copied()
                 .or(workshop)
+                .or(office)
                 .unwrap_or_else(|| singles.next().unwrap());
             build(sim, def, floor, module_column(module));
         }
     }
-    for room in rooms_of(sim, "base:dormitory") {
+    let mut upgraded = rooms_of(sim, "base:dormitory");
+    upgraded.extend(rooms_of(sim, "base:warden_office"));
+    for room in upgraded {
         for _ in 0..2 {
             sim.apply(Command::UpgradeRoom { room }).unwrap();
         }
@@ -228,7 +254,8 @@ fn assign_everyone(sim: &mut Simulation) {
     let mut waiting = sim
         .state()
         .residents()
-        .filter(|resident| resident.room().is_none() && resident.is_adult())
+        .filter(|resident| resident.room().is_none() && resident.away().is_none())
+        .filter(|resident| resident.is_adult())
         .map(Resident::id)
         .collect::<Vec<ResidentId>>()
         .into_iter();
@@ -258,14 +285,57 @@ fn assign_everyone(sim: &mut Simulation) {
     }
 }
 
+/// Replaces the residents of the dormitories by the last arrived adults without a partner.
+fn refresh_dormitories(sim: &mut Simulation) {
+    let dormitories = rooms_of(sim, "base:dormitory");
+    let occupants: Vec<ResidentId> = dormitories
+        .iter()
+        .flat_map(|&room| sim.state().room(room).unwrap().residents().iter().copied())
+        .collect();
+    for resident in occupants {
+        sim.apply(Command::AssignResident {
+            resident,
+            room: None,
+        })
+        .unwrap();
+    }
+    // The training rooms, the radio and the workshops keep their residents.
+    let kept: Vec<RoomId> = TRAINING_AND_RADIO
+        .iter()
+        .chain(WORKSHOPS.iter().map(|(def, _)| def))
+        .flat_map(|def| rooms_of(sim, def))
+        .collect();
+    let mut singles: Vec<ResidentId> = sim
+        .state()
+        .residents()
+        .filter(|resident| resident.is_adult() && resident.away().is_none())
+        .filter(|resident| resident.bond().is_none() && resident.pregnancy().is_none())
+        .filter(|resident| resident.room().is_none_or(|room| !kept.contains(&room)))
+        .map(Resident::id)
+        .collect();
+    for room in dormitories {
+        let capacity = queries::room_capacity(sim.state(), sim.registry(), room);
+        for _ in 0..capacity.unwrap() {
+            let Some(resident) = singles.pop() else {
+                return;
+            };
+            sim.apply(Command::AssignResident {
+                resident,
+                room: Some(room),
+            })
+            .unwrap();
+        }
+    }
+}
+
 /// Evicts the last arrived adults without a partner nor a pregnancy, so that the shelter
-/// keeps [`RESIDENTS`] residents.
-fn keep_reference_population(sim: &mut Simulation) {
-    let excess = sim.state().population().saturating_sub(RESIDENTS) as usize;
+/// keeps `residents` residents.
+fn keep_population(sim: &mut Simulation, residents: u32) {
+    let excess = sim.state().population().saturating_sub(residents) as usize;
     let leaving: Vec<ResidentId> = sim
         .state()
         .residents()
-        .filter(|resident| resident.is_adult())
+        .filter(|resident| resident.is_adult() && resident.away().is_none())
         .filter(|resident| resident.bond().is_none() && resident.pregnancy().is_none())
         .map(Resident::id)
         .collect();
@@ -283,19 +353,133 @@ fn set_cells(sim: &mut Simulation, target: Milli) {
     .unwrap();
 }
 
+/// Moves producers to the free places of the training rooms, the radio and the workshops,
+/// left by the evictions and the departures.
+fn staff_trainers_and_workshops(sim: &mut Simulation) {
+    let staffed: Vec<RoomId> = TRAINING_AND_RADIO
+        .iter()
+        .chain(WORKSHOPS.iter().map(|(def, _)| def))
+        .flat_map(|def| rooms_of(sim, def))
+        .collect();
+    let mut producers: Vec<ResidentId> = SINGLE_TYPES
+        .iter()
+        .flat_map(|def| rooms_of(sim, def))
+        .flat_map(|room| sim.state().room(room).unwrap().residents().iter().copied())
+        .collect();
+    producers.sort_unstable();
+    for room in staffed {
+        let capacity = queries::room_capacity(sim.state(), sim.registry(), room).unwrap();
+        while sim.state().room(room).unwrap().residents().len() < capacity as usize {
+            let resident = producers.pop().unwrap();
+            sim.apply(Command::AssignResident {
+                resident,
+                room: Some(room),
+            })
+            .unwrap();
+        }
+    }
+}
+
+/// The first `count` adults of the shelter who may leave it.
+fn leavers(sim: &Simulation, count: usize) -> Vec<ResidentId> {
+    sim.state()
+        .residents()
+        .filter(|resident| resident.is_adult() && resident.away().is_none())
+        .filter(|resident| resident.pregnancy().is_none())
+        .map(Resident::id)
+        .take(count)
+        .collect()
+}
+
+/// Gives `residents` enough health to stay alive outside, through the save.
+fn toughen(sim: &Simulation, registry: &Arc<Registry>, residents: &[ResidentId]) -> Simulation {
+    let text = save::to_json(&sim.to_save()).unwrap();
+    let mut value: serde_json::Value = serde_json::from_str(&text).unwrap();
+    for resident in residents {
+        let person = &mut value["state"]["residents"][resident.0.to_string()];
+        // Both in milli-points.
+        person["health_gained"] = (EXPLORER_HEALTH * 1_000).into();
+        person["health"] = (EXPLORER_HEALTH * 1_000).into();
+    }
+    let save = save::from_json(&value.to_string()).unwrap();
+    Simulation::from_save(Arc::clone(registry), save).unwrap()
+}
+
+/// Sends [`EXPLORERS`] equipped and toughened residents exploring.
+fn send_explorers(sim: &mut Simulation, registry: &Arc<Registry>) {
+    let explorers = leavers(sim, EXPLORERS);
+    for (index, &resident) in explorers.iter().enumerate() {
+        equip(sim, resident, index);
+    }
+    *sim = toughen(sim, registry, &explorers);
+    for resident in explorers {
+        sim.apply(Command::StartExploration {
+            resident,
+            medkits: 0,
+            antirads: 0,
+        })
+        .unwrap();
+    }
+}
+
+/// The three teams, hurried to their first fight.
+fn start_quests(sim: &mut Simulation) {
+    sim.apply(Command::TestAdjustStock {
+        resource: id("base:accelerator"),
+        amount: units(10),
+    })
+    .unwrap();
+    for (quest, size) in QUESTS {
+        let team = leavers(sim, size);
+        for &resident in &team {
+            if sim
+                .state()
+                .resident(resident)
+                .unwrap()
+                .equipped(EquipSlot::Weapon)
+                .is_none()
+            {
+                equip(sim, resident, size);
+            }
+        }
+        sim.apply(Command::StartQuest {
+            quest: id(quest),
+            team,
+            medkits: 0,
+        })
+        .unwrap_or_else(|error| panic!("{quest}: {error:?}"));
+    }
+    let teams: Vec<_> = sim.state().quest_teams().map(QuestTeam::id).collect();
+    for team in teams {
+        sim.apply(Command::UseAccelerator {
+            target: AcceleratorTarget::Team(team),
+        })
+        .unwrap();
+    }
+    sim.advance(TICK);
+}
+
 /// Builds the reference shelter on the populous copy of `base`.
 fn generate() -> Simulation {
-    let mut sim = Simulation::new_game(populous_base(), SEED).unwrap();
+    let registry = populous_base();
+    let mut sim = Simulation::new_game(Arc::clone(&registry), SEED).unwrap();
     // Enough currency for every room and upgrade; brought back to 5 000 at the end.
     set_cells(&mut sim, units(1_000_000));
     build_shelter(&mut sim);
+    assign_everyone(&mut sim);
+    sim.catch_up(AWAY);
+    send_explorers(&mut sim, &registry);
+    sim.catch_up(EXPEDITION_AGE);
+    // Room for the couples and births of the last hours.
+    keep_population(&mut sim, STARTING_RESIDENTS);
+    refresh_dormitories(&mut sim);
     assign_everyone(&mut sim);
     sim.catch_up(AWAY);
     assign_everyone(&mut sim);
     set_cells(&mut sim, units(5_000));
     sim.advance(WARM_UP);
     // Arrivals of the warm-up included, then the places freed are taken again.
-    keep_reference_population(&mut sim);
+    keep_population(&mut sim, RESIDENTS);
     assign_everyone(&mut sim);
     // Every cycle is shorter than the warm-up: collect, so that every room produces.
     let ready: Vec<RoomId> = sim
@@ -307,6 +491,10 @@ fn generate() -> Simulation {
     for room in ready {
         sim.apply(Command::Collect { room }).unwrap();
     }
+    send_explorers(&mut sim, &registry);
+    start_quests(&mut sim);
+    assign_everyone(&mut sim);
+    staff_trainers_and_workshops(&mut sim);
     equip_everyone(&mut sim);
     start_crafts(&mut sim);
     fill_inventory(&mut sim);
@@ -348,22 +536,29 @@ fn give(sim: &mut Simulation, def: &str) -> ItemId {
         .id()
 }
 
-/// A weapon and an outfit for every adult (children cannot be equipped), one item at a time: the inventory is small.
+/// A weapon and an outfit for `resident`, the `index`-th of its series.
+fn equip(sim: &mut Simulation, resident: ResidentId, index: usize) {
+    for def in [
+        WEAPONS[index % WEAPONS.len()],
+        OUTFITS[index % OUTFITS.len()],
+    ] {
+        let item = give(sim, def);
+        sim.apply(Command::EquipItem { resident, item }).unwrap();
+    }
+}
+
+/// A weapon and an outfit for every adult still unequipped (children cannot be equipped),
+/// one item at a time: the inventory is small.
 fn equip_everyone(sim: &mut Simulation) {
     let adults: Vec<ResidentId> = sim
         .state()
         .residents()
-        .filter(|resident| resident.is_adult())
+        .filter(|resident| resident.is_adult() && resident.away().is_none())
+        .filter(|resident| resident.equipped(EquipSlot::Weapon).is_none())
         .map(Resident::id)
         .collect();
     for (index, resident) in adults.into_iter().enumerate() {
-        for def in [
-            WEAPONS[index % WEAPONS.len()],
-            OUTFITS[index % OUTFITS.len()],
-        ] {
-            let item = give(sim, def);
-            sim.apply(Command::EquipItem { resident, item }).unwrap();
-        }
+        equip(sim, resident, index);
     }
 }
 
@@ -450,9 +645,9 @@ fn reference_save_matches_the_reference_configuration() {
     assert_eq!(state.population(), RESIDENTS);
     assert!(state.population_capacity() >= RESIDENTS);
     assert!(state.fallen().next().is_none());
-    let adults_without_room = state
-        .residents()
-        .filter(|resident| resident.is_adult() && resident.room().is_none());
+    let adults_without_room = state.residents().filter(|resident| {
+        resident.is_adult() && resident.room().is_none() && resident.away().is_none()
+    });
     assert_eq!(adults_without_room.count(), 0);
     let count = |wanted: fn(&Resident) -> bool| state.residents().filter(|r| wanted(r)).count();
     assert!(count(|resident| !resident.is_adult()) >= 5, "children");
@@ -479,6 +674,15 @@ fn reference_save_matches_the_reference_configuration() {
     let floors: std::collections::BTreeSet<u8> = built.iter().map(|room| room.floor()).collect();
     assert_eq!(floors.len(), usize::from(FLOORS));
     assert_eq!(state.incidents().count(), 2);
+    assert_eq!(state.expeditions().count(), 2 * EXPLORERS);
+    let old = state.expeditions().filter(|e| e.rounds() >= 720).count();
+    assert_eq!(old, EXPLORERS);
+    assert_eq!(state.quest_teams().count(), QUESTS.len());
+    assert!(
+        state
+            .quest_teams()
+            .all(|team| matches!(team.phase(), QuestPhase::Combat(_)))
+    );
     assert!(state.residents().filter(|r| r.is_adult()).all(|resident| {
         resident.equipped(EquipSlot::Weapon).is_some()
             && resident.equipped(EquipSlot::Outfit).is_some()

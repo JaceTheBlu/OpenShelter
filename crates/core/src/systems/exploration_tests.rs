@@ -148,7 +148,16 @@ fn a_round_irradiates_by_the_stamina() {
     start(&mut sim, 0, 0).unwrap();
     sim.run_system(|ctx| {
         let def = ctx.registry.exploration().unwrap().clone();
-        irradiate(ctx, &def, EXPLORER);
+        let explorer = Explorer {
+            resident: EXPLORER,
+            hours: 0,
+            medkits: 0,
+            antirads: 0,
+            stamina: 5,
+            acuity: 0,
+            luck: 0,
+        };
+        irradiate(ctx, &def, &explorer);
     });
     let person = sim.state().resident(EXPLORER).unwrap();
     assert_eq!(person.radiation(), Milli::from_millis(571));
@@ -199,6 +208,9 @@ fn care_is_used_at_the_thresholds() {
                 hours: 0,
                 medkits: 1,
                 antirads: 1,
+                stamina: 0,
+                acuity: 0,
+                luck: 0,
             };
             care(ctx, &rules, &mut current);
             assert_eq!(current.antirads, 0);

@@ -12,6 +12,7 @@ use crate::data::defs::{
     ResourceDef, RoomCategory, RoomDef, RulesDef, ThemeDef,
 };
 use crate::ids::ContentId;
+use crate::systems::loot;
 
 /// Every definition of the loaded packs.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -69,6 +70,7 @@ impl Registry {
             registry.add(content);
         }
         registry.share_ids();
+        registry.rank_loot();
         Some(registry)
     }
 
@@ -191,6 +193,15 @@ impl Registry {
         for (language, file) in content.localization {
             self.texts.entry(language).or_default().extend(file.value);
         }
+    }
+
+    /// Writes in each loot entry the rank of what it gives (see [`LootEntry::rank`]).
+    fn rank_loot(&mut self) {
+        let mut tables = std::mem::take(&mut self.loot_tables);
+        for entry in tables.values_mut().flat_map(|table| &mut table.entries) {
+            entry.rank = loot::rank_of(self, &entry.result);
+        }
+        self.loot_tables = tables;
     }
 
     /// Enemy type `id`.

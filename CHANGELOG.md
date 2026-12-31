@@ -10,6 +10,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
 
 ### Ajouté
+- Benchmarks de l'extérieur : abri de référence avec explorateurs et équipes, `offline_outside` ; journal et tirages du butin allégés (T4.17).
 - Sauvegarde version 4 et migration depuis la version 3 (T4.13).
 - Réanimation dehors : retour d'un explorateur, membre qui rejoint son équipe ou rentre seul après une équipe décimée (T4.12).
 - Pack `base` de l'extérieur : ennemis, butin, exploration, journal, lieux, quêtes, bureau du responsable et accélérateur ; `simulate --explorers` (T4.11).

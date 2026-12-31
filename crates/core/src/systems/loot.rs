@@ -45,7 +45,7 @@ fn roll_into(
     let weights: Vec<u32> = table
         .entries
         .iter()
-        .map(|entry| adjusted_weight(registry, entry.weight, fortune, &entry.result))
+        .map(|entry| adjusted_weight(registry, entry.weight, fortune, entry.rank))
         .collect();
     for _ in 0..table.rolls {
         let entry = rng
@@ -89,7 +89,7 @@ fn items_of<'a>(registry: &'a Registry, kind: ItemKind, rarity: &ContentId) -> V
 }
 
 /// `weight × (100 + fortune × loot_fortune_weight × rank) / 100`, rounded down.
-fn adjusted_weight(registry: &Registry, weight: u32, fortune: u32, result: &LootKind) -> u32 {
+fn adjusted_weight(registry: &Registry, weight: u32, fortune: u32, rank: u32) -> u32 {
     let per_point = registry
         .rules()
         .outside
@@ -97,14 +97,14 @@ fn adjusted_weight(registry: &Registry, weight: u32, fortune: u32, result: &Loot
         .map_or(0, |rules| rules.loot_fortune_weight);
     let bonus = u64::from(fortune)
         .saturating_mul(u64::from(per_point))
-        .saturating_mul(u64::from(rank_of(registry, result)));
+        .saturating_mul(u64::from(rank));
     let adjusted = u64::from(weight).saturating_mul(PERCENT.saturating_add(bonus)) / PERCENT;
     u32::try_from(adjusted).unwrap_or(u32::MAX)
 }
 
 /// Rank of the rarity of what `result` gives: an item, the result of the recipe of a plan,
 /// the rarity of an `item_rarity` entry; 0 otherwise.
-fn rank_of(registry: &Registry, result: &LootKind) -> u32 {
+pub(crate) fn rank_of(registry: &Registry, result: &LootKind) -> u32 {
     let rarity =
         match result {
             LootKind::Item { item } => registry.item(item).map(|def| &def.rarity),
@@ -180,14 +180,32 @@ mod tests {
         let junk = entry(&registry, "test:late", 1);
         // fortune 5, weight 3 per point and rank, rank 1: 4 × (100 + 5 × 3 × 1) / 100
         // = 4 × 115 / 100 = 4.
-        assert_eq!(adjusted_weight(&registry, 4, 5, &rare), 4);
+        assert_eq!(
+            adjusted_weight(&registry, 4, 5, rank_of(&registry, &rare)),
+            4
+        );
         // 20 × 115 / 100 = 23.
-        assert_eq!(adjusted_weight(&registry, 20, 5, &rare), 23);
-        assert_eq!(adjusted_weight(&registry, 20, 5, &blade), 23);
-        assert_eq!(adjusted_weight(&registry, 20, 5, &plan), 23);
+        assert_eq!(
+            adjusted_weight(&registry, 20, 5, rank_of(&registry, &rare)),
+            23
+        );
+        assert_eq!(
+            adjusted_weight(&registry, 20, 5, rank_of(&registry, &blade)),
+            23
+        );
+        assert_eq!(
+            adjusted_weight(&registry, 20, 5, rank_of(&registry, &plan)),
+            23
+        );
         // Rank 0: unchanged.
-        assert_eq!(adjusted_weight(&registry, 20, 5, &junk), 20);
-        assert_eq!(adjusted_weight(&registry, 20, 0, &rare), 20);
+        assert_eq!(
+            adjusted_weight(&registry, 20, 5, rank_of(&registry, &junk)),
+            20
+        );
+        assert_eq!(
+            adjusted_weight(&registry, 20, 0, rank_of(&registry, &rare)),
+            20
+        );
     }
 
     /// The results of `rolls` draws of `table` with the seed 7.

@@ -152,6 +152,7 @@ fn loot_entry(ctx: &mut Ctx<'_>, field: &str, raw: &RawLootEntry) -> Option<Loot
     Some(LootEntry {
         weight: raw.weight,
         result,
+        rank: 0,
     })
 }
 

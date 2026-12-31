@@ -54,3 +54,7 @@ harness = false
 [[bench]]
 name = "bench_save"
 harness = false
+
+[[bench]]
+name = "bench_offline_outside"
+harness = false
