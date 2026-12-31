@@ -267,6 +267,8 @@ ui.equip.residents_for,Who takes %s?,Qui prend : %s ?
 ui.equip.no_item,No item of this kind in the inventory.,Aucun objet de ce genre dans l'inventaire.
 ui.equip.empty_weapon,No weapon,Pas d'arme
 ui.equip.empty_outfit,No outfit,Pas de tenue
+ui.equip.best,Best %d of %d residents,Les %d meilleurs sur %d résidents
+ui.equip.see_all,See all,Voir tout
 ui.equip.choose,Choose,Choisir
 ui.effect.equipped,Equipped!,Équipé !
 ui.effect.unequipped,Taken off,Retiré

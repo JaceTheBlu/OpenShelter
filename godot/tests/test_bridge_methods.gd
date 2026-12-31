@@ -271,6 +271,23 @@ func test_equipment_values_and_commands_cross_the_bridge() -> void:
 	assert_eq(type, "item_equipped")
 
 
+func test_equip_candidates_answers_for_every_resident_at_once() -> void:
+	_load_equipment_save()
+	var answer: Dictionary = _bridge.query("equip_candidates", {"item": 14})
+	var ok: bool = answer.get("ok")
+	assert_true(ok)
+	var candidates: Array = answer.get("value")
+	var snapshot: Dictionary = _bridge.get_snapshot()
+	var residents: Array = snapshot.get("residents")
+	assert_eq(candidates.size(), residents.size())
+	var first: Dictionary = candidates[0]
+	var id: int = first.get("resident")
+	var single: Dictionary = _bridge.query("equip_preview", {"resident": id, "item": 14})
+	var aptitudes: Dictionary = first.get("aptitudes")
+	var expected: Dictionary = single.get("value")
+	assert_eq_deep(aptitudes, expected)
+
+
 func test_catch_up_reports_the_ready_crafts() -> void:
 	_load_equipment_save()
 	var report: Dictionary = _bridge.catch_up(3600000)

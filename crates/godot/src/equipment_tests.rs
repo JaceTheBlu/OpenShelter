@@ -179,6 +179,19 @@ fn queries_of_the_equipment() {
     ] {
         assert_eq!(ask(&sim, "equip_preview", &unknown).unwrap(), json!(null));
     }
+    // The grouped question answers for every resident what the single one does.
+    let candidates = ask(&sim, "equip_candidates", &json!({"item": 14})).unwrap();
+    let candidates = candidates.as_array().unwrap();
+    assert_eq!(candidates.len(), sim.state().residents().count());
+    for candidate in candidates {
+        let args = json!({"resident": candidate["resident"], "item": 14});
+        let single = ask(&sim, "equip_preview", &args).unwrap();
+        assert_eq!(candidate["aptitudes"], single);
+    }
+    assert_eq!(
+        ask(&sim, "equip_candidates", &json!({"item": 99})).unwrap(),
+        json!([])
+    );
 }
 
 #[test]

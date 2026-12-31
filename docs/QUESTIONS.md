@@ -321,3 +321,12 @@ Format :
 - Options envisagées : (1) ferraille cachée / affichée ; (2) quantité propre / commune ; (3) sprites de tenue / aucun.
 - Réponse : Ferraille affichée ; l'entrepôt l'ajoute à sa quantité commune (+ 50 / + 75 / + 100) ; aucune tenue n'a de sprite (champ facultatif).
 - Reporté dans : `packs/base/`
+
+## Q-131 — Ordre de la liste « Qui prend cet objet ? »
+
+- Statut : open
+- Posée par : T1.51 (2026-12-31)
+- Contexte : la tâche demande un tri « par gain d'aptitude décroissant » ; une arme ne change aucune aptitude, et ni `GAME_RULES.md` § 10.3 ni le ROADMAP ne disent comment comparer deux gains répartis sur plusieurs aptitudes.
+- Options envisagées : (1) tenue : somme des points d'aptitude gagnés ; arme : dégâts moyens en plus de ceux de l'arme tenue ; (2) seulement l'aptitude de la salle du résident.
+- Réponse : provisoirement (1), à égalité par identifiant ; ordre d'affichage seulement, sans effet sur les règles.
+- Reporté dans : `godot/ui/inventory/equip_dialog.gd`

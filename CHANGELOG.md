@@ -8,6 +8,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ### Modifié
 - Inventaire : les objets identiques tiennent sur une carte « ×N » ; seules les cartes qui changent sont reconstruites, les longues listes sont construites par pages (T1.50).
+- « Qui prend cet objet ? » : une seule requête groupée du pont (`equip_candidates`), les résidents par gain décroissant, les 20 meilleurs puis « Voir tout » (T1.51).
 - Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
 
 ### Ajouté

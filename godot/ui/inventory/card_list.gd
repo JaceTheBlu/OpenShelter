@@ -21,6 +21,8 @@ var _limit: int = PAGE
 var _built: int = 0
 ## Cards left to build in this frame.
 var _budget: int = BATCH
+## Process frame that the budget was given for.
+var _frame: int = -1
 
 
 func _init() -> void:
@@ -28,7 +30,6 @@ func _init() -> void:
 
 
 func _process(_delta: float) -> void:
-	_budget = BATCH
 	_sync()
 
 
@@ -63,7 +64,8 @@ func grow() -> bool:
 ## Builds every card of the page at once (for the tests).
 func flush() -> void:
 	while is_processing():
-		_process(0.0)
+		_frame = -1
+		_sync()
 
 
 ## Card of `key`, or `null` (for the tests).
@@ -82,6 +84,11 @@ func built_count() -> int:
 
 
 func _sync() -> void:
+	# The budget comes back with the next frame.
+	var frame: int = Engine.get_process_frames()
+	if frame != _frame:
+		_frame = frame
+		_budget = BATCH
 	var wanted: Array = shown_keys()
 	var kept: Dictionary = {}
 	for key: Variant in wanted:
@@ -110,7 +117,6 @@ func _sync() -> void:
 			if shown.get_index() != index:
 				move_child(shown, index)
 			index += 1
-	# The budget comes back with the next frame.
 	set_process(pending or _budget < BATCH)
 
 

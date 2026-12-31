@@ -42,3 +42,51 @@ func test_the_inventory_shows_one_card_per_type_of_item() -> void:
 	var built: int = screen.card_list().built_count()
 	_main._process(0.1)
 	assert_eq(screen.card_list().built_count(), built)
+
+
+func test_who_takes_this_item_lists_the_twenty_best() -> void:
+	var item: int = _stored_item("outfit")
+	var dialog: EquipDialog = EquipDialog.new()
+	dialog.show_for_item(_main, _main.screens(), item)
+	var best: Array[int] = dialog.listed_residents()
+	assert_eq(best.size(), EquipDialog.BEST)
+	assert_string_contains(dialog.shown_text(), "Best 20 of ")
+	# Nobody left out gains more than the last one listed.
+	var last: float = _gain(item, best[-1])
+	assert_true(_gain(item, best[0]) >= last)
+	dialog.see_all()
+	while dialog.card_list().grow():
+		pass
+	var all: Array[int] = dialog.listed_residents()
+	assert_eq(all.slice(0, EquipDialog.BEST), best)
+	assert_gt(all.size(), 100)
+	for index: int in range(EquipDialog.BEST, all.size(), 17):
+		assert_true(_gain(item, all[index]) <= last)
+
+
+## Points of aptitude that `resident` gains with `item`, asked one resident at a time.
+func _gain(item: int, resident: int) -> int:
+	var after: Dictionary = _main.ask("equip_preview", {"resident": resident, "item": item})
+	var before: Dictionary = _main.store.residents[resident]["aptitudes"]
+	var gain: int = 0
+	for aptitude: String in after:
+		var new: int = after[aptitude]
+		var old: int = before[aptitude]
+		gain += new - old
+	return gain
+
+
+func _stored_item(kind: String) -> int:
+	for entry: Dictionary in _main.store.items.values():
+		var def: Dictionary = _main.content.equipment.item(str(entry.get("def", "")))
+		if entry.get("equipped_by") == null and def.get("kind", "") == kind:
+			return entry.get("id", -1)
+	# The reference inventory holds junk only: a worn item is taken off.
+	for entry: Dictionary in _main.store.items.values():
+		var def: Dictionary = _main.content.equipment.item(str(entry.get("def", "")))
+		if def.get("kind", "") == kind:
+			var wearer: int = entry.get("equipped_by")
+			_main.send_command({"type": "unequip_item", "resident": wearer, "slot": kind})
+			_main._process(0.0)
+			return entry.get("id", -1)
+	return -1
