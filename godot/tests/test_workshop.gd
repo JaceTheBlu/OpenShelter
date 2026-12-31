@@ -41,12 +41,23 @@ func test_room_panel_opens_the_workshop_and_shows_its_craft() -> void:
 	var text: String = screen.shown_text()
 	assert_string_contains(text, "Making: Coverall")
 	assert_true(screen.craft_button("collect").disabled)
-	assert_string_contains(text, "Wire 0/2")
-	assert_string_contains(text, "Gear 0/1")
-	assert_string_contains(text, "100 ")
+	assert_string_contains(text, "Wire: 0 / 2")
+	assert_string_contains(text, "Gear: 0 / 1")
+	assert_string_contains(text, " / 100")
 	assert_string_contains(text, tr("error.craft_in_progress"))
 	for button: Button in screen.buttons("Make"):
 		assert_true(button.disabled)
+
+
+func test_amounts_are_green_when_owned_and_red_when_missing() -> void:
+	var screen: WorkshopScreen = _panel(WORKSHOP).open_workshop()
+	var wire: Label = _label(screen, "Wire: 0 / 2")
+	assert_eq(wire.get_theme_color("font_color"), UiStyle.ALERT)
+	var cells: String = _main.content.display_name(_main.content.resource_def("test:cells"))
+	var owned: int = floori(_main.store.stock("test:cells"))
+	var enough: Label = _label(screen, "%s: %d / 100" % [cells, owned])
+	assert_eq(enough.get_theme_color("font_color"), UiStyle.GOOD)
+	assert_string_contains(screen.shown_text(), "Cannot make: ")
 
 
 func test_cancel_asks_a_confirmation_and_frees_the_workshop() -> void:
@@ -118,3 +129,12 @@ func _panel(room: int) -> RoomPanel:
 	_main.screens().open(panel, false)
 	panel.show_room(_main, _main.screens(), room)
 	return panel
+
+
+func _label(screen: WorkshopScreen, text: String) -> Label:
+	for node: Node in screen.find_children("*", "Label", true, false):
+		var label: Label = node
+		if label.text == text:
+			return label
+	fail_test("no label %s in %s" % [text, screen.shown_text()])
+	return Label.new()

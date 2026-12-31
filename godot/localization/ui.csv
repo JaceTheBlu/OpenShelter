@@ -292,10 +292,11 @@ ui.workshop.start,Make,Fabriquer
 ui.workshop.collect,Collect,Récupérer
 ui.workshop.cancel,Cancel the craft,Annuler la fabrication
 ui.workshop.cancel_confirm,Cancel this craft? Cost and ingredients are given back.,Annuler cette fabrication ? Le coût et les ingrédients sont rendus.
-ui.workshop.cost,Cost: %s,Coût : %s
+ui.workshop.cost,Cost:,Coût :
 ui.workshop.duration,Base time: %s,Durée de base : %s
-ui.workshop.ingredient,%s %d/%d,%s %d/%d
-ui.workshop.ingredients,Ingredients: %s,Ingrédients : %s
+ui.workshop.amount,%s: %d / %d,%s : %d / %d
+ui.workshop.refused,Cannot make: %s,Impossible : %s
+ui.workshop.ingredients,Ingredients:,Ingrédients :
 ui.workshop.making,Making: %s,En fabrication : %s
 ui.workshop.ready,Ready: %s,Prêt : %s
 ui.workshop.remaining,About %s left,Encore environ %s

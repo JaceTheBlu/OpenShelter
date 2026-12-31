@@ -1,8 +1,8 @@
 class_name WorkshopScreen
 extends ListScreen
 ## A workshop (docs/ROADMAP.md T3.12): its craft with its progress, collection and cancellation,
-## then its recipes with their cost, the ingredients owned and, when `start_craft` would be
-## refused, the reason (`craft_options` of the bridge).
+## then its recipes with their cost and ingredients as "owned / needed" (T1.53) and, when
+## `start_craft` would be refused, the reason (`craft_options` of the bridge).
 
 ## Time between two readings of the recipes, in seconds.
 const PERIOD: float = 0.5
@@ -11,6 +11,8 @@ var _room: int = -1
 var _since: float = 0.0
 ## What the list shows, to rebuild it only when it changes.
 var _shown: String = ""
+## The rows of resources of the recipes shown, updated at each reading.
+var _cost_rows: Array[AmountRow] = []
 var _status: Label = ItemFormat.text_label("")
 var _remaining: Label = ItemFormat.text_label("", UiStyle.MUTED)
 var _progress: ProgressBar = ProgressBar.new()
@@ -92,20 +94,20 @@ func _refresh() -> void:
 	var options: Variant = _game.ask("craft_options", {"room": _room})
 	var list: Array = options if options is Array else []
 	var owned: Dictionary = _owned()
-	var stocks: Array = []
-	for option: Dictionary in list:
-		var recipe: Dictionary = _game.content.equipment.recipe(str(option.get("recipe", "")))
-		var cost: Dictionary = recipe.get("cost", {})
-		for resource: String in cost:
-			var needed: float = cost[resource]
-			stocks.append(_game.store.stock(resource) >= needed)
-	var signature: String = str([list, owned, stocks])
-	if signature == _shown:
-		return
-	_shown = signature
-	ItemFormat.clear(_list)
-	for option: Dictionary in list:
-		_list.add_child(_card(option, owned))
+	var signature: String = str([list, owned])
+	if signature != _shown:
+		_shown = signature
+		_cost_rows.clear()
+		ItemFormat.clear(_list)
+		for option: Dictionary in list:
+			_list.add_child(_card(option, owned))
+	_show_stocks()
+
+
+func _show_stocks() -> void:
+	for row: AmountRow in _cost_rows:
+		for resource: String in row.ids():
+			row.show_owned(resource, floori(_game.store.stock(resource)))
 
 
 ## Number of stored items of each type.
@@ -159,22 +161,17 @@ func _card(option: Dictionary, owned: Dictionary) -> PanelContainer:
 	var lines: Array = [ItemFormat.name_label(content, result)]
 	if recipe.get("kind", "") != "theme":
 		lines.append(ItemFormat.text_label(ItemFormat.effect(content, result)))
-	lines.append(ItemFormat.text_label(tr("ui.workshop.cost") % _cost_text(recipe)))
-	var ingredients: PackedStringArray = []
-	for ingredient: Dictionary in recipe.get("ingredients", []):
-		var item: String = ingredient.get("item", "")
-		var name: String = content.display_name(content.equipment.item(item))
-		var count: int = ingredient.get("count", 0)
-		ingredients.append(tr("ui.workshop.ingredient") % [name, owned.get(item, 0), count])
-	if not ingredients.is_empty():
-		var text: String = tr("ui.workshop.ingredients") % ", ".join(ingredients)
-		lines.append(ItemFormat.text_label(text))
+	lines.append(_cost_row(recipe))
+	var ingredients: AmountRow = _ingredient_row(recipe, owned)
+	if ingredients != null:
+		lines.append(ingredients)
 	var base_time: int = recipe.get("base_time_ms", 0)
 	var duration: String = tr("ui.workshop.duration") % TimeFormat.duration(base_time)
 	lines.append(ItemFormat.text_label(duration, UiStyle.MUTED))
 	var error: Variant = option.get("error")
 	if error is String:
-		var reason: Label = ItemFormat.text_label(tr("error." + str(error)))
+		var why: String = tr("error." + str(error))
+		var reason: Label = ItemFormat.text_label(tr("ui.workshop.refused") % why)
 		reason.add_theme_color_override("font_color", UiStyle.ALERT)
 		lines.append(reason)
 	var make: Button = UiStyle.button("ui.workshop.start", UiStyle.PRIMARY)
@@ -184,15 +181,32 @@ func _card(option: Dictionary, owned: Dictionary) -> PanelContainer:
 	return ItemFormat.card(icon, lines, [make])
 
 
-## `"150 Cells, 10 Scrap"`.
-func _cost_text(recipe: Dictionary) -> String:
+## The resources that `recipe` costs.
+func _cost_row(recipe: Dictionary) -> AmountRow:
+	var row: AmountRow = AmountRow.new(tr("ui.workshop.cost"))
 	var cost: Dictionary = recipe.get("cost", {})
-	var parts: PackedStringArray = []
 	for resource: String in cost:
-		var name: String = _game.content.display_name(_game.content.resource_def(resource))
 		var amount: float = cost[resource]
-		parts.append("%d %s" % [floori(amount), name])
-	return ", ".join(parts)
+		var name: String = _game.content.display_name(_game.content.resource_def(resource))
+		row.add_amount(resource, name, floori(amount))
+	_cost_rows.append(row)
+	return row
+
+
+## The items that `recipe` takes (`null` without any).
+func _ingredient_row(recipe: Dictionary, owned: Dictionary) -> AmountRow:
+	var list: Array = recipe.get("ingredients", [])
+	if list.is_empty():
+		return null
+	var row: AmountRow = AmountRow.new(tr("ui.workshop.ingredients"))
+	for ingredient: Dictionary in list:
+		var item: String = ingredient.get("item", "")
+		var count: int = ingredient.get("count", 0)
+		var name: String = _game.content.display_name(_game.content.equipment.item(item))
+		row.add_amount(item, name, count)
+		var held: int = owned.get(item, 0)
+		row.show_owned(item, held)
+	return row
 
 
 func _concerns(changes: Dictionary) -> bool:
