@@ -152,7 +152,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.25 | Affichage des incidents et notifications | T1.20 | done |
 | T1.26 | Écran de rapport hors ligne, sauvegarde auto, menu pause | T1.21 | done |
 | T1.27 | Benchmarks de la phase 1 | T1.16 | done |
-| T1.28 | Build Android | T1.17 | todo |
+| T1.28 | Build Android | T1.17 | blocked |
 | T1.29 | Playtest et équilibrage de la phase 1 [CONCEPTION] | T1.26 | todo |
 
 ### T1.01 — Grille et salles
@@ -283,6 +283,7 @@ Critères communs : aucune règle de jeu dans `godot/` (uniquement des appels au
 
 ### T1.28 — Android
 - **Acceptation :** compilation du pont pour `aarch64-linux-android` et `armv7-linux-androideabi` (`cargo-ndk`) ; export Godot Android en CI ; l'APK démarre sur un émulateur et affiche l'abri ; taille de la bibliothèque dans le budget.
+- **Blocage :** fait sans SDK ni NDK Android (inaccessibles depuis l'environnement de l'agent) : `tools/build.sh android`, entrées Android de `openshelter.gdextension`, `godot/export_presets.cfg`, job CI `android` (`docs/ARCHITECTURE.md` § 8). Vérifié : `cargo check` du pont et du core pour `aarch64-linux-android` et `x86_64-linux-android` ; préréglage d'export accepté par Godot 4.8 jusqu'à la lecture du modèle d'export (avec un SDK factice). Reste à vérifier sur la CI ou une machine avec le SDK : édition de liens avec le NDK, taille de la bibliothèque, export de l'APK, démarrage sur émulateur. Restent ouverts : `armv7-linux-androideabi` ne compile pas avec `godot` 0.5.6 (ARCHITECTURE § 8, nouvelle version de godot-rust nécessaire, ADR-010) ; l'APK ne trouve pas les packs, donc n'affiche pas l'abri (ADR-012, `proposed`, à valider par un humain).
 
 ### T1.29 — Playtest [CONCEPTION]
 - **Acceptation :** 3 sessions d'au moins 1 heure ; valeurs du pack `base` ajustées ; changements reportés dans `docs/GAME_RULES.md` § 5 et § 6.

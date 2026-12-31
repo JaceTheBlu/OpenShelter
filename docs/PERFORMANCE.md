@@ -24,7 +24,7 @@
 | Mémoire totale du jeu | < 400 Mo | mesure manuelle |
 | Démarrage jusqu'à l'abri affiché | < 3 s | mesure manuelle |
 | Taille du téléchargement (pack de base provisoire) | < 100 Mo | CI |
-| Taille de la bibliothèque du pont (release, Android) | < 15 Mo | CI |
+| Taille de la bibliothèque du pont (release, Android) | < 15 Mo | CI (job `android`, arm64-v8a, 15 000 000 octets) |
 
 Un benchmark `criterion` échoue si la médiane dépasse le budget PC (budget ÷ 5) : `./tools/bench.sh` lance `cargo bench -p openshelter-core --benches` puis lit les médianes (`target/criterion/<nom>/new/estimates.json`) ; job CI `bench`, bloquant. Les benchmarks se lancent en profil `release`. `bench_frame` mesure la partie core de la frame (`advance` d'un pas + `drain_events`) ; `get_snapshot()` relève du pont (T1.17).
 

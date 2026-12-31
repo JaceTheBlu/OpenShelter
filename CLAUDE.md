@@ -78,6 +78,8 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 | Simuler sans affichage | `cargo run -p openshelter-cli -- simulate --hours 2 --seed 42` (option `--packs <dossier>`, défaut `packs`) |
 | Régénérer les sprites placeholders | `python3 tools/make_placeholders.py [dossier_du_pack]` (défaut `packs/base`) |
 | Compiler le pont pour Godot | `./tools/build.sh debug` |
+| Compiler le pont pour Android | `./tools/build.sh android release` (`cargo-ndk`, NDK via `ANDROID_NDK_HOME`, ABI via `ANDROID_ABIS`, défaut `arm64-v8a`) |
+| Exporter l'APK debug | `godot --headless --path godot --export-debug "Android" "$PWD/build/android/openshelter-debug.apk"` (SDK, modèles d'export, clé de débogage : `docs/ARCHITECTURE.md` § 8) |
 | Tests Godot (fumée, headless) | `./tools/test_godot.sh` (exécutable : `$GODOT`, sinon `godot`) |
 | Lint GDScript | `gdformat --check godot && gdlint godot` |
 | Contrôle complet (avant chaque commit) | `./tools/check.sh` |
@@ -144,18 +146,20 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 
 - **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
 - **Dernières tâches terminées :** T1.26 — Écran de rapport hors ligne, sauvegarde auto, menu pause ; T1.27 — Benchmarks de la phase 1
-- **Prochaine tâche :** T1.28 — Build Android, puis T1.29 — Playtest et équilibrage de la phase 1
+- **Tâche bloquée :** T1.28 — Build Android (tout est en place mais rien n'a été lié, exporté ni lancé : pas de SDK ni de NDK Android dans l'environnement de l'agent ; à valider sur la CI, job `android`, ou sur une machine avec le SDK ; voir `docs/ROADMAP.md`)
+- **Prochaine tâche :** T1.29 — Playtest et équilibrage de la phase 1
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
   - le pont (`crates/godot`) : `session.rs`, `snapshot.rs`, `tracker.rs`, `queries.rs` et `definitions.rs` sont testés par `cargo test`, `bridge.rs` et la partie `Variant` de `convert.rs` seulement par GUT (`./tools/test_godot.sh`, qui exige Godot : variable `GODOT` ou `godot` dans le `PATH`) ; chaque méthode du pont a un test GUT (`godot/tests/test_bridge_methods.gd`) ; les tests Rust du pont activent `test-support` (dépendance de développement), la bibliothèque chargée par Godot non (pas de commande `test_*` dans les tests GUT) ;
   - nouvelle variante de `Command` ou de `SimEvent` : l'ajouter aux tests de conversion de `crates/godot/src/convert.rs` (les `match` exhaustifs `command_type` et `event_type` ne compilent plus sinon) ;
   - formats des `Dictionary` du pont (instantané, détail de salle, requêtes, définitions) : `docs/ARCHITECTURE.md` § 6 ; toute nouvelle donnée de l'instantané y est documentée ; une requête dont l'UI a besoin est d'abord une fonction du core (`queries.rs`, ou `queries/display.rs` si elle ne sert qu'à l'affichage), puis un nom de `query` ou un champ de l'instantané ; la liste « Manques pour l'interface » de T1.17 est couverte depuis T1.17b ;
-  - `main.gd` appelle `get_snapshot()` au début de la partie puis `get_changes()` à chaque frame (signaux `GameEvents.snapshot_received` et `changes_received`) ; il charge `res://../packs` (dossier du dépôt), le chemin des packs d'un jeu exporté reste à décider (T1.28 et suivantes) ;
+  - `main.gd` appelle `get_snapshot()` au début de la partie puis `get_changes()` à chaque frame (signaux `GameEvents.snapshot_received` et `changes_received`) ; il charge `res://../packs` (dossier du dépôt), le chemin des packs d'un jeu exporté reste à décider (ADR-012, `proposed`) : un APK exporté s'ouvre sur l'écran d'erreurs de données ;
+  - Android (T1.28, `docs/ARCHITECTURE.md` § 8) : `armv7-linux-androideabi` ne compile pas avec `godot` 0.5.6 (alignement de `RustVariant` sur 32 bits), l'APK n'a que `arm64-v8a` ; l'export Android exige `import_etc2_astc` (activé) ; le projet n'a pas d'icône ; le job CI `android` et ses étapes d'émulateur (lancement manuel) n'ont jamais tourné ;
   - interface (T1.18 à T1.26, `docs/ARCHITECTURE.md` § 7) : les vues lisent `Main.store` (miroir des instantanés) et agissent par `Main.send_command`, `ask` et `room_detail` ; les écrans passent par `ScreenManager` ; un test GUT qui instancie `main.tscn` met `save_path = ""` (sinon il lit et écrit `user://saves/`) ; aucun pack n'a de son : le crochet `IncidentView.player` ne joue rien ; Q-040 (choix provisoires de l'interface : rapport d'absence, pause, alertes, notifications) est ouverte ;
   - textes de l'interface dans `godot/localization/ui.csv` ; les fichiers `.translation` générés à côté sont versionnés (relancer l'import de Godot après une modification) ;
   - `godot/addons/gut/` est gardé tel que publié : exclu de gdformat et gdlint, warnings GDScript des addons ignorés par Godot ;
-  - la CI (`.github/workflows/ci.yml`, jobs `rust`, `bridge` sur trois systèmes, `godot`) n'a pas encore tourné sur GitHub : seule sa syntaxe YAML a été validée (le téléchargement de Godot et la vérification SHA-512 ont été essayés à la main) ;
+  - la CI (`.github/workflows/ci.yml`, jobs `rust`, `bench`, `bridge` sur trois systèmes, `godot`, `android`) n'a pas encore tourné sur GitHub : seule sa syntaxe YAML a été validée (le téléchargement de Godot et la vérification SHA-512 ont été essayés à la main) ;
   - `schemas/` est généré : après tout changement d'une structure `Raw*`, lancer `cargo run -p openshelter-cli -- schema` ;
   - Q-004 (défaut de `bonus_cells`) et Q-005 (contenu défini par plusieurs packs) sont ouvertes ; le chargeur applique le choix strict ;
   - Q-006 (valeurs du pack `base` non fixées par `GAME_RULES.md` : tables d'incidents, piles bonus, `xp_reward`, amélioration du sas) est ouverte ; le pack `base` applique les choix provisoires qu'elle décrit ;

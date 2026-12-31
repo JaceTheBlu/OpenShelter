@@ -3,11 +3,15 @@
 # (step 9, Linux, Windows, macOS), then `godot` (steps 10 and 11, Linux). A failing job
 # stops the jobs that follow. `bench` (step 12, blocking: tools/bench.sh, outside
 # tools/check.sh because it takes a few minutes) runs after `rust`, beside `bridge`.
+# `android` (step 13, docs/ARCHITECTURE.md § 8) runs after `bridge`: bridge for Android
+# (cargo-ndk), size budget, debug APK. Its emulator steps (start of the APK) only run when
+# the workflow is started by hand (workflow_dispatch), as they take several minutes.
 name: CI
 
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -196,3 +200,210 @@ jobs:
 
       - name: 11. Import the project headless and run the GUT tests
         run: GODOT="$HOME/godot/godot" ./tools/test_godot.sh
+
+  android:
+    name: Android (debug APK)
+    needs: bridge
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Pinned versions. Build tools and platform: the ones Godot 4.8 asks for at export.
+      ANDROID_NDK_VERSION: "27.2.12479018"
+      ANDROID_BUILD_TOOLS: "36.1.0"
+      ANDROID_PLATFORM: "android-36"
+      CARGO_NDK_VERSION: "4.1.2"
+      # ABIs of the APK; armeabi-v7a does not compile with godot 0.5.6 (ARCHITECTURE § 8).
+      ANDROID_ABIS: arm64-v8a
+      # Budget of the bridge library (release, Android): docs/PERFORMANCE.md § 3.
+      LIBRARY_BUDGET_BYTES: "15000000"
+      EMULATOR: ${{ github.event_name == 'workflow_dispatch' }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install the toolchain of rust-toolchain.toml and the Android targets
+        run: |
+          rustup toolchain install
+          rustup target add aarch64-linux-android x86_64-linux-android
+          rustc --version
+
+      - name: Cache compilation
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install cargo-ndk
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk@${{ env.CARGO_NDK_VERSION }}
+
+      - name: Install the Android SDK packages and the NDK (sdkmanager of the runner)
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          # `yes` ends on SIGPIPE, which `pipefail` would report as a failure.
+          (yes || true) | "$sdkmanager" --licenses > /dev/null
+          "$sdkmanager" --install platform-tools "build-tools;$ANDROID_BUILD_TOOLS" \
+            "platforms;$ANDROID_PLATFORM" "ndk;$ANDROID_NDK_VERSION" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: 13. Build the bridge for Android (release, then debug for the debug APK)
+        env:
+          # Without debug information: the debug library goes into the APK artifact.
+          CARGO_PROFILE_DEV_DEBUG: "0"
+        run: |
+          ./tools/build.sh android release
+          ./tools/build.sh android debug
+
+      - name: Library size within the budget (docs/PERFORMANCE.md § 3)
+        run: |
+          library=target/aarch64-linux-android/release/libopenshelter_godot.so
+          size="$(stat --format=%s "$library")"
+          echo "$library: $size bytes (budget: $LIBRARY_BUDGET_BYTES)"
+          if (( size >= LIBRARY_BUDGET_BYTES )); then
+            echo "::error::$library is over the budget of docs/PERFORMANCE.md § 3"
+            exit 1
+          fi
+
+      - name: Read the Godot version
+        id: godot-version
+        run: echo "version=$(tr -d '[:space:]' < .godot-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ steps.godot-version.outputs.version }}-linux-x86_64
+
+      - name: Install Godot ${{ steps.godot-version.outputs.version }} (official build)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        env:
+          VERSION: ${{ steps.godot-version.outputs.version }}
+        run: |
+          archive="Godot_v${VERSION}-stable_linux.x86_64.zip"
+          base="https://github.com/godotengine/godot/releases/download/${VERSION}-stable"
+          mkdir -p ~/godot
+          cd ~/godot
+          curl --fail --location --silent --show-error --output "$archive" "$base/$archive"
+          curl --fail --location --silent --show-error --output SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          grep " $archive\$" SHA512-SUMS.txt | sha512sum --check -
+          unzip -q "$archive"
+          rm "$archive" SHA512-SUMS.txt
+          mv "Godot_v${VERSION}-stable_linux.x86_64" godot
+          chmod +x godot
+
+      - name: Cache the Android export templates
+        id: templates-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates
+          key: godot-${{ steps.godot-version.outputs.version }}-templates-android
+
+      - name: Install the Android export templates (official release)
+        if: steps.templates-cache.outputs.cache-hit != 'true'
+        env:
+          VERSION: ${{ steps.godot-version.outputs.version }}
+        run: |
+          archive="Godot_v${VERSION}-stable_export_templates.tpz"
+          base="https://github.com/godotengine/godot/releases/download/${VERSION}-stable"
+          templates="$HOME/.local/share/godot/export_templates/${VERSION}.stable"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --silent --show-error --output "$archive" "$base/$archive"
+          curl --fail --location --silent --show-error --output SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          grep " $archive\$" SHA512-SUMS.txt | sha512sum --check -
+          mkdir -p "$templates"
+          unzip -q -j "$archive" templates/android_debug.apk templates/android_release.apk \
+            templates/version.txt -d "$templates"
+          rm "$archive" SHA512-SUMS.txt
+
+      - name: Configure the Godot editor (SDK, Java) and generate a debug keystore
+        run: |
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.8.tres << EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          EOF
+          keystore="$RUNNER_TEMP/debug.keystore"
+          "$JAVA_HOME_17_X64/bin/keytool" -genkeypair -keystore "$keystore" \
+            -storepass android -keypass android -alias androiddebugkey -keyalg RSA \
+            -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$keystore"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
+          } >> "$GITHUB_ENV"
+
+      - name: Export the debug APK (preset "Android", godot/export_presets.cfg)
+        run: |
+          mkdir -p build/android
+          ~/godot/godot --headless --path godot --import
+          ~/godot/godot --headless --path godot --export-debug "Android" \
+            "$PWD/build/android/openshelter-debug.apk"
+          test -s build/android/openshelter-debug.apk
+          unzip -l build/android/openshelter-debug.apk | grep "lib/arm64-v8a/libopenshelter_godot.so"
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: openshelter-android-debug
+          path: build/android/openshelter-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      # Start on an emulator (manual runs only). x86_64 image: the runner cannot run arm64
+      # images, so this exports the preset "Android (emulator, x86_64)".
+      - name: Emulator - build the bridge and export the x86_64 APK
+        if: env.EMULATOR == 'true'
+        env:
+          ANDROID_ABIS: x86_64
+          CARGO_PROFILE_DEV_DEBUG: "0"
+        run: |
+          ./tools/build.sh android debug
+          ~/godot/godot --headless --path godot --export-debug "Android (emulator, x86_64)" \
+            "$PWD/build/android/openshelter-emulator-debug.apk"
+
+      - name: Emulator - start it, install and launch the APK, take a screenshot
+        if: env.EMULATOR == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          image="system-images;android-34;google_apis;x86_64"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator "$image" > /dev/null
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
+            --name ci --package "$image" --device pixel_6
+          adb="$ANDROID_HOME/platform-tools/adb"
+          "$ANDROID_HOME/emulator/emulator" -avd ci -no-window -no-audio -no-boot-anim \
+            -gpu swiftshader_indirect -no-snapshot > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          "$adb" wait-for-device
+          for _ in $(seq 120); do
+            booted="$("$adb" shell getprop sys.boot_completed | tr -d '\r')"
+            [[ "$booted" == 1 ]] && break
+            sleep 5
+          done
+          [[ "$booted" == 1 ]]
+          "$adb" install build/android/openshelter-emulator-debug.apk
+          "$adb" logcat -c
+          "$adb" shell monkey -p org.openshelter.game -c android.intent.category.LAUNCHER 1
+          sleep 30
+          "$adb" logcat -d > build/android/logcat.txt
+          "$adb" exec-out screencap -p > build/android/emulator.png
+          # The game must still be running (the screenshot shows what it displays).
+          "$adb" shell pidof org.openshelter.game
+          # The bridge must have been loaded.
+          if grep -E "dlopen failed|Can't open (GDExtension )?dynamic library" build/android/logcat.txt; then
+            exit 1
+          fi
+
+      - name: Emulator - keep the screenshot and the log
+        if: always() && env.EMULATOR == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: openshelter-android-emulator
+          path: |
+            build/android/emulator.png
+            build/android/logcat.txt
+          if-no-files-found: warn
+          retention-days: 7

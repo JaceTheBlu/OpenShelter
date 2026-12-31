@@ -1,5 +1,6 @@
 ; Loads the bridge `openshelter-godot` compiled by `tools/build.sh` (docs/ARCHITECTURE.md § 8).
-; Paths are relative to this project: `res://../target/<profile>/`.
+; Paths are relative to this project: `res://../target/<profile>/` (desktop) and
+; `res://../target/<rust-triple>/<profile>/` (Android, `tools/build.sh android`).
 
 [configuration]
 
@@ -15,3 +16,9 @@ windows.debug = "res://../target/debug/openshelter_godot.dll"
 windows.release = "res://../target/release/openshelter_godot.dll"
 macos.debug = "res://../target/debug/libopenshelter_godot.dylib"
 macos.release = "res://../target/release/libopenshelter_godot.dylib"
+android.debug.arm64 = "res://../target/aarch64-linux-android/debug/libopenshelter_godot.so"
+android.release.arm64 = "res://../target/aarch64-linux-android/release/libopenshelter_godot.so"
+android.debug.arm32 = "res://../target/armv7-linux-androideabi/debug/libopenshelter_godot.so"
+android.release.arm32 = "res://../target/armv7-linux-androideabi/release/libopenshelter_godot.so"
+android.debug.x86_64 = "res://../target/x86_64-linux-android/debug/libopenshelter_godot.so"
+android.release.x86_64 = "res://../target/x86_64-linux-android/release/libopenshelter_godot.so"
