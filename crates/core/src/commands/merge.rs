@@ -50,7 +50,11 @@ fn mergeable_neighbor(
     let fits = this.modules().saturating_add(other_room.modules()) <= MAX_MODULES;
     let same = other_room.def() == this.def() && other_room.level() == this.level();
     // A room with an incident does not merge (docs/QUESTIONS.md Q-015).
-    let calm = !state.has_incident(room) && !state.has_incident(other);
+    // Nor a workshop with a craft (GAME_RULES § 10.5).
+    let calm = !state.has_incident(room)
+        && !state.has_incident(other)
+        && state.craft(room).is_none()
+        && state.craft(other).is_none();
     (mergeable && fits && same && calm).then_some(other)
 }
 

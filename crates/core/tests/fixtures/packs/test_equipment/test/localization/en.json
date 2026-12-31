@@ -54,5 +54,7 @@
   "theme.calm.name": "Calm",
   "room.workshop.name": "Workshop",
   "room.workshop.description": "Makes things.",
-  "resource.scrap.name": "Scrap"
+  "resource.scrap.name": "Scrap",
+  "room.loom.name": "Loom",
+  "room.loom.description": "Makes outfits only."
 }

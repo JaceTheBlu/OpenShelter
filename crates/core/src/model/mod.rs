@@ -4,6 +4,7 @@
 //! An instance holds the identifier of its definition and its own state; it never copies
 //! the values of its definition.
 
+mod craft;
 mod elevator;
 mod fallen;
 mod family;
@@ -13,6 +14,7 @@ mod item;
 mod resident;
 mod room;
 
+pub use craft::Craft;
 pub use elevator::Elevator;
 pub use fallen::Fallen;
 pub use family::{Bond, Courtship, Pregnancy, Stage};

@@ -341,6 +341,12 @@ fn equipment_scenario() -> Vec<TimedCommand> {
     // Item 11 is a wire.
     let item = ItemId(11);
     commands.push((Ms::from_seconds(4), Command::ScrapItem { item }));
+    // The workshop (room 13, after the items) makes a theme with two residents.
+    let room = RoomId(13);
+    let recipe = id("test:calm");
+    commands.push((Ms::from_seconds(5), assign(5, Some(13))));
+    commands.push((Ms::from_seconds(6), Command::StartCraft { room, recipe }));
+    commands.push((Ms::from_seconds(2_000), Command::Collect { room }));
     commands
 }
 
@@ -355,6 +361,8 @@ fn equipment_is_deterministic() {
         .items()
         .filter(|item| a.state().is_equipped(item.id()));
     assert_eq!(worn.count(), 2);
+    let theme = openshelter_core::ids::ContentId::parse("test:calm").unwrap();
+    assert!(a.state().owns_theme(&theme));
     assert_eq!(a.state().hash(), b.state().hash());
     assert_eq!(a.state(), b.state());
 }

@@ -11,7 +11,7 @@ use crate::units::Milli;
 
 /// Receives a new item of type `def`: stored if a place is free, turned into scrap
 /// otherwise. Does nothing for an unknown item type.
-#[allow(dead_code)] // Unused without `test-support` until the workshops (T3.05).
+#[allow(dead_code)] // Loot arrives in phase 4: only the test command receives items.
 pub(crate) fn receive(
     state: &mut GameState,
     registry: &Registry,
@@ -38,7 +38,6 @@ pub(crate) fn receive(
 
 /// Puts an item of type `def` in the inventory, even above the capacity: what the player
 /// already owned comes back.
-#[allow(dead_code)] // Unused without `test-support` until the workshops (T3.05).
 pub(crate) fn give_back(state: &mut GameState, def: ContentId) -> ItemId {
     let id = ItemId(state.next_id());
     state.items.insert(id, Item { id, def });

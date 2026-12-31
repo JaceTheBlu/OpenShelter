@@ -2,7 +2,7 @@
 //!
 //! The interface never computes a rule itself: it asks these functions.
 
-use crate::commands::{build_elevator, build_room};
+use crate::commands::{build_elevator, build_room, start_craft};
 use crate::data::Registry;
 use crate::error::CommandError;
 use crate::ids::{ContentId, ResidentId, RoomId};
@@ -227,6 +227,60 @@ fn cells(state: &GameState) -> impl Iterator<Item = Cell> {
 #[must_use]
 pub fn inventory(state: &GameState) -> Vec<&Item> {
     state.stored_items().collect()
+}
+
+/// A recipe of the kinds a workshop makes, and why it cannot be started now.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CraftOption {
+    /// Recipe.
+    pub recipe: ContentId,
+    /// What `StartCraft` would answer; `None` if it would be accepted.
+    pub refusal: Option<CommandError>,
+}
+
+/// Recipes of the workshop `room`, by identifier, each with the cause of its refusal
+/// (GAME_RULES § 10.9). Empty if the room is not a workshop.
+#[must_use]
+pub fn craft_options(state: &GameState, registry: &Registry, room: RoomId) -> Vec<CraftOption> {
+    let Some(crafting) = state
+        .room(room)
+        .and_then(|instance| registry.room(instance.def()))
+        .and_then(|def| def.crafting.as_ref())
+    else {
+        return Vec::new();
+    };
+    registry
+        .recipes()
+        .filter(|recipe| crafting.kinds.contains(&recipe.kind))
+        .map(|recipe| CraftOption {
+            recipe: recipe.id.clone(),
+            refusal: start_craft::validate(state, registry, room, &recipe.id).err(),
+        })
+        .collect()
+}
+
+/// The craft of a workshop, for the display.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CraftStatus {
+    /// Recipe being made.
+    pub recipe: ContentId,
+    /// Time already done.
+    pub elapsed: Ms,
+    /// Duration at the last step it advanced; 0 before the first one.
+    pub cycle: Ms,
+    /// True if it waits for the collection.
+    pub ready: bool,
+}
+
+/// Craft in progress in `room` (GAME_RULES § 10.5).
+#[must_use]
+pub fn craft_status(state: &GameState, room: RoomId) -> Option<CraftStatus> {
+    state.craft(room).map(|craft| CraftStatus {
+        recipe: craft.recipe().clone(),
+        elapsed: craft.elapsed(),
+        cycle: craft.cycle(),
+        ready: craft.is_ready(),
+    })
 }
 
 /// Places of the inventory (GAME_RULES § 10.2); 0 if the loaded packs have no items.

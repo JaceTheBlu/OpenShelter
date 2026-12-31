@@ -692,6 +692,65 @@ pub enum CommandError {
         /// The slot.
         slot: crate::model::EquipSlot,
     },
+    /// The room is not a workshop (GAME_RULES § 10.5).
+    #[error("room {room:?} is not a workshop")]
+    NotAWorkshop {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// No loaded pack defines this recipe.
+    #[error("unknown recipe `{recipe}`")]
+    UnknownRecipe {
+        /// Identifier asked.
+        recipe: crate::ids::ContentId,
+    },
+    /// The workshop does not make the kind of the recipe (§ 10.5).
+    #[error("room {room:?} does not make `{recipe}`")]
+    RecipeNotAllowed {
+        /// The workshop.
+        room: crate::ids::RoomId,
+        /// The recipe.
+        recipe: crate::ids::ContentId,
+    },
+    /// The result is too rare for the level of the workshop (§ 10.5).
+    #[error("room {room:?} needs a higher level for `{recipe}`")]
+    RarityTooHigh {
+        /// The workshop.
+        room: crate::ids::RoomId,
+        /// The recipe.
+        recipe: crate::ids::ContentId,
+    },
+    /// The recipe needs a plan the shelter does not have (§ 10.6).
+    #[error("the plan of `{recipe}` is unknown")]
+    PlanUnknown {
+        /// The recipe.
+        recipe: crate::ids::ContentId,
+    },
+    /// The workshop already has a craft (§ 10.5).
+    #[error("room {room:?} has a craft in progress")]
+    CraftInProgress {
+        /// The workshop.
+        room: crate::ids::RoomId,
+    },
+    /// Not enough stored items for the recipe (§ 10.5).
+    #[error("needs {needed} of `{item}`, {available} stored")]
+    MissingIngredients {
+        /// Item type.
+        item: crate::ids::ContentId,
+        /// How many the recipe needs.
+        needed: u32,
+        /// How many are stored.
+        available: u32,
+    },
+    /// The room has no craft to cancel (§ 10.5).
+    #[error("room {room:?} has no craft")]
+    NoCraft {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// No place for the item made (§ 10.2).
+    #[error("the inventory is full")]
+    InventoryFull,
     /// The item type is not defined by any loaded pack (test-only command).
     #[cfg(any(test, feature = "test-support"))]
     #[error("unknown item type `{item}`")]
@@ -736,6 +795,15 @@ impl CommandError {
             Self::NotEquippable { .. } => "not_equippable",
             Self::ItemInUse { .. } => "item_in_use",
             Self::SlotEmpty { .. } => "slot_empty",
+            Self::NotAWorkshop { .. } => "not_a_workshop",
+            Self::UnknownRecipe { .. } => "unknown_recipe",
+            Self::RecipeNotAllowed { .. } => "recipe_not_allowed",
+            Self::RarityTooHigh { .. } => "rarity_too_high",
+            Self::PlanUnknown { .. } => "plan_unknown",
+            Self::CraftInProgress { .. } => "craft_in_progress",
+            Self::MissingIngredients { .. } => "missing_ingredients",
+            Self::NoCraft { .. } => "no_craft",
+            Self::InventoryFull => "inventory_full",
             Self::NotCollectable { .. } => "not_collectable",
             Self::NotInjured { .. } => "not_injured",
             Self::NotIrradiated { .. } => "not_irradiated",

@@ -16,6 +16,7 @@ use crate::systems::TickContext;
 pub(crate) mod assign_resident;
 pub(crate) mod build_elevator;
 pub(crate) mod build_room;
+mod cancel_craft;
 pub(crate) mod collect;
 mod destroy_room;
 mod dismiss_fallen;
@@ -26,6 +27,7 @@ mod rename_resident;
 pub(crate) mod revive_resident;
 mod rush;
 mod scrap_item;
+pub(crate) mod start_craft;
 pub(crate) mod swap_resident;
 #[cfg(any(test, feature = "test-support"))]
 mod test_adjust_stock;
@@ -148,6 +150,18 @@ pub enum Command {
         /// Item.
         item: ItemId,
     },
+    /// Makes the workshop `room` start `recipe` (GAME_RULES § 10.5).
+    StartCraft {
+        /// Workshop.
+        room: RoomId,
+        /// Recipe.
+        recipe: ContentId,
+    },
+    /// Gives up the craft of `room` (GAME_RULES § 10.5).
+    CancelCraft {
+        /// Workshop.
+        room: RoomId,
+    },
     /// Test only: adds `amount` (negative: removes) to the stock of `resource`.
     #[cfg(any(test, feature = "test-support"))]
     TestAdjustStock {
@@ -214,6 +228,10 @@ pub(crate) fn validate(
         }
         Command::UnequipItem { resident, slot } => unequip_item::validate(state, resident, slot),
         Command::ScrapItem { item } => scrap_item::validate(state, item),
+        Command::StartCraft { room, ref recipe } => {
+            start_craft::validate(state, registry, room, recipe)
+        }
+        Command::CancelCraft { room } => cancel_craft::validate(state, room),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { ref resource, .. } => {
             test_adjust_stock::validate(state, registry, resource)
@@ -253,6 +271,8 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::EquipItem { resident, item } => equip_item::execute(ctx, resident, item),
         Command::UnequipItem { resident, slot } => unequip_item::execute(ctx, resident, slot),
         Command::ScrapItem { item } => scrap_item::execute(ctx, item),
+        Command::StartCraft { room, recipe } => start_craft::execute(ctx, room, &recipe),
+        Command::CancelCraft { room } => cancel_craft::execute(ctx, room),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { resource, amount } => {
             test_adjust_stock::execute(ctx, resource, amount);

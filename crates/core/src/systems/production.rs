@@ -222,17 +222,37 @@ pub(crate) fn cycle_with(
     cycle_of(&cycle_def, room, &crew)
 }
 
+/// Duration of a work of `base` done by the residents of `room`, with `aptitude_weight`
+/// for the main aptitude of its type: the formula of a production cycle, for the crafts
+/// (GAME_RULES § 10.5). `None` for an unknown room type.
+pub(crate) fn crew_duration(
+    state: &GameState,
+    registry: &Registry,
+    room: &Room,
+    base: Ms,
+    aptitude_weight: u32,
+) -> Option<Ms> {
+    let def = registry.room(room.def())?;
+    let bounds = registry.aptitude_bounds();
+    let residents = room.residents().iter().copied();
+    let crew = Crew::of(state, residents, def.aptitude.as_ref(), None, bounds);
+    Some(weighted_duration(
+        base,
+        crew.aptitude,
+        aptitude_weight,
+        crew.average_morale(),
+    ))
+}
+
 /// Duration of a cycle of `room` worked by `crew` (GAME_RULES § 4.1); `None` if
 /// `def` has no cycle for the level of the room.
 fn cycle_of(def: &CycleDef<'_>, room: &Room, crew: &Crew) -> Option<Ms> {
     let base = *def.base.get(room.level())?;
-    let morale = crew.morale.checked_div(crew.present).unwrap_or(0);
-    let morale = Bp::from_bp(u32::try_from(morale).unwrap_or(u32::MAX));
     Some(weighted_duration(
         base,
         crew.aptitude,
         def.aptitude_weight,
-        morale,
+        crew.average_morale(),
     ))
 }
 
@@ -264,6 +284,12 @@ impl Crew {
             crew.add(resident, main, fortune, bounds);
         }
         crew
+    }
+
+    /// Average morale factor of the residents present.
+    fn average_morale(&self) -> Bp {
+        let morale = self.morale.checked_div(self.present).unwrap_or(0);
+        Bp::from_bp(u32::try_from(morale).unwrap_or(u32::MAX))
     }
 
     fn add(
@@ -317,7 +343,7 @@ fn weighted_duration(base: Ms, aptitude_sum: u64, aptitude_weight: u32, morale: 
 
 /// Progress `elapsed` of a cycle of `old` milliseconds, kept in proportion for a cycle of
 /// `new` milliseconds (rounded down, GAME_RULES § 4.1).
-fn rescale(elapsed: Ms, old: Ms, new: Ms) -> Ms {
+pub(crate) fn rescale(elapsed: Ms, old: Ms, new: Ms) -> Ms {
     if old == new {
         return elapsed;
     }

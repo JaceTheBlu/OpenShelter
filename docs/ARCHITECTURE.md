@@ -186,6 +186,8 @@ Inventaire (T3.02) : `model/item.rs` (`Item`, `ItemId`), `GameState::items`, `sy
 
 Équipement (T3.03) : `Resident::weapon` et `outfit` (identifiants d'objets ; un objet rangé est un objet qu'aucun résident ni tombé ne porte), commandes `EquipItem` et `UnequipItem`. Les bonus et les dégâts sont dérivés des objets dans `Resident::gear`, jamais sauvegardés, recalculés à l'équipement et par `rebuild_cache` ; `effective_aptitude` et le combat les lisent sans le registre des objets.
 
+Ateliers (T3.05) : `model/craft.rs`, `GameState::crafts` (un par salle), `systems/crafting.rs` (après `production`, mêmes pauses et même formule de durée), commandes `StartCraft`, `CancelCraft` et `Collect` ; plans et thèmes possédés dans `known_plans` et `themes_owned` ; requêtes `craft_options` et `craft_status` ; `OfflineReport::crafts_ready`.
+
 Expérience (T2.02) : `systems/progression.rs` n'a pas de `tick` ; tout gain passe par `grant_xp`, qui monte les niveaux, ajoute la santé à `Resident::health_gained` et émet `ResidentLeveledUp`. Requête `xp_progress`. Les champs d'état de la phase 2 sont tous écrits depuis `save_version` 2 (T2.13).
 
 Arrivées (T2.03) : `resident_factory::arrive(source, rarity)` est le seul moyen d'ajouter un résident en cours de partie (place vérifiée avant tout tirage) ; `pick_rarity` tire une rareté par rang croissant. Requête `resident_rarity`.

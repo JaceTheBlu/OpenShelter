@@ -5,18 +5,19 @@ use crate::data::defs::ProductionDef;
 use crate::error::CommandError;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, RoomId};
-use crate::model::{Room, RoomState};
+use crate::model::{ItemSource, Room, RoomState};
 use crate::queries;
 use crate::state::GameState;
-use crate::systems::production;
 use crate::systems::{TickContext, progression};
+use crate::systems::{crafting, inventory, production};
 use crate::units::{Bp, Milli, Ms};
 
 /// Chance of bonus currency per point of average fortune: 1 % (GAME_RULES § 4.3).
 const BONUS_CHANCE_PER_FORTUNE: u64 = 100;
 
 /// Checks, in this order: the room exists, it is not a radio (`not_collectable`,
-/// GAME_RULES § 9.5), it is ready.
+/// GAME_RULES § 9.5), it is ready. For a workshop (§ 10.9): its craft is ready, and there
+/// is a place for the item it makes.
 pub(crate) fn validate(
     state: &GameState,
     registry: &Registry,
@@ -31,16 +32,79 @@ pub(crate) fn validate(
     {
         return Err(CommandError::NotCollectable { room });
     }
+    if registry
+        .room(instance.def())
+        .is_some_and(|def| def.crafting.is_some())
+    {
+        return validate_craft(state, registry, room);
+    }
     if instance.state() != RoomState::Ready {
         return Err(CommandError::NotReady { room });
     }
     Ok(())
 }
 
+fn validate_craft(
+    state: &GameState,
+    registry: &Registry,
+    room: RoomId,
+) -> Result<(), CommandError> {
+    let Some(craft) = state.craft(room).filter(|craft| craft.is_ready()) else {
+        return Err(CommandError::NotReady { room });
+    };
+    let item = registry
+        .recipe(craft.recipe())
+        .is_some_and(crafting::makes_an_item);
+    if item && state.is_inventory_full() {
+        return Err(CommandError::InventoryFull);
+    }
+    Ok(())
+}
+
+/// Takes the item or the theme of the ready craft of `room` and gives `xp_per_craft` to
+/// each resident present (GAME_RULES § 10.5).
+fn execute_craft(ctx: &mut TickContext<'_>, room: RoomId) {
+    let registry = ctx.registry;
+    let Some(craft) = ctx.state.crafts.remove(&room) else {
+        return;
+    };
+    let Some(recipe) = registry.recipe(&craft.recipe) else {
+        return;
+    };
+    let collected = |item| SimEvent::CraftCollected {
+        room,
+        recipe: recipe.id.clone(),
+        item,
+    };
+    if crafting::makes_an_item(recipe) {
+        let def = registry
+            .item(&recipe.result)
+            .map_or_else(|| recipe.result.clone(), |def| def.id.clone());
+        let item = inventory::give_back(ctx.state, def.clone());
+        ctx.events.push(collected(Some(item)));
+        let source = ItemSource::Craft;
+        ctx.events
+            .push(SimEvent::ItemReceived { item, def, source });
+    } else {
+        ctx.state.themes_owned.insert(recipe.result.clone());
+        ctx.events.push(collected(None));
+    }
+    let xp = registry
+        .rules()
+        .equipment
+        .as_ref()
+        .map_or(0, |rules| rules.xp_per_craft);
+    progression::grant_room_xp(ctx.state, registry, ctx.events, room, xp);
+}
+
 /// Adds `output(level) × modules` to the stock (capped, the rest is lost), draws the bonus
 /// currency, gives `xp_per_collect` to each resident present and starts a new cycle.
 pub(crate) fn execute(ctx: &mut TickContext<'_>, room: RoomId) {
     let registry = ctx.registry;
+    if ctx.state.craft(room).is_some() {
+        execute_craft(ctx, room);
+        return;
+    }
     let Some(production) = ctx
         .state
         .room(room)

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 
 use crate::events::SimEvent;
-use crate::ids::{ContentId, ResidentId};
+use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::ArrivalSource;
 use crate::state::GameState;
 use crate::units::{Milli, Ms};
@@ -25,6 +25,8 @@ pub struct OfflineReport {
     pub deaths: Vec<OfflineDeath>,
     /// Residents who arrived, by source.
     pub arrivals: BTreeMap<ArrivalSource, u32>,
+    /// Workshops whose craft is ready on return (GAME_RULES § 10.5).
+    pub crafts_ready: Vec<RoomId>,
 }
 
 /// A resident who died during the offline progression.
@@ -121,6 +123,10 @@ impl ReportBuilder {
             }
         }
         report.consumed = consumed;
+        report.crafts_ready = state
+            .crafts()
+            .filter_map(|(room, craft)| craft.is_ready().then_some(room))
+            .collect();
         report.deaths = self
             .residents
             .into_iter()
@@ -209,6 +215,7 @@ mod tests {
                 ]),
                 deaths: Vec::new(),
                 arrivals: BTreeMap::new(),
+                crafts_ready: Vec::new(),
             }
         );
         // 10 collections × 10 xp.

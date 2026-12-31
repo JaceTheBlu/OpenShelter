@@ -294,3 +294,12 @@ Format :
 - Options envisagées : (1) refuser `item_in_use` ; accepter sans effet. (2) ajouter `resident_away` maintenant ou avec l'exploration.
 - Réponse : Le plafond est vérifié sur la somme des bonus. Équiper un objet déjà porté, même par soi, est refusé (`item_in_use`). `resident_away` arrivera avec la phase 4 ; un tombé est `unknown_resident`. Un mort sans réanimation rend son équipement à l'inventaire.
 - Reporté dans : `crates/core/src/commands/equip_item.rs`
+
+## Q-104 — Cas limites des ateliers
+
+- Statut : open
+- Posée par : T3.05 (2026-12-31)
+- Contexte : § 10.5 ne dit pas : si les événements `CancelCraft` signalent un stock plein, quels identifiants ont les ingrédients rendus, si un chantier peut démarrer sans résident, si une recette de thème peut être relancée pour un thème déjà possédé, ni si `crafts_ready` compte les chantiers déjà prêts au départ.
+- Options envisagées : Ajouter des refus et des événements ; suivre la table de § 10.9 telle quelle.
+- Réponse : La table est exhaustive : départ sans résident permis (le chantier attend), thème déjà possédé permis, pas de `StorageFull` à l'annulation, les ingrédients rendus sont de nouveaux objets, `crafts_ready` liste toutes les salles prêtes au retour.
+- Reporté dans : `crates/core/src/commands/start_craft.rs`, `crates/core/src/offline.rs`

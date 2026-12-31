@@ -283,6 +283,34 @@ pub enum SimEvent {
         /// The item.
         item: crate::ids::ItemId,
     },
+    /// The workshop `room` started `recipe` (GAME_RULES § 10.5).
+    CraftStarted {
+        /// The workshop.
+        room: crate::ids::RoomId,
+        /// Recipe.
+        recipe: crate::ids::ContentId,
+    },
+    /// The craft of `room` is over: it waits for the collection (§ 10.5).
+    CraftReady {
+        /// The workshop.
+        room: crate::ids::RoomId,
+    },
+    /// The craft of `room` was collected (§ 10.5).
+    CraftCollected {
+        /// The workshop.
+        room: crate::ids::RoomId,
+        /// Recipe.
+        recipe: crate::ids::ContentId,
+        /// Item made; `None` for a theme.
+        item: Option<crate::ids::ItemId>,
+    },
+    /// The craft of `room` was given up and its cost and ingredients given back (§ 10.5).
+    CraftCancelled {
+        /// The workshop.
+        room: crate::ids::RoomId,
+        /// Recipe.
+        recipe: crate::ids::ContentId,
+    },
     /// A stock was changed by the test-only command `Command::TestAdjustStock`.
     #[cfg(any(test, feature = "test-support"))]
     TestStockAdjusted {

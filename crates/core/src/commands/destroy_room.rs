@@ -12,7 +12,7 @@ use crate::state::GameState;
 use crate::systems::TickContext;
 
 /// Checks, in this order: the room exists, its type can be destroyed, no incident is in
-/// progress in it, it holds no resident, and every other room and elevator stays linked to
+/// progress in it, no craft, it holds no resident, and every other room and elevator stays linked to
 /// the entrance without it.
 pub(crate) fn validate(
     state: &GameState,
@@ -30,6 +30,9 @@ pub(crate) fn validate(
     }
     if state.has_incident(room) {
         return Err(CommandError::IncidentInProgress { room });
+    }
+    if state.craft(room).is_some() {
+        return Err(CommandError::CraftInProgress { room });
     }
     if !instance.residents().is_empty() {
         return Err(CommandError::RoomNotEmpty { room });

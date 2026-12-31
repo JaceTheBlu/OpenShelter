@@ -209,6 +209,8 @@ mod tests {
             Command::EquipItem { .. } => "equip_item",
             Command::UnequipItem { .. } => "unequip_item",
             Command::ScrapItem { .. } => "scrap_item",
+            Command::StartCraft { .. } => "start_craft",
+            Command::CancelCraft { .. } => "cancel_craft",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
             Command::TestStartIncident { .. } => "test_start_incident",
         }
@@ -262,6 +264,17 @@ mod tests {
     /// Commands of the equipment (phase 3) with their JSON form.
     fn equipment_command_cases() -> Vec<(Value, Command)> {
         vec![
+            (
+                json!({"type": "cancel_craft", "room": 9}),
+                Command::CancelCraft { room: RoomId(9) },
+            ),
+            (
+                json!({"type": "start_craft", "room": 9, "recipe": "test:blade"}),
+                Command::StartCraft {
+                    room: RoomId(9),
+                    recipe: id("test:blade"),
+                },
+            ),
             (
                 json!({"type": "scrap_item", "item": 7}),
                 Command::ScrapItem { item: ItemId(7) },
@@ -664,6 +677,32 @@ mod tests {
     fn equipment_event_cases() -> Vec<(SimEvent, Value)> {
         vec![
             (
+                SimEvent::CraftCancelled {
+                    room: RoomId(9),
+                    recipe: id("test:blade"),
+                },
+                json!({"type": "craft_cancelled", "room": 9, "recipe": "test:blade"}),
+            ),
+            (
+                SimEvent::CraftCollected {
+                    room: RoomId(9),
+                    recipe: id("test:calm"),
+                    item: None,
+                },
+                json!({"type": "craft_collected", "room": 9, "recipe": "test:calm", "item": null}),
+            ),
+            (
+                SimEvent::CraftReady { room: RoomId(9) },
+                json!({"type": "craft_ready", "room": 9}),
+            ),
+            (
+                SimEvent::CraftStarted {
+                    room: RoomId(9),
+                    recipe: id("test:blade"),
+                },
+                json!({"type": "craft_started", "room": 9, "recipe": "test:blade"}),
+            ),
+            (
                 SimEvent::ItemUnequipped {
                     resident: ResidentId(3),
                     item: ItemId(7),
@@ -716,7 +755,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 39;
+    const EVENT_TYPES: usize = 43;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -758,6 +797,10 @@ mod tests {
             SimEvent::ItemScrapped { .. } => "item_scrapped",
             SimEvent::ItemEquipped { .. } => "item_equipped",
             SimEvent::ItemUnequipped { .. } => "item_unequipped",
+            SimEvent::CraftStarted { .. } => "craft_started",
+            SimEvent::CraftReady { .. } => "craft_ready",
+            SimEvent::CraftCollected { .. } => "craft_collected",
+            SimEvent::CraftCancelled { .. } => "craft_cancelled",
             SimEvent::TestStockAdjusted { .. } => "test_stock_adjusted",
         }
     }

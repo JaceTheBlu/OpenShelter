@@ -17,6 +17,9 @@ pub(crate) const HOUR: Ms = Ms::from_seconds(3_600);
 
 mod combat;
 mod consumption;
+pub(crate) mod crafting;
+#[cfg(test)]
+mod crafting_tests;
 #[cfg(test)]
 mod equipment_tests;
 pub(crate) mod family;
@@ -65,6 +68,7 @@ pub(crate) struct TickContext<'a> {
 pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     time::tick(ctx);
     production::tick(ctx);
+    crafting::tick(ctx);
     consumption::tick(ctx);
     storage::tick(ctx);
     morale::tick(ctx);

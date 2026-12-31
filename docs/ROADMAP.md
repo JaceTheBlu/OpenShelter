@@ -477,7 +477,7 @@ Objectif : les résidents s'équipent d'armes et de tenues, l'abri recycle et fa
 | T3.02 | Objets et inventaire (capacité, recevoir, rendre) | T3.01 | done |
 | T3.03 | Équiper : tenues sur les aptitudes, armes au combat | T3.02 | done |
 | T3.04 | Ferraille et recyclage | T3.02 | done |
-| T3.05 | Ateliers et fabrication | T3.04 | todo |
+| T3.05 | Ateliers et fabrication | T3.04 | done |
 | T3.06 | Plans | T3.05 | todo |
 | T3.07 | Thèmes de salles | T3.05 | todo |
 | T3.08 | Pack `base` de la phase 3 | T3.03, T3.06, T3.07 | todo |

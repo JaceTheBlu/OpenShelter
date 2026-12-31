@@ -13,8 +13,8 @@ use crate::data::defs::ItemData;
 use crate::error::{DataError, DataErrorKind};
 use crate::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId};
 use crate::model::{
-    Cell, Courtship, Elevator, EquipSlot, Fallen, Gear, Grid, Incident, Item, Occupant, Resident,
-    Room,
+    Cell, Courtship, Craft, Elevator, EquipSlot, Fallen, Gear, Grid, Incident, Item, Occupant,
+    Resident, Room,
 };
 use crate::units::{Milli, Ms};
 
@@ -64,6 +64,15 @@ pub struct GameState {
     /// Every item of the shelter, stored or equipped (GAME_RULES § 10.1).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) items: BTreeMap<ItemId, Item>,
+    /// Crafts in progress, by workshop (GAME_RULES § 10.5).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) crafts: BTreeMap<RoomId, Craft>,
+    /// Recipes whose plan the shelter has (§ 10.6).
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub(crate) known_plans: BTreeSet<ContentId>,
+    /// Room themes the shelter owns, for good (§ 10.7).
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub(crate) themes_owned: BTreeSet<ContentId>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
@@ -100,6 +109,9 @@ impl GameState {
             courtships: BTreeMap::new(),
             fallen: BTreeMap::new(),
             items: BTreeMap::new(),
+            crafts: BTreeMap::new(),
+            known_plans: BTreeSet::new(),
+            themes_owned: BTreeSet::new(),
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());
@@ -408,6 +420,33 @@ impl GameState {
     pub fn is_inventory_full(&self) -> bool {
         let stored = u32::try_from(self.stored_items().count()).unwrap_or(u32::MAX);
         stored >= self.inventory_capacity()
+    }
+
+    /// Craft in progress in `room` (GAME_RULES § 10.5).
+    #[must_use]
+    pub fn craft(&self, room: RoomId) -> Option<&Craft> {
+        self.crafts.get(&room)
+    }
+
+    /// Every craft in progress, by workshop.
+    pub fn crafts(&self) -> impl Iterator<Item = (RoomId, &Craft)> {
+        self.crafts.iter().map(|(room, craft)| (*room, craft))
+    }
+
+    /// Recipes whose plan the shelter has, by identifier (§ 10.6).
+    pub fn known_plans(&self) -> impl Iterator<Item = &ContentId> {
+        self.known_plans.iter()
+    }
+
+    /// Room themes the shelter owns, by identifier (§ 10.7).
+    pub fn themes_owned(&self) -> impl Iterator<Item = &ContentId> {
+        self.themes_owned.iter()
+    }
+
+    /// True if the shelter owns the room theme `theme` (§ 10.7).
+    #[must_use]
+    pub fn owns_theme(&self, theme: &ContentId) -> bool {
+        self.themes_owned.contains(theme)
     }
 
     /// Fallen residents, by identifier.

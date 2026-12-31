@@ -26,12 +26,13 @@ const SAVE_CASES: u32 = 64;
 const SAVE_COMMANDS: usize = 60;
 
 /// Room types of the `test_minimal` fixture, the entrance included (refused).
-const ROOM_TYPES: [&str; 9] = [
+const ROOM_TYPES: [&str; 10] = [
     "test:entrance",
     "test:dormitory",
     "test:generator",
     "test:gym",
     "test:kitchen",
+    "test:loom",
     "test:radio",
     "test:storage",
     "test:water_plant",
@@ -46,6 +47,9 @@ const ITEM_TYPES: [&str; 5] = [
     "test:wire",
     "test:nothing",
 ];
+
+/// Recipes of the `test_equipment` fixture, and one unknown (refused).
+const RECIPES: [&str; 4] = ["test:blade", "test:calm", "test:coverall", "test:nothing"];
 
 /// Incident types of the `test_equipment` fixture, and one unknown (refused).
 const INCIDENT_TYPES: [&str; 4] = ["test:fire", "test:rats", "test:raiders", "test:flood"];
@@ -115,7 +119,7 @@ fn command() -> impl Strategy<Value = Command> {
             .prop_map(|room| Command::Collect { room: RoomId(room) }),
         room.clone()
             .prop_map(|room| Command::Rush { room: RoomId(room) }),
-        (room, 0..INCIDENT_TYPES.len()).prop_map(|(room, incident)| {
+        (room.clone(), 0..INCIDENT_TYPES.len()).prop_map(|(room, incident)| {
             Command::TestStartIncident {
                 room: RoomId(room),
                 incident: id(INCIDENT_TYPES[incident]),
@@ -137,6 +141,17 @@ fn command() -> impl Strategy<Value = Command> {
             },
         }),
         (1..60_u32).prop_map(|item| Command::ScrapItem { item: ItemId(item) }),
+        (room.clone(), 0..RECIPES.len()).prop_map(|(room, recipe)| Command::StartCraft {
+            room: RoomId(room),
+            recipe: id(RECIPES[recipe]),
+        }),
+        room.clone()
+            .prop_map(|room| Command::CancelCraft { room: RoomId(room) }),
+        // Scrap to pay for the crafts.
+        (0..50_i64).prop_map(|amount| Command::TestAdjustStock {
+            resource: id("test:scrap"),
+            amount: units(amount),
+        }),
         // Currency only: the other stocks change by the rules alone.
         (0..2_000_i64).prop_map(|amount| Command::TestAdjustStock {
             resource: id("test:cells"),
@@ -191,6 +206,10 @@ fn check_invariants(state: &GameState, base_max_health: Milli) -> Result<(), Tes
                 prop_assert!(worn.insert(item), "{item:?} worn twice");
             }
         }
+    }
+    for (room, craft) in state.crafts() {
+        prop_assert!(state.room(room).is_some(), "craft in unknown room {room:?}");
+        prop_assert!(craft.elapsed() <= craft.cycle());
     }
     for fallen in state.fallen() {
         prop_assert!(state.resident(fallen.resident().id()).is_none());
