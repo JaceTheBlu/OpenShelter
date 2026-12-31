@@ -64,7 +64,14 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     let rooms: Vec<RoomId> = ctx
         .state
         .rooms()
-        .filter(|room| !room.residents().is_empty())
+        // One search per room for the many rooms that train nothing
+        // (docs/PERFORMANCE.md § 9, `bench_offline`).
+        .filter(|room| {
+            !room.residents().is_empty()
+                && registry
+                    .room(room.def())
+                    .is_some_and(|def| def.training.is_some())
+        })
         .map(crate::model::Room::id)
         .collect();
     for room in rooms {

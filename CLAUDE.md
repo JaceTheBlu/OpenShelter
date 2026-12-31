@@ -149,11 +149,11 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 2 — La vie de l'abri (phases 0 et 1 terminées, playtest T1.29 reporté par le porteur du projet)
-- **Phase 2 faite :** T2.01 (format des données), T2.02 (expérience et niveaux), T2.03 (rareté et arrivées), T2.04 (entraînement), T2.05 (couples), T2.06 (grossesses et enfants)
+- **Phase 2 faite :** T2.01 (format des données), T2.02 (expérience et niveaux), T2.03 (rareté et arrivées), T2.04 (entraînement), T2.05 (couples), T2.06 (grossesses et enfants), T2.07 (radio), T2.08 (errants), T2.09 (trousses et anti-rad), T2.10 (tombés et réanimation), T2.11 (expulsion et renommage), T2.12 (pack `base`), T2.13 (`save_version` 2), T2.13b (performance hors ligne)
 - **Passe qualité :** T1.40 à T1.46 faites (`docs/ROADMAP.md`)
 - **Dernières tâches terminées :** T1.30 à T1.34 — retours de playtest (aptitudes visibles, réaffectation depuis la liste, échange par glisser-déposer, mode construction, zoom sur une salle)
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
-- **Prochaine tâche :** T2.07 — Radio
+- **Prochaine tâche :** T2.14 — Pont phase 2
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
@@ -173,9 +173,9 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - `crates/core/tests/fixtures/packs/test_unmergeable/` est une copie de `test_minimal` avec une salle `test:lounge` (`mergeable: false`) : à garder alignée sur `test_minimal` ;
   - Q-015 (détails des incidents de salle) et Q-016 (détails des pillards) sont ouvertes ; T1.12 et T1.13 appliquent les choix qu'elles décrivent ;
   - format des packs : `schema_version` 2 depuis T1.13 (suppression de `rules.raid_steal_per_second`) ;
-  - sauvegardes : `save_version` 1 (T1.15) ; tout champ ajouté à `GameState` (hors cache) change le format : `save_version` + 1, migration et fixture de l'ancienne version ; Q-017 (version de pack exacte au chargement) est ouverte ;
+  - sauvegardes : `save_version` 2 (T2.13, migration `migrate_v1_to_v2`) ; tout champ ajouté à `GameState` (hors cache) change le format : une version par phase (`docs/ARCHITECTURE.md` § 5), migration et fixture de l'ancienne version ; Q-017 (version de pack exacte au chargement) est ouverte ;
   - hors ligne (T1.16) : `TickContext::step` et `offline` ; un nouveau système doit utiliser `ctx.step` (pas `TICK`) et dire s'il tourne hors ligne ; Q-018 est ouverte ; le pont expose `catch_up` depuis T1.17 ; hors ligne, l'expérience des collectes est gardée dans `TickContext::offline_xp` et donnée à la fin du rattrapage ;
-  - benchmarks (T1.27) : `./tools/bench.sh` échoue si une médiane dépasse le budget PC ; le rattrapage de 24 h est à environ 90 % de son budget (environ 18 ms pour 20 ms, mesures bruitées sur une machine partagée) : tout ajout au pas hors ligne doit être mesuré avec `./tools/bench.sh offline` ; l'abri de référence (`crates/core/benches/fixtures/reference_save.json`) est généré : un test échoue s'il n'est plus à jour (format de sauvegarde, pack `base`, règles), le régénérer avec `OPENSHELTER_BLESS=1` ;
+  - benchmarks (T1.27, T2.13b) : `./tools/bench.sh` échoue si une médiane dépasse le budget PC ; le rattrapage de 24 h **dépasse** son budget PC de 20 ms sur la machine de mesure, chargée (`docs/PERFORMANCE.md` § 9) : tout ajout au pas hors ligne doit être mesuré (callgrind, plus stable que le temps) ; l'abri de référence (`crates/core/benches/fixtures/reference_save.json`) est généré : un test échoue s'il n'est plus à jour (format de sauvegarde, pack `base`, règles), le régénérer avec `OPENSHELTER_BLESS=1` ;
   - `Resident::aptitudes` est un `AptitudeValues` (`Vec` trié, sauvegardé comme un objet JSON) ; les identifiants de contenu sont partagés avec le registre (`Registry::share_ids`, `GameState::share_ids` au chargement) pour des comparaisons par pointeur (`ContentId::is_same`) : un nouvel identifiant lu à chaque pas devrait l'être aussi ;
   - `Command::TestStartIncident` (et l'erreur `unknown_incident`) n'existe qu'avec la fonction `test-support`, comme `TestAdjustStock` ;
   - le pack `test_minimal` n'a de table d'incidents aléatoires que pour le générateur : un test long qui ne veut pas d'incident aléatoire occupe une autre salle (la cuisine) ;

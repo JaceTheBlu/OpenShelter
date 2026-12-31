@@ -6,10 +6,10 @@
 
 use crate::constants::MORALE_PERIOD;
 use crate::data::Registry;
-use crate::data::defs::AptitudeBounds;
+use crate::data::defs::{AptitudeBounds, RoomDef};
 use crate::ids::{ContentId, RoomId};
-use crate::model::Resident;
 use crate::model::effective_value;
+use crate::model::{Resident, Room};
 use crate::state::GameState;
 use crate::systems::TickContext;
 use crate::units::Ms;
@@ -40,32 +40,33 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
         return;
     }
     let registry = ctx.registry;
-    let radio = radio_bonus(ctx.state, registry);
     let malus = shelter_malus(ctx.state, registry);
     let now = ctx.state.time;
     let aptitudes = Aptitudes::of(registry);
-    // Main aptitude of each room, sorted by room: one search in the registry per room
-    // instead of one per resident (docs/PERFORMANCE.md § 4.2, `bench_offline`).
+    // Main aptitude of each room, sorted by room, and the bonus of the radios: one search
+    // in the registry per room, instead of one per resident and another for the radios
+    // (docs/PERFORMANCE.md § 9, `bench_offline`).
+    let mut radio = 0;
     let rooms: Vec<(RoomId, Option<&ContentId>)> = ctx
         .state
         .rooms()
-        .map(|room| (room.id(), main_aptitude(registry, room.def())))
-        .collect();
-    let targets: Vec<u8> = ctx
-        .state
-        .residents()
-        .map(|resident| {
-            let room = resident.room().and_then(|id| {
-                let index = rooms.binary_search_by_key(&id, |&(room, _)| room).ok()?;
-                rooms.get(index)
-            });
-            let aptitude = room.and_then(|&(_, aptitude)| aptitude);
-            let target = target_with(&aptitudes, resident, room.is_some(), aptitude, malus);
-            with_bonuses(target, resident, now, radio)
+        .map(|room| {
+            let def = registry.room(room.def());
+            radio = u32::saturating_add(radio, radio_share(ctx.state, room, def));
+            (room.id(), def.and_then(|def| def.aptitude.as_ref()))
         })
         .collect();
-    // `residents` is iterated in the same order as above.
-    for (resident, target) in ctx.state.residents.values_mut().zip(targets) {
+    let radio = capped_radio_bonus(registry, radio);
+    // The target of a resident reads nothing of the others: computed and applied in one
+    // pass (docs/PERFORMANCE.md § 9, `bench_offline`).
+    for resident in ctx.state.residents.values_mut() {
+        let room = resident.room().and_then(|id| {
+            let index = rooms.binary_search_by_key(&id, |&(room, _)| room).ok()?;
+            rooms.get(index)
+        });
+        let aptitude = room.and_then(|&(_, aptitude)| aptitude);
+        let target = target_with(&aptitudes, resident, room.is_some(), aptitude, malus);
+        let target = with_bonuses(target, resident, now, radio);
         resident.morale = match resident.morale.cmp(&target) {
             std::cmp::Ordering::Less => resident.morale.saturating_add(1),
             std::cmp::Ordering::Greater => resident.morale.saturating_sub(1),
@@ -75,6 +76,7 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
 }
 
 /// Main aptitude of the room type `def`, if it has one.
+#[cfg(test)]
 fn main_aptitude<'a>(registry: &'a Registry, def: &ContentId) -> Option<&'a ContentId> {
     registry.room(def).and_then(|def| def.aptitude.as_ref())
 }
@@ -105,24 +107,36 @@ fn with_bonuses(target: u8, resident: &Resident, now: Ms, radio: i32) -> u8 {
     u8::try_from(target.min(MAX_MORALE)).unwrap_or(0)
 }
 
-/// Bonus of the radios, the same for every resident (GAME_RULES § 9.5): the sum of
-/// `morale_bonus(level) × modules` of the powered radios without incident that have at
-/// least one resident, capped at `radio_morale_cap`; 0 without `rules.recruitment`.
+/// Bonus of the radios, the same for every resident (GAME_RULES § 9.5): the sum of their
+/// [`radio_share`], capped ([`capped_radio_bonus`]).
+// The step adds up the shares while it reads the rooms.
+#[cfg(test)]
 fn radio_bonus(state: &GameState, registry: &Registry) -> i32 {
+    let sum = state
+        .rooms()
+        .map(|room| radio_share(state, room, registry.room(room.def())))
+        .fold(0, u32::saturating_add);
+    capped_radio_bonus(registry, sum)
+}
+
+/// `morale_bonus(level) × modules` of `room`, of type `def`, if it is a powered radio
+/// without incident that has at least one resident; else 0.
+fn radio_share(state: &GameState, room: &Room, def: Option<&RoomDef>) -> u32 {
+    let Some(recruitment) = def.and_then(|def| def.recruitment.as_ref()) else {
+        return 0;
+    };
+    if !room.is_powered() || room.residents().is_empty() || state.has_incident(room.id()) {
+        return 0;
+    }
+    let bonus = recruitment.morale_bonus.get(room.level());
+    bonus.map_or(0, |bonus| bonus.saturating_mul(u32::from(room.modules())))
+}
+
+/// `sum` capped at `radio_morale_cap`; 0 without `rules.recruitment`.
+fn capped_radio_bonus(registry: &Registry, sum: u32) -> i32 {
     let Some(rules) = &registry.rules().recruitment else {
         return 0;
     };
-    let sum = state
-        .rooms()
-        .filter(|room| {
-            room.is_powered() && !room.residents().is_empty() && !state.has_incident(room.id())
-        })
-        .filter_map(|room| {
-            let recruitment = registry.room(room.def())?.recruitment.as_ref()?;
-            let bonus = recruitment.morale_bonus.get(room.level())?;
-            Some(bonus.saturating_mul(u32::from(room.modules())))
-        })
-        .fold(0, u32::saturating_add);
     i32::try_from(sum.min(rules.radio_morale_cap)).unwrap_or(MAX_MORALE)
 }
 
@@ -192,36 +206,18 @@ impl<'a> Aptitudes<'a> {
 
     /// True if no aptitude of `resident` is above `aptitude` (effective values).
     ///
-    /// The aptitudes of the registry and those of the resident are both sorted by
-    /// identifier: one pass over the two, instead of a search per aptitude
-    /// (docs/PERFORMANCE.md § 4.2, measured by `bench_offline`). An aptitude the resident
-    /// does not have counts as 0.
+    /// Only the aptitudes of the resident are read: one that it does not have is worth
+    /// `base_min`, never above an effective value. The identifiers are compared only for
+    /// a value above that of `aptitude`, to ignore an aptitude that no pack defines
+    /// (docs/PERFORMANCE.md § 9, `bench_offline`).
     fn is_best(&self, resident: &Resident, aptitude: &ContentId) -> bool {
         let Some(bounds) = self.bounds else {
             return false;
         };
         let value = resident.effective_aptitude(aptitude, bounds);
-        let own = resident.aptitudes().as_slice();
-        let mut next = 0;
-        for &other in &self.ids {
-            let mut base = 0;
-            while let Some((id, own_base)) = own.get(next) {
-                // Two copies of one identifier compare without their text.
-                match id.cmp(other) {
-                    std::cmp::Ordering::Less => next += 1,
-                    std::cmp::Ordering::Equal => {
-                        base = *own_base;
-                        next += 1;
-                        break;
-                    }
-                    std::cmp::Ordering::Greater => break,
-                }
-            }
-            if effective_value(base, bounds) > value {
-                return false;
-            }
-        }
-        true
+        !resident.aptitudes().as_slice().iter().any(|(id, base)| {
+            effective_value(*base, bounds) > value && self.ids.binary_search(&id).is_ok()
+        })
     }
 }
 

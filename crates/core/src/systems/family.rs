@@ -6,7 +6,7 @@ use crate::data::Registry;
 use crate::data::defs::{FamilyDef, RoomCategory};
 use crate::events::SimEvent;
 use crate::ids::{ResidentId, RoomId};
-use crate::model::{ArrivalSource, Bond, Courtship, Pregnancy, Resident, Sex, Stage};
+use crate::model::{ArrivalSource, Bond, Courtship, Pregnancy, Resident, Room, Sex, Stage};
 use crate::state::GameState;
 use crate::systems::{TickContext, production, resident_factory};
 
@@ -22,16 +22,18 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     births(ctx, family);
     grow_up(ctx);
     drop_broken_courtships(ctx.state, ctx.registry);
+    // A courtship changes neither the power nor the incidents: the rooms are chosen once
+    // (docs/PERFORMANCE.md § 9, `bench_offline`).
     let rooms: Vec<RoomId> = ctx
         .state
         .rooms()
-        .filter(|room| !room.residents().is_empty())
-        .map(crate::model::Room::id)
+        .filter(|room| {
+            !room.residents().is_empty() && is_active_housing(ctx.state, ctx.registry, room)
+        })
+        .map(Room::id)
         .collect();
     for room in rooms {
-        if is_active_housing(ctx.state, ctx.registry, room) {
-            court(ctx, family, room);
-        }
+        court(ctx, family, room);
     }
 }
 
@@ -158,33 +160,35 @@ fn drop_broken_courtships(state: &mut GameState, registry: &Registry) {
 }
 
 /// True for a powered housing room without blocking incident.
-fn is_active_housing(state: &GameState, registry: &Registry, room: RoomId) -> bool {
-    state.room(room).is_some_and(|instance| {
-        instance.is_powered()
-            && registry
-                .room(instance.def())
-                .is_some_and(|def| def.category == RoomCategory::Housing)
-    }) && !production::is_blocked_by_incident(state, registry, room)
+fn is_active_housing(state: &GameState, registry: &Registry, room: &Room) -> bool {
+    room.is_powered()
+        && registry
+            .room(room.def())
+            .is_some_and(|def| def.category == RoomCategory::Housing)
+        && !production::is_blocked_by_incident(state, registry, room.id())
 }
 
 /// The next couple of `room`: the woman of smallest identifier who has an unrelated man,
 /// with the unrelated man of smallest identifier.
 fn choose(state: &GameState, room: RoomId) -> Option<(ResidentId, ResidentId)> {
-    let candidates = || {
-        state
-            .room(room)
-            .into_iter()
-            .flat_map(|instance| instance.residents().iter())
-            .filter_map(|id| state.resident(*id))
-            .filter(|resident| is_candidate(resident))
-    };
-    candidates()
-        .filter(|woman| woman.sex == Sex::Female)
-        .find_map(|woman| {
-            candidates()
-                .find(|man| man.sex == Sex::Male && !are_related(woman, man))
-                .map(|man| (woman.id, man.id))
-        })
+    // The candidates of the room are read once, and nothing more is searched without a
+    // woman and a man among them (docs/PERFORMANCE.md § 9, `bench_offline`).
+    let mut women = Vec::new();
+    let mut men = Vec::new();
+    for id in state.room(room)?.residents() {
+        let Some(resident) = state.resident(*id).filter(|r| is_candidate(r)) else {
+            continue;
+        };
+        match resident.sex {
+            Sex::Female => women.push(resident),
+            Sex::Male => men.push(resident),
+        }
+    }
+    women.iter().find_map(|woman| {
+        men.iter()
+            .find(|man| !are_related(woman, man))
+            .map(|man| (woman.id, man.id))
+    })
 }
 
 /// Speed of a courtship in basis points per second (GAME_RULES § 9.4).

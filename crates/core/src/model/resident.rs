@@ -83,6 +83,7 @@ pub struct AptitudeValues(Vec<(ContentId, u32)>);
 
 impl AptitudeValues {
     /// Base value of `aptitude`, if the resident has it.
+    #[inline]
     #[must_use]
     pub fn get(&self, aptitude: &ContentId) -> Option<u32> {
         // The copy shared with the registry first (pointer comparison), then by text.
@@ -283,6 +284,7 @@ impl Resident {
     /// Effective value of `aptitude` (GAME_RULES § 3.1): base value bounded to
     /// `[base_min, base_max]`, plus the equipment bonus bounded to `bonus_max`. The bonus
     /// is 0 until the equipment of phase 3.
+    #[inline]
     #[must_use]
     pub fn effective_aptitude(&self, aptitude: &ContentId, bounds: &AptitudeBounds) -> u32 {
         effective_value(self.base_aptitude(aptitude), bounds)
