@@ -10,9 +10,10 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 
 /// Paths, relative to the root, that are never scanned: the documentation, generated
-/// directories, and the unmodified license text of a third-party font (its legal wording
-/// contains a forbidden word).
-const EXCLUDED: [&str; 8] = [
+/// directories (builds, Godot cache, Android build template of Godot and its Gradle output),
+/// and the unmodified license text of a third-party font (its legal wording contains a
+/// forbidden word).
+const EXCLUDED: [&str; 10] = [
     "CLAUDE.md",
     "README.md",
     "docs",
@@ -20,6 +21,8 @@ const EXCLUDED: [&str; 8] = [
     "target",
     ".git",
     "godot/.godot",
+    "godot/android",
+    "build",
     "godot/addons/gut/fonts/OFL.txt",
 ];
 /// Characters of a term that also match the other separators, or no separator at all.

@@ -23,7 +23,8 @@ const MIN_REPORT_MS: int = 60000
 ## Version of the envelope of the save file: `{"envelope", "saved_at", "game"}`.
 const SAVE_ENVELOPE: int = 1
 
-## Directory of the packs (one sub-directory per pack), as a `res://` or file system path.
+## Directory of the packs (one sub-directory per pack), as a `res://` or file system path. An
+## exported game reads instead the copy of its bundled packs (`PackInstaller`, ADR-012).
 @export var packs_path: String = "res://../packs"
 ## Seed of a new game; a negative value draws one at random.
 @export var game_seed: int = -1
@@ -60,7 +61,7 @@ var _background_since: float = -1.0
 
 
 func _ready() -> void:
-	var packs_dir: String = ProjectSettings.globalize_path(packs_path)
+	var packs_dir: String = _packs_dir()
 	var errors: Array = _bridge.load_packs(packs_dir)
 	if not errors.is_empty():
 		_show_data_errors(errors)
@@ -277,6 +278,17 @@ func _load_saved_game() -> bool:
 	var away: float = Time.get_unix_time_from_system() - saved_at
 	catch_up(maxi(floori(away * MS_PER_SECOND), 0))
 	return true
+
+
+## File system path of the packs: `packs_path`, or in an exported game the copy of its bundled
+## packs in `user://packs` (made or updated here).
+func _packs_dir() -> String:
+	if not PackInstaller.is_needed():
+		return ProjectSettings.globalize_path(packs_path)
+	var error: Error = PackInstaller.install()
+	if error != OK:
+		push_error("packs copy to %s: %s" % [PackInstaller.INSTALLED, error_string(error)])
+	return ProjectSettings.globalize_path(PackInstaller.INSTALLED)
 
 
 func _on_pause_menu_closed() -> void:

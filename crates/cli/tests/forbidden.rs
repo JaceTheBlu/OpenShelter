@@ -94,6 +94,8 @@ fn documentation_and_generated_paths_are_excluded() {
         "target/debug/out.txt",
         ".git/config",
         "godot/.godot/editor/cache.cfg",
+        "godot/android/build/build.gradle",
+        "build/android/logcat.txt",
         "godot/addons/gut/fonts/OFL.txt",
     ] {
         write(&root, excluded, b"zorblax\n");

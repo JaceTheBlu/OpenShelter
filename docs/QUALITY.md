@@ -61,7 +61,7 @@ Une tâche est `done` seulement si **toutes** ces cases sont vraies :
 10. `gdformat --check godot`, `gdlint godot`
 11. Import du projet Godot en headless et tests GUT
 12. Benchmarks (`./tools/bench.sh` : `cargo bench` puis échec si une médiane dépasse le budget PC de `docs/PERFORMANCE.md` § 3 ; bloquants depuis T1.27, hors de `tools/check.sh` car ils durent quelques minutes)
-13. Android (T1.28) : pont compilé avec `cargo-ndk` (`./tools/build.sh android release`), taille de la bibliothèque dans le budget de `docs/PERFORMANCE.md` § 3, export de l'APK debug ; démarrage sur émulateur seulement quand la CI est lancée à la main (hors de `tools/check.sh` : il faut le SDK et le NDK Android)
+13. Android (T1.28) : pont compilé avec `cargo-ndk` (`./tools/build.sh android release`), taille de la bibliothèque dans le budget de `docs/PERFORMANCE.md` § 3, packs copiés dans le projet (`./tools/stage_packs.sh`), export Gradle de l'APK debug (bibliothèque et packs vérifiés dans l'APK) ; démarrage sur émulateur seulement quand la CI est lancée à la main (hors de `tools/check.sh` : il faut le SDK et le NDK Android)
 
 Le cache de compilation (`Swatinem/rust-cache` ou équivalent) est activé pour garder la CI sous 10 minutes.
 Dans `.github/workflows/ci.yml`, les étapes sont réparties en cinq jobs enchaînés (`needs`) : `rust` (1 à 8, Ubuntu), `bridge` (9, Linux, Windows et macOS ; bibliothèques conservées 7 jours en artefacts), `godot` (10 et 11, Ubuntu ; Godot de `.godot-version` téléchargé depuis les releases GitHub officielles, empreinte SHA-512 vérifiée, mis en cache) `bench` (12, Ubuntu, après `rust`) et `android` (13, Ubuntu, après `bridge` ; détail : `docs/ARCHITECTURE.md` § 8).

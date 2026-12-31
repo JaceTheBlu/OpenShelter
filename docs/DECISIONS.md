@@ -89,10 +89,14 @@ Un agent peut **proposer** un ADR (statut `proposed`). Seul un humain le passe �
 Addons Godot : GUT uniquement. Outils : `cargo-deny`, `cargo-llvm-cov`, `cargo-ndk` (Android), gdtoolkit.
 
 ## ADR-012 — Packs d'un jeu exporté (Android d'abord)
-- **Statut :** proposed
-- **Contexte :** `main.gd` charge `res://../packs` (dossier du dépôt) et le core lit les packs avec `std::fs` (`data/loader.rs`). Dans un APK, le projet est dans l'archive : ni le dossier `packs/` du dépôt ni les fichiers de `res://` ne sont lisibles par `std::fs`. L'APK de T1.28 démarre donc sur l'écran d'erreurs de données.
+- **Statut :** accepted (décision du porteur du projet, appliquée en T1.28)
+- **Contexte :** `main.gd` charge `res://../packs` (dossier du dépôt) et le core lit les packs avec `std::fs` (`data/loader.rs`). Dans un APK, le projet est dans l'archive : ni le dossier `packs/` du dépôt ni les fichiers de `res://` ne sont lisibles par `std::fs`.
 - **Options :**
   1. inclure les packs dans le projet exporté (copie de `packs/` sous `godot/` à l'export, ou lien), puis les recopier de `res://` vers `user://packs/` au premier lancement (et à chaque changement de version) avant `load_packs` ; le core ne change pas ;
   2. faire lire les fichiers au pont par `FileAccess` de Godot et passer leur texte au core (nouvelle fonction du core qui charge depuis des textes) ; aucune copie, mais le chargeur du core change ;
   3. intégrer le pack `base` dans la bibliothèque (`include_str!`) ; écarté d'avance : contraire au modding.
-- **Proposition :** option 1 (aucun changement du core, mêmes chemins de disque partout).
+- **Décision :** option 1.
+  - Avant l'export, `tools/stage_packs.sh` copie `packs/` dans `godot/packs/` (ignoré par git : les sources ne sont pas dupliquées dans le dépôt), écrit `godot/packs/packs_hash.txt` (SHA-256 des chemins et contenus de tous les fichiers des packs) et donne à chaque fichier non JSON un `.import` à l'importeur `keep` : l'export le garde tel quel (une image reste un PNG lisible depuis `user://packs`). Les préréglages d'export prennent ces fichiers par le filtre d'inclusion `packs/*`.
+  - Au lancement d'un jeu exporté (fonctionnalité `template`) qui contient `res://packs/packs_hash.txt`, `main.gd` appelle `PackInstaller.install()` (`godot/platform/pack_installer.gd`) : si `user://packs` n'existe pas ou n'a pas la même empreinte, il est remplacé par une copie de `res://packs` (sans les `.import`, empreinte écrite en dernier : une copie interrompue est refaite). Le pont reçoit le chemin absolu `ProjectSettings.globalize_path("user://packs")`.
+  - Dans l'éditeur et sur PC depuis les sources, rien ne change : `res://../packs`.
+  - Le core ne change pas (`std::fs` sur un vrai dossier).

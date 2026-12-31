@@ -207,13 +207,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # Pinned versions. Build tools and platform: the ones Godot 4.8 asks for at export.
+      # Pinned versions. Build tools and platform: the ones Godot 4.8 asks for at export (target
+      # SDK 36); minimum SDK 34 (Android 14): godot/export_presets.cfg and ANDROID_API.
       ANDROID_NDK_VERSION: "27.2.12479018"
       ANDROID_BUILD_TOOLS: "36.1.0"
       ANDROID_PLATFORM: "android-36"
       CARGO_NDK_VERSION: "4.1.2"
       # ABIs of the APK; armeabi-v7a does not compile with godot 0.5.6 (ARCHITECTURE § 8).
       ANDROID_ABIS: arm64-v8a
+      ANDROID_API: "34"
       # Budget of the bridge library (release, Android): docs/PERFORMANCE.md § 3.
       LIBRARY_BUDGET_BYTES: "15000000"
       EMULATOR: ${{ github.event_name == 'workflow_dispatch' }}
@@ -334,14 +336,26 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
           } >> "$GITHUB_ENV"
 
+      # The import loads the desktop bridge (class names of the scripts).
+      - name: Build the desktop bridge (debug) for the import of the project
+        run: ./tools/build.sh debug
+
+      - name: Copy the packs into the project (ADR-012)
+        run: ./tools/stage_packs.sh
+
+      # Gradle build (needed for the minimum SDK 34): the build template is installed into
+      # godot/android/ by the first export.
       - name: Export the debug APK (preset "Android", godot/export_presets.cfg)
         run: |
           mkdir -p build/android
           ~/godot/godot --headless --path godot --import
-          ~/godot/godot --headless --path godot --export-debug "Android" \
-            "$PWD/build/android/openshelter-debug.apk"
+          ~/godot/godot --headless --path godot --install-android-build-template \
+            --export-debug "Android" "$PWD/build/android/openshelter-debug.apk"
           test -s build/android/openshelter-debug.apk
-          unzip -l build/android/openshelter-debug.apk | grep "lib/arm64-v8a/libopenshelter_godot.so"
+          listing="$(unzip -l build/android/openshelter-debug.apk)"
+          grep "lib/arm64-v8a/libopenshelter_godot.so" <<< "$listing"
+          grep "assets/packs/packs_hash.txt" <<< "$listing"
+          grep "assets/packs/base/pack.json" <<< "$listing"
 
       - name: Keep the APK
         uses: actions/upload-artifact@v4

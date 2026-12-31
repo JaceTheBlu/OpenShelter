@@ -8,7 +8,7 @@
 # ANDROID_NDK_HOME) to target/<rust-triple>/<profile>/. ABIs: $ANDROID_ABIS (Android names,
 # separated by spaces), default `arm64-v8a`; `armeabi-v7a` does not compile yet with
 # godot 0.5.6 (docs/ARCHITECTURE.md § 8); `x86_64` is for the emulator. API level:
-# $ANDROID_API, default 24 (minimum of the Godot export templates).
+# $ANDROID_API, default 34 (Android 14, minimum SDK of the APK, godot/export_presets.cfg).
 
 set -euo pipefail
 
@@ -46,5 +46,5 @@ targets=()
 for abi in ${ANDROID_ABIS:-arm64-v8a}; do
     targets+=(--target "$abi")
 done
-cargo ndk "${targets[@]}" --platform "${ANDROID_API:-24}" \
+cargo ndk "${targets[@]}" --platform "${ANDROID_API:-34}" \
     build -p openshelter-godot ${flags[@]+"${flags[@]}"}

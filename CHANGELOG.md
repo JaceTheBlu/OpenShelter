@@ -49,6 +49,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Affichage des incidents (effet, barre de santé, santé de la porte) avec un crochet sonore ; notifications : incident, mort, déblocage, stockage plein, panne d'énergie (T1.25).
 - Rapport d'absence au retour, sauvegarde automatique (toutes les 60 s de jeu, en arrière-plan, à la fermeture), menu pause (reprendre, sauvegarder, quitter) (T1.26).
 - Benchmarks `criterion` sur l'abri de référence (`crates/core/benches/`, fixture `reference_save.json` générée par `tests/reference_save.rs`) : pas, frame, rattrapage de 24 h, chargement des packs, sauvegarde et chargement ; `tools/bench.sh` (échec au-delà du budget PC) et job CI `bench` bloquant ; dépendance de développement `criterion` (ADR-011) (T1.27).
+- APK Android 64 bits de test (T1.28) : `arm64-v8a`, Android 14 minimum (API 34, défaut de `ANDROID_API`), cible API 36, build Gradle, nom « OpenShelter », paysage, icône placeholder (`godot/icons/`) ; packs embarqués dans le jeu exporté (ADR-012 accepté) : `tools/stage_packs.sh` les copie dans `godot/packs/` avant l'export, `PackInstaller` les recopie dans `user://packs` au lancement quand leur empreinte change ; préréglage d'export `Linux` ; job CI `android` aligné (copie des packs, build Gradle, packs vérifiés dans l'APK).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).
@@ -64,6 +65,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Build Android (T1.28, à valider sur la CI) : `tools/build.sh android [debug|release]` (`cargo-ndk`, ABI par `ANDROID_ABIS`), entrées Android de `godot/openshelter.gdextension`, préréglages d'export `godot/export_presets.cfg` (sans secret), compression ETC2/ASTC activée, job CI `android` (SDK et NDK, taille de la bibliothèque, APK debug en artefact, émulateur sur lancement manuel), ADR-012 proposé (packs d'un jeu exporté).
 
 ### Modifié
+- `openshelter-cli forbidden` ignore aussi `godot/android/` (modèle de build Android de Godot et sortie de Gradle) et `build/` (exports) (T1.28).
 - Rattrapage hors ligne de 24 h sur l'abri de référence environ 5 fois plus rapide (de 95 ms à 18 ms sur PC), résultats identiques : collectes d'un pas grossier groupées, expérience hors ligne donnée à la fin, aptitudes des résidents en `Vec` trié (`AptitudeValues`), identifiants partagés avec le registre, comparaison rapide des `ContentId` (T1.27).
 - `openshelter-cli forbidden` ignore aussi `godot/.godot/` (généré) et le texte de licence `godot/addons/gut/fonts/OFL.txt` (T0.11).
 - Architecture : simulation en Rust (`openshelter-core`) et affichage en Godot 4 via GDExtension (godot-rust), à la place du tout GDScript. Conventions, qualité, performance, décisions (ADR-001, 008, 010, 011) et phase 0 du plan de dev mis à jour.

@@ -1,3 +1,5 @@
 /target/
 godot/.godot/
 /build/
+/godot/packs/
+/godot/android/
