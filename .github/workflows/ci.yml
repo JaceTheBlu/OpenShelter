@@ -1,7 +1,8 @@
-# Continuous integration (docs/QUALITY.md § 3, steps 1 to 11).
+# Continuous integration (docs/QUALITY.md § 3, steps 1 to 12).
 # The steps and their order match tools/check.sh: `rust` (steps 1 to 8), then `bridge`
 # (step 9, Linux, Windows, macOS), then `godot` (steps 10 and 11, Linux). A failing job
-# stops the jobs that follow. Step 12 (benchmarks) comes with T1.27.
+# stops the jobs that follow. `bench` (step 12, blocking: tools/bench.sh, outside
+# tools/check.sh because it takes a few minutes) runs after `rust`, beside `bridge`.
 name: CI
 
 on:
@@ -69,6 +70,26 @@ jobs:
         env:
           RUSTDOCFLAGS: "-D warnings"
         run: cargo doc --workspace --no-deps
+
+  bench:
+    name: Benchmarks (Ubuntu)
+    needs: rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install the toolchain of rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustc --version
+
+      - name: Cache compilation
+        uses: Swatinem/rust-cache@v2
+
+      - name: 12. Benchmarks within the PC budgets (docs/PERFORMANCE.md § 3)
+        run: ./tools/bench.sh
 
   bridge:
     name: Bridge (${{ matrix.name }})

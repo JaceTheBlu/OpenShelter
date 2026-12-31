@@ -37,12 +37,14 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Déblocages par population maximale atteinte (`systems/unlocks.rs`) : événement `RoomUnlocked` annoncé une fois par type, pas pour les salles débloquées au départ, requête `queries::is_room_unlocked` (T1.14).
 - Sauvegarde et chargement : `Simulation::to_save` / `from_save`, texte JSON vérifié (version, packs), migrations, méthodes `save` et `load_save` du pont, écriture atomique avec copie de secours côté Godot (`platform/save_storage.gd`) (T1.15).
 - Progression hors ligne : `Simulation::catch_up` plafonné à `max_offline_hours`, pas de 60 s, collectes automatiques, sans incident, pillards ni combat, rapport `OfflineReport` (produit, consommé, morts) (T1.16).
+- Benchmarks `criterion` sur l'abri de référence (`crates/core/benches/`, fixture `reference_save.json` générée par `tests/reference_save.rs`) : pas, frame, rattrapage de 24 h, chargement des packs, sauvegarde et chargement ; `tools/bench.sh` (échec au-delà du budget PC) et job CI `bench` bloquant ; dépendance de développement `criterion` (ADR-011) (T1.27).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).
 - Pack `base` de la phase 1 (`packs/base/`) : manifeste et `rules`, 4 ressources, 7 aptitudes, 6 salles et 3 incidents selon `docs/GAME_RULES.md` § 5 et § 6, noms (58 prénoms par liste, 105 noms de famille), localisation fr/en, sprites placeholders (T0.10).
 
 ### Supprimé
+- `crates/core/tests/offline_budget.rs`, remplacé par le benchmark `bench_offline` (T1.27).
 - `rules.raid_steal_per_second` : le vol des pillards est `steal_per_second` de leur incident (T1.13).
 
 ### Format
@@ -50,5 +52,6 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - `schema_version` 2 : suppression de `rules.raid_steal_per_second` ; tous les packs du dépôt passent à la version 2 (T1.13).
 
 ### Modifié
+- Rattrapage hors ligne de 24 h sur l'abri de référence environ 5 fois plus rapide (de 95 ms à 18 ms sur PC), résultats identiques : collectes d'un pas grossier groupées, expérience hors ligne donnée à la fin, aptitudes des résidents en `Vec` trié (`AptitudeValues`), identifiants partagés avec le registre, comparaison rapide des `ContentId` (T1.27).
 - `openshelter-cli forbidden` ignore aussi `godot/.godot/` (généré) et le texte de licence `godot/addons/gut/fonts/OFL.txt` (T0.11).
 - Architecture : simulation en Rust (`openshelter-core`) et affichage en Godot 4 via GDExtension (godot-rust), à la place du tout GDScript. Conventions, qualité, performance, décisions (ADR-001, 008, 010, 011) et phase 0 du plan de dev mis à jour.

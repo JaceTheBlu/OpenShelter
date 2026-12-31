@@ -7,6 +7,7 @@
 ## 2. Configuration de référence
 
 - **Abri de référence** (`crates/core/benches/fixtures/reference_save.json`, créé en T1.27) : 200 résidents, 60 salles (dont 20 fusionnées en 3 modules), 24 étages, 2 incidents actifs.
+  Il est généré par `crates/core/tests/reference_save.rs` (graine fixe) avec une copie du pack `base` dont seules `starting_population` et `starting_population_capacity` passent à 200 : la sauvegarde se charge donc avec le vrai pack `base`. Contenu : un monte-charge par étage, sur les étages 0 à 19 une salle de 3 modules (7 dortoirs niveau 3, 5 générateurs, 4 cuisines, 4 stations d'eau) et une salle d'un module, sur les étages 20 à 23 cinq salles d'un module ; les 200 résidents affectés, une minute de jeu écoulée, un incendie et des rats. Régénération après un changement du format, du pack `base` ou des règles : `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save`.
 - **Appareil de référence bas de gamme :** téléphone Android avec 4 Go de RAM et un processeur de milieu de gamme de 2021. Les mesures sur PC servent d'indication : on vise 5 fois moins que le budget sur PC.
 
 ## 3. Budgets
@@ -25,7 +26,7 @@
 | Taille du téléchargement (pack de base provisoire) | < 100 Mo | CI |
 | Taille de la bibliothèque du pont (release, Android) | < 15 Mo | CI |
 
-Un benchmark `criterion` échoue si la médiane dépasse le budget PC (budget ÷ 5). Les benchmarks se lancent en profil `release`.
+Un benchmark `criterion` échoue si la médiane dépasse le budget PC (budget ÷ 5) : `./tools/bench.sh` lance `cargo bench -p openshelter-core --benches` puis lit les médianes (`target/criterion/<nom>/new/estimates.json`) ; job CI `bench`, bloquant. Les benchmarks se lancent en profil `release`. `bench_frame` mesure la partie core de la frame (`advance` d'un pas + `drain_events`) ; `get_snapshot()` relève du pont (T1.17).
 
 ## 4. Règles pour la simulation (`crates/core`)
 
@@ -67,3 +68,26 @@ Un benchmark `criterion` échoue si la médiane dépasse le budget PC (budget ÷
 - `unsafe`, même « juste pour cet accès ».
 - Dupliquer une règle de jeu pour l'avoir « en version rapide ».
 - Ajouter une dépendance d'optimisation (allocateur, SIMD…) sans ADR.
+
+## 9. Mesures
+
+PC de développement (machine virtuelle partagée, 4 cœurs ; mesures bruitées, jusqu'à ±30 % d'un lancement à l'autre), abri de référence, médianes `criterion` de `./tools/bench.sh` en T1.27 :
+
+| Benchmark | Médiane | Budget PC | Part du budget |
+|---|---|---|---|
+| `tick` | 6 µs | 100 µs | 6 % |
+| `frame` (core) | 6 µs | 400 µs | 2 % |
+| `offline_24h` | 17,7 ms | 20 ms | 88 % |
+| `load_packs` | 0,15 ms | 40 ms | < 1 % |
+| `save_serialize` | 0,10 ms | 4 ms | 2 % |
+| `save_load` | 0,93 ms | 10 ms | 9 % |
+
+**Rattrapage de 24 h (T1.27).** Avant optimisation : environ 95 ms (1 709 millions d'instructions, callgrind), budget dépassé de près de 5 fois. Après : environ 18 ms (325 millions d'instructions). Chaque étape a été vérifiée exacte : même hash de l'état et même rapport après 24 h puis une heure de jeu, tous les tests inchangés. Dans l'ordre :
+
+1. collectes d'un pas grossier groupées (`collect::take_output`) : un seul stockage et un seul événement pour les `n` cycles finis pendant le pas, un tirage de bonus par cycle comme avant (une par une si la salle produit la monnaie) ; 1 709 → 812 millions d'instructions ;
+2. résidents d'une salle lus une fois par pas pour le cycle et la chance de bonus (`Crew`), aptitude principale des salles lue une fois par pas de moral, malus de l'abri calculé une fois ;
+3. aptitudes des résidents en `Vec` trié (`AptitudeValues`, § 4.7) au lieu d'une `BTreeMap`, même JSON ; meilleure aptitude trouvée par un seul parcours des deux listes triées ;
+4. identifiants partagés avec le registre (`Registry::share_ids`, `GameState::share_ids` au chargement) : comparaison par pointeur (`ContentId::is_same`) avant le texte ; `ContentId` compare d'abord ses 8 premiers octets (clé `u64`) ;
+5. expérience hors ligne gardée par salle et donnée à la fin du rattrapage (personne ne change de salle, rien ne la lit pendant) ; `StorageFull` non émis hors ligne (le rapport ne le lit pas) ; résidents relus pour retirer les morts seulement s'il y en a ; une seule recherche du stock par stockage.
+
+Répartition restante (instructions) : production 50 % (dont résidents des salles 21 %, collectes 14 %), moral 20 %, santé 5 %, consommation 5 %. Piste suivante si le budget se resserre : garder les sommes d'aptitudes des salles pendant tout le rattrapage (elles ne changent qu'à une mort).
