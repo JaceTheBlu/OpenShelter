@@ -202,6 +202,8 @@ mod tests {
             Command::UseAntirad { .. } => "use_antirad",
             Command::ReviveResident { .. } => "revive_resident",
             Command::DismissFallen { .. } => "dismiss_fallen",
+            Command::EvictResident { .. } => "evict_resident",
+            Command::RenameResident { .. } => "rename_resident",
             Command::SwapResident { .. } => "swap_resident",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
             Command::TestStartIncident { .. } => "test_start_incident",
@@ -211,6 +213,21 @@ mod tests {
     /// Commands of the life of the residents (phase 2) with their JSON form.
     fn life_command_cases() -> Vec<(Value, Command)> {
         vec![
+            (
+                json!({"type": "evict_resident", "resident": 3}),
+                Command::EvictResident {
+                    resident: ResidentId(3),
+                },
+            ),
+            (
+                json!({"type": "rename_resident", "resident": 3, "first_name": "Ada",
+                       "last_name": "Roy"}),
+                Command::RenameResident {
+                    resident: ResidentId(3),
+                    first_name: "Ada".to_owned(),
+                    last_name: "Roy".to_owned(),
+                },
+            ),
             (
                 json!({"type": "use_medkit", "resident": 3}),
                 Command::UseMedkit {
@@ -508,6 +525,18 @@ mod tests {
                 },
                 json!({"type": "fallen_dismissed", "resident": 3}),
             ),
+            (
+                SimEvent::ResidentEvicted {
+                    resident: ResidentId(3),
+                },
+                json!({"type": "resident_evicted", "resident": 3}),
+            ),
+            (
+                SimEvent::ResidentRenamed {
+                    resident: ResidentId(3),
+                },
+                json!({"type": "resident_renamed", "resident": 3}),
+            ),
         ]
     }
 
@@ -610,7 +639,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 33;
+    const EVENT_TYPES: usize = 35;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -643,6 +672,8 @@ mod tests {
             SimEvent::AntiradUsed { .. } => "antirad_used",
             SimEvent::ResidentRevived { .. } => "resident_revived",
             SimEvent::FallenDismissed { .. } => "fallen_dismissed",
+            SimEvent::ResidentEvicted { .. } => "resident_evicted",
+            SimEvent::ResidentRenamed { .. } => "resident_renamed",
             SimEvent::ResidentDied { .. } => "resident_died",
             SimEvent::RoomDisabled { .. } => "room_disabled",
             SimEvent::RoomEnabled { .. } => "room_enabled",

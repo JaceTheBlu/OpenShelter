@@ -65,6 +65,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Résidents errants : de temps en temps un nouveau résident frappe à la porte s'il reste de la place, hors ligne compris (T2.08).
 - Soins : trousses de soin et anti-rad utilisables sur un résident (commandes `use_medkit` et `use_antirad`) (T2.09).
 - Réanimation : un résident à 0 de santé tombe et peut être réanimé contre de la monnaie ou retiré définitivement (T2.10).
+- Expulsion et renommage des résidents (commandes `evict_resident` et `rename_resident`) (T2.11).
 
 ### Corrigé
 - Android : le bouton retour ferme l'écran du dessus ou ouvre la pause au lieu de quitter le jeu (T1.45).

@@ -18,7 +18,9 @@ pub(crate) mod build_room;
 pub(crate) mod collect;
 mod destroy_room;
 mod dismiss_fallen;
+mod evict_resident;
 mod merge;
+mod rename_resident;
 pub(crate) mod revive_resident;
 mod rush;
 pub(crate) mod swap_resident;
@@ -107,6 +109,20 @@ pub enum Command {
         /// Fallen resident.
         resident: ResidentId,
     },
+    /// Makes `resident` leave the shelter for good (GAME_RULES § 9.9).
+    EvictResident {
+        /// Resident.
+        resident: ResidentId,
+    },
+    /// Gives `resident` another name (GAME_RULES § 9.9).
+    RenameResident {
+        /// Resident.
+        resident: ResidentId,
+        /// New first name.
+        first_name: String,
+        /// New last name.
+        last_name: String,
+    },
     /// Test only: adds `amount` (negative: removes) to the stock of `resource`.
     #[cfg(any(test, feature = "test-support"))]
     TestAdjustStock {
@@ -155,6 +171,12 @@ pub(crate) fn validate(
             revive_resident::validate(state, registry, resident)
         }
         Command::DismissFallen { resident } => dismiss_fallen::validate(state, resident),
+        Command::EvictResident { resident } => evict_resident::validate(state, resident),
+        Command::RenameResident {
+            resident,
+            ref first_name,
+            ref last_name,
+        } => rename_resident::validate(state, resident, first_name, last_name),
         Command::UseAntirad { resident } => use_antirad::validate(state, registry, resident),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { ref resource, .. } => {
@@ -183,6 +205,12 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::UseMedkit { resident } => use_medkit::execute(ctx, resident),
         Command::ReviveResident { resident } => revive_resident::execute(ctx, resident),
         Command::DismissFallen { resident } => dismiss_fallen::execute(ctx, resident),
+        Command::EvictResident { resident } => evict_resident::execute(ctx, resident),
+        Command::RenameResident {
+            resident,
+            first_name,
+            last_name,
+        } => rename_resident::execute(ctx, resident, &first_name, &last_name),
         Command::UseAntirad { resident } => use_antirad::execute(ctx, resident),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { resource, amount } => {

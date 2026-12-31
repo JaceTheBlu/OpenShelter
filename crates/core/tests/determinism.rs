@@ -286,3 +286,31 @@ fn falls_and_revivals_are_deterministic() {
     let mut b = run(42, &[], Ms::from_millis(100));
     assert_eq!(revive(&mut a), revive(&mut b));
 }
+
+#[test]
+fn evictions_and_names_are_deterministic() {
+    let commands = vec![
+        (
+            Ms::from_seconds(1),
+            Command::EvictResident {
+                resident: ResidentId(3),
+            },
+        ),
+        (
+            Ms::from_seconds(2),
+            Command::RenameResident {
+                resident: ResidentId(4),
+                first_name: " Ada ".to_owned(),
+                last_name: "Roy".to_owned(),
+            },
+        ),
+    ];
+    let a = run(42, &commands, Ms::from_millis(100));
+    let b = run(42, &commands, Ms::from_millis(100));
+    assert_eq!(a.state().resident(ResidentId(3)), None);
+    assert_eq!(
+        a.state().resident(ResidentId(4)).unwrap().first_name(),
+        "Ada"
+    );
+    assert_eq!(a.state().hash(), b.state().hash());
+}

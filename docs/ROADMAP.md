@@ -364,7 +364,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.08 | Résidents errants | T2.07 | done |
 | T2.09 | Trousses de soin et anti-rad | T2.02 | done |
 | T2.10 | Tombés, réanimation, retrait des corps | T2.02 | done |
-| T2.11 | Expulsion et renommage | T2.06, T2.10 | todo |
+| T2.11 | Expulsion et renommage | T2.06, T2.10 | done |
 | T2.12 | Pack `base` de la phase 2 | T2.04, T2.07, T2.09 | todo |
 | T2.13 | Migration de sauvegarde (`save_version` 1 → 2) | T2.02 à T2.11 | todo |
 | T2.14 | Pont phase 2 (commandes, événements, instantané, requêtes) | T2.13 | todo |
@@ -427,6 +427,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.11 — Expulsion et renommage
 - **Fichiers :** `commands/evict_resident.rs`, `commands/rename_resident.rs` + tests.
 - **Acceptation :** § 9.9 ; refus pour un enfant et une résidente enceinte ; lien du partenaire et rapprochement effacés ; validation des noms (vide, 25 caractères, caractère de contrôle, accents permis) ; événements.
+- **Réalisé :** commandes `EvictResident` et `RenameResident` (`constants::MAX_NAME_CHARS` = 24), événements `ResidentEvicted` et `ResidentRenamed`, erreurs `cannot_evict` et `invalid_name`. Le refus `resident_away` arrive avec la phase 4.
 
 ### T2.12 — Pack `base` de la phase 2
 - **Fichiers :** `packs/base/pack.json`, `rarities.json`, `resources.json`, `rooms/*.json` (treize salles), `rooms/storage.json`, `localization/{fr,en}.json`, `assets/` (placeholders régénérés).

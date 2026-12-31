@@ -589,6 +589,15 @@ pub enum CommandError {
     /// The shelter has no free place.
     #[error("the shelter is full")]
     PopulationFull,
+    /// A child or a pregnant woman cannot be evicted (GAME_RULES § 9.9).
+    #[error("resident {resident:?} cannot be evicted")]
+    CannotEvict {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+    },
+    /// A name is empty, too long or holds a control character (GAME_RULES § 9.9).
+    #[error("invalid name")]
+    InvalidName,
     /// The resource is not defined by any loaded pack (test-only command).
     #[cfg(any(test, feature = "test-support"))]
     #[error("unknown resource `{resource}`")]
@@ -636,6 +645,8 @@ impl CommandError {
             Self::HealingUnavailable => "unknown_resource",
             Self::NotFallen { .. } => "not_fallen",
             Self::PopulationFull => "population_full",
+            Self::CannotEvict { .. } => "cannot_evict",
+            Self::InvalidName => "invalid_name",
             Self::NotRushable { .. } => "not_rushable",
             Self::NotProducing { .. } => "not_producing",
             Self::IncidentInProgress { .. } => "incident_in_progress",
