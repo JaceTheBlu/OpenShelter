@@ -52,14 +52,20 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
         },
     };
     let state = &mut *ctx.state;
+    let mut dead = false;
     for resident in state.residents.values_mut() {
         // GAME_RULES § 3.5: no regeneration in a room with an incident.
         let regenerates = resident
             .room
             .is_some_and(|room| !state.incidents.contains_key(&room));
         apply(ctx.registry, resident, &changes, regenerates);
+        dead |= resident.health <= Milli::ZERO;
     }
-    remove_dead(ctx);
+    // The residents are read a second time only if one died (docs/PERFORMANCE.md § 4.2,
+    // measured by `bench_offline`).
+    if dead {
+        remove_dead(ctx);
+    }
 }
 
 /// Removes every resident at 0 health from the shelter (GAME_RULES § 3.5), each with a

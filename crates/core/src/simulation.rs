@@ -3,6 +3,7 @@
 //! It owns the registry, the state, the random generator and the pending events, and
 //! advances time by fixed steps of [`TICK`].
 
+use std::collections::BTreeMap;
 use std::mem;
 use std::sync::Arc;
 
@@ -64,6 +65,7 @@ impl Simulation {
         let mut report = ReportBuilder::start(&self.state, duration);
         let currency = self.registry.rules().currency.clone();
         let pending = mem::take(&mut self.events);
+        let mut offline_xp = BTreeMap::new();
         let mut remaining = duration;
         while remaining >= TICK {
             let aligned = self
@@ -80,9 +82,13 @@ impl Simulation {
             let mut ctx = self.context();
             ctx.step = step;
             ctx.offline = true;
+            ctx.offline_xp = Some(&mut offline_xp);
             systems::run_step(&mut ctx);
             report.record(&self.events, &currency);
             self.events.clear();
+        }
+        for (room, xp) in offline_xp {
+            self.state.give_xp(room, xp);
         }
         self.accumulator += remaining;
         self.events = pending;
@@ -114,6 +120,7 @@ impl Simulation {
             }
         }
         let mut state = save.state;
+        state.share_ids(&registry);
         state.rebuild_cache(&registry);
         Ok(Self {
             state,
@@ -197,6 +204,7 @@ impl Simulation {
             events: &mut self.events,
             step: TICK,
             offline: false,
+            offline_xp: None,
         }
     }
 }

@@ -207,7 +207,13 @@ mod tests {
 - Pont (`crates/godot`) : chaque variante de `Command` et de `SimEvent` a un cas dans les tests de conversion de `convert.rs` (les `match` exhaustifs `command_type` et `event_type` des tests ne compilent pas tant qu'une nouvelle variante n'y est pas ajoutée) ; chaque méthode exposée a un test GUT (`godot/tests/test_bridge_methods.gd`).
 - Snapshots `insta` autorisés pour les sorties volumineuses (rapport hors ligne, sérialisation) ; tout changement de snapshot est relu dans la PR.
 
-### 6.2 Godot
+### 6.2 Benchmarks
+- `criterion` (ADR-011), un fichier par budget de `docs/PERFORMANCE.md` § 3 dans `crates/core/benches/` (`bench_tick.rs`…, `harness = false`), utilitaires communs dans `benches/common/mod.rs`. Ils tournent sur l'abri de référence (`benches/fixtures/reference_save.json`) avec le pack `base` : seule exception à la règle des fixtures ci-dessus, car le budget porte sur le vrai contenu.
+- `./tools/bench.sh [filtre]` lance les benchmarks et échoue si une médiane dépasse le budget PC ; un nouveau benchmark y ajoute son nom et son budget.
+- L'abri de référence est généré par `crates/core/tests/reference_save.rs`, qui échoue s'il n'est plus à jour : `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save` le régénère (changement à relire dans la PR, comme un snapshot).
+- Une optimisation garde exactement les résultats (même hash de l'état sur l'abri de référence) et donne sa mesure avant et après (`docs/PERFORMANCE.md` § 9).
+
+### 6.3 Godot
 - GUT, tests de fumée seulement (`godot/tests/`) : la scène principale se charge, le pont répond, une commande passe, l'instantané a la forme attendue.
 - Fichiers `godot/tests/test_*.gd`, classe qui étend `GutTest`. Lancés par `./tools/test_godot.sh` (headless). Avec les warnings `unsafe_*` en erreur, une valeur lue dans un `Dictionary` est d'abord rangée dans une variable typée avant d'être passée à une assertion.
 - Les fichiers `.uid` et `.import` produits par Godot sont versionnés.

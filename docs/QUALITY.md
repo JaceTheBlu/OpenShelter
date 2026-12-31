@@ -60,10 +60,10 @@ Une tâche est `done` seulement si **toutes** ces cases sont vraies :
 9. Build du pont (`./tools/build.sh release`) sur Linux, Windows et macOS
 10. `gdformat --check godot`, `gdlint godot`
 11. Import du projet Godot en headless et tests GUT
-12. Benchmarks (`cargo bench`, en avertissement jusqu'à T1.27, puis bloquants)
+12. Benchmarks (`./tools/bench.sh` : `cargo bench` puis échec si une médiane dépasse le budget PC de `docs/PERFORMANCE.md` § 3 ; bloquants depuis T1.27, hors de `tools/check.sh` car ils durent quelques minutes)
 
 Le cache de compilation (`Swatinem/rust-cache` ou équivalent) est activé pour garder la CI sous 10 minutes.
-Dans `.github/workflows/ci.yml`, les étapes sont réparties en trois jobs enchaînés (`needs`) : `rust` (1 à 8, Ubuntu), `bridge` (9, Linux, Windows et macOS ; bibliothèques conservées 7 jours en artefacts) et `godot` (10 et 11, Ubuntu ; Godot de `.godot-version` téléchargé depuis les releases GitHub officielles, empreinte SHA-512 vérifiée, mis en cache).
+Dans `.github/workflows/ci.yml`, les étapes sont réparties en quatre jobs enchaînés (`needs`) : `rust` (1 à 8, Ubuntu), `bridge` (9, Linux, Windows et macOS ; bibliothèques conservées 7 jours en artefacts), `godot` (10 et 11, Ubuntu ; Godot de `.godot-version` téléchargé depuis les releases GitHub officielles, empreinte SHA-512 vérifiée, mis en cache) et `bench` (12, Ubuntu, après `rust`).
 La branche `main` est protégée : fusion uniquement par PR, CI verte obligatoire.
 
 ## 4. Revue de code

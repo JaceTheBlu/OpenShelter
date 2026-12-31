@@ -18,10 +18,29 @@ const PACK_ID_MIN_LEN: usize = 3;
 const PACK_ID_MAX_LEN: usize = 32;
 
 /// Identifier of a piece of content, always complete: `pack_id:thing_id` (`base:generator`).
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct ContentId(Arc<str>);
+#[derive(Clone, PartialEq, Eq, Hash)]
+pub struct ContentId {
+    /// The complete identifier.
+    text: Arc<str>,
+    /// Its first 8 bytes, big-endian, padded with 0 (identifiers hold no 0 byte): comparing
+    /// two keys orders most identifiers without comparing their text (docs/PERFORMANCE.md
+    /// § 4.2, measured by `bench_offline`).
+    key: u64,
+}
 
 impl ContentId {
+    /// `text`, already checked, with its sort key.
+    fn new(text: Arc<str>) -> Self {
+        let mut bytes = [0; 8];
+        for (byte, &value) in bytes.iter_mut().zip(text.as_bytes()) {
+            *byte = value;
+        }
+        Self {
+            key: u64::from_be_bytes(bytes),
+            text,
+        }
+    }
+
     /// Reads a complete identifier (`base:generator`).
     ///
     /// # Errors
@@ -40,7 +59,7 @@ impl ContentId {
         }
         check_pack_id(pack)?;
         check_thing_id(thing)?;
-        Ok(Self(Arc::from(text)))
+        Ok(Self::new(Arc::from(text)))
     }
 
     /// Reads an identifier found in pack `pack`: a missing prefix is completed with `pack`
@@ -54,37 +73,72 @@ impl ContentId {
         }
         check_pack_id(pack)?;
         check_thing_id(text)?;
-        Ok(Self(Arc::from(format!("{pack}{SEPARATOR}{text}"))))
+        Ok(Self::new(Arc::from(format!("{pack}{SEPARATOR}{text}"))))
+    }
+
+    /// True if `other` is the same copy of this identifier (not only the same text): a
+    /// pointer comparison, used by the lookups read at each step after
+    /// `Registry::share_ids` and `GameState::share_ids` (docs/PERFORMANCE.md § 4.2).
+    pub(crate) fn is_same(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.text, &other.text)
     }
 
     /// Complete identifier (`base:generator`).
     #[must_use]
     pub fn as_str(&self) -> &str {
-        &self.0
+        &self.text
     }
 
     /// Pack part (`base`).
     #[must_use]
     pub fn pack(&self) -> &str {
-        self.0.split_once(SEPARATOR).map_or("", |(pack, _)| pack)
+        self.text.split_once(SEPARATOR).map_or("", |(pack, _)| pack)
     }
 
     /// Thing part (`generator`).
     #[must_use]
     pub fn thing(&self) -> &str {
-        self.0.split_once(SEPARATOR).map_or("", |(_, thing)| thing)
+        self.text
+            .split_once(SEPARATOR)
+            .map_or("", |(_, thing)| thing)
+    }
+}
+
+// The order of the text of the identifiers (the keys order their first 8 bytes); two
+// copies of one identifier are equal without comparing their text (docs/PERFORMANCE.md
+// § 4.2, measured by `bench_offline`).
+impl Ord for ContentId {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        if self.is_same(other) {
+            return std::cmp::Ordering::Equal;
+        }
+        self.key
+            .cmp(&other.key)
+            .then_with(|| self.text.cmp(&other.text))
+    }
+}
+
+impl PartialOrd for ContentId {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl fmt::Debug for ContentId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("ContentId").field(&&*self.text).finish()
     }
 }
 
 impl fmt::Display for ContentId {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
+        f.write_str(&self.text)
     }
 }
 
 impl Serialize for ContentId {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_str(&self.0)
+        serializer.serialize_str(&self.text)
     }
 }
 

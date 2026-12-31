@@ -85,11 +85,12 @@ impl ReportBuilder {
         if amount == Milli::ZERO {
             return;
         }
-        *self
-            .report
-            .produced
-            .entry(resource.clone())
-            .or_insert(Milli::ZERO) += amount;
+        // No copy of the identifier once the resource is in the report (every step).
+        if let Some(total) = self.report.produced.get_mut(resource) {
+            *total += amount;
+        } else {
+            self.report.produced.insert(resource.clone(), amount);
+        }
     }
 
     /// Ends the report with the state after the offline progression.

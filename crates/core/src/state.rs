@@ -131,6 +131,36 @@ impl GameState {
         self.max_population_reached = self.max_population_reached.max(self.population());
     }
 
+    /// Makes the identifiers of the state (aptitudes of the residents, types of the rooms
+    /// and of the incidents, resources of the stocks) the copies held by `registry` after
+    /// loading a save, as for a new game: the systems then find them by a pointer
+    /// comparison (`ContentId::is_same`, docs/PERFORMANCE.md § 4.2, measured by
+    /// `bench_offline`).
+    pub(crate) fn share_ids(&mut self, registry: &Registry) {
+        for resident in self.residents.values_mut() {
+            resident
+                .aptitudes
+                .share_ids(|id| registry.aptitude(id).map(|def| &def.id));
+        }
+        for room in self.rooms.values_mut() {
+            if let Some(def) = registry.room(&room.def) {
+                room.def = def.id.clone();
+            }
+        }
+        for incident in self.incidents.values_mut() {
+            if let Some(def) = registry.incident(&incident.def) {
+                incident.def = def.id.clone();
+            }
+        }
+        self.stocks = std::mem::take(&mut self.stocks)
+            .into_iter()
+            .map(|(id, stock)| match registry.resource(&id) {
+                Some(def) => (def.id.clone(), stock),
+                None => (id, stock),
+            })
+            .collect();
+    }
+
     /// Game time elapsed since the start of the game.
     #[must_use]
     pub const fn time(&self) -> Ms {
@@ -285,12 +315,33 @@ impl GameState {
     /// § 2.2); returns what was added (the rest is lost). Never lowers a stock.
     pub(crate) fn store(&mut self, resource: &ContentId, amount: Milli) -> Milli {
         let capacity = self.storage_capacity(resource);
-        let stock = self.stocks.entry(resource.clone()).or_insert(Milli::ZERO);
-        let room = capacity.map_or(amount, |capacity| {
-            (capacity - *stock).max(Milli::ZERO).min(amount)
-        });
-        *stock += room;
-        room
+        let room = |stock: Milli| {
+            capacity.map_or(amount, |capacity| {
+                (capacity - stock).max(Milli::ZERO).min(amount)
+            })
+        };
+        // One search of the stock, the identifier copied only for a new one
+        // (docs/PERFORMANCE.md § 4.1, measured by `bench_offline`).
+        if let Some(stock) = self.stocks.get_mut(resource) {
+            let added = room(*stock);
+            *stock += added;
+            added
+        } else {
+            let added = room(Milli::ZERO);
+            self.stocks.insert(resource.clone(), added);
+            added
+        }
+    }
+
+    /// Adds `amount` to the stock of `resource`, created if the shelter never had any. The
+    /// identifier is copied only then, not at each collection (docs/PERFORMANCE.md § 4.1,
+    /// measured by `bench_offline`).
+    fn add_stock(&mut self, resource: &ContentId, amount: Milli) {
+        if let Some(stock) = self.stocks.get_mut(resource) {
+            *stock += amount;
+        } else {
+            self.stocks.insert(resource.clone(), amount);
+        }
     }
 
     /// Gives `xp` experience points to each resident of `room`.
@@ -307,9 +358,7 @@ impl GameState {
 
     /// Adds `amount` to the currency.
     pub(crate) fn earn(&mut self, registry: &Registry, amount: Milli) {
-        let currency = &registry.rules().currency;
-        let stock = self.stocks.entry(currency.clone()).or_insert(Milli::ZERO);
-        *stock += amount;
+        self.add_stock(&registry.rules().currency, amount);
     }
 
     /// Hands out a new instance identifier: strictly increasing, never reused.

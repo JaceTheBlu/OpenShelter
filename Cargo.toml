@@ -26,6 +26,8 @@ anyhow = "=1.0.105"
 proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
 # Tests only (ADR-011): snapshots.
 insta = { version = "=1.49.0", default-features = false }
+# Benchmarks only (ADR-011): no plots, no parallel analysis.
+criterion = { version = "=0.8.2", default-features = false, features = ["cargo_bench_support"] }
 # Bridge only (ADR-010). Exact version, compatible with the Godot of `.godot-version`.
 godot = "=0.5.6"
 

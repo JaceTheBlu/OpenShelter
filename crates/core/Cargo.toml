@@ -8,6 +8,10 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[lib]
+# `cargo bench` runs the criterion benchmarks only (benches/), not the unit tests.
+bench = false
+
 [dependencies]
 rand_chacha.workspace = true
 rand_core.workspace = true
@@ -28,3 +32,25 @@ test-support = []
 openshelter-core = { path = ".", features = ["test-support"] }
 proptest.workspace = true
 insta.workspace = true
+criterion.workspace = true
+
+# Benchmarks of docs/PERFORMANCE.md § 3, run by tools/bench.sh (criterion, release profile).
+[[bench]]
+name = "bench_tick"
+harness = false
+
+[[bench]]
+name = "bench_frame"
+harness = false
+
+[[bench]]
+name = "bench_offline"
+harness = false
+
+[[bench]]
+name = "bench_load"
+harness = false
+
+[[bench]]
+name = "bench_save"
+harness = false

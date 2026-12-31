@@ -6,7 +6,10 @@
 
 use crate::constants::MORALE_PERIOD;
 use crate::data::Registry;
+use crate::data::defs::AptitudeBounds;
+use crate::ids::{ContentId, RoomId};
 use crate::model::Resident;
+use crate::model::effective_value;
 use crate::state::GameState;
 use crate::systems::TickContext;
 
@@ -33,15 +36,30 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     {
         return;
     }
-    let targets: Vec<_> = ctx
+    let registry = ctx.registry;
+    let malus = shelter_malus(ctx.state, registry);
+    let aptitudes = Aptitudes::of(registry);
+    // Main aptitude of each room, sorted by room: one search in the registry per room
+    // instead of one per resident (docs/PERFORMANCE.md § 4.2, `bench_offline`).
+    let rooms: Vec<(RoomId, Option<&ContentId>)> = ctx
+        .state
+        .rooms()
+        .map(|room| (room.id(), main_aptitude(registry, room.def())))
+        .collect();
+    let targets: Vec<u8> = ctx
         .state
         .residents()
-        .map(|resident| (resident.id(), target(ctx.state, ctx.registry, resident)))
+        .map(|resident| {
+            let room = resident.room().and_then(|id| {
+                let index = rooms.binary_search_by_key(&id, |&(room, _)| room).ok()?;
+                rooms.get(index)
+            });
+            let aptitude = room.and_then(|&(_, aptitude)| aptitude);
+            target_with(&aptitudes, resident, room.is_some(), aptitude, malus)
+        })
         .collect();
-    for (id, target) in targets {
-        let Some(resident) = ctx.state.residents.get_mut(&id) else {
-            continue;
-        };
+    // `residents` is iterated in the same order as above.
+    for (resident, target) in ctx.state.residents.values_mut().zip(targets) {
         resident.morale = match resident.morale.cmp(&target) {
             std::cmp::Ordering::Less => resident.morale.saturating_add(1),
             std::cmp::Ordering::Greater => resident.morale.saturating_sub(1),
@@ -50,47 +68,111 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     }
 }
 
+/// Main aptitude of the room type `def`, if it has one.
+fn main_aptitude<'a>(registry: &'a Registry, def: &ContentId) -> Option<&'a ContentId> {
+    registry.room(def).and_then(|def| def.aptitude.as_ref())
+}
+
 /// Target morale of `resident` (GAME_RULES § 3.4), 0 to 100: 50, + 20 if it works in a room
 /// whose main aptitude is its best aptitude (ties included), + 10 if it is assigned to a
 /// room, − 20 during a food or water shortage, − 10 while an incident is in progress in the
 /// shelter. The radio and couple bonuses arrive with phase 2.
+// The step computes the shelter malus once for every resident (`target_with`).
+#[cfg(test)]
 pub(crate) fn target(state: &GameState, registry: &Registry, resident: &Resident) -> u8 {
-    let mut target = TARGET_BASE;
-    if let Some(room) = resident.room().and_then(|id| state.room(id)) {
-        target += ASSIGNED_BONUS;
-        let aptitude = registry
-            .room(room.def())
-            .and_then(|def| def.aptitude.as_ref());
-        if aptitude.is_some_and(|aptitude| is_best_aptitude(registry, resident, aptitude)) {
-            target += BEST_APTITUDE_BONUS;
-        }
-    }
+    let room = resident.room().and_then(|id| state.room(id));
+    let aptitude = room.and_then(|room| main_aptitude(registry, room.def()));
+    let aptitudes = Aptitudes::of(registry);
+    let malus = shelter_malus(state, registry);
+    target_with(&aptitudes, resident, room.is_some(), aptitude, malus)
+}
+
+/// Malus of the target shared by every resident: − 20 during a food or water shortage,
+/// − 10 while an incident is in progress in the shelter. Computed once per morale step.
+fn shelter_malus(state: &GameState, registry: &Registry) -> i32 {
     let rules = registry.rules();
     let shortage = [&rules.food_resource, &rules.water_resource]
         .into_iter()
         .any(|resource| state.stock(resource) <= crate::units::Milli::ZERO);
+    let mut malus = 0;
     if shortage {
-        target -= SHORTAGE_MALUS;
+        malus += SHORTAGE_MALUS;
     }
     if !state.incidents.is_empty() {
-        target -= INCIDENT_MALUS;
+        malus += INCIDENT_MALUS;
     }
+    malus
+}
+
+/// [`target`] with the [`shelter_malus`] already computed. `assigned`: the resident works
+/// in a room, whose main aptitude is `aptitude` (if any).
+fn target_with(
+    aptitudes: &Aptitudes<'_>,
+    resident: &Resident,
+    assigned: bool,
+    aptitude: Option<&ContentId>,
+    malus: i32,
+) -> u8 {
+    let mut target = TARGET_BASE;
+    if assigned {
+        target += ASSIGNED_BONUS;
+        if aptitude.is_some_and(|aptitude| aptitudes.is_best(resident, aptitude)) {
+            target += BEST_APTITUDE_BONUS;
+        }
+    }
+    target -= malus;
     u8::try_from(target.clamp(0, MAX_MORALE)).unwrap_or(0)
 }
 
-/// True if no aptitude of `resident` is above `aptitude` (effective values).
-fn is_best_aptitude(
-    registry: &Registry,
-    resident: &Resident,
-    aptitude: &crate::ids::ContentId,
-) -> bool {
-    let Some(bounds) = registry.aptitude_bounds() else {
-        return false;
-    };
-    let value = resident.effective_aptitude(aptitude, bounds);
-    registry
-        .aptitudes()
-        .all(|other| resident.effective_aptitude(&other.id, bounds) <= value)
+/// The aptitudes of the registry, read once per morale step.
+struct Aptitudes<'a> {
+    /// Identifiers, sorted.
+    ids: Vec<&'a ContentId>,
+    /// Bounds of the values (`None` without aptitudes).
+    bounds: Option<&'a AptitudeBounds>,
+}
+
+impl<'a> Aptitudes<'a> {
+    fn of(registry: &'a Registry) -> Self {
+        Self {
+            ids: registry.aptitudes().map(|aptitude| &aptitude.id).collect(),
+            bounds: registry.aptitude_bounds(),
+        }
+    }
+
+    /// True if no aptitude of `resident` is above `aptitude` (effective values).
+    ///
+    /// The aptitudes of the registry and those of the resident are both sorted by
+    /// identifier: one pass over the two, instead of a search per aptitude
+    /// (docs/PERFORMANCE.md § 4.2, measured by `bench_offline`). An aptitude the resident
+    /// does not have counts as 0.
+    fn is_best(&self, resident: &Resident, aptitude: &ContentId) -> bool {
+        let Some(bounds) = self.bounds else {
+            return false;
+        };
+        let value = resident.effective_aptitude(aptitude, bounds);
+        let own = resident.aptitudes().as_slice();
+        let mut next = 0;
+        for &other in &self.ids {
+            let mut base = 0;
+            while let Some((id, own_base)) = own.get(next) {
+                // Two copies of one identifier compare without their text.
+                match id.cmp(other) {
+                    std::cmp::Ordering::Less => next += 1,
+                    std::cmp::Ordering::Equal => {
+                        base = *own_base;
+                        next += 1;
+                        break;
+                    }
+                    std::cmp::Ordering::Greater => break,
+                }
+            }
+            if effective_value(base, bounds) > value {
+                return false;
+            }
+        }
+        true
+    }
 }
 
 #[cfg(test)]

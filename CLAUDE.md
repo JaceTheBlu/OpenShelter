@@ -82,9 +82,12 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 | Lint GDScript | `gdformat --check godot && gdlint godot` |
 | Contrôle complet (avant chaque commit) | `./tools/check.sh` |
 | Lancer le jeu | `./tools/build.sh debug && godot --path godot` |
-| Benchmarks | `cargo bench -p openshelter-core` |
+| Benchmarks et budgets | `./tools/bench.sh` (tous) ou `./tools/bench.sh offline` (filtre `criterion`) |
+| Régénérer l'abri de référence | `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save` |
 
 `tools/check.sh` = `cargo fmt --check` + clippy + tests Rust + `cargo deny check` + validation des packs + schémas à jour + termes interdits + build du pont + lint GDScript + tests Godot. Si un de ces scripts n'existe pas encore, c'est que la tâche T0.x correspondante n'est pas faite : `check.sh` saute alors l'étape avec un message `--> skipped: …` qui nomme la tâche. Un outil manquant pour une étape qui existe (`cargo-deny`, `gdformat`, Godot…) est une erreur.
+
+Les benchmarks (`./tools/bench.sh`, quelques minutes) ne font pas partie de `check.sh` : les lancer quand une tâche touche un système du pas ; la CI les lance (job `bench`, bloquant).
 
 Installer `cargo-deny` : `cargo install cargo-deny --locked`. `cargo deny check` télécharge la base d'avis de sécurité RustSec (accès réseau nécessaire).
 
@@ -140,8 +143,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
-- **Dernière tâche terminée :** T1.26 — Écran de rapport hors ligne, sauvegarde auto, menu pause
-- **Prochaine tâche :** T1.27 — Benchmarks
+- **Dernières tâches terminées :** T1.26 — Écran de rapport hors ligne, sauvegarde auto, menu pause ; T1.27 — Benchmarks de la phase 1
+- **Prochaine tâche :** T1.28 — Build Android, puis T1.29 — Playtest et équilibrage de la phase 1
 - **Points d'attention :**
   - les licences (ADR-005) sont à confirmer par le porteur du projet avant la première release ;
   - versions figées : Rust 1.100.1, Godot 4.8 (ADR-001), `godot` 0.5.6 avec l'API 4.7, GUT 9.7.1, gdtoolkit 4.8.0 (ADR-010) ; GUT n'a pas encore de version pour Godot 4.8 (la 9.7.1 vise 4.7 et passe) ;
@@ -161,7 +164,9 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - Q-015 (détails des incidents de salle) et Q-016 (détails des pillards) sont ouvertes ; T1.12 et T1.13 appliquent les choix qu'elles décrivent ;
   - format des packs : `schema_version` 2 depuis T1.13 (suppression de `rules.raid_steal_per_second`) ;
   - sauvegardes : `save_version` 1 (T1.15) ; tout champ ajouté à `GameState` (hors cache) change le format : `save_version` + 1, migration et fixture de l'ancienne version ; Q-017 (version de pack exacte au chargement) est ouverte ;
-  - hors ligne (T1.16) : `TickContext::step` et `offline` ; un nouveau système doit utiliser `ctx.step` (pas `TICK`) et dire s'il tourne hors ligne ; Q-018 est ouverte ; le pont expose `catch_up` depuis T1.17 ; `tests/offline_budget.rs` ne tourne qu'avec `cargo test --release` ;
+  - hors ligne (T1.16) : `TickContext::step` et `offline` ; un nouveau système doit utiliser `ctx.step` (pas `TICK`) et dire s'il tourne hors ligne ; Q-018 est ouverte ; le pont expose `catch_up` depuis T1.17 ; hors ligne, l'expérience des collectes est gardée dans `TickContext::offline_xp` et donnée à la fin du rattrapage ;
+  - benchmarks (T1.27) : `./tools/bench.sh` échoue si une médiane dépasse le budget PC ; le rattrapage de 24 h est à environ 90 % de son budget (environ 18 ms pour 20 ms, mesures bruitées sur une machine partagée) : tout ajout au pas hors ligne doit être mesuré avec `./tools/bench.sh offline` ; l'abri de référence (`crates/core/benches/fixtures/reference_save.json`) est généré : un test échoue s'il n'est plus à jour (format de sauvegarde, pack `base`, règles), le régénérer avec `OPENSHELTER_BLESS=1` ;
+  - `Resident::aptitudes` est un `AptitudeValues` (`Vec` trié, sauvegardé comme un objet JSON) ; les identifiants de contenu sont partagés avec le registre (`Registry::share_ids`, `GameState::share_ids` au chargement) pour des comparaisons par pointeur (`ContentId::is_same`) : un nouvel identifiant lu à chaque pas devrait l'être aussi ;
   - `Command::TestStartIncident` (et l'erreur `unknown_incident`) n'existe qu'avec la fonction `test-support`, comme `TestAdjustStock` ;
   - le pack `test_minimal` n'a de table d'incidents aléatoires que pour le générateur : un test long qui ne veut pas d'incident aléatoire occupe une autre salle (la cuisine) ;
   - Q-010 (affectation explicite au sas) est ouverte ;

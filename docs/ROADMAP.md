@@ -151,7 +151,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.24 | Glisser-déposer des résidents et liste des résidents | T1.20 | done |
 | T1.25 | Affichage des incidents et notifications | T1.20 | done |
 | T1.26 | Écran de rapport hors ligne, sauvegarde auto, menu pause | T1.21 | done |
-| T1.27 | Benchmarks de la phase 1 | T1.16 | todo |
+| T1.27 | Benchmarks de la phase 1 | T1.16 | done |
 | T1.28 | Build Android | T1.17 | todo |
 | T1.29 | Playtest et équilibrage de la phase 1 [CONCEPTION] | T1.26 | todo |
 
@@ -234,7 +234,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 
 ### T1.16 — Hors ligne
 - **Acceptation :** § 8 ; `OfflineReport` ; snapshot `insta` du rapport sur un scénario fixe ; 24 h simulées dans le budget de `docs/PERFORMANCE.md`.
-- **Réalisé :** `Simulation::catch_up`, `offline.rs` (`OfflineReport`, `OfflineDeath`), pas variable dans `TickContext`, collecte automatique ; `insta` ajouté en dépendance de développement (ADR-011) ; budget vérifié par `tests/offline_budget.rs` en release (environ 3 ms pour 24 h sur l'abri de test, budget PC 20 ms) en attendant `bench_offline` (T1.27). Méthode `catch_up` du pont laissée à T1.17. Choix non spécifiés dans Q-018.
+- **Réalisé :** `Simulation::catch_up`, `offline.rs` (`OfflineReport`, `OfflineDeath`), pas variable dans `TickContext`, collecte automatique ; `insta` ajouté en dépendance de développement (ADR-011) ; budget vérifié par `tests/offline_budget.rs` en release (environ 3 ms pour 24 h sur l'abri de test, budget PC 20 ms), remplacé par `bench_offline` en T1.27. Méthode `catch_up` du pont laissée à T1.17. Choix non spécifiés dans Q-018.
 
 ### T1.17 — Pont complet
 - **Fichiers :** `crates/godot/src/*`.
@@ -279,6 +279,7 @@ Critères communs : aucune règle de jeu dans `godot/` (uniquement des appels au
 ### T1.27 — Benchmarks
 - **Fichiers :** `crates/core/benches/*.rs`, `crates/core/benches/fixtures/reference_save.json`.
 - **Acceptation :** chaque budget de `docs/PERFORMANCE.md` § 3 vérifiable automatiquement a son benchmark ; étape CI bloquante.
+- **Réalisé :** abri de référence généré par `crates/core/tests/reference_save.rs` (copie du pack `base` avec 200 résidents au départ ; régénération : `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save`) ; benchmarks `criterion` `bench_tick`, `bench_frame` (côté core : `advance` + `drain_events`, l'instantané relève du pont, T1.17), `bench_offline`, `bench_load`, `bench_save` ; `tools/bench.sh` échoue si une médiane dépasse le budget PC ; job CI `bench` bloquant. Le rattrapage de 24 h dépassait son budget (environ 95 ms pour 20 ms) : optimisé à environ 18 ms sans changer aucun résultat (détail dans `docs/PERFORMANCE.md` § 9). `tests/offline_budget.rs` supprimé (remplacé par `bench_offline`).
 
 ### T1.28 — Android
 - **Acceptation :** compilation du pont pour `aarch64-linux-android` et `armv7-linux-androideabi` (`cargo-ndk`) ; export Godot Android en CI ; l'APK démarre sur un émulateur et affiche l'abri ; taille de la bibliothèque dans le budget.
