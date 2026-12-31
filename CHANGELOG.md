@@ -42,6 +42,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Vue en coupe de l'abri (`godot/shelter/`) : salles dessinées avec le sprite de leur niveau et de leur largeur, monte-charges, barres de cycle, production prête (clic : collecte), salles désactivées ; contenu des packs (`Content` : textures, textes traduits) et miroir des instantanés (`SnapshotStore`) (T1.18).
 - Caméra de l'abri : déplacement au glisser, zoom à la molette et au pincement, bornée à la grille ; mise à l'échelle de la fenêtre (`canvas_items`, `expand`) (T1.19).
 - Résidents dessinés dans leur salle (le sas sans affectation), qui marchent d'un bout à l'autre ; vues réutilisées (pool) (T1.20).
+- Barre de ressources : stock, capacité et jauge des ressources affichées, population, alerte clignotante en pénurie (T1.21).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).

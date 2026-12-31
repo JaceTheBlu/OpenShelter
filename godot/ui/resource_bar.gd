@@ -1,0 +1,130 @@
+class_name ResourceBar
+extends PanelContainer
+## Bar of the resources at the top of the screen: stock and capacity of each resource shown in
+## the HUD (`shown_in_hud`), and the population (docs/ROADMAP.md T1.21).
+##
+## A limited resource at 0 (a shortage, GAME_RULES § 2.4) is shown in red and blinks. Labels are
+## rewritten only when their text changes (docs/PERFORMANCE.md § 6).
+
+const ICON_SIZE: Vector2 = Vector2(32, 32)
+const GAUGE_SIZE: Vector2 = Vector2(96, 8)
+const BLINK_PERIOD: float = 0.5
+
+var _game: Main
+## Per resource identifier: `{"label": Label, "gauge": ProgressBar, "item": Control}`.
+var _items: Dictionary = {}
+var _population: Label
+var _row: HBoxContainer = HBoxContainer.new()
+var _blinks: Dictionary = {}
+
+
+func _ready() -> void:
+	add_theme_stylebox_override("panel", UiStyle.panel_style())
+	_row.add_theme_constant_override("separation", 24)
+	add_child(_row)
+	GameEvents.snapshot_received.connect(_on_changes)
+	GameEvents.changes_received.connect(_on_changes)
+
+
+## Builds one item per resource of `game.content` shown in the HUD, and the population.
+func setup(game: Main) -> void:
+	_game = game
+	for resource: Dictionary in game.content.resource_defs():
+		var shown: bool = resource.get("shown_in_hud", false)
+		if shown:
+			_add_item(resource)
+	_population = UiStyle.label("")
+	_population.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_row.add_child(_population)
+
+
+## Text shown for `resource` (for the tests).
+func shown_text(resource: String) -> String:
+	var item: Dictionary = _items.get(resource, {})
+	var label: Label = item.get("label")
+	return label.text if label != null else ""
+
+
+## Text of the population (for the tests).
+func population_text() -> String:
+	return _population.text
+
+
+## `true` if `resource` is shown as a shortage.
+func is_alert(resource: String) -> bool:
+	return _blinks.has(resource)
+
+
+func _add_item(resource: Dictionary) -> void:
+	var item: HBoxContainer = HBoxContainer.new()
+	item.tooltip_text = _game.content.display_name(resource)
+	var icon: TextureRect = TextureRect.new()
+	icon.texture = _game.content.icon(resource)
+	icon.custom_minimum_size = ICON_SIZE
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	item.add_child(icon)
+	var column: VBoxContainer = VBoxContainer.new()
+	var label: Label = UiStyle.label("")
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	column.add_child(label)
+	var gauge: ProgressBar = ProgressBar.new()
+	gauge.show_percentage = false
+	gauge.custom_minimum_size = GAUGE_SIZE
+	gauge.add_theme_stylebox_override("fill", UiStyle.flat(UiStyle.GOOD))
+	gauge.add_theme_stylebox_override("background", UiStyle.flat(UiStyle.GAUGE_BACK))
+	column.add_child(gauge)
+	item.add_child(column)
+	_row.add_child(item)
+	var id: String = resource.get("id", "")
+	_items[id] = {"label": label, "gauge": gauge, "item": item}
+
+
+func _on_changes(_changes: Dictionary) -> void:
+	if _game == null:
+		return
+	var store: SnapshotStore = _game.store
+	for id: String in _items:
+		var item: Dictionary = _items[id]
+		_show_resource(id, item, store.stock(id), store.capacity(id))
+	var population: int = store.header.get("population", 0)
+	var capacity: int = store.header.get("population_capacity", 0)
+	_set_text(_population, tr("ui.hud.population") % [population, capacity])
+
+
+func _show_resource(id: String, item: Dictionary, stock: float, capacity: float) -> void:
+	var label: Label = item["label"]
+	var gauge: ProgressBar = item["gauge"]
+	var limited: bool = capacity >= 0.0
+	gauge.visible = limited
+	if limited:
+		_set_text(label, tr("ui.hud.stock_of") % [floori(stock), floori(capacity)])
+		gauge.max_value = maxf(capacity, 1.0)
+		gauge.value = stock
+	else:
+		_set_text(label, str(floori(stock)))
+	_set_alert(id, item, limited and stock <= 0.0)
+
+
+func _set_alert(id: String, item: Dictionary, alert: bool) -> void:
+	if alert == _blinks.has(id):
+		return
+	var label: Label = item["label"]
+	var node: Control = item["item"]
+	if alert:
+		label.add_theme_color_override("font_color", UiStyle.ALERT)
+		var tween: Tween = create_tween().set_loops()
+		tween.tween_property(node, "modulate:a", 0.35, BLINK_PERIOD)
+		tween.tween_property(node, "modulate:a", 1.0, BLINK_PERIOD)
+		_blinks[id] = tween
+	else:
+		label.add_theme_color_override("font_color", UiStyle.TEXT)
+		var tween: Tween = _blinks[id]
+		tween.kill()
+		_blinks.erase(id)
+		node.modulate.a = 1.0
+
+
+func _set_text(label: Label, text: String) -> void:
+	if label.text != text:
+		label.text = text
