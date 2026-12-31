@@ -7,10 +7,10 @@
 use crate::data::Registry;
 use crate::data::defs::{CraftKind, RecipeDef};
 use crate::events::SimEvent;
-use crate::ids::RoomId;
+use crate::ids::{ContentId, RoomId};
 use crate::state::GameState;
-use crate::systems::{TickContext, production};
-use crate::units::Ms;
+use crate::systems::{TickContext, inventory, production};
+use crate::units::{Milli, Ms};
 
 /// Advances every craft that is not ready by one step.
 pub(crate) fn tick(ctx: &mut TickContext<'_>) {
@@ -62,6 +62,30 @@ pub(crate) fn duration(
         recipe.base_time,
         crafting.aptitude_weight,
     )
+}
+
+/// Receives the plan of `recipe` (GAME_RULES § 10.6): learned if unknown, turned into
+/// `plan_duplicate_scrap` scrap otherwise. Does nothing for an unknown recipe.
+#[allow(dead_code)] // Plans come from loot and crates (phases 4 and 5).
+pub(crate) fn grant_plan(
+    state: &mut GameState,
+    registry: &Registry,
+    events: &mut Vec<SimEvent>,
+    recipe: &ContentId,
+) {
+    let Some(def) = registry.recipe(recipe) else {
+        return;
+    };
+    let recipe = def.id.clone();
+    if is_known(state, def) {
+        let rules = registry.rules().equipment.as_ref();
+        let amount = rules.map_or(Milli::ZERO, |rules| rules.plan_duplicate_scrap);
+        let scrap = inventory::add_scrap(state, registry, amount);
+        events.push(SimEvent::PlanDuplicated { recipe, scrap });
+    } else {
+        state.known_plans.insert(recipe.clone());
+        events.push(SimEvent::PlanLearned { recipe });
+    }
 }
 
 /// True if the plan of `recipe` is not needed or known.

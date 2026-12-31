@@ -444,3 +444,65 @@ fn a_loaded_game_keeps_its_craft() {
     let loaded = Simulation::from_save(registry, sim.to_save()).unwrap();
     assert_eq!(loaded.state(), sim.state());
 }
+
+fn grant(sim: &mut Simulation, recipe: &str) -> Vec<SimEvent> {
+    let recipe = id(&format!("test:{recipe}"));
+    sim.drain_events();
+    apply(sim, Command::TestGrantPlan { recipe });
+    sim.drain_events()
+}
+
+#[test]
+fn a_recipe_with_a_plan_starts_once_the_plan_is_known() {
+    let mut sim = sim();
+    apply(&mut sim, Command::UpgradeRoom { room: SHOP });
+    give(&mut sim, "wire");
+    give(&mut sim, "gear");
+    adjust(&mut sim, "cells", 1_000);
+    let recipe = id("test:blade");
+    assert_eq!(
+        start(&mut sim, "blade"),
+        Err(CommandError::PlanUnknown {
+            recipe: recipe.clone()
+        })
+    );
+    assert_eq!(
+        grant(&mut sim, "blade"),
+        [SimEvent::PlanLearned {
+            recipe: recipe.clone()
+        }]
+    );
+    assert_eq!(sim.state().known_plans().collect::<Vec<_>>(), [&recipe]);
+    start(&mut sim, "blade").unwrap();
+}
+
+#[test]
+fn a_plan_already_known_becomes_scrap() {
+    let mut sim = sim();
+    grant(&mut sim, "blade");
+    // plan_duplicate_scrap 15.
+    assert_eq!(
+        grant(&mut sim, "blade"),
+        [SimEvent::PlanDuplicated {
+            recipe: id("test:blade"),
+            scrap: units(15)
+        }]
+    );
+    // A recipe without plan is always known; the stock is capped at 200.
+    adjust(&mut sim, "scrap", 70);
+    assert_eq!(
+        grant(&mut sim, "coverall"),
+        [SimEvent::PlanDuplicated {
+            recipe: id("test:coverall"),
+            scrap: units(15)
+        }]
+    );
+    assert_eq!(sim.state().stock(&id("test:scrap")), units(200));
+    let recipe = id("test:nothing");
+    assert_eq!(
+        sim.apply(Command::TestGrantPlan {
+            recipe: recipe.clone()
+        }),
+        Err(CommandError::UnknownRecipe { recipe })
+    );
+}

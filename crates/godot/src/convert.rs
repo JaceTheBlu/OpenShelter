@@ -211,6 +211,7 @@ mod tests {
             Command::ScrapItem { .. } => "scrap_item",
             Command::StartCraft { .. } => "start_craft",
             Command::CancelCraft { .. } => "cancel_craft",
+            Command::TestGrantPlan { .. } => "test_grant_plan",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
             Command::TestStartIncident { .. } => "test_start_incident",
         }
@@ -264,6 +265,12 @@ mod tests {
     /// Commands of the equipment (phase 3) with their JSON form.
     fn equipment_command_cases() -> Vec<(Value, Command)> {
         vec![
+            (
+                json!({"type": "test_grant_plan", "recipe": "test:blade"}),
+                Command::TestGrantPlan {
+                    recipe: id("test:blade"),
+                },
+            ),
             (
                 json!({"type": "cancel_craft", "room": 9}),
                 Command::CancelCraft { room: RoomId(9) },
@@ -677,6 +684,19 @@ mod tests {
     fn equipment_event_cases() -> Vec<(SimEvent, Value)> {
         vec![
             (
+                SimEvent::PlanDuplicated {
+                    recipe: id("test:blade"),
+                    scrap: Milli::from_units(15),
+                },
+                json!({"type": "plan_duplicated", "recipe": "test:blade", "scrap": 15_000}),
+            ),
+            (
+                SimEvent::PlanLearned {
+                    recipe: id("test:blade"),
+                },
+                json!({"type": "plan_learned", "recipe": "test:blade"}),
+            ),
+            (
                 SimEvent::CraftCancelled {
                     room: RoomId(9),
                     recipe: id("test:blade"),
@@ -755,7 +775,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 43;
+    const EVENT_TYPES: usize = 45;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -801,6 +821,8 @@ mod tests {
             SimEvent::CraftReady { .. } => "craft_ready",
             SimEvent::CraftCollected { .. } => "craft_collected",
             SimEvent::CraftCancelled { .. } => "craft_cancelled",
+            SimEvent::PlanLearned { .. } => "plan_learned",
+            SimEvent::PlanDuplicated { .. } => "plan_duplicated",
             SimEvent::TestStockAdjusted { .. } => "test_stock_adjusted",
         }
     }

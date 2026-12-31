@@ -34,6 +34,8 @@ mod test_adjust_stock;
 #[cfg(any(test, feature = "test-support"))]
 mod test_give_item;
 #[cfg(any(test, feature = "test-support"))]
+mod test_grant_plan;
+#[cfg(any(test, feature = "test-support"))]
 mod test_start_incident;
 mod unequip_item;
 mod upgrade_room;
@@ -176,6 +178,12 @@ pub enum Command {
         /// Item type.
         def: ContentId,
     },
+    /// Test only: the shelter receives the plan of `recipe` (GAME_RULES § 10.6).
+    #[cfg(any(test, feature = "test-support"))]
+    TestGrantPlan {
+        /// Recipe.
+        recipe: ContentId,
+    },
     /// Test only: starts an incident of type `incident` in `room`, as a failed rush would.
     #[cfg(any(test, feature = "test-support"))]
     TestStartIncident {
@@ -239,6 +247,8 @@ pub(crate) fn validate(
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGiveItem { ref def } => test_give_item::validate(registry, def),
         #[cfg(any(test, feature = "test-support"))]
+        Command::TestGrantPlan { ref recipe } => test_grant_plan::validate(registry, recipe),
+        #[cfg(any(test, feature = "test-support"))]
         Command::TestStartIncident { room, ref incident } => {
             test_start_incident::validate(state, registry, room, incident)
         }
@@ -279,6 +289,8 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         }
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGiveItem { def } => test_give_item::execute(ctx, &def),
+        #[cfg(any(test, feature = "test-support"))]
+        Command::TestGrantPlan { recipe } => test_grant_plan::execute(ctx, &recipe),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestStartIncident { room, incident } => {
             test_start_incident::execute(ctx, room, &incident);

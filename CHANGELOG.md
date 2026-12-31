@@ -7,6 +7,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Ajouté
+- Plans (T3.06) : `grant_plan`, événements `PlanLearned` et `PlanDuplicated` (doublon converti en ferraille).
 - Ateliers (T3.05) : commandes `StartCraft`, `CancelCraft` et collecte d'un chantier, durée selon les résidents, chantiers hors ligne, rapport `crafts_ready`.
 - Recyclage (T3.04) : commande `ScrapItem`, ferraille plafonnée au stockage.
 - Équiper (T3.03) : commandes `EquipItem` et `UnequipItem`, bonus de tenue plafonné sur les aptitudes, dégâts des armes au combat.

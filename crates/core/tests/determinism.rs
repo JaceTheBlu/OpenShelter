@@ -347,6 +347,11 @@ fn equipment_scenario() -> Vec<TimedCommand> {
     commands.push((Ms::from_seconds(5), assign(5, Some(13))));
     commands.push((Ms::from_seconds(6), Command::StartCraft { room, recipe }));
     commands.push((Ms::from_seconds(2_000), Command::Collect { room }));
+    // The same plan twice: learned, then turned into scrap.
+    for _ in 0..2 {
+        let recipe = id("test:blade");
+        commands.push((Ms::from_seconds(2_100), Command::TestGrantPlan { recipe }));
+    }
     commands
 }
 

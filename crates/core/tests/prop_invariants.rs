@@ -57,6 +57,48 @@ const INCIDENT_TYPES: [&str; 4] = ["test:fire", "test:rats", "test:raiders", "te
 /// Any command of the player, on small coordinates and identifiers so that many of them
 /// are accepted.
 fn command() -> impl Strategy<Value = Command> {
+    prop_oneof![3 => shelter_command(), 2 => equipment_command()]
+}
+
+/// Commands of the equipment (phase 3).
+fn equipment_command() -> impl Strategy<Value = Command> {
+    let room = 1..40_u32;
+    prop_oneof![
+        (0..ITEM_TYPES.len()).prop_map(|item| Command::TestGiveItem {
+            def: id(ITEM_TYPES[item]),
+        }),
+        (1..12_u32, 1..60_u32).prop_map(|(resident, item)| Command::EquipItem {
+            resident: ResidentId(resident),
+            item: ItemId(item),
+        }),
+        (1..12_u32, any::<bool>()).prop_map(|(resident, weapon)| Command::UnequipItem {
+            resident: ResidentId(resident),
+            slot: if weapon {
+                EquipSlot::Weapon
+            } else {
+                EquipSlot::Outfit
+            },
+        }),
+        (1..60_u32).prop_map(|item| Command::ScrapItem { item: ItemId(item) }),
+        (room.clone(), 0..RECIPES.len()).prop_map(|(room, recipe)| Command::StartCraft {
+            room: RoomId(room),
+            recipe: id(RECIPES[recipe]),
+        }),
+        room.clone()
+            .prop_map(|room| Command::CancelCraft { room: RoomId(room) }),
+        (0..RECIPES.len()).prop_map(|recipe| Command::TestGrantPlan {
+            recipe: id(RECIPES[recipe]),
+        }),
+        // Scrap to pay for the crafts.
+        (0..50_i64).prop_map(|amount| Command::TestAdjustStock {
+            resource: id("test:scrap"),
+            amount: units(amount),
+        }),
+    ]
+}
+
+/// Commands of the shelter and of its residents (phases 1 and 2).
+fn shelter_command() -> impl Strategy<Value = Command> {
     let room = 1..40_u32;
     let resident = 1..12_u32;
     prop_oneof![
@@ -124,33 +166,6 @@ fn command() -> impl Strategy<Value = Command> {
                 room: RoomId(room),
                 incident: id(INCIDENT_TYPES[incident]),
             }
-        }),
-        (0..ITEM_TYPES.len()).prop_map(|item| Command::TestGiveItem {
-            def: id(ITEM_TYPES[item]),
-        }),
-        (1..12_u32, 1..60_u32).prop_map(|(resident, item)| Command::EquipItem {
-            resident: ResidentId(resident),
-            item: ItemId(item),
-        }),
-        (1..12_u32, any::<bool>()).prop_map(|(resident, weapon)| Command::UnequipItem {
-            resident: ResidentId(resident),
-            slot: if weapon {
-                EquipSlot::Weapon
-            } else {
-                EquipSlot::Outfit
-            },
-        }),
-        (1..60_u32).prop_map(|item| Command::ScrapItem { item: ItemId(item) }),
-        (room.clone(), 0..RECIPES.len()).prop_map(|(room, recipe)| Command::StartCraft {
-            room: RoomId(room),
-            recipe: id(RECIPES[recipe]),
-        }),
-        room.clone()
-            .prop_map(|room| Command::CancelCraft { room: RoomId(room) }),
-        // Scrap to pay for the crafts.
-        (0..50_i64).prop_map(|amount| Command::TestAdjustStock {
-            resource: id("test:scrap"),
-            amount: units(amount),
         }),
         // Currency only: the other stocks change by the rules alone.
         (0..2_000_i64).prop_map(|amount| Command::TestAdjustStock {

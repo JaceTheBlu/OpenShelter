@@ -311,6 +311,18 @@ pub enum SimEvent {
         /// Recipe.
         recipe: crate::ids::ContentId,
     },
+    /// The shelter learned the plan of `recipe` (GAME_RULES § 10.6).
+    PlanLearned {
+        /// Recipe.
+        recipe: crate::ids::ContentId,
+    },
+    /// A plan already known was turned into scrap (§ 10.6).
+    PlanDuplicated {
+        /// Recipe.
+        recipe: crate::ids::ContentId,
+        /// Scrap added to the stock (what did not fit is lost).
+        scrap: crate::units::Milli,
+    },
     /// A stock was changed by the test-only command `Command::TestAdjustStock`.
     #[cfg(any(test, feature = "test-support"))]
     TestStockAdjusted {
