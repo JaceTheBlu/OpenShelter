@@ -97,3 +97,9 @@ ui.fit.best,(best),(meilleure)
 ui.room.aptitude,Work: %s (%s),Aptitude : %s (%s)
 ui.residents.fit,Work,Poste
 ui.residents.legend,"Highlighted: the aptitude used by the room of the resident, in green when it is its best aptitude.","En évidence : l'aptitude utilisée par la salle du résident, en vert si c'est sa meilleure aptitude."
+ui.assign.choose,Choose the room of this resident:,Choisissez la salle de ce résident :
+ui.assign.room,%s (floor %d),%s (étage %d)
+ui.assign.places,%d/%d places,%d/%d places
+ui.assign.unassign,Unassign,Désaffecter
+ui.assign.no_room,No room has a free place.,Aucune salle n'a de place libre.
+ui.residents.hint,Select a resident to change its room.,Sélectionnez un résident pour changer sa salle.

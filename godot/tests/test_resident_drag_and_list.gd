@@ -105,6 +105,29 @@ func test_list_highlights_the_aptitude_of_the_room_and_sorts_by_work() -> void:
 	assert_eq(last, 3)
 
 
+func test_selecting_a_resident_in_the_list_reassigns_it() -> void:
+	_main.open_resident_list()
+	var list: ResidentList = _main.screens().find(ResidentList)
+	var dialog: AssignDialog = list.select_resident(3)
+	# The generator (vigor), then the entrance (no aptitude).
+	assert_eq(dialog.offered_rooms(), [9, 1])
+	var vigor: int = _main.ask("effective_aptitude", {"resident": 3, "aptitude": "test:vigor"})
+	assert_string_contains(dialog.room_text(9), "0/2")
+	assert_string_contains(dialog.room_text(9), "VIG %d" % vigor)
+	dialog.press(9)
+	_main._process(0.0)
+	var resident: Dictionary = _main.store.residents[3]
+	var room: int = resident.get("room")
+	assert_eq(room, 9)
+	assert_eq(_main.screens().top(), list)
+	dialog = list.select_resident(3)
+	assert_eq(dialog.offered_rooms(), [1])
+	dialog.press(-1)
+	_main._process(0.0)
+	resident = _main.store.residents[3]
+	assert_true(resident.get("room") == null)
+
+
 func _to_screen(camera: ShelterCamera, world: Vector2) -> Vector2:
 	return (world - camera.position) * camera.zoom + camera.get_viewport_rect().size / 2.0
 

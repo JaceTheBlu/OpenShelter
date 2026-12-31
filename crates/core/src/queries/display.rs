@@ -3,7 +3,7 @@
 //!
 //! Each one reuses the function of the rule it shows, so a rule stays in one place.
 
-use crate::commands::{build_elevator, build_room, collect};
+use crate::commands::{assign_resident, build_elevator, build_room, collect};
 use crate::data::Registry;
 use crate::data::defs::RoomCategory;
 use crate::ids::{ContentId, ResidentId, RoomId};
@@ -109,6 +109,58 @@ pub fn aptitude_fit(
         value,
         best,
     })
+}
+
+/// A room where a resident can be assigned now, as the list of the residents offers it
+/// (docs/ROADMAP.md T1.31).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AssignmentOption {
+    /// Room.
+    pub room: RoomId,
+    /// Fit of the resident for the room ([`aptitude_fit`]).
+    pub fit: AptitudeFit,
+    /// Residents in the room now.
+    pub residents: u32,
+    /// Capacity of the room (GAME_RULES § 3.3); an incident lets residents in beyond it
+    /// (§ 6.2).
+    pub capacity: u32,
+}
+
+/// Rooms where `AssignResident` of `resident` would be accepted now, but its own room: best
+/// fit first (highest effective value of the aptitude of the room, a room without aptitude
+/// last), then the best aptitude of the resident first, then by identifier. Empty for an
+/// unknown resident.
+#[must_use]
+pub fn assignment_options(
+    state: &GameState,
+    registry: &Registry,
+    resident: ResidentId,
+) -> Vec<AssignmentOption> {
+    let Some(person) = state.resident(resident) else {
+        return Vec::new();
+    };
+    let mut options: Vec<AssignmentOption> = state
+        .rooms
+        .values()
+        .filter(|room| Some(room.id) != person.room())
+        .filter(|room| assign_resident::validate(state, registry, resident, Some(room.id)).is_ok())
+        .filter_map(|room| {
+            Some(AssignmentOption {
+                room: room.id,
+                fit: aptitude_fit(state, registry, resident, room.id)?,
+                residents: u32::try_from(room.residents().len()).unwrap_or(u32::MAX),
+                capacity: crate::queries::room_capacity(state, registry, room.id)?,
+            })
+        })
+        .collect();
+    options.sort_by(|a, b| {
+        let value = |option: &AssignmentOption| option.fit.value.map_or(-1, i64::from);
+        value(b)
+            .cmp(&value(a))
+            .then(b.fit.best.cmp(&a.fit.best))
+            .then(a.room.cmp(&b.room))
+    });
+    options
 }
 
 /// True if the player can build rooms of type `def`: every type but the entrance, which is
@@ -334,6 +386,40 @@ mod tests {
         assert_eq!(
             aptitude_fit(sim.state(), sim.registry(), ResidentId(3), RoomId(99)),
             None
+        );
+    }
+
+    #[test]
+    fn assignment_options_list_the_rooms_with_a_place_best_fit_first() {
+        let mut sim = with_generator(); // room 9: vigor, 2 places
+        sim.apply(Command::BuildRoom {
+            def: id("test:kitchen"),
+            floor: 0,
+            column: 7,
+        })
+        .unwrap(); // room 10: dexterity, 2 places
+        set_aptitudes(&mut sim, &[("test:vigor", 2), ("test:dexterity", 5)]);
+        let options = assignment_options(sim.state(), sim.registry(), ResidentId(3));
+        let rooms: Vec<_> = options.iter().map(|option| option.room).collect();
+        // Kitchen (dexterity 5), generator (vigor 2), then the entrance (no aptitude).
+        assert_eq!(rooms, [RoomId(10), RoomId(9), RoomId(1)]);
+        assert_eq!(options[0].fit.value, Some(5));
+        assert!(options[0].fit.best);
+        assert_eq!((options[0].residents, options[0].capacity), (0, 2));
+        // In the kitchen, it is not offered the kitchen any more.
+        assign(&mut sim, 3, 10);
+        let options = assignment_options(sim.state(), sim.registry(), ResidentId(3));
+        let rooms: Vec<_> = options.iter().map(|option| option.room).collect();
+        assert_eq!(rooms, [RoomId(9), RoomId(1)]);
+        // A full room is not offered.
+        assign(&mut sim, 4, 9);
+        assign(&mut sim, 5, 9);
+        let options = assignment_options(sim.state(), sim.registry(), ResidentId(3));
+        let rooms: Vec<_> = options.iter().map(|option| option.room).collect();
+        assert_eq!(rooms, [RoomId(1)]);
+        assert_eq!(
+            assignment_options(sim.state(), sim.registry(), ResidentId(99)),
+            []
         );
     }
 

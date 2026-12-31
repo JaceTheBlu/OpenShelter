@@ -12,7 +12,7 @@ use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::state::GameState;
 use crate::systems::TickContext;
 
-mod assign_resident;
+pub(crate) mod assign_resident;
 pub(crate) mod build_elevator;
 pub(crate) mod build_room;
 pub(crate) mod collect;

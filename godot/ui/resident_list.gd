@@ -5,6 +5,7 @@ extends PanelContainer
 ## reverse order). The aptitude used by the room of a resident is highlighted in its row, green
 ## when it is its best aptitude (`aptitude_fit` of the bridge). The values are those of the last
 ## snapshots (`SnapshotStore`); the list is rebuilt when residents change while it is open.
+## Selecting a resident opens the choice of its room (`AssignDialog`, T1.31).
 
 const COLUMN_NAME: int = 0
 const COLUMN_LEVEL: int = 1
@@ -53,11 +54,15 @@ func _init() -> void:
 	_tree.add_theme_font_size_override("title_button_font_size", UiStyle.FONT_SIZE)
 	_tree.add_theme_constant_override("v_separation", 12)
 	_tree.column_title_clicked.connect(_on_column_title_clicked)
+	_tree.item_selected.connect(_on_item_selected)
 	column.add_child(_tree)
 	var legend: Label = UiStyle.label("ui.residents.legend")
 	legend.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(legend)
+	var hint: Label = UiStyle.label("ui.residents.hint")
+	hint.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	column.add_child(hint)
 	add_child(column)
 
 
@@ -259,6 +264,22 @@ func _room_name(room: Variant) -> String:
 	var detail: Dictionary = _game.store.rooms.get(room, {})
 	var def_id: String = detail.get("def", "")
 	return _game.content.display_name(_game.content.room_def(def_id))
+
+
+## Opens the choice of the room of resident `id` (`AssignDialog`).
+func select_resident(id: int) -> AssignDialog:
+	var dialog: AssignDialog = AssignDialog.new()
+	dialog.show_for(_game, _screens, id)
+	return dialog
+
+
+func _on_item_selected() -> void:
+	var item: TreeItem = _tree.get_selected()
+	if item == null:
+		return
+	var id: int = item.get_metadata(COLUMN_NAME)
+	_tree.deselect_all()
+	select_resident(id)
 
 
 func _on_column_title_clicked(column: int, _mouse_button: int) -> void:

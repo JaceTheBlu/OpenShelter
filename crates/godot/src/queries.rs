@@ -18,7 +18,7 @@ use crate::session::BridgeError;
 use crate::snapshot::{optional, optional_units};
 
 /// Names of the queries, in the order of docs/ARCHITECTURE.md § 6.
-pub const QUERY_NAMES: [&str; 25] = [
+pub const QUERY_NAMES: [&str; 26] = [
     "build_cost",
     "is_room_unlocked",
     "elevator_cost",
@@ -44,6 +44,7 @@ pub const QUERY_NAMES: [&str; 25] = [
     "cycle_preview",
     "texts",
     "aptitude_fit",
+    "assignment_options",
 ];
 
 /// Runs the query `name` with `args` (a JSON object). `state` is `None` when no game is
@@ -146,6 +147,24 @@ fn game_query(
             Ok(build_options_to_json(queries::elevator_build_options(
                 state, registry,
             )))
+        }
+        "assignment_options" => {
+            expect(args, &["resident"])?;
+            let resident = ResidentId(int_arg(args, "resident")?);
+            let options = queries::assignment_options(state, registry, resident);
+            Ok(options
+                .iter()
+                .map(|option| {
+                    let mut entry = Map::new();
+                    entry.insert("room".to_owned(), Value::from(option.room.0));
+                    if let Value::Object(fit) = aptitude_fit_to_json(&option.fit) {
+                        entry.extend(fit);
+                    }
+                    entry.insert("residents".to_owned(), Value::from(option.residents));
+                    entry.insert("capacity".to_owned(), Value::from(option.capacity));
+                    Value::Object(entry)
+                })
+                .collect())
         }
         "resident_max_health" => {
             expect(args, &["resident"])?;
@@ -528,6 +547,26 @@ mod tests {
     }
 
     #[test]
+    fn assignment_options_query() {
+        let sim = with_generator();
+        let options = ask(&sim, "assignment_options", &json!({"resident": 3}));
+        let rooms: Vec<_> = options
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|option| option["room"].clone())
+            .collect();
+        // The generator (vigor), then the entrance (no aptitude).
+        assert_eq!(rooms, [json!(9), json!(1)]);
+        assert_eq!(options[0]["aptitude"], json!("test:vigor"));
+        assert_eq!(options[0]["residents"], json!(0));
+        assert_eq!(options[0]["capacity"], json!(2));
+        assert!(options[0]["best"].is_boolean());
+        let none = ask(&sim, "assignment_options", &json!({"resident": 99}));
+        assert_eq!(none, json!([]));
+    }
+
+    #[test]
     fn every_listed_query_answers() {
         let sim = with_generator();
         for name in QUERY_NAMES {
@@ -543,7 +582,7 @@ mod tests {
                 "storage_capacity" => json!({"resource": "test:food"}),
                 "text" => json!({"language": "en", "key": "resource.food.name"}),
                 "texts" => json!({"language": "en"}),
-                "resident_max_health" => json!({"resident": 3}),
+                "resident_max_health" | "assignment_options" => json!({"resident": 3}),
                 "cycle_preview" | "aptitude_fit" => json!({"room": 9, "resident": 3}),
                 _ => json!({"room": 9}),
             };
