@@ -1,0 +1,41 @@
+{
+  "id": "plans_legendary",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "ember_rifle"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "gambler_vest"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "greenery"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "iron_verdict"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "pioneer_coat"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "scholar_robe"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "storm_lance"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "round_seconds": 60,
+  "combat_aptitude": "vigor",
+  "combat_max_seconds": 120,
+  "rad_per_round": 0.8,
+  "rad_aptitude": "stamina",
+  "rad_aptitude_weight": 8,
+  "find_aptitude": "acuity",
+  "find_aptitude_weight": 4,
+  "cells": [
+    1,
+    4
+  ],
+  "cells_aptitude": "fortune",
+  "cells_aptitude_weight": 5,
+  "encounter_weights": {
+    "quiet": 45,
+    "combat": 25,
+    "find": 22,
+    "event": 8
+  },
+  "find_tables": [
+    {
+      "min_hours": 0,
+      "table": "explore_early"
+    },
+    {
+      "min_hours": 4,
+      "table": "explore_mid"
+    },
+    {
+      "min_hours": 12,
+      "table": "explore_late"
+    }
+  ],
+  "enemies": [
+    {
+      "enemy": "feral_dog",
+      "weight": 30,
+      "min_hours": 0
+    },
+    {
+      "enemy": "scavenger",
+      "weight": 25,
+      "min_hours": 0
+    },
+    {
+      "enemy": "burrower",
+      "weight": 20,
+      "min_hours": 2
+    },
+    {
+      "enemy": "rust_crawler",
+      "weight": 15,
+      "min_hours": 4
+    },
+    {
+      "enemy": "marauder",
+      "weight": 10,
+      "min_hours": 8
+    },
+    {
+      "enemy": "ash_stalker",
+      "weight": 6,
+      "min_hours": 14
+    },
+    {
+      "enemy": "warlord",
+      "weight": 3,
+      "min_hours": 24
+    }
+  ],
+  "events": [
+    {
+      "id": "abandoned_cache",
+      "weight": 30,
+      "min_hours": 0,
+      "effects": [
+        {
+          "type": "resources",
+          "resources": {
+            "cells": [
+              10,
+              30
+            ]
+          }
+        }
+      ],
+      "journal": [
+        "journal.event.abandoned_cache.1",
+        "journal.event.abandoned_cache.2",
+        "journal.event.abandoned_cache.3"
+      ]
+    },
+    {
+      "id": "rad_storm",
+      "weight": 20,
+      "min_hours": 1,
+      "effects": [
+        {
+          "type": "radiation",
+          "amount": 5
+        }
+      ],
+      "journal": [
+        "journal.event.rad_storm.1",
+        "journal.event.rad_storm.2",
+        "journal.event.rad_storm.3"
+      ]
+    },
+    {
+      "id": "friendly_trader",
+      "weight": 20,
+      "min_hours": 0,
+      "effects": [
+        {
+          "type": "xp",
+          "amount": 20
+        }
+      ],
+      "journal": [
+        "journal.event.friendly_trader.1",
+        "journal.event.friendly_trader.2",
+        "journal.event.friendly_trader.3"
+      ]
+    },
+    {
+      "id": "old_clinic",
+      "weight": 15,
+      "min_hours": 2,
+      "effects": [
+        {
+          "type": "heal",
+          "amount": 15
+        }
+      ],
+      "journal": [
+        "journal.event.old_clinic.1",
+        "journal.event.old_clinic.2",
+        "journal.event.old_clinic.3"
+      ]
+    },
+    {
+      "id": "collapsed_tunnel",
+      "weight": 15,
+      "min_hours": 3,
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 8
+        }
+      ],
+      "journal": [
+        "journal.event.collapsed_tunnel.1",
+        "journal.event.collapsed_tunnel.2",
+        "journal.event.collapsed_tunnel.3"
+      ]
+    }
+  ]
+}

@@ -393,3 +393,21 @@ Format :
 - Options envisagées : (a) seul un chantier qui avance peut être accéléré ; (b) un chantier en pause utilise sa dernière durée connue.
 - Réponse : (a). `unknown_target` : pas d'expédition pour ce résident, équipe ou salle inexistante. `nothing_to_accelerate` : la cible existe sans échéance en cours (explorateur encore dehors, combat, dialogue, salle sans chantier qui avance, échéance déjà atteinte). Un chantier accéléré émet aussitôt `CraftReady`.
 - Reporté dans : `GAME_RULES.md` § 11.9.
+
+## Q-128 — Tables de butin du pack `base`
+
+- Statut : open
+- Posée par : T4.11 (2026-12-31)
+- Contexte : `DATA_FORMAT.md` § 14.7 annonçait 8 tables, `GAME_RULES.md` § 11.12 en décrit 7, et ne donne aucune table de butin aux ennemis.
+- Options envisagées : (a) les 7 tables décrites et `loot: null` pour les ennemis ; (b) une huitième table pour le butin des ennemis, au contenu inventé.
+- Réponse : (a). « Plan de chaque recette de ce rang » compte aussi les thèmes à plan (rang du thème).
+- Reporté dans : `DATA_FORMAT.md` § 14.7.
+
+## Q-129 — Options des dialogues du pack `base`
+
+- Statut : open
+- Posée par : T4.11 (2026-12-31)
+- Contexte : § 11.12 ne donne que le test de chaque dialogue, pas l'option par défaut (prise hors ligne et à l'échéance).
+- Options envisagées : (a) « Signal perdu » : parler (charme 8) ou forcer (défaut) ; « Dépôt scellé » : étudier les registres (savoir 9) ou passer (défaut) ; « Vannes » : une seule option, peser sur le volant (vigueur 10), par défaut, car une option gratuite rendrait le test inutile ; (b) une seconde option sans effet aux vannes.
+- Réponse : (a).
+- Reporté dans : `packs/base/quests/`.

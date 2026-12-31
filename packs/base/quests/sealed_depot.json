@@ -1,0 +1,75 @@
+{
+  "id": "sealed_depot",
+  "name_key": "quest.sealed_depot.name",
+  "description_key": "quest.sealed_depot.description",
+  "location": "sealed_depot",
+  "team_size": 3,
+  "requires": {
+    "population": 25,
+    "office_level": 2,
+    "quests": [
+      "lost_signal"
+    ]
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "text_key": "quest.sealed_depot.dialogue.text",
+        "options": [
+          {
+            "text_key": "quest.sealed_depot.dialogue.study",
+            "check": {
+              "aptitude": "knowledge",
+              "difficulty": 9
+            },
+            "success": [
+              {
+                "type": "loot",
+                "table": "explore_mid"
+              }
+            ]
+          },
+          {
+            "text_key": "quest.sealed_depot.dialogue.leave",
+            "default": true
+          }
+        ]
+      }
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 900
+    },
+    "xp": 250,
+    "items": [
+      "padded_jacket"
+    ],
+    "loot": "explore_mid"
+  }
+}

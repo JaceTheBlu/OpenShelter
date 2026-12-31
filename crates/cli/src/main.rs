@@ -63,6 +63,9 @@ enum Command {
         /// Packs directory.
         #[arg(long, default_value = DEFAULT_PACKS_DIR)]
         packs: PathBuf,
+        /// Residents sent exploring at the start, the first ones by identifier.
+        #[arg(long, default_value_t = 0)]
+        explorers: u32,
     },
     /// Loads a packs directory and lists every problem (`docs/DATA_FORMAT.md`). Fails on error.
     Validate {
@@ -76,7 +79,12 @@ fn main() -> Result<ExitCode> {
         Command::Forbidden { root, terms } => run_forbidden(&root, terms),
         Command::Schema { dir, check } => run_schema(&dir, check),
         Command::Validate { dir } => Ok(validate::run(&dir)),
-        Command::Simulate { hours, seed, packs } => simulate::run(&packs, hours, seed),
+        Command::Simulate {
+            hours,
+            seed,
+            packs,
+            explorers,
+        } => simulate::run(&packs, hours, seed, explorers),
     }
 }
 

@@ -1,0 +1,67 @@
+{
+  "id": "explore_mid",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 30,
+      "type": "nothing"
+    },
+    {
+      "weight": 25,
+      "type": "table",
+      "table": "junk_common"
+    },
+    {
+      "weight": 10,
+      "type": "table",
+      "table": "junk_rare"
+    },
+    {
+      "weight": 8,
+      "type": "item_rarity",
+      "kind": "weapon",
+      "rarity": "common"
+    },
+    {
+      "weight": 4,
+      "type": "item_rarity",
+      "kind": "weapon",
+      "rarity": "rare"
+    },
+    {
+      "weight": 6,
+      "type": "item_rarity",
+      "kind": "outfit",
+      "rarity": "common"
+    },
+    {
+      "weight": 3,
+      "type": "item_rarity",
+      "kind": "outfit",
+      "rarity": "rare"
+    },
+    {
+      "weight": 2,
+      "type": "table",
+      "table": "plans_rare"
+    },
+    {
+      "weight": 6,
+      "type": "resource",
+      "resource": "medkit",
+      "amount": [
+        1,
+        1
+      ]
+    },
+    {
+      "weight": 6,
+      "type": "resource",
+      "resource": "antirad",
+      "amount": [
+        1,
+        1
+      ]
+    }
+  ]
+}

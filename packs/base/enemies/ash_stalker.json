@@ -1,0 +1,13 @@
+{
+  "id": "ash_stalker",
+  "name_key": "enemy.ash_stalker.name",
+  "health": 90,
+  "damage": [
+    6,
+    10
+  ],
+  "attack_interval_seconds": 1.8,
+  "xp_reward": 55,
+  "loot": null,
+  "sprite": "assets/enemies/ash_stalker.png"
+}

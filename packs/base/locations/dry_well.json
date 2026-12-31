@@ -1,0 +1,10 @@
+{
+  "id": "dry_well",
+  "name_key": "location.dry_well.name",
+  "map": [
+    20,
+    70
+  ],
+  "travel_seconds": 900,
+  "icon": "assets/map/dry_well.png"
+}

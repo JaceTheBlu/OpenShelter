@@ -1,0 +1,10 @@
+{
+  "id": "dam",
+  "name_key": "location.dam.name",
+  "map": [
+    85,
+    20
+  ],
+  "travel_seconds": 3600,
+  "icon": "assets/map/dam.png"
+}

@@ -1,0 +1,81 @@
+{
+  "id": "lost_signal",
+  "name_key": "quest.lost_signal.name",
+  "description_key": "quest.lost_signal.description",
+  "location": "radio_mast",
+  "team_size": 2,
+  "recommended_level": 5,
+  "requires": {
+    "quests": [
+      "first_steps"
+    ]
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "scavenger",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "text_key": "quest.lost_signal.dialogue.text",
+        "options": [
+          {
+            "text_key": "quest.lost_signal.dialogue.talk",
+            "check": {
+              "aptitude": "charm",
+              "difficulty": 8
+            },
+            "success": [
+              {
+                "type": "skip_combat"
+              }
+            ],
+            "failure": [
+              {
+                "type": "add_enemies",
+                "enemies": [
+                  {
+                    "enemy": "burrower",
+                    "count": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "text_key": "quest.lost_signal.dialogue.fight",
+            "default": true
+          }
+        ]
+      },
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 400
+    },
+    "xp": 120,
+    "plans": [
+      "revolver"
+    ]
+  }
+}

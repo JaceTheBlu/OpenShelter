@@ -1,0 +1,13 @@
+{
+  "id": "burrower",
+  "name_key": "enemy.burrower.name",
+  "health": 30,
+  "damage": [
+    2,
+    5
+  ],
+  "attack_interval_seconds": 1.8,
+  "xp_reward": 18,
+  "loot": null,
+  "sprite": "assets/enemies/burrower.png"
+}

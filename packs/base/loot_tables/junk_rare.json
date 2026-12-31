@@ -1,0 +1,16 @@
+{
+  "id": "junk_rare",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 1,
+      "type": "item",
+      "item": "circuit_board"
+    },
+    {
+      "weight": 1,
+      "type": "item",
+      "item": "gear"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "supply_run",
+  "name_key": "quest.supply_run.name",
+  "description_key": "quest.supply_run.description",
+  "location": "dry_well",
+  "team_size": 2,
+  "repeat_after_hours": 8,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "scavenger",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "feral_dog",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 200
+    },
+    "xp": 60,
+    "loot": "explore_early"
+  }
+}

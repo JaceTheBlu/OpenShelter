@@ -2,7 +2,7 @@
 """Original drawings of the `base` pack, used by `tools/make_placeholders.py`.
 
 A small software rasterizer (polygons, supersampled for smooth edges) and the drawings: resource
-and item icons, incident badges, room interiors and room themes. An image whose name has no drawing here keeps the
+and item icons, incident badges, enemies, map locations, room interiors and room themes. An image whose name has no drawing here keeps the
 labelled rectangle of `make_placeholders.py`. Standard library only; the output is reproducible.
 The images are CC0 (see CREDITS.md).
 """
@@ -495,8 +495,146 @@ ITEMS = (
     copper_wire, screws, adhesive_tape, glass_jar, fabric_roll, spring, gear, circuit_board,
 )
 
+# Accelerator icon, enemies and map locations of the outside (64 × 64).
+
+
+def accelerator(c):
+    c.circle(32, 32, 28, DARK)
+    c.circle(32, 32, 25, (112, 190, 214))
+    c.circle(32, 32, 20, (232, 232, 226))
+    c.polygon([(34, 10), (18, 36), (30, 36), (26, 54), (46, 26), (34, 26), (40, 10)], YELLOW)
+    c.line(32, 4, 32, 9, 5, DARK)
+
+
+def feral_dog(c):
+    fur, ink = (150, 108, 70), (48, 34, 26)
+    c.rect(14, 28, 34, 18, ink, radius=8)
+    c.rect(16, 30, 30, 14, fur, radius=6)
+    for x in (18, 26, 36, 42):
+        c.line(x, 44, x - 2, 60, 5, ink)
+    c.polygon([(40, 18), (50, 22), (62, 34), (52, 40), (40, 36)], fur)
+    c.polygon([(42, 20), (42, 8), (50, 20)], ink)
+    c.circle(50, 28, 2, (255, 214, 80))
+    c.line(14, 32, 4, 18, 4, ink)
+
+
+def hooded(c, coat, lens):
+    c.polygon([(10, 62), (18, 38), (46, 38), (54, 62)], shade(coat, 0.7))
+    c.circle(32, 26, 18, coat)
+    c.circle(32, 30, 12, DARK)
+    for x in (27, 37):
+        c.circle(x, 28, 3, lens)
+
+
+def scavenger(c):
+    hooded(c, (132, 116, 78), (210, 224, 160))
+    c.rect(44, 40, 14, 18, (96, 70, 46), radius=3)
+
+
+def burrower(c):
+    skin, ink = (170, 120, 110), (60, 40, 38)
+    c.ellipse(32, 54, 28, 8, (92, 70, 50))
+    c.ellipse(32, 36, 20, 22, ink)
+    c.ellipse(32, 36, 17, 19, skin)
+    for x in (24, 40):
+        c.circle(x, 28, 3, DARK)
+    c.circle(32, 40, 8, ink)
+    for x in (28, 36):
+        c.polygon([(x - 3, 34), (x + 3, 34), (x, 43)], (236, 230, 210))
+    for x in (8, 56):
+        c.polygon([(x - 6, 50), (x, 36), (x + 6, 50)], (222, 214, 190))
+
+
+def rust_crawler(c):
+    rust, ink = (176, 92, 48), (60, 30, 20)
+    for x, dx in ((16, -12), (26, -6), (38, 6), (48, 12)):
+        c.line(x, 36, x + dx, 56, 4, ink)
+    c.ellipse(32, 34, 26, 16, ink)
+    c.ellipse(32, 34, 23, 13, rust)
+    for x in (22, 32, 42):
+        c.line(x, 23, x, 45, 2, shade(rust, 0.7))
+    for x in (8, 56):
+        c.line(x, 30, x + (6 if x < 32 else -6), 14, 4, ink)
+    for x in (27, 37):
+        c.circle(x, 42, 3, (255, 214, 80))
+
+
+def marauder(c):
+    hooded(c, (146, 58, 44), (255, 214, 80))
+    c.line(52, 6, 52, 60, 4, STEEL)
+    c.polygon([(46, 4), (60, 10), (52, 18)], STEEL)
+
+
+def ash_stalker(c):
+    hooded(c, (104, 108, 116), (120, 236, 255))
+    for x, y in ((10, 16), (54, 12), (8, 34), (58, 30), (18, 6)):
+        c.circle(x, y, 3, (150, 154, 162))
+
+
+def warlord(c):
+    hooded(c, (70, 44, 80), (255, 80, 60))
+    c.polygon([(16, 16), (18, 2), (26, 10), (32, 0), (38, 10), (46, 2), (48, 16)], BRASS)
+    for x in (8, 46):
+        c.rect(x, 40, 12, 8, METAL, radius=3)
+
+
+def ground(c, color):
+    c.circle(32, 32, 30, DARK)
+    c.circle(32, 32, 27, color)
+
+
+def dry_well(c):
+    ground(c, (150, 126, 84))
+    c.rect(18, 34, 28, 18, (112, 108, 100), radius=3)
+    c.ellipse(32, 35, 14, 5, DARK)
+    for x in (20, 41):
+        c.rect(x, 16, 4, 18, WOOD)
+    c.polygon([(14, 20), (32, 8), (50, 20)], (146, 58, 44))
+
+
+def radio_mast(c):
+    ground(c, (86, 116, 140))
+    c.line(32, 12, 20, 54, 4, DARK)
+    c.line(32, 12, 44, 54, 4, DARK)
+    for y in (26, 38, 48):
+        c.line(24, y, 40, y, 3, DARK)
+    c.circle(32, 12, 5, (255, 90, 70))
+
+
+def sealed_depot(c):
+    ground(c, (110, 120, 96))
+    c.polygon([(12, 30), (32, 16), (52, 30)], METAL_DARK)
+    c.rect(14, 30, 36, 22, METAL)
+    c.rect(24, 36, 16, 16, DARK)
+    c.line(22, 38, 42, 50, 4, YELLOW)
+
+
+def rail_yard(c):
+    ground(c, (128, 108, 96))
+    c.rect(14, 20, 36, 24, (146, 78, 44), radius=3)
+    for x in (22, 32, 42):
+        c.line(x, 22, x, 42, 2, (90, 46, 28))
+    for x in (22, 42):
+        c.circle(x, 47, 6, DARK)
+    c.rect(6, 53, 52, 3, STEEL)
+
+
+def dam(c):
+    ground(c, (72, 120, 92))
+    c.rect(10, 14, 44, 14, (80, 160, 210))
+    c.polygon([(8, 28), (56, 28), (50, 52), (14, 52)], (170, 170, 164))
+    for x in (20, 32, 44):
+        c.rect(x - 3, 34, 6, 18, (80, 160, 210))
+
+
+OUTSIDE = (
+    feral_dog, scavenger, burrower, rust_crawler, marauder, ash_stalker, warlord, dry_well,
+    radio_mast, sealed_depot, rail_yard, dam,
+)
+
 ICONS = {
-    **{draw.__name__: draw for draw in ITEMS},
+    **{draw.__name__: draw for draw in ITEMS + OUTSIDE},
+    "icon_accelerator": accelerator,
     "icon_scrap": scrap,
     "icon_medkit": medkit,
     "icon_antirad": antirad,
@@ -975,8 +1113,30 @@ THEMES = {
 }
 
 
+def warden_office(c, x, level):
+    wood, edge = (150, 98, 58), (100, 64, 40)
+    c.rect(x + 18, 26, 70, 40, edge, radius=3)
+    c.rect(x + 22, 30, 62, 32, (206, 196, 158))
+    for a, b, d, e in ((28, 54, 42, 38), (42, 38, 60, 48), (60, 48, 76, 34)):
+        c.line(x + a, b, x + d, e, 2, (146, 58, 44))
+    for px, py in ((28, 54), (60, 48), (76, 34)):
+        c.circle(x + px, py, 3, (190, 40, 40))
+    c.rect(x + 58, 88, 88, 7, wood)
+    for left in (62, 136):
+        c.rect(x + left, 95, 6, 19, edge)
+    c.rect(x + 70, 74, 30, 14, METAL_DARK, radius=3)
+    c.circle(x + 78, 81, 4, TRIMS[level - 1])
+    c.line(x + 96, 74, x + 108, 56, 2, METAL)
+    c.rect(x + 112, 84, 24, 4, (232, 232, 226))
+    c.rect(x + 156, 56, 24, 58, METAL, radius=2)
+    for y in range(60, 60 + level * 16, 16):
+        c.rect(x + 159, y, 18, 12, METAL_DARK)
+        c.rect(x + 164, y + 4, 8, 2, STEEL)
+
+
 # Back wall colour and furniture of each room of the `base` pack.
 ROOMS = {
+    "warden_office": ((86, 82, 100), warden_office),
     "generator": ((86, 72, 66), generator),
     "water_plant": ((56, 80, 100), water_plant),
     "kitchen": ((104, 90, 70), kitchen),

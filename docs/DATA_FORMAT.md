@@ -905,7 +905,7 @@ Autres contraintes : salle `max_count` ≥ 1 ; `return_ratio`, `auto_heal_thresh
 
 ### 14.7 Pack `base`
 
-`files` : `enemies`, `loot_tables`, `exploration`, `journal`, `locations`, `quests` ; 7 ennemis, 8 tables, 5 événements, 5 lieux, 6 quêtes, le bureau, la ressource `accelerator`, objets de `rules` (`GAME_RULES.md` § 11.12) ; textes `fr` et `en` (au moins 3 variantes originales par genre de journal et par événement) ; placeholders `assets/enemies/`, `assets/map/`.
+`files` : `enemies`, `loot_tables`, `exploration`, `journal`, `locations`, `quests` ; 7 ennemis, 7 tables, 5 événements, 5 lieux, 6 quêtes, le bureau, la ressource `accelerator`, objets de `rules` (`GAME_RULES.md` § 11.12) ; textes `fr` et `en` (au moins 3 variantes originales par genre de journal et par événement) ; placeholders `assets/enemies/`, `assets/map/`.
 
 ## 15. Phase 5 — animaux, robots, caisses, objectifs, modes, saisons
 

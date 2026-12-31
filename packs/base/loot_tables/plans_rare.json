@@ -1,0 +1,51 @@
+{
+  "id": "plans_rare",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "athletic_wear"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "carbine"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "formal_suit"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "hunting_bow"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "neon"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "padded_jacket"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "revolver"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "scout_cloak"
+    },
+    {
+      "weight": 1,
+      "type": "plan",
+      "recipe": "shotgun"
+    }
+  ]
+}

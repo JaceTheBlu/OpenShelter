@@ -1,0 +1,81 @@
+{
+  "id": "explore_late",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 20,
+      "type": "nothing"
+    },
+    {
+      "weight": 18,
+      "type": "table",
+      "table": "junk_common"
+    },
+    {
+      "weight": 15,
+      "type": "table",
+      "table": "junk_rare"
+    },
+    {
+      "weight": 10,
+      "type": "item_rarity",
+      "kind": "weapon",
+      "rarity": "rare"
+    },
+    {
+      "weight": 8,
+      "type": "item_rarity",
+      "kind": "outfit",
+      "rarity": "rare"
+    },
+    {
+      "weight": 2,
+      "type": "item_rarity",
+      "kind": "weapon",
+      "rarity": "legendary"
+    },
+    {
+      "weight": 2,
+      "type": "item_rarity",
+      "kind": "outfit",
+      "rarity": "legendary"
+    },
+    {
+      "weight": 4,
+      "type": "table",
+      "table": "plans_rare"
+    },
+    {
+      "weight": 1,
+      "type": "table",
+      "table": "plans_legendary"
+    },
+    {
+      "weight": 8,
+      "type": "resource",
+      "resource": "medkit",
+      "amount": [
+        1,
+        1
+      ]
+    },
+    {
+      "weight": 8,
+      "type": "resource",
+      "resource": "antirad",
+      "amount": [
+        1,
+        1
+      ]
+    },
+    {
+      "weight": 4,
+      "type": "resource",
+      "resource": "accelerator",
+      "amount": [
+        1,
+        1
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "feral_dog",
+  "name_key": "enemy.feral_dog.name",
+  "health": 12,
+  "damage": [
+    1,
+    3
+  ],
+  "attack_interval_seconds": 1.6,
+  "xp_reward": 8,
+  "loot": null,
+  "sprite": "assets/enemies/feral_dog.png"
+}

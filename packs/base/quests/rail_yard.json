@@ -1,0 +1,55 @@
+{
+  "id": "rail_yard",
+  "name_key": "quest.rail_yard.name",
+  "description_key": "quest.rail_yard.description",
+  "location": "rail_yard",
+  "team_size": 3,
+  "requires": {
+    "population": 30,
+    "office_level": 2
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 1200
+    },
+    "xp": 300,
+    "plans": [
+      "carbine"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "sealed_depot",
+  "name_key": "location.sealed_depot.name",
+  "map": [
+    70,
+    60
+  ],
+  "travel_seconds": 2100,
+  "icon": "assets/map/sealed_depot.png"
+}

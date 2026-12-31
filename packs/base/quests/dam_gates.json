@@ -1,0 +1,85 @@
+{
+  "id": "dam_gates",
+  "name_key": "quest.dam_gates.name",
+  "description_key": "quest.dam_gates.description",
+  "location": "dam",
+  "team_size": 3,
+  "requires": {
+    "population": 40,
+    "office_level": 3,
+    "quests": [
+      "sealed_depot",
+      "rail_yard"
+    ]
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "text_key": "quest.dam_gates.dialogue.text",
+        "options": [
+          {
+            "text_key": "quest.dam_gates.dialogue.force",
+            "default": true,
+            "check": {
+              "aptitude": "vigor",
+              "difficulty": 10
+            },
+            "failure": [
+              {
+                "type": "damage",
+                "amount": 10
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "warlord",
+          "count": 1
+        },
+        {
+          "enemy": "marauder",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 3000,
+      "accelerator": 3
+    },
+    "xp": 800,
+    "plans": [
+      "storm_lance"
+    ]
+  }
+}

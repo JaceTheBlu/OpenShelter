@@ -1,0 +1,13 @@
+{
+  "id": "warlord",
+  "name_key": "enemy.warlord.name",
+  "health": 150,
+  "damage": [
+    8,
+    14
+  ],
+  "attack_interval_seconds": 2.4,
+  "xp_reward": 90,
+  "loot": null,
+  "sprite": "assets/enemies/warlord.png"
+}

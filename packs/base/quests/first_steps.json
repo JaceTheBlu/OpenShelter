@@ -1,0 +1,36 @@
+{
+  "id": "first_steps",
+  "name_key": "quest.first_steps.name",
+  "description_key": "quest.first_steps.description",
+  "location": "dry_well",
+  "team_size": 1,
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "feral_dog",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "scavenger",
+          "count": 1
+        }
+      ],
+      "loot": "explore_early"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 150
+    },
+    "xp": 50,
+    "items": [
+      "hiking_gear"
+    ]
+  }
+}

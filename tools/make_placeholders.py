@@ -5,7 +5,7 @@ else solid rectangles labelled with their name.
 Usage: python3 tools/make_placeholders.py [pack_dir]   (default: packs/base)
 
 The list of images comes from the pack data itself: room sprites (`sprites`, one width per
-entry), resource, aptitude and item icons (`icon`), theme sprites and incident effects (`effect`). Only the
+entry), resource, aptitude, item and location icons (`icon`), enemy sprites (`sprite`), theme sprites and incident effects (`effect`). Only the
 Python standard library is used (zlib + struct), and the output is byte-for-byte
 reproducible. The images are CC0 (see CREDITS.md). Sizes are provisional, until the
 shelter view (T1.18) fixes the real ones.
@@ -169,6 +169,11 @@ def images(pack_dir):
                 for level in sorted(theme["rooms"][room]):
                     for width, sprite in enumerate(theme["rooms"][room][level], start=1):
                         yield sprite, MODULE_WIDTH * width, FLOOR_HEIGHT
+    for key, field in (("enemies", "sprite"), ("locations", "icon")):
+        if key in files:
+            for path in sorted((pack_dir / files[key]).glob("*.json")):
+                data = json.loads(path.read_text(encoding="utf-8"))
+                yield data[field], ICON_SIZE, ICON_SIZE
     if "incidents" in files:
         for incident_file in sorted((pack_dir / files["incidents"]).glob("*.json")):
             incident = json.loads(incident_file.read_text(encoding="utf-8"))

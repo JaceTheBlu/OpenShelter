@@ -1,0 +1,50 @@
+{
+  "id": "warden_office",
+  "name_key": "room.warden_office.name",
+  "description_key": "room.warden_office.description",
+  "category": "special",
+  "unlock_population": 12,
+  "mergeable": false,
+  "max_count": 1,
+  "residents_per_module": 0,
+  "build_cost_base": 500,
+  "build_cost_step": 0,
+  "upgrade_cost": [
+    0,
+    1000,
+    3000
+  ],
+  "power_per_hour": [
+    4,
+    5,
+    6
+  ],
+  "quest_office": {
+    "slots": [
+      1,
+      2,
+      3
+    ]
+  },
+  "random_incidents": [
+    {
+      "incident": "fire",
+      "weight": 1
+    },
+    {
+      "incident": "rats",
+      "weight": 1
+    }
+  ],
+  "sprites": {
+    "1": [
+      "assets/rooms/warden_office_l1.png"
+    ],
+    "2": [
+      "assets/rooms/warden_office_l2.png"
+    ],
+    "3": [
+      "assets/rooms/warden_office_l3.png"
+    ]
+  }
+}
