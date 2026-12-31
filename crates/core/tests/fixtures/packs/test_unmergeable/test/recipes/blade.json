@@ -1,0 +1,21 @@
+{
+  "id": "blade",
+  "kind": "weapon",
+  "result": "blade",
+  "cost": {
+    "cells": 100,
+    "scrap": 10
+  },
+  "ingredients": [
+    {
+      "item": "wire",
+      "count": 2
+    },
+    {
+      "item": "gear",
+      "count": 1
+    }
+  ],
+  "base_seconds": 1800,
+  "requires_plan": true
+}

@@ -121,8 +121,9 @@ impl SimulationBridge {
     }
 
     /// Simulates `offline_ms` milliseconds spent away (offline progression) and returns the
-    /// report (`{"duration_ms", "produced", "consumed", "deaths"}`); empty `Dictionary` if
-    /// no game is running or the duration is negative.
+    /// report (`{"duration_ms", "produced", "consumed", "deaths", "arrivals",
+    /// "crafts_ready"}`); empty `Dictionary` if no game is running or the duration is
+    /// negative.
     #[func]
     fn catch_up(&mut self, offline_ms: i64) -> VarDictionary {
         let result = guarded(&mut self.session, |session| {

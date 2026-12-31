@@ -15,7 +15,7 @@ const BOB: ResidentId = ResidentId(3);
 const ADA: ResidentId = ResidentId(4);
 
 fn sim() -> Simulation {
-    fixture_sim("test_equipment")
+    fixture_sim("test_minimal")
 }
 
 /// Gives an item of type `test:<thing>` and returns it.
@@ -218,7 +218,7 @@ fn a_level_gained_counts_the_bonus_of_the_outfit() {
     equip(&mut sim, BOB, coverall).unwrap();
     let person = sim.state_mut().residents.get_mut(&BOB).unwrap();
     person.gear.add_bonus(&id("test:stamina"), 2);
-    let registry = fixture_registry("test_equipment");
+    let registry = fixture_registry("test_minimal");
     let mut events = Vec::new();
     crate::systems::progression::grant_xp(sim.state_mut(), &registry, &mut events, BOB, 100);
     // health_per_level: 2 + (4 + 2) × 0.5 = 5.
@@ -259,7 +259,7 @@ fn a_loaded_game_counts_the_equipment() {
     let mut sim = sim();
     let coverall = give(&mut sim, "coverall");
     equip(&mut sim, BOB, coverall).unwrap();
-    let registry = fixture_registry("test_equipment");
+    let registry = fixture_registry("test_minimal");
     let loaded = Simulation::from_save(registry, sim.to_save()).unwrap();
     assert_eq!(loaded.state(), sim.state());
     assert_eq!(

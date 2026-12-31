@@ -55,7 +55,7 @@ mod tests {
 
     /// New game holding one blade (item 9).
     fn sim() -> Simulation {
-        let mut sim = fixture_sim("test_equipment");
+        let mut sim = fixture_sim("test_minimal");
         sim.apply(Command::TestGiveItem {
             def: id("test:blade"),
         })

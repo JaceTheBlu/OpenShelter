@@ -84,7 +84,7 @@ mod tests {
 
     #[test]
     fn capacity_follows_the_storage_rooms() {
-        let mut sim = fixture_sim("test_equipment");
+        let mut sim = fixture_sim("test_minimal");
         // inventory_base_capacity 4.
         assert_eq!(queries::inventory_capacity(sim.state()), 4);
         sim.state_mut().max_population_reached = 10;
@@ -109,7 +109,7 @@ mod tests {
 
     #[test]
     fn a_received_item_is_stored_with_a_new_identifier() {
-        let mut sim = fixture_sim("test_equipment");
+        let mut sim = fixture_sim("test_minimal");
         let next = sim.state().next_id;
         let events = give(&mut sim, "test:blade");
         let item = ItemId(next);
@@ -129,7 +129,7 @@ mod tests {
 
     #[test]
     fn a_full_inventory_turns_the_item_into_scrap() {
-        let mut sim = fixture_sim("test_equipment");
+        let mut sim = fixture_sim("test_minimal");
         for _ in 0..4 {
             give(&mut sim, "test:wire");
         }
@@ -163,7 +163,7 @@ mod tests {
 
     #[test]
     fn what_is_given_back_goes_above_the_capacity() {
-        let mut sim = fixture_sim("test_equipment");
+        let mut sim = fixture_sim("test_minimal");
         for _ in 0..4 {
             give(&mut sim, "test:wire");
         }
@@ -177,7 +177,7 @@ mod tests {
 
     #[test]
     fn an_unknown_item_type_is_refused() {
-        let mut sim = fixture_sim("test_equipment");
+        let mut sim = fixture_sim("test_minimal");
         let error = sim
             .apply(Command::TestGiveItem {
                 def: id("test:nothing"),
@@ -188,9 +188,9 @@ mod tests {
 
     #[test]
     fn a_loaded_game_keeps_its_items_and_capacity() {
-        let mut sim = fixture_sim("test_equipment");
+        let mut sim = fixture_sim("test_minimal");
         give(&mut sim, "test:blade");
-        let registry = fixture_registry("test_equipment");
+        let registry = fixture_registry("test_minimal");
         let loaded = Simulation::from_save(registry, sim.to_save()).unwrap();
         assert_eq!(loaded.state(), sim.state());
     }

@@ -7,6 +7,8 @@
 pub mod bridge;
 pub mod convert;
 pub mod definitions;
+#[cfg(test)]
+mod equipment_tests;
 pub mod queries;
 pub mod residents;
 pub mod session;

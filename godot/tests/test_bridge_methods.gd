@@ -155,7 +155,7 @@ func test_get_definitions_lists_the_content() -> void:
 	var rooms: Array = definitions.get("rooms")
 	var rules: Dictionary = definitions.get("rules")
 	var columns: int = rules.get("grid_columns")
-	assert_eq(rooms.size(), 8)
+	assert_eq(rooms.size(), 10)
 	assert_eq(columns, 27)
 
 
@@ -245,3 +245,44 @@ func test_phase_two_commands_are_applied() -> void:
 	var evicted: Dictionary = _bridge.apply({"type": "evict_resident", "resident": 4})
 	var evicted_ok: bool = evicted.get("ok")
 	assert_true(evicted_ok)
+
+
+func test_equipment_values_and_commands_cross_the_bridge() -> void:
+	_load_equipment_save()
+	var snapshot: Dictionary = _bridge.get_snapshot()
+	var items: Array = snapshot.get("items")
+	var capacity: int = snapshot.get("inventory_capacity")
+	assert_eq(items.size(), 3)
+	assert_eq(capacity, 4)
+	var stored: Dictionary = _bridge.query("inventory", {})
+	var inventory: Array = stored.get("value")
+	assert_eq(inventory.size(), 1)
+	var equipped: Dictionary = _bridge.apply({"type": "equip_item", "resident": 5, "item": 14})
+	var ok: bool = equipped.get("ok")
+	assert_true(ok)
+	var changes: Dictionary = _bridge.get_changes()
+	var changed: Array = changes.get("items")
+	var item: Dictionary = changed[0]
+	var owner: int = item.get("equipped_by")
+	assert_eq(owner, 5)
+	var events: Array = _bridge.drain_events()
+	var event: Dictionary = events[0]
+	var type: String = event.get("type")
+	assert_eq(type, "item_equipped")
+
+
+func test_catch_up_reports_the_ready_crafts() -> void:
+	_load_equipment_save()
+	var report: Dictionary = _bridge.catch_up(3600000)
+	var crafts: Array = report.get("crafts_ready")
+	assert_eq(crafts, [9])
+
+
+## The version 3 saved game of the core tests: items, a craft in the workshop 9, a theme.
+func _load_equipment_save() -> void:
+	var path: String = ProjectSettings.globalize_path(
+		"res://../crates/core/tests/fixtures/saves/v3_test_minimal.json"
+	)
+	var answer: Dictionary = _bridge.load_save(FileAccess.get_file_as_string(path))
+	var ok: bool = answer.get("ok")
+	assert_true(ok)

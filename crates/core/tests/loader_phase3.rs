@@ -135,7 +135,7 @@ fn phase_three_content_is_converted_to_simulation_units() {
 
 #[test]
 fn storage_rooms_can_hold_items() {
-    let registry = load_valid("test_equipment").registry;
+    let registry = load_valid("test_minimal").registry;
     let storage = registry.room(&id("test:storage")).unwrap();
     let bonus = storage.inventory_bonus.as_ref().unwrap();
     assert_eq!((bonus.get(1), bonus.get(3)), (Some(&10), Some(&18)));

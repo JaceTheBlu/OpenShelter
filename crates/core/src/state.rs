@@ -603,7 +603,11 @@ impl io::Write for Fnv1a {
 }
 
 /// Recomputes the [`Gear`] of `resident` from the items it has equipped.
-fn refresh_gear(items: &BTreeMap<ItemId, Item>, registry: &Registry, resident: &mut Resident) {
+pub(crate) fn refresh_gear(
+    items: &BTreeMap<ItemId, Item>,
+    registry: &Registry,
+    resident: &mut Resident,
+) {
     let mut gear = Gear::default();
     for item in [resident.weapon, resident.outfit].into_iter().flatten() {
         let Some(def) = items.get(&item).and_then(|item| registry.item(&item.def)) else {

@@ -1,0 +1,15 @@
+{
+  "id": "blade",
+  "name_key": "item.blade.name",
+  "description_key": "item.blade.description",
+  "kind": "weapon",
+  "rarity": "rare",
+  "scrap_value": 14,
+  "weapon": {
+    "damage": [
+      5,
+      9
+    ]
+  },
+  "icon": "assets/items/blade.png"
+}

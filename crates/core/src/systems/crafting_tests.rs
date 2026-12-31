@@ -52,7 +52,7 @@ fn assign(sim: &mut Simulation, resident: u32, room: Option<RoomId>) {
 
 /// A workshop with residents 3 and 4 (dexterity 4, morale 75), 100 of scrap and one wire.
 fn sim() -> Simulation {
-    let mut sim = fixture_sim("test_equipment");
+    let mut sim = fixture_sim("test_minimal");
     build(&mut sim, "test:workshop", 4);
     for resident in [3, 4] {
         assign(&mut sim, resident, Some(SHOP));
@@ -440,7 +440,7 @@ fn a_loaded_game_keeps_its_craft() {
     let mut sim = sim();
     start(&mut sim, "coverall").unwrap();
     sim.advance(Ms::from_seconds(5));
-    let registry = fixture_registry("test_equipment");
+    let registry = fixture_registry("test_minimal");
     let loaded = Simulation::from_save(registry, sim.to_save()).unwrap();
     assert_eq!(loaded.state(), sim.state());
 }

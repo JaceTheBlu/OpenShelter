@@ -8,8 +8,10 @@ use std::collections::BTreeMap;
 
 use openshelter_core::GameState;
 use openshelter_core::data::Registry;
-use openshelter_core::ids::{ContentId, RoomId};
-use openshelter_core::model::{Elevator, Incident, Room, RoomState};
+use openshelter_core::ids::{ContentId, ItemId, ResidentId, RoomId};
+use openshelter_core::model::{
+    Craft, Elevator, EquipSlot, Fallen, Incident, Item, Room, RoomState,
+};
 use openshelter_core::offline::OfflineReport;
 use openshelter_core::queries::{self, CycleStatus};
 use openshelter_core::units::Milli;
@@ -55,12 +57,70 @@ pub fn header(state: &GameState, registry: &Registry) -> Map<String, Value> {
         "max_population_reached".to_owned(),
         Value::from(state.max_population_reached()),
     );
+    header.insert(
+        "inventory_count".to_owned(),
+        Value::from(queries::inventory(state).len()),
+    );
+    header.insert(
+        "inventory_capacity".to_owned(),
+        Value::from(queries::inventory_capacity(state)),
+    );
+    header.insert("known_plans".to_owned(), ids_to_json(state.known_plans()));
+    header.insert("themes_owned".to_owned(), ids_to_json(state.themes_owned()));
     header
 }
 
+fn ids_to_json<'a>(ids: impl Iterator<Item = &'a ContentId>) -> Value {
+    ids.map(|id| Value::from(id.as_str())).collect()
+}
+
+/// The resident wearing or wielding each equipped item, fallen residents included.
+#[must_use]
+pub fn item_owners(state: &GameState) -> BTreeMap<ItemId, ResidentId> {
+    let fallen = state.fallen().map(Fallen::resident);
+    state
+        .residents()
+        .chain(fallen)
+        .flat_map(|resident| {
+            [EquipSlot::Weapon, EquipSlot::Outfit]
+                .into_iter()
+                .filter_map(|slot| resident.equipped(slot))
+                .map(|item| (item, resident.id()))
+        })
+        .collect()
+}
+
+/// An item: `{"id", "def", "equipped_by"}`; `equipped_by` is `null` for a stored item.
+#[must_use]
+pub fn item_to_json(item: &Item, owner: Option<ResidentId>) -> Value {
+    let mut entry = Map::new();
+    entry.insert("id".to_owned(), Value::from(item.id().0));
+    entry.insert("def".to_owned(), Value::from(item.def().as_str()));
+    entry.insert("equipped_by".to_owned(), optional(owner.map(|id| id.0)));
+    Value::Object(entry)
+}
+
+/// Progress of the craft of a workshop: `{"room", "elapsed_ms", "cycle_ms"}`
+/// (`cycle_ms` is 0 before the first step).
+#[must_use]
+pub fn craft_progress_to_json(room: RoomId, craft: &Craft) -> Value {
+    let mut entry = Map::new();
+    entry.insert("room".to_owned(), Value::from(room.0));
+    entry.insert(
+        "elapsed_ms".to_owned(),
+        Value::from(ms_to_godot(craft.elapsed())),
+    );
+    entry.insert(
+        "cycle_ms".to_owned(),
+        Value::from(ms_to_godot(craft.cycle())),
+    );
+    Value::Object(entry)
+}
+
 /// A room: `{"id", "def", "floor", "column", "modules", "width", "level", "state",
-/// "powered", "residents", "capacity", "incident", "cycle_status", "courtship"}`;
-/// `courtship` is `null` or `{"female", "male"}`.
+/// "powered", "residents", "capacity", "incident", "cycle_status", "courtship", "theme",
+/// "craft"}`; `courtship` is `null` or `{"female", "male"}`, `craft` is `null` or
+/// `{"recipe", "ready"}`.
 #[must_use]
 pub fn room_to_json(state: &GameState, registry: &Registry, room: &Room) -> Value {
     let residents: Vec<Value> = room
@@ -102,6 +162,17 @@ pub fn room_to_json(state: &GameState, registry: &Registry, room: &Room) -> Valu
         Value::Object(pair)
     });
     entry.insert("courtship".to_owned(), courtship);
+    entry.insert(
+        "theme".to_owned(),
+        optional(room.theme().map(ContentId::as_str)),
+    );
+    let craft = state.craft(room.id()).map_or(Value::Null, |craft| {
+        let mut entry = Map::new();
+        entry.insert("recipe".to_owned(), Value::from(craft.recipe().as_str()));
+        entry.insert("ready".to_owned(), Value::from(craft.is_ready()));
+        Value::Object(entry)
+    });
+    entry.insert("craft".to_owned(), craft);
     Value::Object(entry)
 }
 
@@ -131,6 +202,12 @@ pub fn room_detail(state: &GameState, registry: &Registry, id: RoomId) -> Option
     let Value::Object(mut entry) = room_to_json(state, registry, room) else {
         return None;
     };
+    if let Some(status) = queries::craft_status(state, id) {
+        entry.insert(
+            "craft".to_owned(),
+            crate::queries::craft_status_to_json(&status),
+        );
+    }
     let (elapsed, cycle) = match room.state() {
         RoomState::Producing { elapsed, cycle } => (
             Value::from(ms_to_godot(elapsed)),
@@ -286,6 +363,8 @@ pub fn report_to_json(report: &OfflineReport) -> Value {
         })
         .collect();
     entry.insert("arrivals".to_owned(), Value::Object(arrivals));
+    let crafts_ready = report.crafts_ready.iter().map(|room| Value::from(room.0));
+    entry.insert("crafts_ready".to_owned(), crafts_ready.collect());
     Value::Object(entry)
 }
 
@@ -339,7 +418,8 @@ mod tests {
         sim.advance(Ms::from_millis(1_000));
         // test_minimal: starting stocks 50 of power, water and food, 1000 cells; in 1 s,
         // 6 residents × 3 per hour eat and drink 18 000 × 1 000 / 3 600 000 = 5 milli-units.
-        // Capacity 100 for power, water and food, 10 for medkits and anti-rad, cells unlimited;
+        // Capacity 100 for power, water and food, 200 for scrap, 10 for medkits and anti-rad,
+        // cells unlimited;
         // 6 residents, capacity 8.
         assert_eq!(
             Value::Object(header(sim.state(), sim.registry())),
@@ -348,10 +428,12 @@ mod tests {
                 "stocks": {"test:cells": 1000.0, "test:food": 49.995, "test:power": 50.0,
                            "test:water": 49.995},
                 "capacities": {"test:antirad": 10.0, "test:food": 100.0, "test:medkit": 10.0,
-                               "test:power": 100.0, "test:water": 100.0},
+                               "test:power": 100.0, "test:scrap": 200.0, "test:water": 100.0},
                 "population": 6,
                 "population_capacity": 8,
-                "max_population_reached": 6
+                "max_population_reached": 6,
+                "inventory_count": 0, "inventory_capacity": 4,
+                "known_plans": [], "themes_owned": []
             })
         );
     }
@@ -372,7 +454,8 @@ mod tests {
             json!({
                 "id": 1, "def": "test:entrance", "floor": 0, "column": 0, "modules": 1,
                 "width": 3, "level": 1, "state": "idle", "powered": true, "residents": [3],
-                "capacity": 2, "incident": null, "cycle_status": null, "courtship": null
+                "capacity": 2, "incident": null, "cycle_status": null, "courtship": null,
+                "theme": null, "craft": null
             })
         );
     }
@@ -500,7 +583,7 @@ mod tests {
                 "produced": {},
                 "consumed": {"test:food": 19.0, "test:water": 19.0},
                 "deaths": [],
-                "arrivals": {"wanderer": 1}
+                "arrivals": {"wanderer": 1}, "crafts_ready": []
             })
         );
     }

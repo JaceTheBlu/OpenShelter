@@ -8,10 +8,10 @@ use crate::commands::{
     use_antirad, use_medkit,
 };
 use crate::data::Registry;
-use crate::data::defs::{RarityDef, RoomCategory};
-use crate::ids::{ContentId, ResidentId, RoomId};
+use crate::data::defs::{ItemKind, RarityDef, RoomCategory};
+use crate::ids::{ContentId, ItemId, ResidentId, RoomId};
 use crate::model::{Cell, RoomState};
-use crate::state::GameState;
+use crate::state::{GameState, refresh_gear};
 use crate::systems::production::{self, Pause};
 use crate::systems::{health, incidents, morale, raids, training};
 use crate::units::{Bp, Milli, Ms};
@@ -42,6 +42,33 @@ pub struct CollectPreview {
     pub bonus: Milli,
     /// Chance of the bonus with the residents present now.
     pub bonus_chance: Bp,
+}
+
+/// Effective aptitudes `resident` would have with `item` in the slot of its kind, by
+/// aptitude identifier, to compare before equipping (GAME_RULES § 10.3). `None` for an
+/// unknown resident or item, an item that cannot be equipped, or packs without aptitudes.
+#[must_use]
+pub fn equip_preview(
+    state: &GameState,
+    registry: &Registry,
+    resident: ResidentId,
+    item: ItemId,
+) -> Option<Vec<(ContentId, u32)>> {
+    let bounds = registry.aptitude_bounds()?;
+    let kind = registry.item(state.item(item)?.def())?.kind();
+    let mut preview = state.resident(resident)?.clone();
+    match kind {
+        ItemKind::Weapon => preview.weapon = Some(item),
+        ItemKind::Outfit => preview.outfit = Some(item),
+        ItemKind::Junk => return None,
+    }
+    refresh_gear(&state.items, registry, &mut preview);
+    Some(
+        registry
+            .aptitudes()
+            .map(|a| (a.id.clone(), preview.effective_aptitude(&a.id, bounds)))
+            .collect(),
+    )
 }
 
 /// State of the cycle of a production room, as shown to the player.

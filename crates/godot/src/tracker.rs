@@ -10,8 +10,8 @@ use std::collections::BTreeMap;
 
 use openshelter_core::GameState;
 use openshelter_core::data::Registry;
-use openshelter_core::ids::{ContentId, ElevatorId, ResidentId, RoomId};
-use openshelter_core::model::{Elevator, Fallen, Incident, Resident, Room};
+use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId};
+use openshelter_core::model::{Elevator, EquipSlot, Fallen, Incident, Resident, Room};
 use serde_json::{Map, Value};
 
 use crate::{residents, snapshot};
@@ -30,6 +30,8 @@ struct RoomSeen {
     residents: Vec<ResidentId>,
     incident: Option<ContentId>,
     courtship: Option<(ResidentId, ResidentId)>,
+    theme: Option<ContentId>,
+    craft: Option<(ContentId, bool)>,
 }
 
 /// The two residents of the courtship of `room`.
@@ -52,6 +54,10 @@ impl RoomSeen {
             residents: room.residents().iter().copied().collect(),
             incident: state.incident(room.id()).map(|i| i.def().clone()),
             courtship: couple(room.id(), state),
+            theme: room.theme().cloned(),
+            craft: state
+                .craft(room.id())
+                .map(|craft| (craft.recipe().clone(), craft.is_ready())),
         }
     }
 
@@ -66,6 +72,11 @@ impl RoomSeen {
             && self.residents.iter().eq(room.residents().iter())
             && self.incident.as_ref() == state.incident(room.id()).map(Incident::def)
             && self.courtship == couple(room.id(), state)
+            && self.theme.as_ref() == room.theme()
+            && self.craft.as_ref().map(|(recipe, ready)| (recipe, *ready))
+                == state
+                    .craft(room.id())
+                    .map(|craft| (craft.recipe(), craft.is_ready()))
     }
 }
 
@@ -91,6 +102,8 @@ fn same_resident(seen: &Resident, resident: &Resident, registry: &Registry) -> b
         && seen.parents() == resident.parents()
         && seen.bond() == resident.bond()
         && seen.pregnancy() == resident.pregnancy()
+        && seen.equipped(EquipSlot::Weapon) == resident.equipped(EquipSlot::Weapon)
+        && seen.equipped(EquipSlot::Outfit) == resident.equipped(EquipSlot::Outfit)
         && registry
             .aptitudes()
             .all(|a| seen.base_aptitude(&a.id) == resident.base_aptitude(&a.id))
@@ -105,6 +118,7 @@ pub struct Tracker {
     residents: BTreeMap<ResidentId, Resident>,
     incidents: BTreeMap<RoomId, Incident>,
     fallen: BTreeMap<ResidentId, Fallen>,
+    items: BTreeMap<ItemId, (ContentId, Option<ResidentId>)>,
 }
 
 /// Identifiers of the entities of one kind that changed (or appeared), and of those that
@@ -121,23 +135,27 @@ struct Diffs {
     residents: Diff<ResidentId>,
     incidents: Diff<RoomId>,
     fallen: Diff<ResidentId>,
+    items: Diff<ItemId>,
 }
 
 impl Tracker {
     /// Snapshot of what changed in `state` since the last call, then remembers `state`.
     ///
     /// Format (docs/ARCHITECTURE.md § 6): the fields of [`snapshot::header`], then for
-    /// `rooms`, `elevators`, `residents`, `incidents` and `fallen` the list of the changed or new
+    /// `rooms`, `elevators`, `residents`, `incidents` and `fallen` (and `items`) the list of the changed or new
     /// entities and `removed_<kind>` the identifiers of those gone (incidents: their
-    /// room), and `progress`, the cycle progress of every producing room.
+    /// room), and `progress`, the cycle progress of every producing room, and `craft_progress`, that of
+    /// every workshop.
     pub fn changes(&mut self, state: &GameState, registry: &Registry) -> Value {
+        let owners = snapshot::item_owners(state);
         let Diffs {
             rooms,
             elevators,
             residents,
             incidents,
             fallen,
-        } = self.compare(state, registry);
+            items,
+        } = self.compare(state, registry, &owners);
         let mut out = snapshot::header(state, registry);
         let room_json = |id: &RoomId| {
             state
@@ -165,6 +183,17 @@ impl Tracker {
                 .map(|fallen| residents::fallen_to_json(state, registry, fallen))
         };
         insert(&mut out, "fallen", &fallen, fallen_json, |id| id.0);
+        let item_json = |id: &ItemId| {
+            state
+                .item(*id)
+                .map(|item| snapshot::item_to_json(item, owners.get(id).copied()))
+        };
+        insert(&mut out, "items", &items, item_json, |id| id.0);
+        let craft_progress: Vec<Value> = state
+            .crafts()
+            .map(|(room, craft)| snapshot::craft_progress_to_json(room, craft))
+            .collect();
+        out.insert("craft_progress".to_owned(), Value::Array(craft_progress));
         let progress: Vec<Value> = state
             .rooms()
             .filter_map(snapshot::progress_to_json)
@@ -174,7 +203,12 @@ impl Tracker {
     }
 
     /// Compares every entity of `state` with what was sent, and remembers `state`.
-    fn compare(&mut self, state: &GameState, registry: &Registry) -> Diffs {
+    fn compare(
+        &mut self,
+        state: &GameState,
+        registry: &Registry,
+        owners: &BTreeMap<ItemId, ResidentId>,
+    ) -> Diffs {
         let rooms = diff(
             &mut self.rooms,
             state.rooms().map(|room| (room.id(), room)),
@@ -207,12 +241,22 @@ impl Tracker {
             |seen, fallen| seen == *fallen,
             |fallen| (*fallen).clone(),
         );
+        let items = diff(
+            &mut self.items,
+            state.items().map(|item| {
+                let owner = owners.get(&item.id()).copied();
+                (item.id(), (item.def(), owner))
+            }),
+            |seen, (def, owner)| seen.0 == **def && seen.1 == *owner,
+            |(def, owner)| ((*def).clone(), *owner),
+        );
         Diffs {
             rooms,
             elevators,
             residents,
             incidents,
             fallen,
+            items,
         }
     }
 }

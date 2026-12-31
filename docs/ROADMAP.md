@@ -492,7 +492,7 @@ Objectif : les résidents s'équipent d'armes et de tenues, l'abri recycle et fa
 | T3.07 | Thèmes de salles | T3.05 | done |
 | T3.08 | Pack `base` de la phase 3 | T3.03, T3.06, T3.07 | done |
 | T3.09 | Migration de sauvegarde (`save_version` 2 → 3) | T3.02 à T3.07 | done |
-| T3.10 | Pont phase 3 | T3.09 | todo |
+| T3.10 | Pont phase 3 | T3.09 | done |
 | T3.11 | Interface : inventaire et équipement | T3.10 | todo |
 | T3.12 | Interface : ateliers, plans, thèmes | T3.10 | todo |
 | T3.13 | Benchmarks de la phase 3 | T3.08, T3.09 | done |
@@ -537,6 +537,7 @@ Objectif : les résidents s'équipent d'armes et de tenues, l'abri recycle et fa
 ### T3.10 — Pont phase 3
 - **Fichiers :** `crates/godot/src/*`, `godot/tests/test_bridge_methods.gd`, `docs/ARCHITECTURE.md` § 6.
 - **Acceptation :** commandes et événements convertis et testés ; instantané : inventaire (objets rangés, capacité), équipement des résidents, chantiers, plans connus, thèmes possédés, thème des salles ; définitions : objets, recettes, thèmes, `crafting`, `inventory_bonus` ; requêtes de T3.02 à T3.07.
+- **Réalisé :** instantané (`items`/`removed_items`, places, plans, thèmes, `theme` et `craft` des salles, `craft_progress`, `weapon`/`outfit` des résidents), requêtes `inventory`, `inventory_capacity`, `craft_options`, `craft_status`, `equip_preview` (nouvelle fonction d'affichage `queries::equip_preview`, pour la comparaison avant / après de T3.11), définitions `items`, `recipes`, `themes`, `crafting`, `inventory_bonus`, `rules.equipment`, `crafts_ready` au rapport d'absence et à l'écran de retour ; `test_equipment` fusionné dans `test_minimal` (Q-100) ; tests : `crates/godot/src/equipment_tests.rs`, `test_bridge_methods.gd`.
 
 ### T3.11 — Interface : inventaire et équipement
 - **Fichiers :** `godot/ui/inventory/*`, `godot/ui/resident_sheet/*`, `godot/tests/test_inventory.gd`.

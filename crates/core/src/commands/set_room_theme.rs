@@ -60,7 +60,7 @@ mod tests {
 
     /// New game with a dormitory (room 9) on columns 4 to 6.
     fn sim() -> Simulation {
-        let mut sim = fixture_sim("test_equipment");
+        let mut sim = fixture_sim("test_minimal");
         build(&mut sim, "test:dormitory", 4);
         sim.drain_events();
         sim
@@ -181,7 +181,7 @@ mod tests {
         let mut sim = sim();
         own(&mut sim);
         set(&mut sim, DORMITORY, Some("test:calm")).unwrap();
-        let registry = fixture_registry("test_equipment");
+        let registry = fixture_registry("test_minimal");
         let loaded = Simulation::from_save(registry, sim.to_save()).unwrap();
         assert_eq!(loaded.state(), sim.state());
     }

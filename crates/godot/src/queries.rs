@@ -7,7 +7,8 @@
 
 use openshelter_core::GameState;
 use openshelter_core::data::Registry;
-use openshelter_core::ids::{ContentId, ResidentId, RoomId};
+use openshelter_core::error::CommandError;
+use openshelter_core::ids::{ContentId, ItemId, ResidentId, RoomId};
 use openshelter_core::model::Cell;
 use openshelter_core::queries;
 use openshelter_core::units::Bp;
@@ -15,12 +16,12 @@ use serde_json::{Map, Value};
 
 use crate::convert::{ms_to_godot, units_to_json};
 use crate::session::BridgeError;
-use crate::snapshot::{optional, optional_units};
+use crate::snapshot::{item_to_json, optional, optional_units};
 
 mod life;
 
 /// Names of the queries, in the order of docs/ARCHITECTURE.md § 6.
-pub const QUERY_NAMES: [&str; 33] = [
+pub const QUERY_NAMES: [&str; 38] = [
     "build_cost",
     "is_room_unlocked",
     "elevator_cost",
@@ -54,6 +55,11 @@ pub const QUERY_NAMES: [&str; 33] = [
     "xp_progress",
     "resident_rarity",
     "training_status",
+    "inventory",
+    "inventory_capacity",
+    "craft_options",
+    "craft_status",
+    "equip_preview",
 ];
 
 /// Runs the query `name` with `args` (a JSON object). `state` is `None` when no game is
@@ -180,6 +186,29 @@ fn game_query(
             let resident = ResidentId(int_arg(args, "resident")?);
             Ok(life::run(name, resident, registry, state))
         }
+        "inventory" => {
+            expect(args, &[])?;
+            Ok(queries::inventory(state)
+                .into_iter()
+                .map(|item| item_to_json(item, None))
+                .collect())
+        }
+        "inventory_capacity" => {
+            expect(args, &[])?;
+            Ok(Value::from(queries::inventory_capacity(state)))
+        }
+        "equip_preview" => {
+            expect(args, &["resident", "item"])?;
+            let resident = ResidentId(int_arg(args, "resident")?);
+            let item = ItemId(int_arg(args, "item")?);
+            let preview = queries::equip_preview(state, registry, resident, item);
+            Ok(preview.map_or(Value::Null, |aptitudes| {
+                let entries = aptitudes
+                    .into_iter()
+                    .map(|(id, value)| (id.as_str().to_owned(), Value::from(value)));
+                Value::Object(entries.collect())
+            }))
+        }
         _ => room_query(name, args, registry, state),
     }
 }
@@ -279,6 +308,18 @@ fn room_query(
         }
         "collect_preview" => queries::collect_preview(state, registry, room)
             .map_or(Value::Null, |preview| collect_preview_to_json(&preview)),
+        "craft_options" => queries::craft_options(state, registry, room)
+            .into_iter()
+            .map(|option| {
+                let mut entry = Map::new();
+                entry.insert("recipe".to_owned(), Value::from(option.recipe.as_str()));
+                let error = option.refusal.as_ref().map(CommandError::code);
+                entry.insert("error".to_owned(), optional(error));
+                Value::Object(entry)
+            })
+            .collect(),
+        "craft_status" => queries::craft_status(state, room)
+            .map_or(Value::Null, |status| craft_status_to_json(&status)),
         "cycle_status" => {
             optional(queries::cycle_status(state, registry, room).map(queries::CycleStatus::name))
         }
@@ -288,6 +329,23 @@ fn room_query(
             });
         }
     })
+}
+
+/// The craft of a workshop: `{"recipe", "elapsed_ms", "cycle_ms", "ready"}`.
+#[must_use]
+pub fn craft_status_to_json(status: &queries::CraftStatus) -> Value {
+    let mut entry = Map::new();
+    entry.insert("recipe".to_owned(), Value::from(status.recipe.as_str()));
+    entry.insert(
+        "elapsed_ms".to_owned(),
+        Value::from(ms_to_godot(status.elapsed)),
+    );
+    entry.insert(
+        "cycle_ms".to_owned(),
+        Value::from(ms_to_godot(status.cycle)),
+    );
+    entry.insert("ready".to_owned(), Value::from(status.ready));
+    Value::Object(entry)
 }
 
 /// Build options: `{"cost": float, "unlocked": bool, "affordable": bool, "cells": [cell]}`.
@@ -669,7 +727,10 @@ mod tests {
                 "elevator_cost"
                 | "room_placements"
                 | "elevator_placements"
-                | "elevator_build_options" => json!({}),
+                | "elevator_build_options"
+                | "inventory"
+                | "inventory_capacity" => json!({}),
+                "equip_preview" => json!({"resident": 3, "item": 1}),
                 "build_cost" | "is_room_unlocked" | "is_room_buildable" | "room_build_options" => {
                     json!({"def": "test:generator"})
                 }

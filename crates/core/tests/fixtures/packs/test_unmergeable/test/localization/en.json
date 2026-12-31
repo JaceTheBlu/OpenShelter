@@ -44,5 +44,19 @@
   "room.gym.name": "Gym",
   "room.gym.description": "Trains vigor.",
   "room.radio.name": "Radio",
-  "room.radio.description": "Calls new residents in."
+  "room.radio.description": "Calls new residents in.",
+  "item.blade.name": "Blade",
+  "item.blade.description": "A test weapon.",
+  "item.coverall.name": "Coverall",
+  "item.coverall.description": "A test outfit.",
+  "item.wire.name": "Wire",
+  "item.wire.description": "Test junk.",
+  "item.gear.name": "Gear",
+  "item.gear.description": "Rare test junk.",
+  "theme.calm.name": "Calm",
+  "room.workshop.name": "Workshop",
+  "room.workshop.description": "Makes things.",
+  "resource.scrap.name": "Scrap",
+  "room.loom.name": "Loom",
+  "room.loom.description": "Makes outfits only."
 }

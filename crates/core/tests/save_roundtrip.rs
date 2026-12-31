@@ -314,7 +314,7 @@ fn save_of_version_2_loads_and_only_gains_default_fields() {
 
 #[test]
 fn save_of_version_3_without_a_field_of_phase_3_is_refused() {
-    let text = fixture_save("v3_test_equipment.json");
+    let text = fixture_save("v3_test_minimal.json");
     for field in ["items", "crafts", "known_plans", "themes_owned"] {
         let mut value: serde_json::Value = serde_json::from_str(&text).unwrap();
         value["state"].as_object_mut().unwrap().remove(field);
@@ -327,10 +327,10 @@ fn save_of_version_3_without_a_field_of_phase_3_is_refused() {
 fn save_of_version_3_loads_and_is_written_back_unchanged() {
     // A workshop (9) with a craft under way, a themed dormitory, residents 3 and 4
     // equipped (4 has fallen), a known plan and a stored item.
-    let text = fixture_save("v3_test_equipment.json");
+    let text = fixture_save("v3_test_minimal.json");
     let save = save::from_json(&text).unwrap();
     assert_eq!(save.save_version, 3);
-    let registry = fixture_registry("test_equipment");
+    let registry = fixture_registry("test_minimal");
     let sim = Simulation::from_save(registry, save).unwrap();
     let state = sim.state();
     assert_eq!(state.items().count(), 3);

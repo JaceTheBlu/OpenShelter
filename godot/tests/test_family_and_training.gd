@@ -128,6 +128,15 @@ func test_offline_report_counts_the_arrivals() -> void:
 	assert_has(screen.lines, "Arrivals by radio: 1")
 
 
+func test_offline_report_lists_the_ready_crafts() -> void:
+	_start("")
+	var screen: OfflineReportScreen = OfflineReportScreen.new()
+	_main.screens().open(screen)
+	screen.show_report(_main, _main.screens(), {"crafts_ready": [1]})
+	assert_has(screen.lines, "Crafts ready to collect:")
+	assert_false(screen.lines.has("Nothing happened."))
+
+
 ## Envelope of the family save, dated now so that nothing is caught up.
 func _family_save() -> String:
 	var envelope: Dictionary = {

@@ -5,7 +5,7 @@
 
 use openshelter_core::GameState;
 use openshelter_core::data::Registry;
-use openshelter_core::model::{Fallen, Resident, Stage};
+use openshelter_core::model::{EquipSlot, Fallen, Resident, Stage};
 use openshelter_core::queries;
 use serde_json::{Map, Value};
 
@@ -48,6 +48,10 @@ pub fn resident_to_json(state: &GameState, registry: &Registry, resident: &Resid
         "room".to_owned(),
         optional(resident.room().map(|room| room.0)),
     );
+    for (key, slot) in [("weapon", EquipSlot::Weapon), ("outfit", EquipSlot::Outfit)] {
+        let item = resident.equipped(slot).map(|item| item.0);
+        entry.insert(key.to_owned(), optional(item));
+    }
     // Only the aptitude and the value: the advance changes at every step and is given by the
     // detail of the room (`trainees`).
     let training = queries::training_status(state, registry, resident.id());

@@ -19,10 +19,12 @@ use serde_json::{Map, Value};
 use crate::convert::{ms_to_godot, units_to_json};
 use crate::snapshot::optional;
 
+mod equipment;
 mod life;
 
 /// Every definition the interface needs: `{"packs", "rules", "resources", "aptitudes",
-/// "aptitude_bounds", "rarities", "default_rarity", "rooms", "incidents", "languages"}`.
+/// "aptitude_bounds", "items", "recipes", "themes", "rarities", "default_rarity", "rooms",
+/// "incidents", "languages"}`.
 #[must_use]
 pub fn definitions_to_json(registry: &Registry) -> Value {
     let mut out = Map::new();
@@ -49,6 +51,9 @@ pub fn definitions_to_json(registry: &Registry) -> Value {
             ])
         }),
     );
+    out.insert("items".to_owned(), equipment::items(registry));
+    out.insert("recipes".to_owned(), equipment::recipes(registry));
+    out.insert("themes".to_owned(), equipment::themes(registry));
     out.insert("rarities".to_owned(), life::rarities(registry));
     out.insert(
         "default_rarity".to_owned(),
@@ -107,6 +112,7 @@ fn rules_to_json(rules: &RulesDef) -> Value {
     ]);
     if let Value::Object(entry) = &mut out {
         life::extend_rules(rules, entry);
+        entry.insert("equipment".to_owned(), equipment::rules(rules));
     }
     out
 }
@@ -177,6 +183,8 @@ fn room_to_json(registry: &Registry, room: &RoomDef) -> Value {
         ("production", production_to_json(room)),
         ("storage_bonus", storage_to_json(room)),
         ("training", life::training(room)),
+        ("crafting", equipment::crafting(room)),
+        ("inventory_bonus", equipment::inventory_bonus(room)),
         ("recruitment", life::recruitment(room)),
         ("population_bonus", population),
         ("random_incidents", weighted(&room.random_incidents)),
@@ -304,8 +312,8 @@ mod tests {
         );
         assert_eq!(definitions["languages"], json!(["en"]));
         let rooms = definitions["rooms"].as_array().unwrap();
-        assert_eq!(rooms.len(), 8);
-        assert_eq!(definitions["resources"].as_array().unwrap().len(), 6);
+        assert_eq!(rooms.len(), 10);
+        assert_eq!(definitions["resources"].as_array().unwrap().len(), 7);
         assert_eq!(definitions["aptitudes"].as_array().unwrap().len(), 7);
         assert_eq!(definitions["incidents"].as_array().unwrap().len(), 3);
         assert_eq!(
@@ -327,6 +335,8 @@ mod tests {
                 "grid_columns": 27, "grid_floors": 24, "module_columns": 3, "max_modules": 3,
                 "max_level": 3, "max_name_chars": 24,
                 "progression": {"max_level": 50, "health_aptitude": "test:stamina"},
+                "equipment": {"scrap_resource": "test:scrap", "inventory_base_capacity": 4,
+                              "xp_per_craft": 40, "plan_duplicate_scrap": 15.0},
                 "family": {"courtship_aptitude": "test:charm", "pregnancy_ms": 9_000_000,
                            "childhood_ms": 7_200_000},
                 "recruitment": {"radio_morale_cap": 10},

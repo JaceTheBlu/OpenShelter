@@ -16,7 +16,10 @@
     "incidents": "incidents/",
     "names": "names.json",
     "localization": "localization/",
-    "rarities": "rarities.json"
+    "rarities": "rarities.json",
+    "items": "items/",
+    "recipes": "recipes/",
+    "themes": "themes/"
   },
   "rules": {
     "starting_cells": 1000,
@@ -98,6 +101,12 @@
     "revive": {
       "revive_cost_base": 150,
       "revive_cost_per_level": 30
+    },
+    "equipment": {
+      "scrap_resource": "scrap",
+      "inventory_base_capacity": 4,
+      "xp_per_craft": 40,
+      "plan_duplicate_scrap": 15
     }
   }
 }

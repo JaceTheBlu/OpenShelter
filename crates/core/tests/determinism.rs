@@ -324,7 +324,7 @@ fn give(def: &str) -> Command {
     Command::TestGiveItem { def: id(def) }
 }
 
-/// The equipment (phase 3) on the `test_equipment` fixture.
+/// The equipment (phase 3) on the `test_minimal` fixture.
 fn equipment_scenario() -> Vec<TimedCommand> {
     // Six items for four places: the last two become scrap.
     let mut commands: Vec<TimedCommand> = ["blade", "coverall", "wire", "wire", "gear", "blade"]
@@ -368,8 +368,8 @@ fn equipment_scenario() -> Vec<TimedCommand> {
 #[test]
 fn equipment_is_deterministic() {
     let commands = equipment_scenario();
-    let a = run_on("test_equipment", 42, &commands, Ms::from_millis(16));
-    let b = run_on("test_equipment", 42, &commands, Ms::from_millis(100));
+    let a = run_on("test_minimal", 42, &commands, Ms::from_millis(16));
+    let b = run_on("test_minimal", 42, &commands, Ms::from_millis(100));
     assert_eq!(a.state().items().count(), 3);
     let worn = a
         .state()

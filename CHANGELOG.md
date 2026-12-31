@@ -10,6 +10,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
 
 ### Ajouté
+- Pont phase 3 (T3.10) : objets, inventaire, équipement, chantiers, plans et thèmes dans l'instantané, les requêtes et les définitions ; les fabrications prêtes sont listées au retour d'une absence.
 - Thèmes de salles (T3.07) : commande `SetRoomTheme`, sans effet sur les règles.
 - Plans (T3.06) : `grant_plan`, événements `PlanLearned` et `PlanDuplicated` (doublon converti en ferraille).
 - Ateliers (T3.05) : commandes `StartCraft`, `CancelCraft` et collecte d'un chantier, durée selon les résidents, chantiers hors ligne, rapport `crafts_ready`.

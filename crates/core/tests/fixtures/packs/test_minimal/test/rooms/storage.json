@@ -21,7 +21,8 @@
     "resources": [
       "power",
       "water",
-      "food"
+      "food",
+      "scrap"
     ],
     "amount": [
       50,
@@ -45,5 +46,10 @@
       "assets/rooms/storage_l3_w2.png",
       "assets/rooms/storage_l3_w3.png"
     ]
-  }
+  },
+  "inventory_bonus": [
+    10,
+    14,
+    18
+  ]
 }
