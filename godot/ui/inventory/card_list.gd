@@ -23,14 +23,19 @@ var _built: int = 0
 var _budget: int = BATCH
 ## Process frame that the budget was given for.
 var _frame: int = -1
+## Cards wait for a next frame. The other users of the list add their own children: nothing is
+## touched unless `show_cards` left some cards to build.
+var _pending: bool = false
 
 
-func _init() -> void:
-	set_process(false)
+# Godot turns processing on when the node enters the tree.
+func _ready() -> void:
+	set_process(_pending)
 
 
 func _process(_delta: float) -> void:
-	_sync()
+	if _pending:
+		_sync()
 
 
 ## Shows one card per key of `keys`, in order. `signature(key) -> String` tells what the card
@@ -49,6 +54,7 @@ func reset() -> void:
 	_cards.clear()
 	_signatures.clear()
 	set_process(false)
+	_pending = false
 	ItemFormat.clear(self)
 
 
@@ -63,7 +69,7 @@ func grow() -> bool:
 
 ## Builds every card of the page at once (for the tests).
 func flush() -> void:
-	while is_processing():
+	while _pending:
 		_frame = -1
 		_sync()
 
@@ -117,7 +123,8 @@ func _sync() -> void:
 			if shown.get_index() != index:
 				move_child(shown, index)
 			index += 1
-	set_process(pending or _budget < BATCH)
+	_pending = pending
+	set_process(pending)
 
 
 func _make(key: Variant, signature: String) -> void:

@@ -38,6 +38,14 @@ func test_only_changed_cards_are_built_again() -> void:
 	assert_eq(_list.get_child(1), second)
 
 
+func test_the_children_of_another_screen_are_left_alone() -> void:
+	_list.add_child(Label.new())
+	await wait_process_frames(3)
+	assert_eq(_list.get_child_count(), 1)
+	_list.flush()
+	assert_eq(_list.get_child_count(), 1)
+
+
 func _show(keys: Array) -> void:
 	_list.show_cards(keys, _signature, _card)
 

@@ -353,7 +353,7 @@ Retours d'usage après la phase 3. Mêmes critères communs que la passe qualit�
 |---|---|---|---|
 | T1.50 | Inventaire : objets identiques empilés, listes longues | T3.11 | done |
 | T1.51 | « Qui prend cet objet ? » : requête groupée, 20 meilleurs | T1.50 | done |
-| T1.52 | Icônes des recettes de thèmes | T3.12 | todo |
+| T1.52 | Icônes des recettes de thèmes | T3.12 | done |
 | T1.53 | Lisibilité de l'atelier | T3.12 | todo |
 | T1.54 | Glisser-déposer d'un objet sur un résident | T1.50 | todo |
 | T1.55 | Passe anglais sur tous les écrans | T1.54 | todo |

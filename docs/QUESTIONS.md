@@ -330,3 +330,12 @@ Format :
 - Options envisagées : (1) tenue : somme des points d'aptitude gagnés ; arme : dégâts moyens en plus de ceux de l'arme tenue ; (2) seulement l'aptitude de la salle du résident.
 - Réponse : provisoirement (1), à égalité par identifiant ; ordre d'affichage seulement, sans effet sur les règles.
 - Reporté dans : `godot/ui/inventory/equip_dialog.gd`
+
+## Q-132 — Icône d'un thème de salle
+
+- Statut : open
+- Posée par : T1.52 (2026-12-31)
+- Contexte : `docs/DATA_FORMAT.md` § 13 ne donne pas d'icône à un thème, alors que ses recettes et ses plans sont listés avec une icône.
+- Options envisagées : (1) champ `icon` dans le format des thèmes (rupture à décider, hors de cette tâche) ; (2) icônes dans l'interface pour les thèmes du pack `base`, et pour les autres une partie du décor.
+- Réponse : provisoirement (2) : `godot/icons/themes/base/<thème>.png`, dessinées par `tools/art.py` ; à déplacer dans le pack si le champ est ajouté.
+- Reporté dans : `godot/game/content.gd`, `tools/art.py`
