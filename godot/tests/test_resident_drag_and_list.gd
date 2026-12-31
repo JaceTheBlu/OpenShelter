@@ -1,0 +1,87 @@
+extends GutTest
+## Drag and drop of the residents and list of the residents (T1.24).
+
+const MAIN_SCENE: PackedScene = preload("res://main.tscn")
+const TEST_PACKS: String = "res://../crates/core/tests/fixtures/packs/test_minimal"
+
+var _main: Main
+
+
+func before_each() -> void:
+	TranslationServer.set_locale("en")
+	_main = MAIN_SCENE.instantiate()
+	_main.packs_path = TEST_PACKS
+	_main.game_seed = 42
+	add_child_autofree(_main)
+	_main.set_process(false)
+	_main.send_command({"type": "build_room", "def": "test:generator", "floor": 0, "column": 4})
+	_main._process(0.0)
+
+
+func test_dropping_a_resident_on_a_room_assigns_it() -> void:
+	var layer: ResidentLayer = _main.residents()
+	var view: ResidentView = layer.resident_view(3)
+	assert_true(layer.begin_drag(view.position + Vector2(0, -10)))
+	var target: Vector2 = Vector2(5.5, 0.5) * ShelterView.CELL
+	layer.drag_to(target)
+	layer.end_drag(target)
+	_main._process(0.0)
+	var resident: Dictionary = _main.store.residents[3]
+	var room: int = resident.get("room")
+	assert_eq(room, 9)
+	assert_eq(view.room_id, 9)
+
+
+func test_drag_through_the_camera_assigns_the_resident() -> void:
+	var camera: ShelterCamera = _main.camera()
+	var view: ResidentView = _main.residents().resident_view(4)
+	var start: Vector2 = _to_screen(camera, view.position + Vector2(0, -10))
+	var end: Vector2 = _to_screen(camera, Vector2(5.5, 0.5) * ShelterView.CELL)
+	_button(camera, true, start)
+	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+	motion.position = end
+	motion.relative = end - start
+	camera._unhandled_input(motion)
+	_button(camera, false, end)
+	_main._process(0.0)
+	var resident: Dictionary = _main.store.residents[4]
+	var room: int = resident.get("room")
+	assert_eq(room, 9)
+
+
+func test_refused_drop_puts_the_resident_back() -> void:
+	var layer: ResidentLayer = _main.residents()
+	for id: int in [3, 4]:
+		_main.send_command({"type": "assign_resident", "resident": id, "room": 9})
+	_main._process(0.0)
+	var view: ResidentView = layer.resident_view(5)
+	layer.begin_drag(view.position + Vector2(0, -10))
+	var target: Vector2 = Vector2(5.5, 0.5) * ShelterView.CELL
+	layer.end_drag(target)
+	assert_eq(view.room_id, -1)
+	assert_eq(_main.feed().last_text, "This room is full.")
+
+
+func test_list_shows_every_resident_and_sorts() -> void:
+	_main.open_resident_list()
+	var list: ResidentList = _main.screens().find(ResidentList)
+	var names: Array[String] = list.shown_names()
+	assert_eq(names.size(), 6)
+	var sorted: Array[String] = names.duplicate()
+	sorted.sort()
+	assert_eq(names, sorted)
+	list.sort_by(ResidentList.COLUMN_NAME)
+	sorted.reverse()
+	assert_eq(list.shown_names(), sorted)
+
+
+func _to_screen(camera: ShelterCamera, world: Vector2) -> Vector2:
+	return (world - camera.position) * camera.zoom + camera.get_viewport_rect().size / 2.0
+
+
+func _button(camera: ShelterCamera, pressed: bool, at: Vector2) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	event.position = at
+	camera._unhandled_input(event)

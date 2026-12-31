@@ -1,0 +1,180 @@
+class_name ResidentList
+extends PanelContainer
+## List of the residents (docs/ROADMAP.md T1.24): name, level, aptitudes, morale, health and room,
+## sortable by clicking a column title (again: reverse order). The values are those of the last
+## snapshots (`SnapshotStore`); the list is rebuilt when residents change while it is open.
+
+const COLUMN_NAME: int = 0
+const COLUMN_LEVEL: int = 1
+const FIRST_APTITUDE: int = 2
+## Shortest time between two rebuilds while residents change, in seconds.
+const REBUILD_PERIOD: float = 0.5
+
+var _game: Main
+var _screens: ScreenManager
+var _tree: Tree = Tree.new()
+var _aptitudes: Array[String] = []
+var _sort_column: int = COLUMN_NAME
+var _ascending: bool = true
+var _dirty: bool = false
+var _since_rebuild: float = 0.0
+
+
+func _init() -> void:
+	add_theme_stylebox_override("panel", UiStyle.panel_style())
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	offset_left = 48
+	offset_top = 80
+	offset_right = -48
+	offset_bottom = -32
+	var column: VBoxContainer = VBoxContainer.new()
+	var header: HBoxContainer = HBoxContainer.new()
+	var title: Label = UiStyle.label("ui.residents.title", UiStyle.TITLE_SIZE)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close: Button = UiStyle.button("ui.common.close")
+	close.pressed.connect(_close)
+	header.add_child(close)
+	column.add_child(header)
+	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tree.hide_root = true
+	_tree.column_titles_visible = true
+	_tree.select_mode = Tree.SELECT_ROW
+	_tree.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_tree.add_theme_font_size_override("font_size", UiStyle.FONT_SIZE)
+	_tree.add_theme_font_size_override("title_button_font_size", UiStyle.FONT_SIZE)
+	_tree.add_theme_constant_override("v_separation", 12)
+	_tree.column_title_clicked.connect(_on_column_title_clicked)
+	column.add_child(_tree)
+	add_child(column)
+
+
+func _ready() -> void:
+	GameEvents.changes_received.connect(_on_changes_received)
+
+
+func _process(delta: float) -> void:
+	_since_rebuild += delta
+	if _dirty and _since_rebuild >= REBUILD_PERIOD:
+		rebuild()
+
+
+## Shows the residents of `game`; the list is opened in `screens` by the caller.
+func show_list(game: Main, screens: ScreenManager) -> void:
+	_game = game
+	_screens = screens
+	_aptitudes.clear()
+	for aptitude: Dictionary in game.content.aptitude_defs():
+		_aptitudes.append(aptitude.get("id", ""))
+	_tree.columns = FIRST_APTITUDE + _aptitudes.size() + 3
+	_tree.set_column_title(COLUMN_NAME, tr("ui.residents.name"))
+	_tree.set_column_title(COLUMN_LEVEL, tr("ui.residents.level"))
+	for index: int in _aptitudes.size():
+		var aptitude: Dictionary = game.content.aptitude_defs()[index]
+		var short_key: String = aptitude.get("short_key", "")
+		_tree.set_column_title(FIRST_APTITUDE + index, tr(short_key))
+	_tree.set_column_title(_morale_column(), tr("ui.residents.morale"))
+	_tree.set_column_title(_morale_column() + 1, tr("ui.residents.health"))
+	_tree.set_column_title(_morale_column() + 2, tr("ui.residents.room"))
+	_tree.set_column_expand(COLUMN_NAME, true)
+	_tree.set_column_expand_ratio(COLUMN_NAME, 3)
+	_tree.set_column_expand_ratio(_morale_column() + 2, 2)
+	rebuild()
+
+
+## Sorts by `column` (ascending, or reversed if it is already the sort column).
+func sort_by(column: int) -> void:
+	_ascending = not _ascending if column == _sort_column else true
+	_sort_column = column
+	rebuild()
+
+
+## Rebuilds the rows from the snapshots, in the sort order.
+func rebuild() -> void:
+	_dirty = false
+	_since_rebuild = 0.0
+	_tree.clear()
+	var root: TreeItem = _tree.create_item()
+	var residents: Array = _game.store.residents.values()
+	residents.sort_custom(_before)
+	for resident: Dictionary in residents:
+		var item: TreeItem = _tree.create_item(root)
+		for column: int in _tree.columns:
+			item.set_text(column, str(_cell(resident, column)))
+
+
+## Names of the residents in the order shown (for the tests).
+func shown_names() -> Array[String]:
+	var names: Array[String] = []
+	var root: TreeItem = _tree.get_root()
+	if root == null:
+		return names
+	for item: TreeItem in root.get_children():
+		names.append(item.get_text(COLUMN_NAME))
+	return names
+
+
+## Column of the morale (the health and the room follow it).
+func _morale_column() -> int:
+	return FIRST_APTITUDE + _aptitudes.size()
+
+
+## Value of `resident` in `column`: a number for the numeric columns, else a text.
+func _cell(resident: Dictionary, column: int) -> Variant:
+	if column == COLUMN_NAME:
+		return "%s %s" % [resident.get("first_name", ""), resident.get("last_name", "")]
+	if column == COLUMN_LEVEL:
+		return resident.get("level", 0)
+	if column < _morale_column():
+		var aptitudes: Dictionary = resident.get("aptitudes", {})
+		return aptitudes.get(_aptitudes[column - FIRST_APTITUDE], 0)
+	if column == _morale_column():
+		return resident.get("morale", 0)
+	if column == _morale_column() + 1:
+		var health: float = resident.get("health", 0.0)
+		var max_health: float = resident.get("max_health", 0.0)
+		return "%d/%d" % [ceili(health), ceili(max_health)]
+	return _room_name(resident.get("room"))
+
+
+func _sort_value(resident: Dictionary) -> Variant:
+	if _sort_column == _morale_column() + 1:
+		return resident.get("health", 0.0)
+	return _cell(resident, _sort_column)
+
+
+func _before(first: Dictionary, second: Dictionary) -> bool:
+	var a: Variant = _sort_value(first)
+	var b: Variant = _sort_value(second)
+	if a == b:
+		var first_id: int = first.get("id", 0)
+		var second_id: int = second.get("id", 0)
+		return first_id < second_id
+	var less: bool = a < b
+	return less if _ascending else not less
+
+
+func _room_name(room: Variant) -> String:
+	if room == null:
+		return tr("ui.residents.no_room")
+	var detail: Dictionary = _game.store.rooms.get(room, {})
+	var def_id: String = detail.get("def", "")
+	return _game.content.display_name(_game.content.room_def(def_id))
+
+
+func _on_column_title_clicked(column: int, _mouse_button: int) -> void:
+	sort_by(column)
+
+
+func _on_changes_received(changes: Dictionary) -> void:
+	if _game == null:
+		return
+	var residents: Array = changes.get("residents", [])
+	var removed: Array = changes.get("removed_residents", [])
+	if not residents.is_empty() or not removed.is_empty():
+		_dirty = true
+
+
+func _close() -> void:
+	if _screens != null:
+		_screens.close(self)

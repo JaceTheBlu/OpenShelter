@@ -148,7 +148,7 @@ Chemins : les systèmes sont dans `crates/core/src/systems/<nom>.rs`, les comman
 | T1.21 | Barre de ressources | T1.18 | done |
 | T1.22 | Menu de construction | T1.18 | done |
 | T1.23 | Panneau de salle (infos, améliorer, accélérer, détruire) | T1.22 | done |
-| T1.24 | Glisser-déposer des résidents et liste des résidents | T1.20 | todo |
+| T1.24 | Glisser-déposer des résidents et liste des résidents | T1.20 | done |
 | T1.25 | Affichage des incidents et notifications | T1.20 | todo |
 | T1.26 | Écran de rapport hors ligne, sauvegarde auto, menu pause | T1.21 | todo |
 | T1.27 | Benchmarks de la phase 1 | T1.16 | todo |
@@ -269,6 +269,8 @@ Critères communs : aucune règle de jeu dans `godot/` (uniquement des appels au
 - **Réalisé T1.22 :** `BuildMenu`, `PlacementLayer`, `NotificationFeed` (erreurs traduites, clés `error.<code>` de toutes les erreurs du core et du pont) ; test `test_build_menu.gd`.
 
 - **Réalisé T1.23 :** `ScreenManager`, `RoomPanel`, `ConfirmDialog` ; test `test_room_panel.gd`.
+
+- **Réalisé T1.24 :** Glisser-déposer (`ResidentLayer.begin_drag/drag_to/end_drag`, retour en cas de refus), `ResidentList` triable ; P-014 passe à `done` ; test `test_resident_drag_and_list.gd`.
 
 ### T1.27 — Benchmarks
 - **Fichiers :** `crates/core/benches/*.rs`, `crates/core/benches/fixtures/reference_save.json`.

@@ -17,6 +17,8 @@ var _shelter: ShelterView
 var _active: Dictionary = {}
 var _pool: Array[ResidentView] = []
 var _created: int = 0
+## Resident being dragged (`-1`: none) and its offset from the pointer.
+var _held: int = -1
 
 
 ## Binds the layer to `game` and to the view of the rooms, which it follows: it is updated
@@ -48,6 +50,43 @@ func resident_at(point: Vector2) -> int:
 		if view.is_under(point):
 			return view.resident_id
 	return -1
+
+
+## Starts dragging the resident under `point` (local coordinates); `false` if there is none.
+func begin_drag(point: Vector2) -> bool:
+	var id: int = resident_at(point)
+	if id < 0:
+		return false
+	_held = id
+	var view: ResidentView = _active[id]
+	view.held = true
+	view.queue_redraw()
+	return true
+
+
+## The dragged resident follows the pointer at `point` (local coordinates).
+func drag_to(point: Vector2) -> void:
+	var view: ResidentView = _active.get(_held)
+	if view != null:
+		view.position = point + Vector2(0, ResidentView.BODY_SIZE.y / 2.0)
+
+
+## Drops the dragged resident at `point`: assigns it to the room there (`assign_resident`),
+## else, or if the command is refused, puts it back in its room.
+func end_drag(point: Vector2) -> void:
+	var view: ResidentView = _active.get(_held)
+	var id: int = _held
+	_held = -1
+	if view == null:
+		return
+	view.held = false
+	view.queue_redraw()
+	var room_id: int = _shelter.room_at(point)
+	var assigned: bool = false
+	if room_id >= 0 and room_id != view.room_id:
+		assigned = _game.send_command({"type": "assign_resident", "resident": id, "room": room_id})
+	if not assigned:
+		replace(id)
 
 
 ## Puts the view of `resident_id` back in its room (after a refused drag, T1.24).

@@ -45,6 +45,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Barre de ressources : stock, capacité et jauge des ressources affichées, population, alerte clignotante en pénurie (T1.21).
 - Menu de construction : types débloqués avec coût, raison d'indisponibilité, emplacements valides affichés, construction au clic ; messages d'erreur traduits (`error.<code>`) (T1.22).
 - Panneau de salle : état du cycle, production et bonus, incident, résidents, boutons collecter, améliorer, accélérer (risque affiché), détruire (avec confirmation) ; gestionnaire d'écrans (`ScreenManager`) (T1.23).
+- Glisser-déposer des résidents vers une salle (souris et tactile), retour à leur place en cas de refus ; liste des résidents triable par colonne (T1.24).
 
 ### Données
 - `rules.fortune_aptitude` (facultatif) : aptitude de la chance, `"fortune"` dans le pack `base` et `test_minimal` (T1.07).

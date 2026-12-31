@@ -62,3 +62,11 @@ ui.cycle.ready,Ready: tap the room to collect,Prête : touchez la salle pour col
 ui.cycle.no_resident,Paused: no resident,En pause : aucun résident
 ui.cycle.unpowered,Paused: no power,En pause : pas d'énergie
 ui.cycle.incident,Paused: incident,En pause : incident
+ui.residents.open,Residents,Résidents
+ui.residents.title,Residents,Résidents
+ui.residents.name,Name,Nom
+ui.residents.level,Lvl,Niv
+ui.residents.morale,Morale,Moral
+ui.residents.health,Health,Santé
+ui.residents.room,Room,Salle
+ui.residents.no_room,Not assigned,Sans affectation

@@ -35,6 +35,7 @@ var _shown_seconds: int = -1
 @onready var _build_menu: BuildMenu = $Hud/BuildMenu
 @onready var _feed: NotificationFeed = $Hud/NotificationFeed
 @onready var _screens: ScreenManager = $Screens/ScreenManager
+@onready var _residents_button: Button = $Hud/ResidentsButton
 
 
 func _ready() -> void:
@@ -50,9 +51,14 @@ func _ready() -> void:
 	_resource_bar.setup(self)
 	_build_menu.setup(self, _shelter)
 	GameEvents.room_selected.connect(_open_room_panel)
+	_residents_button.pressed.connect(open_resident_list)
 	_shelter.room_clicked.connect(_on_room_clicked)
 	_camera.frame(_shelter.view_bounds(), _shelter.start_corner())
 	_camera.clicked.connect(_on_world_clicked)
+	_camera.grab_started = func(at: Vector2) -> bool:
+		return _residents.begin_drag(_shelter.to_local(at))
+	_camera.grab_moved = func(at: Vector2) -> void: _residents.drag_to(_shelter.to_local(at))
+	_camera.grab_released = func(at: Vector2) -> void: _residents.end_drag(_shelter.to_local(at))
 	_start_new_game()
 
 
@@ -180,6 +186,15 @@ func _on_room_clicked(room_id: int) -> void:
 		GameEvents.room_selected.emit(room_id)
 
 
+## Opens the list of the residents.
+func open_resident_list() -> void:
+	if _screens.find(ResidentList) != null:
+		return
+	var list: ResidentList = ResidentList.new()
+	_screens.open(list)
+	list.show_list(self, _screens)
+
+
 func _open_room_panel(room_id: int) -> void:
 	var open: Control = _screens.find(RoomPanel)
 	if open != null:
@@ -194,6 +209,7 @@ func _show_data_errors(errors: Array) -> void:
 	_game_time_label.hide()
 	_resource_bar.hide()
 	_build_menu.hide()
+	_residents_button.hide()
 	var screen: DataErrorScreen = DATA_ERROR_SCREEN.instantiate()
 	_screens.open(screen, false)
 	screen.show_errors(errors)
