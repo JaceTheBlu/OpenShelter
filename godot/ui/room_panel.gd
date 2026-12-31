@@ -16,6 +16,7 @@ var _game: Main
 var _screens: ScreenManager
 var _title: Label = UiStyle.label("", UiStyle.TITLE_SIZE)
 var _status: Label = UiStyle.label("")
+var _aptitude: Label = UiStyle.label("")
 var _progress: ProgressBar = ProgressBar.new()
 var _production: Label = UiStyle.label("")
 var _incident: Label = UiStyle.label("")
@@ -44,10 +45,11 @@ func _init() -> void:
 	close.pressed.connect(_close)
 	header.add_child(close)
 	column.add_child(header)
-	for label: Label in [_title, _status, _production, _incident]:
+	for label: Label in [_title, _aptitude, _status, _production, _incident]:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for node: Control in [_status, _progress, _production, _incident]:
+	_aptitude.add_theme_color_override("font_color", FitFormat.OTHER)
+	for node: Control in [_aptitude, _status, _progress, _production, _incident]:
 		column.add_child(node)
 	_progress.show_percentage = false
 	_progress.custom_minimum_size.y = 12
@@ -82,11 +84,26 @@ func refresh() -> void:
 	var def: Dictionary = _game.content.room_def(def_id)
 	var level: int = _detail.get("level", 1)
 	_title.text = tr("ui.room.name_level") % [_game.content.display_name(def), level]
+	_show_aptitude(def_id)
 	_show_status()
 	_show_production()
 	_show_incident()
 	_show_residents(def)
 	_show_buttons()
+
+
+## Lines of the residents shown: name and fit (for the tests).
+func resident_lines() -> Array[String]:
+	var lines: Array[String] = []
+	for row: Node in _residents.get_children():
+		if row is HBoxContainer:
+			var parts: PackedStringArray = []
+			for label: Node in row.get_children():
+				if label is Label:
+					var text: String = (label as Label).text
+					parts.append(text)
+			lines.append(" ".join(parts).strip_edges())
+	return lines
 
 
 ## Text of the button `name` (`collect`, `upgrade`, `rush`, `destroy`), for the tests.
@@ -165,18 +182,24 @@ func _show_incident() -> void:
 	_incident.add_theme_color_override("font_color", UiStyle.ALERT)
 
 
-func _show_residents(def: Dictionary) -> void:
+func _show_aptitude(def_id: String) -> void:
+	var aptitude: String = _game.content.room_aptitude(def_id)
+	_aptitude.visible = not aptitude.is_empty()
+	if aptitude.is_empty():
+		return
+	var aptitude_name: String = _game.content.display_name(_game.content.aptitude_def(aptitude))
+	_aptitude.text = (
+		tr("ui.room.aptitude") % [aptitude_name, _game.content.aptitude_short(aptitude)]
+	)
+
+
+func _show_residents(_def: Dictionary) -> void:
 	for child: Node in _residents.get_children():
+		_residents.remove_child(child)
 		child.queue_free()
-	var aptitude: String = ""
-	if def.get("aptitude") != null:
-		aptitude = def.get("aptitude")
 	for id: int in _detail.get("residents", []):
 		var resident: Dictionary = _game.store.residents.get(id, {})
-		var line: Label = UiStyle.label(_resident_line(resident, aptitude))
-		line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		line.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
-		_residents.add_child(line)
+		_residents.add_child(_resident_row(id, resident))
 	var capacity: Variant = _detail.get("capacity")
 	if _residents.get_child_count() == 0:
 		_residents.add_child(UiStyle.label("ui.room.no_resident"))
@@ -185,16 +208,27 @@ func _show_residents(def: Dictionary) -> void:
 		_residents.add_child(UiStyle.label(tr("ui.room.capacity") % [count.size(), capacity]))
 
 
-func _resident_line(resident: Dictionary, aptitude: String) -> String:
-	var text: String = "%s %s" % [resident.get("first_name", ""), resident.get("last_name", "")]
-	if aptitude.is_empty():
-		return text
-	var aptitudes: Dictionary = resident.get("aptitudes", {})
-	var short_key: String = ""
-	for apt: Dictionary in _game.content.aptitude_defs():
-		if apt.get("id", "") == aptitude:
-			short_key = apt.get("short_key", "")
-	return "%s — %s %s" % [text, tr(short_key), aptitudes.get(aptitude, 0)]
+## A resident of the room: its name, then the aptitude of the room and its value, coloured.
+func _resident_row(id: int, resident: Dictionary) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var name_text: String = (
+		"%s %s" % [resident.get("first_name", ""), resident.get("last_name", "")]
+	)
+	var name_label: Label = UiStyle.label(name_text)
+	name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	name_label.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.clip_text = true
+	row.add_child(name_label)
+	var fit: Dictionary = _game.aptitude_fit(id, room_id)
+	var fit_text: String = FitFormat.text(_game.content, fit)
+	if not fit_text.is_empty():
+		var fit_label: Label = UiStyle.label(fit_text)
+		fit_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		fit_label.add_theme_color_override("font_color", FitFormat.color(fit))
+		row.add_child(fit_label)
+	return row
 
 
 func _show_buttons() -> void:

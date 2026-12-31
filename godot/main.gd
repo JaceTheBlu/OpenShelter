@@ -70,6 +70,8 @@ func _ready() -> void:
 	content.install_translations(_pack_texts())
 	_shelter.setup(self)
 	_residents.setup(self, _shelter)
+	_residents.card = DragCard.new()
+	$Hud.add_child(_residents.card)
 	_resource_bar.setup(self)
 	_build_menu.setup(self, _shelter)
 	_incidents.setup(self, _shelter)
@@ -210,6 +212,13 @@ func ask(query_name: String, args: Dictionary = {}) -> Variant:
 		push_warning("query %s: %s" % [query_name, answer.get("error", "")])
 		return null
 	return answer.get("value")
+
+
+## Fit of resident `resident_id` for the work of room `room_id` (`aptitude_fit` of the bridge:
+## `{"aptitude", "value", "best"}`), or `{}` if one of them does not exist.
+func aptitude_fit(resident_id: int, room_id: int) -> Dictionary:
+	var fit: Variant = ask("aptitude_fit", {"resident": resident_id, "room": room_id})
+	return fit if fit is Dictionary else {}
 
 
 ## Detail of room `room_id` for its panel (`{}` if it does not exist).

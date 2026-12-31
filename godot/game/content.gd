@@ -12,7 +12,7 @@ var rules: Dictionary = {}
 
 var _packs_dir: String = ""
 var _pack_dirs: Dictionary = {}
-## Definitions by identifier, for `rooms`, `resources` and `incidents`.
+## Definitions by identifier, for `rooms`, `resources`, `aptitudes` and `incidents`.
 var _indexes: Dictionary = {}
 var _textures: Dictionary = {}
 var _translations: Array[Translation] = []
@@ -25,7 +25,7 @@ func _init(defs: Dictionary, packs_dir: String) -> void:
 	_packs_dir = packs_dir
 	for pack: Dictionary in defs.get("packs", []):
 		_pack_dirs[pack.get("id", "")] = pack.get("dir", "")
-	for kind: String in ["rooms", "resources", "incidents"]:
+	for kind: String in ["rooms", "resources", "aptitudes", "incidents"]:
 		var index: Dictionary = {}
 		for entry: Dictionary in defs.get(kind, []):
 			index[entry.get("id", "")] = entry
@@ -57,6 +57,27 @@ func resource_defs() -> Array:
 ## Aptitudes, in identifier order.
 func aptitude_defs() -> Array:
 	return definitions.get("aptitudes", [])
+
+
+## Definition of aptitude `id` (`{}` if unknown).
+func aptitude_def(id: String) -> Dictionary:
+	var index: Dictionary = _indexes.get("aptitudes", {})
+	return index.get(id, {})
+
+
+## Translated abbreviation of aptitude `id` (its `short_key`), or `""` if unknown.
+func aptitude_short(id: String) -> String:
+	var key: String = aptitude_def(id).get("short_key", "")
+	return "" if key.is_empty() else TranslationServer.translate(key)
+
+
+## Main aptitude of room type `id` (`""` if it has none).
+func room_aptitude(id: String) -> String:
+	var aptitude: Variant = room_def(id).get("aptitude")
+	if not aptitude is String:
+		return ""
+	var text: String = aptitude
+	return text
 
 
 ## Definition of incident type `id` (`{}` if unknown).

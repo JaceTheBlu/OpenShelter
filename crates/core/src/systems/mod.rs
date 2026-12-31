@@ -19,7 +19,7 @@ mod combat;
 mod consumption;
 pub(crate) mod health;
 pub(crate) mod incidents;
-mod morale;
+pub(crate) mod morale;
 pub(crate) mod production;
 pub(crate) mod raids;
 pub(crate) mod resident_factory;

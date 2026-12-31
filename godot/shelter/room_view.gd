@@ -35,6 +35,11 @@ var _progress_fill: ColorRect = ColorRect.new()
 var _ready_marker: Panel = Panel.new()
 var _ready_icon: TextureRect = TextureRect.new()
 var _unpowered: ColorRect = ColorRect.new()
+## Badge shown while a resident is dragged over the room (T1.30); hidden otherwise.
+var _hint: Label = Label.new()
+var _hint_box: PanelContainer = PanelContainer.new()
+var _frame: Panel = Panel.new()
+var _frame_style: StyleBoxFlat = StyleBoxFlat.new()
 
 
 func _init() -> void:
@@ -58,6 +63,27 @@ func _init() -> void:
 		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(rect)
 	_build_ready_marker()
+	_hint.add_theme_font_size_override("font_size", FONT_SIZE + 4)
+	_hint.add_theme_color_override("font_outline_color", TEXT_OUTLINE)
+	_hint.add_theme_constant_override("outline_size", 6)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var badge: StyleBoxFlat = StyleBoxFlat.new()
+	badge.bg_color = Color(0.0, 0.0, 0.0, 0.8)
+	badge.set_corner_radius_all(6)
+	badge.set_content_margin_all(4)
+	_hint_box.add_theme_stylebox_override("panel", badge)
+	_hint_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint_box.visible = false
+	_hint_box.add_child(_hint)
+	_frame_style.bg_color = Color(1.0, 1.0, 1.0, 0.08)
+	_frame_style.set_border_width_all(5)
+	_frame.add_theme_stylebox_override("panel", _frame_style)
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.visible = false
+	add_child(_frame)
+	add_child(_hint_box)
 
 
 ## Shows `room` (a `Salle` dictionary of the snapshot) with the definitions of `content`,
@@ -97,6 +123,27 @@ func set_progress(ratio: float) -> void:
 	_progress_back.visible = ratio >= 0.0
 	_progress_fill.visible = ratio >= 0.0
 	_progress_fill.size.x = (size.x - 2.0 * PADDING) * clampf(ratio, 0.0, 1.0)
+
+
+## Frames the room in `color` with the badge `text` (a resident dragged over it, T1.30).
+func set_drop_hint(text: String, color: Color) -> void:
+	_hint.text = text
+	_hint_box.visible = not text.is_empty()
+	_hint.add_theme_color_override("font_color", color)
+	_frame_style.border_color = color
+	_frame.visible = true
+	_layout()
+
+
+## Removes the frame and the badge of `set_drop_hint`.
+func clear_drop_hint() -> void:
+	_hint_box.visible = false
+	_frame.visible = false
+
+
+## Text of the drop badge, `""` when hidden (for the tests).
+func drop_hint() -> String:
+	return _hint.text if _hint_box.visible else ""
 
 
 ## `true` if `point` (in the coordinates of the parent) is inside the room.
@@ -154,6 +201,10 @@ func _layout() -> void:
 	_progress_fill.position = _progress_back.position
 	_progress_fill.size.y = PROGRESS_HEIGHT
 	_ready_marker.position = Vector2((size.x - READY_SIZE) / 2.0, size.y / 2.0 - READY_SIZE / 2.0)
+	_frame.position = Vector2.ZERO
+	_frame.size = size
+	_hint_box.reset_size()
+	_hint_box.position = Vector2((size.x - _hint_box.size.x) / 2.0, FONT_SIZE + 2.0 * PADDING)
 	queue_redraw()
 
 

@@ -58,6 +58,21 @@ func test_destroy_asks_a_confirmation_then_closes_the_panel() -> void:
 	assert_null(_main.screens().find(RoomPanel))
 
 
+func test_panel_shows_the_aptitude_of_the_room_and_of_each_resident() -> void:
+	_main.send_command({"type": "assign_resident", "resident": 3, "room": 9})
+	_main._process(0.0)
+	var panel: RoomPanel = _open(9)
+	var vigor: int = _main.ask("effective_aptitude", {"resident": 3, "aptitude": "test:vigor"})
+	var lines: Array[String] = panel.resident_lines()
+	assert_eq(lines.size(), 1)
+	assert_string_contains(lines[0], "VIG %d" % vigor)
+	var fit: Dictionary = _main.aptitude_fit(3, 9)
+	var aptitude: String = fit.get("aptitude")
+	var value: int = fit.get("value")
+	assert_eq(aptitude, "test:vigor")
+	assert_eq(value, vigor)
+
+
 func _open(room_id: int) -> RoomPanel:
 	GameEvents.room_selected.emit(room_id)
 	var panel: RoomPanel = _main.screens().find(RoomPanel)

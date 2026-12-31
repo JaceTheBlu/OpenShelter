@@ -76,6 +76,35 @@ func test_list_shows_every_resident_and_sorts() -> void:
 	assert_eq(list.shown_names(), sorted)
 
 
+func test_drag_over_a_room_shows_the_aptitude_it_uses() -> void:
+	var layer: ResidentLayer = _main.residents()
+	var view: ResidentView = layer.resident_view(3)
+	layer.begin_drag(view.position + Vector2(0, -10))
+	layer.drag_to(Vector2(5.5, 0.5) * ShelterView.CELL)
+	var vigor: int = _main.ask("effective_aptitude", {"resident": 3, "aptitude": "test:vigor"})
+	assert_eq(layer.hovered_room(), 9)
+	assert_string_starts_with(_main.shelter().room_view(9).drop_hint(), "VIG %d" % vigor)
+	assert_string_starts_with(layer.card.fit_text(), "VIG %d" % vigor)
+	layer.end_drag(Vector2(-500, -500))
+	assert_eq(_main.shelter().room_view(9).drop_hint(), "")
+	assert_false(layer.card.visible)
+
+
+func test_list_highlights_the_aptitude_of_the_room_and_sorts_by_work() -> void:
+	_main.send_command({"type": "assign_resident", "resident": 3, "room": 9})
+	_main._process(0.0)
+	_main.open_resident_list()
+	var list: ResidentList = _main.screens().find(ResidentList)
+	var vigor: int = _main.ask("effective_aptitude", {"resident": 3, "aptitude": "test:vigor"})
+	assert_eq(list.highlighted_columns(3), [list.aptitude_column("test:vigor")])
+	assert_eq(list.highlighted_columns(4), [])
+	assert_string_starts_with(list.cell_text(3, list.fit_column()), "VIG %d" % vigor)
+	# Sorted by work: the residents without a room (no value) come first, then resident 3.
+	list.sort_by(list.fit_column())
+	var last: int = list.shown_ids().back()
+	assert_eq(last, 3)
+
+
 func _to_screen(camera: ShelterCamera, world: Vector2) -> Vector2:
 	return (world - camera.position) * camera.zoom + camera.get_viewport_rect().size / 2.0
 

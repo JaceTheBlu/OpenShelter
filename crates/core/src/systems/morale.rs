@@ -87,6 +87,17 @@ pub(crate) fn target(state: &GameState, registry: &Registry, resident: &Resident
     target_with(&aptitudes, resident, room.is_some(), aptitude, malus)
 }
 
+/// True if no aptitude of `resident` is above `aptitude` (effective values, ties included):
+/// the condition of the + 20 of the target (GAME_RULES § 3.4), also shown by the interface
+/// (`queries::aptitude_fit`).
+pub(crate) fn is_best_aptitude(
+    registry: &Registry,
+    resident: &Resident,
+    aptitude: &ContentId,
+) -> bool {
+    Aptitudes::of(registry).is_best(resident, aptitude)
+}
+
 /// Malus of the target shared by every resident: − 20 during a food or water shortage,
 /// − 10 while an incident is in progress in the shelter. Computed once per morale step.
 fn shelter_malus(state: &GameState, registry: &Registry) -> i32 {

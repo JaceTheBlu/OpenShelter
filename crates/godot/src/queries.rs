@@ -18,7 +18,7 @@ use crate::session::BridgeError;
 use crate::snapshot::{optional, optional_units};
 
 /// Names of the queries, in the order of docs/ARCHITECTURE.md § 6.
-pub const QUERY_NAMES: [&str; 24] = [
+pub const QUERY_NAMES: [&str; 25] = [
     "build_cost",
     "is_room_unlocked",
     "elevator_cost",
@@ -43,6 +43,7 @@ pub const QUERY_NAMES: [&str; 24] = [
     "cycle_status",
     "cycle_preview",
     "texts",
+    "aptitude_fit",
 ];
 
 /// Runs the query `name` with `args` (a JSON object). `state` is `None` when no game is
@@ -160,8 +161,28 @@ fn game_query(
             let cycle = queries::cycle_preview(state, registry, room, resident);
             Ok(cycle.map_or(Value::Null, |ms| Value::from(ms_to_godot(ms))))
         }
+        "aptitude_fit" => {
+            expect(args, &["resident", "room"])?;
+            let resident = ResidentId(int_arg(args, "resident")?);
+            let room = RoomId(int_arg(args, "room")?);
+            Ok(queries::aptitude_fit(state, registry, resident, room)
+                .map_or(Value::Null, |fit| aptitude_fit_to_json(&fit)))
+        }
         _ => room_query(name, args, registry, state),
     }
+}
+
+/// Fit of a resident for a room: `{"aptitude": String | null, "value": int | null,
+/// "best": bool}`.
+fn aptitude_fit_to_json(fit: &queries::AptitudeFit) -> Value {
+    let mut entry = Map::new();
+    entry.insert(
+        "aptitude".to_owned(),
+        optional(fit.aptitude.as_ref().map(ContentId::as_str)),
+    );
+    entry.insert("value".to_owned(), optional(fit.value));
+    entry.insert("best".to_owned(), Value::from(fit.best));
+    Value::Object(entry)
 }
 
 /// The queries about one room (argument `room`).
@@ -485,6 +506,28 @@ mod tests {
     }
 
     #[test]
+    fn aptitude_fit_query() {
+        let sim = with_generator();
+        let fit = ask(&sim, "aptitude_fit", &json!({"resident": 3, "room": 9}));
+        let vigor = queries::effective_aptitude(
+            sim.state(),
+            sim.registry(),
+            ResidentId(3),
+            &id("test:vigor"),
+        );
+        assert_eq!(fit["aptitude"], json!("test:vigor"));
+        assert_eq!(fit["value"], json!(vigor.unwrap()));
+        assert!(fit["best"].is_boolean());
+        let entrance = ask(&sim, "aptitude_fit", &json!({"resident": 3, "room": 1}));
+        assert_eq!(
+            entrance,
+            json!({"aptitude": null, "value": null, "best": false})
+        );
+        let unknown = ask(&sim, "aptitude_fit", &json!({"resident": 99, "room": 9}));
+        assert_eq!(unknown, json!(null));
+    }
+
+    #[test]
     fn every_listed_query_answers() {
         let sim = with_generator();
         for name in QUERY_NAMES {
@@ -501,7 +544,7 @@ mod tests {
                 "text" => json!({"language": "en", "key": "resource.food.name"}),
                 "texts" => json!({"language": "en"}),
                 "resident_max_health" => json!({"resident": 3}),
-                "cycle_preview" => json!({"room": 9, "resident": 3}),
+                "cycle_preview" | "aptitude_fit" => json!({"room": 9, "resident": 3}),
                 _ => json!({"room": 9}),
             };
             assert!(

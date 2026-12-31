@@ -10,7 +10,7 @@ use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::{Cell, RoomState};
 use crate::state::GameState;
 use crate::systems::production::{self, Pause};
-use crate::systems::{health, incidents, raids};
+use crate::systems::{health, incidents, morale, raids};
 use crate::units::{Bp, Milli, Ms};
 
 /// What the build menu shows for one room type or for the elevator.
@@ -68,6 +68,47 @@ impl CycleStatus {
             Self::Incident => "incident",
         }
     }
+}
+
+/// How a resident fits the work of a room: what the interface highlights next to a resident
+/// shown with a room (docs/ROADMAP.md T1.30).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AptitudeFit {
+    /// Main aptitude of the room type (GAME_RULES § 4.1); `None` for a room without one.
+    pub aptitude: Option<ContentId>,
+    /// Effective value of the resident for `aptitude` (GAME_RULES § 3.1); `None` without
+    /// aptitude.
+    pub value: Option<u32>,
+    /// `aptitude` is the best aptitude of the resident, ties included: working there gives
+    /// the + 20 of the morale target (GAME_RULES § 3.4). `false` without aptitude.
+    pub best: bool,
+}
+
+/// How `resident` fits the work of `room` (whether it is assigned there or not). `None` for
+/// an unknown resident or room.
+#[must_use]
+pub fn aptitude_fit(
+    state: &GameState,
+    registry: &Registry,
+    resident: ResidentId,
+    room: RoomId,
+) -> Option<AptitudeFit> {
+    let person = state.resident(resident)?;
+    let def = registry.room(state.room(room)?.def())?;
+    let Some(aptitude) = def.aptitude.clone() else {
+        return Some(AptitudeFit {
+            aptitude: None,
+            value: None,
+            best: false,
+        });
+    };
+    let value = crate::queries::effective_aptitude(state, registry, resident, &aptitude);
+    let best = morale::is_best_aptitude(registry, person, &aptitude);
+    Some(AptitudeFit {
+        aptitude: Some(aptitude),
+        value,
+        best,
+    })
 }
 
 /// True if the player can build rooms of type `def`: every type but the entrance, which is
@@ -239,6 +280,61 @@ mod tests {
             room: Some(RoomId(room)),
         })
         .unwrap();
+    }
+
+    /// Gives resident 3 every aptitude at 1 but the ones of `values`.
+    fn set_aptitudes(sim: &mut Simulation, values: &[(&str, u32)]) {
+        let aptitudes: Vec<_> = sim.registry().aptitudes().map(|a| a.id.clone()).collect();
+        let resident = sim.state_mut().residents.get_mut(&ResidentId(3)).unwrap();
+        for aptitude in aptitudes {
+            resident.aptitudes.insert(aptitude, 1);
+        }
+        for (aptitude, value) in values {
+            resident.aptitudes.insert(id(aptitude), *value);
+        }
+    }
+
+    #[test]
+    fn aptitude_fit_gives_the_aptitude_of_the_room_and_the_value() {
+        let mut sim = with_generator();
+        // The generator works with vigor; vigor 4 is the best aptitude.
+        set_aptitudes(&mut sim, &[("test:vigor", 4), ("test:dexterity", 2)]);
+        let fit = aptitude_fit(sim.state(), sim.registry(), ResidentId(3), RoomId(9)).unwrap();
+        assert_eq!(fit.aptitude, Some(id("test:vigor")));
+        assert_eq!(fit.value, Some(4));
+        assert!(fit.best);
+        // A tie still counts as the best aptitude (GAME_RULES § 3.4).
+        set_aptitudes(&mut sim, &[("test:vigor", 4), ("test:dexterity", 4)]);
+        let fit = aptitude_fit(sim.state(), sim.registry(), ResidentId(3), RoomId(9)).unwrap();
+        assert!(fit.best);
+        // Dexterity 5 is above: not the best any more. Not assigned there: same answer.
+        set_aptitudes(&mut sim, &[("test:vigor", 4), ("test:dexterity", 5)]);
+        let fit = aptitude_fit(sim.state(), sim.registry(), ResidentId(3), RoomId(9)).unwrap();
+        assert_eq!(fit.value, Some(4));
+        assert!(!fit.best);
+    }
+
+    #[test]
+    fn aptitude_fit_of_a_room_without_aptitude_or_unknown() {
+        let sim = with_generator();
+        // The entrance (room 1) has no aptitude.
+        let fit = aptitude_fit(sim.state(), sim.registry(), ResidentId(3), RoomId(1)).unwrap();
+        assert_eq!(
+            fit,
+            AptitudeFit {
+                aptitude: None,
+                value: None,
+                best: false
+            }
+        );
+        assert_eq!(
+            aptitude_fit(sim.state(), sim.registry(), ResidentId(99), RoomId(9)),
+            None
+        );
+        assert_eq!(
+            aptitude_fit(sim.state(), sim.registry(), ResidentId(3), RoomId(99)),
+            None
+        );
     }
 
     #[test]

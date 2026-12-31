@@ -6,11 +6,18 @@ extends Node2D
 ## disappears: views are reused, never freed (docs/PERFORMANCE.md § 6). Only the residents and
 ## rooms listed in an incremental snapshot are touched. A resident without a room is shown in the
 ## entrance.
+##
+## While a resident is dragged (T1.30), `card` follows it with its name and, over a room, the
+## aptitude used by the room and the value of the resident; the room under it is framed with the
+## same badge.
 
 ## Margin between the walls of a room and the walk of its residents, in pixels.
 const WALL_MARGIN: float = 18.0
 ## Height of the floor line above the bottom of the room, in pixels.
 const FLOOR_OFFSET: float = 14.0
+
+## Card that follows the dragged resident; `null`: none (set by `Main`).
+var card: DragCard
 
 var _game: Main
 var _shelter: ShelterView
@@ -19,6 +26,8 @@ var _pool: Array[ResidentView] = []
 var _created: int = 0
 ## Resident being dragged (`-1`: none) and its offset from the pointer.
 var _held: int = -1
+## Room under the dragged resident (`-1`: none).
+var _hover: int = -1
 
 
 ## Binds the layer to `game` and to the view of the rooms, which it follows: it is updated
@@ -67,8 +76,19 @@ func begin_drag(point: Vector2) -> bool:
 ## The dragged resident follows the pointer at `point` (local coordinates).
 func drag_to(point: Vector2) -> void:
 	var view: ResidentView = _active.get(_held)
-	if view != null:
-		view.position = point + Vector2(0, ResidentView.BODY_SIZE.y / 2.0)
+	if view == null:
+		return
+	view.position = point + Vector2(0, ResidentView.BODY_SIZE.y / 2.0)
+	var room_id: int = _shelter.room_at(point)
+	if room_id != _hover or card != null and not card.visible:
+		_set_hover(room_id, view)
+	if card != null:
+		card.follow(get_global_transform_with_canvas() * point)
+
+
+## Room under the dragged resident (`-1`: none), for the tests.
+func hovered_room() -> int:
+	return _hover
 
 
 ## Drops the dragged resident at `point`: assigns it to the room there (`assign_resident`),
@@ -81,6 +101,9 @@ func end_drag(point: Vector2) -> void:
 		return
 	view.held = false
 	view.queue_redraw()
+	_set_hover(-1, view)
+	if card != null:
+		card.hide()
 	var room_id: int = _shelter.room_at(point)
 	var assigned: bool = false
 	if room_id >= 0 and room_id != view.room_id:
@@ -94,6 +117,23 @@ func replace(resident_id: int) -> void:
 	var view: ResidentView = _active.get(resident_id)
 	if view != null:
 		_place(view, view.room_id)
+
+
+## The dragged resident `view` is over room `room_id` (`-1`: none): frames that room with the
+## aptitude it uses and the value of the resident, and fills the card.
+func _set_hover(room_id: int, view: ResidentView) -> void:
+	var old: RoomView = _shelter.room_view(_hover)
+	if old != null:
+		old.clear_drop_hint()
+	_hover = room_id
+	var target: int = room_id if room_id != view.room_id else -1
+	var room: RoomView = _shelter.room_view(target)
+	if room != null:
+		var fit: Dictionary = _game.aptitude_fit(view.resident_id, target)
+		var text: String = FitFormat.text(_game.content, fit)
+		room.set_drop_hint(text, FitFormat.color(fit) if not text.is_empty() else UiStyle.TEXT)
+	if card != null and _held >= 0:
+		card.show_for(_game, view.resident_id, room_id if room_id >= 0 else view.room_id)
 
 
 func _on_rooms_updated(changes: Dictionary, full: bool) -> void:
