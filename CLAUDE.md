@@ -83,13 +83,14 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 | Exporter l'APK | `godot --headless --path godot --install-android-build-template --export-release "Android" "$PWD/build/android/openshelter.apk"` (ou `--export-debug` ; build Gradle ; SDK, JDK, modèles d'export, clé : `docs/ARCHITECTURE.md` § 8) |
 | Exporter le jeu pour Linux | `godot --headless --path godot --export-release "Linux" "$PWD/build/linux/openshelter.x86_64"` (après `./tools/build.sh release` et `./tools/stage_packs.sh`) |
 | Tests Godot (fumée, headless) | `./tools/test_godot.sh` (exécutable : `$GODOT`, sinon `godot`) |
+| Vérifier que les tests Godot échouent sur un test cassé | `./tools/test_godot_selftest.sh` (même exécutable) |
 | Lint GDScript | `gdformat --check godot && gdlint godot` |
 | Contrôle complet (avant chaque commit) | `./tools/check.sh` |
 | Lancer le jeu | `./tools/build.sh debug && godot --path godot` |
 | Benchmarks et budgets | `./tools/bench.sh` (tous) ou `./tools/bench.sh offline` (filtre `criterion`) |
 | Régénérer l'abri de référence | `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save` |
 
-`tools/check.sh` = `cargo fmt --check` + clippy + tests Rust + `cargo deny check` + validation des packs + schémas à jour + termes interdits + build du pont + lint GDScript + tests Godot. Si un de ces scripts n'existe pas encore, c'est que la tâche T0.x correspondante n'est pas faite : `check.sh` saute alors l'étape avec un message `--> skipped: …` qui nomme la tâche. Un outil manquant pour une étape qui existe (`cargo-deny`, `gdformat`, Godot…) est une erreur.
+`tools/check.sh` = `cargo fmt --check` + clippy + tests Rust + `cargo deny check` + validation des packs + schémas à jour + termes interdits + build du pont + lint GDScript + tests Godot (qui échouent aussi sur un script de test qui ne se charge pas) + auto-test de ces tests. Si un de ces scripts n'existe pas encore, c'est que la tâche T0.x correspondante n'est pas faite : `check.sh` saute alors l'étape avec un message `--> skipped: …` qui nomme la tâche. Un outil manquant pour une étape qui existe (`cargo-deny`, `gdformat`, Godot…) est une erreur.
 
 Les benchmarks (`./tools/bench.sh`, quelques minutes) ne font pas partie de `check.sh` : les lancer quand une tâche touche un système du pas ; la CI les lance (job `bench`, bloquant).
 
@@ -147,6 +148,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 > À mettre à jour à la fin de chaque tâche.
 
 - **Phase en cours :** Phase 1 — Le cœur (phase 0 terminée)
+- **Passe qualité :** T1.40 faite (T1.41 à T1.46 à suivre, `docs/ROADMAP.md`)
 - **Dernières tâches terminées :** T1.30 à T1.34 — retours de playtest (aptitudes visibles, réaffectation depuis la liste, échange par glisser-déposer, mode construction, zoom sur une salle)
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
 - **Prochaine tâche :** T1.29 — Playtest et équilibrage de la phase 1
