@@ -64,6 +64,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Radio : une salle de radio recrute des résidents au bout de son cycle (hors ligne compris) et les radios actives montent le moral de tous ; erreur `not_collectable` (T2.07).
 - Résidents errants : de temps en temps un nouveau résident frappe à la porte s'il reste de la place, hors ligne compris (T2.08).
 - Soins : trousses de soin et anti-rad utilisables sur un résident (commandes `use_medkit` et `use_antirad`) (T2.09).
+- Réanimation : un résident à 0 de santé tombe et peut être réanimé contre de la monnaie ou retiré définitivement (T2.10).
 
 ### Corrigé
 - Android : le bouton retour ferme l'écran du dessus ou ouvre la pause au lieu de quitter le jeu (T1.45).

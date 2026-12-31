@@ -72,7 +72,7 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
 }
 
 /// Removes every resident at 0 health from the shelter (GAME_RULES § 3.5), each with a
-/// `ResidentDied` event.
+/// `ResidentDied` event. With `rules.revive` they join the fallen (§ 9.8).
 pub(crate) fn remove_dead(ctx: &mut TickContext<'_>) {
     let dead: Vec<ResidentId> = ctx
         .state
@@ -80,8 +80,13 @@ pub(crate) fn remove_dead(ctx: &mut TickContext<'_>) {
         .filter(|resident| resident.health <= Milli::ZERO)
         .map(Resident::id)
         .collect();
+    let revivable = ctx.registry.rules().revive.is_some();
     for resident in dead {
-        ctx.state.remove_resident(resident);
+        if revivable {
+            ctx.state.fall(resident);
+        } else {
+            ctx.state.remove_resident(resident);
+        }
         ctx.events.push(SimEvent::ResidentDied { resident });
     }
 }

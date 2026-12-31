@@ -265,3 +265,24 @@ fn wanderers_are_deterministic() {
     assert!(!report.arrivals.is_empty());
     assert_eq!(a.state().hash(), b.state().hash());
 }
+
+#[test]
+fn falls_and_revivals_are_deterministic() {
+    // A day without food, then the first resident is revived and another one dismissed.
+    let revive = |sim: &mut Simulation| {
+        sim.catch_up(Ms::from_seconds(86_400));
+        sim.apply(Command::ReviveResident {
+            resident: ResidentId(3),
+        })
+        .unwrap();
+        sim.apply(Command::DismissFallen {
+            resident: ResidentId(4),
+        })
+        .unwrap();
+        sim.advance(Ms::from_seconds(60));
+        sim.state().hash()
+    };
+    let mut a = run(42, &[], Ms::from_millis(100));
+    let mut b = run(42, &[], Ms::from_millis(100));
+    assert_eq!(revive(&mut a), revive(&mut b));
+}

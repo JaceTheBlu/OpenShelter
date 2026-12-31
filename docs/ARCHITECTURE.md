@@ -196,6 +196,8 @@ Errants (T2.08) : `recruitment` contrôle les errants aux multiples de `wanderer
 
 Soins (T2.09) : `commands/use_medkit.rs` et `use_antirad.rs` retirent une unité du stock (`GameState::take`) ; les aperçus `medkit_preview` et `antirad_preview` utilisent le même calcul que les commandes.
 
+Tombés (T2.10) : `health::remove_dead` appelle `GameState::fall` (le résident entier passe dans `GameState::fallen`, hors de la population) quand `rules.revive` existe ; les commandes `revive_resident` et `dismiss_fallen` l'en sortent.
+
 Nouveaux modules de la phase 2 : `systems/progression.rs` (`grant_xp`, seuils, pas de `tick`), `systems/family.rs`, `systems/recruitment.rs`, `systems/training.rs`, `model/fallen.rs`, `commands/{use_medkit,use_antirad,revive_resident,dismiss_fallen,evict_resident,rename_resident}.rs` ; `systems::periods_crossed(now, step, period)` (contrôles périodiques, `GAME_RULES.md` § 9.0).
 
 Nouveaux modules de la phase 3 : `model/item.rs` (`Item`, `ItemId`), `model/craft.rs`, `systems/inventory.rs` (`receive`, `give_back`, capacité en cache), `systems/crafting.rs` (`tick`, `grant_plan`), `commands/{equip_item,unequip_item,scrap_item,start_craft,cancel_craft,set_room_theme}.rs` ; données `items/`, `recipes/`, `themes/`.

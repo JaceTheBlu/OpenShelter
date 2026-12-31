@@ -52,7 +52,7 @@ La liste a été établie à partir de la connaissance générale du jeu. Elle d
 | P-107 | Arrivants à la porte | Wasteland wanderers | Résidents errants | T2.08 | done |
 | P-108 | Soins | Stimpak, Medbay | Trousse de soin, infirmerie | T2.09 | done |
 | P-109 | Anti-radiations | RadAway, Science Lab | Anti-rad, laboratoire | T2.09 | done |
-| P-110 | Réanimation | Revive | Réanimation | T2.10 | todo |
+| P-110 | Réanimation | Revive | Réanimation | T2.10 | done |
 | P-111 | Expulsion | Evict | Expulsion | T2.11 | todo |
 | P-112 | Renommer un résident | Rename | Renommage | T2.11 | todo |
 | P-113 | Salles de production avancées | Nuclear Reactor, Garden, Water Purification | Centrale, serre, purificateur | T2.12 | todo |

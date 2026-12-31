@@ -75,6 +75,11 @@ fn merge(ctx: &mut TickContext<'_>, a: RoomId, b: RoomId) -> RoomId {
             resident.room = Some(kept);
         }
     }
+    for fallen in ctx.state.fallen.values_mut() {
+        if fallen.place == Some(absorbed) {
+            fallen.place = Some(kept);
+        }
+    }
     ctx.state.rebuild_cache(ctx.registry);
     ctx.events.push(SimEvent::RoomMerged {
         room: kept,

@@ -5,6 +5,7 @@
 //! the values of its definition.
 
 mod elevator;
+mod fallen;
 mod family;
 mod grid;
 mod incident;
@@ -12,6 +13,7 @@ mod resident;
 mod room;
 
 pub use elevator::Elevator;
+pub use fallen::Fallen;
 pub use family::{Bond, Courtship, Pregnancy, Stage};
 pub use grid::{Cell, Grid, Occupant};
 pub use incident::{Incident, IncidentOrigin, Raid};

@@ -69,6 +69,16 @@ fn command() -> impl Strategy<Value = Command> {
         resident.clone().prop_map(|resident| Command::UseAntirad {
             resident: ResidentId(resident),
         }),
+        resident
+            .clone()
+            .prop_map(|resident| Command::ReviveResident {
+                resident: ResidentId(resident),
+            }),
+        resident
+            .clone()
+            .prop_map(|resident| Command::DismissFallen {
+                resident: ResidentId(resident),
+            }),
         // Medkits and anti-rad to use.
         (0..2_usize, 0..5_i64).prop_map(|(resource, amount)| Command::TestAdjustStock {
             resource: id(["test:medkit", "test:antirad"][resource]),
@@ -123,6 +133,16 @@ fn check_invariants(state: &GameState, base_max_health: Milli) -> Result<(), Tes
         prop_assert!(resident.radiation() <= max_health);
         prop_assert!(resident.health() >= Milli::ZERO);
         prop_assert!(resident.health() <= max_health - resident.radiation());
+    }
+    for fallen in state.fallen() {
+        prop_assert!(state.resident(fallen.resident().id()).is_none());
+        prop_assert!(fallen.resident().room().is_none());
+        if let Some(room) = fallen.place() {
+            prop_assert!(
+                state.room(room).is_some(),
+                "fallen in unknown room {room:?}"
+            );
+        }
     }
     for (room, incident) in state.incidents() {
         prop_assert!(

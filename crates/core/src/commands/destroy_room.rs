@@ -45,6 +45,12 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, room: RoomId) {
     let refund = queries::destroy_refund(ctx.state, ctx.registry, room).unwrap_or_default();
     ctx.state.earn(ctx.registry, refund);
     ctx.state.rooms.remove(&room);
+    // Its fallen residents go to the entrance (GAME_RULES § 9.8).
+    for fallen in ctx.state.fallen.values_mut() {
+        if fallen.place == Some(room) {
+            fallen.place = None;
+        }
+    }
     ctx.state.rebuild_cache(ctx.registry);
     ctx.events.push(SimEvent::RoomDestroyed { room, refund });
 }

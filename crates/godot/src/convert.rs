@@ -200,10 +200,42 @@ mod tests {
             Command::Rush { .. } => "rush",
             Command::UseMedkit { .. } => "use_medkit",
             Command::UseAntirad { .. } => "use_antirad",
+            Command::ReviveResident { .. } => "revive_resident",
+            Command::DismissFallen { .. } => "dismiss_fallen",
             Command::SwapResident { .. } => "swap_resident",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
             Command::TestStartIncident { .. } => "test_start_incident",
         }
+    }
+
+    /// Commands of the life of the residents (phase 2) with their JSON form.
+    fn life_command_cases() -> Vec<(Value, Command)> {
+        vec![
+            (
+                json!({"type": "use_medkit", "resident": 3}),
+                Command::UseMedkit {
+                    resident: ResidentId(3),
+                },
+            ),
+            (
+                json!({"type": "use_antirad", "resident": 3}),
+                Command::UseAntirad {
+                    resident: ResidentId(3),
+                },
+            ),
+            (
+                json!({"type": "revive_resident", "resident": 3}),
+                Command::ReviveResident {
+                    resident: ResidentId(3),
+                },
+            ),
+            (
+                json!({"type": "dismiss_fallen", "resident": 3}),
+                Command::DismissFallen {
+                    resident: ResidentId(3),
+                },
+            ),
+        ]
     }
 
     #[test]
@@ -227,18 +259,6 @@ mod tests {
             (
                 json!({"type": "upgrade_room", "room": 9}),
                 Command::UpgradeRoom { room: RoomId(9) },
-            ),
-            (
-                json!({"type": "use_medkit", "resident": 3}),
-                Command::UseMedkit {
-                    resident: ResidentId(3),
-                },
-            ),
-            (
-                json!({"type": "use_antirad", "resident": 3}),
-                Command::UseAntirad {
-                    resident: ResidentId(3),
-                },
             ),
             (
                 json!({"type": "destroy_room", "room": 9}),
@@ -296,7 +316,7 @@ mod tests {
                 },
             ),
         ];
-        for (value, expected) in cases {
+        for (value, expected) in cases.into_iter().chain(life_command_cases()) {
             assert_eq!(value["type"], json!(command_type(&expected)));
             assert_eq!(
                 command_from_json(value.clone()).unwrap(),
@@ -475,6 +495,19 @@ mod tests {
                 },
                 json!({"type": "antirad_used", "resident": 3, "removed": 35_000}),
             ),
+            (
+                SimEvent::ResidentRevived {
+                    resident: ResidentId(3),
+                    cost: Milli::from_units(150),
+                },
+                json!({"type": "resident_revived", "resident": 3, "cost": 150_000}),
+            ),
+            (
+                SimEvent::FallenDismissed {
+                    resident: ResidentId(3),
+                },
+                json!({"type": "fallen_dismissed", "resident": 3}),
+            ),
         ]
     }
 
@@ -577,7 +610,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 31;
+    const EVENT_TYPES: usize = 33;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -608,6 +641,8 @@ mod tests {
             SimEvent::ResidentLeveledUp { .. } => "resident_leveled_up",
             SimEvent::MedkitUsed { .. } => "medkit_used",
             SimEvent::AntiradUsed { .. } => "antirad_used",
+            SimEvent::ResidentRevived { .. } => "resident_revived",
+            SimEvent::FallenDismissed { .. } => "fallen_dismissed",
             SimEvent::ResidentDied { .. } => "resident_died",
             SimEvent::RoomDisabled { .. } => "room_disabled",
             SimEvent::RoomEnabled { .. } => "room_enabled",

@@ -214,6 +214,19 @@ pub enum SimEvent {
         /// The resident, which no longer exists.
         resident: crate::ids::ResidentId,
     },
+    /// The fallen `resident` was revived for `cost` and waits at the entrance
+    /// (GAME_RULES § 9.8).
+    ResidentRevived {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+        /// Currency paid.
+        cost: crate::units::Milli,
+    },
+    /// The fallen `resident` was given up for good (GAME_RULES § 9.8).
+    FallenDismissed {
+        /// The resident, which no longer exists.
+        resident: crate::ids::ResidentId,
+    },
     /// `room` was disabled by a power shortage: it neither produces nor consumes
     /// (GAME_RULES § 2.4).
     RoomDisabled {

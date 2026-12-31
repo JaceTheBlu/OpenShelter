@@ -240,3 +240,12 @@ Format :
 - Options envisagées : (1) recrute / attend ; (2) bonus sans plafond / pas de bonus ; (3) tout incident / seulement ceux qui bloquent la production.
 - Réponse : les plus strictes : (1) attend ; (2) pas de bonus ; (3) tout incident, comme le texte.
 - Reporté dans : —
+
+## Q-081 — Lien et emplacement d'un tombé
+
+- Statut : open
+- Posée par : T2.10 (2026-12-31)
+- Contexte : § 9.4 dit que le lien disparaît si le partenaire est « expulsé ou perdu », § 9.8 que le réanimé garde son lien ; § 9.8 ne dit rien d'une salle absorbée par une fusion.
+- Options envisagées : (1) lien effacé à la chute / gardé jusqu'au retrait ; (2) tombé renvoyé au sas / suit la salle conservée.
+- Réponse : (1) « perdu » = retiré définitivement : le lien est gardé des deux côtés à la chute, effacé par `DismissFallen`, l'expulsion ou une mort sans réanimation ; (2) le tombé suit la salle conservée, comme ses anciens voisins.
+- Reporté dans : —

@@ -4,7 +4,8 @@
 //! Each one reuses the function of the rule it shows, so a rule stays in one place.
 
 use crate::commands::{
-    assign_resident, build_elevator, build_room, collect, swap_resident, use_antirad, use_medkit,
+    assign_resident, build_elevator, build_room, collect, revive_resident, swap_resident,
+    use_antirad, use_medkit,
 };
 use crate::data::Registry;
 use crate::data::defs::{RarityDef, RoomCategory};
@@ -254,6 +255,15 @@ pub fn resident_rarity<'a>(
         .rarity()
         .and_then(|id| registry.rarity(id))
         .or_else(|| registry.default_rarity())
+}
+
+/// Price to revive the fallen `resident` (GAME_RULES § 9.8). `None` for a resident who is
+/// not fallen or without `rules.revive`.
+#[must_use]
+pub fn revive_cost(state: &GameState, registry: &Registry, resident: ResidentId) -> Option<Milli> {
+    let revive = registry.rules().revive.as_ref()?;
+    let fallen = state.fallen_resident(resident)?;
+    Some(revive_resident::cost_of(revive, fallen))
 }
 
 /// Health a medkit would give `resident` now, 0 at full health (GAME_RULES § 9.7). `None`

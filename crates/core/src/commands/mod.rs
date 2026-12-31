@@ -17,7 +17,9 @@ pub(crate) mod build_elevator;
 pub(crate) mod build_room;
 pub(crate) mod collect;
 mod destroy_room;
+mod dismiss_fallen;
 mod merge;
+pub(crate) mod revive_resident;
 mod rush;
 pub(crate) mod swap_resident;
 #[cfg(any(test, feature = "test-support"))]
@@ -95,6 +97,16 @@ pub enum Command {
         /// Resident.
         resident: ResidentId,
     },
+    /// Revives the fallen `resident` for its price (GAME_RULES § 9.8).
+    ReviveResident {
+        /// Fallen resident.
+        resident: ResidentId,
+    },
+    /// Gives up the fallen `resident` for good (GAME_RULES § 9.8).
+    DismissFallen {
+        /// Fallen resident.
+        resident: ResidentId,
+    },
     /// Test only: adds `amount` (negative: removes) to the stock of `resource`.
     #[cfg(any(test, feature = "test-support"))]
     TestAdjustStock {
@@ -139,6 +151,10 @@ pub(crate) fn validate(
         Command::Collect { room } => collect::validate(state, registry, room),
         Command::Rush { room } => rush::validate(state, registry, room),
         Command::UseMedkit { resident } => use_medkit::validate(state, registry, resident),
+        Command::ReviveResident { resident } => {
+            revive_resident::validate(state, registry, resident)
+        }
+        Command::DismissFallen { resident } => dismiss_fallen::validate(state, resident),
         Command::UseAntirad { resident } => use_antirad::validate(state, registry, resident),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { ref resource, .. } => {
@@ -165,6 +181,8 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::Collect { room } => collect::execute(ctx, room),
         Command::Rush { room } => rush::execute(ctx, room),
         Command::UseMedkit { resident } => use_medkit::execute(ctx, resident),
+        Command::ReviveResident { resident } => revive_resident::execute(ctx, resident),
+        Command::DismissFallen { resident } => dismiss_fallen::execute(ctx, resident),
         Command::UseAntirad { resident } => use_antirad::execute(ctx, resident),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { resource, amount } => {

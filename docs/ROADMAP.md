@@ -363,7 +363,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.07 | Radio : recrutement et bonus de moral | T2.03 | done |
 | T2.08 | Résidents errants | T2.07 | done |
 | T2.09 | Trousses de soin et anti-rad | T2.02 | done |
-| T2.10 | Tombés, réanimation, retrait des corps | T2.02 | todo |
+| T2.10 | Tombés, réanimation, retrait des corps | T2.02 | done |
 | T2.11 | Expulsion et renommage | T2.06, T2.10 | todo |
 | T2.12 | Pack `base` de la phase 2 | T2.04, T2.07, T2.09 | todo |
 | T2.13 | Migration de sauvegarde (`save_version` 1 → 2) | T2.02 à T2.11 | todo |
@@ -422,6 +422,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.10 — Tombés, réanimation, retrait des corps
 - **Fichiers :** `model/fallen.rs` (nouveau), `state.rs` (`fallen`), `systems/health.rs` (`remove_dead`), `commands/revive_resident.rs`, `commands/dismiss_fallen.rs`, `commands/destroy_room.rs`, `offline.rs` + tests.
 - **Acceptation :** § 9.8 ; un résident à 0 passe dans `fallen` avec sa place ; population, consommation et moral l'ignorent ; coût à la main (niveau 1 et 50) ; refus sans place (`population_full`) et sans monnaie ; corps rendus au sas quand leur salle est détruite ; sans `rules.revive`, mort définitive comme en phase 1 (test) ; `OfflineReport::deaths` inchangé ; requête `revive_cost(resident)`.
+- **Réalisé :** `model/fallen.rs` et `GameState::fallen` ; `health::remove_dead` fait tomber les résidents si `rules.revive` existe (`GameState::fall`) ; commandes `ReviveResident` et `DismissFallen`, événements `ResidentRevived` et `FallenDismissed`, erreurs `not_fallen` et `population_full` ; requête `revive_cost` ; une salle détruite rend ses tombés au sas, une salle absorbée par une fusion les transmet à la salle conservée. Voir Q-081.
 
 ### T2.11 — Expulsion et renommage
 - **Fichiers :** `commands/evict_resident.rs`, `commands/rename_resident.rs` + tests.

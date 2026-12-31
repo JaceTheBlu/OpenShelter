@@ -580,6 +580,15 @@ pub enum CommandError {
     /// Its code is `unknown_resource`.
     #[error("the packs define no medkit nor anti-rad resource")]
     HealingUnavailable,
+    /// No fallen resident has this identifier (GAME_RULES § 9.8).
+    #[error("resident {resident:?} is not fallen")]
+    NotFallen {
+        /// Identifier asked.
+        resident: crate::ids::ResidentId,
+    },
+    /// The shelter has no free place.
+    #[error("the shelter is full")]
+    PopulationFull,
     /// The resource is not defined by any loaded pack (test-only command).
     #[cfg(any(test, feature = "test-support"))]
     #[error("unknown resource `{resource}`")]
@@ -625,6 +634,8 @@ impl CommandError {
             Self::NotIrradiated { .. } => "not_irradiated",
             Self::NotEnoughResource { .. } => "not_enough_resource",
             Self::HealingUnavailable => "unknown_resource",
+            Self::NotFallen { .. } => "not_fallen",
+            Self::PopulationFull => "population_full",
             Self::NotRushable { .. } => "not_rushable",
             Self::NotProducing { .. } => "not_producing",
             Self::IncidentInProgress { .. } => "incident_in_progress",

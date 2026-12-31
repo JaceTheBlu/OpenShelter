@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::data::Registry;
 use crate::error::{DataError, DataErrorKind};
 use crate::ids::{ContentId, ElevatorId, ResidentId, RoomId};
-use crate::model::{Cell, Courtship, Elevator, Grid, Incident, Occupant, Resident, Room};
+use crate::model::{Cell, Courtship, Elevator, Fallen, Grid, Incident, Occupant, Resident, Room};
 use crate::units::{Milli, Ms};
 
 mod cache;
@@ -56,6 +56,9 @@ pub struct GameState {
     /// Courtships in progress, by housing room (GAME_RULES § 9.4).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) courtships: BTreeMap<RoomId, Courtship>,
+    /// Residents who fell and can be revived (GAME_RULES § 9.8).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) fallen: BTreeMap<ResidentId, Fallen>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
@@ -90,6 +93,7 @@ impl GameState {
             announced_population: 0,
             incidents: BTreeMap::new(),
             courtships: BTreeMap::new(),
+            fallen: BTreeMap::new(),
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());
@@ -136,14 +140,35 @@ impl GameState {
         }
     }
 
-    /// Removes `resident` from the shelter and from its room.
+    /// Removes `resident` from the shelter and from its room, for good.
     pub(crate) fn remove_resident(&mut self, resident: ResidentId) {
         self.assign(resident, None);
         self.residents.remove(&resident);
-        for other in self.residents.values_mut() {
-            if other.bond.is_some_and(|bond| bond.partner == resident) {
+        self.end_bonds_with(resident);
+    }
+
+    /// Ends the bond of every resident, fallen ones included, whose partner is `gone`.
+    pub(crate) fn end_bonds_with(&mut self, gone: ResidentId) {
+        let fallen = self.fallen.values_mut().map(|fallen| &mut fallen.resident);
+        for other in self.residents.values_mut().chain(fallen) {
+            if other.bond.is_some_and(|bond| bond.partner == gone) {
                 other.bond = None;
             }
+        }
+    }
+
+    /// Moves `resident`, at 0 health, to the fallen (GAME_RULES § 9.8). Its bond and that
+    /// of its partner are kept: it may be revived (docs/QUESTIONS.md Q-081).
+    pub(crate) fn fall(&mut self, resident: ResidentId) {
+        let place = self.residents.get(&resident).and_then(|person| person.room);
+        self.assign(resident, None);
+        if let Some(person) = self.residents.remove(&resident) {
+            let fallen = Fallen {
+                resident: person,
+                fell_at: self.time,
+                place,
+            };
+            self.fallen.insert(resident, fallen);
         }
     }
 
@@ -159,7 +184,8 @@ impl GameState {
     /// comparison (`ContentId::is_same`, docs/PERFORMANCE.md § 4.2, measured by
     /// `bench_offline`).
     pub(crate) fn share_ids(&mut self, registry: &Registry) {
-        for resident in self.residents.values_mut() {
+        let fallen = self.fallen.values_mut().map(|fallen| &mut fallen.resident);
+        for resident in self.residents.values_mut().chain(fallen) {
             resident
                 .aptitudes
                 .share_ids(|id| registry.aptitude(id).map(|def| &def.id));
@@ -296,6 +322,17 @@ impl GameState {
     #[must_use]
     pub fn storage_capacity(&self, resource: &ContentId) -> Option<Milli> {
         self.cache.storage_capacity.get(resource).copied()
+    }
+
+    /// Fallen residents, by identifier.
+    pub fn fallen(&self) -> impl Iterator<Item = &Fallen> {
+        self.fallen.values()
+    }
+
+    /// The fallen resident `id`.
+    #[must_use]
+    pub fn fallen_resident(&self, id: ResidentId) -> Option<&Fallen> {
+        self.fallen.get(&id)
     }
 
     /// Courtship in progress in `room` (GAME_RULES § 9.4).
