@@ -554,6 +554,32 @@ pub enum CommandError {
         /// Currency held.
         available: crate::units::Milli,
     },
+    /// The resident is at full health (GAME_RULES § 9.7).
+    #[error("resident {resident:?} is not injured")]
+    NotInjured {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+    },
+    /// The resident has no radiation (GAME_RULES § 9.7).
+    #[error("resident {resident:?} is not irradiated")]
+    NotIrradiated {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+    },
+    /// The stock does not hold the unit to use (GAME_RULES § 9.7).
+    #[error("not enough `{resource}`: {needed:?} needed, {available:?} available")]
+    NotEnoughResource {
+        /// Resource.
+        resource: crate::ids::ContentId,
+        /// Quantity needed.
+        needed: crate::units::Milli,
+        /// Stock.
+        available: crate::units::Milli,
+    },
+    /// The packs have no `rules.healing`: no medkit nor anti-rad (GAME_RULES § 9.7).
+    /// Its code is `unknown_resource`.
+    #[error("the packs define no medkit nor anti-rad resource")]
+    HealingUnavailable,
     /// The resource is not defined by any loaded pack (test-only command).
     #[cfg(any(test, feature = "test-support"))]
     #[error("unknown resource `{resource}`")]
@@ -595,6 +621,10 @@ impl CommandError {
             Self::WouldDisconnect { .. } => "would_disconnect",
             Self::NotReady { .. } => "not_ready",
             Self::NotCollectable { .. } => "not_collectable",
+            Self::NotInjured { .. } => "not_injured",
+            Self::NotIrradiated { .. } => "not_irradiated",
+            Self::NotEnoughResource { .. } => "not_enough_resource",
+            Self::HealingUnavailable => "unknown_resource",
             Self::NotRushable { .. } => "not_rushable",
             Self::NotProducing { .. } => "not_producing",
             Self::IncidentInProgress { .. } => "incident_in_progress",

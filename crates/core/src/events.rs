@@ -194,6 +194,21 @@ pub enum SimEvent {
         /// Its new level.
         level: u8,
     },
+    /// A medkit healed `resident` by `healed` milli-points (GAME_RULES § 9.7).
+    MedkitUsed {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+        /// Health regained.
+        healed: crate::units::Milli,
+    },
+    /// An anti-rad removed `removed` milli-points of radiation from `resident`
+    /// (GAME_RULES § 9.7).
+    AntiradUsed {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+        /// Radiation removed.
+        removed: crate::units::Milli,
+    },
     /// `resident` died and left the shelter (GAME_RULES § 3.5; revival arrives in phase 2).
     ResidentDied {
         /// The resident, which no longer exists.

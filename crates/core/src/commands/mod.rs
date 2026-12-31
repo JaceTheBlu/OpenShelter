@@ -25,6 +25,8 @@ mod test_adjust_stock;
 #[cfg(any(test, feature = "test-support"))]
 mod test_start_incident;
 mod upgrade_room;
+pub(crate) mod use_antirad;
+pub(crate) mod use_medkit;
 
 /// An action of the player, serialized with a `type` field in `snake_case`
 /// (`{"type": "build_room", "def": "base:generator", "floor": 2, "column": 4}`).
@@ -83,6 +85,16 @@ pub enum Command {
         /// Room.
         room: RoomId,
     },
+    /// Uses a medkit on `resident` (GAME_RULES § 9.7).
+    UseMedkit {
+        /// Resident.
+        resident: ResidentId,
+    },
+    /// Uses an anti-rad on `resident` (GAME_RULES § 9.7).
+    UseAntirad {
+        /// Resident.
+        resident: ResidentId,
+    },
     /// Test only: adds `amount` (negative: removes) to the stock of `resource`.
     #[cfg(any(test, feature = "test-support"))]
     TestAdjustStock {
@@ -126,6 +138,8 @@ pub(crate) fn validate(
         }
         Command::Collect { room } => collect::validate(state, registry, room),
         Command::Rush { room } => rush::validate(state, registry, room),
+        Command::UseMedkit { resident } => use_medkit::validate(state, registry, resident),
+        Command::UseAntirad { resident } => use_antirad::validate(state, registry, resident),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { ref resource, .. } => {
             test_adjust_stock::validate(state, registry, resource)
@@ -150,6 +164,8 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::SwapResident { resident, room } => swap_resident::execute(ctx, resident, room),
         Command::Collect { room } => collect::execute(ctx, room),
         Command::Rush { room } => rush::execute(ctx, room),
+        Command::UseMedkit { resident } => use_medkit::execute(ctx, resident),
+        Command::UseAntirad { resident } => use_antirad::execute(ctx, resident),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestAdjustStock { resource, amount } => {
             test_adjust_stock::execute(ctx, resource, amount);

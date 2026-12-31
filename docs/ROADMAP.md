@@ -362,7 +362,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 | T2.06 | Grossesse, naissance, enfance | T2.05 | done |
 | T2.07 | Radio : recrutement et bonus de moral | T2.03 | done |
 | T2.08 | Résidents errants | T2.07 | done |
-| T2.09 | Trousses de soin et anti-rad | T2.02 | todo |
+| T2.09 | Trousses de soin et anti-rad | T2.02 | done |
 | T2.10 | Tombés, réanimation, retrait des corps | T2.02 | todo |
 | T2.11 | Expulsion et renommage | T2.06, T2.10 | todo |
 | T2.12 | Pack `base` de la phase 2 | T2.04, T2.07, T2.09 | todo |
@@ -417,6 +417,7 @@ Règles communes de la phase : les tâches core n'ajoutent que des champs facult
 ### T2.09 — Trousses de soin et anti-rad
 - **Fichiers :** `commands/use_medkit.rs`, `commands/use_antirad.rs` + tests.
 - **Acceptation :** § 9.7 et table de § 9.11 (erreurs dans l'ordre) ; valeurs à la main (santé max 135,5, soin 40 % = 54,2) ; plafonds ; événements ; requêtes `medkit_preview` et `antirad_preview` pour l'interface.
+- **Réalisé :** commandes `UseMedkit` et `UseAntirad` (`commands/use_medkit.rs`, `use_antirad.rs`), événements `MedkitUsed` et `AntiradUsed`, erreurs `not_injured`, `not_irradiated`, `not_enough_resource` ; sans `rules.healing`, `HealingUnavailable` (code `unknown_resource`) ; requêtes `medkit_preview` et `antirad_preview`. `resident_away` arrive avec la phase 4.
 
 ### T2.10 — Tombés, réanimation, retrait des corps
 - **Fichiers :** `model/fallen.rs` (nouveau), `state.rs` (`fallen`), `systems/health.rs` (`remove_dead`), `commands/revive_resident.rs`, `commands/dismiss_fallen.rs`, `commands/destroy_room.rs`, `offline.rs` + tests.

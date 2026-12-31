@@ -3,7 +3,9 @@
 //!
 //! Each one reuses the function of the rule it shows, so a rule stays in one place.
 
-use crate::commands::{assign_resident, build_elevator, build_room, collect, swap_resident};
+use crate::commands::{
+    assign_resident, build_elevator, build_room, collect, swap_resident, use_antirad, use_medkit,
+};
 use crate::data::Registry;
 use crate::data::defs::{RarityDef, RoomCategory};
 use crate::ids::{ContentId, ResidentId, RoomId};
@@ -252,6 +254,30 @@ pub fn resident_rarity<'a>(
         .rarity()
         .and_then(|id| registry.rarity(id))
         .or_else(|| registry.default_rarity())
+}
+
+/// Health a medkit would give `resident` now, 0 at full health (GAME_RULES § 9.7). `None`
+/// for an unknown resident or without `rules.healing`. The stock is not checked.
+#[must_use]
+pub fn medkit_preview(
+    state: &GameState,
+    registry: &Registry,
+    resident: ResidentId,
+) -> Option<Milli> {
+    let (person, healing) = use_medkit::patient(state, registry, resident).ok()?;
+    Some(use_medkit::healed_by(registry, healing, person))
+}
+
+/// Radiation an anti-rad would remove from `resident` now (GAME_RULES § 9.7). `None` for an
+/// unknown resident or without `rules.healing`. The stock is not checked.
+#[must_use]
+pub fn antirad_preview(
+    state: &GameState,
+    registry: &Registry,
+    resident: ResidentId,
+) -> Option<Milli> {
+    let (person, healing) = use_medkit::patient(state, registry, resident).ok()?;
+    Some(use_antirad::removed_by(registry, healing, person))
 }
 
 /// Training of a resident (GAME_RULES § 9.3).

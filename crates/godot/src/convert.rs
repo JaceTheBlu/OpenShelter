@@ -198,6 +198,8 @@ mod tests {
             Command::AssignResident { .. } => "assign_resident",
             Command::Collect { .. } => "collect",
             Command::Rush { .. } => "rush",
+            Command::UseMedkit { .. } => "use_medkit",
+            Command::UseAntirad { .. } => "use_antirad",
             Command::SwapResident { .. } => "swap_resident",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
             Command::TestStartIncident { .. } => "test_start_incident",
@@ -225,6 +227,18 @@ mod tests {
             (
                 json!({"type": "upgrade_room", "room": 9}),
                 Command::UpgradeRoom { room: RoomId(9) },
+            ),
+            (
+                json!({"type": "use_medkit", "resident": 3}),
+                Command::UseMedkit {
+                    resident: ResidentId(3),
+                },
+            ),
+            (
+                json!({"type": "use_antirad", "resident": 3}),
+                Command::UseAntirad {
+                    resident: ResidentId(3),
+                },
             ),
             (
                 json!({"type": "destroy_room", "room": 9}),
@@ -447,6 +461,20 @@ mod tests {
                 },
                 json!({"type": "resident_leveled_up", "resident": 3, "level": 2}),
             ),
+            (
+                SimEvent::MedkitUsed {
+                    resident: ResidentId(3),
+                    healed: Milli::from_units(40),
+                },
+                json!({"type": "medkit_used", "resident": 3, "healed": 40_000}),
+            ),
+            (
+                SimEvent::AntiradUsed {
+                    resident: ResidentId(3),
+                    removed: Milli::from_units(35),
+                },
+                json!({"type": "antirad_used", "resident": 3, "removed": 35_000}),
+            ),
         ]
     }
 
@@ -549,7 +577,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 29;
+    const EVENT_TYPES: usize = 31;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -578,6 +606,8 @@ mod tests {
             SimEvent::PregnancyStarted { .. } => "pregnancy_started",
             SimEvent::ResidentGrewUp { .. } => "resident_grew_up",
             SimEvent::ResidentLeveledUp { .. } => "resident_leveled_up",
+            SimEvent::MedkitUsed { .. } => "medkit_used",
+            SimEvent::AntiradUsed { .. } => "antirad_used",
             SimEvent::ResidentDied { .. } => "resident_died",
             SimEvent::RoomDisabled { .. } => "room_disabled",
             SimEvent::RoomEnabled { .. } => "room_enabled",

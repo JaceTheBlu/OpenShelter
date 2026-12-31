@@ -343,6 +343,14 @@ impl GameState {
         self.incidents.contains_key(&room)
     }
 
+    /// Removes `amount` from the stock of `resource`, never below 0. The caller checked the
+    /// stock.
+    pub(crate) fn take(&mut self, resource: &ContentId, amount: Milli) {
+        if let Some(stock) = self.stocks.get_mut(resource) {
+            *stock = (*stock - amount).max(Milli::ZERO);
+        }
+    }
+
     /// Removes `cost` from the currency; the caller checked that the player can pay.
     pub(crate) fn pay(&mut self, registry: &Registry, cost: Milli) {
         let currency = &registry.rules().currency;

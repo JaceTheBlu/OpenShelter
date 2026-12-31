@@ -53,11 +53,10 @@ impl Registry {
         Some(registry)
     }
 
-    /// Test only: removes `rules.recruitment`, so that no wanderer comes to the door of a
-    /// test that runs for a long time and counts its residents.
+    /// Test only: the rules, to turn a mechanic off or set a value the fixtures lack.
     #[cfg(test)]
-    pub(crate) fn remove_recruitment_rules(&mut self) {
-        self.rules.recruitment = None;
+    pub(crate) fn rules_mut(&mut self) -> &mut RulesDef {
+        &mut self.rules
     }
 
     /// Makes the references to an aptitude (main aptitude of the rooms, aptitude of the

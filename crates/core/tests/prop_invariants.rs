@@ -63,6 +63,17 @@ fn command() -> impl Strategy<Value = Command> {
                 room: room.map(RoomId),
             }
         }),
+        resident.clone().prop_map(|resident| Command::UseMedkit {
+            resident: ResidentId(resident),
+        }),
+        resident.clone().prop_map(|resident| Command::UseAntirad {
+            resident: ResidentId(resident),
+        }),
+        // Medkits and anti-rad to use.
+        (0..2_usize, 0..5_i64).prop_map(|(resource, amount)| Command::TestAdjustStock {
+            resource: id(["test:medkit", "test:antirad"][resource]),
+            amount: units(amount),
+        }),
         (resident, room.clone()).prop_map(|(resident, room)| Command::SwapResident {
             resident: ResidentId(resident),
             room: RoomId(room),

@@ -223,9 +223,15 @@ impl Simulation {
         &mut self.state
     }
 
-    /// Test only: plays on without `rules.recruitment`, hence without wanderers.
+    /// Test only: the rules of this game, changed (the registry is copied).
+    pub(crate) fn rules_mut(&mut self) -> &mut crate::data::defs::RulesDef {
+        Arc::make_mut(&mut self.registry).rules_mut()
+    }
+
+    /// Test only: plays on without `rules.recruitment`, hence without wanderers, so that a
+    /// long test can count its residents.
     pub(crate) fn without_wanderers(&mut self) {
-        Arc::make_mut(&mut self.registry).remove_recruitment_rules();
+        self.rules_mut().recruitment = None;
     }
 
     /// Test only: runs one system on the current state.
