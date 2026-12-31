@@ -666,6 +666,13 @@ pub enum CommandError {
         /// Identifier of the resource.
         resource: crate::ids::ContentId,
     },
+    /// The item type is not defined by any loaded pack (test-only command).
+    #[cfg(any(test, feature = "test-support"))]
+    #[error("unknown item type `{item}`")]
+    UnknownItemType {
+        /// Identifier of the item type.
+        item: crate::ids::ContentId,
+    },
     /// The incident type is not defined by any loaded pack (test-only command).
     #[cfg(any(test, feature = "test-support"))]
     #[error("unknown incident `{incident}`")]
@@ -713,6 +720,8 @@ impl CommandError {
             Self::IncidentInProgress { .. } => "incident_in_progress",
             #[cfg(any(test, feature = "test-support"))]
             Self::UnknownResource { .. } => "unknown_resource",
+            #[cfg(any(test, feature = "test-support"))]
+            Self::UnknownItemType { .. } => "unknown_item",
             #[cfg(any(test, feature = "test-support"))]
             Self::UnknownIncident { .. } => "unknown_incident",
         }

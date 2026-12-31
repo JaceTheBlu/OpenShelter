@@ -25,7 +25,7 @@ const SAVE_CASES: u32 = 64;
 const SAVE_COMMANDS: usize = 60;
 
 /// Room types of the `test_minimal` fixture, the entrance included (refused).
-const ROOM_TYPES: [&str; 8] = [
+const ROOM_TYPES: [&str; 9] = [
     "test:entrance",
     "test:dormitory",
     "test:generator",
@@ -34,9 +34,19 @@ const ROOM_TYPES: [&str; 8] = [
     "test:radio",
     "test:storage",
     "test:water_plant",
+    "test:workshop",
 ];
 
-/// Incident types of the `test_minimal` fixture, and one unknown (refused).
+/// Item types of the `test_equipment` fixture, and one unknown (refused).
+const ITEM_TYPES: [&str; 5] = [
+    "test:blade",
+    "test:coverall",
+    "test:gear",
+    "test:wire",
+    "test:nothing",
+];
+
+/// Incident types of the `test_equipment` fixture, and one unknown (refused).
 const INCIDENT_TYPES: [&str; 4] = ["test:fire", "test:rats", "test:raiders", "test:flood"];
 
 /// Any command of the player, on small coordinates and identifiers so that many of them
@@ -110,6 +120,9 @@ fn command() -> impl Strategy<Value = Command> {
                 incident: id(INCIDENT_TYPES[incident]),
             }
         }),
+        (0..ITEM_TYPES.len()).prop_map(|item| Command::TestGiveItem {
+            def: id(ITEM_TYPES[item]),
+        }),
         // Currency only: the other stocks change by the rules alone.
         (0..2_000_i64).prop_map(|amount| Command::TestAdjustStock {
             resource: id("test:cells"),
@@ -146,6 +159,12 @@ fn check_invariants(state: &GameState, base_max_health: Milli) -> Result<(), Tes
         prop_assert!(resident.health() >= Milli::ZERO);
         prop_assert!(resident.health() <= max_health - resident.radiation());
     }
+    for item in state.items() {
+        prop_assert!(
+            ITEM_TYPES.contains(&item.def().to_string().as_str()),
+            "unknown item {item:?}"
+        );
+    }
     for fallen in state.fallen() {
         prop_assert!(state.resident(fallen.resident().id()).is_none());
         prop_assert!(fallen.resident().room().is_none());
@@ -178,7 +197,7 @@ proptest! {
         seed in any::<u64>(),
         steps in proptest::collection::vec((command(), 100..MAX_WAIT_MS), COMMANDS),
     ) {
-        let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed).unwrap();
+        let mut sim = Simulation::new_game(fixture_registry("test_equipment"), seed).unwrap();
         let base_max_health = sim.registry().rules().base_max_health;
         for (command, wait) in steps {
             let _ = sim.apply(command);
@@ -202,7 +221,7 @@ fn whole_steps() -> impl Strategy<Value = u64> {
 fn reload(sim: &Simulation) -> Simulation {
     let text = save::to_json(&sim.to_save()).expect("save");
     let file = save::from_json(&text).expect("read back");
-    Simulation::from_save(fixture_registry("test_minimal"), file).expect("resume")
+    Simulation::from_save(fixture_registry("test_equipment"), file).expect("resume")
 }
 
 proptest! {
@@ -214,7 +233,7 @@ proptest! {
         steps in proptest::collection::vec((command(), whole_steps()), SAVE_COMMANDS),
         after in proptest::collection::vec((command(), whole_steps()), 10),
     ) {
-        let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed).unwrap();
+        let mut sim = Simulation::new_game(fixture_registry("test_equipment"), seed).unwrap();
         for (command, wait) in steps {
             let _ = sim.apply(command);
             sim.advance(Ms::from_millis(wait));
@@ -241,7 +260,7 @@ proptest! {
         steps in proptest::collection::vec((command(), 100..MAX_WAIT_MS), SAVE_COMMANDS),
         away in 0..48 * 3_600_000_u64,
     ) {
-        let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed).unwrap();
+        let mut sim = Simulation::new_game(fixture_registry("test_equipment"), seed).unwrap();
         for (command, wait) in steps {
             let _ = sim.apply(command);
             sim.advance(Ms::from_millis(wait));

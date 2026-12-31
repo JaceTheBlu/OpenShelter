@@ -9,6 +9,7 @@ mod fallen;
 mod family;
 mod grid;
 mod incident;
+mod item;
 mod resident;
 mod room;
 
@@ -17,6 +18,7 @@ pub use fallen::Fallen;
 pub use family::{Bond, Courtship, Pregnancy, Stage};
 pub use grid::{Cell, Grid, Occupant};
 pub use incident::{Incident, IncidentOrigin, Raid};
+pub use item::{Item, ItemSource, ScrapReason};
 pub(crate) use resident::effective_value;
 pub use resident::{AptitudeValues, ArrivalSource, Resident, Sex};
 pub use room::{MAX_MODULES, MODULE_COLUMNS, Room, RoomState};

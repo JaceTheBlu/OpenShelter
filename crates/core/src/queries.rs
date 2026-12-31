@@ -6,7 +6,7 @@ use crate::commands::{build_elevator, build_room};
 use crate::data::Registry;
 use crate::error::CommandError;
 use crate::ids::{ContentId, ResidentId, RoomId};
-use crate::model::Cell;
+use crate::model::{Cell, Item};
 use crate::state::GameState;
 use crate::units::{Bp, Milli, Ms};
 
@@ -221,6 +221,18 @@ pub(crate) fn check_currency(
 fn cells(state: &GameState) -> impl Iterator<Item = Cell> {
     let grid = state.grid();
     (0..grid.floors()).flat_map(move |floor| (0..grid.columns()).map(move |c| Cell::new(c, floor)))
+}
+
+/// Items in the inventory, not equipped, by identifier (GAME_RULES § 10.2).
+#[must_use]
+pub fn inventory(state: &GameState) -> Vec<&Item> {
+    state.stored_items().collect()
+}
+
+/// Places of the inventory (GAME_RULES § 10.2); 0 if the loaded packs have no items.
+#[must_use]
+pub fn inventory_capacity(state: &GameState) -> u32 {
+    state.inventory_capacity()
 }
 
 #[cfg(test)]

@@ -276,3 +276,12 @@ Format :
 - Options envisagées : (1) cumul permis / refusé ; (2) strictement croissant / non décroissant.
 - Réponse : Une salle a au plus une fonction parmi production, entraînement, radio et atelier ; `max_rank` est non décroissant (un niveau peut ne rien ouvrir).
 - Reporté dans : `docs/DATA_FORMAT.md` § 13.4
+
+## Q-102 — Ferraille annoncée par les événements et source de `TestGiveItem`
+
+- Statut : open
+- Posée par : T3.02 (2026-12-31)
+- Contexte : `GAME_RULES.md` § 10.2 et § 10.6 ne disent pas si `scrap` des événements est la valeur de l'objet ou la quantité réellement ajoutée au stock plafonné ; la source d'un objet donné par la commande de test n'existe pas parmi `craft`, `loot`, `crate`, `quest`.
+- Options envisagées : (1) valeur de l'objet ; (2) quantité ajoutée.
+- Réponse : (2), comme `ProductionCollected` ; `TestGiveItem` utilise la source `loot`.
+- Reporté dans : `crates/core/src/events.rs`

@@ -26,6 +26,9 @@ pub(crate) struct Cache {
     /// ([`Grid::distances_from`], GAME_RULES § 2.4). A room absent from the map cannot
     /// reach any.
     pub generator_distance: BTreeMap<RoomId, u32>,
+    /// Places of the inventory (GAME_RULES § 10.2): `inventory_base_capacity` plus
+    /// `inventory_bonus(level) × modules` of each room that has one; 0 without items.
+    pub inventory_capacity: u32,
 }
 
 impl GameState {
@@ -59,12 +62,32 @@ impl GameState {
             .fold(rules.starting_population_capacity, u32::saturating_add);
         let storage_capacity = self.compute_storage_capacity(registry);
         let generator_distance = self.compute_generator_distance(registry, &grid);
+        let inventory_capacity = self.compute_inventory_capacity(registry);
         self.cache = Cache {
             grid,
             population_capacity,
             storage_capacity,
             generator_distance,
+            inventory_capacity,
         };
+    }
+
+    /// Places of the inventory (see [`Cache::inventory_capacity`]).
+    fn compute_inventory_capacity(&self, registry: &Registry) -> u32 {
+        let Some(rules) = &registry.rules().equipment else {
+            return 0;
+        };
+        self.rooms
+            .values()
+            .filter_map(|room| {
+                let bonus = registry.room(&room.def)?.inventory_bonus.as_ref()?;
+                Some(
+                    bonus
+                        .get(room.level)?
+                        .saturating_mul(u32::from(room.modules)),
+                )
+            })
+            .fold(rules.inventory_base_capacity, u32::saturating_add)
     }
 
     /// Distance of each room to the nearest power room (see [`Cache::generator_distance`]).

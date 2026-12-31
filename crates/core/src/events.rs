@@ -248,6 +248,24 @@ pub enum SimEvent {
         /// The room.
         room: crate::ids::RoomId,
     },
+    /// The new `item` of type `def` was put in the inventory (GAME_RULES § 10.2).
+    ItemReceived {
+        /// The item.
+        item: crate::ids::ItemId,
+        /// Item type.
+        def: crate::ids::ContentId,
+        /// Where it comes from.
+        source: crate::model::ItemSource,
+    },
+    /// An item of type `def` was turned into scrap (GAME_RULES § 10.2 and § 10.4).
+    ItemScrapped {
+        /// Item type.
+        def: crate::ids::ContentId,
+        /// Scrap added to the stock (what did not fit is lost).
+        scrap: crate::units::Milli,
+        /// Why.
+        reason: crate::model::ScrapReason,
+    },
     /// A stock was changed by the test-only command `Command::TestAdjustStock`.
     #[cfg(any(test, feature = "test-support"))]
     TestStockAdjusted {

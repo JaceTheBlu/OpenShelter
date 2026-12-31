@@ -177,8 +177,8 @@ fn malformed(message: &str) -> BridgeError {
 
 #[cfg(test)]
 mod tests {
-    use openshelter_core::ids::{ContentId, ElevatorId, ResidentId, RoomId};
-    use openshelter_core::model::ArrivalSource;
+    use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId};
+    use openshelter_core::model::{ArrivalSource, ItemSource, ScrapReason};
     use serde_json::json;
 
     use super::*;
@@ -205,6 +205,7 @@ mod tests {
             Command::EvictResident { .. } => "evict_resident",
             Command::RenameResident { .. } => "rename_resident",
             Command::SwapResident { .. } => "swap_resident",
+            Command::TestGiveItem { .. } => "test_give_item",
             Command::TestAdjustStock { .. } => "test_adjust_stock",
             Command::TestStartIncident { .. } => "test_start_incident",
         }
@@ -253,6 +254,16 @@ mod tests {
                 },
             ),
         ]
+    }
+
+    /// Commands of the equipment (phase 3) with their JSON form.
+    fn equipment_command_cases() -> Vec<(Value, Command)> {
+        vec![(
+            json!({"type": "test_give_item", "def": "test:blade"}),
+            Command::TestGiveItem {
+                def: id("test:blade"),
+            },
+        )]
     }
 
     #[test]
@@ -333,7 +344,11 @@ mod tests {
                 },
             ),
         ];
-        for (value, expected) in cases.into_iter().chain(life_command_cases()) {
+        for (value, expected) in cases
+            .into_iter()
+            .chain(life_command_cases())
+            .chain(equipment_command_cases())
+        {
             assert_eq!(value["type"], json!(command_type(&expected)));
             assert_eq!(
                 command_from_json(value.clone()).unwrap(),
@@ -622,6 +637,29 @@ mod tests {
         ]
     }
 
+    /// Events of the equipment (phase 3) with their JSON form.
+    fn equipment_event_cases() -> Vec<(SimEvent, Value)> {
+        vec![
+            (
+                SimEvent::ItemScrapped {
+                    def: id("test:blade"),
+                    scrap: Milli::from_units(14),
+                    reason: ScrapReason::InventoryFull,
+                },
+                json!({"type": "item_scrapped", "def": "test:blade", "scrap": 14_000,
+                       "reason": "inventory_full"}),
+            ),
+            (
+                SimEvent::ItemReceived {
+                    item: ItemId(7),
+                    def: id("test:blade"),
+                    source: ItemSource::Craft,
+                },
+                json!({"type": "item_received", "item": 7, "def": "test:blade", "source": "craft"}),
+            ),
+        ]
+    }
+
     /// Every event with its expected JSON form; a new variant does not compile until it is
     /// added to [`event_type`], and the test fails until it has a case.
     #[test]
@@ -629,6 +667,7 @@ mod tests {
         let mut cases = room_event_cases();
         cases.extend(other_event_cases());
         cases.extend(life_event_cases());
+        cases.extend(equipment_event_cases());
         let mut seen = std::collections::BTreeSet::new();
         for (event, expected) in &cases {
             seen.insert(event_type(event));
@@ -639,7 +678,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 35;
+    const EVENT_TYPES: usize = 37;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -677,6 +716,8 @@ mod tests {
             SimEvent::ResidentDied { .. } => "resident_died",
             SimEvent::RoomDisabled { .. } => "room_disabled",
             SimEvent::RoomEnabled { .. } => "room_enabled",
+            SimEvent::ItemReceived { .. } => "item_received",
+            SimEvent::ItemScrapped { .. } => "item_scrapped",
             SimEvent::TestStockAdjusted { .. } => "test_stock_adjusted",
         }
     }

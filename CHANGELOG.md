@@ -7,6 +7,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Ajouté
+- Objets et inventaire (T3.02) : capacité selon les entrepôts, recyclage automatique quand l'inventaire est plein, événements `ItemReceived` et `ItemScrapped`.
 - Documentation initiale : CLAUDE.md, vision, architecture, conventions, format des packs, règles de jeu, plan de développement, matrice de parité, qualité, performance, décisions, glossaire, questions ouvertes, prompts de passation.
 - Workspace Cargo (`openshelter-core`, `openshelter-cli`, `openshelter-godot`), Rust 1.100.1 figé dans `rust-toolchain.toml`, profil release, `.gitignore`, `.gitattributes`, `LICENSE` provisoire (T0.01).
 - `rustfmt.toml`, `clippy.toml` (types et méthodes interdits pour le déterminisme), lints du core, `deny.toml` (licences, sources, avis de sécurité), `tools/check.sh` (T0.02).

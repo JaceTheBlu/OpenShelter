@@ -114,7 +114,12 @@ fn scenario() -> Vec<TimedCommand> {
 /// Runs one hour on the `test_minimal` fixture, advancing by `frame` at a time and
 /// applying each command as soon as its time is reached.
 fn run(seed: u64, commands: &[TimedCommand], frame: Ms) -> Simulation {
-    let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed).unwrap();
+    run_on("test_minimal", seed, commands, frame)
+}
+
+/// [`run`] on the fixture `name`.
+fn run_on(name: &str, seed: u64, commands: &[TimedCommand], frame: Ms) -> Simulation {
+    let mut sim = Simulation::new_game(fixture_registry(name), seed).unwrap();
     let mut pending = commands.iter().peekable();
     while sim.state().time() < ONE_HOUR {
         while let Some((_, command)) = pending.next_if(|(at, _)| *at <= sim.state().time()) {
@@ -313,4 +318,29 @@ fn evictions_and_names_are_deterministic() {
         "Ada"
     );
     assert_eq!(a.state().hash(), b.state().hash());
+}
+
+fn give(def: &str) -> Command {
+    Command::TestGiveItem { def: id(def) }
+}
+
+/// The equipment (phase 3) on the `test_equipment` fixture.
+fn equipment_scenario() -> Vec<TimedCommand> {
+    // Six items for four places: the last two become scrap.
+    let mut commands: Vec<TimedCommand> = ["blade", "coverall", "wire", "wire", "gear", "blade"]
+        .iter()
+        .map(|item| (Ms::from_seconds(1), give(&format!("test:{item}"))))
+        .collect();
+    commands.push((Ms::from_seconds(2), build("test:workshop", 4, 0)));
+    commands
+}
+
+#[test]
+fn equipment_is_deterministic() {
+    let commands = equipment_scenario();
+    let a = run_on("test_equipment", 42, &commands, Ms::from_millis(16));
+    let b = run_on("test_equipment", 42, &commands, Ms::from_millis(100));
+    assert_eq!(a.state().items().count(), 4);
+    assert_eq!(a.state().hash(), b.state().hash());
+    assert_eq!(a.state(), b.state());
 }

@@ -1,5 +1,5 @@
 //! Typed identifiers: content identifiers read from the packs (`pack_id:thing_id`) and
-//! identifiers of the instances of a game (`RoomId`, `ElevatorId`, `ResidentId`).
+//! identifiers of the instances of a game (`RoomId`, `ElevatorId`, `ResidentId`, `ItemId`).
 //!
 //! See docs/CONVENTIONS.md § 2.4.
 
@@ -159,6 +159,11 @@ pub struct RoomId(pub u32);
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct ElevatorId(pub u32);
+
+/// Identifier of an item of a game: handed out by `GameState::next_id`, never reused.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct ItemId(pub u32);
 
 /// Identifier of a resident of a game: handed out by `GameState::next_id`, never reused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]

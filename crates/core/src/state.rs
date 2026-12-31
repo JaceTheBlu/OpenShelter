@@ -10,8 +10,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::Registry;
 use crate::error::{DataError, DataErrorKind};
-use crate::ids::{ContentId, ElevatorId, ResidentId, RoomId};
-use crate::model::{Cell, Courtship, Elevator, Fallen, Grid, Incident, Occupant, Resident, Room};
+use crate::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId};
+use crate::model::{
+    Cell, Courtship, Elevator, Fallen, Grid, Incident, Item, Occupant, Resident, Room,
+};
 use crate::units::{Milli, Ms};
 
 mod cache;
@@ -57,6 +59,9 @@ pub struct GameState {
     pub(crate) courtships: BTreeMap<RoomId, Courtship>,
     /// Residents who fell and can be revived (GAME_RULES § 9.8).
     pub(crate) fallen: BTreeMap<ResidentId, Fallen>,
+    /// Every item of the shelter, stored or equipped (GAME_RULES § 10.1).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) items: BTreeMap<ItemId, Item>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
@@ -92,6 +97,7 @@ impl GameState {
             incidents: BTreeMap::new(),
             courtships: BTreeMap::new(),
             fallen: BTreeMap::new(),
+            items: BTreeMap::new(),
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());
@@ -199,6 +205,11 @@ impl GameState {
         for incident in self.incidents.values_mut() {
             if let Some(def) = registry.incident(&incident.def) {
                 incident.def = def.id.clone();
+            }
+        }
+        for item in self.items.values_mut() {
+            if let Some(def) = registry.item(&item.def) {
+                item.def = def.id.clone();
             }
         }
         self.stocks = std::mem::take(&mut self.stocks)
@@ -320,6 +331,35 @@ impl GameState {
     #[must_use]
     pub fn storage_capacity(&self, resource: &ContentId) -> Option<Milli> {
         self.cache.storage_capacity.get(resource).copied()
+    }
+
+    /// Item `id`, stored or equipped.
+    #[must_use]
+    pub fn item(&self, id: ItemId) -> Option<&Item> {
+        self.items.get(&id)
+    }
+
+    /// Every item, stored or equipped, by identifier.
+    pub fn items(&self) -> impl Iterator<Item = &Item> {
+        self.items.values()
+    }
+
+    /// Items in the inventory, by identifier (GAME_RULES § 10.2).
+    pub(crate) fn stored_items(&self) -> impl Iterator<Item = &Item> {
+        self.items.values()
+    }
+
+    /// Places of the inventory (cached, GAME_RULES § 10.2).
+    #[must_use]
+    pub const fn inventory_capacity(&self) -> u32 {
+        self.cache.inventory_capacity
+    }
+
+    /// True if no item can be received (GAME_RULES § 10.2).
+    #[must_use]
+    pub fn is_inventory_full(&self) -> bool {
+        let stored = u32::try_from(self.stored_items().count()).unwrap_or(u32::MAX);
+        stored >= self.inventory_capacity()
     }
 
     /// Fallen residents, by identifier.
