@@ -43,7 +43,7 @@ func test_upgrade_button_sends_the_command() -> void:
 	var room: Dictionary = _main.store.rooms[9]
 	var level: int = room.get("level")
 	assert_eq(level, 2)
-	assert_eq(panel.button_text("upgrade"), "Upgrade (1200 cells)")
+	assert_eq(panel.button_text("upgrade"), "Upgrade (1,200 cells)")
 
 
 func test_destroy_asks_a_confirmation_then_closes_the_panel() -> void:

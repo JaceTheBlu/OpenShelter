@@ -240,9 +240,18 @@ func _show_production() -> void:
 	var amount: float = preview.get("amount", 0.0)
 	var bonus: float = preview.get("bonus", 0.0)
 	var chance: int = preview.get("bonus_chance", 0)
-	_production.text = tr("ui.room.production") % [floori(amount), resource]
+	var made: String = NumberFormat.integer(floori(amount))
+	_production.text = tr("ui.room.production") % [made, resource]
 	if bonus > 0.0:
-		_production.text += "\n" + tr("ui.room.bonus") % [floori(bonus), chance / 100.0]
+		var extra: String = NumberFormat.integer(floori(bonus))
+		var odds: String = NumberFormat.decimal(chance / 100.0, 0)
+		_production.text += "\n" + tr("ui.room.bonus") % [extra, odds]
+
+
+## The text `key` with the amount `value` of the detail (`null`: 0) in cells.
+func _price(key: String, value: Variant) -> String:
+	var cells: float = 0.0 if value == null else value
+	return tr(key) % NumberFormat.integer(floori(cells))
 
 
 ## The door resists raids: its health now, and after the next upgrade.
@@ -254,10 +263,10 @@ func _show_door() -> void:
 	var values: Dictionary = door
 	var health: float = values.get("health", 0.0)
 	var next: Variant = values.get("next")
-	_door.text = tr("ui.room.door") % ceili(health)
+	_door.text = tr("ui.room.door") % NumberFormat.integer(ceili(health))
 	if next != null:
 		var after: float = next
-		_door.text += "\n" + tr("ui.room.door_next") % ceili(after)
+		_door.text += "\n" + tr("ui.room.door_next") % NumberFormat.integer(ceili(after))
 
 
 ## Text of the door, `""` without one (for the tests).
@@ -345,7 +354,7 @@ func _show_buttons() -> void:
 	var upgrade_cost: Variant = _detail.get("upgrade_cost")
 	_upgrade.disabled = upgrade_cost == null
 	_upgrade.text = (
-		tr("ui.room.max_level") if upgrade_cost == null else tr("ui.room.upgrade") % upgrade_cost
+		tr("ui.room.max_level") if upgrade_cost == null else _price("ui.room.upgrade", upgrade_cost)
 	)
 	var risk: Variant = _detail.get("rush_fail_percent")
 	_rush.visible = risk != null
@@ -357,7 +366,7 @@ func _show_buttons() -> void:
 	if risk != null:
 		_rush.text = tr("ui.room.rush") % risk
 	var refund: Variant = _detail.get("destroy_refund")
-	_destroy.text = tr("ui.room.destroy") % (0.0 if refund == null else refund)
+	_destroy.text = _price("ui.room.destroy", refund)
 
 
 ## The workshop button for a workshop; the theme button when a theme is made for the room.
@@ -403,7 +412,7 @@ func _ask_destroy() -> void:
 	var dialog: ConfirmDialog = ConfirmDialog.new()
 	dialog.confirmed.connect(_send.bind("destroy_room"))
 	var refund: Variant = _detail.get("destroy_refund")
-	dialog.ask(_screens, tr("ui.room.destroy_confirm") % (0.0 if refund == null else refund))
+	dialog.ask(_screens, _price("ui.room.destroy_confirm", refund))
 
 
 func _on_changes_received(changes: Dictionary) -> void:

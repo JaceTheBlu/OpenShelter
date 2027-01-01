@@ -152,10 +152,14 @@ func _progress_lines(entry: Dictionary, id: String) -> Array:
 	bar.value = progress
 	var resources: Dictionary = entry.get("reward", {})
 	return [
-		ItemFormat.text_label("%d / %d" % [progress, target], UiStyle.MUTED),
+		ItemFormat.text_label(_count_text(progress, target), UiStyle.MUTED),
 		bar,
 		ItemFormat.text_label(ObjectiveFormat.reward(_game.content, id, resources), UiStyle.MUTED),
 	]
+
+
+func _count_text(progress: int, target: int) -> String:
+	return "%s / %s" % [NumberFormat.integer(progress), NumberFormat.integer(target)]
 
 
 func _slot_buttons(slot: int, complete: bool) -> Array:

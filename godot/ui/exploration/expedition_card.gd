@@ -156,7 +156,8 @@ func _show_actions(expedition: Dictionary) -> void:
 		var accelerate: Button = _buttons["accelerate"]
 		accelerate.visible = cost is int
 		if cost is int:
-			accelerate.text = tr("ui.outside.accelerate") % cost
+			var price: int = cost
+			accelerate.text = tr("ui.outside.accelerate") % NumberFormat.integer(price)
 	if _buttons.has("revive"):
 		var fallen: Dictionary = _game.store.fallen.get(resident_id, {})
 		var price: Variant = fallen.get("revive_cost")
@@ -164,7 +165,7 @@ func _show_actions(expedition: Dictionary) -> void:
 		revive.visible = price is float
 		if price is float:
 			var units: float = price
-			revive.text = tr("ui.fallen.revive") % ceili(units)
+			revive.text = tr("ui.fallen.revive") % NumberFormat.integer(ceili(units))
 
 
 func _recall() -> void:

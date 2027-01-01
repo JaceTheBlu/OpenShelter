@@ -4,10 +4,10 @@ ui.data_error_screen.title,The content packs contain errors. Fix them and start 
 ui.room.name_level,%s  L%d,%s  N%d
 ui.room.residents_count,%d/%d,%d/%d
 ui.hud.population,Residents: %d/%d,Résidents : %d/%d
-ui.hud.stock_of,%d/%d,%d/%d
+ui.hud.stock_of,%s/%s,%s/%s
 ui.build.open,Build,Construire
 ui.build.title,Build,Construire
-ui.build.entry,%s — %d cells,%s — %d piles
+ui.build.entry,%s — %s cells,%s — %s piles
 ui.build.locked,Unlocked at %d residents,Débloqué à %d résidents
 ui.build.too_expensive,Not enough cells,Pas assez de piles
 ui.build.elevator,Elevator,Monte-charge
@@ -45,16 +45,16 @@ error.invalid_argument,Invalid request.,Requête invalide.
 ui.common.confirm,Confirm,Confirmer
 ui.common.close,Close,Fermer
 ui.room.collect,Collect,Collecter
-ui.room.upgrade,Upgrade (%d cells),Améliorer (%d piles)
+ui.room.upgrade,Upgrade (%s cells),Améliorer (%s piles)
 ui.room.max_level,Highest level,Niveau maximal
-ui.room.rush,Rush (risk %d %%),Accélérer (risque %d %%)
-ui.room.destroy,Destroy (+%d cells),Détruire (+%d piles)
-ui.room.destroy_confirm,Destroy this room? You get %d cells back.,Détruire cette salle ? Vous récupérez %d piles.
+ui.room.rush,Rush (risk %d %%),Accélérer (risque %d %%)
+ui.room.destroy,Destroy (+%s cells),Détruire (+%s piles)
+ui.room.destroy_confirm,Destroy this room? You get %s cells back.,Détruire cette salle ? Vous récupérez %s piles.
 ui.room.residents,Residents,Résidents
 ui.room.no_resident,Nobody works here.,Personne ne travaille ici.
 ui.room.capacity,Places: %d/%d,Places : %d/%d
-ui.room.production,Produces %d %s per cycle,Produit %d %s par cycle
-ui.room.bonus,Bonus: %d cells (%.0f %% chance),Bonus : %d piles (%.0f %% de chance)
+ui.room.production,Produces %s %s per cycle,Produit %s %s par cycle
+ui.room.bonus,Bonus: %s cells (%s %% chance),Bonus : %s piles (%s %% de chance)
 ui.room.incident,%s: %d/%d,%s : %d/%d
 ui.cycle.running,Producing,En production
 ui.cycle.ready,Ready: tap the room to collect,Prête : touchez la salle pour collecter
@@ -206,8 +206,8 @@ ui.residents.rarity,Rarity,Rareté
 ui.time.hours,%d h %02d min,%d h %02d min
 ui.time.minutes,%d min %02d s,%d min %02d s
 ui.sheet.level,Level %d,Niveau %d
-ui.sheet.xp,XP %d / %d,Expérience %d / %d
-ui.sheet.xp_max,XP %d (highest level),Expérience %d (niveau maximal)
+ui.sheet.xp,XP %s / %s,Expérience %s / %s
+ui.sheet.xp_max,XP %s (highest level),Expérience %s (niveau maximal)
 ui.sheet.health,Health %d / %d,Santé %d / %d
 ui.sheet.radiation,Radiation %d,Radiation %d
 ui.sheet.morale,Morale %d,Moral %d
@@ -237,7 +237,7 @@ ui.training.remaining,Next point in %s,Prochain point dans %s
 ui.training.paused,Training paused,Entraînement en pause
 ui.couple.courting,%s and %s are getting to know each other,%s et %s font connaissance
 ui.fallen.title,Fallen,Tombés
-ui.fallen.revive,Revive (%d cells),Réanimer (%d piles)
+ui.fallen.revive,Revive (%s cells),Réanimer (%s piles)
 ui.fallen.dismiss,Remove,Retirer
 ui.fallen.dismiss_confirm,%s will be lost for good. Continue?,%s sera perdu pour toujours. Continuer ?
 ui.arrival.title,New arrival,Nouvelle arrivée
@@ -285,7 +285,7 @@ ui.inventory.empty,Nothing here.,Rien ici.
 ui.inventory.equip,Equip,Équiper
 ui.inventory.unequip,Take off,Retirer
 ui.inventory.scrap,Recycle,Recycler
-ui.inventory.scrap_confirm,Recycle %s for %d scrap?,Recycler %s contre %d de ferraille ?
+ui.inventory.scrap_confirm,Recycle %s for %s scrap?,Recycler %s contre %s de ferraille ?
 ui.inventory.worn_by,Worn by %s,Porté par %s
 ui.inventory.held_by_fallen,Kept by %s (fallen),Gardé par %s (à terre)
 ui.item.damage,Damage %d–%d,Dégâts %d–%d
@@ -323,7 +323,7 @@ ui.workshop.cancel,Cancel the craft,Annuler la fabrication
 ui.workshop.cancel_confirm,Cancel this craft? Cost and ingredients are given back.,Annuler cette fabrication ? Le coût et les ingrédients sont rendus.
 ui.workshop.cost,Cost:,Coût :
 ui.workshop.duration,Base time: %s,Durée de base : %s
-ui.workshop.amount,%s: %d / %d,%s : %d / %d
+ui.workshop.amount,%s: %s / %s,%s : %s / %s
 ui.workshop.refused,Cannot make: %s,Impossible : %s
 ui.workshop.ingredients,Ingredients:,Ingrédients :
 ui.workshop.making,Making: %s,En fabrication : %s
@@ -341,7 +341,7 @@ ui.outside.items,Items: %d,Objets : %d
 ui.outside.plans,Plans: %d,Plans : %d
 ui.outside.plan,Plan: %s,Plan : %s
 ui.outside.nothing,nothing yet,rien pour l'instant
-ui.outside.accelerate,Speed up (%d),Accélérer (%d)
+ui.outside.accelerate,Speed up (%s),Accélérer (%s)
 ui.explore.open,Explorers,Explorateurs
 ui.explore.screen,Explorers,Explorateurs
 ui.explore.send,Send a resident,Envoyer un résident
@@ -378,7 +378,7 @@ ui.residents.away_exploring,Exploring,En exploration
 ui.residents.away_quest,On a quest,En quête
 ui.sheet.explore,Explore,Explorer
 ui.sheet.expedition,See the explorers,Voir les explorateurs
-ui.offline.returned,"%s is back: %d cells, %d items","%s est de retour : piles %d, objets %d"
+ui.offline.returned,"%s is back: %s cells, %s items","%s est de retour : piles %s, objets %s"
 ui.offline.fell,%s fell outside.,%s est tombé dehors.
 ui.notify.exploration_started,%s leaves to explore,%s part explorer
 ui.notify.explorer_recalled,%s is heading home,%s prend le chemin du retour
@@ -390,7 +390,7 @@ ui.quest.map,Quest map,Carte des quêtes
 ui.quest.slots,Teams out: %d / %d,Équipes dehors : %d / %d
 ui.quest.summary,%s · travel %s · level %d advised · team of %d,%s · trajet %s · niveau conseillé %d · équipe de %d
 ui.quest.rewards,Rewards: %s,Récompenses : %s
-ui.quest.xp,%d XP,%d d'expérience
+ui.quest.xp,%s XP,%s d'expérience
 ui.quest.surprise,a surprise,une surprise
 ui.quest.compose,Choose a team,Former une équipe
 ui.quest.follow,Follow,Suivre
@@ -412,8 +412,8 @@ ui.quest.phase_walking,Moving on: %s,On avance : %s
 ui.quest.phase_returning,Heading home: %s,Retour : %s
 ui.quest.medkit,Medkit (%d),Trousse (%d)
 ui.quest.down,Down,À terre
-ui.quest.armed,Critical ready ×%.2f,Critique armé ×%.2f
-ui.quest.perfect,Perfect! ×%.2f,Parfait ! ×%.2f
+ui.quest.armed,Critical ready ×%s,Critique armé ×%s
+ui.quest.perfect,Perfect! ×%s,Parfait ! ×%s
 ui.quest.success,It worked.,Réussi.
 ui.quest.failure,It did not work.,Raté.
 ui.quest.won,Room cleared.,Salle dégagée.
@@ -425,7 +425,7 @@ ui.quest.abandon_confirm,The team will come home without the rewards. Continue?,
 ui.quest.end_completed,Quest completed!,Quête réussie !
 ui.quest.end_abandoned,The team came home without the rewards.,L'équipe est rentrée sans les récompenses.
 ui.quest.end_failed,Quest failed: the team fell and the loot is lost. Revive them from the explorers.,Quête échouée : l'équipe est tombée et le butin est perdu. Réanimez-la depuis les explorateurs.
-ui.quest.xp_each,+%d XP for each member standing,+%d d'expérience par membre debout
+ui.quest.xp_each,+%s XP for each member standing,+%s d'expérience par membre debout
 ui.quest.surprise_received,And a surprise in the inventory.,Et une surprise dans l'inventaire.
 ui.offline.quest_completed,Quest “%s” completed,Quête « %s » réussie
 ui.offline.quest_abandoned,Quest “%s” abandoned,Quête « %s » abandonnée
@@ -454,18 +454,18 @@ ui.equip.items_for_pet,Animal for %s,Animal pour %s
 ui.equip.empty_pet,No animal,Pas d'animal
 ui.pet.release,Release,Relâcher
 ui.pet.release_confirm,Release %s?,Relâcher %s ?
-ui.pet.bonus.xp_gain,Experience +%s%%,Expérience +%s %%
-ui.pet.bonus.max_health,Health per level +%s%%,Santé par niveau +%s %%
-ui.pet.bonus.production_speed,Room production speed +%s%%,Vitesse de production de sa salle +%s %%
-ui.pet.bonus.crafting_speed,Room crafting speed +%s%%,Vitesse de fabrication de sa salle +%s %%
-ui.pet.bonus.training_speed,Training speed +%s%%,Vitesse d'entraînement +%s %%
-ui.pet.bonus.damage,Damage dealt +%s%%,Dégâts infligés +%s %%
-ui.pet.bonus.damage_resist,Damage resistance +%s%%,Résistance aux dégâts +%s %%
-ui.pet.bonus.explore_find,Finds outside +%s%%,Trouvailles dehors +%s %%
-ui.pet.bonus.explore_cells,Cells found outside +%s%%,Piles trouvées dehors +%s %%
-ui.pet.bonus.return_speed,Return speed +%s%%,Vitesse de retour +%s %%
-ui.pet.bonus.radiation_resist,Radiation resistance +%s%%,Résistance aux radiations +%s %%
-ui.pet.bonus.child_rarity,Chance of rare children +%s%%,Chance d'enfants rares +%s %%
+ui.pet.bonus.xp_gain,Experience +%s%%,Expérience +%s %%
+ui.pet.bonus.max_health,Health per level +%s%%,Santé par niveau +%s %%
+ui.pet.bonus.production_speed,Room production speed +%s%%,Vitesse de production de sa salle +%s %%
+ui.pet.bonus.crafting_speed,Room crafting speed +%s%%,Vitesse de fabrication de sa salle +%s %%
+ui.pet.bonus.training_speed,Training speed +%s%%,Vitesse d'entraînement +%s %%
+ui.pet.bonus.damage,Damage dealt +%s%%,Dégâts infligés +%s %%
+ui.pet.bonus.damage_resist,Damage resistance +%s%%,Résistance aux dégâts +%s %%
+ui.pet.bonus.explore_find,Finds outside +%s%%,Trouvailles dehors +%s %%
+ui.pet.bonus.explore_cells,Cells found outside +%s%%,Piles trouvées dehors +%s %%
+ui.pet.bonus.return_speed,Return speed +%s%%,Vitesse de retour +%s %%
+ui.pet.bonus.radiation_resist,Radiation resistance +%s%%,Résistance aux radiations +%s %%
+ui.pet.bonus.child_rarity,Chance of rare children +%s%%,Chance d'enfants rares +%s %%
 ui.crates.button,Crates (%d),Caisses (%d)
 ui.crates.title,Crates,Caisses
 ui.crates.open,Open,Ouvrir
@@ -474,7 +474,7 @@ ui.crates.cards,Cards: %d,Cartes : %d
 ui.crates.card,Card %d of %d,Carte %d sur %d
 ui.crates.next,Next card,Carte suivante
 ui.crates.all,Show all,Tout montrer
-ui.loot.resource,+%d %s,+%d %s
+ui.loot.resource,+%s %s,+%s %s
 ui.loot.item,%s,%s
 ui.loot.plan,Plan: %s,Plan : %s
 ui.loot.resident,New resident (%s),Nouveau résident (%s)
@@ -486,13 +486,13 @@ ui.robots.empty,No robot.,Aucun robot.
 ui.robots.health,Health %d / %d,Santé %d / %d
 ui.robots.idle,Stored,Rangé
 ui.robots.floor,Serving floor %d,À l'étage %d
-ui.robots.exploring,Outside · rounds: %d · cells: %d,Dehors · tours : %d · piles : %d
-ui.robots.returning,Back in %s · cells: %d,Retour dans %s · piles : %d
+ui.robots.exploring,Outside · rounds: %d · cells: %s,Dehors · tours : %d · piles : %s
+ui.robots.returning,Back in %s · cells: %s,Retour dans %s · piles : %s
 ui.robots.broken,Broken,En panne
 ui.robots.place,Choose floor,Choisir l'étage
 ui.robots.send,Send outside,Envoyer dehors
 ui.robots.recall,Call back,Rappeler
-ui.robots.repair,Repair (%d cells),Réparer (%d piles)
+ui.robots.repair,Repair (%s cells),Réparer (%s piles)
 ui.robots.floor_title,Floor for %s,Étage pour %s
 ui.robots.floor_button,Floor %d,Étage %d
 ui.robots.store,Store,Ranger
@@ -500,7 +500,7 @@ ui.notify.crate_received,Crate received: %s ×%d,Caisse reçue : %s ×%d
 ui.notify.robot_placed,%s has a new post.,%s change de poste.
 ui.notify.robot_sent,%s left to explore.,%s part explorer.
 ui.notify.robot_recalled,%s is coming back.,%s fait demi-tour.
-ui.notify.robot_returned,%s is back with %d cells.,%s revient avec des piles : %d.
+ui.notify.robot_returned,%s is back with %s cells.,%s revient avec des piles : %s.
 ui.notify.robot_repaired,%s is repaired.,%s est réparé.
 ui.notify.robot_broken,%s is broken!,%s est en panne !
 ui.pet.weakest,Weakest in stock: %s,Le plus faible en stock : %s
@@ -520,13 +520,13 @@ ui.objectives.season,Current season: %s,Saison en cours : %s
 ui.objectives.mode,Game mode: %s,Mode de jeu : %s
 ui.mode.title,Choose a game mode,Choisissez le mode de jeu
 ui.mode.start,Start,Commencer
-ui.room.door,Door: %d health,Porte : %d points de santé
-ui.room.door_next,After upgrade: %d,Après amélioration : %d
+ui.room.door,Door: %s health,Porte : %s points de santé
+ui.room.door_next,After upgrade: %s,Après amélioration : %s
 ui.notify.objective_completed,An objective is reached: claim its reward.,Objectif atteint : récupérez la récompense.
 ui.notify.objective_claimed,Reward claimed: %s,Récompense reçue : %s
 ui.notify.achievement_unlocked,Achievement: %s,Succès : %s
 ui.notify.visitor_appeared,A rare visitor is in: %s.,Un visiteur rare est là : %s.
-ui.notify.visitor_caught,Visitor caught: %d cells.,Visiteur rattrapé : %d piles.
+ui.notify.visitor_caught,Visitor caught: %s cells.,Visiteur rattrapé : %s piles.
 ui.notify.visitor_left,The visitor is gone.,Le visiteur est parti.
 ui.notify.season_started,A season begins: %s.,Début de saison : %s.
 ui.notify.season_ended,A season is over: %s.,Fin de saison : %s.

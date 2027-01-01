@@ -47,7 +47,7 @@ static func rewards(content: Content, quest: Dictionary) -> String:
 		parts.append(loot)
 	var xp: int = promised.get("xp", 0)
 	if xp > 0:
-		parts.append(TranslationServer.translate("ui.quest.xp") % xp)
+		parts.append(TranslationServer.translate("ui.quest.xp") % NumberFormat.integer(xp))
 	if promised.get("loot") != null:
 		parts.append(TranslationServer.translate("ui.quest.surprise"))
 	return " · ".join(parts)

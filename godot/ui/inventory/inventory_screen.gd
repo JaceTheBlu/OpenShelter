@@ -111,7 +111,8 @@ func scrap(item: int) -> ConfirmDialog:
 	dialog.confirmed.connect(_game.send_command.bind({"type": "scrap_item", "item": item}))
 	var value: float = def.get("scrap_value", 0.0)
 	var name: String = _game.content.display_name(def)
-	var question: String = tr("ui.inventory.scrap_confirm") % [name, floori(value)]
+	var scrap: String = NumberFormat.integer(floori(value))
+	var question: String = tr("ui.inventory.scrap_confirm") % [name, scrap]
 	if def.get("kind", "") == "pet":
 		question = tr("ui.pet.release_confirm") % name
 	dialog.ask(_screens, question)

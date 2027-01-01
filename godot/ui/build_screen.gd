@@ -93,7 +93,7 @@ func refresh() -> void:
 		var affordable: bool = details.get("affordable", false)
 		var cost: float = details.get("cost", 0.0)
 		var lines: PackedStringArray = [
-			tr("ui.build.entry") % [entry_name(_game, id), floori(cost)]
+			tr("ui.build.entry") % [entry_name(_game, id), NumberFormat.integer(floori(cost))]
 		]
 		var aptitude: String = "" if id == ELEVATOR else _game.content.room_aptitude(id)
 		if not aptitude.is_empty():

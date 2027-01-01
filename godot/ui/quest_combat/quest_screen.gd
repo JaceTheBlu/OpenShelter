@@ -193,7 +193,8 @@ func _show_accelerator() -> void:
 	var cost: Variant = _game.ask("accelerator_cost", {"target": {"team": team_id}})
 	_accelerate.visible = cost is int
 	if cost is int:
-		_accelerate.text = tr("ui.outside.accelerate") % cost
+		var price: int = cost
+		_accelerate.text = tr("ui.outside.accelerate") % NumberFormat.integer(price)
 
 
 func _show_foes(fight: Dictionary) -> void:
@@ -332,7 +333,7 @@ func _on_sim_event(event: Dictionary) -> void:
 			var key: String = (
 				"ui.quest.perfect" if event.get("perfect", false) else "ui.quest.armed"
 			)
-			_outcome.text = tr(key) % (multiplier / 10000.0)
+			_outcome.text = tr(key) % NumberFormat.decimal(multiplier / 10000.0, 2)
 		"combat_ended":
 			_outcome.text = tr("ui.quest.won" if event.get("victory", false) else "ui.quest.lost")
 

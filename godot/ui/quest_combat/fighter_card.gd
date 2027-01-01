@@ -73,7 +73,7 @@ func update(team: Dictionary, fighter: Dictionary, now: int) -> void:
 	_revive.visible = price is float
 	if price is float:
 		var units: float = price
-		_revive.text = tr("ui.fallen.revive") % ceili(units)
+		_revive.text = tr("ui.fallen.revive") % NumberFormat.integer(ceili(units))
 	_window = {}
 	_gauge.visible = not down and not fighter.is_empty()
 	var radiation: float = resident.get("radiation", 0.0)
@@ -90,7 +90,7 @@ func update(team: Dictionary, fighter: Dictionary, now: int) -> void:
 	var armed: Variant = fighter.get("armed")
 	if armed is int:
 		var multiplier: int = armed
-		_state.text = tr("ui.quest.armed") % (multiplier / 10000.0)
+		_state.text = tr("ui.quest.armed") % NumberFormat.decimal(multiplier / 10000.0, 2)
 	if fighter.get("ready_ms") != null and armed == null:
 		var window: Variant = _game.ask("critical_window", {"team": _team, "resident": resident_id})
 		if window is Dictionary:

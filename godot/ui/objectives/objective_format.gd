@@ -7,7 +7,9 @@ extends RefCounted
 ## Sentence of the objective `id` for `target`.
 static func text(content: Content, id: String, target: int) -> String:
 	var key: String = content.def_of("objectives", id).get("text_key", id)
-	return String(TranslationServer.translate(key)).replace("{target}", str(target))
+	return String(TranslationServer.translate(key)).replace(
+		"{target}", NumberFormat.integer(target)
+	)
 
 
 ## `"Reward: +200 Cells, Supply crate ×1"`. `resources` are the amounts of the core for this
@@ -21,7 +23,8 @@ static func reward(content: Content, id: String, resources: Dictionary) -> Strin
 	for resource: String in names:
 		var amount: float = resources[resource]
 		var name: String = content.display_name(content.resource_def(resource))
-		parts.append(TranslationServer.translate("ui.loot.resource") % [floori(amount), name])
+		var units: String = NumberFormat.integer(floori(amount))
+		parts.append(TranslationServer.translate("ui.loot.resource") % [units, name])
 	var crates: Dictionary = given.get("crates", {})
 	for supply: String in crates:
 		var crate: String = content.display_name(content.def_of("crates", supply))

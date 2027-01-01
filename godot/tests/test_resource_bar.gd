@@ -21,7 +21,7 @@ func test_bar_shows_stocks_capacities_and_population() -> void:
 	var bar: ResourceBar = _main.resource_bar()
 	# test_minimal: 50 of food out of 100, 1 000 cells without limit, 6 residents out of 8.
 	assert_eq(bar.shown_text("test:food"), "50/100")
-	assert_eq(bar.shown_text("test:cells"), "1000")
+	assert_eq(bar.shown_text("test:cells"), "1,000")
 	assert_eq(bar.population_text(), "Residents: 6/8")
 	assert_false(bar.is_alert("test:food"))
 

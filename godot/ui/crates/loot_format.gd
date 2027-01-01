@@ -14,7 +14,8 @@ static func line(content: Content, loot: Dictionary) -> String:
 		var amount: int = loot.get("amount", 0)
 		var resource: String = loot.get("resource", "")
 		var def: Dictionary = content.resource_def(resource)
-		return text % [floori(amount / MILLI), content.display_name(def)]
+		var units: String = NumberFormat.integer(floori(amount / MILLI))
+		return text % [units, content.display_name(def)]
 	if type == "crate":
 		var supply: String = loot.get("crate", "")
 		var crate: String = content.display_name(content.def_of("crates", supply))

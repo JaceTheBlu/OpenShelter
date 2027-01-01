@@ -172,10 +172,12 @@ func _show_value(value: float, id: String) -> void:
 	var capacity: float = item["capacity"]
 	_values[id][0] = value
 	if capacity >= 0.0:
-		_set_text(label, tr("ui.hud.stock_of") % [floori(value), floori(capacity)])
+		var held: String = NumberFormat.integer(floori(value))
+		var most: String = NumberFormat.integer(floori(capacity))
+		_set_text(label, tr("ui.hud.stock_of") % [held, most])
 		gauge.value = value
 	else:
-		_set_text(label, str(floori(value)))
+		_set_text(label, NumberFormat.integer(floori(value)))
 
 
 func _set_alert(id: String, item: Dictionary, alert: bool) -> void:

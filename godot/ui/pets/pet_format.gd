@@ -42,4 +42,4 @@ static func sprite_of(game: Main, resident: Dictionary) -> Texture2D:
 
 static func _percent(points: int) -> String:
 	var decimals: int = 0 if points % int(BP_PER_PERCENT) == 0 else 1
-	return String.num(points / BP_PER_PERCENT, decimals)
+	return NumberFormat.decimal(points / BP_PER_PERCENT, decimals)

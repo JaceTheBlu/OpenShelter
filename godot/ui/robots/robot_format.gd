@@ -20,7 +20,9 @@ static func state_line(robot: Dictionary, returns_in_ms: int) -> String:
 			var floor_index: int = robot.get("floor", 0)
 			return text % (floor_index + 1)
 		"exploring":
-			return text % [robot.get("rounds", 0), floori(cells)]
+			var found: String = NumberFormat.integer(floori(cells))
+			return text % [robot.get("rounds", 0), found]
 		"returning":
-			return text % [TimeFormat.duration(returns_in_ms), floori(cells)]
+			var carried: String = NumberFormat.integer(floori(cells))
+			return text % [TimeFormat.duration(returns_in_ms), carried]
 	return text

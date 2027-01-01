@@ -27,7 +27,7 @@ static func loot_summary(content: Content, loot: Dictionary) -> String:
 	for id: String in ids:
 		var amount: float = resources[id]
 		var name: String = content.display_name(content.resource_def(id))
-		parts.append("%s %d" % [name, floori(amount)])
+		parts.append("%s %s" % [name, NumberFormat.integer(floori(amount))])
 	var items: Array = loot.get("items", [])
 	if not items.is_empty():
 		parts.append(TranslationServer.translate("ui.outside.items") % items.size())
@@ -46,7 +46,9 @@ static func loot_rows(content: Content, loot: Dictionary) -> Array[Control]:
 	for id: String in ids:
 		var amount: float = resources[id]
 		var def: Dictionary = content.resource_def(id)
-		rows.append(_row(content.icon(def), "+%d %s" % [floori(amount), content.display_name(def)]))
+		var units: String = NumberFormat.integer(floori(amount))
+		var text: String = "+%s %s" % [units, content.display_name(def)]
+		rows.append(_row(content.icon(def), text))
 	for id: String in loot.get("items", []):
 		var def: Dictionary = content.equipment.item(id)
 		var rarity: String = def.get("rarity", "")
@@ -79,7 +81,7 @@ static func journal_text(entry: Dictionary) -> String:
 			values[name] = TranslationServer.translate(name_key)
 	if entry.has("amount"):
 		var amount: float = entry["amount"]
-		values["amount"] = str(ceili(amount))
+		values["amount"] = NumberFormat.integer(ceili(amount))
 	return String(TranslationServer.translate(model)).format(values)
 
 

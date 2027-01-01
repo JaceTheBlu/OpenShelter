@@ -32,7 +32,8 @@ func ids() -> Array:
 func show_owned(id: String, owned: int) -> void:
 	var label: Label = _labels[id]
 	var needed: int = _needed[id]
-	label.text = tr("ui.workshop.amount") % [_names[id], owned, needed]
+	var have: String = NumberFormat.integer(owned)
+	label.text = tr("ui.workshop.amount") % [_names[id], have, NumberFormat.integer(needed)]
 	label.add_theme_color_override("font_color", UiStyle.GOOD if owned >= needed else UiStyle.ALERT)
 
 

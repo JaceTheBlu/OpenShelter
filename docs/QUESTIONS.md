@@ -569,3 +569,12 @@ Format :
 - Options envisagées : (1) laisser ; (2) retirer le visiteur au chargement ou refuser la commande.
 - Réponse : aucune pour l'instant, le core n'est pas modifié.
 - Reporté dans : —
+
+## Q-170 — Espace des milliers en français
+
+- Statut : open
+- Posée par : R.03 (2027-01-01)
+- Contexte : la typographie française demande une espace fine insécable (U+202F) pour les milliers, mais la police du thème (police par défaut de Godot) n'a pas ce caractère.
+- Options envisagées : (1) espace insécable ordinaire (U+00A0) ; (2) U+202F en comptant sur les polices du système ; (3) embarquer une police qui l'a.
+- Réponse : provisoirement (1), qui s'affiche partout.
+- Reporté dans : `godot/ui/number_format.gd`

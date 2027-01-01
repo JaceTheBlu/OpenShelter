@@ -218,7 +218,7 @@ func _fill_fallen(row: Dictionary, fallen: Dictionary) -> void:
 	revive.visible = cost != null
 	if cost != null:
 		var price: float = cost
-		revive.text = tr("ui.fallen.revive") % ceili(price)
+		revive.text = tr("ui.fallen.revive") % NumberFormat.integer(ceili(price))
 
 
 func _send(type: String, id: int) -> void:

@@ -241,10 +241,11 @@ func _show_identity(resident: Dictionary) -> void:
 	var next: Variant = resident.get("xp_next")
 	_xp_bar.visible = next != null
 	if next == null:
-		_xp.text = tr("ui.sheet.xp_max") % xp
+		_xp.text = tr("ui.sheet.xp_max") % NumberFormat.integer(xp)
 		return
 	var goal: int = next
-	_xp.text = tr("ui.sheet.xp") % [xp, goal]
+	var done: String = NumberFormat.integer(xp)
+	_xp.text = tr("ui.sheet.xp") % [done, NumberFormat.integer(goal)]
 	_xp_bar.max_value = maxi(goal - current, 1)
 	_xp_bar.value = xp - current
 

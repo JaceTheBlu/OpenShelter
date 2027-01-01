@@ -32,7 +32,7 @@ func _on_sim_event(event: Dictionary) -> void:
 		var rewards: Dictionary = quest.get("rewards", {})
 		var xp: int = rewards.get("xp", 0)
 		if xp > 0:
-			lines.append(tr("ui.quest.xp_each") % xp)
+			lines.append(tr("ui.quest.xp_each") % NumberFormat.integer(xp))
 		if rewards.get("loot") != null:
 			lines.append(tr("ui.quest.surprise_received"))
 	lines.push_front(tr("ui.quest.end_" + type.trim_prefix("quest_")))

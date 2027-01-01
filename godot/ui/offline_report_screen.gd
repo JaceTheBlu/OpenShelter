@@ -77,7 +77,8 @@ func _add_returned(explorers: Array) -> void:
 		var cells: float = explorer.get("cells", 0.0)
 		var items: Array = explorer.get("items", [])
 		var name: String = ItemFormat.resident_name(_game.store, id)
-		_add_line(tr("ui.offline.returned") % [name, floori(cells), items.size()])
+		var found: String = NumberFormat.integer(floori(cells))
+		_add_line(tr("ui.offline.returned") % [name, found, items.size()])
 
 
 ## One line per source of arrival (`birth`, `radio`, `wanderer`).
@@ -109,7 +110,8 @@ func _add_amounts(title_key: String, amounts: Dictionary, sign: String) -> void:
 	for id: String in ids:
 		var amount: float = amounts[id]
 		var resource: String = _game.content.display_name(_game.content.resource_def(id))
-		_add_line("  %s%d %s" % [sign, floori(amount), resource])
+		var units: String = NumberFormat.integer(floori(amount))
+		_add_line("  %s%s %s" % [sign, units, resource])
 
 
 func _add_line(text: String, alert: bool = false) -> void:

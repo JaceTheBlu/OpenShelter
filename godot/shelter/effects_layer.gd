@@ -115,11 +115,13 @@ func _on_sim_event(event: Dictionary) -> void:
 	# Quantities of an event stay in thousandths (docs/ARCHITECTURE.md § 6).
 	var amount: int = event.get("amount", 0)
 	var bonus: int = event.get("bonus", 0)
-	float_text("+%d %s" % [floori(amount / 1000.0), resource], center, AMOUNT)
+	var units: String = NumberFormat.integer(floori(amount / 1000.0))
+	float_text("+%s %s" % [units, resource], center, AMOUNT)
 	if bonus > 0:
 		var currency: String = _game.content.rules.get("currency", "")
 		var currency_name: String = _game.content.display_name(_game.content.resource_def(currency))
-		var text: String = "+%d %s" % [floori(bonus / 1000.0), currency_name]
+		var extra: String = NumberFormat.integer(floori(bonus / 1000.0))
+		var text: String = "+%s %s" % [extra, currency_name]
 		float_text(text, center + Vector2(0, 30), BONUS)
 
 

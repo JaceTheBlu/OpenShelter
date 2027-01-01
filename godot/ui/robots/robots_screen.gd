@@ -119,7 +119,7 @@ func _action_button(type: String, id: int) -> Button:
 	if type == "repair_robot":
 		var cost: float = _status_of(id).get("repair_cost", 0.0)
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		button.text = tr(key) % ceili(cost)
+		button.text = tr(key) % NumberFormat.integer(ceili(cost))
 	if type == "place_robot":
 		button.pressed.connect(choose_floor.bind(id))
 	else:

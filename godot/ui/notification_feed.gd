@@ -153,7 +153,7 @@ func _message(event: Dictionary) -> String:
 			text = text % _room(event)
 		"visitor_caught":
 			var reward: int = event.get("cells", 0)
-			text = text % floori(reward / LootFormat.MILLI)
+			text = text % NumberFormat.integer(floori(reward / LootFormat.MILLI))
 		"season_started", "season_ended":
 			var season: String = event.get("season", "")
 			text = text % _game.content.display_name(_game.content.def_of("seasons", season))
@@ -166,7 +166,7 @@ func _message(event: Dictionary) -> String:
 		"robot_returned":
 			var cells: int = event.get("cells", 0)
 			var robot: int = event.get("robot", -1)
-			var units: int = floori(cells / LootFormat.MILLI)
+			var units: String = NumberFormat.integer(floori(cells / LootFormat.MILLI))
 			text = text % [RobotFormat.name_of(_game, robot), units]
 		"robot_placed", "robot_sent", "robot_recalled", "robot_repaired", "robot_broken":
 			var robot: int = event.get("robot", -1)
