@@ -71,6 +71,14 @@ const EVENT_SOUNDS: Dictionary = {
 	"quest_completed": "unlock",
 	"quest_abandoned": "notify",
 	"quest_failed": "death",
+	"crate_received": "notify",
+	"crate_opened": "unlock",
+	"robot_placed": "drop",
+	"robot_sent": "depart",
+	"robot_recalled": "notify",
+	"robot_returned": "homecoming",
+	"robot_repaired": "upgrade",
+	"robot_broken": "death",
 }
 
 var _voices: Array[AudioStreamPlayer] = []

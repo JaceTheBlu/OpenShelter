@@ -8,7 +8,7 @@ extends RefCounted
 ## nothing and contains no game rule.
 
 ## Header of the last snapshot: `time_ms`, `stocks`, `capacities`, population, inventory
-## places, `known_plans` and `themes_owned`.
+## places, `known_plans`, `themes_owned` and the phase 5 values (`crates`, `objectives`…).
 var header: Dictionary = {}
 ## Rooms by identifier (`Salle` dictionaries).
 var rooms: Dictionary = {}
@@ -26,6 +26,8 @@ var items: Dictionary = {}
 var expeditions: Dictionary = {}
 ## Quest teams by identifier (`Équipe` dictionaries).
 var teams: Dictionary = {}
+## Service robots by identifier (`Robot` dictionaries).
+var robots: Dictionary = {}
 ## Craft progress of the workshops, by room identifier: `{"elapsed_ms", "cycle_ms"}`.
 var crafts: Dictionary = {}
 ## Cycle progress of the producing rooms, by room identifier: `{"elapsed_ms", "cycle_ms"}`.
@@ -42,6 +44,7 @@ func reset(snapshot: Dictionary) -> void:
 	items.clear()
 	expeditions.clear()
 	teams.clear()
+	robots.clear()
 	apply(snapshot)
 
 
@@ -58,6 +61,14 @@ func apply(changes: Dictionary) -> void:
 		"known_plans",
 		"themes_owned",
 		"quests_done",
+		"mode",
+		"crates",
+		"objectives",
+		"achievements",
+		"visitor",
+		"calendar",
+		"active_seasons",
+		"decor",
 	]:
 		header[key] = changes.get(key)
 	_merge(rooms, changes, "rooms", "id")
@@ -68,6 +79,7 @@ func apply(changes: Dictionary) -> void:
 	_merge(items, changes, "items", "id")
 	_merge(expeditions, changes, "expeditions", "resident")
 	_merge(teams, changes, "teams", "id")
+	_merge(robots, changes, "robots", "id")
 	crafts.clear()
 	for entry: Dictionary in changes.get("craft_progress", []):
 		crafts[entry.get("room", 0)] = entry

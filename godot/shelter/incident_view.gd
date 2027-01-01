@@ -55,9 +55,9 @@ func show_incident(incident: Dictionary, room: RoomView, content: Content) -> vo
 	var def: String = incident.get("def", "")
 	if def != def_id:
 		def_id = def
-		_load_assets(content.incident_def(def), content)
+		_load_assets(content.def_of("incidents", def), content)
 	_effect.position = Vector2(_size.x / 2.0, _size.y * 0.3)
-	_animation.show_style(IncidentStyle.of(content.incident_def(def)), _size)
+	_animation.show_style(IncidentStyle.of(content.def_of("incidents", def)), _size)
 	var health: float = incident.get("health", 0.0)
 	var max_health: float = incident.get("max_health", 0.0)
 	_health = health / max_health if max_health > 0.0 else 0.0

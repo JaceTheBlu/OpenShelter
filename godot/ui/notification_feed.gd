@@ -40,6 +40,13 @@ const SHOWN_EVENTS: Dictionary = {
 	"quest_completed": false,
 	"quest_abandoned": false,
 	"quest_failed": true,
+	"crate_received": false,
+	"robot_placed": false,
+	"robot_sent": false,
+	"robot_recalled": false,
+	"robot_returned": false,
+	"robot_repaired": false,
+	"robot_broken": true,
 }
 
 ## Last message shown (for the tests).
@@ -131,6 +138,18 @@ func _message(event: Dictionary) -> String:
 			text = text % QuestFormat.quest_name(_game.content, quest)
 		"door_destroyed":
 			pass
+		"crate_received":
+			var crate: String = event.get("crate", "")
+			var supply: Dictionary = _game.content.def_of("crates", crate)
+			text = text % [_game.content.display_name(supply), event.get("count", 1)]
+		"robot_returned":
+			var cells: int = event.get("cells", 0)
+			var robot: int = event.get("robot", -1)
+			var units: int = floori(cells / LootFormat.MILLI)
+			text = text % [RobotFormat.name_of(_game, robot), units]
+		"robot_placed", "robot_sent", "robot_recalled", "robot_repaired", "robot_broken":
+			var robot: int = event.get("robot", -1)
+			text = text % RobotFormat.name_of(_game, robot)
 		_:
 			text = _resident_message(event)
 	return text
@@ -166,7 +185,7 @@ func _resident_name(id: int) -> String:
 
 func _incident(event: Dictionary) -> String:
 	var def: String = event.get("incident", "")
-	return _game.content.display_name(_game.content.incident_def(def))
+	return _game.content.display_name(_game.content.def_of("incidents", def))
 
 
 func _room(event: Dictionary) -> String:

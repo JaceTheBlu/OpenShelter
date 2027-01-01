@@ -198,8 +198,8 @@ error.critical_not_ready,The critical strike is not ready.,Le coup critique n'es
 error.unknown_target,There is nothing there to hurry.,Il n'y a rien à presser ici.
 error.accelerator_disabled,The accelerator cannot be used.,L'accélérateur est inutilisable.
 error.nothing_to_accelerate,There is nothing to wait for.,Il n'y a rien à attendre.
-error.not_exploring,This resident is not exploring.,Ce résident n'est pas en exploration.
-error.already_returning,This explorer is already on the way back.,Cet explorateur est déjà sur le retour.
+error.not_exploring,No exploration is going on.,Aucune exploration en cours.
+error.already_returning,Already on the way back.,Le retour est déjà en cours.
 error.no_report,There is no report to close.,Il n'y a pas de rapport à fermer.
 error.carry_limit,That is too much to carry.,C'est trop à porter.
 ui.residents.rarity,Rarity,Rareté
@@ -436,7 +436,7 @@ ui.notify.quest_completed,Quest completed: %s,Quête réussie : %s
 ui.notify.quest_abandoned,Quest abandoned: %s,Quête abandonnée : %s
 ui.notify.quest_failed,Quest failed: %s,Quête échouée : %s
 error.unknown_robot,This robot does not exist.,Ce robot n'existe pas.
-error.robot_broken,This robot is broken.,Ce robot est cassé.
+error.robot_broken,This robot is broken.,Ce robot est en panne.
 error.robot_away,This robot is outside.,Ce robot est dehors.
 error.floor_taken,This floor already has a robot.,Cet étage a déjà un robot.
 error.not_broken,This robot is not broken.,Ce robot n'est pas cassé.
@@ -449,3 +449,59 @@ error.revive_disabled,This game mode does not allow revivals.,Ce mode de jeu ne 
 error.no_visitor,No visitor is there.,Aucun visiteur n'est présent.
 error.wrong_room,The visitor is not in this room.,Le visiteur n'est pas dans cette salle.
 error.invalid_date,This date does not exist.,Cette date n'existe pas.
+ui.inventory.pet,Animals,Animaux
+ui.equip.items_for_pet,Animal for %s,Animal pour %s
+ui.equip.empty_pet,No animal,Pas d'animal
+ui.pet.release,Release,Relâcher
+ui.pet.release_confirm,Release %s?,Relâcher %s ?
+ui.pet.bonus.xp_gain,Experience +%s%%,Expérience +%s %%
+ui.pet.bonus.max_health,Health per level +%s%%,Santé par niveau +%s %%
+ui.pet.bonus.production_speed,Room production speed +%s%%,Vitesse de production de sa salle +%s %%
+ui.pet.bonus.crafting_speed,Room crafting speed +%s%%,Vitesse de fabrication de sa salle +%s %%
+ui.pet.bonus.training_speed,Training speed +%s%%,Vitesse d'entraînement +%s %%
+ui.pet.bonus.damage,Damage dealt +%s%%,Dégâts infligés +%s %%
+ui.pet.bonus.damage_resist,Damage resistance +%s%%,Résistance aux dégâts +%s %%
+ui.pet.bonus.explore_find,Finds outside +%s%%,Trouvailles dehors +%s %%
+ui.pet.bonus.explore_cells,Cells found outside +%s%%,Piles trouvées dehors +%s %%
+ui.pet.bonus.return_speed,Return speed +%s%%,Vitesse de retour +%s %%
+ui.pet.bonus.radiation_resist,Radiation resistance +%s%%,Résistance aux radiations +%s %%
+ui.pet.bonus.child_rarity,Chance of rare children +%s%%,Chance d'enfants rares +%s %%
+ui.crates.button,Crates (%d),Caisses (%d)
+ui.crates.title,Crates,Caisses
+ui.crates.open,Open,Ouvrir
+ui.crates.empty,No crate.,Aucune caisse.
+ui.crates.cards,Cards: %d,Cartes : %d
+ui.crates.card,Card %d of %d,Carte %d sur %d
+ui.crates.next,Next card,Carte suivante
+ui.crates.all,Show all,Tout montrer
+ui.loot.resource,+%d %s,+%d %s
+ui.loot.item,%s,%s
+ui.loot.plan,Plan: %s,Plan : %s
+ui.loot.resident,New resident (%s),Nouveau résident (%s)
+ui.loot.robot,Robot: %s,Robot : %s
+ui.loot.crate,%s ×%d,%s ×%d
+ui.robots.button,Robots,Robots
+ui.robots.title,Service robots,Robots de service
+ui.robots.empty,No robot.,Aucun robot.
+ui.robots.health,Health %d / %d,Santé %d / %d
+ui.robots.idle,Stored,Rangé
+ui.robots.floor,Serving floor %d,À l'étage %d
+ui.robots.exploring,Outside · rounds: %d · cells: %d,Dehors · tours : %d · piles : %d
+ui.robots.returning,Back in %s · cells: %d,Retour dans %s · piles : %d
+ui.robots.broken,Broken,En panne
+ui.robots.place,Choose floor,Choisir l'étage
+ui.robots.send,Send outside,Envoyer dehors
+ui.robots.recall,Call back,Rappeler
+ui.robots.repair,Repair (%d cells),Réparer (%d piles)
+ui.robots.floor_title,Floor for %s,Étage pour %s
+ui.robots.floor_button,Floor %d,Étage %d
+ui.robots.store,Store,Ranger
+ui.notify.crate_received,Crate received: %s ×%d,Caisse reçue : %s ×%d
+ui.notify.robot_placed,%s has a new post.,%s change de poste.
+ui.notify.robot_sent,%s left to explore.,%s part explorer.
+ui.notify.robot_recalled,%s is coming back.,%s fait demi-tour.
+ui.notify.robot_returned,%s is back with %d cells.,%s revient avec des piles : %d.
+ui.notify.robot_repaired,%s is repaired.,%s est réparé.
+ui.notify.robot_broken,%s is broken!,%s est en panne !
+ui.pet.weakest,Weakest in stock: %s,Le plus faible en stock : %s
+ui.arrival.crate,Came with a crate,Arrivée avec une caisse

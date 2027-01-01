@@ -1,14 +1,15 @@
 class_name EquipmentSection
 extends VBoxContainer
-## Weapon and outfit of a resident on its sheet (docs/ROADMAP.md T3.11): each slot with the item
-## worn and its effect, a button to choose another one and one to take it off.
+## Weapon, outfit and animal of a resident on its sheet (docs/ROADMAP.md T3.11 and T5.17): each
+## slot with the item worn and its effect, a button to choose another one and one to take it off.
 
-const SLOTS: Array[String] = ["weapon", "outfit"]
+const SLOTS: Array[String] = ["weapon", "outfit", "pet"]
 
 var _game: Main
 var _screens: ScreenManager
 var _resident: int = -1
 var _labels: Dictionary = {}
+var _rows: Dictionary = {}
 var _choose: Dictionary = {}
 var _remove: Dictionary = {}
 
@@ -29,6 +30,7 @@ func _init() -> void:
 		off.pressed.connect(remove.bind(slot))
 		_remove[slot] = off
 		row.add_child(off)
+		_rows[slot] = row
 		add_child(row)
 	# The inventory opens above the sheet: an item can be dragged out of it on the sheet.
 	var inventory: Button = UiStyle.button("ui.inventory.open")
@@ -50,6 +52,8 @@ func show_for(game: Main, screens: ScreenManager, resident: Dictionary) -> void:
 	visible = game.content.equipment.has_items()
 	var child: bool = resident.get("stage", "") == "child"
 	for slot: String in SLOTS:
+		var row: Control = _rows[slot]
+		row.visible = slot != "pet" or PetFormat.enabled(game.content)
 		var label: Label = _labels[slot]
 		var pick: Button = _choose[slot]
 		var off: Button = _remove[slot]
@@ -62,9 +66,8 @@ func show_for(game: Main, screens: ScreenManager, resident: Dictionary) -> void:
 			continue
 		var entry: Dictionary = game.store.items.get(worn, {})
 		var def: Dictionary = game.content.equipment.item(str(entry.get("def", "")))
-		label.text = (
-			"%s · %s" % [game.content.display_name(def), ItemFormat.effect(game.content, def)]
-		)
+		var effect: String = ItemFormat.effect(game.content, def, entry.get("bonus"))
+		label.text = "%s · %s" % [game.content.display_name(def), effect]
 		var rarity: String = def.get("rarity", "")
 		label.add_theme_color_override("font_color", game.content.rarity_color(rarity))
 

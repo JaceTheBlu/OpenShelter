@@ -7,6 +7,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Phase 5
+- Interface des animaux (emplacement sur la fiche, filtre d'inventaire, animal à côté de son résident), des robots (étage, envoi, rappel, réparation) et des caisses (ouverture carte par carte) ; aucun achat (T5.17).
 - Abri de référence avec animaux, robots, objectifs et saison ; tous les budgets tenus (rattrapage de 24 h : 19,8 ms pour 20 ms) (T5.20).
 - Sauvegarde en `save_version` 5 : migration 4 → 5 (mode par défaut, compteurs à 0), fixture v5 (T5.15).
 - Pack `base` : 13 animaux, robot de service, deux caisses, 29 objectifs et succès, modes Normal et Survie, trois saisons, thème Lanternes, porte du sas (T5.14).

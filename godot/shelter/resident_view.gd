@@ -42,6 +42,8 @@ const REACT_TIME: float = 0.55
 const REACT_HEIGHT: float = 14.0
 ## Size of a child.
 const CHILD_SCALE: float = 0.7
+const PET_SIZE: float = 22.0
+const PET_DISTANCE: float = 17.0
 ## Radius of the area that grabs the resident (T1.24).
 const GRAB_RADIUS: float = 22.0
 
@@ -62,6 +64,8 @@ var working: bool = false
 var _pregnant: bool = false
 ## The resident holds a weapon (T3.11).
 var _armed: bool = false
+## Sprite of the animal of the resident (T5.17), drawn behind its feet.
+var _pet: Texture2D
 var _color: Color = PALETTE[0]
 var _hair: Color = HAIR[0]
 var _target: float = 0.0
@@ -113,6 +117,18 @@ func shows_weapon() -> bool:
 ## `true` if the pregnancy of the resident is drawn (for the tests).
 func shows_pregnancy() -> bool:
 	return _pregnant
+
+
+## Shows the animal of the resident (`null`: none).
+func show_pet(texture: Texture2D) -> void:
+	if texture != _pet:
+		_pet = texture
+		queue_redraw()
+
+
+## Sprite of the animal drawn next to the resident, or `null` (for the tests).
+func shown_pet() -> Texture2D:
+	return _pet
 
 
 ## Puts the resident in the walk range `left`…`right` on the floor line `floor_y`; it is placed
@@ -195,6 +211,8 @@ func _draw() -> void:
 		lift = 2.0
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.3))
 	draw_circle(Vector2.ZERO, 11.0, SHADOW)
+	if _pet != null:
+		_draw_pet(walking)
 	draw_set_transform(Vector2(0, -lift))
 	if held or targeted:
 		draw_circle(Vector2(0, -BODY_SIZE.y / 2.0), GRAB_RADIUS, HIGHLIGHT)
@@ -208,6 +226,15 @@ func _draw() -> void:
 	_draw_head()
 	if _react > 0.0:
 		_draw_sparks()
+
+
+## The animal follows behind, on the floor.
+func _draw_pet(walking: bool) -> void:
+	var bob: float = 1.0 if walking and _pose % 2 == 1 else 0.0
+	var at: Vector2 = Vector2(-PET_DISTANCE * _facing, -bob)
+	# Drawn mirrored when the resident walks to the left.
+	draw_set_transform(at, 0.0, Vector2(_facing, 1.0))
+	draw_texture_rect(_pet, Rect2(-PET_SIZE / 2.0, -PET_SIZE, PET_SIZE, PET_SIZE), false)
 
 
 func _draw_legs(walking: bool) -> void:

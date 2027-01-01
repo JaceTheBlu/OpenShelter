@@ -249,7 +249,9 @@ func _show_incident() -> void:
 		return
 	var details: Dictionary = incident
 	var def_id: String = details.get("def", "")
-	var incident_name: String = _game.content.display_name(_game.content.incident_def(def_id))
+	var incident_name: String = _game.content.display_name(
+		_game.content.def_of("incidents", def_id)
+	)
 	var health: float = details.get("health", 0.0)
 	var max_health: float = details.get("max_health", 0.0)
 	_incident.text = tr("ui.room.incident") % [incident_name, ceili(health), ceili(max_health)]

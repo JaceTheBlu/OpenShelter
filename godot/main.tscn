@@ -1,6 +1,7 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://shelter/fallen_layer.gd" id="fallen_layer"]
+[ext_resource type="Script" path="res://shelter/robot_layer.gd" id="robot_layer"]
 [ext_resource type="Script" path="res://main.gd" id="1_script"]
 [ext_resource type="Script" path="res://shelter/shelter_view.gd" id="2_shelter"]
 [ext_resource type="Script" path="res://shelter/shelter_camera.gd" id="3_camera"]
@@ -28,6 +29,9 @@ script = ExtResource("2_shelter")
 
 [node name="Incidents" type="Node2D" parent="World/Shelter"]
 script = ExtResource("10_incidents")
+
+[node name="Robots" type="Node2D" parent="World/Shelter"]
+script = ExtResource("robot_layer")
 
 [node name="Fallen" type="Node2D" parent="World/Shelter"]
 script = ExtResource("fallen_layer")
@@ -125,9 +129,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -360.0
-offset_top = -420.0
+offset_top = -484.0
 offset_right = -16.0
-offset_bottom = -16.0
+offset_bottom = -80.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2

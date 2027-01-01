@@ -78,6 +78,7 @@ var _background_since: float = -1.0
 @onready var _incidents: IncidentLayer = $World/Shelter/Incidents
 @onready var _effects: EffectsLayer = $World/Shelter/Effects
 @onready var _fallen: FallenLayer = $World/Shelter/Fallen
+@onready var _robots: RobotLayer = $World/Shelter/Robots
 @onready var _menu_button: Button = $Hud/Buttons/MenuButton
 
 
@@ -98,6 +99,10 @@ func _ready() -> void:
 	_build_menu.setup(self, _shelter)
 	_incidents.setup(self, _shelter)
 	_fallen.setup(self, _shelter)
+	_robots.setup(self, _shelter)
+	var extras: ExtrasHud = ExtrasHud.new()
+	add_child(extras)
+	extras.setup(self, _buttons)
 	var announcer: ArrivalAnnouncer = ArrivalAnnouncer.new()
 	add_child(announcer)
 	announcer.setup(self)

@@ -40,7 +40,7 @@ func setup(game: Main, screens: ScreenManager) -> void:
 	_screens = screens
 
 
-## Adds resident `id`, who comes from `source` (`birth`, `radio` or `wanderer`).
+## Adds resident `id`, who comes from `source` (`birth`, `radio`, `wanderer` or `crate`).
 func add_arrival(id: int, source: String) -> void:
 	var resident: Dictionary = _game.store.residents.get(id, {})
 	if resident.is_empty():

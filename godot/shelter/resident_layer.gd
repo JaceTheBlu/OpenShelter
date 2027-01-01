@@ -196,6 +196,7 @@ func _on_rooms_updated(changes: Dictionary, full: bool) -> void:
 			view.bind(resident)
 			_place(view, room_id)
 		view.show_state(resident)
+		view.show_pet(PetFormat.sprite_of(_game, resident))
 	var rooms: Array = changes.get("rooms", [])
 	if not rooms.is_empty():
 		for view: ResidentView in _active.values():

@@ -7,16 +7,19 @@ extends RefCounted
 const ICON_SIZE: Vector2 = Vector2(48, 48)
 
 
-## Effect of the item type `def`: its damage, or its aptitude bonuses.
-static func effect(content: Content, def: Dictionary) -> String:
+## Effect of the item type `def`: its damage, its aptitude bonuses, or the bonus of an animal
+## (`bonus`: the value of the item; `null`: the range of the type).
+static func effect(content: Content, def: Dictionary, bonus: Variant = null) -> String:
+	if def.get("kind", "") == "pet":
+		return PetFormat.effect(def, bonus)
 	var damage: Variant = def.get("damage")
 	if damage is Array:
 		var bounds: Array = damage
 		return TranslationServer.translate("ui.item.damage") % [bounds[0], bounds[1]]
-	var bonus: Variant = def.get("aptitude_bonus")
-	if not bonus is Dictionary:
+	var aptitudes: Variant = def.get("aptitude_bonus")
+	if not aptitudes is Dictionary:
 		return TranslationServer.translate("ui.item.junk")
-	var values: Dictionary = bonus
+	var values: Dictionary = aptitudes
 	var ids: Array = values.keys()
 	ids.sort()
 	var parts: PackedStringArray = []

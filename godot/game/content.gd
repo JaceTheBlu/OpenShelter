@@ -35,6 +35,7 @@ func _init(defs: Dictionary, packs_dir: String) -> void:
 		_pack_dirs[pack.get("id", "")] = pack.get("dir", "")
 	var kinds: Array[String] = ["rooms", "resources", "aptitudes", "incidents", "rarities"]
 	kinds.append_array(["items", "recipes", "themes", "enemies", "locations", "quests"])
+	kinds.append_array(["robots", "crates", "objectives", "modes", "seasons"])
 	for kind: String in kinds:
 		var index: Dictionary = {}
 		for entry: Dictionary in defs.get(kind, []):
@@ -97,12 +98,6 @@ func room_aptitude(id: String) -> String:
 	return text
 
 
-## Definition of incident type `id` (`{}` if unknown).
-func incident_def(id: String) -> Dictionary:
-	var index: Dictionary = _indexes.get("incidents", {})
-	return index.get(id, {})
-
-
 ## Definition of rarity `id` (`{}` if unknown).
 func rarity_def(id: String) -> Dictionary:
 	var index: Dictionary = _indexes.get("rarities", {})
@@ -113,6 +108,14 @@ func rarity_def(id: String) -> Dictionary:
 func rarity_color(id: String) -> Color:
 	var color: String = rarity_def(id).get("color", "")
 	return Color.from_string(color, UiStyle.TEXT)
+
+
+## Definition `id` of `kind` (`"incidents"`, `"robots"`, `"crates"`, `"objectives"`,
+## `"seasons"`); `{}` if
+## unknown.
+func def_of(kind: String, id: String) -> Dictionary:
+	var index: Dictionary = _indexes.get(kind, {})
+	return index.get(id, {})
 
 
 ## Translated name of a definition (its `name_key`), or its identifier without a key.

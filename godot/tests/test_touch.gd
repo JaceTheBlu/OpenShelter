@@ -188,6 +188,10 @@ func _openers() -> Array[String]:
 		"team",
 		"quest",
 		"offline",
+		"robots",
+		"robot_floor",
+		"crates",
+		"crate_reveal",
 		"title",
 	]
 
@@ -263,6 +267,16 @@ func _open(name: String) -> void:
 				QuestScreen.open_for(_main, team)
 		"offline":
 			_main.catch_up(3600000)
+		"robots", "robot_floor":
+			RobotsScreen.new().show_robots(_main, screens)
+			if name == "robot_floor":
+				var robot: int = _main.store.robots.keys()[0]
+				(screens.top() as RobotsScreen).choose_floor(robot)
+		"crates", "crate_reveal":
+			CratesScreen.new().show_crates(_main, screens)
+			if name == "crate_reveal":
+				(screens.top() as CratesScreen).open_crate("base:supply_crate")
+				_main._process(0.0)
 		"title":
 			_main._open_title()
 	await wait_seconds(Motion.SCREEN * 2.0)

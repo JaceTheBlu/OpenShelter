@@ -21,8 +21,8 @@ func _on_sim_event(event: Dictionary) -> void:
 
 
 func _on_changes_received(_changes: Dictionary) -> void:
-	# A card would cover the fight of a quest: it waits for the quest screen to close.
-	if _pending.is_empty() or _game.screens().find(QuestScreen) != null:
+	# A card would cover the fight of a quest or the cards of a crate: it waits for them to close.
+	if _pending.is_empty() or _covers_a_show():
 		return
 	var screen: ArrivalScreen = _game.screens().find(ArrivalScreen)
 	if screen == null:
@@ -34,3 +34,8 @@ func _on_changes_received(_changes: Dictionary) -> void:
 		var source: String = event.get("source", "")
 		screen.add_arrival(id, source)
 	_pending.clear()
+
+
+func _covers_a_show() -> bool:
+	var screens: ScreenManager = _game.screens()
+	return screens.find(QuestScreen) != null or screens.find(CrateReveal) != null

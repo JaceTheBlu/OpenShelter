@@ -30,7 +30,7 @@ func _init() -> void:
 	_top.add_child(_more)
 
 
-## Opens the items that resident `resident` can put in `slot` (`"weapon"` or `"outfit"`).
+## Opens the items that resident `resident` can put in `slot` (`"weapon"`, `"outfit"` or `"pet"`).
 func show_for_resident(game: Main, screens: ScreenManager, resident: int, slot: String) -> void:
 	_resident = resident
 	_slot = slot
@@ -83,7 +83,7 @@ func _show_items() -> void:
 			continue
 		var lines: Array = [
 			ItemFormat.name_label(_game.content, def),
-			ItemFormat.text_label(ItemFormat.effect(_game.content, def)),
+			ItemFormat.text_label(ItemFormat.effect(_game.content, def, entry.get("bonus"))),
 		]
 		var after: Variant = _game.ask("equip_preview", {"resident": _resident, "item": id})
 		if after is Dictionary:
@@ -190,7 +190,9 @@ func _worn(resident: Dictionary, slot: String) -> String:
 		return tr("ui.equip.empty_" + slot)
 	var item: int = worn
 	var def: Dictionary = _item_def(item)
-	var effect: String = ItemFormat.effect(_game.content, def)
+	var entry: Dictionary = _game.store.items.get(item, {})
+	var bonus: Variant = entry.get("bonus")
+	var effect: String = ItemFormat.effect(_game.content, def, bonus)
 	return "%s (%s)" % [_game.content.display_name(def), effect]
 
 

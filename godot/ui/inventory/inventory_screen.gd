@@ -4,9 +4,10 @@ extends ListScreen
 ## and rarity, with their effect and who wears them; equip, take off and recycle (after a
 ## confirmation). The items of the same type share one card "×N" (T1.50): equipping and
 ## recycling act on one stored copy, taking off on one worn copy. A card is built again only when
-## its copies change. The items are those of the snapshots.
+## its copies change. The items are those of the snapshots. Animals of a type differ by their
+## value: the best stored one is equipped first, the weakest one is released first.
 
-const KINDS: Array[String] = ["", "weapon", "outfit", "junk"]
+const KINDS: Array[String] = ["", "weapon", "outfit", "pet", "junk"]
 
 var _kind: String = ""
 var _rarity: String = ""
@@ -53,6 +54,8 @@ func show_inventory(game: Main, screens: ScreenManager) -> void:
 	for rarity: Dictionary in game.content.equipment.rarities():
 		_rarities.add_item(game.content.display_name(rarity))
 		_rarities.set_item_metadata(_rarities.item_count - 1, rarity.get("id", ""))
+	var animals: Button = _kind_buttons["pet"]
+	animals.visible = PetFormat.enabled(game.content)
 	_open(game, screens)
 
 
@@ -107,10 +110,11 @@ func scrap(item: int) -> ConfirmDialog:
 	var dialog: ConfirmDialog = ConfirmDialog.new()
 	dialog.confirmed.connect(_game.send_command.bind({"type": "scrap_item", "item": item}))
 	var value: float = def.get("scrap_value", 0.0)
-	dialog.ask(
-		_screens,
-		tr("ui.inventory.scrap_confirm") % [_game.content.display_name(def), floori(value)]
-	)
+	var name: String = _game.content.display_name(def)
+	var question: String = tr("ui.inventory.scrap_confirm") % [name, floori(value)]
+	if def.get("kind", "") == "pet":
+		question = tr("ui.pet.release_confirm") % name
+	dialog.ask(_screens, question)
 	return dialog
 
 
@@ -160,7 +164,23 @@ func _stack_items() -> Dictionary:
 		var place: String = "stored" if entry.get("equipped_by") == null else "worn"
 		var list: Array = stacks[type][place]
 		list.append(id)
+	for stack: Dictionary in stacks.values():
+		var stored: Array = stack["stored"]
+		stored.sort_custom(_stronger)
 	return stacks
+
+
+## The animal of the higher value first, then by identifier (other items have no value).
+func _stronger(a: int, b: int) -> bool:
+	var first: int = _value_of(a)
+	var second: int = _value_of(b)
+	return a < b if first == second else first > second
+
+
+func _value_of(id: int) -> int:
+	var entry: Dictionary = _game.store.items.get(id, {})
+	var bonus: Variant = entry.get("bonus")
+	return bonus if bonus is int else 0
 
 
 ## Types with a stored copy first, then by identifier.
@@ -207,7 +227,13 @@ func _card(type: String) -> PanelContainer:
 	var title: Label = ItemFormat.name_label(content, def)
 	if stored.size() + worn.size() > 1:
 		title.text += "  ×%d" % (stored.size() + worn.size())
-	var lines: Array = [title, ItemFormat.text_label(ItemFormat.effect(content, def))]
+	var shown: int = stored[0] if not stored.is_empty() else worn[0]
+	var entry: Dictionary = _game.store.items.get(shown, {})
+	var bonus: Variant = entry.get("bonus")
+	var lines: Array = [title, ItemFormat.text_label(ItemFormat.effect(content, def, bonus))]
+	var weakest: String = _weakest_line(def, stored)
+	if not weakest.is_empty():
+		lines.append(ItemFormat.text_label(weakest, UiStyle.MUTED))
 	if worn.size() > 0 and stored.size() + worn.size() > 1:
 		var parts: String = tr("ui.inventory.stack") % [stored.size(), worn.size()]
 		lines.append(ItemFormat.text_label(parts, UiStyle.MUTED))
@@ -224,6 +250,18 @@ func _card(type: String) -> PanelContainer:
 	return card
 
 
+## The lowest value of the stored animals when they differ, else `""`.
+func _weakest_line(def: Dictionary, stored: Array) -> String:
+	if stored.size() < 2:
+		return ""
+	var best: int = stored[0]
+	var last: int = stored[-1]
+	var low: int = _value_of(last)
+	if _value_of(best) == low:
+		return ""
+	return tr("ui.pet.weakest") % ItemFormat.effect(_game.content, def, low)
+
+
 func _actions(type: String, def: Dictionary, stored: Array, worn: Array) -> Array:
 	var actions: Array = []
 	if not stored.is_empty():
@@ -232,8 +270,12 @@ func _actions(type: String, def: Dictionary, stored: Array, worn: Array) -> Arra
 			var wear: Button = UiStyle.button("ui.inventory.equip", UiStyle.PRIMARY)
 			wear.pressed.connect(equip.bind(one))
 			actions.append(wear)
-		var recycle: Button = UiStyle.button("ui.inventory.scrap", UiStyle.DANGER)
-		recycle.pressed.connect(scrap.bind(one))
+		var verb: String = (
+			"ui.pet.release" if def.get("kind", "") == "pet" else "ui.inventory.scrap"
+		)
+		var recycle: Button = UiStyle.button(verb, UiStyle.DANGER)
+		var weakest: int = stored[-1]
+		recycle.pressed.connect(scrap.bind(weakest))
 		actions.append(recycle)
 	if worn.size() == 1:
 		var item: int = worn[0]
