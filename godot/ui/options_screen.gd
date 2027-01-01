@@ -49,6 +49,7 @@ func _init() -> void:
 	_add_switch("power_saving")
 	if not OS.has_feature("mobile"):
 		_add_switch("fullscreen")
+	_add_tutorial()
 
 
 ## Remembers `screens`, where the screen is opened by the caller.
@@ -119,6 +120,18 @@ func _add_switch(key: String) -> void:
 	switch.button_pressed = current
 	switch.toggled.connect(func(on: bool) -> void: Options.set_value(key, on))
 	_add_row(key, switch)
+
+
+## Asks for the tutorial again: at once in a game, else at the next one.
+func _add_tutorial() -> void:
+	var button: Button = UiStyle.button("ui.options.tutorial_replay")
+	button.pressed.connect(
+		func() -> void:
+			Options.set_value("tutorial_done", false)
+			Options.set_value("tutorial_replay", true)
+			_close()
+	)
+	_add_row("tutorial", button)
 
 
 func _close() -> void:

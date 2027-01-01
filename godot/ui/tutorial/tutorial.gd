@@ -1,0 +1,205 @@
+class_name Tutorial
+extends Control
+## The welcome tutorial (docs/ROADMAP.md R.05): a short list of steps, each with a bubble and a
+## frame around what it talks about. A step ends on the real event of the game, or with "Skip";
+## nothing of the game is decided here. "Done" is kept in the options (`user://settings.cfg`).
+
+const STEPS: Array[String] = ["build", "assign", "collect", "objectives", "arrival"]
+## Arrivals that knock at the door (a birth does not).
+const DOOR_SOURCES: Array[String] = ["radio", "wanderer", "crate"]
+const WIDTH: float = 460.0
+## Top right, under the button of the objectives: a new shelter is on the left, and the places
+## of a first room must stay free.
+const TOP: float = 192.0
+const SIDE: float = 8.0
+const FRAME_WIDTH: float = 4.0
+const FRAME_MARGIN: float = 4.0
+## Pulses of the frame per second.
+const PULSE: float = 1.5
+
+var _game: Main
+var _panel: PanelContainer = UiStyle.panel()
+var _count: Label = UiStyle.label("", UiStyle.MUTED)
+var _text: Label = UiStyle.label("")
+var _skip: Button = UiStyle.button("ui.tutorial.skip", UiStyle.PRIMARY)
+var _quit: Button = UiStyle.button("ui.tutorial.quit")
+var _active: bool = false
+## Steps already done, in any order: a player may be ahead of the bubble.
+var _done: Dictionary = {}
+var _clock: float = 0.0
+
+
+func _init() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = false
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	column.custom_minimum_size.x = WIDTH
+	_count.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	column.add_child(_count)
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_text)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(_quit)
+	row.add_child(_skip)
+	column.add_child(row)
+	_panel.add_child(column)
+	_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_panel.offset_right = -SIDE
+	_panel.offset_left = -SIDE
+	_panel.offset_top = TOP
+	add_child(_panel)
+	# The height of the wrapped text is only known once it has its width.
+	_panel.minimum_size_changed.connect(_panel.reset_size, CONNECT_DEFERRED)
+	_skip.pressed.connect(skip)
+	_quit.pressed.connect(finish)
+
+
+## Binds the tutorial to `game`.
+func setup(game: Main) -> void:
+	_game = game
+	GameEvents.sim_event_received.connect(_on_sim_event)
+
+
+## Starts from the first step.
+func start() -> void:
+	_active = true
+	_done.clear()
+	var objectives: Array = _game.content.definitions.get("objectives", [])
+	if objectives.is_empty():
+		_done["objectives"] = true
+	_show_step()
+
+
+## Hides without marking anything (the game is left).
+func stop() -> void:
+	_active = false
+	visible = false
+
+
+## Ends the tutorial for good.
+func finish() -> void:
+	stop()
+	Options.set_value("tutorial_replay", false)
+	Options.set_value("tutorial_done", true)
+
+
+## Leaves the current step.
+func skip() -> void:
+	_complete(step())
+
+
+## Step shown, `""` when the tutorial is not running.
+func step() -> String:
+	if not _active:
+		return ""
+	for id: String in STEPS:
+		if not _done.has(id):
+			return id
+	return ""
+
+
+## Rectangle of the bubble (for the tests).
+func bubble_rect() -> Rect2:
+	return _panel.get_global_rect()
+
+
+## Rectangle of the screen that the current step points at; empty if nothing is to be shown.
+func target_rect() -> Rect2:
+	match step():
+		"build":
+			return _hud_rect("Hud/Buttons/BuildButton")
+		"assign", "arrival":
+			return _room_rect("entrance")
+		"collect":
+			return _room_rect("production")
+		"objectives":
+			return _hud_rect("Hud/ObjectivesButton")
+	return Rect2()
+
+
+func _process(delta: float) -> void:
+	if not _active:
+		return
+	if step() == "objectives" and _game.screens().find(ObjectivesScreen) != null:
+		_complete("objectives")
+		return
+	# A screen over the game hides the bubble: it must not cover what the player reads.
+	visible = _game.screens().count() == 0
+	if visible:
+		_clock += delta
+		queue_redraw()
+
+
+func _draw() -> void:
+	var rect: Rect2 = target_rect()
+	if not rect.has_area():
+		return
+	var color: Color = UiStyle.ACCENT
+	if not Motion.reduced:
+		color.a = 0.65 + 0.35 * sin(_clock * TAU * PULSE)
+	draw_rect(rect.grow(FRAME_MARGIN), color, false, FRAME_WIDTH)
+
+
+func _on_sim_event(event: Dictionary) -> void:
+	if not _active:
+		return
+	match event.get("type", ""):
+		"room_built":
+			_complete("build")
+		"resident_assigned":
+			if event.get("room") != null:
+				_complete("assign")
+		"residents_swapped":
+			_complete("assign")
+		"production_collected":
+			_complete("collect")
+		"resident_arrived":
+			if event.get("source", "") in DOOR_SOURCES:
+				_complete("arrival")
+
+
+func _complete(id: String) -> void:
+	if not _active or id.is_empty() or _done.has(id):
+		return
+	var shown: bool = id == step()
+	_done[id] = true
+	if step().is_empty():
+		finish()
+	elif shown:
+		_show_step()
+
+
+func _show_step() -> void:
+	var id: String = step()
+	var number: int = STEPS.find(id) + 1
+	_count.text = tr("ui.tutorial.count") % [number, STEPS.size()]
+	_text.text = "ui.tutorial.step_" + id
+	visible = _game.screens().count() == 0
+	# The bubble shrinks back to the new text.
+	_panel.reset_size()
+	queue_redraw()
+
+
+func _hud_rect(path: String) -> Rect2:
+	var control: Control = _game.get_node(path)
+	return control.get_global_rect() if control.is_visible_in_tree() else Rect2()
+
+
+## First room of `category` on screen.
+func _room_rect(category: String) -> Rect2:
+	var ids: Array = _game.store.rooms.keys()
+	ids.sort()
+	for id: int in ids:
+		var room: Dictionary = _game.store.rooms[id]
+		var def_id: String = room.get("def", "")
+		if _game.content.room_def(def_id).get("category", "") != category:
+			continue
+		var view: RoomView = _game.shelter().room_view(id)
+		if view != null:
+			return view.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, view.size)
+	return Rect2()

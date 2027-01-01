@@ -530,3 +530,13 @@ ui.notify.visitor_caught,Visitor caught: %s cells.,Visiteur rattrapé : %s piles
 ui.notify.visitor_left,The visitor is gone.,Le visiteur est parti.
 ui.notify.season_started,A season begins: %s.,Début de saison : %s.
 ui.notify.season_ended,A season is over: %s.,Fin de saison : %s.
+ui.options.tutorial,Welcome tutorial,Tutoriel d'accueil
+ui.options.tutorial_replay,Play it again,Revoir le tutoriel
+ui.tutorial.count,Step %d / %d,Étape %d / %d
+ui.tutorial.skip,Skip,Passer
+ui.tutorial.quit,End the tutorial,Quitter le tutoriel
+ui.tutorial.step_build,"Build a production room: tap Build, choose a room, then a place.","Construisez une salle de production : touchez Construire, choisissez une salle, puis un emplacement."
+ui.tutorial.step_assign,Put someone to work: drag a resident from the airlock into a room.,Mettez quelqu'un au travail : faites glisser un résident du sas vers une salle.
+ui.tutorial.step_collect,"When a marker shows on a room, tap the room to collect.","Quand un repère apparaît sur une salle, touchez la salle pour récolter."
+ui.tutorial.step_objectives,Tap Objectives: rewards are waiting there.,Touchez Objectifs : des récompenses vous y attendent.
+ui.tutorial.step_arrival,People sometimes knock at the airlock. Welcome the next one; a radio room brings them sooner.,Des gens frappent parfois à la porte du sas. Accueillez la prochaine personne ; une radio les fait venir plus vite.

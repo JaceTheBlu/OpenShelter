@@ -18,6 +18,9 @@ const DEFAULTS: Dictionary = {
 	"vibration": true,
 	"power_saving": false,
 	"fullscreen": false,
+	# The welcome tutorial (docs/ROADMAP.md R.05): finished or skipped, and asked again.
+	"tutorial_done": false,
+	"tutorial_replay": false,
 }
 ## Factor of the font sizes for each value of `text_size`.
 const TEXT_SCALES: Array[float] = [1.0, 1.15, 1.3]

@@ -578,3 +578,21 @@ Format :
 - Options envisagées : (1) espace insécable ordinaire (U+00A0) ; (2) U+202F en comptant sur les polices du système ; (3) embarquer une police qui l'a.
 - Réponse : provisoirement (1), qui s'affiche partout.
 - Reporté dans : `godot/ui/number_format.gd`
+
+## Q-171 — Ordre des étapes du tutoriel
+
+- Statut : open
+- Posée par : R.05 (2027-01-01)
+- Contexte : la liste demandée commence par « collecter une ressource », mais un nouvel abri n'a aucune salle de production : il n'y a rien à collecter avant d'en construire une et d'y mettre quelqu'un. Et un arrivant au sas (radio ou personne de passage) peut se faire attendre longtemps.
+- Options envisagées : (1) construire, affecter, collecter, ouvrir les objectifs, accueillir un arrivant en dernier ; (2) l'ordre de la liste, avec une salle et une ressource données au départ (règle de jeu à ajouter dans le core).
+- Réponse : provisoirement (1). Un arrivant est un événement `resident_arrived` de source radio, personne de passage ou caisse (pas une naissance). Une étape faite en avance n'est pas redemandée.
+- Reporté dans : `godot/ui/tutorial/tutorial.gd`
+
+## Q-172 — Quand le tutoriel s'affiche
+
+- Statut : open
+- Posée par : R.05 (2027-01-01)
+- Contexte : « au premier lancement d'une nouvelle partie » ne dit pas quoi faire d'un joueur qui quitte au milieu, ni d'une partie sauvegardée avant l'arrivée du tutoriel.
+- Options envisagées : (1) à chaque nouvelle partie tant qu'il n'est ni fini ni quitté, jamais en reprenant une partie sauf après « Revoir le tutoriel » ; (2) le reprendre aussi à « Continuer », à l'étape en cours.
+- Réponse : provisoirement (1), le plus discret.
+- Reporté dans : `godot/main.gd`

@@ -1,0 +1,135 @@
+extends GutTest
+## The welcome tutorial (docs/ROADMAP.md R.05): it starts with the first new game, each step ends
+## on the event of the game, it can be skipped and played again.
+
+const BOOT_SCENE: PackedScene = preload("res://boot.tscn")
+const SAVE_PATH: String = "user://test_saves/tutorial.json"
+const OPTIONS_PATH: String = "user://test_tutorial_settings.cfg"
+
+var _main: Main
+var _path: String
+
+
+func before_each() -> void:
+	TranslationServer.set_locale("fr")
+	_path = Options.path
+	Options.path = OPTIONS_PATH
+	Options.reset()
+	_forget_files()
+	_main = BOOT_SCENE.instantiate()
+	_main.save_path = SAVE_PATH
+	_main.game_seed = 1
+	add_child_autofree(_main)
+	_main.set_process(false)
+
+
+func after_each() -> void:
+	get_tree().root.content_scale_size = Vector2i.ZERO
+	_forget_files()
+	Options.reset()
+	Options.path = _path
+
+
+func test_a_first_new_game_starts_the_tutorial() -> void:
+	assert_eq(_main.tutorial.step(), "", "not on the title screen")
+	_new_game()
+	assert_eq(_main.tutorial.step(), "build")
+	assert_true(_main.tutorial.visible)
+	assert_true(_main.tutorial.target_rect().has_area(), "the Build button is framed")
+
+
+func test_the_bubble_is_no_taller_than_its_text() -> void:
+	get_tree().root.content_scale_size = Vector2i(1280, 720)
+	_new_game()
+	await wait_process_frames(5)
+	var bubble: Rect2 = _main.tutorial.bubble_rect()
+	assert_lt(bubble.size.y, 220.0, str(bubble))
+	var view: Rect2 = _main.get_viewport().get_visible_rect()
+	assert_true(view.encloses(bubble), "%s in %s" % [bubble, view])
+
+
+func test_each_step_ends_on_the_event_of_the_game() -> void:
+	_new_game()
+	var tutorial: Tutorial = _main.tutorial
+	assert_true(
+		_main.send_command({"type": "build_room", "def": "base:generator", "floor": 0, "column": 4})
+	)
+	_main._process(0.0)
+	assert_eq(tutorial.step(), "assign")
+	assert_true(tutorial.target_rect().has_area(), "the airlock is framed")
+	var room: int = _room("base:generator")
+	var resident: int = _main.store.residents.keys()[0]
+	assert_true(_main.send_command({"type": "assign_resident", "resident": resident, "room": room}))
+	_main._process(0.0)
+	assert_eq(tutorial.step(), "collect")
+	GameEvents.sim_event_received.emit({"type": "production_collected", "room": room})
+	assert_eq(tutorial.step(), "objectives")
+	var objectives: Button = _main.get_node("Hud/ObjectivesButton")
+	objectives.pressed.emit()
+	tutorial._process(0.0)
+	assert_eq(tutorial.step(), "arrival")
+	GameEvents.sim_event_received.emit({"type": "resident_arrived", "source": "birth"})
+	assert_eq(tutorial.step(), "arrival", "a birth does not knock at the door")
+	GameEvents.sim_event_received.emit({"type": "resident_arrived", "source": "wanderer"})
+	assert_eq(tutorial.step(), "")
+	var done: bool = Options.value("tutorial_done")
+	assert_true(done)
+	assert_false(tutorial.visible)
+
+
+func test_a_step_done_early_is_not_asked_again() -> void:
+	_new_game()
+	var tutorial: Tutorial = _main.tutorial
+	GameEvents.sim_event_received.emit({"type": "resident_assigned", "room": 9})
+	assert_eq(tutorial.step(), "build")
+	tutorial.skip()
+	assert_eq(tutorial.step(), "collect")
+
+
+func test_skipping_every_step_ends_the_tutorial_for_good() -> void:
+	_new_game()
+	var tutorial: Tutorial = _main.tutorial
+	for index: int in Tutorial.STEPS.size():
+		tutorial.skip()
+	assert_eq(tutorial.step(), "")
+	var file: ConfigFile = ConfigFile.new()
+	assert_eq(file.load(OPTIONS_PATH), OK)
+	var kept: bool = file.get_value(Options.SECTION, "tutorial_done", false)
+	assert_true(kept)
+
+
+func test_the_options_play_it_again() -> void:
+	Options.set_value("tutorial_done", true)
+	_new_game()
+	assert_eq(_main.tutorial.step(), "", "finished once: not shown again")
+	_main._open_options()
+	var screen: OptionsScreen = _main.screens().find(OptionsScreen)
+	var button: Button = screen.control("tutorial")
+	button.pressed.emit()
+	assert_eq(_main.tutorial.step(), "build")
+	var again: bool = Options.value("tutorial_done")
+	assert_false(again)
+
+
+func _new_game() -> void:
+	var title: TitleScreen = _main.screens().find(TitleScreen)
+	title.press("new")
+	var modes: ModeScreen = _main.screens().find(ModeScreen)
+	if modes != null:
+		modes.chosen.emit("base:normal")
+		_main.screens().close(modes)
+	_main._process(0.0)
+	_main.tutorial._process(0.0)
+
+
+func _room(def: String) -> int:
+	for room: Dictionary in _main.store.rooms.values():
+		if room.get("def") == def:
+			return room.get("id", -1)
+	return -1
+
+
+func _forget_files() -> void:
+	for path: String in [SAVE_PATH, OPTIONS_PATH]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

@@ -47,6 +47,8 @@ var content: Content
 var store: SnapshotStore = SnapshotStore.new()
 ## Drag of an item of the inventory on a resident (T1.54).
 var item_drag: ItemDrag = ItemDrag.new()
+## The welcome tutorial (R.05).
+var tutorial: Tutorial
 
 var _bridge: SimulationBridge = SimulationBridge.new()
 var _extras: ExtrasHud
@@ -113,6 +115,9 @@ func _ready() -> void:
 	add_child(announcer)
 	announcer.setup(self)
 	_feed.setup(self)
+	tutorial = Tutorial.new()
+	$Hud.add_child(tutorial)
+	tutorial.setup(self)
 	_effects.setup(self, _shelter)
 	GameEvents.room_selected.connect(_open_room_panel)
 	_build_button.pressed.connect(_build_menu.open)
@@ -419,6 +424,8 @@ func _continue_game(title: TitleScreen) -> void:
 	_set_hud_visible(true)
 	if not _load_saved_game():
 		_open_title(tr("error.invalid_save"))
+	elif Options.value("tutorial_replay"):
+		tutorial.start()
 
 
 ## A new game replaces the save: confirmed first when there is one.
@@ -447,6 +454,8 @@ func _play_new_game(mode: String, title: TitleScreen) -> void:
 	_set_hud_visible(true)
 	_start_new_game(mode)
 	save_now()
+	if not Options.value("tutorial_done"):
+		tutorial.start()
 
 
 func _open_credits() -> void:
@@ -464,6 +473,8 @@ func _open_options() -> void:
 ## A new language rewrites every text of the views (and a new level of detail every effect):
 ## they are rebuilt from a full snapshot.
 func _on_option_changed(key: String) -> void:
+	if key == "tutorial_replay" and _has_game and Options.value(key):
+		tutorial.start()
 	if _has_game and key in ["language", "power_saving"]:
 		_shown_seconds = -1
 		_send_snapshot()
@@ -475,6 +486,7 @@ func _back_to_title() -> void:
 	while _screens.count() > 0:
 		_screens.close_top()
 	_build_menu.cancel()
+	tutorial.stop()
 	Audio.set_loops([])
 	_open_title()
 
