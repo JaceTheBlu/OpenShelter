@@ -377,6 +377,16 @@ pub enum SimEvent {
     },
     /// The visitor left.
     VisitorLeft,
+    /// A season became active at the new date (GAME_RULES § 12.8).
+    SeasonStarted {
+        /// The season.
+        season: crate::ids::ContentId,
+    },
+    /// A season is over at the new date.
+    SeasonEnded {
+        /// The season.
+        season: crate::ids::ContentId,
+    },
     /// A robot left to explore (§ 12.2).
     RobotSent {
         /// The robot.

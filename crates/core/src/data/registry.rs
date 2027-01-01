@@ -373,6 +373,11 @@ impl Registry {
     }
 
     #[cfg(test)]
+    pub(crate) fn season_mut(&mut self, id: &ContentId) -> Option<&mut SeasonDef> {
+        self.seasons.get_mut(id)
+    }
+
+    #[cfg(test)]
     pub(crate) fn crate_mut(&mut self, id: &ContentId) -> Option<&mut CrateDef> {
         self.crates.get_mut(id)
     }

@@ -448,3 +448,4 @@ error.reroll_not_ready,A new objective is not available yet.,Un nouvel objectif 
 error.revive_disabled,This game mode does not allow revivals.,Ce mode de jeu ne permet pas de réanimer.
 error.no_visitor,No visitor is there.,Aucun visiteur n'est présent.
 error.wrong_room,The visitor is not in this room.,Le visiteur n'est pas dans cette salle.
+error.invalid_date,This date does not exist.,Cette date n'existe pas.

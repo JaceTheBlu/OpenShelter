@@ -1140,6 +1140,9 @@ pub enum CommandError {
         /// Room asked.
         room: crate::ids::RoomId,
     },
+    /// The date does not exist (GAME_RULES § 12.8).
+    #[error("invalid date")]
+    InvalidDate,
     /// Only a broken robot is repaired.
     #[error("robot {robot:?} is not broken")]
     NotBroken {
@@ -1165,6 +1168,7 @@ pub enum CommandError {
 impl CommandError {
     /// Stable `snake_case` code of the error, used for the `error.<code>` texts.
     #[must_use]
+    #[expect(clippy::too_many_lines, reason = "one arm per variant")]
     pub const fn code(&self) -> &'static str {
         match *self {
             Self::UnknownRoomType { .. } => "unknown_room_type",
@@ -1188,6 +1192,7 @@ impl CommandError {
             Self::RerollNotReady { .. } => "reroll_not_ready",
             Self::NoVisitor => "no_visitor",
             Self::WrongRoom { .. } => "wrong_room",
+            Self::InvalidDate => "invalid_date",
             Self::NotBroken { .. } => "not_broken",
             Self::ResidentIsChild { .. } => "resident_is_child",
             Self::ResidentPregnant { .. } => "resident_pregnant",

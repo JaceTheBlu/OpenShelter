@@ -4,6 +4,7 @@
 //! An instance holds the identifier of its definition and its own state; it never copies
 //! the values of its definition.
 
+mod calendar;
 mod craft;
 mod crates;
 mod elevator;
@@ -24,6 +25,7 @@ mod room;
 mod stat;
 mod visitor;
 
+pub use calendar::CalendarDate;
 pub use craft::Craft;
 pub use crates::CrateSource;
 pub use elevator::Elevator;

@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::data::Registry;
 use crate::error::CommandError;
 use crate::ids::{ContentId, ItemId, ResidentId, RobotId, RoomId, TeamId};
+use crate::model::CalendarDate;
 use crate::model::EquipSlot;
 use crate::state::GameState;
 use crate::systems::TickContext;
@@ -42,6 +43,7 @@ pub(crate) mod revive_resident;
 mod rush;
 mod scrap_item;
 mod send_robot;
+mod set_calendar_date;
 mod set_room_theme;
 pub(crate) mod start_craft;
 pub(crate) mod start_exploration;
@@ -295,6 +297,13 @@ pub enum Command {
         /// The robot.
         robot: RobotId,
     },
+    /// The host tells the date, at launch, after each catch-up and when the day changes
+    /// (§ 12.8).
+    SetCalendarDate {
+        /// The local date.
+        #[serde(flatten)]
+        date: CalendarDate,
+    },
     /// The rare visitor of `room` is caught (§ 12.6).
     CatchVisitor {
         /// The room where it is.
@@ -415,6 +424,7 @@ pub(crate) fn validate(
         Command::SendRobot { robot } => send_robot::validate(state, registry, robot),
         Command::OpenCrate { ref supply } => open_crate::validate(state, registry, supply),
         Command::CatchVisitor { room } => catch_visitor::validate(state, room),
+        Command::SetCalendarDate { date } => set_calendar_date::validate(date),
         Command::ClaimObjective { slot } => claim_objective::validate(state, registry, slot),
         Command::RerollObjective { slot } => reroll_objective::validate(state, registry, slot),
         #[cfg(any(test, feature = "test-support"))]
@@ -499,6 +509,7 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::SendRobot { robot } => send_robot::execute(ctx, robot),
         Command::OpenCrate { supply } => open_crate::execute(ctx, &supply),
         Command::CatchVisitor { .. } => catch_visitor::execute(ctx),
+        Command::SetCalendarDate { date } => set_calendar_date::execute(ctx, date),
         Command::ClaimObjective { slot } => claim_objective::execute(ctx, slot),
         Command::RerollObjective { slot } => reroll_objective::execute(ctx, slot),
         #[cfg(any(test, feature = "test-support"))]

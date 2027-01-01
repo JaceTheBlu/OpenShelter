@@ -44,6 +44,7 @@ pub(crate) mod raids;
 mod recruitment;
 pub(crate) mod resident_factory;
 pub(crate) mod robots;
+pub(crate) mod seasons;
 pub(crate) mod stats;
 pub(crate) mod steady;
 mod storage;

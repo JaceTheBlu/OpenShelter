@@ -185,6 +185,7 @@ mod tests {
     use openshelter_core::ids::{
         ContentId, ElevatorId, ItemId, ResidentId, RobotId, RoomId, TeamId,
     };
+    use openshelter_core::model::CalendarDate;
     use openshelter_core::model::{ArrivalSource, EquipSlot, ItemSource, ScrapReason};
     use openshelter_core::model::{CrateSource, Loot};
     use openshelter_core::units::Bp;
@@ -219,6 +220,7 @@ mod tests {
             Command::RepairRobot { .. } => "repair_robot",
             Command::ClaimObjective { .. } => "claim_objective",
             Command::CatchVisitor { .. } => "catch_visitor",
+            Command::SetCalendarDate { .. } => "set_calendar_date",
             Command::RerollObjective { .. } => "reroll_objective",
             Command::OpenCrate { .. } => "open_crate",
             Command::TestGiveCrate { .. } => "test_give_crate",
@@ -374,6 +376,16 @@ mod tests {
                 Command::PlaceRobot {
                     robot: RobotId(7),
                     floor: Some(2),
+                },
+            ),
+            (
+                json!({"type": "set_calendar_date", "year": 2027, "month": 1, "day": 3}),
+                Command::SetCalendarDate {
+                    date: CalendarDate {
+                        year: 2027,
+                        month: 1,
+                        day: 3,
+                    },
                 },
             ),
             (
@@ -937,7 +949,61 @@ mod tests {
         ]
     }
 
-    /// The events of the outside (phase 4).
+    /// The events of the objectives, the visitor and the seasons (phase 5).
+    fn daily_life_event_cases() -> Vec<(SimEvent, Value)> {
+        vec![
+            (
+                SimEvent::AchievementUnlocked {
+                    achievement: id("test:builder"),
+                },
+                json!({"type": "achievement_unlocked", "achievement": "test:builder"}),
+            ),
+            (
+                SimEvent::VisitorAppeared { room: RoomId(9) },
+                json!({"type": "visitor_appeared", "room": 9}),
+            ),
+            (
+                SimEvent::VisitorCaught {
+                    cells: Milli::from_millis(60_000),
+                    supply: Some(id("test:box")),
+                },
+                json!({"type": "visitor_caught", "cells": 60_000, "crate": "test:box"}),
+            ),
+            (SimEvent::VisitorLeft, json!({"type": "visitor_left"})),
+            (
+                SimEvent::SeasonStarted {
+                    season: id("test:winter"),
+                },
+                json!({"type": "season_started", "season": "test:winter"}),
+            ),
+            (
+                SimEvent::SeasonEnded {
+                    season: id("test:winter"),
+                },
+                json!({"type": "season_ended", "season": "test:winter"}),
+            ),
+            (
+                SimEvent::ObjectiveCompleted { slot: 1 },
+                json!({"type": "objective_completed", "slot": 1}),
+            ),
+            (
+                SimEvent::ObjectiveClaimed {
+                    slot: 1,
+                    objective: id("test:gather"),
+                },
+                json!({"type": "objective_claimed", "slot": 1,
+                    "objective": "test:gather"}),
+            ),
+            (
+                SimEvent::ExplorationRoundPlayed {
+                    resident: ResidentId(3),
+                    victory: true,
+                },
+                json!({"type": "exploration_round_played", "resident": 3, "victory": true}),
+            ),
+        ]
+    }
+
     fn phase_five_event_cases() -> Vec<(SimEvent, Value)> {
         vec![
             (
@@ -971,43 +1037,6 @@ mod tests {
                     "cards": [[{"type": "item", "item": "test:wire"}]]}),
             ),
             (
-                SimEvent::AchievementUnlocked {
-                    achievement: id("test:builder"),
-                },
-                json!({"type": "achievement_unlocked", "achievement": "test:builder"}),
-            ),
-            (
-                SimEvent::VisitorAppeared { room: RoomId(9) },
-                json!({"type": "visitor_appeared", "room": 9}),
-            ),
-            (
-                SimEvent::VisitorCaught {
-                    cells: Milli::from_millis(60_000),
-                    supply: Some(id("test:box")),
-                },
-                json!({"type": "visitor_caught", "cells": 60_000, "crate": "test:box"}),
-            ),
-            (SimEvent::VisitorLeft, json!({"type": "visitor_left"})),
-            (
-                SimEvent::ObjectiveCompleted { slot: 1 },
-                json!({"type": "objective_completed", "slot": 1}),
-            ),
-            (
-                SimEvent::ObjectiveClaimed {
-                    slot: 1,
-                    objective: id("test:gather"),
-                },
-                json!({"type": "objective_claimed", "slot": 1,
-                    "objective": "test:gather"}),
-            ),
-            (
-                SimEvent::ExplorationRoundPlayed {
-                    resident: ResidentId(3),
-                    victory: true,
-                },
-                json!({"type": "exploration_round_played", "resident": 3, "victory": true}),
-            ),
-            (
                 SimEvent::RobotSent { robot: RobotId(7) },
                 json!({"type": "robot_sent", "robot": 7}),
             ),
@@ -1032,6 +1061,7 @@ mod tests {
         ]
     }
 
+    /// The events of the outside (phase 4).
     fn outside_event_cases() -> Vec<(SimEvent, Value)> {
         vec![
             (
@@ -1145,6 +1175,7 @@ mod tests {
         cases.extend(equipment_event_cases());
         cases.extend(outside_event_cases());
         cases.extend(phase_five_event_cases());
+        cases.extend(daily_life_event_cases());
         let mut seen = std::collections::BTreeSet::new();
         for (event, expected) in &cases {
             seen.insert(event_type(event));
@@ -1155,7 +1186,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 75;
+    const EVENT_TYPES: usize = 77;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -1196,6 +1227,8 @@ mod tests {
             SimEvent::VisitorAppeared { .. } => "visitor_appeared",
             SimEvent::VisitorCaught { .. } => "visitor_caught",
             SimEvent::VisitorLeft => "visitor_left",
+            SimEvent::SeasonStarted { .. } => "season_started",
+            SimEvent::SeasonEnded { .. } => "season_ended",
             SimEvent::ObjectiveClaimed { .. } => "objective_claimed",
             SimEvent::AchievementUnlocked { .. } => "achievement_unlocked",
             SimEvent::ExplorationRoundPlayed { .. } => "exploration_round_played",
@@ -1239,6 +1272,7 @@ mod tests {
 
     /// Code of every refusal of a command; a new variant does not compile until it is added
     /// here and to [`every_command_error`].
+    #[expect(clippy::too_many_lines, reason = "one arm per variant")]
     const fn error_code(error: &CommandError) -> &'static str {
         match *error {
             CommandError::UnknownRoomType { .. } => "unknown_room_type",
@@ -1303,6 +1337,7 @@ mod tests {
             CommandError::NoCrate { .. } => "no_crate",
             CommandError::UnknownSlot { .. } => "unknown_slot",
             CommandError::NoVisitor => "no_visitor",
+            CommandError::InvalidDate => "invalid_date",
             CommandError::WrongRoom { .. } => "wrong_room",
             CommandError::ReviveDisabled => "revive_disabled",
             CommandError::AcceleratorDisabled => "accelerator_disabled",
@@ -1492,6 +1527,7 @@ mod tests {
             CommandError::NotBroken { robot: RobotId(7) },
             CommandError::UnknownSlot { slot: 1 },
             CommandError::NoVisitor,
+            CommandError::InvalidDate,
             CommandError::WrongRoom { room: RoomId(9) },
             CommandError::ReviveDisabled,
             CommandError::ObjectiveNotComplete { slot: 1 },

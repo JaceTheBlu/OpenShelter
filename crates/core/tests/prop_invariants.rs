@@ -100,6 +100,10 @@ fn crate_command() -> impl Strategy<Value = Command> {
         supply().prop_map(|supply| Command::OpenCrate { supply }),
         (0..3_u32).prop_map(|slot| Command::ClaimObjective { slot }),
         (1..30_u32).prop_map(|room| Command::CatchVisitor { room: RoomId(room) }),
+        (1999..2030_u16, 0..14_u8, 0..33_u8).prop_map(|(year, month, day)| {
+            let date = openshelter_core::model::CalendarDate { year, month, day };
+            Command::SetCalendarDate { date }
+        }),
         (0..3_u32).prop_map(|slot| Command::RerollObjective { slot }),
     ]
 }

@@ -13,9 +13,9 @@ use crate::data::defs::ItemData;
 use crate::error::{DataError, DataErrorKind};
 use crate::ids::{ContentId, ElevatorId, ItemId, ResidentId, RobotId, RoomId, TeamId};
 use crate::model::{
-    Cell, Courtship, Craft, Elevator, EquipSlot, Expedition, ExpeditionPhase, Fallen, FallenPlace,
-    Gear, Grid, Incident, Item, ObjectiveSlot, Occupant, QuestRecord, QuestTeam, Resident, Robot,
-    Room, StatKey, Visitor,
+    CalendarDate, Cell, Courtship, Craft, Elevator, EquipSlot, Expedition, ExpeditionPhase, Fallen,
+    FallenPlace, Gear, Grid, Incident, Item, ObjectiveSlot, Occupant, QuestRecord, QuestTeam,
+    Resident, Robot, Room, StatKey, Visitor,
 };
 use crate::units::{Milli, Ms};
 
@@ -100,6 +100,12 @@ pub struct GameState {
     /// The rare visitor (§ 12.6).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) visitor: Option<Visitor>,
+    /// Last date sent by the host (§ 12.8).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) calendar: Option<CalendarDate>,
+    /// Occurrences of seasons whose gift was given, by season and starting year.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub(crate) season_gifts: BTreeSet<(ContentId, u16)>,
     /// Seasons of the current date (§ 12.8).
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub(crate) active_seasons: BTreeSet<ContentId>,
@@ -159,6 +165,8 @@ impl GameState {
             achievements: BTreeSet::new(),
             mode: None,
             visitor: None,
+            calendar: None,
+            season_gifts: BTreeSet::new(),
             active_seasons: BTreeSet::new(),
             cache: Cache::default(),
         };
@@ -464,6 +472,18 @@ impl GameState {
     #[must_use]
     pub const fn visitor(&self) -> Option<Visitor> {
         self.visitor
+    }
+
+    /// Last date sent by the host; `None` before the first one.
+    #[must_use]
+    pub const fn calendar(&self) -> Option<CalendarDate> {
+        self.calendar
+    }
+
+    /// Seasons of that date.
+    #[must_use]
+    pub const fn active_seasons(&self) -> &BTreeSet<ContentId> {
+        &self.active_seasons
     }
 
     /// Every team on a quest, by identifier.
