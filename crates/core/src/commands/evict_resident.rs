@@ -102,6 +102,7 @@ mod tests {
             father: EVICTED,
             father_rarity: None,
             due: Ms::from_seconds(100),
+            father_pet_bonus: 0,
         });
         let before = sim.state().hash();
         for resident in [EVICTED, PARTNER] {

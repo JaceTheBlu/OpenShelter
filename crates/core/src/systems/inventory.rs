@@ -6,7 +6,9 @@ use crate::data::Registry;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ItemId};
 use crate::model::{Item, ItemSource, ScrapReason};
+use crate::rng::SimRng;
 use crate::state::GameState;
+use crate::systems::pets;
 use crate::units::Milli;
 
 /// Receives a new item of type `def`: stored if a place is free, turned into scrap
@@ -14,6 +16,7 @@ use crate::units::Milli;
 pub(crate) fn receive(
     state: &mut GameState,
     registry: &Registry,
+    rng: &mut SimRng,
     events: &mut Vec<SimEvent>,
     def: &ContentId,
     source: ItemSource,
@@ -31,6 +34,10 @@ pub(crate) fn receive(
         });
     } else {
         let item = give_back(state, def.clone());
+        let bonus = pets::draw(registry, rng, &def);
+        if let Some(instance) = state.items.get_mut(&item) {
+            instance.bonus = bonus;
+        }
         events.push(SimEvent::ItemReceived { item, def, source });
     }
 }
@@ -39,7 +46,14 @@ pub(crate) fn receive(
 /// already owned comes back.
 pub(crate) fn give_back(state: &mut GameState, def: ContentId) -> ItemId {
     let id = ItemId(state.next_id());
-    state.items.insert(id, Item { id, def });
+    state.items.insert(
+        id,
+        Item {
+            id,
+            def,
+            bonus: None,
+        },
+    );
     id
 }
 

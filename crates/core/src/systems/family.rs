@@ -2,13 +2,20 @@
 //! courtship between an unrelated woman and man (no draw), which ends in the bond of a
 //! couple and, if there is room, in a pregnancy; children are born, then grow up.
 
+use std::collections::BTreeMap;
+
 use crate::data::Registry;
+use crate::data::defs::PetBonus;
 use crate::data::defs::{FamilyDef, RoomCategory};
 use crate::events::SimEvent;
+use crate::ids::ContentId;
 use crate::ids::{ResidentId, RoomId};
 use crate::model::{ArrivalSource, Bond, Courtship, Pregnancy, Resident, Room, Sex, Stage};
+use crate::rng::SimRng;
 use crate::state::GameState;
+use crate::systems::pets;
 use crate::systems::{TickContext, production, resident_factory};
+use crate::units::Bp;
 use crate::units::Ms;
 
 /// Progress of a finished courtship: 100 % in basis points × milliseconds.
@@ -140,8 +147,8 @@ fn birth(ctx: &mut TickContext<'_>, family: &FamilyDef, mother: ResidentId) {
         })
         .max_by_key(|def| def.rank)
         .map(|def| &def.child_weights);
-    let rarity =
-        weights.and_then(|weights| resident_factory::pick_rarity(registry, ctx.rng, weights));
+    let pet = pets::value(woman, PetBonus::ChildRarity).max(pregnancy.father_pet_bonus);
+    let rarity = weights.and_then(|weights| child_rarity(registry, ctx.rng, weights, pet));
     let grows_at = ctx.state.time + family.childhood;
     let Some(child) = resident_factory::arrive(
         ctx.state,
@@ -161,6 +168,28 @@ fn birth(ctx: &mut TickContext<'_>, family: &FamilyDef, mother: ResidentId) {
     if let Some(woman) = ctx.state.residents.get_mut(&mother) {
         woman.pregnancy = None;
     }
+}
+
+/// Draws the rarity of a child from `weights`; a pet of value `pet` multiplies the weights of
+/// the rarities of rank 1 or more (§ 12.1), in proportion, without rounding.
+fn child_rarity(
+    registry: &Registry,
+    rng: &mut SimRng,
+    weights: &BTreeMap<ContentId, u32>,
+    pet: u32,
+) -> Option<ContentId> {
+    if pet == 0 {
+        return resident_factory::pick_rarity(registry, rng, weights);
+    }
+    let scaled = weights
+        .iter()
+        .map(|(id, &weight)| {
+            let rare = registry.rarity(id).is_some_and(|def| def.rank > 0);
+            let factor = Bp::ONE.as_bp() + if rare { pet } else { 0 };
+            (id.clone(), weight.saturating_mul(factor))
+        })
+        .collect();
+    resident_factory::pick_rarity(registry, rng, &scaled)
 }
 
 /// Makes adults of the children who reached their age.
@@ -309,6 +338,7 @@ fn form_couple(ctx: &mut TickContext<'_>, family: &FamilyDef, room: RoomId, cour
         .resident(male)
         .and_then(|man| man.rarity().cloned());
     let due = ctx.state.time + family.pregnancy;
+    let father_pet_bonus = pets::value_of(ctx.state, male, PetBonus::ChildRarity);
     let Some(woman) = ctx.state.residents.get_mut(&female) else {
         return;
     };
@@ -316,6 +346,7 @@ fn form_couple(ctx: &mut TickContext<'_>, family: &FamilyDef, room: RoomId, cour
         father: male,
         father_rarity,
         due,
+        father_pet_bonus,
     });
     ctx.events.push(SimEvent::PregnancyStarted {
         resident: female,
@@ -332,6 +363,7 @@ mod tests {
     use crate::rng::SimRng;
     use crate::simulation::Simulation;
     use crate::systems::morale;
+    use crate::test_support::{FIXTURE_SEED, fixture_registry};
     use crate::test_support::{fixture_sim, id, units};
     use crate::units::{Milli, Ms};
 
@@ -424,7 +456,8 @@ mod tests {
             Some(&Pregnancy {
                 father: ResidentId(3),
                 father_rarity: None,
-                due: Ms::from_millis(227_300 + 9_000_000)
+                due: Ms::from_millis(227_300 + 9_000_000),
+                father_pet_bonus: 0,
             })
         );
         // Bond of 21 600 s for both.
@@ -641,6 +674,7 @@ mod tests {
             father: ResidentId(3),
             father_rarity: father_rarity.map(id),
             due,
+            father_pet_bonus: 0,
         });
     }
 
@@ -888,5 +922,30 @@ mod tests {
         assert!(sim.drain_events().contains(&SimEvent::RoomUnlocked {
             def: id("test:storage")
         }));
+    }
+
+    #[test]
+    fn child_rarity_multiplies_the_weights_of_the_rare_rarities() {
+        let registry = fixture_registry("test_minimal");
+        let weights = BTreeMap::from([(id("test:common"), 95), (id("test:rare"), 5)]);
+        let mut rng = SimRng::from_seed(FIXTURE_SEED);
+        let mut replay = rng.clone();
+        let ranked = [id("test:common"), id("test:rare")];
+        for _ in 0..200 {
+            // A pet of 30 %: 95 × 10 000 against 5 × 13 000.
+            let index = replay.pick_weighted(&[950_000, 65_000, 0]).unwrap();
+            let drawn = child_rarity(&registry, &mut rng, &weights, 3_000);
+            assert_eq!(drawn.as_ref(), Some(&ranked[index]));
+        }
+    }
+
+    #[test]
+    fn the_pet_of_the_father_is_kept_with_the_pregnancy() {
+        let mut sim = sim();
+        move_in(&mut sim, &[(3, Sex::Male), (4, Sex::Female)]);
+        crate::systems::pets_tests::pet(&mut sim, ResidentId(3), PetBonus::ChildRarity, 2_000);
+        sim.advance(Ms::from_seconds(600));
+        let mother = sim.state().resident(ResidentId(4)).unwrap();
+        assert_eq!(mother.pregnancy().unwrap().father_pet_bonus, 2_000);
     }
 }

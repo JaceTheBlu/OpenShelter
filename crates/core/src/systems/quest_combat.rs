@@ -4,11 +4,13 @@
 
 use crate::commands::use_medkit::healed_by;
 use crate::data::Registry;
+use crate::data::defs::PetBonus;
 use crate::data::defs::{EnemyDef, ItemData, QuestDef, QuestRulesDef};
 use crate::events::SimEvent;
 use crate::ids::{ResidentId, TeamId};
 use crate::model::{Fighter, QuestCombat, QuestPhase, Resident};
 use crate::state::GameState;
+use crate::systems::pets;
 use crate::systems::{TickContext, health, progression, quests};
 use crate::units::{Bp, Milli, Ms};
 
@@ -144,7 +146,10 @@ fn member_damage(ctx: &mut TickContext<'_>, rules: &QuestRulesDef, resident: Res
     let drawn = ctx
         .rng
         .range(i64::from(min), i64::from(max).saturating_add(1));
-    Milli::from_millis(drawn.saturating_mul(MILLI)) + rules.damage_per_aptitude * value
+    let damage =
+        Milli::from_millis(drawn.saturating_mul(MILLI)) + rules.damage_per_aptitude * value;
+    let pet = pets::value_of(ctx.state, resident, PetBonus::Damage);
+    pets::multiplied(damage, pet)
 }
 
 fn member_attack(

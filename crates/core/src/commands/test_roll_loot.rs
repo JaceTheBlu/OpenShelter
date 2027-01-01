@@ -23,5 +23,5 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, table: &ContentId) {
         bag.add(found);
     }
     let source = ItemSource::Loot;
-    let _stored = loot::deliver(ctx.state, ctx.registry, ctx.events, &bag, source);
+    let _stored = loot::deliver(ctx.state, ctx.registry, ctx.rng, ctx.events, &bag, source);
 }

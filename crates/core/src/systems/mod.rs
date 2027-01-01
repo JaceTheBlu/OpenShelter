@@ -30,6 +30,9 @@ pub(crate) mod inventory;
 pub(crate) mod journal;
 pub(crate) mod loot;
 pub(crate) mod morale;
+pub(crate) mod pets;
+#[cfg(test)]
+pub(crate) mod pets_tests;
 pub(crate) mod production;
 pub(crate) mod progression;
 pub(crate) mod quest_combat;

@@ -2,11 +2,13 @@
 //! (GAME_RULES § 11.4).
 
 use crate::data::defs::JournalKind;
+use crate::data::defs::PetBonus;
 use crate::error::CommandError;
 use crate::events::SimEvent;
 use crate::ids::ResidentId;
 use crate::model::{Expedition, ExpeditionPhase};
 use crate::state::GameState;
+use crate::systems::pets;
 use crate::systems::{TickContext, exploration, journal};
 use crate::units::Ms;
 
@@ -28,11 +30,13 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, resident: ResidentId) {
         return;
     };
     let now = ctx.state.time;
+    let speed = pets::value_of(ctx.state, resident, PetBonus::ReturnSpeed);
     let Some(expedition) = ctx.state.expeditions.get_mut(&resident) else {
         return;
     };
     let out = now.checked_sub(expedition.started).unwrap_or(Ms::ZERO);
-    let arrives_at = now + exploration::return_duration(out, rules.return_ratio);
+    let back = exploration::return_duration(out, rules.return_ratio);
+    let arrives_at = now + pets::shortened(back, speed);
     expedition.phase = ExpeditionPhase::Returning { arrives_at };
     journal::note(ctx, resident, JournalKind::Recalled);
     ctx.events.push(SimEvent::ExplorerRecalled {

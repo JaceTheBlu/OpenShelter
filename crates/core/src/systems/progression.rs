@@ -2,11 +2,12 @@
 //! experience goes through [`grant_xp`] (§ 9.0), called by the commands and the systems.
 
 use crate::data::Registry;
+use crate::data::defs::PetBonus;
 use crate::events::SimEvent;
 use crate::ids::{ResidentId, RoomId};
 use crate::model::Resident;
 use crate::state::GameState;
-use crate::systems::health;
+use crate::systems::{health, pets};
 
 /// Gives `amount` experience points to `resident`, then raises its level as long as its
 /// experience reaches the next threshold, with a `ResidentLeveledUp` per level.
@@ -26,6 +27,7 @@ pub(crate) fn grant_xp(
     if !person.is_adult() {
         return;
     }
+    let amount = pets::multiplied_count(amount, pets::value(person, PetBonus::XpGain));
     let Some(progression) = &registry.rules().progression else {
         person.xp = person.xp.saturating_add(amount);
         return;
@@ -77,6 +79,7 @@ fn level_up(registry: &Registry, resident: &mut Resident) {
     });
     let gain = progression.health_per_level_base
         + progression.health_per_level_per_aptitude * i64::from(value);
+    let gain = pets::multiplied(gain, pets::value(resident, PetBonus::MaxHealth));
     resident.health_gained += gain;
     resident.health = health::effective_max_health(registry, resident);
 }

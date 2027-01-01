@@ -8,12 +8,14 @@ use crate::commands::collect;
 use crate::constants::MIN_CYCLE;
 use crate::data::Registry;
 use crate::data::defs::AptitudeBounds;
+use crate::data::defs::PetBonus;
 #[cfg(test)]
 use crate::data::defs::ProductionDef;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::{Resident, Room, RoomState};
 use crate::state::GameState;
+use crate::systems::pets;
 use crate::systems::steady::{CrewSums, RoomFacts};
 use crate::systems::{TickContext, progression};
 use crate::units::{Bp, Ms};
@@ -173,6 +175,11 @@ fn running_cycle(
         cycle.aptitude_weight,
         crew.average_morale(),
     );
+    // Only the cycles of production (§ 12.1 refers to § 4.1), not the radio.
+    let duration = match &facts.output {
+        Some(_) => with_pets(duration, crew.pets, crew.present),
+        None => duration,
+    };
     Some((duration, crew))
 }
 
@@ -183,6 +190,7 @@ impl From<CrewSums> for Crew {
             morale: sums.morale,
             fortune: sums.fortune,
             present: sums.present,
+            pets: sums.pets,
         }
     }
 }
@@ -194,6 +202,7 @@ impl From<&Crew> for CrewSums {
             morale: crew.morale,
             fortune: crew.fortune,
             present: crew.present,
+            pets: crew.pets,
         }
     }
 }
@@ -250,12 +259,22 @@ pub(crate) fn cycle_with(
     let cycle = facts.cycle?;
     let bounds = registry.aptitude_bounds();
     let crew = Crew::of(state, residents, facts.aptitude.as_ref(), None, bounds);
-    Some(weighted_duration(
+    let duration = weighted_duration(
         cycle.base,
         crew.aptitude,
         cycle.aptitude_weight,
         crew.average_morale(),
-    ))
+    );
+    Some(match &facts.output {
+        Some(_) => with_pets(duration, crew.pets, crew.present),
+        None => duration,
+    })
+}
+
+/// A duration shortened by the mean pet of the `present` residents (§ 12.1), at least
+/// [`MIN_CYCLE`].
+fn with_pets(duration: Ms, sum: u64, present: u64) -> Ms {
+    pets::shortened(duration, pets::mean(sum, present)).max(MIN_CYCLE)
 }
 
 /// Duration of a work of `base` done by the residents of `room`, with `aptitude_weight`
@@ -272,12 +291,13 @@ pub(crate) fn crew_duration(
     let bounds = registry.aptitude_bounds();
     let residents = room.residents().iter().copied();
     let crew = Crew::of(state, residents, def.aptitude.as_ref(), None, bounds);
-    Some(weighted_duration(
-        base,
-        crew.aptitude,
-        aptitude_weight,
-        crew.average_morale(),
-    ))
+    let duration = weighted_duration(base, crew.aptitude, aptitude_weight, crew.average_morale());
+    let speed: u64 = room
+        .residents()
+        .iter()
+        .map(|&id| u64::from(pets::value_of(state, id, PetBonus::CraftingSpeed)))
+        .sum();
+    Some(with_pets(duration, speed, crew.present))
 }
 
 /// The residents present in a room: sums read in one pass.
@@ -291,6 +311,8 @@ struct Crew {
     fortune: u64,
     /// Residents present.
     present: u64,
+    /// `production_speed` values of the pets, in basis points.
+    pets: u64,
 }
 
 impl Crew {
@@ -336,6 +358,8 @@ impl Crew {
         let factor = u64::from(resident.morale_factor().as_bp());
         self.morale = self.morale.saturating_add(factor);
         self.present = self.present.saturating_add(1);
+        let pet = pets::value(resident, PetBonus::ProductionSpeed);
+        self.pets = self.pets.saturating_add(u64::from(pet));
     }
 }
 

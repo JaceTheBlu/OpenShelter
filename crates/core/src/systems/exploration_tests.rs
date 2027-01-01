@@ -2,11 +2,13 @@ use proptest::prelude::*;
 
 use super::*;
 use crate::Command;
+use crate::data::defs::PetBonus;
 use crate::error::CommandError;
 use crate::ids::RoomId;
 use crate::model::{Away, FallenPlace, Pregnancy, Stage};
 use crate::simulation::Simulation;
 use crate::test_support::{fixture_sim, id, units};
+use crate::units::Bp;
 
 const EXPLORER: ResidentId = ResidentId(3);
 
@@ -88,6 +90,7 @@ fn departures_are_refused_in_the_order_of_the_rules() {
         father: ResidentId(4),
         father_rarity: None,
         due: Ms::from_seconds(100),
+        father_pet_bonus: 0,
     });
     refused(&mut sim, 0, 0, "resident_pregnant");
     explorer(&mut sim).pregnancy = None;
@@ -156,6 +159,7 @@ fn a_round_irradiates_by_the_stamina() {
             stamina: 5,
             acuity: 0,
             luck: 0,
+            pet: None,
         };
         irradiate(ctx, &def, &explorer);
     });
@@ -170,8 +174,8 @@ fn the_acuity_raises_the_chance_of_a_find() {
     let registry = crate::test_support::fixture_registry("test_minimal");
     let def = registry.exploration().unwrap();
     // 22 × (100 + 5 × 4) / 100 = 22 × 120 / 100 = 26.
-    assert_eq!(encounter_weights(def, 5), [45, 25, 26, 8]);
-    assert_eq!(encounter_weights(def, 0), [45, 25, 22, 8]);
+    assert_eq!(encounter_weights(def, 5, 0), [45, 25, 26, 8]);
+    assert_eq!(encounter_weights(def, 0, 0), [45, 25, 22, 8]);
 }
 
 #[test]
@@ -211,6 +215,7 @@ fn care_is_used_at_the_thresholds() {
                 stamina: 0,
                 acuity: 0,
                 luck: 0,
+                pet: None,
             };
             care(ctx, &rules, &mut current);
             assert_eq!(current.antirads, 0);
@@ -516,4 +521,101 @@ fn a_revived_explorer_comes_home_with_its_loot() {
             .contains(&SimEvent::ExplorerReturned { resident })
     );
     assert_eq!(sim.state().resident(resident).unwrap().away(), None);
+}
+
+/// The round state of the explorer, with a pet of `bonus` worth `value`.
+fn with_pet(bonus: PetBonus, value: u32) -> Explorer {
+    Explorer {
+        resident: EXPLORER,
+        hours: 0,
+        medkits: 0,
+        antirads: 0,
+        stamina: 5,
+        acuity: 0,
+        luck: 0,
+        pet: Some((bonus, Bp::from_bp(value))),
+    }
+}
+
+#[test]
+fn explore_find_multiplies_the_weight_of_the_finds() {
+    let sim = sim();
+    let def = sim.registry().exploration().unwrap().clone();
+    // Finds weigh 22 without acuity; with the pet 22 × 1.5 = 33.
+    let find = with_pet(PetBonus::ExploreFind, 5_000);
+    assert_eq!(
+        encounter_weights(&def, 0, pet(&find, PetBonus::ExploreFind))[2],
+        33
+    );
+    let other = with_pet(PetBonus::Damage, 5_000);
+    assert_eq!(
+        encounter_weights(&def, 0, pet(&other, PetBonus::ExploreFind))[2],
+        22
+    );
+}
+
+#[test]
+fn explore_cells_multiplies_the_currency_of_a_round() {
+    let found = |value| {
+        let mut sim = sim();
+        start(&mut sim, 0, 0).unwrap();
+        let def = sim.registry().exploration().unwrap().clone();
+        let mut explorer = with_pet(PetBonus::ExploreCells, value);
+        cells(&mut sim.context(), &def, &mut explorer);
+        let expedition = sim.state().expedition(EXPLORER).unwrap();
+        expedition.loot().resources[&id("test:cells")]
+    };
+    // The same draw, doubled.
+    assert_eq!(found(10_000), found(0) * 2);
+}
+
+#[test]
+fn radiation_resist_divides_the_radiation_of_a_round() {
+    let mut sim = sim();
+    start(&mut sim, 0, 0).unwrap();
+    let def = sim.registry().exploration().unwrap().clone();
+    let explorer = with_pet(PetBonus::RadiationResist, 2_500);
+    irradiate(&mut sim.context(), &def, &explorer);
+    // 800 × 100 / (100 + 5 × 8) = 571, / 1.25 = 456.8, rounded down.
+    let person = sim.state().resident(EXPLORER).unwrap();
+    assert_eq!(person.radiation(), Milli::from_millis(456));
+}
+
+#[test]
+fn damage_and_resistance_change_the_fights_outside() {
+    let mut sim = sim();
+    set(&mut sim, "test:vigor", 3);
+    start(&mut sim, 0, 0).unwrap();
+    let def = sim.registry().exploration().unwrap().clone();
+    let rules = sim.registry().rules().outside.clone().unwrap();
+    let enemy = sim.registry().enemy(&id("test:dog")).unwrap().clone();
+    let mut fight = |bonus| {
+        let explorer = with_pet(bonus, 2_500);
+        fight_of(&sim.context(), &def, &rules, &enemy, &explorer).unwrap()
+    };
+    let plain = fight(PetBonus::XpGain);
+    let strong = fight(PetBonus::Damage);
+    assert_eq!(strong.hit, plain.hit.scale_bp(Bp::from_bp(12_500)));
+    assert_eq!(strong.enemy_hit, plain.enemy_hit);
+    let tough = fight(PetBonus::DamageResist);
+    let resisted = plain.enemy_hit.as_millis() * 4 / 5;
+    assert_eq!(tough.enemy_hit, Milli::from_millis(resisted));
+    assert_eq!(tough.hit, plain.hit);
+}
+
+#[test]
+fn return_speed_divides_the_way_back() {
+    let mut sim = sim();
+    start(&mut sim, 0, 0).unwrap();
+    sim.advance(Ms::from_seconds(600));
+    crate::systems::pets_tests::pet(&mut sim, EXPLORER, PetBonus::ReturnSpeed, 2_500);
+    // 600 s out, 300 s back, 240 s with the pet.
+    let back = Some(Ms::from_seconds(240));
+    let shown = crate::queries::recall_duration(sim.state(), sim.registry(), EXPLORER);
+    assert_eq!(shown, back);
+    sim.apply(Command::RecallExplorer { resident: EXPLORER })
+        .unwrap();
+    let arrives_at = Ms::from_seconds(840);
+    let phase = sim.state().expedition(EXPLORER).unwrap().phase();
+    assert_eq!(phase, ExpeditionPhase::Returning { arrives_at });
 }

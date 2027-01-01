@@ -43,7 +43,8 @@ fn slot_of(registry: &Registry, def: &crate::ids::ContentId) -> Option<EquipSlot
     match registry.item(def)?.kind() {
         ItemKind::Weapon => Some(EquipSlot::Weapon),
         ItemKind::Outfit => Some(EquipSlot::Outfit),
-        ItemKind::Junk | ItemKind::Pet => None,
+        ItemKind::Pet => Some(EquipSlot::Pet),
+        ItemKind::Junk => None,
     }
 }
 

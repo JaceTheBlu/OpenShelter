@@ -78,12 +78,12 @@ fn equipment_command() -> impl Strategy<Value = Command> {
             resident: ResidentId(resident),
             item: ItemId(item),
         }),
-        (1..12_u32, any::<bool>()).prop_map(|(resident, weapon)| Command::UnequipItem {
+        (1..12_u32, 0..3_u8).prop_map(|(resident, slot)| Command::UnequipItem {
             resident: ResidentId(resident),
-            slot: if weapon {
-                EquipSlot::Weapon
-            } else {
-                EquipSlot::Outfit
+            slot: match slot {
+                0 => EquipSlot::Weapon,
+                1 => EquipSlot::Outfit,
+                _ => EquipSlot::Pet,
             },
         }),
         (1..60_u32).prop_map(|item| Command::ScrapItem { item: ItemId(item) }),
@@ -293,7 +293,7 @@ fn check_invariants(state: &GameState, base_max_health: Milli) -> Result<(), Tes
         .map(openshelter_core::model::Fallen::resident);
     let mut worn = std::collections::BTreeSet::new();
     for resident in state.residents().chain(fallen) {
-        for slot in [EquipSlot::Weapon, EquipSlot::Outfit] {
+        for slot in [EquipSlot::Weapon, EquipSlot::Outfit, EquipSlot::Pet] {
             if let Some(item) = resident.equipped(slot) {
                 prop_assert!(state.item(item).is_some(), "unknown item {item:?}");
                 prop_assert!(worn.insert(item), "{item:?} worn twice");

@@ -5,12 +5,14 @@
 
 use crate::commands::use_antirad::removed_by;
 use crate::commands::use_medkit::healed_by;
+use crate::data::defs::PetBonus;
 use crate::data::defs::{
     EnemyDef, EventDef, EventEffect, ExplorationDef, HealingDef, JournalKind, OutsideRulesDef,
 };
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId};
 use crate::model::{Away, EntryKind, ExpeditionPhase, ItemSource, Loot, Resident};
+use crate::systems::pets;
 use crate::systems::{HOUR, TickContext, health, journal, loot, progression};
 use crate::units::{Bp, Milli, Ms};
 
@@ -66,7 +68,7 @@ fn arrive(ctx: &mut TickContext<'_>, resident: ResidentId) {
     let bag = expedition.loot.clone();
     let registry = ctx.registry;
     let source = ItemSource::Loot;
-    let mut stored = loot::deliver(ctx.state, registry, ctx.events, &bag, source);
+    let mut stored = loot::deliver(ctx.state, registry, ctx.rng, ctx.events, &bag, source);
     if let Some(healing) = &registry.rules().healing {
         let care = [
             (&healing.medkit_resource, medkits),
@@ -108,6 +110,8 @@ struct Explorer {
     stamina: u32,
     acuity: u32,
     luck: u32,
+    /// Pet of the explorer, unchanged outside.
+    pet: Option<(PetBonus, Bp)>,
 }
 
 /// Puts one find in the bag of the explorer.
@@ -151,6 +155,7 @@ fn play_due_round(
         stamina: value(&def.rad_aptitude),
         acuity: value(&def.find_aptitude),
         luck: value(&def.cells_aptitude),
+        pet: person.gear.pet,
     };
     let alive = round(ctx, def, rules, &mut explorer);
     if let Some(expedition) = ctx.state.expeditions.get_mut(&resident) {
@@ -192,6 +197,14 @@ fn aptitude(ctx: &TickContext<'_>, resident: ResidentId, aptitude: &ContentId) -
     let bounds = ctx.registry.aptitude_bounds();
     match (person(ctx, resident), bounds) {
         (Some(person), Some(bounds)) => person.effective_aptitude(aptitude, bounds),
+        _ => 0,
+    }
+}
+
+/// `v` of the pet of the explorer for `bonus`.
+fn pet(explorer: &Explorer, bonus: PetBonus) -> u32 {
+    match explorer.pet {
+        Some((kind, value)) if kind == bonus => value.as_bp(),
         _ => 0,
     }
 }
@@ -241,15 +254,18 @@ fn irradiate(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &Explore
     let divisor = percent_with(explorer.stamina, def.rad_aptitude_weight);
     let dose = def.rad_per_round.as_millis().saturating_mul(100);
     let dose = dose / i64::try_from(divisor).unwrap_or(i64::MAX);
-    add_radiation(ctx, explorer.resident, Milli::from_millis(dose));
+    let resist = pet(explorer, PetBonus::RadiationResist);
+    let dose = pets::divided(Milli::from_millis(dose), resist);
+    add_radiation(ctx, explorer.resident, dose);
 }
 
 /// Weights of `[quiet, combat, find, event]`, the find raised by `acuity`.
-fn encounter_weights(def: &ExplorationDef, acuity: u32) -> [u32; 4] {
+fn encounter_weights(def: &ExplorationDef, acuity: u32, pet: u32) -> [u32; 4] {
     let weights = &def.encounters;
     let percent = percent_with(acuity, def.find_aptitude_weight);
     let find = u64::from(weights.find).saturating_mul(percent) / PERCENT;
     let find = u32::try_from(find).unwrap_or(u32::MAX);
+    let find = pets::multiplied_count(find, pet);
     [weights.quiet, weights.combat, find, weights.event]
 }
 
@@ -259,10 +275,11 @@ fn encounter(
     rules: &OutsideRulesDef,
     explorer: &mut Explorer,
 ) {
-    match ctx
-        .rng
-        .pick_weighted(&encounter_weights(def, explorer.acuity))
-    {
+    match ctx.rng.pick_weighted(&encounter_weights(
+        def,
+        explorer.acuity,
+        pet(explorer, PetBonus::ExploreFind),
+    )) {
         Some(1) => combat(ctx, def, rules, explorer),
         Some(2) => find(ctx, def, explorer),
         Some(3) => event(ctx, def, explorer),
@@ -312,7 +329,10 @@ fn event(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explore
                 progression::grant_xp(ctx.state, registry, events, explorer.resident, amount);
             }
             &EventEffect::Radiation(amount) => add_radiation(ctx, explorer.resident, amount),
-            &EventEffect::Damage(amount) => damage(ctx, explorer.resident, amount),
+            &EventEffect::Damage(amount) => {
+                let resist = pet(explorer, PetBonus::DamageResist);
+                damage(ctx, explorer.resident, pets::divided(amount, resist));
+            }
             &EventEffect::Heal(amount) => heal(ctx, explorer.resident, amount),
         }
     }
@@ -329,6 +349,7 @@ fn cells(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explore
     let percent = percent.unwrap_or(i64::MAX);
     // Milli-units: drawn × 1 000 × percent / 100.
     let amount = Milli::from_millis(drawn.saturating_mul(10).saturating_mul(percent));
+    let amount = pets::multiplied(amount, pet(explorer, PetBonus::ExploreCells));
     let resource = ctx.registry.rules().currency.clone();
     keep(ctx, explorer.resident, Loot::Resource { resource, amount });
 }
@@ -488,8 +509,8 @@ fn fight_of(
     let healing: Option<&HealingDef> = registry.rules().healing.as_ref();
     Some(Fight {
         enemy: Milli::from_units(i64::from(enemy.health)),
-        hit: Milli::from_millis(hit),
-        enemy_hit: enemy_dps(enemy),
+        hit: pets::multiplied(Milli::from_millis(hit), pet(explorer, PetBonus::Damage)),
+        enemy_hit: pets::divided(enemy_dps(enemy), pet(explorer, PetBonus::DamageResist)),
         health: person.health,
         threshold: ceiling.scale_bp(rules.auto_heal_threshold),
         ceiling,
@@ -583,7 +604,9 @@ fn fall(ctx: &mut TickContext<'_>, rules: &OutsideRulesDef, resident: ResidentId
     }
     if let Some(expedition) = ctx.state.expeditions.get_mut(&resident) {
         let out = now.checked_sub(expedition.started).unwrap_or(Ms::ZERO);
-        let return_after = return_duration(out, rules.return_ratio);
+        let person = ctx.state.residents.get(&resident);
+        let speed = person.map_or(0, |person| pets::value(person, PetBonus::ReturnSpeed));
+        let return_after = pets::shortened(return_duration(out, rules.return_ratio), speed);
         expedition.phase = ExpeditionPhase::Fallen { return_after };
     }
     if revivable {

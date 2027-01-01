@@ -5,6 +5,24 @@ Quand une règle de jeu, un format ou un comportement n'est pas spécifié, **on
 Format :
 
 ```
+## Q-151 — Animaux : points que la règle ne précise pas
+
+- Statut : open
+- Posée par : T5.03 (2027-01-01)
+- Contexte : `GAME_RULES.md` § 12.1 ne dit pas tout des effets.
+- Options envisagées et choix appliqués (le plus simple et le plus strict) : (a) `child_rarity` : les poids des enfants sont petits (95 / 5 / 0) et un arrondi vers le bas annulerait l'animal ; les poids sont mis à l'échelle en proportion exacte (× 10 000 pour le rang 0, × (10 000 + v) au-delà). (b) `production_speed` ne vaut que pour les salles de production (§ 4.1), pas pour la radio. (c) `damage_resist` réduit aussi les dégâts des événements d'exploration et des salles de quête ; `radiation_resist` ne réduit pas la radiation des événements, seulement la soif et les tours. (d) Soif : le bonus divise le débit horaire avant la répartition par seconde (diviser chaque part arrondirait presque toujours à zéro). (e) Hors ligne, l'expérience des collectes est donnée en une fois : l'arrondi de `xp_gain` porte sur le total et peut différer de quelques points du jeu en direct. (f) Un animal pris comme ingrédient d'une recette puis rendu par l'annulation perd sa valeur ; aucun pack ne le fait.
+- Réponse : provisoirement les choix ci-dessus.
+- Reporté dans : `crates/core/src/systems/`
+
+## Q-150 — Caisses et robots : blocs de règles obligatoires
+
+- Statut : open
+- Posée par : T5.01 (2027-01-01)
+- Contexte : `DATA_FORMAT.md` § 15 dit `rules.robots` requis dès qu'un robot existe, sans le dire pour `rules.crates`.
+- Options envisagées : (1) `rules.crates` facultatif, sans piles de remplacement ; (2) requis dès qu'une caisse existe.
+- Réponse : provisoirement (2), le plus strict.
+- Reporté dans : `crates/core/src/data/validate/extras.rs`
+
 ## Q-<numéro> — <titre court>
 - Statut : open | answered
 - Posée par : <tâche> (<date>)

@@ -17,5 +17,12 @@ pub(crate) fn validate(registry: &Registry, def: &ContentId) -> Result<(), Comma
 
 /// Receives the item, as loot would.
 pub(crate) fn execute(ctx: &mut TickContext<'_>, def: &ContentId) {
-    inventory::receive(ctx.state, ctx.registry, ctx.events, def, ItemSource::Loot);
+    inventory::receive(
+        ctx.state,
+        ctx.registry,
+        ctx.rng,
+        ctx.events,
+        def,
+        ItemSource::Loot,
+    );
 }

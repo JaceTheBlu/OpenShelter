@@ -136,6 +136,7 @@ pub(crate) fn rank_of(registry: &Registry, result: &LootKind) -> u32 {
 pub(crate) fn deliver(
     state: &mut GameState,
     registry: &Registry,
+    rng: &mut SimRng,
     events: &mut Vec<SimEvent>,
     bag: &LootBag,
     source: ItemSource,
@@ -146,7 +147,7 @@ pub(crate) fn deliver(
     }
     let first = events.len();
     for item in &bag.items {
-        inventory::receive(state, registry, events, item, source);
+        inventory::receive(state, registry, rng, events, item, source);
     }
     for recipe in &bag.plans {
         crafting::grant_plan(state, registry, events, recipe);
@@ -270,6 +271,7 @@ mod tests {
         let stored = deliver(
             sim.state_mut(),
             &registry,
+            &mut SimRng::from_seed(1),
             &mut events,
             &bag,
             ItemSource::Loot,

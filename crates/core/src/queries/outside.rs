@@ -3,10 +3,12 @@
 
 use crate::commands::{recall_explorer, start_exploration};
 use crate::data::Registry;
+use crate::data::defs::PetBonus;
 use crate::error::CommandError;
 use crate::ids::ResidentId;
 use crate::state::GameState;
 use crate::systems::exploration;
+use crate::systems::pets;
 use crate::units::Ms;
 
 /// Why a resident cannot leave the shelter now; `None`: it can.
@@ -39,7 +41,9 @@ pub fn recall_duration(state: &GameState, registry: &Registry, resident: Residen
     let rules = registry.rules().outside.as_ref()?;
     let started = state.expedition(resident)?.started();
     let out = state.time.checked_sub(started).unwrap_or(Ms::ZERO);
-    Some(exploration::return_duration(out, rules.return_ratio))
+    let speed = pets::value_of(state, resident, PetBonus::ReturnSpeed);
+    let back = exploration::return_duration(out, rules.return_ratio);
+    Some(pets::shortened(back, speed))
 }
 
 #[cfg(test)]

@@ -2,8 +2,10 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::data::defs::PetBonus;
 use crate::ids::{ContentId, ItemId};
 use crate::model::AptitudeValues;
+use crate::units::Bp;
 
 /// An item: an instance of an item type. It is stored unless a resident, fallen ones
 /// included, has it equipped.
@@ -12,6 +14,9 @@ use crate::model::AptitudeValues;
 pub struct Item {
     pub(crate) id: ItemId,
     pub(crate) def: ContentId,
+    /// Value of a pet, drawn when it was received (GAME_RULES § 12.1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) bonus: Option<Bp>,
 }
 
 impl Item {
@@ -26,6 +31,12 @@ impl Item {
     pub const fn def(&self) -> &ContentId {
         &self.def
     }
+
+    /// Value of a pet; `None` for other items.
+    #[must_use]
+    pub const fn bonus(&self) -> Option<Bp> {
+        self.bonus
+    }
 }
 
 /// Where a resident wears an item (GAME_RULES § 10.3).
@@ -36,6 +47,8 @@ pub enum EquipSlot {
     Weapon,
     /// Outfit.
     Outfit,
+    /// Pet (§ 12.1).
+    Pet,
 }
 
 /// What the equipment of a resident gives, derived from its items and never saved.
@@ -45,6 +58,8 @@ pub(crate) struct Gear {
     pub bonus: AptitudeValues,
     /// Lowest plus highest damage of the weapon.
     pub damage: u32,
+    /// What the pet improves, and by how much.
+    pub pet: Option<(PetBonus, Bp)>,
 }
 
 impl Gear {

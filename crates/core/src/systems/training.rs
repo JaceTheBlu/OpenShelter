@@ -4,10 +4,12 @@
 //! at most one point per step.
 
 use crate::data::Registry;
+use crate::data::defs::PetBonus;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::{Resident, Room};
 use crate::state::GameState;
+use crate::systems::pets;
 use crate::systems::{TickContext, production};
 use crate::units::{Bp, Ms};
 
@@ -56,6 +58,12 @@ pub(crate) fn point_duration(time_per_point: Ms, value: u32, morale_factor: Bp) 
     // The morale factor is at least 5 000.
     let factor = u128::from(morale_factor.as_bp().max(1));
     Ms::from_millis(u64::try_from(work.div_ceil(factor)).unwrap_or(u64::MAX))
+}
+
+/// [`point_duration`] for `resident`, shortened by its pet (§ 12.1).
+pub(crate) fn lesson_duration(time_per_point: Ms, value: u32, resident: &Resident) -> Ms {
+    let duration = point_duration(time_per_point, value, resident.morale_factor());
+    pets::shortened(duration, pets::value(resident, PetBonus::TrainingSpeed))
 }
 
 /// Advances the training of every resident of the active training rooms by one step.
@@ -120,7 +128,7 @@ fn train(
         resident.training_elapsed = Ms::ZERO;
         return;
     }
-    let duration = point_duration(lesson.time_per_point, value, resident.morale_factor());
+    let duration = lesson_duration(lesson.time_per_point, value, resident);
     let elapsed = resident.training_elapsed + step;
     let Some(rest) = elapsed.checked_sub(duration) else {
         resident.training_elapsed = elapsed;

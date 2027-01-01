@@ -3,6 +3,7 @@
 //! Enriched at each phase with the new commands and systems (docs/QUALITY.md § 2).
 
 use openshelter_core::ids::{ItemId, ResidentId, RoomId};
+use openshelter_core::model::EquipSlot;
 use openshelter_core::test_support::{fixture_registry, id, units};
 use openshelter_core::units::Ms;
 use openshelter_core::{Command, Simulation};
@@ -432,6 +433,42 @@ fn quests_are_deterministic() {
     let b = run_on("test_minimal", 42, &commands, Ms::from_millis(100));
     let done = openshelter_core::queries::quest_record(a.state(), &id("test:errand"));
     assert_eq!(done.map(|record| record.successes), Some(1));
+    assert_eq!(a.state().hash(), b.state().hash());
+    assert_eq!(a.state(), b.state());
+    assert_eq!(a.rng(), b.rng());
+}
+
+/// Pets (phase 5): received, worn by workers, an explorer and a couple, then released.
+#[test]
+fn pets_are_deterministic() {
+    let mut commands = vec![(Ms::from_seconds(1), build("test:generator", 4, 0))];
+    // Items of a new game take the identifiers that follow the residents.
+    commands.extend((0..4).map(|n| {
+        let def = id("test:hound");
+        (Ms::from_seconds(2 + n), Command::TestGiveItem { def })
+    }));
+    for (resident, item) in [(3, 10), (4, 11), (5, 12)] {
+        let command = Command::EquipItem {
+            resident: ResidentId(resident),
+            item: ItemId(item),
+        };
+        commands.push((Ms::from_seconds(10), command));
+    }
+    commands.push((
+        Ms::from_seconds(12),
+        Command::StartExploration {
+            resident: ResidentId(5),
+            medkits: 0,
+            antirads: 0,
+        },
+    ));
+    let a = run_on("test_minimal", 42, &commands, Ms::from_millis(16));
+    let b = run_on("test_minimal", 42, &commands, Ms::from_millis(100));
+    let worn = |sim: &Simulation, resident| {
+        let resident = sim.state().resident(ResidentId(resident));
+        resident.and_then(|person| person.equipped(EquipSlot::Pet))
+    };
+    assert_eq!(worn(&a, 5), Some(ItemId(12)));
     assert_eq!(a.state().hash(), b.state().hash());
     assert_eq!(a.state(), b.state());
     assert_eq!(a.rng(), b.rng());

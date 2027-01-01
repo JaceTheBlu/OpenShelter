@@ -7,6 +7,7 @@
 use std::collections::BTreeMap;
 
 use crate::data::Registry;
+use crate::data::defs::PetBonus;
 use crate::data::defs::{CheckDef, DialogueDef, EnemyCount, QuestDef, QuestEffect, QuestRulesDef};
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId, TeamId};
@@ -15,6 +16,7 @@ use crate::model::{
     QuestOutcome, QuestPhase, QuestRecord,
 };
 use crate::state::GameState;
+use crate::systems::pets;
 use crate::systems::{TickContext, loot, progression, quest_combat};
 use crate::units::{Bp, Milli, Ms};
 
@@ -334,6 +336,8 @@ pub(crate) fn hurt(ctx: &mut TickContext<'_>, team: TeamId, member: ResidentId, 
     let Some(person) = ctx.state.residents.get_mut(&member) else {
         return;
     };
+    let resist = pets::value(person, PetBonus::DamageResist);
+    let damage = pets::divided(damage, resist);
     person.health = (person.health - damage).max(Milli::ZERO);
     if person.health > Milli::ZERO {
         return;
@@ -446,7 +450,9 @@ fn arrive(ctx: &mut TickContext<'_>, id: TeamId, quest: &QuestDef, outcome: Ques
         stored.insert(resource.clone(), amount);
     }
     let mut deliver = |ctx: &mut TickContext<'_>, bag: &LootBag, source| {
-        for (resource, amount) in loot::deliver(ctx.state, registry, ctx.events, bag, source) {
+        for (resource, amount) in
+            loot::deliver(ctx.state, registry, ctx.rng, ctx.events, bag, source)
+        {
             *stored.entry(resource).or_insert(Milli::ZERO) += amount;
         }
     };

@@ -7,10 +7,12 @@
 
 use crate::constants::COMBAT_PERIOD;
 use crate::data::Registry;
+use crate::data::defs::PetBonus;
 use crate::events::SimEvent;
 use crate::ids::RoomId;
 use crate::model::Incident;
 use crate::state::GameState;
+use crate::systems::pets;
 use crate::systems::{TickContext, health, progression, raids};
 use crate::units::Milli;
 
@@ -75,7 +77,9 @@ fn fight(ctx: &mut TickContext<'_>, room: RoomId) {
         if let Some(resident) = state.residents.get_mut(id)
             && !resident.is_protected()
         {
-            resident.health = (resident.health - def.damage_per_second).max(Milli::ZERO);
+            let resist = pets::value(resident, PetBonus::DamageResist);
+            let taken = pets::divided(def.damage_per_second, resist);
+            resident.health = (resident.health - taken).max(Milli::ZERO);
         }
     }
     raids::steal(ctx, room, def);
@@ -101,9 +105,10 @@ fn damage_dealt(
         .filter(|resident| !resident.is_protected())
         .map(|resident| {
             let value = bounds.map_or(0, |bounds| resident.effective_aptitude(aptitude, bounds));
-            BASE_DAMAGE
+            let damage = BASE_DAMAGE
                 + DAMAGE_PER_APTITUDE_POINT * i64::from(value)
-                + DAMAGE_PER_WEAPON_POINT * i64::from(resident.gear.damage)
+                + DAMAGE_PER_WEAPON_POINT * i64::from(resident.gear.damage);
+            pets::multiplied(damage, pets::value(resident, PetBonus::Damage))
         })
         .fold(Milli::ZERO, |total, damage| total + damage)
 }

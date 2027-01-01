@@ -217,7 +217,7 @@ impl Simulation {
     }
 
     /// Borrows everything a system or a command needs.
-    fn context(&mut self) -> TickContext<'_> {
+    pub(crate) fn context(&mut self) -> TickContext<'_> {
         TickContext {
             state: &mut self.state,
             registry: &self.registry,

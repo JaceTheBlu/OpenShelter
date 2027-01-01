@@ -39,6 +39,14 @@ pub struct Pregnancy {
     pub father_rarity: Option<ContentId>,
     /// Instant from which the child is born, as soon as there is room.
     pub due: Ms,
+    /// `child_rarity` value of the pet of the father at the start, in basis points.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub father_pet_bonus: u32,
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)] // the signature serde asks for
+const fn is_zero(value: &u32) -> bool {
+    *value == 0
 }
 
 /// Courtship in progress in a housing room, at most one per room.

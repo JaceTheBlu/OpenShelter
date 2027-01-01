@@ -6,11 +6,13 @@
 
 use crate::constants::HEALTH_PERIOD;
 use crate::data::Registry;
+use crate::data::defs::PetBonus;
 use crate::events::SimEvent;
 use crate::ids::ResidentId;
 use crate::model::Resident;
+use crate::systems::pets;
 use crate::systems::{TickContext, share_of_hour};
-use crate::units::Milli;
+use crate::units::{Milli, Ms};
 
 /// Health below which a protected resident does not go.
 const PROTECTED_HEALTH: Milli = Milli::from_units(1);
@@ -21,6 +23,9 @@ struct Changes {
     starvation: Milli,
     /// Radiation gained by everyone (water at 0).
     radiation: Milli,
+    /// Hourly rate, instant and period of the radiation of thirst, for the pets that
+    /// resist it.
+    thirst: Option<(Milli, Ms, Ms)>,
     /// Health regained by the residents assigned to a room (food not at 0).
     regeneration: Milli,
 }
@@ -48,6 +53,7 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
         } else {
             Milli::ZERO
         },
+        thirst: thirsty.then_some((rules.dehydration_rad_per_hour, now, period)),
         regeneration: if starving {
             Milli::ZERO
         } else {
@@ -56,7 +62,7 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     };
     // Without damage, somebody who does not regenerate or is already at its maximum
     // stays as it is: if this holds for all, there is nothing to do until an event.
-    let harmless = changes.starvation == Milli::ZERO && changes.radiation == Milli::ZERO;
+    let harmless = changes.starvation == Milli::ZERO && changes.thirst.is_none();
     if harmless && ctx.steady.as_deref().is_some_and(|steady| steady.healthy) {
         return;
     }
@@ -124,7 +130,16 @@ fn apply(
     } else {
         (Milli::ZERO, max_health)
     };
-    resident.radiation = (resident.radiation + changes.radiation).min(radiation_cap);
+    // A pet divides the hourly rate, before it is cut into periods: dividing each share
+    // would round most of them to nothing.
+    let resist = pets::value(resident, PetBonus::RadiationResist);
+    let radiation = match changes.thirst {
+        Some((rate, now, period)) if resist > 0 => {
+            share_of_hour(pets::divided(rate, resist), now, period)
+        }
+        _ => changes.radiation,
+    };
+    resident.radiation = (resident.radiation + radiation).min(radiation_cap);
     let mut health = resident.health - changes.starvation;
     if regenerates {
         health += changes.regeneration;

@@ -60,6 +60,7 @@ pub fn equip_preview(
     match kind {
         ItemKind::Weapon => preview.weapon = Some(item),
         ItemKind::Outfit => preview.outfit = Some(item),
+        // The preview of a pet arrives with the phase 5 display (T5.17).
         ItemKind::Junk | ItemKind::Pet => return None,
     }
     refresh_gear(&state.items, registry, &mut preview);
@@ -340,8 +341,7 @@ pub fn training_status(
     let lesson = training::lesson(state, registry, person.room()?)?;
     let (value, grows) = training::trainable_value(registry, person, lesson.aptitude)?;
     let remaining = (grows && lesson.active).then(|| {
-        let duration =
-            training::point_duration(lesson.time_per_point, value, person.morale_factor());
+        let duration = training::lesson_duration(lesson.time_per_point, value, person);
         duration
             .checked_sub(person.training_elapsed())
             .unwrap_or(Ms::ZERO)

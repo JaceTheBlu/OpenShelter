@@ -6,8 +6,10 @@
 use super::*;
 use crate::Command;
 use crate::commands::quest_critical::multiplier;
+use crate::data::defs::PetBonus;
 use crate::simulation::Simulation;
 use crate::test_support::{fixture_sim, id, units};
+use crate::units::Bp;
 
 const HERO: ResidentId = ResidentId(3);
 const DOG_HITS: [i64; 3] = [909, 1_818, 2_727];
@@ -269,4 +271,25 @@ fn a_fight_does_not_depend_on_the_steps() {
     let online = play(false);
     assert!(online.2.is_some(), "the quest is over");
     assert_eq!(online, play(true));
+}
+
+#[test]
+fn pets_change_the_blows_dealt_and_taken() {
+    let (mut sim, team) = sim(1, 0);
+    let registry = sim.registry().clone();
+    let rules = registry.rules().quests.clone().unwrap();
+    let strike = |sim: &mut Simulation| {
+        let mut replay = sim.clone();
+        member_damage(&mut replay.context(), &rules, HERO)
+    };
+    let plain = strike(&mut sim);
+    crate::systems::pets_tests::pet(&mut sim, HERO, PetBonus::Damage, 5_000);
+    // The same draw, × 1.5.
+    assert_eq!(strike(&mut sim), plain.scale_bp(Bp::from_bp(15_000)));
+    crate::systems::pets_tests::pet(&mut sim, HERO, PetBonus::DamageResist, 2_500);
+    let before = sim.state().resident(HERO).unwrap().health();
+    crate::systems::quests::hurt(&mut sim.context(), team, HERO, units(10));
+    // 10 / 1.25 = 8.
+    let after = sim.state().resident(HERO).unwrap().health();
+    assert_eq!(before - after, units(8));
 }

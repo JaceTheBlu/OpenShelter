@@ -62,6 +62,9 @@ pub struct Resident {
     pub(crate) weapon: Option<ItemId>,
     /// Outfit equipped.
     pub(crate) outfit: Option<ItemId>,
+    /// Pet (GAME_RULES § 12.1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) pet: Option<ItemId>,
     /// Why the resident is out of the shelter (§ 11.0); `None`: inside.
     pub(crate) away: Option<Away>,
     /// What the equipment gives, derived from the items, never saved.
@@ -313,6 +316,7 @@ impl Resident {
         match slot {
             EquipSlot::Weapon => self.weapon,
             EquipSlot::Outfit => self.outfit,
+            EquipSlot::Pet => self.pet,
         }
     }
 

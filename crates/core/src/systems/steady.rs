@@ -13,11 +13,13 @@
 //! any, the family until the next bond, birth or child is due.
 
 use crate::data::Registry;
+use crate::data::defs::PetBonus;
 use crate::data::defs::{AptitudeBounds, RoomCategory};
 use crate::events::SimEvent;
 use crate::ids::{ContentId, RoomId};
 use crate::model::{Resident, Room};
 use crate::state::GameState;
+use crate::systems::pets;
 use crate::units::{Milli, Ms};
 
 /// What the content says of a room at its level and size. The step reads it in the
@@ -169,6 +171,8 @@ pub(crate) struct CrewSums {
     pub present: u64,
     /// Morale factors, in basis points.
     pub morale: u64,
+    /// `production_speed` values of the pets, in basis points.
+    pub pets: u64,
 }
 
 impl CrewSums {
@@ -190,6 +194,8 @@ impl CrewSums {
             }
         }
         self.present = self.present.saturating_add(1);
+        let pet = pets::value(resident, PetBonus::ProductionSpeed);
+        self.pets = self.pets.saturating_add(u64::from(pet));
     }
 
     /// Adds the morale factor of `resident`.

@@ -422,7 +422,7 @@ impl GameState {
         self.residents
             .values()
             .chain(fallen)
-            .flat_map(|resident| [resident.weapon, resident.outfit])
+            .flat_map(|resident| [resident.weapon, resident.outfit, resident.pet])
             .flatten()
     }
 
@@ -453,6 +453,7 @@ impl GameState {
         let held = match slot {
             EquipSlot::Weapon => &mut person.weapon,
             EquipSlot::Outfit => &mut person.outfit,
+            EquipSlot::Pet => &mut person.pet,
         };
         let previous = std::mem::replace(held, item);
         refresh_gear(&self.items, registry, person);
@@ -684,6 +685,13 @@ pub(crate) fn refresh_gear(
             }
             ItemData::Junk | ItemData::Pet { .. } => {}
         }
+    }
+    if let Some(item) = resident.pet.and_then(|item| items.get(&item))
+        && let Some(value) = item.bonus
+        && let Some(def) = registry.item(&item.def)
+        && let ItemData::Pet { bonus, .. } = def.data
+    {
+        gear.pet = Some((bonus, value));
     }
     resident.gear = gear;
 }
