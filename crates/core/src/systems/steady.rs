@@ -132,6 +132,8 @@ pub(crate) struct Steady {
     /// Game time of the next bond to end, birth to happen or child to grow up; `None`:
     /// to be found again.
     pub family_due: Option<Ms>,
+    /// True if a due birth found no place: a free one is enough to look again.
+    pub birth_waiting: bool,
     /// What each round outside reads in the aptitudes of its explorer: outside, nothing
     /// changes them.
     pub explorers: BTreeMap<ResidentId, Senses>,
@@ -253,6 +255,7 @@ impl Steady {
             settled: None,
             healthy: false,
             family_due: None,
+            birth_waiting: false,
             explorers: BTreeMap::new(),
         }
     }

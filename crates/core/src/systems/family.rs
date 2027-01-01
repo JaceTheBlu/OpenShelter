@@ -28,26 +28,30 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     };
     // One pass over the residents finds what is due this step; the rest is only done if
     // there is something (docs/PERFORMANCE.md § 9, `bench_offline`).
-    // Offline, nothing is read before the next due time.
+    // Offline, nothing is read before the next due time, or before a place frees up for a
+    // birth that waits for one.
     let now = ctx.state.time;
-    let waiting = ctx
-        .steady
-        .as_deref()
-        .and_then(|steady| steady.family_due)
-        .is_some_and(|due| now < due);
+    let place = ctx.state.population() < ctx.state.population_capacity();
+    let waiting = ctx.steady.as_deref().is_some_and(|steady| {
+        steady.family_due.is_some_and(|due| now < due) && !(steady.birth_waiting && place)
+    });
     if !waiting {
         let due = end_bonds(ctx.state);
-        // A birth can make a child due to grow up at once.
-        let growing = due.growing || !due.mothers.is_empty();
+        let population = ctx.state.population();
+        let mothers = due.mothers.len();
         for mother in due.mothers {
             birth(ctx, family, mother);
         }
+        let born = ctx.state.population().saturating_sub(population);
+        // A birth can make a child due to grow up at once.
+        let growing = due.growing || born > 0;
         if growing {
             grow_up(ctx);
         }
         if let Some(steady) = ctx.steady.as_deref_mut() {
             // A birth or a growth changes what was just found: read again next step.
             steady.family_due = (!growing).then_some(due.next);
+            steady.birth_waiting = usize::try_from(born).unwrap_or(mothers) < mothers;
             steady.forget_lonely();
         }
     }
@@ -882,6 +886,56 @@ mod tests {
         assert_eq!(
             mother.bond().map(|bond| bond.until),
             Some(Ms::from_seconds(240 + 21_600))
+        );
+    }
+
+    #[test]
+    fn a_birth_waiting_for_a_place_comes_as_when_every_step_is_read() {
+        let full = || {
+            let mut sim = sim();
+            sim.without_wanderers();
+            sim.rules_mut().max_population = Some(8);
+            let registry = std::sync::Arc::new(sim.registry().clone());
+            sim.state_mut().rebuild_cache(&registry);
+            assert_eq!(sim.state().population_capacity(), 8);
+            move_in(&mut sim, &[(3, Sex::Female), (4, Sex::Male)]);
+            sim.advance(Ms::from_seconds(300));
+            assert!(
+                sim.state()
+                    .resident(ResidentId(3))
+                    .unwrap()
+                    .pregnancy()
+                    .is_some()
+            );
+            // The shelter fills up before the birth.
+            let model = sim.state().resident(ResidentId(6)).unwrap().clone();
+            while sim.state().population() < 8 {
+                let mut resident = model.clone();
+                resident.id = ResidentId(sim.state_mut().next_id());
+                sim.state_mut().add_resident(resident);
+            }
+            sim
+        };
+        let away = Ms::from_seconds(21_600);
+        let (mut kept, mut read) = (full(), full());
+        assert_eq!(kept.catch_up(away), read.catch_up_reading_every_step(away));
+        assert_eq!(kept.state().hash(), read.state().hash());
+        assert!(
+            kept.state()
+                .resident(ResidentId(3))
+                .unwrap()
+                .pregnancy()
+                .is_some()
+        );
+        // A place frees up: the child arrives at the next step away.
+        for sim in [&mut kept, &mut read] {
+            sim.state_mut().remove_resident(ResidentId(6));
+        }
+        assert_eq!(kept.catch_up(away), read.catch_up_reading_every_step(away));
+        assert_eq!(kept.state().hash(), read.state().hash());
+        assert_eq!(
+            kept.state().resident(ResidentId(3)).unwrap().pregnancy(),
+            None
         );
     }
 

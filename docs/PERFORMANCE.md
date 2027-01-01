@@ -183,6 +183,8 @@ Résultats inchangés : les hashes d'état et de générateur et les rapports de
 
 Toute valeur gardée dans `Steady` doit être oubliée par `Steady::observe` quand elle change. La marge est de 22 % ; le budget mobile de 100 ms reste à vérifier sur l'appareil de référence.
 
+**R.12 : naissance en attente.** Au plafond de population, une naissance attend de la place en permanence : le rattrapage relisait alors la famille à chaque pas (`offline_24h` : 16,6 ms, 83 %, contre 15,5 ms avant R.12). Il garde désormais qu'une naissance attend et ne relit qu'à la prochaine échéance ou dès qu'une place se libère : 13,8 ms (69 %). Résultats identiques (test d'équivalence de `systems/family.rs`).
+
 **R.02 — requêtes par image et ouverture des listes** (abri de référence, Godot 4.8 sans affichage, pont en release, appel d'ouverture ; machine de développement, chiffres bruités) :
 
 | Mesure | Avant | Après |
