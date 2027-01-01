@@ -79,6 +79,14 @@ const EVENT_SOUNDS: Dictionary = {
 	"robot_returned": "homecoming",
 	"robot_repaired": "upgrade",
 	"robot_broken": "death",
+	"objective_completed": "ready",
+	"objective_claimed": "collect",
+	"achievement_unlocked": "unlock",
+	"visitor_appeared": "notify",
+	"visitor_caught": "collect",
+	"visitor_left": "close",
+	"season_started": "arrival",
+	"season_ended": "close",
 }
 
 var _voices: Array[AudioStreamPlayer] = []

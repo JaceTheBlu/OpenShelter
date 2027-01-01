@@ -533,3 +533,39 @@ Format :
 - Options envisagées : (1) mobile seulement ; (2) toutes les plateformes.
 - Réponse : provisoirement (1), comme le texte de `PERFORMANCE.md`.
 - Reporté dans : `godot/platform/options.gd`
+
+## Q-160 — Orientation des écrans de la phase 5
+
+- Statut : open
+- Posée par : T5.17 (2027-01-01)
+- Contexte : la consigne de la tâche parle d'un écran tactile en portrait, mais le projet est réglé en paysage (1280 × 720, `window/handheld/orientation=0`) et toute l'interface existante est faite pour ce format.
+- Options envisagées : (1) garder le paysage ; (2) passer au portrait, ce qui demande de revoir tous les écrans.
+- Réponse : provisoirement (1) ; les nouvelles cibles font 44 px au moins, et 56 px pour les actions principales des nouveaux écrans.
+- Reporté dans : `godot/ui/`
+
+## Q-161 — Animaux d'un même type dans l'inventaire
+
+- Statut : open
+- Posée par : T5.17 (2027-01-01)
+- Contexte : les animaux d'un type diffèrent par leur valeur, alors que l'inventaire fait une carte par type (Q-134).
+- Options envisagées : (1) une carte par type, le meilleur animal rangé est équipé d'abord et le plus faible relâché d'abord ; (2) une carte par valeur (jusqu'à plus de 200 cartes dans l'abri de référence) ; (3) laisser choisir l'exemplaire.
+- Réponse : provisoirement (1) ; la liste « arme, tenue ou animal pour ce résident » montre chaque exemplaire et sa valeur.
+- Reporté dans : `godot/ui/inventory/inventory_screen.gd`
+
+## Q-162 — Date des tests Godot
+
+- Statut : open
+- Posée par : T5.18 (2027-01-01)
+- Contexte : l'interface envoie la date du système au core ; selon le jour, une saison commencerait pendant les tests (cadeaux, messages).
+- Options envisagées : (1) une date fixe hors saison, posée avant les tests par un script de GUT ; (2) la date du système.
+- Réponse : provisoirement (1) (`godot/tests/pre_run.gd`).
+- Reporté dans : `tools/test_godot.sh`, `godot/platform/calendar.gd`
+
+## Q-163 — Visiteur enregistré sans règles de visiteur
+
+- Statut : open
+- Posée par : T5.18 (2027-01-01)
+- Contexte : avec des packs sans `rules.visitor` (`test_minimal`), une sauvegarde qui contient un visiteur accepte `catch_visitor` sans rien faire : le visiteur reste. Le jeu ne peut pas créer cet état lui-même.
+- Options envisagées : (1) laisser ; (2) retirer le visiteur au chargement ou refuser la commande.
+- Réponse : aucune pour l'instant, le core n'est pas modifié.
+- Reporté dans : —

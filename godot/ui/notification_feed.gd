@@ -47,6 +47,14 @@ const SHOWN_EVENTS: Dictionary = {
 	"robot_returned": false,
 	"robot_repaired": false,
 	"robot_broken": true,
+	"objective_completed": false,
+	"objective_claimed": false,
+	"achievement_unlocked": false,
+	"visitor_appeared": false,
+	"visitor_caught": false,
+	"visitor_left": false,
+	"season_started": false,
+	"season_ended": false,
 }
 
 ## Last message shown (for the tests).
@@ -136,7 +144,20 @@ func _message(event: Dictionary) -> String:
 			var team: Dictionary = _game.store.teams.get(event.get("team", -1), {})
 			var quest: String = team.get("quest", "")
 			text = text % QuestFormat.quest_name(_game.content, quest)
-		"door_destroyed":
+		"objective_claimed":
+			text = text % _objective_text(event)
+		"achievement_unlocked":
+			var id: String = event.get("achievement", "")
+			text = text % _achievement_text(id)
+		"visitor_appeared":
+			text = text % _room(event)
+		"visitor_caught":
+			var reward: int = event.get("cells", 0)
+			text = text % floori(reward / LootFormat.MILLI)
+		"season_started", "season_ended":
+			var season: String = event.get("season", "")
+			text = text % _game.content.display_name(_game.content.def_of("seasons", season))
+		"door_destroyed", "objective_completed", "visitor_left":
 			pass
 		"crate_received":
 			var crate: String = event.get("crate", "")
@@ -153,6 +174,26 @@ func _message(event: Dictionary) -> String:
 		_:
 			text = _resident_message(event)
 	return text
+
+
+## Sentence of the claimed objective: the snapshot still holds its slot, with its target.
+func _objective_text(event: Dictionary) -> String:
+	var id: String = event.get("objective", "")
+	var slot: int = event.get("slot", 0)
+	var slots: Array = _game.store.header.get("objectives", [])
+	var held: Dictionary = slots[slot] if slot < slots.size() else {}
+	var target: int = held.get("target", 0)
+	return ObjectiveFormat.text(_game.content, id, target)
+
+
+func _achievement_text(id: String) -> String:
+	var answer: Variant = _game.ask("achievements")
+	var list: Array = answer if answer is Array else []
+	var target: int = 0
+	for entry: Dictionary in list:
+		if entry.get("id") == id:
+			target = entry.get("target", 0)
+	return ObjectiveFormat.text(_game.content, id, target)
 
 
 ## Text of an event about one or two residents.

@@ -27,7 +27,7 @@ pub use display::{
 };
 pub use extras::{
     AchievementStatus, ObjectiveStatus, RobotStatus, achievement_statuses, current_mode,
-    door_next_health, objective_statuses, reroll_delay, robot_status,
+    door_next_health, objective_statuses, reroll_delay, reward_resources, robot_status,
 };
 pub use notifications::{Forecast, ForecastKind, ForecastSubject, notification_forecast};
 pub use outside::{DepartureCheck, departure_check, recall_duration};

@@ -49,6 +49,8 @@ var store: SnapshotStore = SnapshotStore.new()
 var item_drag: ItemDrag = ItemDrag.new()
 
 var _bridge: SimulationBridge = SimulationBridge.new()
+var _extras: ExtrasHud
+var _calendar: CalendarClock = CalendarClock.new()
 ## Real time not yet sent to the simulation (less than a millisecond).
 var _pending_ms: float = 0.0
 var _shown_seconds: int = -1
@@ -79,6 +81,8 @@ var _background_since: float = -1.0
 @onready var _effects: EffectsLayer = $World/Shelter/Effects
 @onready var _fallen: FallenLayer = $World/Shelter/Fallen
 @onready var _robots: RobotLayer = $World/Shelter/Robots
+@onready var _visitor: VisitorLayer = $World/Shelter/Visitor
+@onready var _decor: SeasonDecor = $World/Shelter/Decor
 @onready var _menu_button: Button = $Hud/Buttons/MenuButton
 
 
@@ -100,9 +104,11 @@ func _ready() -> void:
 	_incidents.setup(self, _shelter)
 	_fallen.setup(self, _shelter)
 	_robots.setup(self, _shelter)
-	var extras: ExtrasHud = ExtrasHud.new()
-	add_child(extras)
-	extras.setup(self, _buttons)
+	_visitor.setup(self, _shelter)
+	_decor.setup(self, _shelter)
+	_extras = ExtrasHud.new()
+	add_child(_extras)
+	_extras.setup(self, _buttons, $Hud)
 	var announcer: ArrivalAnnouncer = ArrivalAnnouncer.new()
 	add_child(announcer)
 	announcer.setup(self)
@@ -176,6 +182,7 @@ func _process(delta: float) -> void:
 	_pending_ms += delta * MS_PER_SECOND
 	var whole_ms: int = floori(_pending_ms)
 	_pending_ms -= whole_ms
+	_calendar.check(self, delta)
 	_bridge.advance(whole_ms)
 	for event: Dictionary in _bridge.drain_events():
 		GameEvents.sim_event_received.emit(event)
@@ -213,6 +220,8 @@ func catch_up(offline_ms: int) -> void:
 	var report: Dictionary = _bridge.catch_up(offline_ms)
 	_bridge.drain_events()
 	_send_snapshot()
+	# After the catch-up (docs/GAME_RULES.md § 12.8): its events reach the next frame.
+	_calendar.send(self)
 	if offline_ms >= MIN_REPORT_MS and not report.is_empty():
 		var screen: OfflineReportScreen = OfflineReportScreen.new()
 		_screens.open(screen)
@@ -357,6 +366,7 @@ func _load_saved_game() -> bool:
 	var saved_at: float = envelope.get("saved_at", Time.get_unix_time_from_system())
 	var away: float = Time.get_unix_time_from_system() - saved_at
 	catch_up(maxi(floori(away * MS_PER_SECOND), 0))
+	_calendar.send(self)
 	return true
 
 
@@ -371,18 +381,19 @@ func _packs_dir() -> String:
 	return ProjectSettings.globalize_path(PackInstaller.INSTALLED)
 
 
-func _start_new_game() -> void:
+func _start_new_game(mode: String = "") -> void:
 	var game_seed_value: int = game_seed
 	if game_seed_value < 0:
 		var seed_generator: RandomNumberGenerator = RandomNumberGenerator.new()
 		seed_generator.randomize()
 		game_seed_value = seed_generator.randi()
-	_bridge.new_game(game_seed_value, "")
+	_bridge.new_game(game_seed_value, mode)
 	_has_game = true
 	_pending_ms = 0.0
 	_next_save_ms = AUTOSAVE_MS
 	GameEvents.game_started.emit()
 	_send_snapshot()
+	_calendar.send(self)
 
 
 ## Shows the title screen; `error` (translated) says why the save could not be continued.
@@ -413,17 +424,28 @@ func _continue_game(title: TitleScreen) -> void:
 ## A new game replaces the save: confirmed first when there is one.
 func _ask_new_game(title: TitleScreen) -> void:
 	if not _has_save():
-		_play_new_game(title)
+		_choose_mode(title)
 		return
 	var dialog: ConfirmDialog = ConfirmDialog.new()
-	dialog.confirmed.connect(_play_new_game.bind(title))
+	dialog.confirmed.connect(_choose_mode.bind(title))
 	dialog.ask(_screens, tr("ui.title.new_confirm"))
 
 
-func _play_new_game(title: TitleScreen) -> void:
+## The mode is asked when the packs offer more than one (T5.18).
+func _choose_mode(title: TitleScreen) -> void:
+	var modes: Array = content.definitions.get("modes", [])
+	if modes.size() < 2:
+		_play_new_game("", title)
+		return
+	var screen: ModeScreen = ModeScreen.new()
+	screen.chosen.connect(_play_new_game.bind(title))
+	screen.show_modes(self, _screens)
+
+
+func _play_new_game(mode: String, title: TitleScreen) -> void:
 	_screens.close(title)
 	_set_hud_visible(true)
-	_start_new_game()
+	_start_new_game(mode)
 	save_now()
 
 
@@ -461,6 +483,7 @@ func _back_to_title() -> void:
 func _set_hud_visible(shown: bool) -> void:
 	for node: CanvasItem in [_resource_bar, _game_time_label, _build_menu, _buttons]:
 		node.visible = shown
+	_extras.set_shown(shown)
 
 
 func _send_snapshot() -> void:
@@ -481,11 +504,21 @@ func _pack_texts() -> Dictionary:
 
 
 func _on_world_clicked(world_point: Vector2) -> void:
-	_shelter.click_at(_shelter.to_local(world_point))
+	if not _catch_visitor(world_point):
+		_shelter.click_at(_shelter.to_local(world_point))
+
+
+## `true` if the tap at `world_point` caught the visitor (outside the build mode).
+func _catch_visitor(world_point: Vector2) -> bool:
+	if not _buttons.visible:
+		return false
+	return _visitor.try_catch(_shelter.to_local(world_point), _touch_radius())
 
 
 ## Opens the sheet of the resident tapped in the shelter view (T2.15), outside the build mode.
 func _on_resident_tapped(world_point: Vector2) -> void:
+	if _catch_visitor(world_point):
+		return
 	var id: int = _residents.resident_near(_shelter.to_local(world_point), _touch_radius())
 	if id >= 0 and _buttons.visible:
 		ResidentSheet.new().show_for(self, _screens, id)

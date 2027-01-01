@@ -1,19 +1,32 @@
 class_name ExtrasHud
 extends Node
-## Buttons of the HUD for the phase 5 screens (docs/ROADMAP.md T5.17): robots and crates, shown
-## when the shelter owns some. It only reads the snapshots.
+## Buttons of the HUD for the phase 5 screens (docs/ROADMAP.md T5.17 and T5.18): robots and
+## crates, shown when the shelter owns some, and the objectives at the top right, with the number
+## of rewards to claim. It only reads the snapshots.
 
 const BUTTON_SIZE: Vector2 = Vector2(104, 56)
+## Top of the button of the objectives, under the game time.
+const OBJECTIVES_TOP: float = 126.0
+const SIDE: float = 8.0
+const PULSE: float = 0.25
 
 var _game: Main
 var _robots: Button = UiStyle.button("ui.robots.button")
 var _crates: Button = UiStyle.button("")
+var _objectives: Button = UiStyle.button("")
+var _explorers: Button
 var _crate_total: int = -1
+var _claimable: int = -1
+var _shown: bool = true
 
 
-## Adds the buttons to `row`, before its last one (the menu).
-func setup(game: Main, row: HBoxContainer) -> void:
+## Adds the buttons to `row`, before its last one (the menu), and the one of the objectives to
+## `hud`.
+func setup(game: Main, row: HBoxContainer, hud: Node) -> void:
 	_game = game
+	_add_objectives(hud)
+	_explorers = row.get_node("OutsideButton")
+	GameEvents.sim_event_received.connect(_on_sim_event)
 	_robots.name = "RobotsButton"
 	_crates.name = "CratesButton"
 	_crates.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -23,6 +36,23 @@ func setup(game: Main, row: HBoxContainer) -> void:
 	_crates.pressed.connect(open_crates)
 	GameEvents.snapshot_received.connect(_on_snapshot)
 	GameEvents.changes_received.connect(_show_buttons)
+
+
+## Shows or hides what is outside the row of buttons (no game on the title screen).
+func set_shown(shown: bool) -> void:
+	_shown = shown
+	_objectives.visible = shown and _has_objectives()
+
+
+## Button of the objectives (for the tests).
+func objectives_button() -> Button:
+	return _objectives
+
+
+## Opens the objectives and achievements.
+func open_objectives() -> void:
+	if _game.screens().find(ObjectivesScreen) == null:
+		ObjectivesScreen.new().show_objectives(_game, _game.screens())
 
 
 ## Opens the list of the robots.
@@ -37,6 +67,25 @@ func open_crates() -> void:
 		CratesScreen.new().show_crates(_game, _game.screens())
 
 
+func _add_objectives(hud: Node) -> void:
+	_objectives.name = "ObjectivesButton"
+	_objectives.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_objectives.custom_minimum_size = BUTTON_SIZE
+	_objectives.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_objectives.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_objectives.offset_right = -SIDE
+	_objectives.offset_left = -SIDE
+	_objectives.offset_top = OBJECTIVES_TOP
+	_objectives.visible = false
+	_objectives.pressed.connect(open_objectives)
+	hud.add_child(_objectives)
+
+
+func _has_objectives() -> bool:
+	var defs: Array = _game.content.definitions.get("objectives", [])
+	return not defs.is_empty()
+
+
 func _add(row: HBoxContainer, button: Button) -> void:
 	button.custom_minimum_size = BUTTON_SIZE
 	button.visible = false
@@ -47,6 +96,7 @@ func _add(row: HBoxContainer, button: Button) -> void:
 ## A snapshot may come from another language or another game: every text is written again.
 func _on_snapshot(snapshot: Dictionary) -> void:
 	_crate_total = -1
+	_claimable = -1
 	_show_buttons(snapshot)
 
 
@@ -60,3 +110,28 @@ func _show_buttons(_changes: Dictionary) -> void:
 		_crate_total = total
 		_crates.text = tr("ui.crates.button") % total
 		_crates.visible = total > 0
+	_show_claimable()
+
+
+func _show_claimable() -> void:
+	var slots: Array = _game.store.header.get("objectives", [])
+	var ready: int = 0
+	for slot: Dictionary in slots:
+		if slot.get("complete", false):
+			ready += 1
+	_objectives.visible = _shown and _has_objectives()
+	if ready == _claimable:
+		return
+	_claimable = ready
+	var text: String = tr("ui.objectives.button")
+	_objectives.text = text if ready == 0 else "%s (%d)" % [text, ready]
+	_objectives.theme_type_variation = &"" if ready == 0 else UiStyle.PRIMARY
+
+
+## A round played outside has no message (there are many): the explorers button blinks.
+func _on_sim_event(event: Dictionary) -> void:
+	if event.get("type", "") != "exploration_round_played" or Motion.reduced:
+		return
+	var tween: Tween = _explorers.create_tween()
+	tween.tween_property(_explorers, "modulate", UiStyle.ACCENT, PULSE)
+	tween.tween_property(_explorers, "modulate", Color.WHITE, PULSE)

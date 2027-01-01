@@ -474,8 +474,8 @@ mod tests {
                 "mode": "test:normal", "crates": {}, "achievements": [], "visitor": null,
                 "calendar": null, "active_seasons": [], "decor": [],
                 "objectives": [
-                    {"slot": 0, "objective": null, "progress": 0, "target": 0, "complete": false},
-                    {"slot": 1, "objective": null, "progress": 0, "target": 0, "complete": false}
+                    {"slot": 0, "objective": null, "progress": 0, "target": 0, "complete": false, "reward": {}},
+                    {"slot": 1, "objective": null, "progress": 0, "target": 0, "complete": false, "reward": {}}
                 ]
             })
         );

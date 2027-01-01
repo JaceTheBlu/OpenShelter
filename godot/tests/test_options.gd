@@ -90,7 +90,7 @@ func test_screen_opens_from_the_title_and_the_pause_menu_and_changes_options() -
 	assert_eq(volume, 0.25)
 	assert_true(FileAccess.file_exists(FILE))
 	main.screens().close(screen)
-	(main.screens().find(TitleScreen) as TitleScreen).press("new")
+	_start(main)
 	main.open_pause_menu()
 	(main.screens().find(PauseMenu) as PauseMenu).press("options")
 	screen = main.screens().find(OptionsScreen)
@@ -110,5 +110,13 @@ func _new_main(packs: String = TEST_PACKS) -> Main:
 
 func _new_game(packs: String) -> Main:
 	var main: Main = _new_main(packs)
-	(main.screens().find(TitleScreen) as TitleScreen).press("new")
+	_start(main)
 	return main
+
+
+## Chooses "New game", then the default mode of the packs when they offer a choice.
+func _start(main: Main) -> void:
+	(main.screens().find(TitleScreen) as TitleScreen).press("new")
+	var modes: ModeScreen = main.screens().find(ModeScreen)
+	if modes != null:
+		modes.choose("")

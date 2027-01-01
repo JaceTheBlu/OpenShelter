@@ -29,10 +29,11 @@ func test_the_project_boots_on_the_title_screen() -> void:
 	main.screens().back_on_empty.emit()
 
 
-func test_new_game_without_a_save_starts_at_once() -> void:
+func test_new_game_without_a_save_asks_the_mode_then_starts() -> void:
 	var main: Main = _new_main()
 	_title(main).press("new")
 	assert_null(main.screens().find(ConfirmDialog))
+	_choose_mode(main, "test:normal")
 	assert_null(main.screens().find(TitleScreen))
 	assert_true(main.hud_buttons().visible)
 	assert_true(main.store.rooms.has(1))
@@ -42,6 +43,7 @@ func test_new_game_without_a_save_starts_at_once() -> void:
 func test_back_to_the_title_then_continue_or_confirm_a_new_game() -> void:
 	var main: Main = _new_main()
 	_title(main).press("new")
+	_choose_mode(main, "test:normal")
 	main.send_command({"type": "build_room", "def": "test:generator", "floor": 0, "column": 4})
 	main._process(0.0)
 	main.open_pause_menu()
@@ -58,6 +60,7 @@ func test_back_to_the_title_then_continue_or_confirm_a_new_game() -> void:
 	var dialog: ConfirmDialog = main.screens().find(ConfirmDialog)
 	assert_not_null(dialog)
 	dialog.press_confirm()
+	_choose_mode(main, "test:normal")
 	assert_null(main.screens().find(TitleScreen))
 	assert_false(main.store.rooms.has(9))
 
@@ -90,3 +93,9 @@ func _new_main() -> Main:
 	add_child_autofree(main)
 	main.set_process(false)
 	return main
+
+
+func _choose_mode(main: Main, mode: String) -> void:
+	var screen: ModeScreen = main.screens().find(ModeScreen)
+	assert_not_null(screen)
+	screen.choose(mode)

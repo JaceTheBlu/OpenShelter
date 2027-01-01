@@ -192,6 +192,9 @@ func _openers() -> Array[String]:
 		"robot_floor",
 		"crates",
 		"crate_reveal",
+		"objectives",
+		"achievements",
+		"modes",
 		"title",
 	]
 
@@ -277,6 +280,13 @@ func _open(name: String) -> void:
 			if name == "crate_reveal":
 				(screens.top() as CratesScreen).open_crate("base:supply_crate")
 				_main._process(0.0)
+		"objectives", "achievements":
+			var objectives: ObjectivesScreen = ObjectivesScreen.new()
+			objectives.show_objectives(_main, screens)
+			if name == "achievements":
+				objectives.show_tab(true)
+		"modes":
+			ModeScreen.new().show_modes(_main, screens)
 		"title":
 			_main._open_title()
 	await wait_seconds(Motion.SCREEN * 2.0)

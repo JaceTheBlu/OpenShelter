@@ -33,6 +33,8 @@ var _upgrade: Button = UiStyle.button("")
 var _rush: Button = UiStyle.button("")
 var _destroy: Button = UiStyle.button("", UiStyle.DANGER)
 var _craft: Label = UiStyle.label("")
+## Health of the door, at the entrance (T5.18).
+var _door: Label = UiStyle.label("")
 var _workshop: Button = UiStyle.button("ui.workshop.open", UiStyle.PRIMARY)
 var _theme: Button = UiStyle.button("ui.theme.open")
 var _quests: Button = UiStyle.button("ui.quest.open_map", UiStyle.PRIMARY)
@@ -55,7 +57,7 @@ func _init() -> void:
 	close.pressed.connect(_close)
 	header.add_child(close)
 	column.add_child(header)
-	for label: Label in [_title, _aptitude, _status, _craft, _production, _incident]:
+	for label: Label in [_title, _aptitude, _status, _craft, _door, _production, _incident]:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_aptitude.add_theme_color_override("font_color", FitFormat.OTHER)
@@ -90,6 +92,7 @@ func refresh() -> void:
 	_show_status()
 	_show_production()
 	_show_craft()
+	_show_door()
 	_show_incident()
 	_show_residents(def)
 	_life.show_room(_game, _screens, _detail)
@@ -170,7 +173,7 @@ func _build_content() -> ScrollContainer:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 10)
 	# The fallen and the training come before the lists, to stay above the fold.
-	var nodes: Array[Control] = [_aptitude, _status, _craft, _progress, _incident, _life]
+	var nodes: Array[Control] = [_aptitude, _status, _door, _craft, _progress, _incident, _life]
 	nodes.append(_production)
 	for node: Control in nodes:
 		column.add_child(node)
@@ -240,6 +243,26 @@ func _show_production() -> void:
 	_production.text = tr("ui.room.production") % [floori(amount), resource]
 	if bonus > 0.0:
 		_production.text += "\n" + tr("ui.room.bonus") % [floori(bonus), chance / 100.0]
+
+
+## The door resists raids: its health now, and after the next upgrade.
+func _show_door() -> void:
+	var door: Variant = _detail.get("door")
+	_door.visible = door is Dictionary
+	if not door is Dictionary:
+		return
+	var values: Dictionary = door
+	var health: float = values.get("health", 0.0)
+	var next: Variant = values.get("next")
+	_door.text = tr("ui.room.door") % ceili(health)
+	if next != null:
+		var after: float = next
+		_door.text += "\n" + tr("ui.room.door_next") % ceili(after)
+
+
+## Text of the door, `""` without one (for the tests).
+func door_text() -> String:
+	return _door.text if _door.visible else ""
 
 
 func _show_incident() -> void:

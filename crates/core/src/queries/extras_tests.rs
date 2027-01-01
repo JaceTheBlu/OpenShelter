@@ -134,3 +134,14 @@ fn the_mode_of_a_game_is_the_chosen_one_or_the_default() {
         Some(&id("test:hard"))
     );
 }
+
+#[test]
+fn a_reward_is_multiplied_by_the_mode() {
+    let sim = fixture_sim("test_minimal");
+    let reward = reward_resources(sim.state(), sim.registry(), &id("test:gather"));
+    assert_eq!(reward.get(&id("test:cells")), Some(&units(40)));
+    assert_eq!(
+        reward_resources(sim.state(), sim.registry(), &id("test:none")).len(),
+        0
+    );
+}

@@ -47,7 +47,8 @@ trap 'rm -f "$log"' EXIT
 "$godot" --headless --path godot --import 2>&1 | tee "$log"
 status=0
 "$godot" --headless --path godot -s res://addons/gut/gut_cmdln.gd \
-    -gdir="$tests_dir" -ginclude_subdirs -gprefix=test_ -gexit 2>&1 | tee -a "$log" || status=$?
+    -gdir="$tests_dir" -ginclude_subdirs -gprefix=test_ -gexit \
+    -gpre_run_script=res://tests/pre_run.gd 2>&1 | tee -a "$log" || status=$?
 if [[ "$status" -ne 0 ]]; then
     exit "$status"
 fi

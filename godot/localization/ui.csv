@@ -505,3 +505,28 @@ ui.notify.robot_repaired,%s is repaired.,%s est réparé.
 ui.notify.robot_broken,%s is broken!,%s est en panne !
 ui.pet.weakest,Weakest in stock: %s,Le plus faible en stock : %s
 ui.arrival.crate,Came with a crate,Arrivée avec une caisse
+ui.objectives.button,Objectives,Objectifs
+ui.objectives.title,Objectives,Objectifs
+ui.objectives.daily,Daily,Du jour
+ui.objectives.achievements,Achievements,Succès
+ui.objectives.claim,Claim,Récupérer
+ui.objectives.reroll,Change,Changer
+ui.objectives.reroll_in,Change in %s,Changer dans %s
+ui.objectives.none,No objective yet.,Pas encore d'objectif.
+ui.objectives.obtained,Obtained,Obtenu
+ui.objectives.reward,Reward: %s,Récompense : %s
+ui.objectives.find,a random find,une trouvaille au hasard
+ui.objectives.season,Current season: %s,Saison en cours : %s
+ui.objectives.mode,Game mode: %s,Mode de jeu : %s
+ui.mode.title,Choose a game mode,Choisissez le mode de jeu
+ui.mode.start,Start,Commencer
+ui.room.door,Door: %d health,Porte : %d points de santé
+ui.room.door_next,After upgrade: %d,Après amélioration : %d
+ui.notify.objective_completed,An objective is reached: claim its reward.,Objectif atteint : récupérez la récompense.
+ui.notify.objective_claimed,Reward claimed: %s,Récompense reçue : %s
+ui.notify.achievement_unlocked,Achievement: %s,Succès : %s
+ui.notify.visitor_appeared,A rare visitor is in: %s.,Un visiteur rare est là : %s.
+ui.notify.visitor_caught,Visitor caught: %d cells.,Visiteur rattrapé : %d piles.
+ui.notify.visitor_left,The visitor is gone.,Le visiteur est parti.
+ui.notify.season_started,A season begins: %s.,Début de saison : %s.
+ui.notify.season_ended,A season is over: %s.,Fin de saison : %s.

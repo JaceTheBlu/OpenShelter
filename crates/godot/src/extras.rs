@@ -12,7 +12,7 @@ use openshelter_core::queries;
 use serde_json::{Map, Value};
 
 use crate::convert::{ms_to_godot, units_to_json};
-use crate::snapshot::{optional, optional_units};
+use crate::snapshot::{amounts_to_json, optional, optional_units};
 
 /// Adds to the header `mode`, `crates` (`{id: int}`), `objectives`, `achievements` (the
 /// obtained ones), `visitor` (`null` or `{"room", "leaves_ms"}`), `calendar` (`null` or
@@ -69,7 +69,8 @@ fn ids<'a>(ids: impl Iterator<Item = &'a ContentId>) -> Value {
     ids.map(|id| Value::from(id.as_str())).collect()
 }
 
-/// The daily objectives: `[{"slot", "objective", "progress", "target", "complete"}]`.
+/// The daily objectives: `[{"slot", "objective", "progress", "target", "complete", "reward"}]`
+/// (`reward`: the resources it gives in this mode).
 #[must_use]
 pub fn objectives(state: &GameState, registry: &Registry) -> Value {
     queries::objective_statuses(state, registry)
@@ -84,12 +85,13 @@ pub fn objectives(state: &GameState, registry: &Registry) -> Value {
             entry.insert("progress".to_owned(), Value::from(status.progress));
             entry.insert("target".to_owned(), Value::from(status.target));
             entry.insert("complete".to_owned(), Value::from(status.complete));
+            entry.insert("reward".to_owned(), amounts_to_json(&status.reward));
             Value::Object(entry)
         })
         .collect()
 }
 
-/// Every achievement: `[{"id", "progress", "target", "obtained"}]`.
+/// Every achievement: `[{"id", "progress", "target", "obtained", "reward"}]`.
 #[must_use]
 pub fn achievements(state: &GameState, registry: &Registry) -> Value {
     queries::achievement_statuses(state, registry)
@@ -100,6 +102,7 @@ pub fn achievements(state: &GameState, registry: &Registry) -> Value {
             entry.insert("progress".to_owned(), Value::from(status.progress));
             entry.insert("target".to_owned(), Value::from(status.target));
             entry.insert("obtained".to_owned(), Value::from(status.obtained));
+            entry.insert("reward".to_owned(), amounts_to_json(&status.reward));
             Value::Object(entry)
         })
         .collect()

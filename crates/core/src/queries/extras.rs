@@ -1,6 +1,8 @@
 //! Queries of the phase 5 screens (GAME_RULES § 12): objectives, achievements, robots, door
 //! and mode. They only read the state and apply the checks of the commands.
 
+use std::collections::BTreeMap;
+
 use crate::commands::{place_robot, recall_robot, repair_robot, reroll_objective, send_robot};
 use crate::data::Registry;
 use crate::data::defs::{ObjectiveKind, RoomCategory};
@@ -8,7 +10,7 @@ use crate::error::CommandError;
 use crate::ids::{ContentId, RobotId};
 use crate::model::{RobotPhase, RobotPlace};
 use crate::state::GameState;
-use crate::systems::objectives;
+use crate::systems::{modes, objectives};
 use crate::units::{Milli, Ms};
 
 /// A slot of daily objective as shown to the player.
@@ -24,6 +26,27 @@ pub struct ObjectiveStatus {
     pub target: u32,
     /// True once the reward can be claimed.
     pub complete: bool,
+    /// Resources its reward gives in this mode, see [`reward_resources`].
+    pub reward: BTreeMap<ContentId, Milli>,
+}
+
+/// Resources the reward of objective or achievement `id` gives in this game: the amounts of
+/// its definition times the reward of the mode (the capacity of the stocks is not applied).
+/// Empty for an unknown objective.
+#[must_use]
+pub fn reward_resources(
+    state: &GameState,
+    registry: &Registry,
+    id: &ContentId,
+) -> BTreeMap<ContentId, Milli> {
+    let multiplier = modes::of(state, registry).reward;
+    registry.objective(id).map_or_else(BTreeMap::new, |def| {
+        def.reward
+            .resources
+            .iter()
+            .map(|(resource, amount)| (resource.clone(), amount.scale_bp(multiplier)))
+            .collect()
+    })
 }
 
 /// The slots of the rules, in order; a slot not yet filled is empty.
@@ -43,6 +66,9 @@ pub fn objective_statuses(state: &GameState, registry: &Registry) -> Vec<Objecti
                     objectives::progress(state, registry, held).min(u64::from(target))
                 }),
                 complete: held.is_some_and(|held| objectives::is_complete(state, registry, held)),
+                reward: objective
+                    .as_ref()
+                    .map_or_else(BTreeMap::new, |id| reward_resources(state, registry, id)),
                 objective,
                 target,
             }
@@ -72,6 +98,8 @@ pub struct AchievementStatus {
     pub target: u32,
     /// True once obtained.
     pub obtained: bool,
+    /// Resources its reward gives in this mode.
+    pub reward: BTreeMap<ContentId, Milli>,
 }
 
 /// Every achievement of the content, in identifier order.
@@ -90,6 +118,7 @@ pub fn achievement_statuses(state: &GameState, registry: &Registry) -> Vec<Achie
                 progress: if obtained { u64::from(target) } else { counter },
                 target,
                 obtained,
+                reward: reward_resources(state, registry, &def.id),
             })
         })
         .collect()
