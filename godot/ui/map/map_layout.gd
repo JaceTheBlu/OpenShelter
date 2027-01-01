@@ -16,26 +16,36 @@ var size: Vector2 = Vector2.ZERO
 var markers: Dictionary = {}
 ## `Rect2` of the name of each place.
 var names: Dictionary = {}
+## `Rect2` of the badge of each place that shows one.
+var badges: Dictionary = {}
 
 
 ## Layout in a view of `view`: `places` gives the position of each place (from 0 to 1 on each
-## axis), `name_sizes` the size of its name, `marker` the size of every marker. The map is the
-## view, or the smallest larger one found where no box covers another.
+## axis), `name_sizes` the size of its name, `marker` the size of every marker, `badge_sizes`
+## the size of the badge of the places that show one (R.31). The map is the view, or the smallest
+## larger one found where no box covers another.
 static func of(
-	view: Vector2, places: Dictionary, name_sizes: Dictionary, marker: Vector2
+	view: Vector2,
+	places: Dictionary,
+	name_sizes: Dictionary,
+	marker: Vector2,
+	badge_sizes: Dictionary = {}
 ) -> MapLayout:
 	var factor: float = 1.0
 	while true:
 		var layout: MapLayout = MapLayout.new()
 		layout.size = view * factor
-		if layout._fill(places, name_sizes, marker) or factor >= LARGEST:
+		var complete: bool = layout._fill(places, name_sizes, marker, badge_sizes)
+		if complete or factor >= LARGEST:
 			return layout
 		factor += STEP
 	return null
 
 
 ## `false` if a box found no free place.
-func _fill(places: Dictionary, name_sizes: Dictionary, marker: Vector2) -> bool:
+func _fill(
+	places: Dictionary, name_sizes: Dictionary, marker: Vector2, badge_sizes: Dictionary
+) -> bool:
 	var room: Vector2 = (size - marker - Vector2(GAP, GAP) * 2.0).max(Vector2.ZERO)
 	var order: Array = places.keys()
 	order.sort()
@@ -48,23 +58,32 @@ func _fill(places: Dictionary, name_sizes: Dictionary, marker: Vector2) -> bool:
 		markers[id] = box
 		taken.append(box)
 	for id: String in order:
-		var box: Rect2 = markers[id]
 		var name_size: Vector2 = name_sizes[id]
-		var found: bool = false
-		for candidate: Rect2 in _around(box, name_size):
-			if _is_free(candidate, taken):
-				names[id] = candidate
-				taken.append(candidate)
-				found = true
-				break
-		if not found:
-			names[id] = _around(box, name_size)[0]
-			complete = false
+		complete = _put(names, id, name_size, taken) and complete
+	# The badges come last: they take the room that the names left.
+	for id: String in order:
+		if badge_sizes.has(id):
+			var badge_size: Vector2 = badge_sizes[id]
+			complete = _put(badges, id, badge_size, taken) and complete
 	return complete
 
 
-## The places of a name next to its `marker`, the best first: below, above, right, left, then
-## below and above pushed to a side.
+## Puts the box of `box_size` of place `id` in `into`, next to its marker; `false` if it has to
+## cover something.
+func _put(into: Dictionary, id: String, box_size: Vector2, taken: Array[Rect2]) -> bool:
+	var marker: Rect2 = markers[id]
+	var candidates: Array[Rect2] = _around(marker, box_size)
+	for candidate: Rect2 in candidates:
+		if _is_free(candidate, taken):
+			into[id] = candidate
+			taken.append(candidate)
+			return true
+	into[id] = candidates[0]
+	return false
+
+
+## The places of a name or a badge next to its `marker`, the best first: below, above, right,
+## left, then below and above pushed to a side.
 func _around(marker: Rect2, name_size: Vector2) -> Array[Rect2]:
 	var middle: float = marker.get_center().x - name_size.x / 2.0
 	var half: float = marker.get_center().y - name_size.y / 2.0

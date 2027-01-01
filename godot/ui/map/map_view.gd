@@ -22,6 +22,8 @@ var chosen: String = ""
 var _canvas: Control = Control.new()
 var _buttons: Dictionary = {}
 var _labels: Dictionary = {}
+## Badge of the week of the places that ever showed one.
+var _badges: Dictionary = {}
 var _positions: Dictionary = {}
 
 
@@ -76,34 +78,34 @@ func marker(location: String) -> Button:
 	return _buttons.get(location)
 
 
-## Puts a badge on the markers of `locations`, where a quest of the week waits (R.27), and
-## takes it off the others.
+## Puts a badge next to the markers of `locations`, where a quest of the week waits (R.27),
+## and takes it off the others. The badge has a place of its own on the map (R.31).
 func mark_weekly(locations: Array[String]) -> void:
+	var changed: bool = false
 	for id: String in _buttons:
-		var button: Button = _buttons[id]
-		var badge: Label = button.get_node_or_null(WEEK_BADGE)
-		if badge == null and locations.has(id):
-			badge = UiStyle.label("ui.quest.week_badge")
-			badge.name = WEEK_BADGE
-			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			badge.add_theme_color_override("font_color", UiStyle.TEXT)
-			var back: StyleBoxFlat = UiStyle.flat(UiStyle.ALERT, 8)
-			back.content_margin_left = 6.0
-			back.content_margin_right = 6.0
-			badge.add_theme_stylebox_override("normal", back)
-			badge.add_theme_font_size_override("font_size", BADGE_FONT)
-			badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-			badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-			button.add_child(badge)
-		if badge != null:
-			badge.visible = locations.has(id)
+		var wanted: bool = locations.has(id)
+		if wanted == shows_week_badge(id):
+			continue
+		if not _badges.has(id):
+			var created: Label = _week_badge()
+			_canvas.add_child(created)
+			_badges[id] = created
+		var badge: Label = _badges[id]
+		badge.visible = wanted
+		changed = true
+	if changed:
+		_place_markers()
 
 
-## `true` if the marker of `location` shows the badge of the week (for the tests).
+## `true` if the place `location` shows the badge of the week (for the tests).
 func shows_week_badge(location: String) -> bool:
-	var button: Button = _buttons[location]
-	var badge: Label = button.get_node_or_null(WEEK_BADGE)
+	var badge: Label = _badges.get(location)
 	return badge != null and badge.visible
+
+
+## Badge of `location`, or `null` (for the tests).
+func week_badge(location: String) -> Label:
+	return _badges.get(location)
 
 
 ## Name of `location`, or `null` (for the tests).
@@ -114,6 +116,19 @@ func name_label(location: String) -> Label:
 ## The drawing the markers and the names are on (for the tests).
 func canvas() -> Control:
 	return _canvas
+
+
+func _week_badge() -> Label:
+	var badge: Label = UiStyle.label("ui.quest.week_badge")
+	badge.name = WEEK_BADGE
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_theme_color_override("font_color", UiStyle.TEXT)
+	var back: StyleBoxFlat = UiStyle.flat(UiStyle.ALERT, 8)
+	back.content_margin_left = 6.0
+	back.content_margin_right = 6.0
+	badge.add_theme_stylebox_override("normal", back)
+	badge.add_theme_font_size_override("font_size", BADGE_FONT)
+	return badge
 
 
 func _marker_button(icon: Texture2D) -> Button:
@@ -145,7 +160,12 @@ func _place_markers() -> void:
 	for id: String in _labels:
 		var label: Label = _labels[id]
 		name_sizes[id] = label.get_combined_minimum_size()
-	var layout: MapLayout = MapLayout.of(size, _positions, name_sizes, MARKER)
+	var badge_sizes: Dictionary = {}
+	for id: String in _badges:
+		if shows_week_badge(id):
+			var badge: Label = _badges[id]
+			badge_sizes[id] = badge.get_combined_minimum_size()
+	var layout: MapLayout = MapLayout.of(size, _positions, name_sizes, MARKER, badge_sizes)
 	_canvas.custom_minimum_size = layout.size
 	for id: String in _buttons:
 		var button: Button = _buttons[id]
@@ -156,6 +176,11 @@ func _place_markers() -> void:
 		var box: Rect2 = layout.names[id]
 		label.position = box.position
 		label.size = box.size
+		if layout.badges.has(id):
+			var badge: Label = _badges[id]
+			var spot: Rect2 = layout.badges[id]
+			badge.position = spot.position
+			badge.size = spot.size
 	_canvas.queue_redraw()
 
 

@@ -1,7 +1,7 @@
 extends GutTest
-## The map of the quests (R.23): no name covers another name or a marker, in both languages, at
-## the normal and the largest text size; the markers are targets with a large icon; a map with
-## many places grows and scrolls.
+## The map of the quests (R.23): no name or badge of the week covers another box, in both
+## languages, at the normal and the largest text size; the markers are targets with a large icon;
+## a map with many places grows and scrolls.
 
 const MAIN_SCENE: PackedScene = preload("res://main.tscn")
 const SETTINGS: String = "user://test_quest_map_settings.cfg"
@@ -100,9 +100,39 @@ func _check(language: String, text_size: int) -> void:
 	assert_eq(_overlaps(boxes), 0, where)
 	# The ten places of the pack are all in view: nothing to scroll.
 	assert_eq(map.canvas().custom_minimum_size, map.size, where)
+	screen.set_process(false)
+	var ids: Array[String] = []
+	for def: Dictionary in places:
+		ids.append(str(def.get("id", "")))
+	# The two quests of a week of the pack, then the worst case: a badge on every place.
+	var week: Array[String] = ["base:dam", "base:rail_yard"]
+	map.mark_weekly(week)
+	await wait_process_frames(2)
+	assert_eq(map.canvas().custom_minimum_size, map.size, where)
+	_check_badges(map, ids, week, where)
+	map.mark_weekly(ids)
+	await wait_process_frames(2)
+	_check_badges(map, ids, ids, where)
 	main.screens().close_top()
 	main.queue_free()
 	await wait_process_frames(2)
+
+
+## Every badge of `marked` is shown next to its marker and covers no marker, name or badge.
+func _check_badges(map: MapView, ids: Array[String], marked: Array[String], where: String) -> void:
+	var boxes: Array = []
+	for id: String in ids:
+		boxes.append(map.marker(id).get_rect())
+		boxes.append(map.name_label(id).get_rect())
+		assert_eq(map.shows_week_badge(id), marked.has(id), "%s: %s" % [where, id])
+	var area: Rect2 = Rect2(Vector2.ZERO, map.canvas().custom_minimum_size)
+	for id: String in marked:
+		var badge: Rect2 = map.week_badge(id).get_rect()
+		assert_true(area.encloses(badge), "%s: badge of %s outside" % [where, id])
+		var beside: Rect2 = map.marker(id).get_rect().grow(MapLayout.GAP + 1.0)
+		assert_true(beside.intersects(badge), "%s: badge of %s away" % [where, id])
+		boxes.append(badge)
+	assert_eq(_overlaps(boxes), 0, where)
 
 
 func _overlaps(boxes: Array) -> int:
