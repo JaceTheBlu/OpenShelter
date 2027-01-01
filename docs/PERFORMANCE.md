@@ -193,3 +193,19 @@ Toute valeur gardée dans `Steady` doit être oubliée par `Steady::observe` qua
 
 - Objectifs : l'instantané n'envoie `objectives` que si les emplacements, leurs compteurs ou le mode ont changé ; les écrans Objectifs et Robots ne redemandent plus rien à chaque image (changement, sinon une fois par seconde de jeu).
 - `CardList` : une carte coûte surtout à son entrée dans l'arbre (mise en forme du texte). La liste est donc ouverte avant d'être remplie, et après la première carte d'une image les suivantes ne sont construites que tant que 4 ms ne sont pas dépensées.
+
+**R.07 : pics d'image à l'ouverture** (abri de référence, Godot 4.8 sans affichage, pont en release, machine de développement à charge faible, processus neuf, ouverture répétée 8 fois, 3 processus). « Clic » est la durée de l'image de l'ouverture : l'appel puis la mise en page et le dessin ; « ensuite » est la plus longue des 14 images suivantes (attente d'image sans affichage comprise, environ 7 ms au repos). « Objets pour ce résident » est mesurée avec les quelque 180 tenues de l'abri comptées comme rangées.
+
+| Écran | Clic avant | Clic après | Ensuite avant | Ensuite après |
+|---|---|---|---|---|
+| « Qui prend ? » | 12 à 16 ms | 7 ms | 12 ms | 11 ms |
+| Inventaire | 9 à 14 ms | 6 à 9 ms | 7 ms | 7 ms |
+| Objets pour ce résident | environ 730 ms | 7 ms | 7 ms | 11 ms |
+
+Les 24 à 38 ms relevées en R.02 pour « Qui prend ? » n'ont pas été retrouvées sur cette machine au repos avant tout changement. Ce qui a changé :
+
+1. l'image qui ouvre l'inventaire ou un choix d'équipement ne construit aucune carte (`CardList.hold`) : elles suivent, 4 ms par image (l'écran apparaît en fondu, la différence ne se voit pas) ;
+2. « objets pour ce résident » construisait une carte et posait une requête `equip_preview` pour chaque objet rangé, en une seule image : elle passe par `CardList` (50 cartes, quelques-unes par image) ;
+3. les textes à la ligne d'une carte partent d'une largeur minimale (`ItemFormat.WRAP_WIDTH`) : à largeur nulle, ils étaient d'abord découpés lettre par lettre (environ un tiers du coût d'une carte).
+
+Pas de réserve de cartes ni de préchauffage : inutiles sous la cible. À vérifier sur un appareil et avec affichage (le rendu n'est pas compté ici).

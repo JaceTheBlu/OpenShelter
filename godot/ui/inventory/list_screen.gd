@@ -14,6 +14,8 @@ const GROW_MARGIN: float = 300.0
 ## a change of what it watches.
 const SLOW_PERIOD_MS: int = 1000
 
+## `true` for a long list: the frame that opens the screen builds no card (R.07).
+var _spread: bool = false
 var _game: Main
 var _screens: ScreenManager
 ## Game time of the last refresh asked by the opening or by changes.
@@ -67,6 +69,7 @@ func _fit_height() -> void:
 
 ## Every text of the screen, one per line (for the tests).
 func shown_text() -> String:
+	_list.flush()
 	var lines: PackedStringArray = []
 	for node: Node in find_children("*", "Label", true, false):
 		var label: Label = node
@@ -98,6 +101,8 @@ func _open(game: Main, screens: ScreenManager) -> void:
 	# Open first: a card costs when it enters the tree, and the time budget of `CardList`
 	# must see that cost.
 	screens.open(self)
+	if _spread:
+		_list.hold()
 	_update()
 
 

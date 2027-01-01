@@ -5,7 +5,8 @@ extends VBoxContainer
 ## ones when the player reaches the end of the list, so a long list costs no more than a short
 ## one to open (docs/PERFORMANCE.md § 6). No more than `BATCH` cards are built in one frame, and
 ## past the first one only while `FRAME_USEC` is not spent: the others follow in the next frames,
-## so no frame is long.
+## so no frame is long. The frame that opens a screen builds no card at all (`hold`): it already
+## pays for the panel, the queries and the layout (R.07).
 
 ## Cards built at once, and added by each `grow`.
 const PAGE: int = 50
@@ -70,6 +71,13 @@ func grow() -> bool:
 	_limit += PAGE
 	_sync()
 	return true
+
+
+## Builds no card until the next frame.
+func hold() -> void:
+	_frame = Engine.get_process_frames()
+	_budget = 0
+	_spent = 0
 
 
 ## Builds every card of the page at once (for the tests).

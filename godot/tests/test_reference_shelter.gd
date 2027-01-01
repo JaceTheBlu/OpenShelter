@@ -64,6 +64,30 @@ func test_who_takes_this_item_lists_the_twenty_best() -> void:
 		assert_true(_gain(item, all[index]) <= last)
 
 
+## R.07: the frame that opens a screen builds no card, and a long list of items of a resident
+## is built a few cards at a time.
+func test_the_frame_that_opens_a_screen_builds_no_card() -> void:
+	# Every outfit of the shelter is taken as stored: the longest list of items of a slot.
+	var outfits: int = 0
+	for entry: Dictionary in _main.store.items.values():
+		var def: Dictionary = _main.content.equipment.item(str(entry.get("def", "")))
+		if def.get("kind", "") == "outfit":
+			entry["equipped_by"] = null
+			outfits += 1
+	assert_gt(outfits, CardList.PAGE)
+	var dialog: EquipDialog = EquipDialog.new()
+	var resident: int = _main.store.residents.keys()[0]
+	dialog.show_for_resident(_main, _main.screens(), resident, "outfit")
+	var list: CardList = dialog.card_list()
+	assert_eq(list.built_count(), 0)
+	await wait_process_frames(2)
+	assert_gt(list.built_count(), 0)
+	assert_true(list.built_count() <= CardList.BATCH * 2, str(list.built_count()))
+	list.flush()
+	assert_eq(list.built_count(), CardList.PAGE)
+	assert_eq(list.shown_keys().size(), CardList.PAGE)
+
+
 ## Points of aptitude that `resident` gains with `item`, asked one resident at a time.
 func _gain(item: int, resident: int) -> int:
 	var after: Dictionary = _main.ask("equip_preview", {"resident": resident, "item": item})

@@ -20,6 +20,7 @@ var _stacks: Dictionary = {}
 
 func _init() -> void:
 	super()
+	_spread = true
 	_title.text = "ui.inventory.title"
 	_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
 	var row: HBoxContainer = HBoxContainer.new()

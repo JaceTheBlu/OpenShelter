@@ -5,6 +5,9 @@ extends RefCounted
 ## definitions, the snapshots and the queries of the core.
 
 const ICON_SIZE: Vector2 = Vector2(48, 48)
+## Width that a wrapped label of a card starts with: without one, its text is first wrapped
+## letter by letter when the card enters the tree, which costs (R.07).
+const WRAP_WIDTH: float = 240.0
 
 
 ## Effect of the item type `def`: its damage, its aptitude bonuses, or the bonus of an animal
@@ -103,6 +106,7 @@ static func card(icon: Control, lines: Array, buttons: Array) -> PanelContainer:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 2)
 	for line: Control in lines:
+		line.custom_minimum_size.x = maxf(line.custom_minimum_size.x, WRAP_WIDTH)
 		column.add_child(line)
 	row.add_child(column)
 	for button: Button in buttons:

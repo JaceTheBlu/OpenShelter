@@ -15,6 +15,8 @@ var _item: int = -1
 var _show_all: bool = false
 ## Per resident who can take the item: `{"after", "gain"}`.
 var _candidates: Dictionary = {}
+## Number of times the items have been read: their cards are built again then.
+var _reading: int = 0
 var _more: HBoxContainer = HBoxContainer.new()
 var _count: Label = ItemFormat.text_label("", UiStyle.MUTED)
 var _all: Button = UiStyle.button("ui.equip.see_all")
@@ -22,6 +24,7 @@ var _all: Button = UiStyle.button("ui.equip.see_all")
 
 func _init() -> void:
 	super()
+	_spread = true
 	_more.add_theme_constant_override("separation", 12)
 	_more.add_child(_count)
 	_all.pressed.connect(see_all)
@@ -65,35 +68,46 @@ func listed_residents() -> Array[int]:
 
 func _refresh() -> void:
 	if _item < 0:
-		ItemFormat.clear(_list)
 		_show_items()
 	else:
 		_show_residents()
 
 
+## The stored items of the slot, a page of cards at a time: a full inventory is long (R.07).
 func _show_items() -> void:
 	var name: String = ItemFormat.resident_name(_game.store, _resident)
 	_title.text = tr("ui.equip.items_for_" + _slot) % name
+	_reading += 1
+	var keys: Array = []
 	var ids: Array = _game.store.items.keys()
 	ids.sort()
 	for id: int in ids:
 		var entry: Dictionary = _game.store.items[id]
-		var def: Dictionary = _game.content.equipment.item(str(entry.get("def", "")))
-		if entry.get("equipped_by") != null or def.get("kind", "") != _slot:
-			continue
-		var lines: Array = [
-			ItemFormat.name_label(_game.content, def),
-			ItemFormat.text_label(ItemFormat.effect(_game.content, def, entry.get("bonus"))),
-		]
-		var after: Variant = _game.ask("equip_preview", {"resident": _resident, "item": id})
-		if after is Dictionary:
-			var resident: Dictionary = _game.store.residents.get(_resident, {})
-			var values: Dictionary = after
-			_add_comparison(lines, resident, values)
-		var icon: TextureRect = ItemFormat.icon_rect(_game.content, def)
-		_list.add_child(ItemFormat.card(icon, lines, [_equip_button(_resident, id)]))
-	if _list.get_child_count() == 0:
+		if entry.get("equipped_by") == null and _item_def(id).get("kind", "") == _slot:
+			keys.append(id)
+	_list.show_cards(keys, _item_signature, _item_card)
+	if keys.is_empty():
 		_list.add_child(ItemFormat.text_label(tr("ui.equip.no_item"), UiStyle.MUTED))
+
+
+func _item_signature(id: int) -> String:
+	return "%d %d" % [id, _reading]
+
+
+func _item_card(id: int) -> PanelContainer:
+	var entry: Dictionary = _game.store.items.get(id, {})
+	var def: Dictionary = _item_def(id)
+	var lines: Array = [
+		ItemFormat.name_label(_game.content, def),
+		ItemFormat.text_label(ItemFormat.effect(_game.content, def, entry.get("bonus"))),
+	]
+	var after: Variant = _game.ask("equip_preview", {"resident": _resident, "item": id})
+	if after is Dictionary:
+		var resident: Dictionary = _game.store.residents.get(_resident, {})
+		var values: Dictionary = after
+		_add_comparison(lines, resident, values)
+	var icon: TextureRect = ItemFormat.icon_rect(_game.content, def)
+	return ItemFormat.card(icon, lines, [_equip_button(_resident, id)])
 
 
 func _show_residents() -> void:
