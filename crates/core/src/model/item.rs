@@ -15,7 +15,6 @@ pub struct Item {
     pub(crate) id: ItemId,
     pub(crate) def: ContentId,
     /// Value of a pet, drawn when it was received (GAME_RULES § 12.1).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) bonus: Option<Bp>,
 }
 

@@ -221,6 +221,7 @@ fn migrated_version_1_save_only_gains_default_fields() {
     let state = new["state"].as_object_mut().unwrap();
     assert_eq!(state.remove("fallen"), Some(serde_json::json!({})));
     assert_eq!(state.remove("courtships"), Some(serde_json::json!({})));
+    remove_phase_five_fields(state);
     remove_phase_four_fields(state);
     remove_phase_three_fields(state);
     for resident in state["residents"].as_object_mut().unwrap().values_mut() {
@@ -240,6 +241,57 @@ fn migrated_version_1_save_only_gains_default_fields() {
     // Nothing else changed: every value of the phase 1 game is the same.
     assert_eq!(new["state"], old["state"]);
     assert_eq!(new["rng"], old["rng"]);
+}
+
+/// Removes the fields of version 5 from `state`, each holding its default value.
+fn remove_phase_five_fields(state: &mut serde_json::Map<String, serde_json::Value>) {
+    for field in ["robots", "crates", "stats"] {
+        assert_eq!(state.remove(field), Some(serde_json::json!({})), "{field}");
+    }
+    for field in [
+        "objectives",
+        "achievements",
+        "season_gifts",
+        "active_seasons",
+    ] {
+        assert_eq!(state.remove(field), Some(serde_json::json!([])), "{field}");
+    }
+    for field in ["mode", "visitor", "calendar"] {
+        assert_eq!(
+            state.remove(field),
+            Some(serde_json::Value::Null),
+            "{field}"
+        );
+    }
+    let ready_at = state.remove("objective_reroll_ready_at");
+    assert_eq!(ready_at, Some(serde_json::json!(0)));
+    if let Some(items) = state.get_mut("items").and_then(|i| i.as_object_mut()) {
+        for item in items.values_mut() {
+            let bonus = item.as_object_mut().unwrap().remove("bonus");
+            assert_eq!(bonus, Some(serde_json::Value::Null));
+        }
+    }
+    for resident in state["residents"].as_object_mut().unwrap().values_mut() {
+        remove_pet_fields(resident);
+    }
+    if let Some(fallen) = state.get_mut("fallen").and_then(|f| f.as_object_mut()) {
+        for one in fallen.values_mut() {
+            remove_pet_fields(&mut one["resident"]);
+        }
+    }
+}
+
+/// Removes the empty pet slot of a resident, and the pet bonus of its pregnancy.
+fn remove_pet_fields(resident: &mut serde_json::Value) {
+    let resident = resident.as_object_mut().unwrap();
+    assert_eq!(resident.remove("pet"), Some(serde_json::Value::Null));
+    if let Some(pregnancy) = resident
+        .get_mut("pregnancy")
+        .and_then(|p| p.as_object_mut())
+    {
+        let bonus = pregnancy.remove("father_pet_bonus");
+        assert_eq!(bonus, Some(serde_json::json!(0)));
+    }
 }
 
 /// Removes the fields of version 4 from `state`, each holding its default value.
@@ -325,6 +377,7 @@ fn save_of_version_2_loads_and_only_gains_default_fields() {
     let mut written: serde_json::Value =
         serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
     let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
+    remove_phase_five_fields(written["state"].as_object_mut().unwrap());
     remove_phase_four_fields(written["state"].as_object_mut().unwrap());
     remove_phase_three_fields(written["state"].as_object_mut().unwrap());
     written["save_version"] = 2.into();
@@ -369,6 +422,7 @@ fn save_of_version_3_loads_and_only_gains_default_fields() {
     let mut written: serde_json::Value =
         serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
     let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
+    remove_phase_five_fields(written["state"].as_object_mut().unwrap());
     remove_phase_four_fields(written["state"].as_object_mut().unwrap());
     written["save_version"] = 3.into();
     assert_eq!(written, stored);
@@ -386,17 +440,19 @@ fn save_of_version_4_without_a_field_of_phase_4_is_refused() {
 }
 
 #[test]
-fn save_of_version_4_loads_goes_on_and_is_written_back_unchanged() {
+fn save_of_version_4_loads_goes_on_and_only_gains_default_fields() {
     // At 94 s: resident 3 exploring, 4 recalled, 5 fighting the two dogs of `test:first`
     // (aiming at the second), 6 waiting at the first dialogue of `test:errand`.
     let text = fixture_save("v4_test_minimal.json");
     let save = save::from_json(&text).unwrap();
-    assert_eq!(save.save_version, 4);
+    assert_eq!(save.save_version, SAVE_VERSION);
     let registry = fixture_registry("test_minimal");
     let mut sim = Simulation::from_save(registry, save).unwrap();
-    let written: serde_json::Value =
+    let mut written: serde_json::Value =
         serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
     let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
+    remove_phase_five_fields(written["state"].as_object_mut().unwrap());
+    written["save_version"] = 4.into();
     assert_eq!(written, stored);
     let state = sim.state();
     assert_eq!(state.expeditions().count(), 2);
@@ -413,4 +469,48 @@ fn save_of_version_4_loads_goes_on_and_is_written_back_unchanged() {
     assert_eq!(state.away_count(), 4);
     sim.advance(Ms::from_seconds(600));
     assert_eq!(sim.state().quest_teams().count(), 0);
+}
+
+#[test]
+fn save_of_version_5_without_a_field_of_phase_5_is_refused() {
+    let text = fixture_save("v5_test_minimal.json");
+    for field in [
+        "robots",
+        "crates",
+        "stats",
+        "objectives",
+        "objective_reroll_ready_at",
+        "achievements",
+        "season_gifts",
+        "active_seasons",
+    ] {
+        let mut value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        value["state"].as_object_mut().unwrap().remove(field);
+        let error = save::from_json(&value.to_string()).unwrap_err();
+        assert_eq!(error.code(), "invalid_save", "{field}");
+    }
+}
+
+#[test]
+fn save_of_version_5_loads_goes_on_and_is_written_back_unchanged() {
+    // At 94 s, in December: a robot on floor 0, another exploring, three crates, two
+    // objectives under way, a visitor in the generator and the winter season.
+    let text = fixture_save("v5_test_minimal.json");
+    let save = save::from_json(&text).unwrap();
+    assert_eq!(save.save_version, 5);
+    let registry = fixture_registry("test_minimal");
+    let mut sim = Simulation::from_save(registry, save).unwrap();
+    let written: serde_json::Value =
+        serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
+    let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(written, stored);
+    let state = sim.state();
+    assert_eq!(state.robots().count(), 2);
+    assert_eq!(state.crate_count(&id("test:box")), 2);
+    assert_eq!(state.objectives().len(), 2);
+    assert_eq!(state.visitor().map(|v| v.room()), Some(RoomId(9)));
+    assert!(state.active_seasons().contains(&id("test:winter")));
+    assert_eq!(state.calendar().map(|date| date.year), Some(2027));
+    sim.advance(Ms::from_seconds(6));
+    assert_eq!(sim.state().visitor(), None);
 }

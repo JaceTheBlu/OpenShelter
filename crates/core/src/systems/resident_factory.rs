@@ -236,7 +236,7 @@ mod tests {
     /// phase 1 (before rarities and every other field of phase 2).
     const PHASE_ONE_HASH: u64 = 0x572d_973e_a9e6_7476;
 
-    /// The text of the state without the fields that `save_version` 2 and 3 added, all at
+    /// The text of the state without the fields that `save_version` 2 and later added, all at
     /// their default: the text that phase 1 hashed.
     fn phase_one_text(state: &GameState) -> String {
         let text = serde_json::to_string(state).unwrap();
@@ -265,6 +265,22 @@ mod tests {
         for (field, count) in [
             (r#","away":null"#, 6),
             (r#","expeditions":{},"quests_done":{},"quest_teams":{}"#, 1),
+        ] {
+            assert_eq!(text.matches(field).count(), count, "{text}");
+            text = text.replace(field, "");
+        }
+        // Version 5: no pet, and nothing of phase 5 in the state.
+        for (field, count) in [
+            (r#","pet":null"#, 6),
+            (r#","robots":{},"crates":{},"stats":{},"objectives":[]"#, 1),
+            (
+                r#","objective_reroll_ready_at":0,"achievements":[],"mode":null"#,
+                1,
+            ),
+            (
+                r#","visitor":null,"calendar":null,"season_gifts":[],"active_seasons":[]"#,
+                1,
+            ),
         ] {
             assert_eq!(text.matches(field).count(), count, "{text}");
             text = text.replace(field, "");

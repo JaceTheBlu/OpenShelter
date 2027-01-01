@@ -7,6 +7,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Phase 5
+- Sauvegarde en `save_version` 5 : migration 4 → 5 (mode par défaut, compteurs à 0), fixture v5 (T5.15).
 - Pack `base` : 13 animaux, robot de service, deux caisses, 29 objectifs et succès, modes Normal et Survie, trois saisons, thème Lanternes, porte du sas (T5.14).
 - Prévision des notifications (`notification_forecast`) : ce qui arrivera si rien ne change, par délai, sans effet sur la partie (T5.13).
 - Calendrier (commande `set_calendar_date`, le core n'a pas d'horloge) et saisons : début, fin, cadeau une fois par occurrence, thèmes, objectifs de saison (T5.12).

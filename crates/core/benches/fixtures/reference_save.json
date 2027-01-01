@@ -9,7 +9,7 @@
     "seed": 2027,
     "word_pos": 262652
   },
-  "save_version": 4,
+  "save_version": 5,
   "state": {
     "achievements": [
       "base:ach_builder",
@@ -19,7 +19,9 @@
       "base:ach_veteran",
       "base:ach_wanderer"
     ],
+    "active_seasons": [],
     "announced_population": 345,
+    "calendar": null,
     "courtships": {},
     "crafts": {
       "301": {
@@ -12106,1569 +12108,1961 @@
     },
     "items": {
       "336": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 336
       },
       "337": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 337
       },
       "338": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 338
       },
       "339": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 339
       },
       "340": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 340
       },
       "341": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 341
       },
       "342": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 342
       },
       "343": {
+        "bonus": null,
         "def": "base:apron",
         "id": 343
       },
       "344": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 344
       },
       "345": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 345
       },
       "346": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 346
       },
       "347": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 347
       },
       "348": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 348
       },
       "349": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 349
       },
       "350": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 350
       },
       "351": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 351
       },
       "352": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 352
       },
       "353": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 353
       },
       "354": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 354
       },
       "355": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 355
       },
       "542": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 542
       },
       "543": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 543
       },
       "544": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 544
       },
       "545": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 545
       },
       "546": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 546
       },
       "547": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 547
       },
       "548": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 548
       },
       "549": {
+        "bonus": null,
         "def": "base:apron",
         "id": 549
       },
       "550": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 550
       },
       "551": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 551
       },
       "552": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 552
       },
       "553": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 553
       },
       "554": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 554
       },
       "555": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 555
       },
       "556": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 556
       },
       "557": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 557
       },
       "558": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 558
       },
       "559": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 559
       },
       "560": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 560
       },
       "561": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 561
       },
       "562": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 562
       },
       "563": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 563
       },
       "565": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 565
       },
       "566": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 566
       },
       "567": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 567
       },
       "568": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 568
       },
       "570": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 570
       },
       "571": {
+        "bonus": null,
         "def": "base:apron",
         "id": 571
       },
       "572": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 572
       },
       "573": {
+        "bonus": null,
         "def": "base:apron",
         "id": 573
       },
       "574": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 574
       },
       "575": {
+        "bonus": null,
         "def": "base:apron",
         "id": 575
       },
       "577": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 577
       },
       "578": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 578
       },
       "579": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 579
       },
       "580": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 580
       },
       "581": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 581
       },
       "582": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 582
       },
       "583": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 583
       },
       "584": {
+        "bonus": null,
         "def": "base:apron",
         "id": 584
       },
       "585": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 585
       },
       "586": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 586
       },
       "587": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 587
       },
       "588": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 588
       },
       "589": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 589
       },
       "590": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 590
       },
       "591": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 591
       },
       "592": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 592
       },
       "593": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 593
       },
       "594": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 594
       },
       "595": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 595
       },
       "596": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 596
       },
       "597": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 597
       },
       "598": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 598
       },
       "599": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 599
       },
       "600": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 600
       },
       "601": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 601
       },
       "602": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 602
       },
       "603": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 603
       },
       "604": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 604
       },
       "605": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 605
       },
       "606": {
+        "bonus": null,
         "def": "base:apron",
         "id": 606
       },
       "607": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 607
       },
       "608": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 608
       },
       "609": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 609
       },
       "610": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 610
       },
       "611": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 611
       },
       "612": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 612
       },
       "613": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 613
       },
       "614": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 614
       },
       "615": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 615
       },
       "616": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 616
       },
       "617": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 617
       },
       "618": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 618
       },
       "619": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 619
       },
       "620": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 620
       },
       "621": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 621
       },
       "622": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 622
       },
       "623": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 623
       },
       "624": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 624
       },
       "625": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 625
       },
       "626": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 626
       },
       "627": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 627
       },
       "628": {
+        "bonus": null,
         "def": "base:apron",
         "id": 628
       },
       "629": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 629
       },
       "630": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 630
       },
       "631": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 631
       },
       "632": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 632
       },
       "633": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 633
       },
       "634": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 634
       },
       "635": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 635
       },
       "636": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 636
       },
       "637": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 637
       },
       "638": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 638
       },
       "639": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 639
       },
       "640": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 640
       },
       "641": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 641
       },
       "642": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 642
       },
       "643": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 643
       },
       "644": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 644
       },
       "645": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 645
       },
       "646": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 646
       },
       "647": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 647
       },
       "648": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 648
       },
       "649": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 649
       },
       "650": {
+        "bonus": null,
         "def": "base:apron",
         "id": 650
       },
       "651": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 651
       },
       "652": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 652
       },
       "653": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 653
       },
       "654": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 654
       },
       "655": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 655
       },
       "656": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 656
       },
       "657": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 657
       },
       "658": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 658
       },
       "659": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 659
       },
       "660": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 660
       },
       "661": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 661
       },
       "662": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 662
       },
       "663": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 663
       },
       "664": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 664
       },
       "665": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 665
       },
       "666": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 666
       },
       "667": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 667
       },
       "668": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 668
       },
       "669": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 669
       },
       "670": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 670
       },
       "671": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 671
       },
       "672": {
+        "bonus": null,
         "def": "base:apron",
         "id": 672
       },
       "673": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 673
       },
       "674": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 674
       },
       "675": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 675
       },
       "676": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 676
       },
       "677": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 677
       },
       "678": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 678
       },
       "679": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 679
       },
       "680": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 680
       },
       "681": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 681
       },
       "682": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 682
       },
       "683": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 683
       },
       "684": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 684
       },
       "685": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 685
       },
       "686": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 686
       },
       "687": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 687
       },
       "688": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 688
       },
       "689": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 689
       },
       "690": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 690
       },
       "691": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 691
       },
       "692": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 692
       },
       "693": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 693
       },
       "694": {
+        "bonus": null,
         "def": "base:apron",
         "id": 694
       },
       "695": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 695
       },
       "696": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 696
       },
       "697": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 697
       },
       "698": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 698
       },
       "699": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 699
       },
       "700": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 700
       },
       "701": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 701
       },
       "702": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 702
       },
       "703": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 703
       },
       "704": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 704
       },
       "705": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 705
       },
       "706": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 706
       },
       "707": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 707
       },
       "708": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 708
       },
       "709": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 709
       },
       "710": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 710
       },
       "711": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 711
       },
       "712": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 712
       },
       "713": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 713
       },
       "714": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 714
       },
       "715": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 715
       },
       "716": {
+        "bonus": null,
         "def": "base:apron",
         "id": 716
       },
       "717": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 717
       },
       "718": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 718
       },
       "719": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 719
       },
       "720": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 720
       },
       "721": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 721
       },
       "722": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 722
       },
       "723": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 723
       },
       "724": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 724
       },
       "725": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 725
       },
       "726": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 726
       },
       "727": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 727
       },
       "728": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 728
       },
       "729": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 729
       },
       "730": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 730
       },
       "731": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 731
       },
       "732": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 732
       },
       "733": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 733
       },
       "734": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 734
       },
       "735": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 735
       },
       "736": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 736
       },
       "737": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 737
       },
       "738": {
+        "bonus": null,
         "def": "base:apron",
         "id": 738
       },
       "739": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 739
       },
       "740": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 740
       },
       "741": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 741
       },
       "742": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 742
       },
       "743": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 743
       },
       "744": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 744
       },
       "745": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 745
       },
       "746": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 746
       },
       "747": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 747
       },
       "748": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 748
       },
       "749": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 749
       },
       "750": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 750
       },
       "751": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 751
       },
       "752": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 752
       },
       "753": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 753
       },
       "754": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 754
       },
       "755": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 755
       },
       "756": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 756
       },
       "757": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 757
       },
       "758": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 758
       },
       "759": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 759
       },
       "760": {
+        "bonus": null,
         "def": "base:apron",
         "id": 760
       },
       "761": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 761
       },
       "762": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 762
       },
       "763": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 763
       },
       "764": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 764
       },
       "765": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 765
       },
       "766": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 766
       },
       "767": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 767
       },
       "768": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 768
       },
       "769": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 769
       },
       "770": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 770
       },
       "771": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 771
       },
       "772": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 772
       },
       "773": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 773
       },
       "774": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 774
       },
       "775": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 775
       },
       "776": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 776
       },
       "777": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 777
       },
       "778": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 778
       },
       "779": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 779
       },
       "780": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 780
       },
       "781": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 781
       },
       "782": {
+        "bonus": null,
         "def": "base:apron",
         "id": 782
       },
       "783": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 783
       },
       "784": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 784
       },
       "785": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 785
       },
       "786": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 786
       },
       "787": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 787
       },
       "788": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 788
       },
       "789": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 789
       },
       "790": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 790
       },
       "791": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 791
       },
       "792": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 792
       },
       "793": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 793
       },
       "794": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 794
       },
       "795": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 795
       },
       "796": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 796
       },
       "797": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 797
       },
       "798": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 798
       },
       "799": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 799
       },
       "800": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 800
       },
       "801": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 801
       },
       "802": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 802
       },
       "803": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 803
       },
       "804": {
+        "bonus": null,
         "def": "base:apron",
         "id": 804
       },
       "805": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 805
       },
       "806": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 806
       },
       "807": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 807
       },
       "808": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 808
       },
       "809": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 809
       },
       "810": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 810
       },
       "811": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 811
       },
       "812": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 812
       },
       "813": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 813
       },
       "814": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 814
       },
       "815": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 815
       },
       "816": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 816
       },
       "817": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 817
       },
       "818": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 818
       },
       "819": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 819
       },
       "820": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 820
       },
       "821": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 821
       },
       "822": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 822
       },
       "823": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 823
       },
       "824": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 824
       },
       "825": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 825
       },
       "826": {
+        "bonus": null,
         "def": "base:apron",
         "id": 826
       },
       "827": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 827
       },
       "828": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 828
       },
       "829": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 829
       },
       "830": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 830
       },
       "831": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 831
       },
       "832": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 832
       },
       "833": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 833
       },
       "834": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 834
       },
       "835": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 835
       },
       "836": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 836
       },
       "837": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 837
       },
       "838": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 838
       },
       "839": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 839
       },
       "840": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 840
       },
       "841": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 841
       },
       "842": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 842
       },
       "843": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 843
       },
       "844": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 844
       },
       "845": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 845
       },
       "846": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 846
       },
       "847": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 847
       },
       "848": {
+        "bonus": null,
         "def": "base:apron",
         "id": 848
       },
       "849": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 849
       },
       "850": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 850
       },
       "851": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 851
       },
       "852": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 852
       },
       "853": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 853
       },
       "854": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 854
       },
       "855": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 855
       },
       "856": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 856
       },
       "857": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 857
       },
       "858": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 858
       },
       "859": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 859
       },
       "860": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 860
       },
       "861": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 861
       },
       "862": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 862
       },
       "863": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 863
       },
       "864": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 864
       },
       "865": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 865
       },
       "866": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 866
       },
       "867": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 867
       },
       "868": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 868
       },
       "869": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 869
       },
       "870": {
+        "bonus": null,
         "def": "base:apron",
         "id": 870
       },
       "871": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 871
       },
       "872": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 872
       },
       "873": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 873
       },
       "874": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 874
       },
       "875": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 875
       },
       "876": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 876
       },
       "877": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 877
       },
       "878": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 878
       },
       "879": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 879
       },
       "880": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 880
       },
       "881": {
+        "bonus": null,
         "def": "base:ember_rifle",
         "id": 881
       },
       "882": {
+        "bonus": null,
         "def": "base:gambler_vest",
         "id": 882
       },
       "883": {
+        "bonus": null,
         "def": "base:iron_verdict",
         "id": 883
       },
       "884": {
+        "bonus": null,
         "def": "base:scholar_robe",
         "id": 884
       },
       "885": {
+        "bonus": null,
         "def": "base:wrench",
         "id": 885
       },
       "886": {
+        "bonus": null,
         "def": "base:work_overalls",
         "id": 886
       },
       "887": {
+        "bonus": null,
         "def": "base:crowbar",
         "id": 887
       },
       "888": {
+        "bonus": null,
         "def": "base:lab_coat",
         "id": 888
       },
       "889": {
+        "bonus": null,
         "def": "base:slingshot",
         "id": 889
       },
       "890": {
+        "bonus": null,
         "def": "base:hiking_gear",
         "id": 890
       },
       "891": {
+        "bonus": null,
         "def": "base:nail_gun",
         "id": 891
       },
       "892": {
+        "bonus": null,
         "def": "base:apron",
         "id": 892
       },
       "893": {
+        "bonus": null,
         "def": "base:hunting_bow",
         "id": 893
       },
       "894": {
+        "bonus": null,
         "def": "base:padded_jacket",
         "id": 894
       },
       "895": {
+        "bonus": null,
         "def": "base:revolver",
         "id": 895
       },
       "896": {
+        "bonus": null,
         "def": "base:formal_suit",
         "id": 896
       },
       "897": {
+        "bonus": null,
         "def": "base:carbine",
         "id": 897
       },
       "898": {
+        "bonus": null,
         "def": "base:athletic_wear",
         "id": 898
       },
       "899": {
+        "bonus": null,
         "def": "base:shotgun",
         "id": 899
       },
       "900": {
+        "bonus": null,
         "def": "base:scout_cloak",
         "id": 900
       },
       "901": {
+        "bonus": null,
         "def": "base:storm_lance",
         "id": 901
       },
       "902": {
+        "bonus": null,
         "def": "base:pioneer_coat",
         "id": 902
       },
       "909": {
+        "bonus": null,
         "def": "base:copper_wire",
         "id": 909
       },
       "910": {
+        "bonus": null,
         "def": "base:screws",
         "id": 910
       },
       "911": {
+        "bonus": null,
         "def": "base:spring",
         "id": 911
       },
       "912": {
+        "bonus": null,
         "def": "base:gear",
         "id": 912
       },
       "913": {
+        "bonus": null,
         "def": "base:copper_wire",
         "id": 913
       },
       "914": {
+        "bonus": null,
         "def": "base:screws",
         "id": 914
       },
       "915": {
+        "bonus": null,
         "def": "base:spring",
         "id": 915
       },
       "916": {
+        "bonus": null,
         "def": "base:gear",
         "id": 916
       },
       "917": {
+        "bonus": null,
         "def": "base:copper_wire",
         "id": 917
       },
       "918": {
+        "bonus": null,
         "def": "base:screws",
         "id": 918
       },
       "919": {
+        "bonus": null,
         "def": "base:spring",
         "id": 919
       },
       "920": {
+        "bonus": null,
         "def": "base:gear",
         "id": 920
       }
     },
     "known_plans": [],
     "max_population_reached": 345,
+    "mode": null,
     "next_id": 921,
+    "objective_reroll_ready_at": 0,
     "objectives": [
       {
         "completed": false,
@@ -13861,6 +14255,7 @@
         "morale": 82,
         "outfit": 351,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 735460,
         "rarity": null,
@@ -13892,6 +14287,7 @@
         "morale": 62,
         "outfit": 720,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -13923,6 +14319,7 @@
         "morale": 62,
         "outfit": 722,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -13954,6 +14351,7 @@
         "morale": 82,
         "outfit": 724,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -13985,6 +14383,7 @@
         "morale": 62,
         "outfit": 726,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14016,6 +14415,7 @@
         "morale": 82,
         "outfit": 728,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14047,6 +14447,7 @@
         "morale": 62,
         "outfit": 730,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14078,6 +14479,7 @@
         "morale": 82,
         "outfit": 732,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14109,6 +14511,7 @@
         "morale": 62,
         "outfit": 734,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14140,6 +14543,7 @@
         "morale": 62,
         "outfit": 736,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14171,6 +14575,7 @@
         "morale": 62,
         "outfit": 738,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14202,6 +14607,7 @@
         "morale": 82,
         "outfit": 353,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 524660,
         "rarity": null,
@@ -14233,6 +14639,7 @@
         "morale": 82,
         "outfit": 740,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14264,6 +14671,7 @@
         "morale": 62,
         "outfit": 742,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14295,6 +14703,7 @@
         "morale": 62,
         "outfit": 744,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14326,6 +14735,7 @@
         "morale": 82,
         "outfit": 746,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14357,6 +14767,7 @@
         "morale": 62,
         "outfit": 748,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14388,6 +14799,7 @@
         "morale": 62,
         "outfit": 750,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14419,6 +14831,7 @@
         "morale": 62,
         "outfit": 752,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14450,6 +14863,7 @@
         "morale": 82,
         "outfit": 754,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14481,6 +14895,7 @@
         "morale": 62,
         "outfit": 756,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14512,6 +14927,7 @@
         "morale": 62,
         "outfit": 758,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14543,6 +14959,7 @@
         "morale": 82,
         "outfit": 355,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 715460,
         "rarity": null,
@@ -14574,6 +14991,7 @@
         "morale": 62,
         "outfit": 760,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14605,6 +15023,7 @@
         "morale": 82,
         "outfit": 762,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14636,6 +15055,7 @@
         "morale": 82,
         "outfit": 764,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14667,6 +15087,7 @@
         "morale": 62,
         "outfit": 766,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14698,6 +15119,7 @@
         "morale": 62,
         "outfit": 768,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14729,6 +15151,7 @@
         "morale": 82,
         "outfit": 770,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14760,6 +15183,7 @@
         "morale": 62,
         "outfit": 772,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14791,6 +15215,7 @@
         "morale": 82,
         "outfit": 774,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14822,6 +15247,7 @@
         "morale": 62,
         "outfit": 776,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14853,6 +15279,7 @@
         "morale": 62,
         "outfit": 778,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14884,6 +15311,7 @@
         "morale": 82,
         "outfit": 543,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14915,6 +15343,7 @@
         "morale": 82,
         "outfit": 780,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14946,6 +15375,7 @@
         "morale": 82,
         "outfit": 782,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -14977,6 +15407,7 @@
         "morale": 62,
         "outfit": 784,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15008,6 +15439,7 @@
         "morale": 62,
         "outfit": 786,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15039,6 +15471,7 @@
         "morale": 62,
         "outfit": 788,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15070,6 +15503,7 @@
         "morale": 62,
         "outfit": 790,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15101,6 +15535,7 @@
         "morale": 62,
         "outfit": 792,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15132,6 +15567,7 @@
         "morale": 62,
         "outfit": 794,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15163,6 +15599,7 @@
         "morale": 62,
         "outfit": 796,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15194,6 +15631,7 @@
         "morale": 82,
         "outfit": 798,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15225,6 +15663,7 @@
         "morale": 82,
         "outfit": 545,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15256,6 +15695,7 @@
         "morale": 62,
         "outfit": 800,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15290,6 +15730,7 @@
         "morale": 92,
         "outfit": 802,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15324,6 +15765,7 @@
         "morale": 72,
         "outfit": 804,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15358,6 +15800,7 @@
         "morale": 92,
         "outfit": 806,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15389,6 +15832,7 @@
         "morale": 82,
         "outfit": 808,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15423,6 +15867,7 @@
         "morale": 72,
         "outfit": 810,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15454,6 +15899,7 @@
         "morale": 82,
         "outfit": 812,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15488,6 +15934,7 @@
         "morale": 72,
         "outfit": 814,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15522,9 +15969,11 @@
         "morale": 72,
         "outfit": 816,
         "parents": null,
+        "pet": null,
         "pregnancy": {
           "due": 62400000,
           "father": 150,
+          "father_pet_bonus": 0,
           "father_rarity": null
         },
         "radiation": 0,
@@ -15560,6 +16009,7 @@
         "morale": 72,
         "outfit": 818,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15591,6 +16041,7 @@
         "morale": 82,
         "outfit": 547,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15625,6 +16076,7 @@
         "morale": 72,
         "outfit": 820,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15656,6 +16108,7 @@
         "morale": 82,
         "outfit": 822,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15687,6 +16140,7 @@
         "morale": 62,
         "outfit": 824,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15721,6 +16175,7 @@
         "morale": 72,
         "outfit": 826,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15755,6 +16210,7 @@
         "morale": 92,
         "outfit": 828,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15786,6 +16242,7 @@
         "morale": 82,
         "outfit": 830,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15820,6 +16277,7 @@
         "morale": 92,
         "outfit": 832,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15854,6 +16312,7 @@
         "morale": 72,
         "outfit": 834,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15885,6 +16344,7 @@
         "morale": 62,
         "outfit": 836,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15919,6 +16379,7 @@
         "morale": 92,
         "outfit": 838,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15950,6 +16411,7 @@
         "morale": 62,
         "outfit": 549,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -15984,6 +16446,7 @@
         "morale": 92,
         "outfit": 840,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16018,6 +16481,7 @@
         "morale": 92,
         "outfit": 842,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16052,6 +16516,7 @@
         "morale": 92,
         "outfit": 844,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16083,6 +16548,7 @@
         "morale": 82,
         "outfit": 846,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16114,6 +16580,7 @@
         "morale": 62,
         "outfit": 848,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16145,6 +16612,7 @@
         "morale": 62,
         "outfit": 850,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16176,6 +16644,7 @@
         "morale": 62,
         "outfit": 852,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16207,6 +16676,7 @@
         "morale": 62,
         "outfit": 854,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16238,6 +16708,7 @@
         "morale": 82,
         "outfit": 856,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16269,6 +16740,7 @@
         "morale": 62,
         "outfit": 858,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16300,6 +16772,7 @@
         "morale": 82,
         "outfit": 551,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16331,6 +16804,7 @@
         "morale": 62,
         "outfit": 860,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16365,6 +16839,7 @@
         "morale": 92,
         "outfit": 862,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16399,6 +16874,7 @@
         "morale": 92,
         "outfit": 864,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16433,6 +16909,7 @@
         "morale": 72,
         "outfit": 866,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16467,6 +16944,7 @@
         "morale": 72,
         "outfit": 868,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16498,6 +16976,7 @@
         "morale": 62,
         "outfit": 870,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16529,6 +17008,7 @@
         "morale": 62,
         "outfit": 872,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16563,6 +17043,7 @@
         "morale": 72,
         "outfit": 874,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16597,6 +17078,7 @@
         "morale": 72,
         "outfit": 876,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16631,6 +17113,7 @@
         "morale": 72,
         "outfit": 878,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16662,6 +17145,7 @@
         "morale": 82,
         "outfit": 553,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16693,6 +17177,7 @@
         "morale": 62,
         "outfit": 880,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16724,6 +17209,7 @@
         "morale": 82,
         "outfit": 882,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16758,6 +17244,7 @@
         "morale": 72,
         "outfit": 884,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16789,6 +17276,7 @@
         "morale": 62,
         "outfit": 555,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16820,6 +17308,7 @@
         "morale": 62,
         "outfit": 557,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16851,6 +17340,7 @@
         "morale": 82,
         "outfit": 559,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16882,6 +17372,7 @@
         "morale": 82,
         "outfit": 561,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16917,6 +17408,7 @@
         "morale": 62,
         "outfit": 563,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16952,6 +17444,7 @@
         "morale": 82,
         "outfit": 566,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -16990,6 +17483,7 @@
         "morale": 92,
         "outfit": 568,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17028,6 +17522,7 @@
         "morale": 92,
         "outfit": 571,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17063,6 +17558,7 @@
         "morale": 82,
         "outfit": 573,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17101,6 +17597,7 @@
         "morale": 92,
         "outfit": 575,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17135,6 +17632,7 @@
         "morale": 92,
         "outfit": 578,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17166,6 +17664,7 @@
         "morale": 82,
         "outfit": 337,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 637674,
         "rarity": null,
@@ -17197,6 +17696,7 @@
         "morale": 82,
         "outfit": 580,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17228,6 +17728,7 @@
         "morale": 62,
         "outfit": 582,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17259,6 +17760,7 @@
         "morale": 82,
         "outfit": 584,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17293,6 +17795,7 @@
         "morale": 92,
         "outfit": 586,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17327,6 +17830,7 @@
         "morale": 92,
         "outfit": 588,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17361,6 +17865,7 @@
         "morale": 92,
         "outfit": 590,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17392,6 +17897,7 @@
         "morale": 82,
         "outfit": 592,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17426,6 +17932,7 @@
         "morale": 92,
         "outfit": 594,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17457,6 +17964,7 @@
         "morale": 82,
         "outfit": 596,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17488,6 +17996,7 @@
         "morale": 82,
         "outfit": 598,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17519,6 +18028,7 @@
         "morale": 82,
         "outfit": 339,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 690460,
         "rarity": null,
@@ -17550,6 +18060,7 @@
         "morale": 62,
         "outfit": 600,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17584,6 +18095,7 @@
         "morale": 72,
         "outfit": 602,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17618,6 +18130,7 @@
         "morale": 72,
         "outfit": 604,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17652,6 +18165,7 @@
         "morale": 72,
         "outfit": 606,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17686,6 +18200,7 @@
         "morale": 92,
         "outfit": 608,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17720,6 +18235,7 @@
         "morale": 72,
         "outfit": 610,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17754,6 +18270,7 @@
         "morale": 72,
         "outfit": 612,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17785,6 +18302,7 @@
         "morale": 62,
         "outfit": 614,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17816,6 +18334,7 @@
         "morale": 62,
         "outfit": 616,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17850,6 +18369,7 @@
         "morale": 72,
         "outfit": 618,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -17884,6 +18404,7 @@
           33,
           34
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -17918,6 +18439,7 @@
           41,
           42
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -17952,6 +18474,7 @@
           60,
           57
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -17986,6 +18509,7 @@
           66,
           65
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18020,6 +18544,7 @@
           73,
           75
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18051,6 +18576,7 @@
         "morale": 53,
         "outfit": 896,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18085,6 +18611,7 @@
           28,
           25
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18119,6 +18646,7 @@
           51,
           49
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:rare",
@@ -18153,6 +18681,7 @@
           74,
           76
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18184,6 +18713,7 @@
         "morale": 82,
         "outfit": 341,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 505048,
         "rarity": null,
@@ -18218,6 +18748,7 @@
         "morale": 92,
         "outfit": 620,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -18252,6 +18783,7 @@
         "morale": 92,
         "outfit": 622,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -18283,6 +18815,7 @@
         "morale": 62,
         "outfit": 624,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -18314,6 +18847,7 @@
         "morale": 82,
         "outfit": 626,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -18348,6 +18882,7 @@
           141,
           142
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18386,6 +18921,7 @@
           153,
           156
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18424,6 +18960,7 @@
           161,
           159
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18462,6 +18999,7 @@
           172,
           171
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18500,6 +19038,7 @@
           177,
           178
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18538,6 +19077,7 @@
           147,
           149
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18576,6 +19116,7 @@
           162,
           160
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18614,6 +19155,7 @@
           154,
           157
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18652,6 +19194,7 @@
           174,
           173
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18690,6 +19233,7 @@
         "morale": 72,
         "outfit": 628,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -18724,6 +19268,7 @@
           143,
           145
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18762,6 +19307,7 @@
           179,
           182
         ],
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": "base:common",
@@ -18797,6 +19343,7 @@
         "morale": 82,
         "outfit": 630,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -18828,6 +19375,7 @@
         "morale": 62,
         "outfit": 632,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -18862,6 +19410,7 @@
         "morale": 72,
         "outfit": 634,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -18896,6 +19445,7 @@
         "morale": 92,
         "outfit": 636,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -18930,6 +19480,7 @@
         "morale": 72,
         "outfit": 638,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -18961,6 +19512,7 @@
         "morale": 82,
         "outfit": 343,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 544660,
         "rarity": null,
@@ -18995,6 +19547,7 @@
         "morale": 72,
         "outfit": 640,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19029,6 +19582,7 @@
         "morale": 92,
         "outfit": 642,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19063,6 +19617,7 @@
         "morale": 92,
         "outfit": 644,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19094,6 +19649,7 @@
         "morale": 82,
         "outfit": 646,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19125,6 +19681,7 @@
         "morale": 82,
         "outfit": 648,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19159,6 +19716,7 @@
         "morale": 72,
         "outfit": 650,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19193,6 +19751,7 @@
         "morale": 72,
         "outfit": 652,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19227,6 +19786,7 @@
         "morale": 72,
         "outfit": 654,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19258,6 +19818,7 @@
         "morale": 62,
         "outfit": 656,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19292,6 +19853,7 @@
         "morale": 72,
         "outfit": 658,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19323,6 +19885,7 @@
         "morale": 82,
         "outfit": 345,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 572674,
         "rarity": null,
@@ -19354,6 +19917,7 @@
         "morale": 62,
         "outfit": 660,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19385,6 +19949,7 @@
         "morale": 62,
         "outfit": 662,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19416,6 +19981,7 @@
         "morale": 62,
         "outfit": 664,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19450,6 +20016,7 @@
         "morale": 92,
         "outfit": 666,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19484,6 +20051,7 @@
         "morale": 92,
         "outfit": 668,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19518,6 +20086,7 @@
         "morale": 72,
         "outfit": 670,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19552,6 +20121,7 @@
         "morale": 72,
         "outfit": 672,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19586,6 +20156,7 @@
         "morale": 92,
         "outfit": 674,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19620,6 +20191,7 @@
         "morale": 72,
         "outfit": 676,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19651,6 +20223,7 @@
         "morale": 62,
         "outfit": 678,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19682,6 +20255,7 @@
         "morale": 82,
         "outfit": 347,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 715460,
         "rarity": null,
@@ -19713,6 +20287,7 @@
         "morale": 62,
         "outfit": 680,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19744,6 +20319,7 @@
         "morale": 82,
         "outfit": 682,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19775,6 +20351,7 @@
         "morale": 82,
         "outfit": 684,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19806,6 +20383,7 @@
         "morale": 62,
         "outfit": 686,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19837,6 +20415,7 @@
         "morale": 82,
         "outfit": 688,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19868,6 +20447,7 @@
         "morale": 62,
         "outfit": 690,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19899,6 +20479,7 @@
         "morale": 82,
         "outfit": 692,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19930,6 +20511,7 @@
         "morale": 82,
         "outfit": 694,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19961,6 +20543,7 @@
         "morale": 62,
         "outfit": 696,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -19992,6 +20575,7 @@
         "morale": 82,
         "outfit": 698,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -20023,6 +20607,7 @@
         "morale": 82,
         "outfit": 349,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 626955,
         "rarity": null,
@@ -20054,6 +20639,7 @@
         "morale": 62,
         "outfit": 700,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -20085,6 +20671,7 @@
         "morale": 82,
         "outfit": 702,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -20116,6 +20703,7 @@
         "morale": 62,
         "outfit": 704,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -20147,6 +20735,7 @@
         "morale": 62,
         "outfit": 706,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -20178,6 +20767,7 @@
         "morale": 62,
         "outfit": 708,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -20209,6 +20799,7 @@
         "morale": 82,
         "outfit": 710,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -20240,6 +20831,7 @@
         "morale": 62,
         "outfit": 712,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -20271,6 +20863,7 @@
         "morale": 62,
         "outfit": 714,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -20302,6 +20895,7 @@
         "morale": 62,
         "outfit": 716,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -20333,6 +20927,7 @@
         "morale": 82,
         "outfit": 718,
         "parents": null,
+        "pet": null,
         "pregnancy": null,
         "radiation": 0,
         "rarity": null,
@@ -20344,6 +20939,7 @@
         "xp": 36270
       }
     },
+    "robots": {},
     "rooms": {
       "1": {
         "column": 0,
@@ -21559,6 +22155,7 @@
         "theme": null
       }
     },
+    "season_gifts": [],
     "stats": {
       "aptitude_points": 101,
       "aptitude_points:base:acuity": 15,
@@ -21609,6 +22206,7 @@
       "base:water": 99986
     },
     "themes_owned": [],
-    "time": 62260100
+    "time": 62260100,
+    "visitor": null
   }
 }

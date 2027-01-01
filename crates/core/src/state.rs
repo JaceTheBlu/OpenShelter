@@ -77,47 +77,30 @@ pub struct GameState {
     /// Teams on a quest (§ 11.7).
     pub(crate) quest_teams: BTreeMap<TeamId, QuestTeam>,
     /// Service robots (§ 12.2).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) robots: BTreeMap<RobotId, Robot>,
     /// Crates held, by type (§ 12.3).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) crates: BTreeMap<ContentId, u32>,
     /// Counters of what the objectives measure (§ 12.4).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) stats: BTreeMap<StatKey, u64>,
     /// Slots of the daily objectives.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) objectives: Vec<ObjectiveSlot>,
     /// Game time from which a new draw can be asked.
-    #[serde(default, skip_serializing_if = "is_start")]
     pub(crate) objective_reroll_ready_at: Ms,
     /// Achievements obtained.
-    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub(crate) achievements: BTreeSet<ContentId>,
     /// Mode of the game (§ 12.5); `None`: the default mode. Never changes.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) mode: Option<ContentId>,
     /// The rare visitor (§ 12.6).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) visitor: Option<Visitor>,
     /// Last date sent by the host (§ 12.8).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) calendar: Option<CalendarDate>,
     /// Occurrences of seasons whose gift was given, by season and starting year.
-    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub(crate) season_gifts: BTreeSet<(ContentId, u16)>,
     /// Seasons of the current date (§ 12.8).
-    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub(crate) active_seasons: BTreeSet<ContentId>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
-}
-
-/// True for the start of the game, a date that is not saved.
-#[allow(clippy::trivially_copy_pass_by_ref)] // the signature serde asks for
-fn is_start(time: &Ms) -> bool {
-    *time == Ms::ZERO
 }
 
 impl GameState {
@@ -892,7 +875,10 @@ mod tests {
                 r#""modules":1,"level":1,"state":"idle","powered":true,"residents":[],"rushes":[],"theme":null}},"#,
                 r#""elevators":{"2":{"id":2,"floor":0,"column":3}},"residents":{},"#,
                 r#""max_population_reached":0,"announced_population":0,"incidents":{},"courtships":{},"fallen":{},"#,
-                r#""items":{},"crafts":{},"known_plans":[],"themes_owned":[],"expeditions":{},"quests_done":{},"quest_teams":{}}"#
+                r#""items":{},"crafts":{},"known_plans":[],"themes_owned":[],"expeditions":{},"quests_done":{},"quest_teams":{},"#,
+                r#""robots":{},"crates":{},"stats":{},"objectives":[],"objective_reroll_ready_at":0,"#,
+                r#""achievements":[],"mode":null,"visitor":null,"calendar":null,"#,
+                r#""season_gifts":[],"active_seasons":[]}"#
             )
         );
     }

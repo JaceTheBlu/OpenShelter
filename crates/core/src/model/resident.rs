@@ -63,7 +63,6 @@ pub struct Resident {
     /// Outfit equipped.
     pub(crate) outfit: Option<ItemId>,
     /// Pet (GAME_RULES § 12.1).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) pet: Option<ItemId>,
     /// Why the resident is out of the shelter (§ 11.0); `None`: inside.
     pub(crate) away: Option<Away>,
