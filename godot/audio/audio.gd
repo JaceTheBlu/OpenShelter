@@ -57,6 +57,11 @@ const EVENT_SOUNDS: Dictionary = {
 	"plan_learned": "unlock",
 	"plan_duplicated": "notify",
 	"room_theme_changed": "upgrade",
+	"exploration_started": "depart",
+	"explorer_recalled": "notify",
+	"explorer_returned": "homecoming",
+	"explorer_fell": "death",
+	"accelerator_used": "rush",
 }
 
 var _voices: Array[AudioStreamPlayer] = []

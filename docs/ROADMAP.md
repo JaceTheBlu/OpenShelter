@@ -601,7 +601,7 @@ Objectif : les résidents explorent seuls, partent en quête en équipe et rappo
 | T4.12 | Réanimation dehors et équipes décimées | T4.05, T4.09 | done |
 | T4.13 | Migration de sauvegarde (`save_version` 3 → 4) | T4.03 à T4.12 | done |
 | T4.14 | Pont phase 4 | T4.13 | done |
-| T4.15 | Interface : exploration et journal | T4.14 | todo |
+| T4.15 | Interface : exploration et journal | T4.14 | done |
 | T4.16 | Interface : carte, quêtes, combat de quête | T4.14 | todo |
 | T4.17 | Benchmarks de la phase 4 | T4.11, T4.13 | done |
 | T4.18 | Playtest et équilibrage de la phase 4 [CONCEPTION] | T4.15, T4.16, T4.17 | todo |
@@ -666,6 +666,7 @@ Objectif : les résidents explorent seuls, partent en quête en équipe et rappo
 ### T4.15 — Interface : exploration et journal
 - **Fichiers :** `godot/ui/exploration/*`, `godot/tests/test_exploration_ui.gd`.
 - **Acceptation :** critères communs des tâches d'interface ; envoyer un résident (choix des soins emportés), liste des explorateurs (temps dehors, santé, radiation, butin), journal formaté depuis les modèles (`tr` et marqueurs), rappel, retour avec bilan ; accélérer le retour (coût affiché).
+- **Réalisé :** `ui/exploration/` (bouton « Explorateurs » du HUD, dialogue de départ, choix du résident, liste, journal, butin au retour) ; glisser un résident au-dessus du sol ouvre le départ ; les résidents dehors ne sont plus dessinés ; tombés dehors réanimables depuis leur carte ; résumé hors ligne complété ; sons `depart` et `homecoming`. Le temps de jeu passe sous la barre des ressources (elle s'allonge avec l'accélérateur).
 
 ### T4.16 — Interface : carte, quêtes, combat
 - **Fichiers :** `godot/ui/map/*`, `godot/ui/quest_combat/*`, `godot/tests/test_quests_ui.gd`.

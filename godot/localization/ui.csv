@@ -337,3 +337,50 @@ ui.theme.default,Default look,Décor d'origine
 ui.theme.use,Apply,Appliquer
 ui.theme.current,In use,Utilisé
 ui.theme.locked,Not owned yet,Pas encore obtenu
+ui.outside.items,Items: %d,Objets : %d
+ui.outside.plans,Plans: %d,Plans : %d
+ui.outside.plan,Plan: %s,Plan : %s
+ui.outside.nothing,nothing yet,rien pour l'instant
+ui.outside.accelerate,Speed up (%d),Accélérer (%d)
+ui.explore.open,Explorers,Explorateurs
+ui.explore.screen,Explorers,Explorateurs
+ui.explore.send,Send a resident,Envoyer un résident
+ui.explore.picker,Who leaves?,Qui part ?
+ui.explore.choose,Choose,Choisir
+ui.explore.nobody,Nobody can leave right now.,Personne ne peut partir pour l'instant.
+ui.explore.nobody_outside,Nobody is outside.,Personne n'est dehors.
+ui.explore.count,Outside: %d / %d,Dehors : %d / %d
+ui.explore.title,Send %s out,Envoyer %s dehors
+ui.explore.condition,"Level %d · health %d / %d","Niveau %d · santé %d / %d"
+ui.explore.hint,"Outside, the explorer finds loot and risks its life. Medkits and anti-rads are used on their own. Recall it before it is too weak.","Dehors, la personne trouve du butin et risque sa vie. Les trousses et anti-rad sont utilisés tout seuls. Rappelez-la avant qu'elle soit trop faible."
+ui.explore.medkits,Medkits (%d in stock),Trousses (%d en stock)
+ui.explore.antirads,Anti-rads (%d in stock),Anti-rad (%d en stock)
+ui.explore.go,Send,Envoyer
+ui.explore.drop,Drop here to explore,Lâchez ici pour explorer
+ui.explore.journal,Journal (%d),Journal (%d)
+ui.explore.recall,Recall (back in %s),Rappeler (retour en %s)
+ui.explore.clear,Collect,Récupérer
+ui.explore.see_loot,See the loot,Voir le butin
+ui.explore.outbound,Outside for %s,Dehors depuis %s
+ui.explore.returning,Back in %s,Retour dans %s
+ui.explore.returned,Home again,De retour
+ui.explore.fallen,Fallen outside,Tombé dehors
+ui.explore.care,Medkits: %d · anti-rads: %d,Trousses : %d · anti-rad : %d
+ui.explore.loot,Loot: %s,Butin : %s
+ui.journal.title,Journal: %s,Journal : %s
+ui.journal.dropped,%d older entries were erased.,%d entrées plus anciennes ont été effacées.
+ui.loot.explorer,%s is back,%s est de retour
+ui.loot.care,"Brought back: %d medkits, %d anti-rads","Rapportés : %d trousses, %d anti-rad"
+ui.loot.nothing,Nothing found.,Rien de trouvé.
+ui.loot.journal,Journal,Journal
+ui.loot.done,Close,Fermer
+ui.residents.away_exploring,Exploring,En exploration
+ui.residents.away_quest,On a quest,En quête
+ui.sheet.explore,Explore,Explorer
+ui.sheet.expedition,See the explorers,Voir les explorateurs
+ui.offline.returned,"%s is back: %d cells, %d items","%s est de retour : piles %d, objets %d"
+ui.offline.fell,%s fell outside.,%s est tombé dehors.
+ui.notify.exploration_started,%s leaves to explore,%s part explorer
+ui.notify.explorer_recalled,%s is heading home,%s prend le chemin du retour
+ui.notify.explorer_returned,%s is back,%s est de retour
+ui.notify.explorer_fell,%s fell outside!,%s est tombé dehors !

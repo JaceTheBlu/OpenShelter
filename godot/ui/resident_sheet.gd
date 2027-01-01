@@ -33,6 +33,9 @@ var _equipment: EquipmentSection = EquipmentSection.new()
 var _medkit: Button = _button("")
 var _antirad: Button = _button("")
 var _evict: Button = _button("ui.sheet.evict", UiStyle.DANGER)
+var _change_room: Button = _button("ui.sheet.change_room", UiStyle.PRIMARY)
+var _explore: Button = _button("ui.sheet.explore")
+var _expedition: Button = _button("ui.sheet.expedition", UiStyle.PRIMARY)
 var _evict_reason: Label = UiStyle.label("ui.sheet.cannot_evict", UiStyle.MUTED)
 
 
@@ -84,8 +87,9 @@ func refresh() -> void:
 	_show_condition(resident)
 	_show_care()
 	_equipment.show_for(_game, _screens, resident)
+	_show_outside(resident)
 	var can_leave: bool = not _is_child(resident) and resident.get("pregnancy") == null
-	_evict.disabled = not can_leave
+	_evict.disabled = not can_leave or resident.get("away") != null
 	_evict_reason.visible = not can_leave
 
 
@@ -121,9 +125,17 @@ func equipment() -> EquipmentSection:
 	return _equipment
 
 
-## Button of the action `action`: `"medkit"`, `"antirad"` or `"evict"` (for the tests).
+## Button of the action `action`: `"medkit"`, `"antirad"`, `"evict"`, `"room"`, `"explore"`
+## or `"expedition"` (for the tests).
 func action_button(action: String) -> Button:
-	var buttons: Dictionary = {"medkit": _medkit, "antirad": _antirad, "evict": _evict}
+	var buttons: Dictionary = {
+		"medkit": _medkit,
+		"antirad": _antirad,
+		"evict": _evict,
+		"room": _change_room,
+		"explore": _explore,
+		"expedition": _expedition,
+	}
 	return buttons.get(action)
 
 
@@ -203,9 +215,12 @@ func _build_condition() -> VBoxContainer:
 func _build_actions() -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	var room: Button = _button("ui.sheet.change_room", UiStyle.PRIMARY)
-	room.pressed.connect(change_room)
-	row.add_child(room)
+	_change_room.pressed.connect(change_room)
+	row.add_child(_change_room)
+	_explore.pressed.connect(func() -> void: SendDialog.open_for(_game, resident_id))
+	row.add_child(_explore)
+	_expedition.pressed.connect(func() -> void: ExplorersScreen.open_for(_game))
+	row.add_child(_expedition)
 	var new_name: Button = _button("ui.sheet.rename")
 	new_name.pressed.connect(rename)
 	row.add_child(new_name)
@@ -306,6 +321,20 @@ func _show_care_button(button: Button, key: String, query: String, resource: Str
 	var stock: float = _game.store.stock(resource)
 	button.text = tr(key) % [ceili(effect), floori(stock)]
 	button.disabled = effect <= 0.0 or stock < 1.0
+
+
+## Inside, the resident changes room or leaves to explore; outside, its place is shown.
+func _show_outside(resident: Dictionary) -> void:
+	var away: Variant = resident.get("away")
+	_change_room.visible = away == null
+	_explore.visible = away == null and _game.content.outside.enabled()
+	_expedition.visible = away == "exploring"
+	if away == null:
+		var check: Variant = _game.ask("departure_check", {"resident": resident_id})
+		var refusals: Dictionary = check if check is Dictionary else {"explore": "unknown"}
+		_explore.disabled = refusals.get("explore") != null
+		return
+	_room.text = tr("ui.residents.away_%s" % away)
 
 
 func _room_name(room: Variant) -> String:

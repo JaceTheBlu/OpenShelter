@@ -4,7 +4,7 @@ extends PanelContainer
 ## the HUD (`shown_in_hud`), and the population (docs/ROADMAP.md T1.21).
 ##
 ## A limited resource at 0 (a shortage, GAME_RULES § 2.4) is shown in red and blinks, except
-## the medkits and anti-rads. Labels are
+## the medkits, anti-rads and accelerators. Labels are
 ## rewritten only when their text changes (docs/PERFORMANCE.md § 6).
 
 const ICON_SIZE: Vector2 = Vector2(28, 28)
@@ -123,11 +123,16 @@ func _show_resource(id: String, item: Dictionary, stock: float, capacity: float)
 		gauge.max_value = maxf(capacity, 1.0)
 	item["capacity"] = capacity
 	_count_to(id, stock)
-	_set_alert(id, item, limited and stock <= 0.0 and not _is_care(id))
+	_set_alert(id, item, limited and stock <= 0.0 and not _is_reserve(id))
 
 
-## A medkit or an anti-rad: an empty stock of care is not a shortage.
-func _is_care(id: String) -> bool:
+## A medkit, an anti-rad or an accelerator: an empty reserve is not a shortage.
+func _is_reserve(id: String) -> bool:
+	var accelerator: Variant = _game.content.rules.get("accelerator")
+	if accelerator is Dictionary:
+		var speeding: Dictionary = accelerator
+		if id == speeding.get("resource"):
+			return true
 	var healing: Variant = _game.content.rules.get("healing")
 	if not healing is Dictionary:
 		return false

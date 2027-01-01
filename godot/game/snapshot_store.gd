@@ -22,6 +22,10 @@ var fallen: Dictionary = {}
 var incidents: Dictionary = {}
 ## Items by identifier: `{"id", "def", "equipped_by"}`.
 var items: Dictionary = {}
+## Explorations by resident identifier (`Expédition` dictionaries), over or not.
+var expeditions: Dictionary = {}
+## Quest teams by identifier (`Équipe` dictionaries).
+var teams: Dictionary = {}
 ## Craft progress of the workshops, by room identifier: `{"elapsed_ms", "cycle_ms"}`.
 var crafts: Dictionary = {}
 ## Cycle progress of the producing rooms, by room identifier: `{"elapsed_ms", "cycle_ms"}`.
@@ -36,6 +40,8 @@ func reset(snapshot: Dictionary) -> void:
 	incidents.clear()
 	fallen.clear()
 	items.clear()
+	expeditions.clear()
+	teams.clear()
 	apply(snapshot)
 
 
@@ -51,6 +57,7 @@ func apply(changes: Dictionary) -> void:
 		"inventory_capacity",
 		"known_plans",
 		"themes_owned",
+		"quests_done",
 	]:
 		header[key] = changes.get(key)
 	_merge(rooms, changes, "rooms", "id")
@@ -59,6 +66,8 @@ func apply(changes: Dictionary) -> void:
 	_merge(incidents, changes, "incidents", "room")
 	_merge(fallen, changes, "fallen", "id")
 	_merge(items, changes, "items", "id")
+	_merge(expeditions, changes, "expeditions", "resident")
+	_merge(teams, changes, "teams", "id")
 	crafts.clear()
 	for entry: Dictionary in changes.get("craft_progress", []):
 		crafts[entry.get("room", 0)] = entry

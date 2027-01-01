@@ -49,6 +49,9 @@ func _place_bodies() -> void:
 	ids.sort()
 	for id: int in ids:
 		var fallen: Dictionary = _game.store.fallen[id]
+		# Those who fell outside are shown with their expedition or team.
+		if fallen.get("away") != null:
+			continue
 		var place: Variant = fallen.get("place")
 		var room_id: int = place if place is int else _entrance_id()
 		var room: RoomView = _shelter.room_view(room_id)

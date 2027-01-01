@@ -58,6 +58,7 @@ pub fn definitions_to_json(registry: &Registry) -> Value {
     out.insert("enemies".to_owned(), outside::enemies(registry));
     out.insert("locations".to_owned(), outside::locations(registry));
     out.insert("quests".to_owned(), outside::quests(registry));
+    out.insert("exploration".to_owned(), outside::exploration(registry));
     out.insert("rarities".to_owned(), life::rarities(registry));
     out.insert(
         "default_rarity".to_owned(),

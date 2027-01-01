@@ -73,6 +73,7 @@ var _background_since: float = -1.0
 @onready var _build_button: Button = $Hud/Buttons/BuildButton
 @onready var _residents_button: Button = $Hud/Buttons/ResidentsButton
 @onready var _inventory_button: Button = $Hud/Buttons/InventoryButton
+@onready var _outside_button: Button = $Hud/Buttons/OutsideButton
 @onready var _incidents: IncidentLayer = $World/Shelter/Incidents
 @onready var _effects: EffectsLayer = $World/Shelter/Effects
 @onready var _fallen: FallenLayer = $World/Shelter/Fallen
@@ -108,6 +109,11 @@ func _ready() -> void:
 	_menu_button.pressed.connect(open_pause_menu)
 	_inventory_button.pressed.connect(_open_inventory)
 	_inventory_button.visible = content.equipment.has_items()
+	_outside_button.pressed.connect(ExplorersScreen.open_for.bind(self))
+	_outside_button.visible = content.outside.enabled()
+	var returns: ReturnAnnouncer = ReturnAnnouncer.new()
+	add_child(returns)
+	returns.setup(self)
 	_screens.back_on_empty.connect(open_pause_menu)
 	_screens.screen_closed.connect(_on_screen_closed)
 	$Screens.add_child(item_drag)

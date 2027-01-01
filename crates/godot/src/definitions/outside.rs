@@ -138,6 +138,13 @@ fn ids(list: &[ContentId]) -> Value {
     list.iter().map(|id| Value::from(id.as_str())).collect()
 }
 
+/// `{"round_ms"} | null`: the time of a round, to date the entries of a journal.
+pub(super) fn exploration(registry: &Registry) -> Value {
+    registry.exploration().map_or(Value::Null, |exploration| {
+        object([("round_ms", Value::from(ms_to_godot(exploration.round)))])
+    })
+}
+
 /// `rules.outside`, `rules.quests` and `rules.accelerator`.
 pub(super) fn extend_rules(rules: &RulesDef, entry: &mut Map<String, Value>) {
     let outside = rules.outside.as_ref().map_or(Value::Null, |outside| {

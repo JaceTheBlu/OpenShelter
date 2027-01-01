@@ -175,6 +175,8 @@ func _show_fallen(detail: Dictionary) -> void:
 	var entrance: bool = _game.content.room_def(def_id).get("category", "") == "entrance"
 	var ids: Array = []
 	for fallen: Dictionary in _game.store.fallen.values():
+		if fallen.get("away") != null:
+			continue
 		var place: Variant = fallen.get("place")
 		if (place is int and place == room_id) or (place == null and entrance):
 			var id: int = fallen.get("id", 0)

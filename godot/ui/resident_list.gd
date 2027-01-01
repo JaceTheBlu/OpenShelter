@@ -256,6 +256,9 @@ func _text_cell(resident: Dictionary, column: int) -> String:
 	if column == fit_column():
 		var fit: Dictionary = _fits.get(resident.get("id", 0), {})
 		return FitFormat.text(_game.content, fit, false)
+	var away: Variant = resident.get("away")
+	if away != null:
+		return tr("ui.residents.away_%s" % away)
 	return _room_name(resident.get("room"))
 
 

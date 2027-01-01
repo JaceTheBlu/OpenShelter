@@ -31,6 +31,10 @@ const SHOWN_EVENTS: Dictionary = {
 	"craft_ready": false,
 	"plan_learned": false,
 	"plan_duplicated": false,
+	"exploration_started": false,
+	"explorer_recalled": false,
+	"explorer_returned": false,
+	"explorer_fell": true,
 }
 
 ## Last message shown (for the tests).

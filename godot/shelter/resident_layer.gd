@@ -28,6 +28,8 @@ var _created: int = 0
 var _held: int = -1
 ## Room under the dragged resident (`-1`: none).
 var _hover: int = -1
+## The dragged resident is above the ground: dropped there, it may leave to explore.
+var _over_surface: bool = false
 
 
 ## Binds the layer to `game` and to the view of the rooms, which it follows: it is updated
@@ -95,10 +97,17 @@ func drag_to(point: Vector2) -> void:
 		return
 	view.position = point + Vector2(0, ResidentView.BODY_SIZE.y / 2.0)
 	var room_id: int = _shelter.room_at(point)
-	if room_id != _hover or card != null and not card.visible:
+	var surface: bool = room_id < 0 and point.y < 0.0 and _game.content.outside.enabled()
+	if room_id != _hover or surface != _over_surface or card != null and not card.visible:
+		_over_surface = surface
 		_set_hover(room_id, view)
 	if card != null:
 		card.follow(get_global_transform_with_canvas() * point)
+
+
+## `true` while the dragged resident is above the ground (for the tests).
+func is_over_surface() -> bool:
+	return _over_surface
 
 
 ## Room under the dragged resident (`-1`: none), for the tests.
@@ -121,6 +130,8 @@ func end_drag(point: Vector2) -> void:
 	if card != null:
 		card.hide()
 	var room_id: int = _shelter.room_at(point)
+	var leaving: bool = room_id < 0 and point.y < 0.0 and _game.content.outside.enabled()
+	_over_surface = false
 	var assigned: bool = false
 	if room_id >= 0 and room_id != view.room_id:
 		var type: String = "assign_resident"
@@ -130,6 +141,8 @@ func end_drag(point: Vector2) -> void:
 	if not assigned:
 		replace(id)
 	view.react()
+	if leaving:
+		SendDialog.open_for(_game, id)
 
 
 ## Puts the view of `resident_id` back in its room (after a refused drag, T1.24).
@@ -156,6 +169,8 @@ func _set_hover(room_id: int, view: ResidentView) -> void:
 		room.set_drop_hint(
 			text, FitFormat.color(fit) if fit.get("aptitude") != null else UiStyle.TEXT
 		)
+	if _over_surface:
+		swap = tr("ui.explore.drop")
 	if card != null and _held >= 0:
 		card.show_for(_game, view.resident_id, room_id if room_id >= 0 else view.room_id, swap)
 
@@ -168,6 +183,10 @@ func _on_rooms_updated(changes: Dictionary, full: bool) -> void:
 		_release(id)
 	for resident: Dictionary in changes.get("residents", []):
 		var id: int = resident.get("id", 0)
+		# A resident outside is not drawn in the shelter.
+		if resident.get("away") != null:
+			_release(id)
+			continue
 		var room: Variant = resident.get("room")
 		var room_id: int = -1
 		if room != null:

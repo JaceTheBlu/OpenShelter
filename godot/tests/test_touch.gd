@@ -29,6 +29,8 @@ func before_each() -> void:
 	_main = MAIN_SCENE.instantiate()
 	_main.save_path = SAVE_PATH
 	add_child_autofree(_main)
+	# Nothing a test does is written back over the save of the next one.
+	_main.save_path = ""
 	_main.set_process(false)
 	_main._process(0.0)
 	while _main.screens().count() > 0:
@@ -74,8 +76,7 @@ func test_the_rows_of_the_resident_list_are_targets_too() -> void:
 
 func test_a_finger_catches_a_resident_on_a_small_view() -> void:
 	var layer: ResidentLayer = _main.residents()
-	var first: int = _main.store.residents.keys()[0]
-	var view: ResidentView = layer.resident_view(first)
+	var view: ResidentView = layer.resident_view(_inside())
 	var beside: Vector2 = view.position + Vector2(40, -ResidentView.BODY_SIZE.y / 2.0)
 	# 22 px on the screen are 60 units of the shelter at the smallest zoom.
 	var radius: float = MIN_TARGET / 2.0 / ShelterCamera.MIN_ZOOM
@@ -178,6 +179,11 @@ func _openers() -> Array[String]:
 		"pause",
 		"options",
 		"credits",
+		"explorers",
+		"send",
+		"picker",
+		"journal",
+		"loot",
 		"offline",
 		"title",
 	]
@@ -185,7 +191,7 @@ func _openers() -> Array[String]:
 
 func _open(name: String) -> void:
 	var screens: ScreenManager = _main.screens()
-	var resident: int = _main.store.residents.keys()[0]
+	var resident: int = _inside()
 	match name:
 		"room":
 			GameEvents.room_selected.emit(_room("base:dormitory"))
@@ -217,11 +223,36 @@ func _open(name: String) -> void:
 			_main._open_options()
 		"credits":
 			_main._open_credits()
+		"explorers", "journal", "loot":
+			_main.send_command(
+				{"type": "start_exploration", "resident": resident, "medkits": 0, "antirads": 0}
+			)
+			_main._process(1.0)
+			ExplorersScreen.open_for(_main)
+			var explorers: ExplorersScreen = screens.find(ExplorersScreen)
+			if name == "journal":
+				explorers.open_journal(resident)
+			elif name == "loot":
+				explorers.open_loot(resident)
+		"send":
+			SendDialog.open_for(_main, resident)
+		"picker":
+			ExplorersScreen.open_for(_main)
+			(screens.find(ExplorersScreen) as ExplorersScreen).open_picker()
 		"offline":
 			_main.catch_up(3600000)
 		"title":
 			_main._open_title()
 	await wait_seconds(Motion.SCREEN * 2.0)
+
+
+## The first resident who is in the shelter (the reference save has explorers).
+func _inside() -> int:
+	for resident: Dictionary in _main.store.residents.values():
+		if resident.get("away") == null:
+			return resident.get("id", -1)
+	fail_test("every resident is outside")
+	return -1
 
 
 func _close_all() -> void:

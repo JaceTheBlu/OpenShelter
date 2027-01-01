@@ -13,11 +13,14 @@ var definitions: Dictionary = {}
 var rules: Dictionary = {}
 ## Items, recipes and room themes (phase 3).
 var equipment: ItemDefs
+## Enemies, places and quests (phase 4).
+var outside: OutsideDefs
 
 var _packs_dir: String = ""
 var _pack_dirs: Dictionary = {}
 ## Definitions by identifier, for `rooms`, `resources`, `aptitudes`, `incidents`, `rarities`,
-## `items`, `recipes` and `themes` (read through `equipment`).
+## `items`, `recipes` and `themes` (read through `equipment`), `enemies`, `locations` and
+## `quests` (read through `outside`).
 var _indexes: Dictionary = {}
 var _textures: Dictionary = {}
 var _translations: Array[Translation] = []
@@ -31,13 +34,14 @@ func _init(defs: Dictionary, packs_dir: String) -> void:
 	for pack: Dictionary in defs.get("packs", []):
 		_pack_dirs[pack.get("id", "")] = pack.get("dir", "")
 	var kinds: Array[String] = ["rooms", "resources", "aptitudes", "incidents", "rarities"]
-	kinds.append_array(["items", "recipes", "themes"])
+	kinds.append_array(["items", "recipes", "themes", "enemies", "locations", "quests"])
 	for kind: String in kinds:
 		var index: Dictionary = {}
 		for entry: Dictionary in defs.get(kind, []):
 			index[entry.get("id", "")] = entry
 		_indexes[kind] = index
 	equipment = ItemDefs.new(defs, _indexes)
+	outside = OutsideDefs.new(defs, _indexes)
 
 
 ## Definition of room type `id` (`{}` if unknown).
