@@ -1,0 +1,12 @@
+{
+  "id": "ach_firefighter",
+  "kind": "achievement",
+  "text_key": "objective.ach_firefighter.text",
+  "stat": "incidents_resolved:fire",
+  "target": 50,
+  "reward": {
+    "crates": {
+      "supply_crate": 1
+    }
+  }
+}

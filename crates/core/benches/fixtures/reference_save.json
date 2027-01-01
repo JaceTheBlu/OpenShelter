@@ -11,6 +11,14 @@
   },
   "save_version": 4,
   "state": {
+    "achievements": [
+      "base:ach_builder",
+      "base:ach_family",
+      "base:ach_hunter",
+      "base:ach_newcomers",
+      "base:ach_veteran",
+      "base:ach_wanderer"
+    ],
     "announced_population": 345,
     "courtships": {},
     "crafts": {
@@ -29,6 +37,10 @@
         "elapsed": 0,
         "recipe": "base:rustic"
       }
+    },
+    "crates": {
+      "base:pet_crate": 3,
+      "base:supply_crate": 1
     },
     "elevators": {
       "183": {
@@ -1327,7 +1339,7 @@
           "resources": {
             "base:accelerator": 3000,
             "base:antirad": 12000,
-            "base:cells": 3369200,
+            "base:cells": 3361900,
             "base:medkit": 17000,
             "base:scrap": 2000
           }
@@ -1341,7 +1353,7 @@
       "11": {
         "antirads": 0,
         "journal": {
-          "dropped": 189,
+          "dropped": 188,
           "entries": [
             {
               "kind": {
@@ -2374,6 +2386,7 @@
         },
         "loot": {
           "items": [
+            "base:crowbar",
             "base:screws",
             "base:nail_gun",
             "base:lab_coat",
@@ -2488,7 +2501,7 @@
           "resources": {
             "base:accelerator": 1000,
             "base:antirad": 13000,
-            "base:cells": 2949300,
+            "base:cells": 2927100,
             "base:medkit": 17000,
             "base:scrap": 24000
           }
@@ -2502,7 +2515,7 @@
       "12": {
         "antirads": 0,
         "journal": {
-          "dropped": 217,
+          "dropped": 216,
           "entries": [
             {
               "kind": "found_item",
@@ -3539,7 +3552,6 @@
         },
         "loot": {
           "items": [
-            "base:glass_jar",
             "base:adhesive_tape",
             "base:slingshot",
             "base:slingshot",
@@ -3644,7 +3656,7 @@
           "resources": {
             "base:accelerator": 3000,
             "base:antirad": 16000,
-            "base:cells": 3334300,
+            "base:cells": 3320700,
             "base:medkit": 18000,
             "base:scrap": 14000
           }
@@ -3928,7 +3940,7 @@
       "3": {
         "antirads": 0,
         "journal": {
-          "dropped": 238,
+          "dropped": 236,
           "entries": [
             {
               "kind": {
@@ -5118,9 +5130,9 @@
           "resources": {
             "base:accelerator": 1000,
             "base:antirad": 13000,
-            "base:cells": 2700850,
+            "base:cells": 2706100,
             "base:medkit": 16000,
-            "base:scrap": 10000
+            "base:scrap": 5000
           }
         },
         "medkits": 0,
@@ -5132,18 +5144,8 @@
       "4": {
         "antirads": 0,
         "journal": {
-          "dropped": 222,
+          "dropped": 224,
           "entries": [
-            {
-              "kind": "combat_won",
-              "params": {
-                "enemy": "enemy.scavenger.name",
-                "hours": 10,
-                "resident": "Ximena"
-              },
-              "round": 622,
-              "variant": 1
-            },
             {
               "kind": "combat_won",
               "params": {
@@ -6162,11 +6164,22 @@
               },
               "round": 877,
               "variant": 0
+            },
+            {
+              "kind": "found_item",
+              "params": {
+                "hours": 14,
+                "item": "item.circuit_board.name",
+                "resident": "Ximena"
+              },
+              "round": 879,
+              "variant": 1
             }
           ]
         },
         "loot": {
           "items": [
+            "base:copper_wire",
             "base:glass_jar",
             "base:screws",
             "base:glass_jar",
@@ -6273,7 +6286,8 @@
             "base:athletic_wear",
             "base:adhesive_tape",
             "base:revolver",
-            "base:shotgun"
+            "base:shotgun",
+            "base:circuit_board"
           ],
           "plans": [
             "base:carbine",
@@ -6285,7 +6299,7 @@
           "resources": {
             "base:accelerator": 2000,
             "base:antirad": 12000,
-            "base:cells": 3051150,
+            "base:cells": 3030700,
             "base:medkit": 18000,
             "base:scrap": 6000
           }
@@ -7436,7 +7450,7 @@
           "resources": {
             "base:accelerator": 1000,
             "base:antirad": 15000,
-            "base:cells": 2709000,
+            "base:cells": 2707950,
             "base:medkit": 11000,
             "base:scrap": 13000
           }
@@ -7450,7 +7464,7 @@
       "6": {
         "antirads": 0,
         "journal": {
-          "dropped": 201,
+          "dropped": 200,
           "entries": [
             {
               "kind": "found_item",
@@ -8592,8 +8606,8 @@
             "base:padded_jacket"
           ],
           "resources": {
-            "base:antirad": 12000,
-            "base:cells": 2991050,
+            "base:antirad": 11000,
+            "base:cells": 2961550,
             "base:medkit": 10000,
             "base:scrap": 14000
           }
@@ -8607,8 +8621,18 @@
       "7": {
         "antirads": 0,
         "journal": {
-          "dropped": 201,
+          "dropped": 202,
           "entries": [
+            {
+              "kind": "combat_won",
+              "params": {
+                "enemy": "enemy.feral_dog.name",
+                "hours": 10,
+                "resident": "Bogdan"
+              },
+              "round": 633,
+              "variant": 1
+            },
             {
               "kind": "found_item",
               "params": {
@@ -9635,24 +9659,13 @@
               },
               "round": 877,
               "variant": 0
-            },
-            {
-              "kind": {
-                "event": "base:abandoned_cache"
-              },
-              "params": {
-                "hours": 14,
-                "resident": "Bogdan"
-              },
-              "round": 879,
-              "variant": 0
             }
           ]
         },
         "loot": {
           "items": [
-            "base:spring",
-            "base:spring",
+            "base:fabric_roll",
+            "base:glass_jar",
             "base:fabric_roll",
             "base:copper_wire",
             "base:screws",
@@ -9758,8 +9771,8 @@
           "resources": {
             "base:accelerator": 3000,
             "base:antirad": 12000,
-            "base:cells": 2985000,
-            "base:medkit": 14000,
+            "base:cells": 2984150,
+            "base:medkit": 15000,
             "base:scrap": 15000
           }
         },
@@ -9772,7 +9785,7 @@
       "8": {
         "antirads": 0,
         "journal": {
-          "dropped": 197,
+          "dropped": 198,
           "entries": [
             {
               "kind": "found_item",
@@ -10810,7 +10823,6 @@
         },
         "loot": {
           "items": [
-            "base:spring",
             "base:screws",
             "base:copper_wire",
             "base:spring",
@@ -10909,7 +10921,7 @@
           "resources": {
             "base:accelerator": 2000,
             "base:antirad": 12000,
-            "base:cells": 2871150,
+            "base:cells": 2901300,
             "base:medkit": 18000
           }
         },
@@ -10922,7 +10934,7 @@
       "9": {
         "antirads": 0,
         "journal": {
-          "dropped": 215,
+          "dropped": 217,
           "entries": [
             {
               "kind": "found_item",
@@ -11945,6 +11957,7 @@
         },
         "loot": {
           "items": [
+            "base:slingshot",
             "base:glass_jar",
             "base:screws",
             "base:screws",
@@ -12060,7 +12073,7 @@
           "resources": {
             "base:accelerator": 2000,
             "base:antirad": 11000,
-            "base:cells": 3112250,
+            "base:cells": 3113500,
             "base:medkit": 8000,
             "base:scrap": 5000
           }
@@ -13656,6 +13669,26 @@
     "known_plans": [],
     "max_population_reached": 345,
     "next_id": 921,
+    "objectives": [
+      {
+        "completed": false,
+        "objective": "base:daily_rush",
+        "start": 0,
+        "target": 5
+      },
+      {
+        "completed": true,
+        "objective": "base:daily_collect_power",
+        "start": 50,
+        "target": 100
+      },
+      {
+        "completed": true,
+        "objective": "base:daily_enemies",
+        "start": 0,
+        "target": 5
+      }
+    ],
     "quest_teams": {
       "564": {
         "id": 564,
@@ -13836,7 +13869,7 @@
         "stage": "adult",
         "training_elapsed": 0,
         "weapon": 350,
-        "xp": 1720
+        "xp": 1728
       },
       "100": {
         "aptitudes": {
@@ -14177,7 +14210,7 @@
         "stage": "adult",
         "training_elapsed": 0,
         "weapon": 352,
-        "xp": 1507
+        "xp": 1499
       },
       "110": {
         "aptitudes": {
@@ -14518,7 +14551,7 @@
         "stage": "adult",
         "training_elapsed": 0,
         "weapon": 354,
-        "xp": 1799
+        "xp": 1811
       },
       "120": {
         "aptitudes": {
@@ -17141,7 +17174,7 @@
         "stage": "adult",
         "training_elapsed": 0,
         "weapon": 336,
-        "xp": 1658
+        "xp": 1646
       },
       "30": {
         "aptitudes": {
@@ -17494,7 +17527,7 @@
         "stage": "adult",
         "training_elapsed": 0,
         "weapon": 338,
-        "xp": 1880
+        "xp": 1900
       },
       "40": {
         "aptitudes": {
@@ -18159,7 +18192,7 @@
         "stage": "adult",
         "training_elapsed": 0,
         "weapon": 340,
-        "xp": 1738
+        "xp": 1734
       },
       "50": {
         "aptitudes": {
@@ -18920,7 +18953,7 @@
         "away": "exploring",
         "bond": null,
         "first_name": "Sofia",
-        "health": 99585340,
+        "health": 99560740,
         "health_gained": 100030000,
         "id": 6,
         "last_name": "Olsen",
@@ -18936,7 +18969,7 @@
         "stage": "adult",
         "training_elapsed": 0,
         "weapon": 342,
-        "xp": 1848
+        "xp": 1868
       },
       "60": {
         "aptitudes": {
@@ -19657,7 +19690,7 @@
         "stage": "adult",
         "training_elapsed": 0,
         "weapon": 346,
-        "xp": 1729
+        "xp": 1737
       },
       "80": {
         "aptitudes": {
@@ -19998,7 +20031,7 @@
         "stage": "adult",
         "training_elapsed": 0,
         "weapon": 348,
-        "xp": 2007
+        "xp": 2019
       },
       "90": {
         "aptitudes": {
@@ -21526,8 +21559,49 @@
         "theme": null
       }
     },
+    "stats": {
+      "aptitude_points": 101,
+      "aptitude_points:base:acuity": 15,
+      "aptitude_points:base:charm": 16,
+      "aptitude_points:base:dexterity": 12,
+      "aptitude_points:base:fortune": 15,
+      "aptitude_points:base:knowledge": 13,
+      "aptitude_points:base:stamina": 15,
+      "aptitude_points:base:vigor": 15,
+      "arrivals": 216,
+      "arrivals:birth": 62,
+      "arrivals:radio": 148,
+      "arrivals:wanderer": 6,
+      "collected": 30055,
+      "collected:base:food": 12417,
+      "collected:base:power": 5225,
+      "collected:base:water": 12413,
+      "enemies_defeated": 1057,
+      "explore_rounds": 8790,
+      "level_ups": 2769,
+      "rooms_built": 100,
+      "rooms_built:base:card_room": 1,
+      "rooms_built:base:cardio_room": 1,
+      "rooms_built:base:dormitory": 21,
+      "rooms_built:base:games_room": 1,
+      "rooms_built:base:generator": 24,
+      "rooms_built:base:kitchen": 22,
+      "rooms_built:base:library": 1,
+      "rooms_built:base:lookout": 1,
+      "rooms_built:base:lounge": 1,
+      "rooms_built:base:outfit_workshop": 1,
+      "rooms_built:base:radio": 1,
+      "rooms_built:base:theme_workshop": 1,
+      "rooms_built:base:warden_office": 1,
+      "rooms_built:base:water_plant": 21,
+      "rooms_built:base:weapon_workshop": 1,
+      "rooms_built:base:weight_room": 1,
+      "rooms_upgraded": 16,
+      "rooms_upgraded:base:dormitory": 14,
+      "rooms_upgraded:base:warden_office": 2
+    },
     "stocks": {
-      "base:accelerator": 6000,
+      "base:accelerator": 9000,
       "base:cells": 4550000,
       "base:food": 99986,
       "base:power": 99991,

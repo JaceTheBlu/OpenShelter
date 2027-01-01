@@ -1,0 +1,17 @@
+{
+  "id": "service_bot",
+  "name_key": "robot.service_bot.name",
+  "rarity": "rare",
+  "health": 300,
+  "collect_interval_seconds": 5,
+  "combat_dps": 4,
+  "repair_cost": 300,
+  "explore": {
+    "cells": [
+      3,
+      8
+    ],
+    "max_hours": 12
+  },
+  "sprite": "assets/robots/service_bot.png"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "daily_craft",
+  "kind": "daily",
+  "text_key": "objective.daily_craft.text",
+  "stat": "items_crafted",
+  "target_range": [
+    1,
+    2
+  ],
+  "target_step": 1,
+  "weight": 4,
+  "min_population": 21,
+  "reward": {
+    "resources": {
+      "cells": 300
+    }
+  }
+}

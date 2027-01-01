@@ -1,0 +1,17 @@
+{
+  "id": "tortoise",
+  "name_key": "item.tortoise.name",
+  "description_key": "item.tortoise.description",
+  "kind": "pet",
+  "rarity": "rare",
+  "scrap_value": 0,
+  "icon": "assets/pets/tortoise.png",
+  "pet": {
+    "bonus": "max_health",
+    "value": [
+      0.1,
+      0.2
+    ],
+    "sprite": "assets/pets/tortoise_walk.png"
+  }
+}

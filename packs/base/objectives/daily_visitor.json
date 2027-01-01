@@ -1,0 +1,18 @@
+{
+  "id": "daily_visitor",
+  "kind": "daily",
+  "text_key": "objective.daily_visitor.text",
+  "stat": "visitors_caught",
+  "target_range": [
+    1,
+    1
+  ],
+  "target_step": 1,
+  "weight": 2,
+  "min_population": 0,
+  "reward": {
+    "crates": {
+      "pet_crate": 1
+    }
+  }
+}

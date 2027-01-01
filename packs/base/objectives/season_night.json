@@ -1,0 +1,19 @@
+{
+  "id": "season_night",
+  "kind": "daily",
+  "text_key": "objective.season_night.text",
+  "stat": "incidents_resolved",
+  "target_range": [
+    5,
+    10
+  ],
+  "target_step": 1,
+  "weight": 8,
+  "min_population": 0,
+  "season": "longest_night",
+  "reward": {
+    "crates": {
+      "pet_crate": 1
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "daily_train",
+  "kind": "daily",
+  "text_key": "objective.daily_train.text",
+  "stat": "aptitude_points",
+  "target_range": [
+    2,
+    6
+  ],
+  "target_step": 1,
+  "weight": 4,
+  "min_population": 18,
+  "reward": {
+    "crates": {
+      "supply_crate": 1
+    }
+  }
+}

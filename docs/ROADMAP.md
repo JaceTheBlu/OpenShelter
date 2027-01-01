@@ -702,7 +702,7 @@ Objectif : toutes les mécaniques restantes de la parité. Règles : `docs/GAME_
 | T5.11 | Améliorations de la porte | T5.01 | done |
 | T5.12 | Calendrier et saisons | T5.07 | done |
 | T5.13 | Prévision des notifications (core) | T5.05 | done |
-| T5.14 | Pack `base` de la phase 5 | T5.03 à T5.12 | todo |
+| T5.14 | Pack `base` de la phase 5 | T5.03 à T5.12 | done |
 | T5.15 | Migration de sauvegarde (`save_version` 4 → 5) | T5.03 à T5.13 | todo |
 | T5.16 | Pont phase 5 | T5.15 | todo |
 | T5.17 | Interface : animaux, robots, caisses | T5.16 | todo |

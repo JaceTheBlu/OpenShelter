@@ -1,0 +1,18 @@
+{
+  "id": "daily_quest",
+  "kind": "daily",
+  "text_key": "objective.daily_quest.text",
+  "stat": "quests_completed",
+  "target_range": [
+    1,
+    1
+  ],
+  "target_step": 1,
+  "weight": 3,
+  "min_population": 12,
+  "reward": {
+    "crates": {
+      "supply_crate": 1
+    }
+  }
+}

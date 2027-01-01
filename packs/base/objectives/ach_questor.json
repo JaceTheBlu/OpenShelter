@@ -1,0 +1,12 @@
+{
+  "id": "ach_questor",
+  "kind": "achievement",
+  "text_key": "objective.ach_questor.text",
+  "stat": "quests_completed",
+  "target": 6,
+  "reward": {
+    "crates": {
+      "supply_crate": 2
+    }
+  }
+}

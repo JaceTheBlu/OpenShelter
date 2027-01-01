@@ -1,0 +1,18 @@
+{
+  "id": "daily_enemies",
+  "kind": "daily",
+  "text_key": "objective.daily_enemies.text",
+  "stat": "enemies_defeated",
+  "target_range": [
+    5,
+    20
+  ],
+  "target_step": 5,
+  "weight": 5,
+  "min_population": 0,
+  "reward": {
+    "resources": {
+      "accelerator": 2
+    }
+  }
+}

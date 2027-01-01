@@ -1,0 +1,14 @@
+{
+  "id": "harvest_festival",
+  "name_key": "season.harvest_festival.name",
+  "start": "10-20",
+  "end": "11-05",
+  "decor": "harvest_festival",
+  "gift": {
+    "crates": {
+      "supply_crate": 1
+    }
+  },
+  "themes": [],
+  "visitor_reward": 2
+}

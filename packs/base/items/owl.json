@@ -1,0 +1,17 @@
+{
+  "id": "owl",
+  "name_key": "item.owl.name",
+  "description_key": "item.owl.description",
+  "kind": "pet",
+  "rarity": "rare",
+  "scrap_value": 0,
+  "icon": "assets/pets/owl.png",
+  "pet": {
+    "bonus": "crafting_speed",
+    "value": [
+      0.1,
+      0.2
+    ],
+    "sprite": "assets/pets/owl_walk.png"
+  }
+}

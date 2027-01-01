@@ -1,0 +1,24 @@
+{
+  "default": "normal",
+  "modes": [
+    {
+      "id": "normal",
+      "name_key": "mode.normal.name",
+      "description_key": "mode.normal.description"
+    },
+    {
+      "id": "survival",
+      "name_key": "mode.survival.name",
+      "description_key": "mode.survival.description",
+      "revive_allowed": false,
+      "incident_chance": 1.5,
+      "raid_chance": 1.5,
+      "incident_damage": 1.5,
+      "enemy_damage": 1.25,
+      "consumption": 1.25,
+      "rush_fail_bonus": 0.1,
+      "accelerator_allowed": true,
+      "reward": 1.5
+    }
+  ]
+}

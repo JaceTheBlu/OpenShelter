@@ -1,0 +1,17 @@
+{
+  "id": "siamese_cat",
+  "name_key": "item.siamese_cat.name",
+  "description_key": "item.siamese_cat.description",
+  "kind": "pet",
+  "rarity": "rare",
+  "scrap_value": 0,
+  "icon": "assets/pets/siamese_cat.png",
+  "pet": {
+    "bonus": "xp_gain",
+    "value": [
+      0.1,
+      0.2
+    ],
+    "sprite": "assets/pets/siamese_cat_walk.png"
+  }
+}

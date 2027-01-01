@@ -1,0 +1,17 @@
+{
+  "id": "parrot",
+  "name_key": "item.parrot.name",
+  "description_key": "item.parrot.description",
+  "kind": "pet",
+  "rarity": "common",
+  "scrap_value": 0,
+  "icon": "assets/pets/parrot.png",
+  "pet": {
+    "bonus": "training_speed",
+    "value": [
+      0.05,
+      0.1
+    ],
+    "sprite": "assets/pets/parrot_walk.png"
+  }
+}

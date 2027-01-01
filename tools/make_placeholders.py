@@ -5,7 +5,8 @@ else solid rectangles labelled with their name.
 Usage: python3 tools/make_placeholders.py [pack_dir]   (default: packs/base)
 
 The list of images comes from the pack data itself: room sprites (`sprites`, one width per
-entry), resource, aptitude, item and location icons (`icon`), enemy sprites (`sprite`), theme sprites and incident effects (`effect`). Only the
+entry), resource, aptitude, item, location and crate icons (`icon`), enemy, pet and robot sprites
+(`sprite`), theme sprites and incident effects (`effect`). Only the
 Python standard library is used (zlib + struct), and the output is byte-for-byte
 reproducible. The images are CC0 (see CREDITS.md). Sizes are provisional, until the
 shelter view (T1.18) fixes the real ones.
@@ -162,6 +163,8 @@ def images(pack_dir):
         for item_file in sorted((pack_dir / files["items"]).glob("*.json")):
             item = json.loads(item_file.read_text(encoding="utf-8"))
             yield item["icon"], ICON_SIZE, ICON_SIZE
+            if "pet" in item:
+                yield item["pet"]["sprite"], ICON_SIZE, ICON_SIZE
     if "themes" in files:
         for theme_file in sorted((pack_dir / files["themes"]).glob("*.json")):
             theme = json.loads(theme_file.read_text(encoding="utf-8"))
@@ -169,7 +172,7 @@ def images(pack_dir):
                 for level in sorted(theme["rooms"][room]):
                     for width, sprite in enumerate(theme["rooms"][room][level], start=1):
                         yield sprite, MODULE_WIDTH * width, FLOOR_HEIGHT
-    for key, field in (("enemies", "sprite"), ("locations", "icon")):
+    for key, field in (("enemies", "sprite"), ("locations", "icon"), ("robots", "sprite"), ("crates", "icon")):
         if key in files:
             for path in sorted((pack_dir / files[key]).glob("*.json")):
                 data = json.loads(path.read_text(encoding="utf-8"))

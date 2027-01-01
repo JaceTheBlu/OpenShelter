@@ -1,10 +1,10 @@
-//! The values of the `base` pack, as written in `docs/GAME_RULES.md` § 9.12 and § 10.11.
+//! The values of the `base` pack, as written in `docs/GAME_RULES.md` § 9.12, § 10.11 and § 12.13.
 
 use std::path::Path;
 use std::sync::Arc;
 
 use openshelter_core::NewGameOptions;
-use openshelter_core::data::defs::{CraftKind, ItemData, RoomCategory, RoomDef};
+use openshelter_core::data::defs::{CraftKind, ItemData, ObjectiveKind, RoomCategory, RoomDef};
 use openshelter_core::data::{Registry, load_packs};
 use openshelter_core::save;
 use openshelter_core::test_support::{id, units};
@@ -325,7 +325,8 @@ fn the_weapons_and_the_junk() {
     ] {
         assert_eq!(item_values(&registry, name), (rank, scrap), "{name}");
     }
-    assert_eq!(registry.items().count(), 11 + 11 + 8);
+    // Weapons, outfits, junk and the pets of phase 5.
+    assert_eq!(registry.items().count(), 11 + 11 + 8 + 13);
 }
 
 /// An outfit: its name, rank and bonuses.
@@ -414,6 +415,7 @@ fn the_recipes_and_the_themes() {
         .collect();
     let expected = [
         ("greenery", vec!["dormitory", "greenhouse", "lounge"]),
+        ("lanterns", vec!["dormitory", "lounge"]),
         ("neon", vec!["card_room", "dormitory", "lounge"]),
         ("rustic", vec!["dormitory", "kitchen"]),
     ];
@@ -425,4 +427,68 @@ fn the_recipes_and_the_themes() {
         })
         .collect();
     assert_eq!(themes, expected);
+}
+
+#[test]
+fn the_pets_and_the_robot_of_phase_five() {
+    let registry = registry();
+    let pets = registry.items().filter_map(|item| match item.data {
+        ItemData::Pet { min, max, .. } => Some((item, min.as_bp(), max.as_bp())),
+        _ => None,
+    });
+    let mut count = [0, 0, 0];
+    for (item, min, max) in pets {
+        let rank = registry.rarity(&item.rarity).unwrap().rank;
+        let range = [(500, 1_000), (1_000, 2_000), (2_000, 3_500)][rank as usize];
+        assert_eq!((min, max), range, "{}", item.id);
+        count[rank as usize] += 1;
+    }
+    assert_eq!(count, [5, 6, 2]);
+    let bot = registry.robot(&id("base:service_bot")).unwrap();
+    assert_eq!(
+        (
+            bot.health,
+            bot.collect_interval,
+            bot.combat_dps,
+            bot.repair_cost
+        ),
+        (units(300), Ms::from_seconds(5), units(4), units(300))
+    );
+    let explore = bot.explore.unwrap();
+    assert_eq!(
+        (explore.cells_min, explore.cells_max, explore.max_time),
+        (3, 8, Ms::from_seconds(12 * 3_600))
+    );
+}
+
+#[test]
+fn the_objectives_modes_and_seasons_of_phase_five() {
+    let registry = registry();
+    let daily = registry
+        .objectives()
+        .filter(|def| matches!(def.kind, ObjectiveKind::Daily { .. }))
+        .count();
+    assert_eq!((daily, registry.objectives().count() - daily), (17, 12));
+    let survival = registry.modifiers(Some(&id("base:survival")));
+    assert!(!survival.revive_allowed && survival.accelerator_allowed);
+    assert_eq!(
+        [
+            survival.incident_chance,
+            survival.raid_chance,
+            survival.incident_damage,
+            survival.enemy_damage,
+            survival.consumption,
+            survival.rush_fail_bonus,
+            survival.reward,
+        ],
+        [15_000, 15_000, 15_000, 12_500, 12_500, 1_000, 15_000].map(Bp::from_bp)
+    );
+    let seasons: Vec<&str> = registry.seasons().map(|s| s.id.thing()).collect();
+    assert_eq!(
+        seasons,
+        ["harvest_festival", "longest_night", "spring_return"]
+    );
+    let night = registry.season(&id("base:longest_night")).unwrap();
+    assert_eq!(night.themes, [id("base:lanterns")]);
+    assert_eq!(night.gift[&id("base:supply_crate")], 2);
 }

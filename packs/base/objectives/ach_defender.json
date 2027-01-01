@@ -1,0 +1,12 @@
+{
+  "id": "ach_defender",
+  "kind": "achievement",
+  "text_key": "objective.ach_defender.text",
+  "stat": "incidents_resolved:raiders",
+  "target": 10,
+  "reward": {
+    "crates": {
+      "supply_crate": 1
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "tabby_cat",
+  "name_key": "item.tabby_cat.name",
+  "description_key": "item.tabby_cat.description",
+  "kind": "pet",
+  "rarity": "common",
+  "scrap_value": 0,
+  "icon": "assets/pets/tabby_cat.png",
+  "pet": {
+    "bonus": "production_speed",
+    "value": [
+      0.05,
+      0.1
+    ],
+    "sprite": "assets/pets/tabby_cat_walk.png"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "daily_collect_food",
+  "kind": "daily",
+  "text_key": "objective.daily_collect_food.text",
+  "stat": "collected:food",
+  "target_range": [
+    100,
+    400
+  ],
+  "target_step": 50,
+  "weight": 10,
+  "min_population": 0,
+  "reward": {
+    "resources": {
+      "cells": 150
+    }
+  }
+}

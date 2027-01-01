@@ -1,0 +1,18 @@
+{
+  "id": "daily_explore",
+  "kind": "daily",
+  "text_key": "objective.daily_explore.text",
+  "stat": "explore_rounds",
+  "target_range": [
+    120,
+    360
+  ],
+  "target_step": 60,
+  "weight": 5,
+  "min_population": 0,
+  "reward": {
+    "crates": {
+      "supply_crate": 1
+    }
+  }
+}

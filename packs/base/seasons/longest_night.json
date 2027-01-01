@@ -1,0 +1,17 @@
+{
+  "id": "longest_night",
+  "name_key": "season.longest_night.name",
+  "start": "12-15",
+  "end": "01-05",
+  "decor": "longest_night",
+  "gift": {
+    "crates": {
+      "supply_crate": 2,
+      "pet_crate": 1
+    }
+  },
+  "themes": [
+    "lanterns"
+  ],
+  "visitor_reward": 1
+}

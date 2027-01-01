@@ -1,0 +1,11 @@
+{
+  "id": "supply_crate",
+  "name_key": "crate.supply_crate.name",
+  "icon": "assets/crates/supply_crate.png",
+  "cards": 4,
+  "table": "crate_supply",
+  "guaranteed": {
+    "min_rank": 1,
+    "table": "crate_supply_rare"
+  }
+}

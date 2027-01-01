@@ -1,0 +1,17 @@
+{
+  "id": "snow_owl",
+  "name_key": "item.snow_owl.name",
+  "description_key": "item.snow_owl.description",
+  "kind": "pet",
+  "rarity": "legendary",
+  "scrap_value": 0,
+  "icon": "assets/pets/snow_owl.png",
+  "pet": {
+    "bonus": "xp_gain",
+    "value": [
+      0.2,
+      0.35
+    ],
+    "sprite": "assets/pets/snow_owl_walk.png"
+  }
+}

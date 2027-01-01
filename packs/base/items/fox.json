@@ -1,0 +1,17 @@
+{
+  "id": "fox",
+  "name_key": "item.fox.name",
+  "description_key": "item.fox.description",
+  "kind": "pet",
+  "rarity": "legendary",
+  "scrap_value": 0,
+  "icon": "assets/pets/fox.png",
+  "pet": {
+    "bonus": "damage_resist",
+    "value": [
+      0.2,
+      0.35
+    ],
+    "sprite": "assets/pets/fox_walk.png"
+  }
+}

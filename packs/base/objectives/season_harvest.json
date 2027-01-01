@@ -1,0 +1,19 @@
+{
+  "id": "season_harvest",
+  "kind": "daily",
+  "text_key": "objective.season_harvest.text",
+  "stat": "collected:food",
+  "target_range": [
+    500,
+    1000
+  ],
+  "target_step": 100,
+  "weight": 8,
+  "min_population": 0,
+  "season": "harvest_festival",
+  "reward": {
+    "crates": {
+      "supply_crate": 1
+    }
+  }
+}

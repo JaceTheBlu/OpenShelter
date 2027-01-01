@@ -1,0 +1,18 @@
+{
+  "id": "daily_level_ups",
+  "kind": "daily",
+  "text_key": "objective.daily_level_ups.text",
+  "stat": "level_ups",
+  "target_range": [
+    3,
+    10
+  ],
+  "target_step": 1,
+  "weight": 6,
+  "min_population": 0,
+  "reward": {
+    "resources": {
+      "cells": 250
+    }
+  }
+}

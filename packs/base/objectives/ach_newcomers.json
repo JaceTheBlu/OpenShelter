@@ -1,0 +1,12 @@
+{
+  "id": "ach_newcomers",
+  "kind": "achievement",
+  "text_key": "objective.ach_newcomers.text",
+  "stat": "arrivals",
+  "target": 20,
+  "reward": {
+    "crates": {
+      "supply_crate": 1
+    }
+  }
+}

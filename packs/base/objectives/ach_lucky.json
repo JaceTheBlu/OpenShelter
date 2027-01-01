@@ -1,0 +1,12 @@
+{
+  "id": "ach_lucky",
+  "kind": "achievement",
+  "text_key": "objective.ach_lucky.text",
+  "stat": "visitors_caught",
+  "target": 10,
+  "reward": {
+    "crates": {
+      "pet_crate": 1
+    }
+  }
+}

@@ -25,7 +25,12 @@
     "exploration": "exploration.json",
     "journal": "journal.json",
     "locations": "locations/",
-    "quests": "quests/"
+    "quests": "quests/",
+    "robots": "robots/",
+    "crates": "crates/",
+    "objectives": "objectives/",
+    "modes": "modes.json",
+    "seasons": "seasons/"
   },
   "rules": {
     "starting_cells": 1000,
@@ -150,6 +155,30 @@
     "accelerator": {
       "resource": "accelerator",
       "seconds_per_unit": 1800
+    },
+    "robots": {
+      "max_count": 5,
+      "robot_fallback_cells": 500
+    },
+    "crates": {
+      "resident_fallback_cells": 300
+    },
+    "objectives": {
+      "slots": 3,
+      "reroll_cooldown_seconds": 86400
+    },
+    "visitor": {
+      "check_interval_seconds": 60,
+      "chance_base": 0.02,
+      "chance_per_fortune": 0.002,
+      "stay_seconds": 8,
+      "cells": [
+        50,
+        250
+      ],
+      "cells_fortune_weight": 5,
+      "crate_chance": 0.05,
+      "crate": "supply_crate"
     }
   }
 }

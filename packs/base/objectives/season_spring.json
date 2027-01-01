@@ -1,0 +1,19 @@
+{
+  "id": "season_spring",
+  "kind": "daily",
+  "text_key": "objective.season_spring.text",
+  "stat": "arrivals:birth",
+  "target_range": [
+    1,
+    3
+  ],
+  "target_step": 1,
+  "weight": 8,
+  "min_population": 0,
+  "season": "spring_return",
+  "reward": {
+    "crates": {
+      "pet_crate": 1
+    }
+  }
+}

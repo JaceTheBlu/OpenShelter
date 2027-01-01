@@ -1,0 +1,12 @@
+{
+  "id": "ach_hunter",
+  "kind": "achievement",
+  "text_key": "objective.ach_hunter.text",
+  "stat": "enemies_defeated",
+  "target": 500,
+  "reward": {
+    "crates": {
+      "pet_crate": 1
+    }
+  }
+}

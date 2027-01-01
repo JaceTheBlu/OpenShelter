@@ -633,6 +633,168 @@ OUTSIDE = (
     radio_mast, sealed_depot, rail_yard, dam,
 )
 
+# Pets (icon: head; `_walk`: side view), the service robot and the crates (64 × 64).
+
+
+def pet_head(c, fur, ears, muzzle=None):
+    """Front view of a furry or feathered head; `ears`: pointed, round, long, tufts or none."""
+    ink, dark = (40, 30, 28), shade(fur, 0.65)
+    for side in (-1, 1):
+        x = 32 + side * 15
+        if ears == "pointed":
+            c.polygon([(x - 9, 28), (x + side * 5, 4), (x + 9, 28)], ink)
+            c.polygon([(x - 5, 26), (x + side * 3, 11), (x + 5, 26)], fur)
+        elif ears == "round":
+            c.circle(x, 20, 10, ink)
+            c.circle(x, 20, 7, dark)
+        elif ears == "long":
+            c.ellipse(32 + side * 10, 16, 7, 16, ink)
+            c.ellipse(32 + side * 10, 16, 4, 13, shade(fur, 1.15))
+        elif ears == "tufts":
+            c.polygon([(x - 6, 22), (x + side * 8, 8), (x + 6, 22)], dark)
+    c.ellipse(32, 38, 23, 22, ink)
+    c.ellipse(32, 38, 20, 19, fur)
+    if muzzle:
+        c.ellipse(32, 47, 11, 8, muzzle)
+    for x in (23, 41):
+        c.circle(x, 33, 4, ink)
+        c.circle(x + 1, 32, 1.3, (255, 255, 255))
+
+
+def snout(c):
+    c.ellipse(32, 44, 4, 3, DARK)
+    c.line(32, 46, 32, 51, 2, DARK)
+
+
+def beak(c, color):
+    c.polygon([(26, 39), (38, 39), (32, 52)], color)
+
+
+def pet_walker(c, fur, tail, ears, legs=True):
+    """Side view of a four-legged pet facing right."""
+    ink = (40, 30, 28)
+    if tail == "bushy":
+        c.ellipse(11, 30, 10, 8, ink)
+        c.ellipse(11, 30, 8, 6, shade(fur, 1.2))
+    elif tail == "thin":
+        c.line(16, 36, 6, 18, 4, ink)
+    elif tail == "puff":
+        c.circle(13, 36, 6, (236, 236, 232))
+    if legs:
+        for x, dx in ((18, -3), (25, 3), (36, -3), (43, 3)):
+            c.line(x, 44, x + dx, 58, 5, ink)
+    c.ellipse(30, 40, 19, 12, ink)
+    c.ellipse(30, 40, 17, 10, fur)
+    if ears == "long":
+        c.ellipse(44, 14, 4, 11, ink)
+    else:
+        c.polygon([(40, 24), (44, 10), (50, 24)], ink)
+    c.circle(48, 28, 12, ink)
+    c.circle(48, 28, 10, fur)
+    c.circle(52, 26, 2, ink)
+    c.circle(59, 31, 3, ink)
+
+
+def bird_walker(c, body, wing, bill):
+    ink = (40, 30, 28)
+    c.polygon([(18, 40), (2, 56), (22, 50)], shade(wing, 0.8))
+    for x in (28, 38):
+        c.line(x, 50, x, 60, 3, bill)
+    c.ellipse(30, 38, 18, 15, ink)
+    c.ellipse(30, 38, 16, 13, body)
+    c.ellipse(26, 40, 11, 8, wing)
+    c.circle(44, 22, 12, ink)
+    c.circle(44, 22, 10, body)
+    c.circle(47, 20, 2.5, ink)
+    c.polygon([(53, 21), (62, 27), (52, 29)], bill)
+
+
+def tortoise_walker(c):
+    skin, shell_color, ink = (130, 150, 90), (122, 96, 56), (40, 30, 28)
+    for x in (16, 40):
+        c.rect(x, 44, 9, 13, skin, radius=3)
+    c.circle(54, 38, 8, ink)
+    c.circle(54, 38, 6, skin)
+    c.circle(56, 36, 1.5, ink)
+    c.ellipse(30, 38, 22, 17, ink)
+    c.ellipse(30, 38, 20, 15, shell_color)
+    for x, y in ((22, 34), (36, 32), (29, 44), (42, 43), (16, 43)):
+        c.circle(x, y, 4, shade(shell_color, 1.3))
+
+
+# name: (fur, ears, muzzle, tail) of the four-legged pets.
+FURRY = {
+    "terrier": ((214, 190, 150), "pointed", (238, 226, 200), "thin"),
+    "tabby_cat": ((170, 124, 76), "pointed", (226, 204, 170), "thin"),
+    "ferret": ((150, 112, 82), "round", (236, 228, 214), "bushy"),
+    "shepherd_dog": ((128, 88, 52), "pointed", (60, 46, 36), "bushy"),
+    "siamese_cat": ((226, 214, 188), "pointed", (112, 84, 68), "thin"),
+    "husky": ((120, 128, 142), "pointed", (240, 242, 246), "bushy"),
+    "rabbit": ((196, 176, 160), "long", (236, 226, 216), "puff"),
+    "fox": ((168, 174, 186), "pointed", (244, 246, 248), "bushy"),
+}
+# name: (body, wing, bill, ears) of the birds.
+BIRDS = {
+    "parrot": ((84, 170, 90), (60, 120, 190), (236, 180, 60), "none"),
+    "raven": ((58, 60, 74), (36, 38, 50), (120, 120, 130), "none"),
+    "owl": ((140, 106, 72), (104, 76, 50), (236, 180, 60), "tufts"),
+    "snow_owl": ((240, 242, 244), (206, 212, 222), (80, 80, 90), "none"),
+}
+
+
+def pet_icons():
+    """The icon and the walking sprite of every pet."""
+    icons = {}
+    for name, (fur, ears, muzzle, tail) in FURRY.items():
+        icons[name] = lambda c, f=fur, e=ears, m=muzzle: (pet_head(c, f, e, m), snout(c))
+        icons[f"{name}_walk"] = lambda c, f=fur, t=tail, e=ears: pet_walker(c, f, t, e)
+    for name, (body, wing, bill, ears) in BIRDS.items():
+        icons[name] = lambda c, b=body, e=ears, k=bill: (pet_head(c, b, e), beak(c, k))
+        icons[f"{name}_walk"] = lambda c, b=body, w=wing, k=bill: bird_walker(c, b, w, k)
+    green = (130, 150, 90)
+    icons["tortoise"] = lambda c: (pet_head(c, green, "none"), c.line(26, 48, 38, 48, 2, DARK))
+    icons["tortoise_walk"] = tortoise_walker
+    return icons
+
+
+def service_bot(c):
+    c.line(32, 4, 32, 14, 3, METAL_DARK)
+    c.circle(32, 5, 4, (240, 90, 80))
+    c.rect(16, 12, 32, 22, DARK, radius=8)
+    c.rect(19, 15, 26, 16, STEEL, radius=6)
+    for x in (27, 37):
+        c.circle(x, 23, 3.5, (110, 230, 240))
+    c.rect(14, 33, 36, 20, METAL_DARK, radius=5)
+    c.rect(22, 37, 20, 10, YELLOW, radius=3)
+    for x in (8, 50):
+        c.rect(x, 36, 6, 14, METAL, radius=3)
+    for x in (20, 44):
+        c.circle(x, 55, 7, DARK)
+        c.circle(x, 55, 2.5, METAL)
+
+
+def crate_box(c, color, band):
+    c.rect(6, 16, 52, 42, DARK, radius=4)
+    c.rect(9, 19, 46, 36, color)
+    for y in (24, 46):
+        c.rect(9, y, 46, 5, band)
+    c.line(11, 53, 53, 21, 4, shade(color, 0.7))
+    c.rect(4, 12, 56, 9, shade(color, 1.15), radius=2)
+
+
+def supply_crate(c):
+    crate_box(c, WOOD, METAL_DARK)
+    c.circle(32, 37, 9, YELLOW)
+    c.polygon([(34, 30), (27, 39), (32, 39), (30, 45), (38, 35), (33, 35)], DARK)
+
+
+def pet_crate(c):
+    crate_box(c, (176, 126, 76), (96, 120, 110))
+    c.ellipse(32, 41, 8, 6, DARK)
+    for x, y in ((22, 34), (28, 28), (36, 28), (42, 34)):
+        c.circle(x, y, 3.5, DARK)
+
+
 ICONS = {
     **{draw.__name__: draw for draw in ITEMS + OUTSIDE},
     "icon_accelerator": accelerator,
@@ -646,6 +808,10 @@ ICONS = {
     "fire": flame,
     "rats": rat,
     "raiders": raider,
+    **pet_icons(),
+    "service_bot": service_bot,
+    "supply_crate": supply_crate,
+    "pet_crate": pet_crate,
 }
 
 
@@ -1150,7 +1316,33 @@ def greenery_icon(c):
 
 
 # Icons of the themes of the `base` pack, shown by the interface (workshop, plans).
-THEME_ICONS = {"rustic": rustic_icon, "neon": neon_icon, "greenery": greenery_icon}
+def lanterns_icon(c):
+    c.line(2, 10, 62, 10, 3, (60, 46, 36))
+    for x, drop, color in ((18, 20, (232, 96, 64)), (46, 28, (240, 190, 70))):
+        c.line(x, 10, x, drop, 2, (60, 46, 36))
+        c.ellipse(x, drop + 14, 12, 14, DARK)
+        c.ellipse(x, drop + 14, 10, 12, color)
+        c.rect(x - 7, drop - 2, 14, 5, METAL_DARK)
+        c.rect(x - 7, drop + 25, 14, 5, METAL_DARK)
+
+
+THEME_ICONS = {"rustic": rustic_icon, "neon": neon_icon, "greenery": greenery_icon,
+               "lanterns": lanterns_icon}
+
+
+def lanterns(c, x, level):
+    """A string of paper lanterns under the ceiling."""
+    c.line(x + 4, 16, x + 188, 16, 2, (60, 46, 36))
+    colors = ((232, 96, 64), (240, 190, 70), (120, 190, 170))
+    for i in range(5):
+        left = x + 22 + i * 37
+        drop = 25 + i % 2 * 6
+        color = colors[i % 3]
+        c.line(left, 16, left, drop, 2, (60, 46, 36))
+        c.circle(left, drop + 7, 12, color, 60)
+        c.ellipse(left, drop + 7, 6, 8, color)
+        c.rect(left - 4, drop - 2, 8, 3, DARK)
+        c.rect(left - 4, drop + 13, 8, 3, DARK)
 
 
 def theme_icon(theme):
@@ -1167,6 +1359,7 @@ THEMES = {
     "rustic": ((128, 94, 66), rustic),
     "neon": ((34, 30, 58), neon),
     "greenery": ((62, 96, 70), greenery),
+    "lanterns": ((44, 46, 78), lanterns),
 }
 
 

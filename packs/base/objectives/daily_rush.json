@@ -1,0 +1,18 @@
+{
+  "id": "daily_rush",
+  "kind": "daily",
+  "text_key": "objective.daily_rush.text",
+  "stat": "rushes_succeeded",
+  "target_range": [
+    3,
+    8
+  ],
+  "target_step": 1,
+  "weight": 6,
+  "min_population": 0,
+  "reward": {
+    "resources": {
+      "cells": 200
+    }
+  }
+}

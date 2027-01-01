@@ -1,0 +1,12 @@
+{
+  "id": "ach_family",
+  "kind": "achievement",
+  "text_key": "objective.ach_family.text",
+  "stat": "arrivals:birth",
+  "target": 20,
+  "reward": {
+    "crates": {
+      "pet_crate": 1
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "daily_upgrade",
+  "kind": "daily",
+  "text_key": "objective.daily_upgrade.text",
+  "stat": "rooms_upgraded",
+  "target_range": [
+    1,
+    2
+  ],
+  "target_step": 1,
+  "weight": 5,
+  "min_population": 10,
+  "reward": {
+    "resources": {
+      "cells": 250
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "spring_return",
+  "name_key": "season.spring_return.name",
+  "start": "03-15",
+  "end": "04-05",
+  "decor": "spring_return",
+  "gift": {
+    "crates": {
+      "pet_crate": 1
+    }
+  },
+  "themes": [],
+  "visitor_reward": 1
+}

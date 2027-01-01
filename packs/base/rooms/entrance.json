@@ -9,14 +9,21 @@
   "residents_per_module": 2,
   "upgrade_cost": [
     0,
-    400,
-    1200
+    500,
+    1500
   ],
   "power_per_hour": [
     0,
     0,
     0
   ],
+  "door": {
+    "health": [
+      300,
+      600,
+      1000
+    ]
+  },
   "sprites": {
     "1": [
       "assets/rooms/entrance_l1.png"

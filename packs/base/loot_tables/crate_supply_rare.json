@@ -1,0 +1,55 @@
+{
+  "id": "crate_supply_rare",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 30,
+      "type": "item_rarity",
+      "kind": "weapon",
+      "rarity": "rare"
+    },
+    {
+      "weight": 30,
+      "type": "item_rarity",
+      "kind": "outfit",
+      "rarity": "rare"
+    },
+    {
+      "weight": 15,
+      "type": "resident",
+      "rarity": "rare"
+    },
+    {
+      "weight": 10,
+      "type": "table",
+      "table": "plans_rare"
+    },
+    {
+      "weight": 4,
+      "type": "item_rarity",
+      "kind": "weapon",
+      "rarity": "legendary"
+    },
+    {
+      "weight": 4,
+      "type": "item_rarity",
+      "kind": "outfit",
+      "rarity": "legendary"
+    },
+    {
+      "weight": 3,
+      "type": "resident",
+      "rarity": "legendary"
+    },
+    {
+      "weight": 2,
+      "type": "robot",
+      "robot": "service_bot"
+    },
+    {
+      "weight": 2,
+      "type": "table",
+      "table": "plans_legendary"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "ach_veteran",
+  "kind": "achievement",
+  "text_key": "objective.ach_veteran.text",
+  "stat": "level_ups",
+  "target": 200,
+  "reward": {
+    "crates": {
+      "pet_crate": 1
+    }
+  }
+}
