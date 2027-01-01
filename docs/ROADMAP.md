@@ -829,6 +829,9 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.19 | Parité : menaces variées : second type de pillards, nuisibles du bord et des profondeurs (P-019, P-026, P-027) | R.18 | done |
 | R.20 | Parité : résidents légendaires nommés, uniques (P-309) | R.19 | done |
 | R.21 | Parité : salle à deux ressources (P-114) | R.20 | done |
+| R.22 | Rattrapage hors ligne : mesure en instructions (`tools/bench_instructions.sh`), au plus 0fe0ff7 + 5 %, temps médian à 80 % du budget PC au plus, mêmes résultats | R.21 | todo |
+| R.23 | Carte des quêtes lisible : étiquettes sans chevauchement, icônes plus grandes, défilement, cibles de 48 px ; test en fr et en | R.22 | todo |
+| R.24 | Contrôle visuel des nouveautés de R.17 à R.21 en fr et en, textes normaux et très grands ; débordements corrigés | R.23 | todo |
 
 ---
 
