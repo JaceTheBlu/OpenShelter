@@ -151,6 +151,8 @@ Vocabulaire du projet : terme français utilisé dans la documentation et le jeu
 | Recette | `recipe` | |
 | Ingrédient | `ingredient` | |
 | Plan | `plan` | Débloque une recette ; jamais « blueprint » de la licence |
+| Apparence d'un résident | `look` (`SetAppearance`) | Coiffure, couleurs, barbe |
+| Salon de coiffure | `hair_salon` (champ `salon`) | Change l'apparence contre des piles |
 | Thème de salle | `theme` | Visuel seulement |
 
 ### Contenu (pack `base`, phase 3)

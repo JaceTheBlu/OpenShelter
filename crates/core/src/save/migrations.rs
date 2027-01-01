@@ -4,6 +4,8 @@
 //! version `i + 2`, on its `serde_json::Value`. Each one has a test with a save of the old
 //! version kept in `crates/core/tests/fixtures/saves/`.
 
+use crate::ids::ResidentId;
+use crate::model::{Look, Sex};
 use serde_json::{Map, Value, json};
 
 use crate::error::SaveError;
@@ -184,13 +186,37 @@ fn migrate_v5_to_v6(mut value: Value) -> Result<Value, SaveError> {
     Ok(value)
 }
 
-/// Version 7 (GAME_RULES § 14.4): the name of the shelter. A shelter of before has none.
+/// Gives `resident` the appearance it had: the one drawn from its identifier and its sex. A
+/// resident without them is left alone: reading the state will refuse it.
+fn insert_initial_look(resident: &mut Map<String, Value>) {
+    let id = resident
+        .get("id")
+        .and_then(Value::as_u64)
+        .and_then(|id| u32::try_from(id).ok());
+    let sex = resident
+        .get("sex")
+        .and_then(|sex| serde_json::from_value::<Sex>(sex.clone()).ok());
+    if let (Some(id), Some(sex)) = (id, sex) {
+        insert_absent(resident, "look", json!(Look::initial(ResidentId(id), sex)));
+    }
+}
+
+/// Version 7 (GAME_RULES § 14.4): the name of the shelter (a shelter of before has none) and
+/// the appearance of the residents (the one they had).
 #[allow(clippy::unnecessary_wraps)] // the signature of every migration
 fn migrate_v6_to_v7(mut value: Value) -> Result<Value, SaveError> {
     let Some(state) = value.get_mut("state").and_then(Value::as_object_mut) else {
         return Ok(value);
     };
     insert_absent(state, "shelter_name", json!(""));
+    for resident in objects(state, "residents") {
+        insert_initial_look(resident);
+    }
+    for fallen in objects(state, "fallen") {
+        if let Some(resident) = fallen.get_mut("resident").and_then(Value::as_object_mut) {
+            insert_initial_look(resident);
+        }
+    }
     Ok(value)
 }
 

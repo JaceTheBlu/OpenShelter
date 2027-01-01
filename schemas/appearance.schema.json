@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawAppearance",
+  "description": "`appearance.json` (`docs/DATA_FORMAT.md` § 17): what a resident can look like.",
+  "type": "object",
+  "properties": {
+    "hair_colors": {
+      "description": "Colours of the hair, `#rrggbb`.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hair_styles": {
+      "description": "Hair styles, by sex.",
+      "$ref": "#/$defs/RawHairStyles"
+    },
+    "outfit_colors": {
+      "description": "Colours of the clothes, `#rrggbb`.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "hair_styles",
+    "hair_colors",
+    "outfit_colors"
+  ],
+  "$defs": {
+    "RawHairStyle": {
+      "description": "One hair style; the display draws the shape of its identifier.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Identifier of the shape, `snake_case`.",
+          "type": "string"
+        },
+        "name_key": {
+          "description": "Localization key of the name.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name_key"
+      ]
+    },
+    "RawHairStyles": {
+      "description": "Hair styles, by sex.",
+      "type": "object",
+      "properties": {
+        "female": {
+          "description": "Styles of the women.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RawHairStyle"
+          }
+        },
+        "male": {
+          "description": "Styles of the men.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RawHairStyle"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "female",
+        "male"
+      ]
+    }
+  }
+}

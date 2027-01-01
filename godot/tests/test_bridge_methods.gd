@@ -155,7 +155,7 @@ func test_get_definitions_lists_the_content() -> void:
 	var rooms: Array = definitions.get("rooms")
 	var rules: Dictionary = definitions.get("rules")
 	var columns: int = rules.get("grid_columns")
-	assert_eq(rooms.size(), 11)
+	assert_eq(rooms.size(), 12)
 	assert_eq(columns, 27)
 
 

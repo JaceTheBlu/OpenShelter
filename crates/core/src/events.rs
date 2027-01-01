@@ -448,6 +448,13 @@ pub enum SimEvent {
         /// The resident.
         resident: crate::ids::ResidentId,
     },
+    /// The hair salon changed the appearance of `resident` (GAME_RULES § 14.2).
+    AppearanceChanged {
+        /// The resident.
+        resident: crate::ids::ResidentId,
+        /// Currency paid.
+        cells: crate::units::Milli,
+    },
     /// The shelter has a new name (GAME_RULES § 14.1).
     ShelterRenamed,
     /// `room` was disabled by a power shortage: it neither produces nor consumes

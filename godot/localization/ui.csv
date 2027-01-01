@@ -581,3 +581,16 @@ ui.shelter.unnamed,Unnamed shelter,Abri sans nom
 ui.shelter.rename,Rename the shelter,Renommer l'abri
 ui.pause.rename,Rename the shelter,Renommer l'abri
 error.invalid_shelter_name,The name of the shelter needs 1 to 24 characters.,Le nom de l'abri doit faire de 1 à 24 caractères.
+ui.sheet.salon,Hairdresser,Coiffeur
+ui.salon.open,Style a resident,Coiffer un résident
+ui.salon.title,Hair salon,Salon de coiffure
+ui.salon.style,Haircut,Coiffure
+ui.salon.hair,Hair colour,Couleur des cheveux
+ui.salon.outfit,Clothes,Tenue
+ui.salon.beard,Beard,Barbe
+ui.salon.price,Price: %s cells,Prix : %s piles
+ui.salon.closed,No hair salon has power.,Aucun salon de coiffure n'a de courant.
+ui.salon.confirm,Pay and change,Payer et changer
+error.no_salon,The shelter has no hair salon with power.,L'abri n'a pas de salon de coiffure alimenté.
+error.invalid_appearance,This appearance is not available.,Cette apparence n'est pas proposée.
+error.appearance_unchanged,The resident already looks like this.,Le résident a déjà cette apparence.

@@ -1,0 +1,50 @@
+{
+  "id": "hair_salon",
+  "name_key": "room.hair_salon.name",
+  "description_key": "room.hair_salon.description",
+  "category": "special",
+  "unlock_population": 24,
+  "mergeable": false,
+  "max_count": 1,
+  "residents_per_module": 0,
+  "build_cost_base": 800,
+  "build_cost_step": 0,
+  "upgrade_cost": [
+    0,
+    2000,
+    6000
+  ],
+  "power_per_hour": [
+    3,
+    4,
+    5
+  ],
+  "salon": {
+    "cost": [
+      150,
+      100,
+      60
+    ]
+  },
+  "random_incidents": [
+    {
+      "incident": "fire",
+      "weight": 1
+    },
+    {
+      "incident": "rats",
+      "weight": 1
+    }
+  ],
+  "sprites": {
+    "1": [
+      "assets/rooms/hair_salon_l1.png"
+    ],
+    "2": [
+      "assets/rooms/hair_salon_l2.png"
+    ],
+    "3": [
+      "assets/rooms/hair_salon_l3.png"
+    ]
+  }
+}

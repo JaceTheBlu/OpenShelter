@@ -443,6 +443,8 @@ pub struct RoomDef {
     pub quest_office: Option<QuestOfficeDef>,
     /// Health of the door per level, for the entrance (GAME_RULES § 12.7).
     pub door: Option<ByLevel<Milli>>,
+    /// Hair salon (§ 14.2).
+    pub salon: Option<SalonDef>,
 }
 
 /// Production of a room.
@@ -609,6 +611,46 @@ pub struct LegendDef {
     pub description_key: String,
     /// Base value of every aptitude.
     pub aptitudes: std::collections::BTreeMap<ContentId, u32>,
+}
+
+/// A hair salon.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SalonDef {
+    /// Price of a change of appearance per level.
+    pub cost: ByLevel<Milli>,
+}
+
+/// What a resident can look like (GAME_RULES § 14.2).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct AppearanceDef {
+    /// Hair styles of the women.
+    pub female_styles: Vec<HairStyleDef>,
+    /// Hair styles of the men.
+    pub male_styles: Vec<HairStyleDef>,
+    /// Colours of the hair, `#rrggbb`.
+    pub hair_colors: Vec<String>,
+    /// Colours of the clothes, `#rrggbb`.
+    pub outfit_colors: Vec<String>,
+}
+
+impl AppearanceDef {
+    /// Hair styles of `sex`.
+    #[must_use]
+    pub fn hair_styles(&self, sex: crate::model::Sex) -> &[HairStyleDef] {
+        match sex {
+            crate::model::Sex::Female => &self.female_styles,
+            crate::model::Sex::Male => &self.male_styles,
+        }
+    }
+}
+
+/// One hair style.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HairStyleDef {
+    /// Identifier of the shape drawn.
+    pub id: String,
+    /// Localization key of the name.
+    pub name_key: String,
 }
 
 /// Names of the residents, from every loaded pack in load order.

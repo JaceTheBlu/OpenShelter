@@ -355,5 +355,15 @@
   "resident.liv_haugen.description": "Plongeuse de secours venue des quartiers noyés. Elle retient son souffle plus longtemps que personne.",
   "resident.yannis_rell.description": "Instituteur, il a fait la classe dans des caves pendant tout le long hiver.",
   "room.hydroponics.name": "Jardin hydroponique",
-  "room.hydroponics.description": "Fait pousser de la nourriture et rend de l'eau propre en même temps."
+  "room.hydroponics.description": "Fait pousser de la nourriture et rend de l'eau propre en même temps.",
+  "room.hair_salon.name": "Salon de coiffure",
+  "room.hair_salon.description": "Un fauteuil pivotant, un grand miroir et des bocaux de teinture maison. On en ressort avec une autre tête, et des habits repeints à neuf.",
+  "hair.ponytail": "Queue de cheval",
+  "hair.long": "Cheveux longs",
+  "hair.bob": "Carré",
+  "hair.bun": "Chignon",
+  "hair.cropped": "Coupe courte",
+  "hair.quiff": "Houppe",
+  "hair.curly": "Cheveux bouclés",
+  "hair.shaved": "Crâne rasé"
 }

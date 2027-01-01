@@ -15193,6 +15193,12 @@
         "id": 10,
         "last_name": "Olsen",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 82,
         "outfit": 358,
         "parents": null,
@@ -15226,6 +15232,12 @@
         "id": 100,
         "last_name": "Molina",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 62,
         "outfit": 816,
         "parents": null,
@@ -15259,6 +15271,12 @@
         "id": 101,
         "last_name": "Owusu",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 62,
         "outfit": 819,
         "parents": null,
@@ -15292,6 +15310,12 @@
         "id": 102,
         "last_name": "Yildiz",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 82,
         "outfit": 822,
         "parents": null,
@@ -15325,6 +15349,12 @@
         "id": 103,
         "last_name": "Mishra",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 62,
         "outfit": 825,
         "parents": null,
@@ -15358,6 +15388,12 @@
         "id": 104,
         "last_name": "Farouk",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 82,
         "outfit": 828,
         "parents": null,
@@ -15391,6 +15427,12 @@
         "id": 105,
         "last_name": "Torres",
         "level": 9,
+        "look": {
+          "beard": true,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 62,
         "outfit": 831,
         "parents": null,
@@ -15424,6 +15466,12 @@
         "id": 106,
         "last_name": "Duarte",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 82,
         "outfit": 834,
         "parents": null,
@@ -15457,6 +15505,12 @@
         "id": 107,
         "last_name": "Vasquez",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 62,
         "outfit": 837,
         "parents": null,
@@ -15490,6 +15544,12 @@
         "id": 108,
         "last_name": "Alvarez",
         "level": 9,
+        "look": {
+          "beard": true,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 62,
         "outfit": 840,
         "parents": null,
@@ -15523,6 +15583,12 @@
         "id": 109,
         "last_name": "Ochoa",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 62,
         "outfit": 843,
         "parents": null,
@@ -15556,6 +15622,12 @@
         "id": 11,
         "last_name": "Hoffmann",
         "level": 6,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 82,
         "outfit": 361,
         "parents": null,
@@ -15589,6 +15661,12 @@
         "id": 110,
         "last_name": "Navarro",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 82,
         "outfit": 846,
         "parents": null,
@@ -15622,6 +15700,12 @@
         "id": 111,
         "last_name": "Dubois",
         "level": 8,
+        "look": {
+          "beard": true,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 62,
         "outfit": 849,
         "parents": null,
@@ -15655,6 +15739,12 @@
         "id": 112,
         "last_name": "Bondarenko",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 62,
         "outfit": 852,
         "parents": null,
@@ -15688,6 +15778,12 @@
         "id": 113,
         "last_name": "Mishra",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 82,
         "outfit": 855,
         "parents": null,
@@ -15721,6 +15817,12 @@
         "id": 114,
         "last_name": "Keller",
         "level": 9,
+        "look": {
+          "beard": true,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 62,
         "outfit": 858,
         "parents": null,
@@ -15754,6 +15856,12 @@
         "id": 115,
         "last_name": "Okafor",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 62,
         "outfit": 861,
         "parents": null,
@@ -15787,6 +15895,12 @@
         "id": 116,
         "last_name": "Carvalho",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 864,
         "parents": null,
@@ -15820,6 +15934,12 @@
         "id": 117,
         "last_name": "Bakker",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 82,
         "outfit": 867,
         "parents": null,
@@ -15853,6 +15973,12 @@
         "id": 118,
         "last_name": "Teixeira",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 62,
         "outfit": 870,
         "parents": null,
@@ -15886,6 +16012,12 @@
         "id": 119,
         "last_name": "Silva",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 62,
         "outfit": 873,
         "parents": null,
@@ -15919,6 +16051,12 @@
         "id": 12,
         "last_name": "Ruiz",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 82,
         "outfit": 364,
         "parents": null,
@@ -15952,6 +16090,12 @@
         "id": 120,
         "last_name": "Ibarra",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 62,
         "outfit": 876,
         "parents": null,
@@ -15985,6 +16129,12 @@
         "id": 121,
         "last_name": "Lambert",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 82,
         "outfit": 879,
         "parents": null,
@@ -16018,6 +16168,12 @@
         "id": 122,
         "last_name": "Dubois",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 82,
         "outfit": 882,
         "parents": null,
@@ -16051,6 +16207,12 @@
         "id": 123,
         "last_name": "Lopes",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 62,
         "outfit": 885,
         "parents": null,
@@ -16084,6 +16246,12 @@
         "id": 124,
         "last_name": "Kariuki",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 62,
         "outfit": 888,
         "parents": null,
@@ -16117,6 +16285,12 @@
         "id": 125,
         "last_name": "Jovanovic",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 82,
         "outfit": 891,
         "parents": null,
@@ -16150,6 +16324,12 @@
         "id": 126,
         "last_name": "Farouk",
         "level": 9,
+        "look": {
+          "beard": true,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 62,
         "outfit": 894,
         "parents": null,
@@ -16183,6 +16363,12 @@
         "id": 127,
         "last_name": "Keller",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 82,
         "outfit": 897,
         "parents": null,
@@ -16216,6 +16402,12 @@
         "id": 128,
         "last_name": "Nielsen",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 900,
         "parents": null,
@@ -16249,6 +16441,12 @@
         "id": 129,
         "last_name": "Kaplan",
         "level": 9,
+        "look": {
+          "beard": true,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 62,
         "outfit": 903,
         "parents": null,
@@ -16282,6 +16480,12 @@
         "id": 13,
         "last_name": "Diallo",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 82,
         "outfit": 552,
         "parents": null,
@@ -16315,6 +16519,12 @@
         "id": 130,
         "last_name": "Bauer",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 82,
         "outfit": 906,
         "parents": null,
@@ -16348,6 +16558,12 @@
         "id": 131,
         "last_name": "Pereira",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 82,
         "outfit": 909,
         "parents": null,
@@ -16381,6 +16597,12 @@
         "id": 132,
         "last_name": "Dahl",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 62,
         "outfit": 912,
         "parents": null,
@@ -16414,6 +16636,12 @@
         "id": 133,
         "last_name": "Owusu",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 62,
         "outfit": 915,
         "parents": null,
@@ -16447,6 +16675,12 @@
         "id": 134,
         "last_name": "Adeyemi",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 918,
         "parents": null,
@@ -16480,6 +16714,12 @@
         "id": 135,
         "last_name": "Carvalho",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 62,
         "outfit": 921,
         "parents": null,
@@ -16513,6 +16753,12 @@
         "id": 136,
         "last_name": "Nowak",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 62,
         "outfit": 924,
         "parents": null,
@@ -16546,6 +16792,12 @@
         "id": 137,
         "last_name": "Okafor",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 62,
         "outfit": 927,
         "parents": null,
@@ -16579,6 +16831,12 @@
         "id": 138,
         "last_name": "Owusu",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 62,
         "outfit": 930,
         "parents": null,
@@ -16612,6 +16870,12 @@
         "id": 139,
         "last_name": "Meyer",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 82,
         "outfit": 933,
         "parents": null,
@@ -16645,6 +16909,12 @@
         "id": 14,
         "last_name": "Jansen",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 82,
         "outfit": 555,
         "parents": null,
@@ -16678,6 +16948,12 @@
         "id": 140,
         "last_name": "Molina",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 936,
         "parents": null,
@@ -16714,6 +16990,12 @@
         "id": 141,
         "last_name": "Olsen",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 92,
         "outfit": 939,
         "parents": null,
@@ -16750,6 +17032,12 @@
         "id": 142,
         "last_name": "Nakamura",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 72,
         "outfit": 942,
         "parents": null,
@@ -16786,6 +17074,12 @@
         "id": 143,
         "last_name": "Vasquez",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 92,
         "outfit": 945,
         "parents": null,
@@ -16819,6 +17113,12 @@
         "id": 144,
         "last_name": "Lambert",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 82,
         "outfit": 948,
         "parents": null,
@@ -16855,6 +17155,12 @@
         "id": 145,
         "last_name": "Arslan",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 72,
         "outfit": 951,
         "parents": null,
@@ -16888,6 +17194,12 @@
         "id": 146,
         "last_name": "Haddad",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 82,
         "outfit": 954,
         "parents": null,
@@ -16924,6 +17236,12 @@
         "id": 147,
         "last_name": "Pereira",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 72,
         "outfit": 957,
         "parents": null,
@@ -16960,6 +17278,12 @@
         "id": 148,
         "last_name": "Hoffmann",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 72,
         "outfit": 960,
         "parents": null,
@@ -17001,6 +17325,12 @@
         "id": 149,
         "last_name": "Szabo",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 72,
         "outfit": 963,
         "parents": null,
@@ -17034,6 +17364,12 @@
         "id": 15,
         "last_name": "Ozturk",
         "level": 1,
+        "look": {
+          "beard": true,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 82,
         "outfit": 558,
         "parents": null,
@@ -17070,6 +17406,12 @@
         "id": 150,
         "last_name": "Bauer",
         "level": 9,
+        "look": {
+          "beard": true,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 72,
         "outfit": 966,
         "parents": null,
@@ -17103,6 +17445,12 @@
         "id": 151,
         "last_name": "Bianchi",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 82,
         "outfit": 969,
         "parents": null,
@@ -17136,6 +17484,12 @@
         "id": 152,
         "last_name": "Gomez",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 972,
         "parents": null,
@@ -17172,6 +17526,12 @@
         "id": 153,
         "last_name": "Duarte",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 72,
         "outfit": 975,
         "parents": null,
@@ -17208,6 +17568,12 @@
         "id": 154,
         "last_name": "Ibarra",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 92,
         "outfit": 978,
         "parents": null,
@@ -17241,6 +17607,12 @@
         "id": 155,
         "last_name": "Ochoa",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 82,
         "outfit": 981,
         "parents": null,
@@ -17277,6 +17649,12 @@
         "id": 156,
         "last_name": "Keller",
         "level": 8,
+        "look": {
+          "beard": true,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 92,
         "outfit": 984,
         "parents": null,
@@ -17313,6 +17691,12 @@
         "id": 157,
         "last_name": "Moreau",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 72,
         "outfit": 987,
         "parents": null,
@@ -17346,6 +17730,12 @@
         "id": 158,
         "last_name": "Nowak",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 990,
         "parents": null,
@@ -17382,6 +17772,12 @@
         "id": 159,
         "last_name": "Bianchi",
         "level": 7,
+        "look": {
+          "beard": true,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 92,
         "outfit": 993,
         "parents": null,
@@ -17415,6 +17811,12 @@
         "id": 16,
         "last_name": "Quispe",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 62,
         "outfit": 561,
         "parents": null,
@@ -17451,6 +17853,12 @@
         "id": 160,
         "last_name": "Kariuki",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 92,
         "outfit": 996,
         "parents": null,
@@ -17487,6 +17895,12 @@
         "id": 161,
         "last_name": "Ochoa",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 92,
         "outfit": 999,
         "parents": null,
@@ -17523,6 +17937,12 @@
         "id": 162,
         "last_name": "Mahlangu",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 92,
         "outfit": 1002,
         "parents": null,
@@ -17556,6 +17976,12 @@
         "id": 163,
         "last_name": "Mendes",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 82,
         "outfit": 1005,
         "parents": null,
@@ -17589,6 +18015,12 @@
         "id": 164,
         "last_name": "Mendes",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 1008,
         "parents": null,
@@ -17622,6 +18054,12 @@
         "id": 165,
         "last_name": "Kowalski",
         "level": 9,
+        "look": {
+          "beard": true,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 62,
         "outfit": 1011,
         "parents": null,
@@ -17655,6 +18093,12 @@
         "id": 166,
         "last_name": "Eriksen",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 62,
         "outfit": 1014,
         "parents": null,
@@ -17688,6 +18132,12 @@
         "id": 167,
         "last_name": "Ruiz",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 62,
         "outfit": 1017,
         "parents": null,
@@ -17721,6 +18171,12 @@
         "id": 168,
         "last_name": "Jansen",
         "level": 7,
+        "look": {
+          "beard": true,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 82,
         "outfit": 1020,
         "parents": null,
@@ -17754,6 +18210,12 @@
         "id": 169,
         "last_name": "Barros",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 62,
         "outfit": 1023,
         "parents": null,
@@ -17787,6 +18249,12 @@
         "id": 17,
         "last_name": "Lindqvist",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 82,
         "outfit": 564,
         "parents": null,
@@ -17820,6 +18288,12 @@
         "id": 170,
         "last_name": "Chen",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 1026,
         "parents": null,
@@ -17856,6 +18330,12 @@
         "id": 171,
         "last_name": "Kumar",
         "level": 8,
+        "look": {
+          "beard": true,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 92,
         "outfit": 1029,
         "parents": null,
@@ -17892,6 +18372,12 @@
         "id": 172,
         "last_name": "Carvalho",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 92,
         "outfit": 1032,
         "parents": null,
@@ -17928,6 +18414,12 @@
         "id": 173,
         "last_name": "Tran",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 72,
         "outfit": 1035,
         "parents": null,
@@ -17964,6 +18456,12 @@
         "id": 174,
         "last_name": "Bakker",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 72,
         "outfit": 1038,
         "parents": null,
@@ -17997,6 +18495,12 @@
         "id": 175,
         "last_name": "Ochoa",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 62,
         "outfit": 1041,
         "parents": null,
@@ -18030,6 +18534,12 @@
         "id": 176,
         "last_name": "Quispe",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 1044,
         "parents": null,
@@ -18066,6 +18576,12 @@
         "id": 177,
         "last_name": "Alvarez",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 72,
         "outfit": 1047,
         "parents": null,
@@ -18102,6 +18618,12 @@
         "id": 178,
         "last_name": "Alvarez",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 72,
         "outfit": 1050,
         "parents": null,
@@ -18138,6 +18660,12 @@
         "id": 179,
         "last_name": "Zielinski",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 72,
         "outfit": 1053,
         "parents": null,
@@ -18171,6 +18699,12 @@
         "id": 18,
         "last_name": "Fonseca",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 82,
         "outfit": 567,
         "parents": null,
@@ -18204,6 +18738,12 @@
         "id": 180,
         "last_name": "Kato",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 62,
         "outfit": 1056,
         "parents": null,
@@ -18237,6 +18777,12 @@
         "id": 181,
         "last_name": "Kowalski",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 82,
         "outfit": 1059,
         "parents": null,
@@ -18273,6 +18819,12 @@
         "id": 182,
         "last_name": "Aguilar",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 72,
         "outfit": 1062,
         "parents": null,
@@ -18306,6 +18858,12 @@
         "id": 19,
         "last_name": "Sato",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 62,
         "outfit": 570,
         "parents": null,
@@ -18339,6 +18897,12 @@
         "id": 20,
         "last_name": "Bauer",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 573,
         "parents": null,
@@ -18372,6 +18936,12 @@
         "id": 21,
         "last_name": "Nowak",
         "level": 1,
+        "look": {
+          "beard": true,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 82,
         "outfit": 576,
         "parents": null,
@@ -18405,6 +18975,12 @@
         "id": 22,
         "last_name": "Costa",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 82,
         "outfit": 579,
         "parents": null,
@@ -18442,6 +19018,12 @@
         "id": 23,
         "last_name": "Santos",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 62,
         "outfit": 582,
         "parents": null,
@@ -18479,6 +19061,12 @@
         "id": 24,
         "last_name": "Jovanovic",
         "level": 1,
+        "look": {
+          "beard": true,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 82,
         "outfit": 586,
         "parents": null,
@@ -18519,6 +19107,12 @@
         "id": 25,
         "last_name": "Huang",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 92,
         "outfit": 589,
         "parents": null,
@@ -18559,6 +19153,12 @@
         "id": 26,
         "last_name": "Lambert",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 92,
         "outfit": 593,
         "parents": null,
@@ -18596,6 +19196,12 @@
         "id": 27,
         "last_name": "Vasquez",
         "level": 1,
+        "look": {
+          "beard": true,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 82,
         "outfit": 596,
         "parents": null,
@@ -18636,6 +19242,12 @@
         "id": 28,
         "last_name": "Larsen",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 92,
         "outfit": 599,
         "parents": null,
@@ -18672,6 +19284,12 @@
         "id": 29,
         "last_name": "Mensah",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 92,
         "outfit": 603,
         "parents": null,
@@ -18705,6 +19323,12 @@
         "id": 3,
         "last_name": "Hoffmann",
         "level": 6,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 82,
         "outfit": 337,
         "parents": null,
@@ -18738,6 +19362,12 @@
         "id": 30,
         "last_name": "Torres",
         "level": 1,
+        "look": {
+          "beard": true,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 82,
         "outfit": 606,
         "parents": null,
@@ -18771,6 +19401,12 @@
         "id": 31,
         "last_name": "Yildiz",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 62,
         "outfit": 609,
         "parents": null,
@@ -18804,6 +19440,12 @@
         "id": 32,
         "last_name": "Bauer",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 82,
         "outfit": 612,
         "parents": null,
@@ -18840,6 +19482,12 @@
         "id": 33,
         "last_name": "Kumar",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 92,
         "outfit": 615,
         "parents": null,
@@ -18876,6 +19524,12 @@
         "id": 34,
         "last_name": "Olsen",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 92,
         "outfit": 618,
         "parents": null,
@@ -18912,6 +19566,12 @@
         "id": 35,
         "last_name": "Gomez",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 92,
         "outfit": 621,
         "parents": null,
@@ -18945,6 +19605,12 @@
         "id": 36,
         "last_name": "Torres",
         "level": 1,
+        "look": {
+          "beard": true,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 82,
         "outfit": 624,
         "parents": null,
@@ -18981,6 +19647,12 @@
         "id": 37,
         "last_name": "Marin",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 92,
         "outfit": 627,
         "parents": null,
@@ -19014,6 +19686,12 @@
         "id": 38,
         "last_name": "Sahin",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 82,
         "outfit": 630,
         "parents": null,
@@ -19047,6 +19725,12 @@
         "id": 39,
         "last_name": "Sahin",
         "level": 8,
+        "look": {
+          "beard": true,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 82,
         "outfit": 633,
         "parents": null,
@@ -19080,6 +19764,12 @@
         "id": 4,
         "last_name": "Novak",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 82,
         "outfit": 340,
         "parents": null,
@@ -19113,6 +19803,12 @@
         "id": 40,
         "last_name": "Lambert",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 62,
         "outfit": 636,
         "parents": null,
@@ -19149,6 +19845,12 @@
         "id": 41,
         "last_name": "Pereira",
         "level": 3,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 72,
         "outfit": 639,
         "parents": null,
@@ -19185,6 +19887,12 @@
         "id": 42,
         "last_name": "Morales",
         "level": 3,
+        "look": {
+          "beard": true,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 72,
         "outfit": 642,
         "parents": null,
@@ -19221,6 +19929,12 @@
         "id": 43,
         "last_name": "Sahin",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 72,
         "outfit": 645,
         "parents": null,
@@ -19257,6 +19971,12 @@
         "id": 44,
         "last_name": "Dubois",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 92,
         "outfit": 648,
         "parents": null,
@@ -19293,6 +20013,12 @@
         "id": 45,
         "last_name": "Morales",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 72,
         "outfit": 651,
         "parents": null,
@@ -19329,6 +20055,12 @@
         "id": 46,
         "last_name": "Bakker",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 72,
         "outfit": 654,
         "parents": null,
@@ -19362,6 +20094,12 @@
         "id": 47,
         "last_name": "Tanaka",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 62,
         "outfit": 657,
         "parents": null,
@@ -19395,6 +20133,12 @@
         "id": 48,
         "last_name": "Popescu",
         "level": 7,
+        "look": {
+          "beard": true,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 62,
         "outfit": 660,
         "parents": null,
@@ -19431,6 +20175,12 @@
         "id": 49,
         "last_name": "Wagner",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 72,
         "outfit": 663,
         "parents": null,
@@ -19464,6 +20214,12 @@
         "id": 5,
         "last_name": "Achterberg",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 82,
         "outfit": 343,
         "parents": null,
@@ -19500,6 +20256,12 @@
         "id": 50,
         "last_name": "Huang",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 92,
         "outfit": 666,
         "parents": null,
@@ -19533,6 +20295,12 @@
         "id": 500,
         "last_name": "Kumar",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 53,
         "outfit": 1065,
         "parents": [
@@ -19569,6 +20337,12 @@
         "id": 501,
         "last_name": "Pereira",
         "level": 1,
+        "look": {
+          "beard": true,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 53,
         "outfit": 1068,
         "parents": [
@@ -19605,6 +20379,12 @@
         "id": 502,
         "last_name": "Kaplan",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 53,
         "outfit": 1071,
         "parents": [
@@ -19641,6 +20421,12 @@
         "id": 503,
         "last_name": "Achterberg",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 53,
         "outfit": 1074,
         "parents": [
@@ -19677,6 +20463,12 @@
         "id": 504,
         "last_name": "Reyes",
         "level": 1,
+        "look": {
+          "beard": true,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 53,
         "outfit": 1077,
         "parents": [
@@ -19713,6 +20505,12 @@
         "id": 505,
         "last_name": "Wagner",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 53,
         "outfit": 1080,
         "parents": null,
@@ -19746,6 +20544,12 @@
         "id": 506,
         "last_name": "Larsen",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 53,
         "outfit": 1083,
         "parents": [
@@ -19782,6 +20586,12 @@
         "id": 507,
         "last_name": "Castillo",
         "level": 1,
+        "look": {
+          "beard": true,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 53,
         "outfit": 1086,
         "parents": [
@@ -19818,6 +20628,12 @@
         "id": 508,
         "last_name": "Zielinski",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 53,
         "outfit": 1089,
         "parents": [
@@ -19857,6 +20673,12 @@
         "id": 51,
         "last_name": "Castillo",
         "level": 3,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 92,
         "outfit": 669,
         "parents": null,
@@ -19890,6 +20712,12 @@
         "id": 52,
         "last_name": "Aguilar",
         "level": 3,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 62,
         "outfit": 672,
         "parents": null,
@@ -19923,6 +20751,12 @@
         "id": 53,
         "last_name": "Keller",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 82,
         "outfit": 675,
         "parents": null,
@@ -19956,6 +20790,12 @@
         "id": 539,
         "last_name": "Olsen",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 52,
         "outfit": null,
         "parents": [
@@ -19999,6 +20839,12 @@
         "id": 54,
         "last_name": "Reyes",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 72,
         "outfit": 678,
         "parents": null,
@@ -20032,6 +20878,12 @@
         "id": 540,
         "last_name": "Duarte",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 52,
         "outfit": null,
         "parents": [
@@ -20072,6 +20924,12 @@
         "id": 541,
         "last_name": "Ochoa",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 52,
         "outfit": null,
         "parents": [
@@ -20112,6 +20970,12 @@
         "id": 542,
         "last_name": "Carvalho",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 52,
         "outfit": null,
         "parents": [
@@ -20152,6 +21016,12 @@
         "id": 543,
         "last_name": "Alvarez",
         "level": 1,
+        "look": {
+          "beard": true,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 52,
         "outfit": null,
         "parents": [
@@ -20192,6 +21062,12 @@
         "id": 544,
         "last_name": "Pereira",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 52,
         "outfit": null,
         "parents": [
@@ -20232,6 +21108,12 @@
         "id": 545,
         "last_name": "Mahlangu",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 52,
         "outfit": null,
         "parents": [
@@ -20272,6 +21154,12 @@
         "id": 546,
         "last_name": "Ibarra",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 51,
         "outfit": null,
         "parents": [
@@ -20312,6 +21200,12 @@
         "id": 547,
         "last_name": "Bakker",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 51,
         "outfit": null,
         "parents": [
@@ -20352,6 +21246,12 @@
         "id": 549,
         "last_name": "Vasquez",
         "level": 1,
+        "look": {
+          "beard": true,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 50,
         "outfit": null,
         "parents": [
@@ -20392,6 +21292,12 @@
         "id": 55,
         "last_name": "Petrov",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 82,
         "outfit": 681,
         "parents": null,
@@ -20425,6 +21331,12 @@
         "id": 550,
         "last_name": "Zielinski",
         "level": 1,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 50,
         "outfit": null,
         "parents": [
@@ -20465,6 +21377,12 @@
         "id": 56,
         "last_name": "Nakamura",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 684,
         "parents": null,
@@ -20501,6 +21419,12 @@
         "id": 57,
         "last_name": "Chen",
         "level": 4,
+        "look": {
+          "beard": true,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 72,
         "outfit": 687,
         "parents": null,
@@ -20537,6 +21461,12 @@
         "id": 58,
         "last_name": "Ortiz",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 92,
         "outfit": 690,
         "parents": null,
@@ -20573,6 +21503,12 @@
         "id": 59,
         "last_name": "Jansen",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 72,
         "outfit": 693,
         "parents": null,
@@ -20606,6 +21542,12 @@
         "id": 6,
         "last_name": "Olsen",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 82,
         "outfit": 346,
         "parents": null,
@@ -20642,6 +21584,12 @@
         "id": 60,
         "last_name": "Kaplan",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 72,
         "outfit": 696,
         "parents": null,
@@ -20678,6 +21626,12 @@
         "id": 61,
         "last_name": "Barros",
         "level": 3,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 92,
         "outfit": 699,
         "parents": null,
@@ -20714,6 +21668,12 @@
         "id": 62,
         "last_name": "Haddad",
         "level": 3,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 92,
         "outfit": 702,
         "parents": null,
@@ -20747,6 +21707,12 @@
         "id": 63,
         "last_name": "Santos",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 82,
         "outfit": 705,
         "parents": null,
@@ -20780,6 +21746,12 @@
         "id": 64,
         "last_name": "Schmidt",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 82,
         "outfit": 708,
         "parents": null,
@@ -20816,6 +21788,12 @@
         "id": 65,
         "last_name": "Rahman",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 72,
         "outfit": 711,
         "parents": null,
@@ -20852,6 +21830,12 @@
         "id": 66,
         "last_name": "Achterberg",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 72,
         "outfit": 714,
         "parents": null,
@@ -20888,6 +21872,12 @@
         "id": 67,
         "last_name": "Meyer",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 72,
         "outfit": 717,
         "parents": null,
@@ -20921,6 +21911,12 @@
         "id": 68,
         "last_name": "Ivanov",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 720,
         "parents": null,
@@ -20957,6 +21953,12 @@
         "id": 69,
         "last_name": "Molina",
         "level": 4,
+        "look": {
+          "beard": true,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 72,
         "outfit": 723,
         "parents": null,
@@ -20990,6 +21992,12 @@
         "id": 7,
         "last_name": "Morales",
         "level": 6,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 82,
         "outfit": 349,
         "parents": null,
@@ -21023,6 +22031,12 @@
         "id": 70,
         "last_name": "Bondarenko",
         "level": 4,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 62,
         "outfit": 726,
         "parents": null,
@@ -21056,6 +22070,12 @@
         "id": 71,
         "last_name": "Wagner",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 5
+        },
         "morale": 62,
         "outfit": 729,
         "parents": null,
@@ -21089,6 +22109,12 @@
         "id": 72,
         "last_name": "Esposito",
         "level": 8,
+        "look": {
+          "beard": true,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 62,
         "outfit": 732,
         "parents": null,
@@ -21125,6 +22151,12 @@
         "id": 73,
         "last_name": "Reyes",
         "level": 3,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 92,
         "outfit": 735,
         "parents": null,
@@ -21161,6 +22193,12 @@
         "id": 74,
         "last_name": "Zielinski",
         "level": 3,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 92,
         "outfit": 738,
         "parents": null,
@@ -21197,6 +22235,12 @@
         "id": 75,
         "last_name": "Barros",
         "level": 3,
+        "look": {
+          "beard": true,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 72,
         "outfit": 741,
         "parents": null,
@@ -21233,6 +22277,12 @@
         "id": 76,
         "last_name": "Varga",
         "level": 3,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 72,
         "outfit": 744,
         "parents": null,
@@ -21269,6 +22319,12 @@
         "id": 77,
         "last_name": "Rossi",
         "level": 3,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 92,
         "outfit": 747,
         "parents": null,
@@ -21305,6 +22361,12 @@
         "id": 78,
         "last_name": "Mendes",
         "level": 3,
+        "look": {
+          "beard": true,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 72,
         "outfit": 750,
         "parents": null,
@@ -21338,6 +22400,12 @@
         "id": 79,
         "last_name": "Berg",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 62,
         "outfit": 753,
         "parents": null,
@@ -21371,6 +22439,12 @@
         "id": 8,
         "last_name": "Navarro",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 82,
         "outfit": 352,
         "parents": null,
@@ -21404,6 +22478,12 @@
         "id": 80,
         "last_name": "Mendes",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 756,
         "parents": null,
@@ -21437,6 +22517,12 @@
         "id": 81,
         "last_name": "Eriksen",
         "level": 10,
+        "look": {
+          "beard": true,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 82,
         "outfit": 759,
         "parents": null,
@@ -21470,6 +22556,12 @@
         "id": 82,
         "last_name": "Banerjee",
         "level": 10,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 82,
         "outfit": 762,
         "parents": null,
@@ -21503,6 +22595,12 @@
         "id": 83,
         "last_name": "Kumar",
         "level": 10,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 62,
         "outfit": 765,
         "parents": null,
@@ -21536,6 +22634,12 @@
         "id": 84,
         "last_name": "Lopes",
         "level": 10,
+        "look": {
+          "beard": true,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 82,
         "outfit": 768,
         "parents": null,
@@ -21569,6 +22673,12 @@
         "id": 85,
         "last_name": "Meyer",
         "level": 10,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 1,
+          "outfit_color": 1
+        },
         "morale": 62,
         "outfit": 771,
         "parents": null,
@@ -21602,6 +22712,12 @@
         "id": 86,
         "last_name": "Rossi",
         "level": 10,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 82,
         "outfit": 774,
         "parents": null,
@@ -21635,6 +22751,12 @@
         "id": 87,
         "last_name": "Molina",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 82,
         "outfit": 777,
         "parents": null,
@@ -21668,6 +22790,12 @@
         "id": 88,
         "last_name": "Kumar",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 62,
         "outfit": 780,
         "parents": null,
@@ -21701,6 +22829,12 @@
         "id": 89,
         "last_name": "Huang",
         "level": 10,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 82,
         "outfit": 783,
         "parents": null,
@@ -21734,6 +22868,12 @@
         "id": 9,
         "last_name": "Chen",
         "level": 7,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 82,
         "outfit": 355,
         "parents": null,
@@ -21767,6 +22907,12 @@
         "id": 90,
         "last_name": "Demir",
         "level": 10,
+        "look": {
+          "beard": true,
+          "hair_color": 0,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 62,
         "outfit": 786,
         "parents": null,
@@ -21800,6 +22946,12 @@
         "id": 91,
         "last_name": "Banerjee",
         "level": 10,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 82,
         "outfit": 789,
         "parents": null,
@@ -21833,6 +22985,12 @@
         "id": 92,
         "last_name": "Popescu",
         "level": 10,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 792,
         "parents": null,
@@ -21866,6 +23024,12 @@
         "id": 93,
         "last_name": "Moreau",
         "level": 10,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 1,
+          "outfit_color": 3
+        },
         "morale": 62,
         "outfit": 795,
         "parents": null,
@@ -21899,6 +23063,12 @@
         "id": 94,
         "last_name": "Carvalho",
         "level": 10,
+        "look": {
+          "beard": false,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 4
+        },
         "morale": 62,
         "outfit": 798,
         "parents": null,
@@ -21932,6 +23102,12 @@
         "id": 95,
         "last_name": "Nielsen",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 0,
+          "hair_style": 1,
+          "outfit_color": 5
+        },
         "morale": 82,
         "outfit": 801,
         "parents": null,
@@ -21965,6 +23141,12 @@
         "id": 96,
         "last_name": "Alvarez",
         "level": 8,
+        "look": {
+          "beard": false,
+          "hair_color": 3,
+          "hair_style": 0,
+          "outfit_color": 0
+        },
         "morale": 62,
         "outfit": 804,
         "parents": null,
@@ -21998,6 +23180,12 @@
         "id": 97,
         "last_name": "Lindqvist",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 1,
+          "hair_style": 0,
+          "outfit_color": 1
+        },
         "morale": 62,
         "outfit": 807,
         "parents": null,
@@ -22031,6 +23219,12 @@
         "id": 98,
         "last_name": "Sato",
         "level": 9,
+        "look": {
+          "beard": false,
+          "hair_color": 4,
+          "hair_style": 0,
+          "outfit_color": 2
+        },
         "morale": 62,
         "outfit": 810,
         "parents": null,
@@ -22064,6 +23258,12 @@
         "id": 99,
         "last_name": "Weber",
         "level": 9,
+        "look": {
+          "beard": true,
+          "hair_color": 2,
+          "hair_style": 0,
+          "outfit_color": 3
+        },
         "morale": 82,
         "outfit": 813,
         "parents": null,

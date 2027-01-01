@@ -40,6 +40,7 @@ var _evict: Button = _button("ui.sheet.evict", UiStyle.DANGER)
 var _change_room: Button = _button("ui.sheet.change_room", UiStyle.PRIMARY)
 var _explore: Button = _button("ui.sheet.explore")
 var _expedition: Button = _button("ui.sheet.expedition", UiStyle.PRIMARY)
+var _salon: Button = _button("ui.sheet.salon")
 var _evict_reason: Label = UiStyle.label("ui.sheet.cannot_evict", UiStyle.MUTED)
 
 
@@ -99,6 +100,8 @@ func refresh() -> void:
 	_show_care()
 	_equipment.show_for(_game, _screens, resident)
 	_show_outside(resident)
+	var served: bool = resident.get("away") == null and not _is_child(resident)
+	_salon.visible = served and _game.ask("salon_cost") != null
 	var can_leave: bool = not _is_child(resident) and resident.get("pregnancy") == null
 	_evict.disabled = not can_leave or resident.get("away") != null
 	_evict_reason.visible = not can_leave
@@ -114,6 +117,13 @@ func change_room() -> AssignDialog:
 ## Opens the dialog that renames the resident.
 func rename() -> RenameDialog:
 	var dialog: RenameDialog = RenameDialog.new()
+	dialog.show_for(_game, _screens, resident_id)
+	return dialog
+
+
+## Opens the hair salon for the resident (R.26).
+func restyle() -> AppearanceDialog:
+	var dialog: AppearanceDialog = AppearanceDialog.new()
 	dialog.show_for(_game, _screens, resident_id)
 	return dialog
 
@@ -136,8 +146,8 @@ func equipment() -> EquipmentSection:
 	return _equipment
 
 
-## Button of the action `action`: `"medkit"`, `"antirad"`, `"evict"`, `"room"`, `"explore"`
-## or `"expedition"` (for the tests).
+## Button of the action `action`: `"medkit"`, `"antirad"`, `"evict"`, `"room"`, `"explore"`,
+## `"expedition"` or `"salon"` (for the tests).
 func action_button(action: String) -> Button:
 	var buttons: Dictionary = {
 		"medkit": _medkit,
@@ -146,6 +156,7 @@ func action_button(action: String) -> Button:
 		"room": _change_room,
 		"explore": _explore,
 		"expedition": _expedition,
+		"salon": _salon,
 	}
 	return buttons.get(action)
 
@@ -237,6 +248,8 @@ func _build_actions() -> HBoxContainer:
 	var new_name: Button = _button("ui.sheet.rename")
 	new_name.pressed.connect(rename)
 	row.add_child(new_name)
+	_salon.pressed.connect(restyle)
+	row.add_child(_salon)
 	_evict.pressed.connect(evict)
 	row.add_child(_evict)
 	return row

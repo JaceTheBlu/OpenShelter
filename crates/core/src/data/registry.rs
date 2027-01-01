@@ -7,10 +7,10 @@ use std::collections::BTreeMap;
 
 use crate::data::convert::PackContent;
 use crate::data::defs::{
-    AptitudeBounds, AptitudeDef, CrateDef, EnemyDef, ExplorationDef, IncidentDef, ItemData,
-    ItemDef, JournalDef, LegendDef, LocationDef, LootTableDef, ModesDef, Modifiers, NamePool,
-    ObjectiveDef, PackDef, QuestDef, RarityDef, RecipeDef, ResourceDef, RobotDef, RoomCategory,
-    RoomDef, RulesDef, SeasonDef, ThemeDef,
+    AppearanceDef, AptitudeBounds, AptitudeDef, CrateDef, EnemyDef, ExplorationDef, IncidentDef,
+    ItemData, ItemDef, JournalDef, LegendDef, LocationDef, LootTableDef, ModesDef, Modifiers,
+    NamePool, ObjectiveDef, PackDef, QuestDef, RarityDef, RecipeDef, ResourceDef, RobotDef,
+    RoomCategory, RoomDef, RulesDef, SeasonDef, ThemeDef,
 };
 use crate::ids::ContentId;
 use crate::systems::loot;
@@ -36,6 +36,7 @@ pub struct Registry {
     loot_tables: BTreeMap<ContentId, LootTableDef>,
     exploration: Option<ExplorationDef>,
     journal: Option<JournalDef>,
+    appearance: Option<AppearanceDef>,
     locations: BTreeMap<ContentId, LocationDef>,
     quests: BTreeMap<ContentId, QuestDef>,
     residents: BTreeMap<ContentId, LegendDef>,
@@ -69,6 +70,7 @@ impl Registry {
             loot_tables: BTreeMap::new(),
             exploration: None,
             journal: None,
+            appearance: None,
             locations: BTreeMap::new(),
             quests: BTreeMap::new(),
             residents: BTreeMap::new(),
@@ -216,6 +218,9 @@ impl Registry {
         if let Some(file) = content.exploration {
             self.exploration = Some(file.value);
         }
+        if let Some(file) = content.appearance {
+            self.appearance = Some(file.value);
+        }
         if let Some(file) = content.journal {
             self.journal = Some(file.value);
         }
@@ -283,6 +288,12 @@ impl Registry {
     #[must_use]
     pub const fn exploration(&self) -> Option<&ExplorationDef> {
         self.exploration.as_ref()
+    }
+
+    /// What a resident can look like, if a pack defines it.
+    #[must_use]
+    pub const fn appearance(&self) -> Option<&AppearanceDef> {
+        self.appearance.as_ref()
     }
 
     /// The journal texts, if a pack defines them.

@@ -345,6 +345,14 @@
       "description": "Relative paths of the content of a pack. An absent entry means the pack has no such file.",
       "type": "object",
       "properties": {
+        "appearance": {
+          "description": "Appearances (R.26).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
         "aptitudes": {
           "description": "Aptitudes file.",
           "type": [

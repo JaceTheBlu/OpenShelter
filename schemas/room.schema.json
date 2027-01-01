@@ -177,6 +177,17 @@
         "$ref": "#/$defs/RawWeightedIncident"
       }
     },
+    "salon": {
+      "description": "Hair salon, where the appearance of the residents changes (R.26).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawSalon"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "sprites": {
       "description": "Sprites per level (`\"1\"`, `\"2\"`, `\"3\"`), one per width (1, 2, 3 modules).",
       "type": "object",
@@ -493,6 +504,25 @@
           "type": "string",
           "const": "special"
         }
+      ]
+    },
+    "RawSalon": {
+      "description": "A hair salon.",
+      "type": "object",
+      "properties": {
+        "cost": {
+          "description": "Price of a change of appearance per level, in currency.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cost"
       ]
     },
     "RawStorageBonus": {

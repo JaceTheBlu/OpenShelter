@@ -45,6 +45,7 @@ mod rush;
 mod scrap_item;
 mod sell_item;
 pub(crate) mod send_robot;
+mod set_appearance;
 mod set_calendar_date;
 mod set_room_theme;
 pub(crate) mod start_craft;
@@ -169,6 +170,13 @@ pub enum Command {
     RenameShelter {
         /// New name.
         name: String,
+    },
+    /// Changes the appearance of `resident` at a hair salon (GAME_RULES § 14.2).
+    SetAppearance {
+        /// Resident.
+        resident: ResidentId,
+        /// New appearance.
+        look: crate::model::Look,
     },
     /// Makes `resident` equip the stored `item` (GAME_RULES § 10.3).
     EquipItem {
@@ -379,6 +387,7 @@ pub enum Command {
 }
 
 /// Checks that `command` can be applied to `state`. Changes nothing.
+#[allow(clippy::too_many_lines)] // one arm per command
 pub(crate) fn validate(
     command: &Command,
     state: &GameState,
@@ -415,6 +424,9 @@ pub(crate) fn validate(
             ref last_name,
         } => rename_resident::validate(state, resident, first_name, last_name),
         Command::RenameShelter { ref name } => rename_shelter::validate(state, name),
+        Command::SetAppearance { resident, look } => {
+            set_appearance::validate(state, registry, resident, look)
+        }
         Command::UseAntirad { resident } => use_antirad::validate(state, registry, resident),
         Command::EquipItem { resident, item } => {
             equip_item::validate(state, registry, resident, item)
@@ -508,6 +520,7 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
             last_name,
         } => rename_resident::execute(ctx, resident, &first_name, &last_name),
         Command::RenameShelter { name } => rename_shelter::execute(ctx, &name),
+        Command::SetAppearance { resident, look } => set_appearance::execute(ctx, resident, look),
         Command::UseAntirad { resident } => use_antirad::execute(ctx, resident),
         Command::EquipItem { resident, item } => equip_item::execute(ctx, resident, item),
         Command::UnequipItem { resident, slot } => unequip_item::execute(ctx, resident, slot),

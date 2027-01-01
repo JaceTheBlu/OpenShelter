@@ -127,5 +127,12 @@
   "quest.daily_4.name": "Daily 4",
   "quest.daily_4.description": "Daily quest 4.",
   "resident.ada.description": "Legend Ada.",
-  "resident.bo.description": "Legend Bo."
+  "resident.bo.description": "Legend Bo.",
+  "room.salon.name": "Salon",
+  "room.salon.description": "Changes the looks.",
+  "hair.ponytail": "Ponytail",
+  "hair.long": "Long hair",
+  "hair.bob": "Bob",
+  "hair.cropped": "Cropped",
+  "hair.quiff": "Quiff"
 }

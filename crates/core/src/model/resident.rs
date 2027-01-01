@@ -6,7 +6,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::data::defs::AptitudeBounds;
 use crate::ids::{ContentId, ItemId, ResidentId, RoomId};
-use crate::model::{Away, Bond, EquipSlot, Gear, Pregnancy, Stage};
+use crate::model::{Away, Bond, EquipSlot, Gear, Look, Pregnancy, Stage};
 use crate::units::{Bp, Milli, Ms};
 
 /// Morale factor of a resident at morale 0 (GAME_RULES § 3.4: `0.5 + morale / 200`).
@@ -68,6 +68,8 @@ pub struct Resident {
     pub(crate) away: Option<Away>,
     /// The legendary resident this one is (§ 13.4); `None`: an ordinary one.
     pub(crate) unique: Option<ContentId>,
+    /// Appearance (§ 14.2).
+    pub(crate) look: Look,
     /// What the equipment gives, derived from the items, never saved.
     #[serde(skip)]
     pub(crate) gear: Gear,
@@ -222,6 +224,12 @@ impl Resident {
     #[must_use]
     pub const fn legend(&self) -> Option<&ContentId> {
         self.unique.as_ref()
+    }
+
+    /// Appearance.
+    #[must_use]
+    pub const fn look(&self) -> Look {
+        self.look
     }
 
     /// Sex.

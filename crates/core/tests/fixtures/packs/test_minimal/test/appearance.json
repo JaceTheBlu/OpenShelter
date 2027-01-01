@@ -1,0 +1,50 @@
+{
+  "hair_styles": {
+    "female": [
+      {
+        "id": "ponytail",
+        "name_key": "hair.ponytail"
+      },
+      {
+        "id": "long",
+        "name_key": "hair.long"
+      },
+      {
+        "id": "bob",
+        "name_key": "hair.bob"
+      }
+    ],
+    "male": [
+      {
+        "id": "cropped",
+        "name_key": "hair.cropped"
+      },
+      {
+        "id": "quiff",
+        "name_key": "hair.quiff"
+      }
+    ]
+  },
+  "hair_colors": [
+    "#332117",
+    "#8c5426",
+    "#e6bf66",
+    "#1f1c21",
+    "#9e381f",
+    "#b8b8bd",
+    "#5780bf",
+    "#c76b99"
+  ],
+  "outfit_colors": [
+    "#458cd9",
+    "#d97340",
+    "#59b266",
+    "#b266bf",
+    "#d9b240",
+    "#4cb2b2",
+    "#c74752",
+    "#8c94a3",
+    "#ebe6d1",
+    "#47579e"
+  ]
+}

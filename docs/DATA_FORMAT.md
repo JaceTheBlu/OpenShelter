@@ -1124,3 +1124,23 @@ Table de butin : entrée `{ "weight": n, "type": "legend" }`, sans autre champ. 
 ### 16.5 Production à plusieurs ressources
 
 `rooms/<id>.json`, `production.extra_outputs` (facultatif) : liste de `{ "resource": id, "output": [niveau 1, 2, 3] }`. Chaque ressource diffère de `production.resource` et des autres de la liste.
+
+## 17. Apparence des résidents (R.26)
+
+`appearance.json`, déclaré par `files.appearance` de `pack.json` ; le dernier pack qui en fournit un l'emporte. Schéma : `schemas/appearance.schema.json`.
+
+```json
+{
+  "hair_styles": {
+    "female": [{ "id": "ponytail", "name_key": "hair.ponytail" }],
+    "male": [{ "id": "cropped", "name_key": "hair.cropped" }]
+  },
+  "hair_colors": ["#33211a"],
+  "outfit_colors": ["#458cd9"]
+}
+```
+
+Chaque liste a de 1 à 256 entrées. Les couleurs s'écrivent `#rrggbb` en minuscules. L'`id` d'une coiffure désigne la forme dessinée par l'affichage (`ponytail`, `long`, `bob`, `bun` ; `cropped`, `quiff`, `curly`, `shaved`) et ne se répète pas dans une liste. L'état range des indices : ajouter à la fin d'une liste ne change personne ; les premières valeurs (deux coiffures de femme, une d'homme, cinq couleurs de cheveux, six de tenue) sont celles des nouveaux résidents (`GAME_RULES.md` § 14.2).
+
+Champ de salle `salon` : `{ "cost": [150, 100, 60] }`, le prix d'un changement d'apparence par niveau.
+

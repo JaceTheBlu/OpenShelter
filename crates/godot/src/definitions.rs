@@ -7,8 +7,8 @@
 
 use openshelter_core::data::Registry;
 use openshelter_core::data::defs::{
-    AptitudeDef, ByLevel, IncidentDef, IncidentKind, LEVEL_COUNT, PackDef, ResourceDef,
-    RoomCategory, RoomDef, RulesDef, WeightedIncident,
+    AptitudeDef, ByLevel, HairStyleDef, IncidentDef, IncidentKind, LEVEL_COUNT, PackDef,
+    ResourceDef, RoomCategory, RoomDef, RulesDef, WeightedIncident,
 };
 use openshelter_core::ids::ContentId;
 use openshelter_core::model::{MAX_MODULES, MODULE_COLUMNS};
@@ -26,7 +26,7 @@ mod outside;
 
 /// Every definition the interface needs: `{"packs", "rules", "resources", "aptitudes",
 /// "aptitude_bounds", "items", "recipes", "themes", "enemies", "locations", "quests",
-/// "rarities", "legends",
+/// "rarities", "appearance", "legends",
 /// "default_rarity", "rooms", "incidents", "languages", "robots", "crates",
 /// "objectives", "modes", "default_mode", "seasons"}`.
 #[must_use]
@@ -64,6 +64,7 @@ pub fn definitions_to_json(registry: &Registry) -> Value {
     out.insert("exploration".to_owned(), outside::exploration(registry));
     extras::extend(registry, &mut out);
     out.insert("rarities".to_owned(), life::rarities(registry));
+    out.insert("appearance".to_owned(), appearance_to_json(registry));
     out.insert("legends".to_owned(), life::legends(registry));
     out.insert(
         "default_rarity".to_owned(),
@@ -207,7 +208,43 @@ fn room_to_json(registry: &Registry, room: &RoomDef) -> Value {
         ("sprites", sprites),
         ("max_count", optional(room.max_count)),
         ("quest_office", outside::office(room)),
+        (
+            "salon",
+            room.salon.as_ref().map_or(Value::Null, |salon| {
+                object([("cost", units_by_level(&salon.cost))])
+            }),
+        ),
     ])
+}
+
+/// What a resident can look like, or `null`.
+fn appearance_to_json(registry: &Registry) -> Value {
+    let styles = |list: &[HairStyleDef]| -> Value {
+        list.iter()
+            .map(|style| {
+                object([
+                    ("id", Value::from(style.id.as_str())),
+                    ("name_key", Value::from(style.name_key.as_str())),
+                ])
+            })
+            .collect()
+    };
+    registry.appearance().map_or(Value::Null, |appearance| {
+        object([
+            (
+                "hair_styles",
+                object([
+                    ("female", styles(&appearance.female_styles)),
+                    ("male", styles(&appearance.male_styles)),
+                ]),
+            ),
+            ("hair_colors", Value::from(appearance.hair_colors.clone())),
+            (
+                "outfit_colors",
+                Value::from(appearance.outfit_colors.clone()),
+            ),
+        ])
+    })
 }
 
 fn production_to_json(room: &RoomDef) -> Value {
@@ -342,7 +379,7 @@ mod tests {
         );
         assert_eq!(definitions["languages"], json!(["en"]));
         let rooms = definitions["rooms"].as_array().unwrap();
-        assert_eq!(rooms.len(), 11);
+        assert_eq!(rooms.len(), 12);
         assert_eq!(definitions["resources"].as_array().unwrap().len(), 8);
         assert_eq!(definitions["aptitudes"].as_array().unwrap().len(), 7);
         assert_eq!(definitions["incidents"].as_array().unwrap().len(), 3);

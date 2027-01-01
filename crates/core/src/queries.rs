@@ -334,6 +334,19 @@ pub fn expedition_journal(state: &GameState, resident: ResidentId) -> Option<&Jo
     state.expedition(resident).map(Expedition::journal)
 }
 
+/// Price of a change of appearance: the cheapest hair salon at work; `None` without one.
+#[must_use]
+pub fn salon_cost(state: &GameState, registry: &Registry) -> Option<Milli> {
+    state
+        .rooms()
+        .filter(|room| room.is_powered())
+        .filter_map(|room| {
+            let salon = registry.room(room.def())?.salon.as_ref()?;
+            salon.cost.get(room.level()).copied()
+        })
+        .min()
+}
+
 /// True if `name` can be the name of a shelter (GAME_RULES § 14.1).
 #[must_use]
 pub fn is_valid_shelter_name(name: &str) -> bool {

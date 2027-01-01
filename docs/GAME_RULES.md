@@ -1160,7 +1160,14 @@ Nouveaux champs (défaut de la migration 5 → 6) : `QuestRecord::day` (`null`),
 - `RenameShelter { name }` : refus `invalid_shelter_name` si le nom n'est pas valide. Événement `ShelterRenamed`. Gratuit, à tout moment.
 - Godot propose le nom à la nouvelle partie (requête `default_shelter_name`), le vérifie (`is_valid_shelter_name`), et le montre dans le menu de pause, où il se change.
 
+### 14.2 Apparence des résidents (P-115)
+
+- Chaque résident porte une apparence (`Resident::look`) : coiffure (parmi celles de son sexe), couleur des cheveux, couleur de la tenue et barbe (hommes seulement). Ce sont des indices dans les listes d'`appearance.json`.
+- Un nouveau résident prend celle que l'affichage tirait de son identifiant, sans tirage aléatoire : tenue `id mod 6`, cheveux `(id × 3) mod 5`, coiffure des femmes `id mod 2`, barbe pour un homme dont l'identifiant est multiple de 3.
+- Le salon de coiffure (`base:hair_salon`, débloqué à 24 résidents, un seul) change l'apparence d'un résident contre 150, 100 ou 60 piles selon son niveau. Personne n'y est affecté ; il lui faut du courant.
+- `SetAppearance { resident, look }` : refus, dans cet ordre, `unknown_resident`, `resident_is_child`, `resident_away`, `no_salon` (aucun salon alimenté), `invalid_appearance` (indice hors liste, ou barbe d'une femme), `appearance_unchanged`, `not_enough_currency`. Événement `AppearanceChanged { resident, cells }`.
+
 ### 14.4 Sauvegarde (`save_version` 7)
 
-Nouveaux champs (défaut de la migration 6 → 7) : `GameState::shelter_name` (vide : abri sans nom).
+Nouveaux champs (défaut de la migration 6 → 7) : `GameState::shelter_name` (vide : abri sans nom) et `Resident::look`, vivants et morts (l'apparence de l'identifiant, § 14.2 : un abri chargé ne change pas d'aspect).
 

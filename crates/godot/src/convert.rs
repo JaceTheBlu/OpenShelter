@@ -186,7 +186,7 @@ mod tests {
         ContentId, ElevatorId, ItemId, ResidentId, RobotId, RoomId, TeamId,
     };
     use openshelter_core::model::CalendarDate;
-    use openshelter_core::model::{ArrivalSource, EquipSlot, ItemSource, ScrapReason};
+    use openshelter_core::model::{ArrivalSource, EquipSlot, ItemSource, Look, ScrapReason};
     use openshelter_core::model::{CrateSource, Loot};
     use openshelter_core::units::Bp;
     use serde_json::json;
@@ -215,6 +215,7 @@ mod tests {
             Command::EvictResident { .. } => "evict_resident",
             Command::RenameResident { .. } => "rename_resident",
             Command::RenameShelter { .. } => "rename_shelter",
+            Command::SetAppearance { .. } => "set_appearance",
             Command::SwapResident { .. } => "swap_resident",
             Command::TestGiveItem { .. } => "test_give_item",
             Command::PlaceRobot { .. } => "place_robot",
@@ -259,6 +260,19 @@ mod tests {
                 json!({"type": "evict_resident", "resident": 3}),
                 Command::EvictResident {
                     resident: ResidentId(3),
+                },
+            ),
+            (
+                json!({"type": "set_appearance", "resident": 3, "look":
+                       {"hair_style": 1, "hair_color": 2, "outfit_color": 4, "beard": false}}),
+                Command::SetAppearance {
+                    resident: ResidentId(3),
+                    look: Look {
+                        hair_style: 1,
+                        hair_color: 2,
+                        outfit_color: 4,
+                        beard: false,
+                    },
                 },
             ),
             (
@@ -793,6 +807,13 @@ mod tests {
                 json!({"type": "resident_renamed", "resident": 3}),
             ),
             (SimEvent::ShelterRenamed, json!({"type": "shelter_renamed"})),
+            (
+                SimEvent::AppearanceChanged {
+                    resident: ResidentId(3),
+                    cells: Milli::from_units(40),
+                },
+                json!({"type": "appearance_changed", "resident": 3, "cells": 40000}),
+            ),
         ]
     }
 
@@ -1214,7 +1235,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 80;
+    const EVENT_TYPES: usize = 81;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -1282,6 +1303,7 @@ mod tests {
             SimEvent::ResidentEvicted { .. } => "resident_evicted",
             SimEvent::ResidentRenamed { .. } => "resident_renamed",
             SimEvent::ShelterRenamed => "shelter_renamed",
+            SimEvent::AppearanceChanged { .. } => "appearance_changed",
             SimEvent::ResidentDied { .. } => "resident_died",
             SimEvent::RoomDisabled { .. } => "room_disabled",
             SimEvent::RoomEnabled { .. } => "room_enabled",
@@ -1339,6 +1361,9 @@ mod tests {
             CommandError::CannotEvict { .. } => "cannot_evict",
             CommandError::InvalidName => "invalid_name",
             CommandError::InvalidShelterName => "invalid_shelter_name",
+            CommandError::NoSalon => "no_salon",
+            CommandError::InvalidAppearance => "invalid_appearance",
+            CommandError::AppearanceUnchanged => "appearance_unchanged",
             CommandError::NotRushable { .. } => "not_rushable",
             CommandError::NotProducing { .. } => "not_producing",
             CommandError::IncidentInProgress { .. } => "incident_in_progress",
@@ -1459,6 +1484,9 @@ mod tests {
             CommandError::CannotEvict { resident },
             CommandError::InvalidName,
             CommandError::InvalidShelterName,
+            CommandError::NoSalon,
+            CommandError::InvalidAppearance,
+            CommandError::AppearanceUnchanged,
             CommandError::UnknownResource {
                 resource: def.clone(),
             },

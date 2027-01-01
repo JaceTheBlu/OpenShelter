@@ -91,6 +91,12 @@ pub enum DataErrorKind {
         /// The name that was read.
         name: String,
     },
+    /// Two hair styles of a list have the same identifier.
+    #[error("hair style `{id}` is listed twice")]
+    DuplicateStyle {
+        /// Identifier of the style.
+        id: String,
+    },
     /// A directory of the packs directory has no `pack.json`.
     #[error("no pack.json manifest")]
     MissingManifest,
@@ -972,6 +978,15 @@ pub enum CommandError {
     /// (GAME_RULES § 14.1).
     #[error("invalid shelter name")]
     InvalidShelterName,
+    /// The shelter has no hair salon at work (GAME_RULES § 14.2).
+    #[error("no hair salon at work")]
+    NoSalon,
+    /// An appearance that the packs do not offer to this resident.
+    #[error("invalid appearance")]
+    InvalidAppearance,
+    /// The appearance asked is the one the resident has.
+    #[error("the appearance is unchanged")]
+    AppearanceUnchanged,
     /// The resource is not defined by any loaded pack (test-only command).
     #[cfg(any(test, feature = "test-support"))]
     #[error("unknown resource `{resource}`")]
@@ -1302,6 +1317,9 @@ impl CommandError {
             Self::CannotEvict { .. } => "cannot_evict",
             Self::InvalidName => "invalid_name",
             Self::InvalidShelterName => "invalid_shelter_name",
+            Self::NoSalon => "no_salon",
+            Self::InvalidAppearance => "invalid_appearance",
+            Self::AppearanceUnchanged => "appearance_unchanged",
             Self::NotRushable { .. } => "not_rushable",
             Self::NotProducing { .. } => "not_producing",
             Self::IncidentInProgress { .. } => "incident_in_progress",

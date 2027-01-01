@@ -20,21 +20,9 @@ const HIGHLIGHT: Color = Color(1.0, 0.9, 0.3, 0.45)
 const SHADOW: Color = Color(0.0, 0.0, 0.0, 0.35)
 const TOOL: Color = Color(0.78, 0.82, 0.88)
 const WOOD: Color = Color(0.55, 0.34, 0.18)
-const PALETTE: Array[Color] = [
-	Color(0.27, 0.55, 0.85),
-	Color(0.85, 0.45, 0.25),
-	Color(0.35, 0.7, 0.4),
-	Color(0.7, 0.4, 0.75),
-	Color(0.85, 0.7, 0.25),
-	Color(0.3, 0.7, 0.7),
-]
-const HAIR: Array[Color] = [
-	Color(0.2, 0.13, 0.09),
-	Color(0.55, 0.33, 0.15),
-	Color(0.9, 0.75, 0.4),
-	Color(0.12, 0.11, 0.13),
-	Color(0.62, 0.22, 0.12),
-]
+## Colours of a resident whose pack gives no appearance.
+const DEFAULT_OUTFIT: Color = Color(0.27, 0.55, 0.85)
+const DEFAULT_HAIR: Color = Color(0.2, 0.13, 0.09)
 const SPEED: float = 40.0
 const MAX_PAUSE: float = 2.5
 ## Shortest and longest stay at a work spot, in seconds.
@@ -82,8 +70,11 @@ var _meet_facing: float = 1.0
 var _armed: bool = false
 ## Sprite of the animal of the resident (T5.17), drawn behind its feet.
 var _pet: Texture2D
-var _color: Color = PALETTE[0]
-var _hair: Color = HAIR[0]
+var _color: Color = DEFAULT_OUTFIT
+var _hair: Color = DEFAULT_HAIR
+## Shape of the haircut (`id` of the pack) and beard.
+var _style: String = ""
+var _beard: bool = false
 var _target: float = 0.0
 var _pause: float = 0.0
 var _time: float = 0.0
@@ -105,8 +96,7 @@ func _init() -> void:
 ## Binds the view to `resident` (a `Résident` dictionary of the snapshot).
 func bind(resident: Dictionary) -> void:
 	resident_id = resident.get("id", 0)
-	_color = PALETTE[resident_id % PALETTE.size()]
-	_hair = HAIR[(resident_id * 3) % HAIR.size()]
+	_show_look(resident)
 	_female = resident.get("sex", "") == "female"
 	_meet_x = NAN
 	_rng.seed = resident_id
@@ -122,12 +112,55 @@ func show_state(resident: Dictionary) -> void:
 	var size_scale: Vector2 = Vector2.ONE * (CHILD_SCALE if child else 1.0)
 	var armed: bool = resident.get("weapon") != null
 	var female: bool = resident.get("sex", "") == "female"
+	_show_look(resident)
 	if pregnant != _pregnant or size_scale != scale or armed != _armed or female != _female:
 		_female = female
 		_pregnant = pregnant
 		_armed = armed
 		scale = size_scale
 		queue_redraw()
+
+
+## Takes the haircut and the colours of `resident` (`look` of the snapshot).
+func _show_look(resident: Dictionary) -> void:
+	var look: Dictionary = resident.get("look", {})
+	var outfit: Color = _color_of(look.get("outfit"), DEFAULT_OUTFIT)
+	var hair: Color = _color_of(look.get("hair"), DEFAULT_HAIR)
+	var style: String = str(look.get("style", ""))
+	var beard: bool = look.get("beard", false)
+	if outfit != _color or hair != _hair or style != _style or beard != _beard:
+		_color = outfit
+		_hair = hair
+		_style = style
+		_beard = beard
+		queue_redraw()
+
+
+static func _color_of(html: Variant, fallback: Color) -> Color:
+	if not html is String:
+		return fallback
+	var text: String = html
+	return Color.from_string(text, fallback)
+
+
+## Colour of the clothes (for the tests).
+func outfit_color() -> Color:
+	return _color
+
+
+## Colour of the hair (for the tests).
+func hair_color() -> Color:
+	return _hair
+
+
+## Shape of the haircut (for the tests).
+func hair_style() -> String:
+	return _style
+
+
+## `true` if a beard is drawn (for the tests).
+func shows_beard() -> bool:
+	return _beard
 
 
 ## `true` if a weapon is drawn in the hand of the resident (for the tests).
@@ -392,27 +425,39 @@ func _draw_body() -> void:
 		draw_rect(Rect2(-low, hem - 3.0, 2.0 * low, 3.0), _color.darkened(0.45))
 
 
-## The long hair of a woman falls behind her shoulders; one in two wears a ponytail.
+## The hair of a woman that falls behind her shoulders, according to her haircut.
 func _draw_long_hair() -> void:
 	var head: Vector2 = Vector2(0, -BODY_SIZE.y - HEAD_RADIUS + 1)
-	if resident_id % 2 == 0:
-		var back: float = -_facing
-		var tail: Vector2 = head + Vector2(back * 8.0, -1.0)
-		draw_line(tail, tail + Vector2(back * 5.0, 12.0), OUTLINE, 7.5)
-		draw_line(tail, tail + Vector2(back * 5.0, 12.0), _hair, 5.0)
-		return
+	var back: float = -_facing
+	match _style:
+		"ponytail":
+			var tail: Vector2 = head + Vector2(back * 8.0, -1.0)
+			draw_line(tail, tail + Vector2(back * 5.0, 12.0), OUTLINE, 7.5)
+			draw_line(tail, tail + Vector2(back * 5.0, 12.0), _hair, 5.0)
+		"bun":
+			var bun: Vector2 = head + Vector2(back * 5.0, -7.0)
+			draw_circle(bun, 5.0, OUTLINE)
+			draw_circle(bun, 3.8, _hair)
+		"bob":
+			_draw_hair_fall(head, 10.5, 6.0)
+		_:
+			_draw_hair_fall(head, 11.0, 13.0)
+
+
+## Hair falling from the head down to `bottom`, `half` wide on each side at its end.
+func _draw_hair_fall(head: Vector2, half: float, bottom: float) -> void:
 	var fall: PackedVector2Array = [
 		head + Vector2(-8.0, -3.0),
 		head + Vector2(8.0, -3.0),
-		head + Vector2(11.0, 13.0),
-		head + Vector2(-11.0, 13.0),
+		head + Vector2(half, bottom),
+		head + Vector2(-half, bottom),
 	]
 	draw_colored_polygon(fall, OUTLINE)
 	var hair: PackedVector2Array = [
 		head + Vector2(-7.0, -2.0),
 		head + Vector2(7.0, -2.0),
-		head + Vector2(9.5, 12.0),
-		head + Vector2(-9.5, 12.0),
+		head + Vector2(half - 1.5, bottom - 1.0),
+		head + Vector2(1.5 - half, bottom - 1.0),
 	]
 	draw_colored_polygon(hair, _hair)
 
@@ -470,17 +515,44 @@ func _draw_head() -> void:
 	draw_circle(head, HEAD_RADIUS + 1.5, OUTLINE)
 	draw_circle(head, HEAD_RADIUS, SKIN)
 	if _female:
-		draw_circle(head + Vector2(0, -3), HEAD_RADIUS - 0.5, _hair)
-		draw_rect(Rect2(head + Vector2(-7, -3), Vector2(14, 3)), _hair)
-		draw_line(head + Vector2(-6.5, -2), head + Vector2(-6.5, 5), _hair, 2.5)
-		draw_line(head + Vector2(6.5, -2), head + Vector2(6.5, 5), _hair, 2.5)
+		_draw_woman_hair(head)
 	else:
-		# Cropped hair: a flat top, and a beard shadow for one man in three.
-		draw_rect(Rect2(head + Vector2(-6, -7), Vector2(12, 4)), _hair)
-		if resident_id % 3 == 0:
+		_draw_man_hair(head)
+		if _beard:
 			draw_rect(Rect2(head + Vector2(-4.5, 3), Vector2(9, 3)), _hair.darkened(0.2))
 	draw_circle(head + Vector2(3 * _facing - 2, 1), 1.0, OUTLINE)
 	draw_circle(head + Vector2(3 * _facing + 2, 1), 1.0, OUTLINE)
+
+
+## The hair around the face of a woman.
+func _draw_woman_hair(head: Vector2) -> void:
+	draw_circle(head + Vector2(0, -3), HEAD_RADIUS - 0.5, _hair)
+	draw_rect(Rect2(head + Vector2(-7, -3), Vector2(14, 3)), _hair)
+	if _style == "bun":
+		return
+	var low: float = 7.0 if _style == "bob" else 5.0
+	draw_line(head + Vector2(-6.5, -2), head + Vector2(-6.5, low), _hair, 2.5)
+	draw_line(head + Vector2(6.5, -2), head + Vector2(6.5, low), _hair, 2.5)
+
+
+func _draw_man_hair(head: Vector2) -> void:
+	match _style:
+		"quiff":
+			draw_rect(Rect2(head + Vector2(-6, -7), Vector2(12, 4)), _hair)
+			var tuft: PackedVector2Array = [
+				head + Vector2(-4.0 * _facing, -7.0),
+				head + Vector2(6.0 * _facing, -12.0),
+				head + Vector2(7.0 * _facing, -5.0),
+			]
+			draw_colored_polygon(tuft, _hair)
+		"curly":
+			for at: Vector2 in [Vector2(-5, -4), Vector2(-2, -7), Vector2(2, -7), Vector2(5, -4)]:
+				draw_circle(head + at, 3.2, _hair)
+		"shaved":
+			draw_arc(head, HEAD_RADIUS - 1.0, PI * 1.15, PI * 1.85, 8, Color(_hair, 0.5), 2.0)
+		_:
+			# Cropped hair: a flat top.
+			draw_rect(Rect2(head + Vector2(-6, -7), Vector2(12, 4)), _hair)
 
 
 func _draw_sparks() -> void:

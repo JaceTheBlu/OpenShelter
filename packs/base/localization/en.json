@@ -355,5 +355,15 @@
   "resident.liv_haugen.description": "A rescue diver from the drowned districts. She holds her breath longer than anyone.",
   "resident.yannis_rell.description": "A schoolteacher who taught in cellars all through the long winter.",
   "room.hydroponics.name": "Hydroponic garden",
-  "room.hydroponics.description": "Grows food and gives back clean water at the same time."
+  "room.hydroponics.description": "Grows food and gives back clean water at the same time.",
+  "room.hair_salon.name": "Hair salon",
+  "room.hair_salon.description": "A swivel chair, a tall mirror and jars of home-made dye. You walk out with a new head, and freshly dyed clothes.",
+  "hair.ponytail": "Ponytail",
+  "hair.long": "Long hair",
+  "hair.bob": "Bob",
+  "hair.bun": "Bun",
+  "hair.cropped": "Cropped",
+  "hair.quiff": "Quiff",
+  "hair.curly": "Curls",
+  "hair.shaved": "Shaved"
 }

@@ -253,6 +253,17 @@ fn shelter_command() -> impl Strategy<Value = Command> {
             }
         }),
         "[ a-zé\t]{0,30}".prop_map(|name| Command::RenameShelter { name }),
+        (resident.clone(), 0..4_u8, 0..10_u8, 0..12_u8, any::<bool>()).prop_map(
+            |(resident, hair_style, hair_color, outfit_color, beard)| Command::SetAppearance {
+                resident: ResidentId(resident),
+                look: openshelter_core::model::Look {
+                    hair_style,
+                    hair_color,
+                    outfit_color,
+                    beard,
+                },
+            }
+        ),
         // Medkits and anti-rad to use.
         (0..2_usize, 0..5_i64).prop_map(|(resource, amount)| Command::TestAdjustStock {
             resource: id(["test:medkit", "test:antirad"][resource]),

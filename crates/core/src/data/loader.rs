@@ -9,10 +9,10 @@ use std::path::Path;
 use serde::de::DeserializeOwned;
 
 use crate::data::raw::{
-    RawAptitudesFile, RawCrate, RawEnemy, RawExploration, RawIncident, RawItem, RawJournal,
-    RawLegend, RawLocalization, RawLocation, RawLootTable, RawModes, RawNames, RawObjective,
-    RawPack, RawQuest, RawRarities, RawRecipe, RawResourcesFile, RawRobot, RawRoom, RawSeason,
-    RawTheme,
+    RawAppearance, RawAptitudesFile, RawCrate, RawEnemy, RawExploration, RawIncident, RawItem,
+    RawJournal, RawLegend, RawLocalization, RawLocation, RawLootTable, RawModes, RawNames,
+    RawObjective, RawPack, RawQuest, RawRarities, RawRecipe, RawResourcesFile, RawRobot, RawRoom,
+    RawSeason, RawTheme,
 };
 use crate::error::{DataError, DataErrorKind};
 
@@ -47,6 +47,8 @@ pub(crate) struct PackSource {
     pub rooms: Vec<Sourced<RawRoom>>,
     /// Files of `incidents/`, sorted by name.
     pub incidents: Vec<Sourced<RawIncident>>,
+    /// `appearance.json`, if the pack has one.
+    pub appearance: Option<Sourced<RawAppearance>>,
     /// `names.json`, if the pack has one.
     pub names: Option<Sourced<RawNames>>,
     /// `rarities.json`, if the pack has one.
@@ -136,6 +138,7 @@ fn read_pack(root: &Path, dir: &str, errors: &mut Vec<DataError>) -> Option<Pack
         aptitudes: read_optional(root, file(files.aptitudes), errors),
         rooms: read_all(root, file(files.rooms), errors),
         incidents: read_all(root, file(files.incidents), errors),
+        appearance: read_optional(root, file(files.appearance), errors),
         names: read_optional(root, file(files.names), errors),
         rarities: read_optional(root, file(files.rarities), errors),
         items: read_all(root, file(files.items), errors),

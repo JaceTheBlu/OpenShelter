@@ -112,6 +112,27 @@ pub fn fallen_to_json(state: &GameState, registry: &Registry, fallen: &Fallen) -
     Value::Object(entry)
 }
 
+/// The appearance of `resident`: the indexes of the state, with the shape and the colours
+/// they name in the packs (`null` without `appearance.json`). An index past the end of its
+/// list, after a change of packs, wraps around.
+fn look_to_json(registry: &Registry, resident: &Resident) -> Value {
+    let look = resident.look();
+    let mut entry = serde_json::to_value(look).unwrap_or(Value::Null);
+    let (Some(fields), Some(appearance)) = (entry.as_object_mut(), registry.appearance()) else {
+        return entry;
+    };
+    let styles = appearance.hair_styles(resident.sex());
+    let pick = |len: usize, index: u8| usize::from(index).checked_rem(len);
+    let style = pick(styles.len(), look.hair_style).map(|i| styles[i].id.clone());
+    let color = |list: &[String], index| pick(list.len(), index).map(|i| list[i].clone());
+    fields.insert("style".to_owned(), Value::from(style));
+    let hair = color(&appearance.hair_colors, look.hair_color);
+    fields.insert("hair".to_owned(), Value::from(hair));
+    let outfit = color(&appearance.outfit_colors, look.outfit_color);
+    fields.insert("outfit".to_owned(), Value::from(outfit));
+    entry
+}
+
 /// The fields shared by the living and the fallen: identifier, name, sex, level, rarity.
 fn identity_to_json(registry: &Registry, resident: &Resident) -> Map<String, Value> {
     let mut entry = Map::new();
@@ -123,6 +144,7 @@ fn identity_to_json(registry: &Registry, resident: &Resident) -> Map<String, Val
         serde_json::to_value(resident.sex()).unwrap_or(Value::Null),
     );
     entry.insert("level".to_owned(), Value::from(resident.level()));
+    entry.insert("look".to_owned(), look_to_json(registry, resident));
     entry.insert(
         "legend".to_owned(),
         optional(

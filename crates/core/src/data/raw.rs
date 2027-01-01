@@ -133,6 +133,9 @@ pub struct RawPackFiles {
     /// Aptitudes file.
     #[serde(default)]
     pub aptitudes: Option<String>,
+    /// Appearances (R.26).
+    #[serde(default)]
+    pub appearance: Option<String>,
     /// Directory of the room files.
     #[serde(default)]
     pub rooms: Option<String>,
@@ -347,6 +350,49 @@ pub struct RawRoom {
     /// Health of the door per level, on the entrance only (phase 5).
     #[serde(default)]
     pub door: Option<RawDoor>,
+    /// Hair salon, where the appearance of the residents changes (R.26).
+    #[serde(default)]
+    pub salon: Option<RawSalon>,
+}
+
+/// A hair salon.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawSalon {
+    /// Price of a change of appearance per level, in currency.
+    pub cost: Vec<u32>,
+}
+
+/// `appearance.json` (`docs/DATA_FORMAT.md` § 17): what a resident can look like.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawAppearance {
+    /// Hair styles, by sex.
+    pub hair_styles: RawHairStyles,
+    /// Colours of the hair, `#rrggbb`.
+    pub hair_colors: Vec<String>,
+    /// Colours of the clothes, `#rrggbb`.
+    pub outfit_colors: Vec<String>,
+}
+
+/// Hair styles, by sex.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawHairStyles {
+    /// Styles of the women.
+    pub female: Vec<RawHairStyle>,
+    /// Styles of the men.
+    pub male: Vec<RawHairStyle>,
+}
+
+/// One hair style; the display draws the shape of its identifier.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawHairStyle {
+    /// Identifier of the shape, `snake_case`.
+    pub id: String,
+    /// Localization key of the name.
+    pub name_key: String,
 }
 
 /// Default value of the "per level" arrays: `[0, 0, 0]`.
@@ -568,6 +614,10 @@ pub fn schemas() -> Result<Vec<SchemaFile>, serde_json::Error> {
         ("room.schema.json", schemars::schema_for!(RawRoom)),
         ("incident.schema.json", schemars::schema_for!(RawIncident)),
         ("names.schema.json", schemars::schema_for!(RawNames)),
+        (
+            "appearance.schema.json",
+            schemars::schema_for!(RawAppearance),
+        ),
         ("rarities.schema.json", schemars::schema_for!(RawRarities)),
         ("resident.schema.json", schemars::schema_for!(RawLegend)),
         ("item.schema.json", schemars::schema_for!(RawItem)),
@@ -678,6 +728,7 @@ mod tests {
                 "room.schema.json",
                 "incident.schema.json",
                 "names.schema.json",
+                "appearance.schema.json",
                 "rarities.schema.json",
                 "resident.schema.json",
                 "item.schema.json",

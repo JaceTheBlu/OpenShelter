@@ -79,6 +79,24 @@ fn merge(
     texts
 }
 
+/// The keys of the hair styles of a pack, each with its file and field.
+fn hair_style_keys(content: &PackContent) -> Vec<(&str, String, &str)> {
+    let Some(file) = &content.appearance else {
+        return Vec::new();
+    };
+    let lists = [
+        ("female", &file.value.female_styles),
+        ("male", &file.value.male_styles),
+    ];
+    let keys = lists.into_iter().flat_map(|(sex, list)| {
+        list.iter().enumerate().map(move |(index, style)| {
+            let field = format!("hair_styles.{sex}[{index}].name_key");
+            (file.file.as_str(), field, style.name_key.as_str())
+        })
+    });
+    keys.collect()
+}
+
 /// Keys named by the definitions, with the first file and field that name each.
 fn referenced_keys(contents: &[PackContent]) -> BTreeMap<String, Origin> {
     let mut keys = BTreeMap::new();
@@ -108,6 +126,9 @@ fn referenced_keys(contents: &[PackContent]) -> BTreeMap<String, Origin> {
                 &a.file,
                 &format!("aptitudes[{index}].short_key"),
             );
+        }
+        for (file, field, key) in hair_style_keys(content) {
+            add(key, file, &field);
         }
         if let Some(file) = &content.rarities {
             for (index, r) in file.value.rarities.iter().enumerate() {

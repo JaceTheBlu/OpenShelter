@@ -137,6 +137,7 @@ fn same_resident(seen: &Resident, resident: &Resident, registry: &Registry) -> b
     seen.first_name() == resident.first_name()
         && seen.last_name() == resident.last_name()
         && seen.sex() == resident.sex()
+        && seen.look() == resident.look()
         && seen.level() == resident.level()
         && seen.xp() == resident.xp()
         && seen.morale() == resident.morale()

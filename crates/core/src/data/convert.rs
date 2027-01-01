@@ -19,6 +19,7 @@ use crate::error::{DataError, DataErrorKind, DecimalError};
 use crate::ids::{ContentId, is_valid_pack_id};
 use crate::units::{Bp, Milli, Ms};
 
+mod appearance;
 mod equipment;
 mod extras;
 mod legends;
@@ -87,6 +88,7 @@ pub(crate) struct PackContent {
     pub seasons: Vec<Sourced<SeasonDef>>,
     /// Texts, by language.
     pub localization: Vec<(String, Sourced<RawLocalization>)>,
+    pub appearance: Option<Sourced<crate::data::defs::AppearanceDef>>,
 }
 
 /// The converted `rarities.json` of one pack.
@@ -295,6 +297,10 @@ pub(crate) fn convert_content(
                 shelters: names.value.shelter_names.clone(),
             }),
         localization: source.localization.clone(),
+        appearance: source
+            .appearance
+            .as_ref()
+            .map(|file| appearance::convert(file, errors)),
         rarities: source
             .rarities
             .as_ref()

@@ -214,6 +214,7 @@ func _openers() -> Array[String]:
 		"achievements",
 		"modes",
 		"shelter_name",
+		"appearance",
 		"title",
 	]
 
@@ -226,6 +227,8 @@ func _open(name: String) -> void:
 			GameEvents.room_selected.emit(_room("base:dormitory"))
 		"list":
 			_main.open_resident_list()
+		"appearance":
+			AppearanceDialog.new().show_for(_main, screens, resident)
 		"sheet", "assign", "rename":
 			var sheet: ResidentSheet = ResidentSheet.new()
 			sheet.show_for(_main, screens, resident)

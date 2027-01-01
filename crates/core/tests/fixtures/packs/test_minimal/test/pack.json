@@ -12,6 +12,7 @@
   "files": {
     "resources": "resources.json",
     "aptitudes": "aptitudes.json",
+    "appearance": "appearance.json",
     "rooms": "rooms/",
     "incidents": "incidents/",
     "names": "names.json",

@@ -1497,8 +1497,38 @@ def warden_office(c, x, level):
         c.rect(x + 164, y + 4, 8, 2, STEEL)
 
 
+def hair_salon(c, x, level):
+    wood = (150, 98, 58)
+    glass, shine = (156, 204, 214), (214, 238, 240)
+    # Tall mirror above the counter, with a shelf of dye jars beside it.
+    c.rect(x + 20, 24, 48, 64, TRIMS[level - 1], radius=12)
+    c.rect(x + 24, 28, 40, 56, glass, radius=9)
+    c.line(x + 30, 60, x + 48, 34, 3, shine)
+    c.rect(x + 14, 88, 60, 7, wood)
+    for left in (18, 66):
+        c.rect(x + left, 95, 4, 19, (100, 64, 40))
+    c.rect(x + 132, 52, 48, 4, wood)
+    for i, color in enumerate(((196, 70, 90), (86, 128, 192), (214, 168, 62))):
+        c.rect(x + 136 + i * 15, 38, 10, 14, color, radius=3)
+        c.rect(x + 138 + i * 15, 34, 6, 4, METAL)
+    # Swivel chair.
+    c.rect(x + 88, 58, 12, 36, (168, 62, 66), radius=5)
+    c.rect(x + 88, 86, 34, 10, (188, 74, 76), radius=4)
+    c.line(x + 105, 96, x + 105, 108, 5, METAL)
+    c.rect(x + 92, 108, 28, 5, METAL_DARK, radius=2)
+    c.line(x + 116, 80, x + 128, 80, 3, METAL)
+    # Washbasin, and towels for the higher levels.
+    c.rect(x + 146, 82, 32, 10, (224, 228, 226), radius=4)
+    c.rect(x + 158, 92, 8, 22, METAL)
+    c.line(x + 174, 82, x + 174, 72, 3, METAL)
+    c.line(x + 174, 72, x + 164, 72, 3, METAL)
+    for i in range(level):
+        c.rect(x + 150, 66 - i * 6, 14, 5, ((232, 232, 226), (190, 210, 196))[i % 2])
+
+
 # Back wall colour and furniture of each room of the `base` pack.
 ROOMS = {
+    "hair_salon": ((104, 72, 88), hair_salon),
     "warden_office": ((86, 82, 100), warden_office),
     "generator": ((86, 72, 66), generator),
     "water_plant": ((56, 80, 100), water_plant),

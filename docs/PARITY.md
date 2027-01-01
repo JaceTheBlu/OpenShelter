@@ -61,8 +61,8 @@ La liste a été établie à partir de la connaissance générale du jeu de réf
 | P-112 | Renommer un résident | Rename | Renommage | T2.11 | fait | `crates/core/src/commands/rename_resident.rs` |
 | P-113 | Salles de production avancées | Nuclear Reactor, Garden, Water Purification | Centrale, serre, purificateur | T2.12 | fait | `packs/base/rooms/power_station.json`, `packs/base/rooms/greenhouse.json`, `packs/base/rooms/purifier.json`, `crates/core/tests/base_pack.rs` |
 | P-114 | Salle qui produit nourriture et eau à la fois | Nuka-Cola Bottler | Jardin hydroponique : nourriture et eau | R.21 | fait | `packs/base/rooms/hydroponics.json`, `crates/core/src/commands/collect.rs`, `godot/ui/collect_gauges.gd` |
-| P-115 | Changer l'apparence d'un résident | Barbershop | Aucun : apparence tirée de l'identifiant | — | absent | `godot/shelter/resident_view.gd` |
-| P-116 | Nommer son abri | Vault number | Aucun | — | absent | `crates/core/src/simulation.rs` (`NewGameOptions`) |
+| P-115 | Changer l'apparence d'un résident | Barbershop | Salon de coiffure : coiffure, couleurs et barbe, avec aperçu | R.26 | fait | `crates/core/src/commands/set_appearance.rs`, `godot/ui/appearance_dialog.gd`, `godot/tests/test_appearance.gd` |
+| P-116 | Nommer son abri | Vault number | Nom de l'abri, saisi à la nouvelle partie et modifiable | R.25 | fait | `crates/core/src/commands/rename_shelter.rs`, `godot/ui/shelter_name_dialog.gd`, `godot/tests/test_shelter_name.gd` |
 
 ## Phase 3 — L'équipement
 
@@ -117,12 +117,10 @@ La liste a été établie à partir de la connaissance générale du jeu de réf
 
 ## Reste à faire pour la parité
 
-Bilan : 71 mécaniques, dont 66 faites, 1 partielle, 2 absentes et 2 écarts voulus.
+Bilan : 71 mécaniques, dont 68 faites, 1 partielle, 0 absente et 2 écarts voulus.
 
 | Priorité | Manque | Lignes | Ce qu'il faut |
 |---|---|---|---|
 | 1 | Notifications du système | P-409 | décision humaine sur ADR-013, puis T5.19 |
-| 3 | Apparence des résidents | P-115 | champ dans l'état (migration), salle ou écran |
-| 3 | Nom de l'abri | P-116 | champ dans l'état (migration), écran de nouvelle partie |
 
 Hors mécaniques, avant la 1.0 : vérification en jeu de chaque ligne (`verified`), playtest et équilibrage (T5.21).

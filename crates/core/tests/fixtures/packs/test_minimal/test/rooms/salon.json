@@ -1,0 +1,50 @@
+{
+  "id": "salon",
+  "name_key": "room.salon.name",
+  "description_key": "room.salon.description",
+  "category": "special",
+  "unlock_population": 6,
+  "mergeable": false,
+  "max_count": 1,
+  "residents_per_module": 0,
+  "build_cost_base": 100,
+  "build_cost_step": 0,
+  "upgrade_cost": [
+    0,
+    200,
+    400
+  ],
+  "power_per_hour": [
+    1,
+    1,
+    1
+  ],
+  "salon": {
+    "cost": [
+      40,
+      30,
+      20
+    ]
+  },
+  "random_incidents": [
+    {
+      "incident": "fire",
+      "weight": 1
+    },
+    {
+      "incident": "rats",
+      "weight": 1
+    }
+  ],
+  "sprites": {
+    "1": [
+      "assets/rooms/salon_l1.png"
+    ],
+    "2": [
+      "assets/rooms/salon_l2.png"
+    ],
+    "3": [
+      "assets/rooms/salon_l3.png"
+    ]
+  }
+}

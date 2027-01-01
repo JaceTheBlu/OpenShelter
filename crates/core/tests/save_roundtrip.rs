@@ -5,7 +5,7 @@ use std::path::Path;
 
 use openshelter_core::error::SaveError;
 use openshelter_core::ids::{ResidentId, RoomId};
-use openshelter_core::model::{Cell, Occupant, QuestPhase, QuestTeam};
+use openshelter_core::model::{Cell, Look, Occupant, QuestPhase, QuestTeam};
 use openshelter_core::save::{self, PackRef, SAVE_VERSION, SaveFile};
 use openshelter_core::test_support::{fixture_registry, fixture_sim, id, units};
 use openshelter_core::units::Ms;
@@ -246,6 +246,45 @@ fn migrated_version_1_save_only_gains_default_fields() {
 /// Removes the fields of version 7 from `state`, each holding its default value.
 fn remove_version_seven_fields(state: &mut serde_json::Map<String, serde_json::Value>) {
     assert_eq!(state.remove("shelter_name"), Some(serde_json::json!("")));
+    remove_looks(state);
+}
+
+/// Removes the appearance of every resident, living or fallen, each the first one of its
+/// identifier.
+fn remove_looks(state: &mut serde_json::Map<String, serde_json::Value>) {
+    for_each_resident(state, |resident| {
+        let look = initial_look(resident);
+        assert_eq!(resident.remove("look"), Some(look));
+    });
+}
+
+/// Gives every resident of `state` the appearance that the migration gives it.
+fn insert_looks(state: &mut serde_json::Map<String, serde_json::Value>) {
+    for_each_resident(state, |resident| {
+        let look = initial_look(resident);
+        resident.insert("look".to_owned(), look);
+    });
+}
+
+fn initial_look(resident: &serde_json::Map<String, serde_json::Value>) -> serde_json::Value {
+    let id = u32::try_from(resident["id"].as_u64().unwrap()).unwrap();
+    let sex = serde_json::from_value(resident["sex"].clone()).unwrap();
+    serde_json::to_value(Look::initial(ResidentId(id), sex)).unwrap()
+}
+
+fn for_each_resident(
+    state: &mut serde_json::Map<String, serde_json::Value>,
+    mut change: impl FnMut(&mut serde_json::Map<String, serde_json::Value>),
+) {
+    let residents = state.get_mut("residents").and_then(|r| r.as_object_mut());
+    for resident in residents.unwrap().values_mut() {
+        change(resident.as_object_mut().unwrap());
+    }
+    if let Some(fallen) = state.get_mut("fallen").and_then(|f| f.as_object_mut()) {
+        for fallen in fallen.values_mut() {
+            change(fallen["resident"].as_object_mut().unwrap());
+        }
+    }
 }
 
 /// Removes the fields of version 6 from `state`, each holding its default value.
@@ -528,6 +567,7 @@ fn save_of_version_5_loads_goes_on_and_is_written_back_unchanged() {
     let mut stored: serde_json::Value = serde_json::from_str(&text).unwrap();
     stored["save_version"] = serde_json::json!(7);
     stored["state"]["shelter_name"] = serde_json::json!("");
+    insert_looks(stored["state"].as_object_mut().unwrap());
     stored["state"]["legends_met"] = serde_json::json!([]);
     for resident in stored["state"]["residents"]
         .as_object_mut()
@@ -590,6 +630,7 @@ fn save_of_version_6_keeps_the_legends_and_the_dates_of_the_quests() {
     let mut stored: serde_json::Value = serde_json::from_str(&text).unwrap();
     stored["save_version"] = serde_json::json!(7);
     stored["state"]["shelter_name"] = serde_json::json!("");
+    insert_looks(stored["state"].as_object_mut().unwrap());
     assert_eq!(written, stored);
     let legends: Vec<_> = sim.state().residents().filter_map(|r| r.legend()).collect();
     assert_eq!(legends, [&id("test:ada")]);

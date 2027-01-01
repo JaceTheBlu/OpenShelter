@@ -715,3 +715,12 @@ Format :
 - Réponse : provisoirement (1). Le nom par défaut d'une nouvelle partie dépend de la graine sans tirage, et l'écran de nouvelle partie s'ouvre désormais même avec un seul mode.
 - Reporté dans : `docs/GAME_RULES.md` § 14.1
 
+## Q-221 — Salon de coiffure : forme et prix
+
+- Statut : open
+- Posée par : R.26
+- Contexte : P-115 demande de changer l'apparence d'un résident ; la tâche laisse le prix, le déblocage et la forme.
+- Options envisagées : (1) salle unique sans poste, débloquée à 24 résidents, construite 800 piles, changement à 150, 100 puis 60 piles selon le niveau ; (2) salle avec un coiffeur affecté et une durée.
+- Réponse : provisoirement (1). Les niveaux servent à baisser le prix. Le joueur automatique ne la construit pas.
+- Reporté dans : `docs/GAME_RULES.md` § 14.2
+

@@ -22,6 +22,8 @@ mod outside;
 mod progress;
 mod quests;
 
+pub(crate) use life::is_color;
+
 pub(crate) use localization::REFERENCE_LANGUAGE;
 
 /// Label of the packs directory itself, for problems that concern no single file.

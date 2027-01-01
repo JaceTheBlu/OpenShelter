@@ -39,6 +39,7 @@ var _door: Label = UiStyle.label("")
 var _workshop: Button = UiStyle.button("ui.workshop.open", UiStyle.PRIMARY)
 var _theme: Button = UiStyle.button("ui.theme.open")
 var _quests: Button = UiStyle.button("ui.quest.open_map", UiStyle.PRIMARY)
+var _salon: Button = UiStyle.button("ui.salon.open", UiStyle.PRIMARY)
 var _detail: Dictionary = {}
 
 
@@ -109,6 +110,16 @@ func _process(delta: float) -> void:
 	if not _detail.is_empty():
 		_show_status()
 		_life.show_room(_game, _screens, _detail)
+
+
+## Opens the hair salon (R.26) on the first resident it can serve.
+func open_salon() -> AppearanceDialog:
+	var served: Array[int] = AppearanceDialog.clients(_game)
+	if served.is_empty():
+		return null
+	var dialog: AppearanceDialog = AppearanceDialog.new()
+	dialog.show_for(_game, _screens, served[0])
+	return dialog
 
 
 ## Opens the recipes and the craft of the workshop (T3.12).
@@ -195,7 +206,7 @@ func _build_content() -> ScrollContainer:
 func _build_buttons() -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
-	for button: Button in [_quests, _workshop, _theme]:
+	for button: Button in [_quests, _salon, _workshop, _theme]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(button)
 	for button: Button in [_collect, _upgrade, _rush, _destroy]:
@@ -204,6 +215,7 @@ func _build_buttons() -> GridContainer:
 		grid.add_child(button)
 	_workshop.pressed.connect(open_workshop)
 	_theme.pressed.connect(open_themes)
+	_salon.pressed.connect(open_salon)
 	_quests.pressed.connect(func() -> void: QuestMapScreen.open_for(_game))
 	_collect.pressed.connect(_send.bind("collect"))
 	_upgrade.pressed.connect(_send.bind("upgrade_room"))
@@ -395,6 +407,8 @@ func _show_workshop_buttons() -> void:
 	_workshop.visible = def.get("crafting") is Dictionary
 	_theme.visible = ThemeScreen.applies(_game.content, def_id)
 	_quests.visible = def.get("quest_office") is Dictionary
+	_salon.visible = def.get("salon") is Dictionary
+	_salon.disabled = _salon.visible and _game.ask("salon_cost") == null
 
 
 ## What a workshop is making.
@@ -418,6 +432,7 @@ func _button(button_name: String) -> Button:
 		"workshop": _workshop,
 		"theme": _theme,
 		"quests": _quests,
+		"salon": _salon,
 	}
 	return buttons.get(button_name, _destroy)
 

@@ -209,7 +209,7 @@ fn check_rarities(
 }
 
 /// True for `#rrggbb` in lowercase hexadecimal.
-fn is_color(text: &str) -> bool {
+pub(crate) fn is_color(text: &str) -> bool {
     text.strip_prefix('#').is_some_and(|digits| {
         digits.len() == 6
             && digits

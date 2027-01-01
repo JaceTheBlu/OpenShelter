@@ -25,6 +25,7 @@ const SCREENS: Array[String] = [
 	"build",
 	"dormitory",
 	"quests",
+	"appearance",
 ]
 
 var _main: Main
@@ -153,6 +154,9 @@ func _open(screen: String) -> void:
 				sheet.evict()
 		"inventory":
 			InventoryScreen.new().show_inventory(_main, screens)
+		"appearance":
+			var client: int = AppearanceDialog.clients(_main)[0]
+			AppearanceDialog.new().show_for(_main, screens, client)
 		"arrival":
 			var arrival: ArrivalScreen = ArrivalScreen.new()
 			arrival.setup(_main, screens)

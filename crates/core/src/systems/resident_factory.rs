@@ -7,7 +7,7 @@ use crate::data::Registry;
 use crate::data::defs::LegendDef;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId};
-use crate::model::{AptitudeValues, ArrivalSource, Gear, Resident, Sex, Stage};
+use crate::model::{AptitudeValues, ArrivalSource, Gear, Look, Resident, Sex, Stage};
 use crate::rng::SimRng;
 use crate::state::GameState;
 use crate::systems::legends;
@@ -143,8 +143,9 @@ fn newcomer(
     last_name: String,
     sex: Sex,
 ) -> Resident {
+    let id = ResidentId(state.next_id());
     Resident {
-        id: ResidentId(state.next_id()),
+        id,
         first_name,
         last_name,
         sex,
@@ -158,6 +159,7 @@ fn newcomer(
         health_gained: Milli::ZERO,
         rarity: None,
         unique: None,
+        look: Look::initial(id, sex),
         training_elapsed: Ms::ZERO,
         stage: Stage::Adult,
         parents: None,
@@ -277,6 +279,7 @@ mod tests {
     /// their default: the text that phase 1 hashed.
     fn phase_one_text(state: &GameState) -> String {
         let text = serde_json::to_string(state).unwrap();
+        let looks: Vec<_> = state.residents().map(Resident::look).collect();
         let resident = concat!(
             r#","health_gained":0,"rarity":null,"training_elapsed":0,"stage":"adult""#,
             r#","parents":null,"bond":null,"pregnancy":null"#,
@@ -298,7 +301,14 @@ mod tests {
             assert_eq!(text.matches(field).count(), count, "{text}");
             text = text.replace(field, "");
         }
-        // Version 7: the shelter has one of the names of the pack.
+        // Version 7: the look of each resident, and the shelter has one of the names of the
+        // pack.
+        for look in looks {
+            let look = serde_json::to_string(&look).unwrap();
+            let look = format!(r#","look":{look}"#);
+            assert!(text.contains(&look), "{text}");
+            text = text.replacen(&look, "", 1);
+        }
         let named = r#","shelter_name":"Les Aulnes""#;
         assert_eq!(text.matches(named).count(), 1, "{text}");
         text = text.replace(named, "");
