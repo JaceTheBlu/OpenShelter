@@ -5,6 +5,8 @@ extends VBoxContainer
 
 const ICON_SIZE: Vector2 = Vector2(28, 28)
 const GAUGE_HEIGHT: float = 12.0
+## Width kept for the quantity and name, so that the two gauges are aligned.
+const TEXT_WIDTH: float = 150.0
 
 var _bars: Array[ProgressBar] = []
 var _shown: String = ""
@@ -58,6 +60,7 @@ func _row(content: Content, output: Dictionary) -> HBoxContainer:
 	var label: Label = UiStyle.label("")
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.text = "%s %s" % [made, content.display_name(def)]
+	label.custom_minimum_size.x = TEXT_WIDTH
 	row.add_child(label)
 	var bar: ProgressBar = ProgressBar.new()
 	bar.show_percentage = false

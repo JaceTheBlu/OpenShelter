@@ -58,72 +58,87 @@ Médianes des dix graines, avant (R.10, avec le seul correctif de Q-180) puis ap
 6. **Début de partie plus lent** : la première récolte demande 4 à 5 minutes au lieu de 30 secondes. Le tutoriel le dit à l'étape de la récolte et reste sautable.
 7. **Mortalité** : plus de morts en `sessions` qu'avant (30 contre 10 au jour 30, surtout dans les quêtes et en absence), moins en `continuous`.
 
+## Après la parité (R.17 à R.21)
+
+Même protocole, relancé après la vente d'objets, les quêtes du jour, les nouvelles menaces, les résidents légendaires et le jardin hydroponique. Aucun réglage changé.
+
+| Mesure (médianes, jour 30) | Profil | R.12 | Après R.21 |
+|---|---|---|---|
+| Piles à la fin | `continuous` / `sessions` | 120 520 / 8 904 | 138 834 / 8 381 |
+| Quêtes réussies | `continuous` / `sessions` | 66 / 45 | 135 / 84 |
+| Morts au total | `continuous` / `sessions` | 16 / 30 | 25 / 38 |
+| Population | les deux | 200 | 200 |
+
+Les quêtes du jour doublent les quêtes réussies et ajoutent des morts en quête ; les piles changent peu. L'étendue des morts en `sessions` monte (15 à 108) : à surveiller au playtest (T5.21). Le joueur automatique ne vend pas d'objets et ne bâtit pas le jardin hydroponique sans raison de ressource.
+
+Les tableaux ci-dessous sont ceux d'après R.21 (les « Constats » plus haut datent de R.12).
+
 ## Tableaux
 
 ### Profil `continuous` : fin de partie
 
 | Mesure | 1 j | 3 j | 7 j | 30 j |
 |---|---|---|---|---|
-| Population à la fin | 26 (13 à 100) | 200 | 200 | 200 |
-| Piles à la fin | 1216 (246 à 2195) | 1617 (767 à 2540) | 2679 (995 à 5357) | 120520 (86939 à 153043) |
-| Salles à la fin | 12 (6 à 35) | 63 (60 à 64) | 63 (61 à 65) | 63 (61 à 65) |
-| Morts en présence, toutes causes | 2 (0 à 3) | 2 (0 à 5) | 2 (0 à 5) | 16 (9 à 21) |
-| dont explorateurs (en présence) | 2 (0 à 3) | 2 (0 à 5) | 2 (0 à 5) | 2 (0 à 5) |
-| Morts au total, absences comprises | 2 (0 à 3) | 2 (0 à 5) | 2 (0 à 5) | 16 (9 à 21) |
-| Incidents | 22 (17 à 30) | 72 (65 à 87) | 183 (158 à 199) | 795 (729 à 840) |
-| Arrivées | 20 (7 à 94) | 194 (194 à 195) | 194 (194 à 195) | 206 (199 à 208) |
-| Constructions | 12 (6 à 37) | 76 (71 à 79) | 76 (72 à 79) | 76 (72 à 79) |
-| Améliorations | 3 (3 à 5) | 6 (5 à 9) | 38 (37 à 42) | 82 (82 à 84) |
-| Quêtes réussies | 3 (0 à 3) | 9 (7 à 9) | 20 (18 à 21) | 66 (63 à 87) |
-| Objectifs encaissés | 9 (2 à 15) | 20 (12 à 38) | 20 (12 à 48) | 20 (12 à 48) |
-| Production perdue, stock plein (fois) | 1344 (1142 à 1853) | 16188 (12071 à 18838) | 55132 (50728 à 57716) | 302973 (291911 à 318609) |
+| Population à la fin | 30 (13 à 90) | 200 | 200 | 200 |
+| Piles à la fin | 1138 (164 à 1807) | 1520 (342 à 2433) | 2634 (1036 à 4927) | 138834 (118551 à 179837) |
+| Salles à la fin | 14 (5 à 31) | 61 (59 à 62) | 61 (59 à 62) | 61 (59 à 62) |
+| Morts en présence, toutes causes | 2 (1 à 2) | 2 (1 à 4) | 3 (1 à 5) | 25 (18 à 31) |
+| dont explorateurs (en présence) | 2 (0 à 2) | 2 (0 à 4) | 2 (0 à 4) | 2 (0 à 4) |
+| Morts au total, absences comprises | 2 (1 à 2) | 2 (1 à 4) | 3 (1 à 5) | 25 (18 à 31) |
+| Incidents | 22 (16 à 30) | 77 (66 à 91) | 180 (155 à 204) | 784 (742 à 816) |
+| Arrivées | 24 (7 à 84) | 194 | 194 (194 à 197) | 206 (202 à 210) |
+| Constructions | 14 (4 à 34) | 74 (73 à 75) | 74 (73 à 75) | 74 (73 à 75) |
+| Améliorations | 4 (3 à 5) | 10 (5 à 13) | 41 (38 à 43) | 81 (80 à 82) |
+| Quêtes réussies | 8 (0 à 9) | 20 (17 à 21) | 48 (40 à 52) | 135 (133 à 190) |
+| Objectifs encaissés | 10 (3 à 20) | 26 (6 à 52) | 30 (6 à 52) | 30 (6 à 52) |
+| Production perdue, stock plein (fois) | 1352 (1142 à 1885) | 16897 (11776 à 18171) | 54534 (49516 à 55822) | 298748 (291935 à 306237) |
 | Temps sans nourriture (%) | 0 | 0 | 0 | 0 |
 | Temps sans eau (%) | 0 | 0 | 0 | 0 |
 | Temps sans énergie (%) | 0 | 0 | 0 | 0 |
-| Construction voulue impayable (%) | 0 (0 à 5) | 34 (23 à 40) | 14 (10 à 17) | 3 (2 à 4) |
+| Construction voulue impayable (%) | 0 (0 à 1) | 27 (17 à 36) | 12 (7 à 15) | 2 (1 à 3) |
 | Construction voulue sans place (%) | 0 | 0 | 0 | 0 |
-| Plus long temps sans nouveauté (min) | 216 (113 à 439) | 216 (127 à 439) | 216 (172 à 439) | 279 (237 à 439) |
-| Temps mort, présence (%) | 77 (47 à 88) | 59 (56 à 63) | 72 (68 à 74) | 82 (81 à 84) |
+| Plus long temps sans nouveauté (min) | 216 (113 à 439) | 216 (136 à 439) | 216 (157 à 439) | 286 (251 à 439) |
+| Temps mort, présence (%) | 74 (48 à 88) | 58 (54 à 67) | 70 (68 à 75) | 82 (80 à 82) |
 
 ### Profil `sessions` : fin de partie
 
 | Mesure | 1 j | 3 j | 7 j | 30 j |
 |---|---|---|---|---|
-| Population à la fin | 12 (8 à 17) | 36 (29 à 56) | 133 (112 à 184) | 200 |
-| Piles à la fin | 1161 (590 à 1519) | 982 (124 à 2874) | 4038 (579 à 5402) | 8904 (2983 à 11176) |
-| Salles à la fin | 5 (5 à 6) | 14 (12 à 23) | 42 (35 à 58) | 61 (60 à 65) |
+| Population à la fin | 12 (8 à 17) | 34 (32 à 50) | 144 (68 à 184) | 200 |
+| Piles à la fin | 1161 (590 à 1519) | 1610 (94 à 3784) | 3808 (360 à 6010) | 8381 (1524 à 11228) |
+| Salles à la fin | 5 (5 à 6) | 14 (12 à 19) | 43 (18 à 55) | 62 (59 à 66) |
 | Morts en présence, toutes causes | 0 (0 à 1) | 0 (0 à 1) | 0 (0 à 1) | 0 (0 à 1) |
 | dont explorateurs (en présence) | 0 | 0 | 0 | 0 |
-| Morts au total, absences comprises | 1 (0 à 2) | 10 (7 à 16) | 22 (15 à 29) | 30 (20 à 48) |
-| Incidents | 1 (0 à 4) | 2 (0 à 4) | 7 (3 à 7) | 28 (20 à 34) |
-| Arrivées | 7 (2 à 12) | 42 (28 à 57) | 154 (126 à 197) | 221 (210 à 238) |
-| Constructions | 4 (4 à 6) | 15 (13 à 22) | 48 (39 à 65) | 72 (69 à 73) |
-| Améliorations | 0 | 0 | 6 (3 à 6) | 57 (55 à 60) |
-| Quêtes réussies | 0 | 3 (0 à 4) | 9 (5 à 10) | 45 (41 à 46) |
-| Objectifs encaissés | 3 (0 à 5) | 10 (3 à 16) | 20 (13 à 29) | 28 (13 à 44) |
-| Production perdue, stock plein (fois) | 28 (24 à 31) | 126 (107 à 163) | 606 (492 à 810) | 8450 (7466 à 9584) |
-| Temps sans nourriture (%) | 0 | 0 (0 à 1) | 0 | 0 |
-| Temps sans eau (%) | 0 (0 à 5) | 0 (0 à 1) | 0 | 0 |
+| Morts au total, absences comprises | 1 (0 à 2) | 10 (8 à 16) | 20 (14 à 52) | 38 (15 à 108) |
+| Incidents | 1 (0 à 4) | 2 (0 à 5) | 5 (2 à 12) | 24 (21 à 31) |
+| Arrivées | 7 (2 à 12) | 38 (30 à 56) | 152 (113 à 191) | 230 (204 à 301) |
+| Constructions | 4 (4 à 6) | 14 (13 à 20) | 50 (21 à 63) | 71 (69 à 75) |
+| Améliorations | 0 | 0 | 6 (0 à 9) | 58 (44 à 64) |
+| Quêtes réussies | 0 | 4 (0 à 5) | 16 (0 à 17) | 84 (48 à 86) |
+| Objectifs encaissés | 3 (0 à 5) | 10 (3 à 14) | 16 (9 à 21) | 23 (13 à 33) |
+| Production perdue, stock plein (fois) | 28 (24 à 31) | 137 (101 à 171) | 616 (526 à 792) | 8538 (6919 à 9960) |
+| Temps sans nourriture (%) | 0 | 0 (0 à 13) | 0 (0 à 5) | 0 (0 à 1) |
+| Temps sans eau (%) | 0 (0 à 5) | 0 (0 à 2) | 0 (0 à 1) | 0 |
 | Temps sans énergie (%) | 0 | 0 | 0 | 0 |
-| Construction voulue impayable (%) | 0 | 24 (0 à 65) | 18 (0 à 47) | 5 (0 à 10) |
+| Construction voulue impayable (%) | 0 | 16 (0 à 65) | 10 (0 à 85) | 4 (0 à 47) |
 | Construction voulue sans place (%) | 0 | 0 | 0 | 0 |
-| Plus long temps sans nouveauté (min) | 19 (19 à 39) | 20 (19 à 59) | 22 (19 à 59) | 58 (39 à 79) |
-| Temps mort, présence (%) | 49 (44 à 66) | 36 (20 à 57) | 18 (9 à 29) | 51 (47 à 56) |
+| Plus long temps sans nouveauté (min) | 19 (19 à 39) | 20 (19 à 59) | 20 (19 à 59) | 49 (39 à 79) |
+| Temps mort, présence (%) | 49 (44 à 66) | 44 (20 à 57) | 18 (8 à 47) | 50 (46 à 56) |
 
 ### Profil `continuous` : courbes sur 30 jours (médiane des graines)
 
 | Heure | Population | Places | Énergie | Eau | Nourriture | Piles | Trousses | Salles | Morts | Moral | Niveau moyen |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 6 | 8 | 99 | 99 | 99 | 1102 | 0 | 4 | 0 | 66 | 2 |
-| 6 | 8 | 14 | 99 | 98 | 99 | 1706 | 0 | 5 | 0 | 66 | 3 |
-| 12 | 12 | 14 | 99 | 98 | 99 | 1695 | 0 | 5 | 0 | 66 | 4 |
-| 24 | 26 | 32 | 173 | 174 | 174 | 1216 | 22 | 12 | 2 | 67 | 4 |
-| 48 | 176 | 176 | 522 | 520 | 522 | 340 | 58 | 52 | 2 | 70 | 4 |
-| 72 | 200 | 200 | 998 | 990 | 997 | 1617 | 106 | 63 | 2 | 70 | 5 |
-| 168 | 200 | 200 | 1244 | 1243 | 1244 | 2679 | 139 | 63 | 2 | 71 | 7 |
-| 336 | 200 | 200 | 1458 | 1453 | 1458 | 2874 | 157 | 63 | 2 | 71 | 9 |
-| 504 | 200 | 200 | 1622 | 1622 | 1622 | 6526 | 176 | 63 | 2 | 72 | 11 |
-| 720 | 200 | 200 | 1796 | 1793 | 1797 | 120520 | 190 | 63 | 16 | 72 | 11 |
+| 6 | 8 | 14 | 99 | 98 | 98 | 1628 | 0 | 5 | 0 | 66 | 3 |
+| 12 | 12 | 14 | 99 | 98 | 99 | 1736 | 1 | 5 | 0 | 66 | 4 |
+| 24 | 30 | 36 | 198 | 198 | 198 | 1138 | 24 | 14 | 2 | 68 | 4 |
+| 48 | 184 | 184 | 572 | 568 | 570 | 214 | 62 | 51 | 2 | 70 | 3 |
+| 72 | 200 | 200 | 948 | 948 | 947 | 1520 | 102 | 61 | 2 | 70 | 5 |
+| 168 | 200 | 200 | 1160 | 1159 | 1160 | 2634 | 129 | 61 | 3 | 71 | 7 |
+| 336 | 200 | 200 | 1374 | 1370 | 1373 | 3709 | 148 | 61 | 4 | 70 | 9 |
+| 504 | 200 | 200 | 1607 | 1610 | 1606 | 5316 | 172 | 61 | 19 | 72 | 9 |
+| 720 | 200 | 200 | 1647 | 1646 | 1644 | 138834 | 175 | 61 | 25 | 72 | 11 |
 
 ### Profil `sessions` : courbes sur 30 jours (médiane des graines)
 
@@ -133,9 +148,9 @@ Médianes des dix graines, avant (R.10, avec le seul correctif de Q-180) puis ap
 | 6 | 6 | 8 | 50 | 50 | 50 | 1000 | 0 | 1 | 0 | 50 | 1 |
 | 12 | 8 | 8 | 99 | 99 | 99 | 813 | 0 | 4 | 0 | 63 | 4 |
 | 24 | 12 | 14 | 99 | 98 | 98 | 1161 | 0 | 5 | 1 | 60 | 4 |
-| 48 | 24 | 26 | 148 | 146 | 147 | 722 | 20 | 10 | 4 | 64 | 4 |
-| 72 | 36 | 38 | 196 | 196 | 196 | 982 | 25 | 14 | 10 | 65 | 4 |
-| 168 | 133 | 133 | 546 | 542 | 542 | 4038 | 60 | 42 | 22 | 68 | 6 |
-| 336 | 200 | 200 | 994 | 990 | 990 | 4344 | 110 | 61 | 27 | 70 | 8 |
-| 504 | 200 | 200 | 1096 | 1090 | 1090 | 5586 | 124 | 61 | 30 | 71 | 10 |
-| 720 | 200 | 200 | 1244 | 1240 | 1240 | 8904 | 136 | 61 | 30 | 71 | 11 |
+| 48 | 20 | 23 | 148 | 146 | 147 | 637 | 20 | 8 | 4 | 64 | 4 |
+| 72 | 34 | 35 | 149 | 148 | 148 | 1610 | 20 | 14 | 10 | 65 | 4 |
+| 168 | 144 | 144 | 570 | 568 | 568 | 3808 | 64 | 43 | 20 | 64 | 4 |
+| 336 | 200 | 200 | 1044 | 1035 | 1040 | 3385 | 114 | 62 | 36 | 69 | 8 |
+| 504 | 200 | 200 | 1107 | 1102 | 1102 | 6037 | 125 | 62 | 37 | 70 | 9 |
+| 720 | 200 | 200 | 1278 | 1278 | 1278 | 8381 | 139 | 62 | 38 | 70 | 10 |
