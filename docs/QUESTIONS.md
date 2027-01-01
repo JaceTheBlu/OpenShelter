@@ -596,3 +596,12 @@ Format :
 - Options envisagées : (1) à chaque nouvelle partie tant qu'il n'est ni fini ni quitté, jamais en reprenant une partie sauf après « Revoir le tutoriel » ; (2) le reprendre aussi à « Continuer », à l'étape en cours.
 - Réponse : provisoirement (1), le plus discret.
 - Reporté dans : `godot/main.gd`
+
+## Q-173 — Copie de secours en mode Survie
+
+- Statut : open
+- Posée par : R.06 (2027-01-01)
+- Contexte : en mode Survie il n'y a qu'un emplacement et aucun chargement manuel. La copie de secours est un état un peu plus ancien : abîmer volontairement le fichier permettrait de revenir en arrière.
+- Options envisagées : (1) proposer la copie dans tous les modes ; (2) la refuser en Survie et perdre la partie à la moindre corruption ; (3) la proposer en Survie en marquant la partie.
+- Réponse : provisoirement (1), demandé par R.06 : elle n'est proposée que si le fichier ne se charge pas.
+- Reporté dans : `godot/main.gd`

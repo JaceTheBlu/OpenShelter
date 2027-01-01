@@ -152,6 +152,8 @@ func _ready() -> void:
 	if show_title:
 		_open_title()
 	elif not _load_saved_game():
+		if _has_save():
+			SaveStorage.set_aside(save_path)
 		_start_new_game()
 
 
@@ -357,7 +359,8 @@ func _load_saved_game() -> bool:
 	var json: JSON = JSON.new()
 	var parsed: Variant = json.data if json.parse(SaveStorage.read_save(save_path)) == OK else null
 	var envelope: Dictionary = parsed if parsed is Dictionary else {}
-	var game: String = envelope.get("game", "")
+	var content_text: Variant = envelope.get("game")
+	var game: String = content_text if content_text is String else ""
 	var answer: Dictionary = _bridge.load_save(game)
 	var ok: bool = answer.get("ok", false)
 	if not ok:
@@ -368,7 +371,8 @@ func _load_saved_game() -> bool:
 	GameEvents.game_started.emit()
 	_send_snapshot()
 	_next_save_ms = store.header.get("time_ms", 0) + AUTOSAVE_MS
-	var saved_at: float = envelope.get("saved_at", Time.get_unix_time_from_system())
+	var stamp: Variant = envelope.get("saved_at")
+	var saved_at: float = stamp if stamp is float else Time.get_unix_time_from_system()
 	var away: float = Time.get_unix_time_from_system() - saved_at
 	catch_up(maxi(floori(away * MS_PER_SECOND), 0))
 	_calendar.send(self)
@@ -424,8 +428,28 @@ func _continue_game(title: TitleScreen) -> void:
 	_set_hud_visible(true)
 	if not _load_saved_game():
 		_open_title(tr("error.invalid_save"))
+		_offer_backup()
 	elif Options.value("tutorial_replay"):
 		tutorial.start()
+
+
+## The save cannot be loaded: its backup copy is proposed (docs/ROADMAP.md R.06).
+func _offer_backup() -> void:
+	if not SaveStorage.has_other_backup(save_path):
+		return
+	var dialog: ConfirmDialog = ConfirmDialog.new()
+	dialog.confirmed.connect(_restore_backup)
+	dialog.ask(_screens, tr("ui.title.backup_offer"))
+
+
+func _restore_backup() -> void:
+	var error: Error = SaveStorage.restore_backup(save_path)
+	if error != OK:
+		push_warning("backup of %s: %s" % [save_path, error_string(error)])
+		return
+	var title: TitleScreen = _screens.find(TitleScreen)
+	if title != null:
+		_continue_game(title)
 
 
 ## A new game replaces the save: confirmed first when there is one.

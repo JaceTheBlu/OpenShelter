@@ -12,6 +12,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Nombres écrits selon la langue : virgule décimale et milliers groupés en français (espace insécable), point et virgules en anglais (R.03).
 - Cibles tactiles de 48 px au moins ; le compte rendu d'absence défile quand il est plus long que l'écran (R.04).
 - Tutoriel d'accueil à la première nouvelle partie : cinq étapes guidées et sautables, qui avancent sur les événements du jeu ; « Revoir le tutoriel » dans les options (R.05).
+- Sauvegarde abîmée : le jeu propose la copie de secours et garde le fichier abîmé, mode Survie compris (R.06).
 
 ### Phase 5
 - Interface des objectifs et succès, visiteur à toucher, décorations des saisons, santé de la porte dans le panneau du sas, choix du mode à la nouvelle partie, date locale envoyée au core (T5.18).

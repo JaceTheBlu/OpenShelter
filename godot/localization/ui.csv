@@ -540,3 +540,4 @@ ui.tutorial.step_assign,Put someone to work: drag a resident from the airlock in
 ui.tutorial.step_collect,"When a marker shows on a room, tap the room to collect.","Quand un repère apparaît sur une salle, touchez la salle pour récolter."
 ui.tutorial.step_objectives,Tap Objectives: rewards are waiting there.,Touchez Objectifs : des récompenses vous y attendent.
 ui.tutorial.step_arrival,People sometimes knock at the airlock. Welcome the next one; a radio room brings them sooner.,Des gens frappent parfois à la porte du sas. Accueillez la prochaine personne ; une radio les fait venir plus vite.
+ui.title.backup_offer,"The save is damaged. Load the backup copy? It is a little older.","La sauvegarde est abîmée. Charger la copie de secours ? Elle est un peu plus ancienne."

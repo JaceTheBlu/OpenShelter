@@ -813,7 +813,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.03 | Format des nombres selon la langue (virgule décimale en français) | T5.18 | done |
 | R.04 | Cibles tactiles de 48 px au moins à l'échelle de référence | T1.56, T5.18 | done |
 | R.05 | Tutoriel d'accueil, sautable, avançant sur les événements de la simulation | R.03, R.04 | done |
-| R.06 | Stabilité des sauvegardes : écriture atomique, copie de secours, fichier corrompu | T5.15 | todo |
+| R.06 | Stabilité des sauvegardes : écriture atomique, copie de secours, fichier corrompu | T5.15 | done |
 
 ---
 

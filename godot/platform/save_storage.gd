@@ -5,10 +5,13 @@ extends RefCounted
 ## The text comes from `SimulationBridge.save()`; this script only handles the disk. A save
 ## is written to `<path>.tmp`, then the previous save becomes `<path>.bak` and the
 ## temporary file takes its place: a crash during the writing never leaves a truncated
-## save. Reading falls back to the backup copy when the main file is missing or empty.
+## save. Reading falls back to the backup copy when the main file is missing or empty; for a
+## file that cannot be loaded, `restore_backup` puts the backup back once the player agrees.
 
 const TMP_SUFFIX: String = ".tmp"
 const BACKUP_SUFFIX: String = ".bak"
+## A file that could not be loaded is kept under this name.
+const CORRUPT_SUFFIX: String = ".corrupt"
 
 
 ## Writes `text` to `path` atomically, keeping the previous save as `<path>.bak`.
@@ -47,6 +50,33 @@ static func read_save(path: String) -> String:
 ## `true` if a save (or its backup copy) exists at `path`.
 static func has_save(path: String) -> bool:
 	return FileAccess.file_exists(path) or FileAccess.file_exists(path + BACKUP_SUFFIX)
+
+
+## `true` if the backup copy of `path` holds something else than the main file.
+static func has_other_backup(path: String) -> bool:
+	var backup: String = _read(path + BACKUP_SUFFIX)
+	return not backup.is_empty() and backup != _read(path)
+
+
+## Renames the save at `path`, if any, so that no later writing makes it the backup.
+static func set_aside(path: String) -> Error:
+	if not FileAccess.file_exists(path):
+		return OK
+	var aside: String = path + CORRUPT_SUFFIX
+	if FileAccess.file_exists(aside):
+		DirAccess.remove_absolute(aside)
+	return DirAccess.rename_absolute(path, aside)
+
+
+## Puts a copy of the backup in the place of the save at `path`; the backup stays.
+static func restore_backup(path: String) -> Error:
+	var tmp_path: String = path + TMP_SUFFIX
+	var error: Error = DirAccess.copy_absolute(path + BACKUP_SUFFIX, tmp_path)
+	if error == OK:
+		error = set_aside(path)
+	if error == OK:
+		error = DirAccess.rename_absolute(tmp_path, path)
+	return error
 
 
 static func _read(path: String) -> String:

@@ -41,6 +41,17 @@ func test_reading_falls_back_to_the_backup() -> void:
 	assert_eq(SaveStorage.read_save(_path), "first")
 
 
+func test_the_backup_is_restored_and_the_damaged_file_kept() -> void:
+	SaveStorage.write_save(_path, "first")
+	SaveStorage.write_save(_path, "second")
+	assert_true(SaveStorage.has_other_backup(_path))
+	assert_eq(SaveStorage.restore_backup(_path), OK)
+	assert_eq(SaveStorage.read_save(_path), "first")
+	assert_false(SaveStorage.has_other_backup(_path))
+	var aside: String = _path + SaveStorage.CORRUPT_SUFFIX
+	assert_eq(FileAccess.get_file_as_string(aside), "second")
+
+
 func test_nothing_to_read_gives_an_empty_text() -> void:
 	assert_eq(SaveStorage.read_save(_path), "")
 
