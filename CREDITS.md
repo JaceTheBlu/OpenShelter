@@ -2,6 +2,8 @@
 
 Tout asset du dépôt (image, son, musique, police) est listé ici. Un asset absent de cette liste est retiré.
 
+Les bibliothèques et le moteur livrés avec le jeu, avec leurs licences, sont dans `THIRD_PARTY_NOTICES.md` (généré par `tools/make_notices.py`) et dans l'écran Crédits.
+
 Licences acceptées : CC0, CC-BY, CC-BY-SA, OFL (polices). Voir `docs/CONVENTIONS.md` § 7.
 
 | Fichier ou dossier | Auteur | Licence | Source |

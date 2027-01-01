@@ -1,13 +1,22 @@
 class_name CreditsScreen
 extends PanelContainer
 ## Credits (docs/ROADMAP.md T1.45): the translated equivalent of `CREDITS.md` (which is not part
-## of an exported game), and the licence of the Godot engine, which asks to be shown.
+## of an exported game), then the third-party notices (R.11): `NOTICES`, written by
+## `tools/make_notices.py`, and what the Godot engine says about itself. These are long: they
+## are added a few blocks per frame, so that opening the screen stays short.
 
 ## Per section, the keys `ui.credits.<section>` (title) and `ui.credits.<section>.text`.
 const SECTIONS: Array[String] = ["game", "art", "audio", "engine", "bridge", "font"]
+const NOTICES: String = "res://legal/notices.txt"
+## Lines of a block of notices, and blocks added per frame.
+const BLOCK_LINES: int = 24
+const BLOCKS_PER_FRAME: int = 2
 
 var _screens: ScreenManager
 var _column: VBoxContainer = VBoxContainer.new()
+## Blocks of the notices not shown yet.
+var _pending: PackedStringArray = PackedStringArray()
+var _next: int = 0
 
 
 func _init() -> void:
@@ -37,7 +46,39 @@ func _init() -> void:
 	for section: String in SECTIONS:
 		_add("ui.credits." + section, UiStyle.TITLE)
 		_add("ui.credits.%s.text" % section, &"")
+	_add("ui.credits.licences", UiStyle.TITLE)
+	_add("ui.credits.licences.text", &"")
 	_add(Engine.get_license_text(), UiStyle.MUTED, false)
+
+
+func _ready() -> void:
+	_pending = _blocks(_notices())
+
+
+func _process(_delta: float) -> void:
+	for block: int in BLOCKS_PER_FRAME:
+		if _next >= _pending.size():
+			set_process(false)
+			return
+		_add(_pending[_next], UiStyle.MUTED, false)
+		_next += 1
+
+
+## Shows what is left of the notices now.
+func flush() -> void:
+	while _next < _pending.size():
+		_add(_pending[_next], UiStyle.MUTED, false)
+		_next += 1
+
+
+## Every text of the screen, the notices included.
+func shown_text() -> String:
+	flush()
+	var lines: PackedStringArray = PackedStringArray()
+	for child: Node in _column.get_children():
+		var label: Label = child
+		lines.append(tr(label.text) if label.can_auto_translate() else label.text)
+	return "\n".join(lines)
 
 
 ## Remembers `screens`, where the screen is opened by the caller.
@@ -51,6 +92,50 @@ func _add(text: String, variation: StringName, translated: bool = true) -> void:
 	if not translated:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_column.add_child(label)
+
+
+## The notices file, then the components of the engine and the texts of their licences.
+static func _notices() -> String:
+	var lines: PackedStringArray = PackedStringArray([FileAccess.get_file_as_string(NOTICES)])
+	lines.append("GODOT ENGINE COMPONENTS")
+	lines.append("")
+	for component: Dictionary in Engine.get_copyright_info():
+		var component_name: String = component["name"]
+		var holders: PackedStringArray = PackedStringArray()
+		var licences: PackedStringArray = PackedStringArray()
+		var parts: Array = component["parts"]
+		for part: Dictionary in parts:
+			var licence: String = part["license"]
+			if not licence in licences:
+				licences.append(licence)
+			var copyright: PackedStringArray = part["copyright"]
+			holders.append_array(copyright)
+		var names: String = ", ".join(licences)
+		lines.append("%s (%s): %s" % [component_name, names, "; ".join(holders)])
+	var texts: Dictionary = Engine.get_license_info()
+	for licence: String in texts:
+		var text: String = texts[licence]
+		lines.append("")
+		lines.append("--- " + licence)
+		lines.append("")
+		lines.append(text)
+	return "\n".join(lines)
+
+
+## `text` cut into blocks of about `BLOCK_LINES` lines, at blank lines where possible.
+static func _blocks(text: String) -> PackedStringArray:
+	var blocks: PackedStringArray = PackedStringArray()
+	var block: PackedStringArray = PackedStringArray()
+	for line: String in text.split("\n"):
+		var end: bool = line.strip_edges().is_empty() and block.size() >= BLOCK_LINES / 2
+		if end or block.size() >= BLOCK_LINES:
+			blocks.append("\n".join(block))
+			block = PackedStringArray()
+			if end:
+				continue
+		block.append(line)
+	blocks.append("\n".join(block))
+	return blocks
 
 
 func _close() -> void:

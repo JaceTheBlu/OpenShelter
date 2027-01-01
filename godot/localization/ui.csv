@@ -135,6 +135,8 @@ ui.credits.engine,Engine,Moteur
 ui.credits.engine.text,"Godot Engine, by Juan Linietsky, Ariel Manzur and the Godot contributors (MIT licence, below).","Godot Engine, par Juan Linietsky, Ariel Manzur et les contributeurs de Godot (licence MIT, ci-dessous)."
 ui.credits.bridge,Simulation,Simulation
 ui.credits.bridge.text,Written in Rust and linked to Godot with godot-rust (MPL 2.0).,Écrite en Rust et reliée à Godot par godot-rust (MPL 2.0).
+ui.credits.licences,Third-party notices,Mentions des composants tiers
+ui.credits.licences.text,"The game contains the works of others, listed below with their licences (in English).","Le jeu contient des travaux d'autres personnes, listés ci-dessous avec leurs licences (en anglais)."
 ui.credits.font,Font,Police
 ui.credits.font.text,"Default font of the Godot engine (Open Sans, SIL Open Font License).","Police par défaut du moteur Godot (Open Sans, SIL Open Font License)."
 ui.title.options,Options,Options

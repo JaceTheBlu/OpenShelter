@@ -51,6 +51,10 @@ else
     skip "pack validation (no packs/ directory yet, tasks T0.08 and T0.10)"
 fi
 
+step "tools/make_notices.py --check"
+require python3 "Python 3 is needed by the scripts of tools/."
+python3 tools/make_notices.py --check
+
 step "cargo test --workspace"
 cargo test --workspace
 

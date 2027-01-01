@@ -818,7 +818,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.08 | Tailles de texte grande et très grande : aucun débordement ni texte coupé sur les écrans et dialogues, en fr et en ; test | R.04 | done |
 | R.09 | Builds bureau : export Linux x86_64 vérifié (`tools/export_desktop.sh`), préréglage et cible Windows préparés | R.06 | done |
 | R.10 | Équilibrage sur parties longues (1, 3, 7, 30 jours, joueur automatique) : rapport `docs/BALANCE.md`, réglages proposés | R.01 | done |
-| R.11 | Mentions et licences tierces : `THIRD_PARTY_NOTICES.md` généré, affiché dans les Crédits | R.08 | todo |
+| R.11 | Mentions et licences tierces : `THIRD_PARTY_NOTICES.md` généré, affiché dans les Crédits | R.08 | done |
 
 ---
 

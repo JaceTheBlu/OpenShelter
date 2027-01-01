@@ -18,7 +18,7 @@ Plan complet : `docs/ROADMAP.md`. État de la parité : `docs/PARITY.md`.
 
 1. **Aucun contenu de Fallout Shelter ni de la licence Fallout.** Interdits dans le code, les données, les noms de fichiers, les commentaires, les commits, les assets et les textes du jeu :
    `Fallout`, `Vault` (au sens abri), `Vault-Tec`, `Vault Boy`, `Pip-Boy`, `S.P.E.C.I.A.L.` (et l'acronyme `SPECIAL`), `Nuka`, `Quantum`, `caps`/`capsules` (comme monnaie), `Stimpak`, `RadAway`, `Mr Handy`, `lunchbox`, `Deathclaw`, `ghoul`, `radroach`, `molerat`, `Brotherhood`, `Overseer`, `dweller`, et tout nom de personnage, lieu, objet ou quête de la licence.
-   Ces noms ne peuvent apparaître **que dans la documentation** (`CLAUDE.md`, `README.md`, `docs/`), pour décrire la parité ou les interdits. Seule autre exception : le texte de licence d'une police tierce, non modifiable (`godot/addons/gut/fonts/OFL.txt`, dont le texte juridique contient un mot de la liste) ; le reste des addons est vérifié. La CI les cherche dans tout le reste du dépôt (`openshelter-cli forbidden`, règles dans `tools/forbidden_terms.txt`, dont l'en-tête décrit le format ; tout terme ajouté ici y est ajouté aussi). Les tests de cet outil utilisent des mots inventés, jamais les vrais termes.
+   Ces noms ne peuvent apparaître **que dans la documentation** (`CLAUDE.md`, `README.md`, `docs/`), pour décrire la parité ou les interdits. Seules autres exceptions, des textes de licence de tiers non modifiables dont le texte juridique contient un mot de la liste : la licence d'une police (`godot/addons/gut/fonts/OFL.txt`) et les mentions générées par `tools/make_notices.py` (`THIRD_PARTY_NOTICES.md`, `godot/legal/notices.txt`) ; le reste des addons est vérifié. La CI les cherche dans tout le reste du dépôt (`openshelter-cli forbidden`, règles dans `tools/forbidden_terms.txt`, dont l'en-tête décrit le format ; tout terme ajouté ici y est ajouté aussi). Les tests de cet outil utilisent des mots inventés, jamais les vrais termes.
    Aucune valeur d'équilibrage copiée depuis des wikis ou du datamining : nos valeurs sont dans `docs/GAME_RULES.md`.
    Aucun asset (image, son, police) qui ne soit pas sous licence compatible (CC0, CC-BY, CC-BY-SA, OFL) et listé dans `CREDITS.md`.
 2. **Séparation des couches.**
@@ -83,6 +83,7 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 | Copier les packs dans le projet (avant un export) | `./tools/stage_packs.sh` (vers `godot/packs/`, ignoré par git ; ADR-012) |
 | Exporter l'APK | `godot --headless --path godot --install-android-build-template --export-release "Android" "$PWD/build/android/openshelter.apk"` (ou `--export-debug` ; build Gradle ; SDK, JDK, modèles d'export, clé : `docs/ARCHITECTURE.md` § 8) |
 | Mesurer l'équilibrage sur des parties longues | `./tools/balance.sh [DOSSIER]` (`openshelter-cli simulate --player`, tableaux de `docs/BALANCE.md`) |
+| Regénérer les mentions des composants tiers (après un changement de `Cargo.lock` ou de Godot) | `./tools/make_notices.py` (`--check` dans `check.sh`) |
 | Exporter le jeu pour un ordinateur | `./tools/export_desktop.sh linux` ou `windows` (pont en release, packs copiés, export, démarrage vérifié ; ce qu'il faut : `README.md`) |
 | Tests Godot (fumée, headless) | `./tools/test_godot.sh` (exécutable : `$GODOT`, sinon `godot`) |
 | Vérifier que les tests Godot échouent sur un test cassé | `./tools/test_godot_selftest.sh` (même exécutable) |
@@ -159,6 +160,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 - **Finitions d'interface :** T1.50, T1.51, T1.52, T1.53, T1.54, T1.55, T1.56 (toutes faites ; restent les questions Q-134 à Q-133 ; `docs/ROADMAP.md`)
 - **Dernières tâches terminées :** fusion de la simulation de la phase 3 avec le pont et l'interface de la phase 2, T2.17b, T3.10, T3.11, T3.12
 - **Préparation de la sortie :** R.01 à R.06 faites (marge du rattrapage, requêtes par image, format des nombres, cibles de 48 px, tutoriel, sauvegardes abîmées) ; Q-170 à Q-173 ouvertes
+- **Préparation de la sortie, suite :** R.07 à R.11 faites (ouverture des écrans d'objets, grandes tailles de texte, export bureau `tools/export_desktop.sh`, équilibrage `docs/BALANCE.md`, mentions tierces) ; seule règle de jeu changée : les salles d'énergie ne sont jamais désactivées ; Q-180 à Q-185 ouvertes
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
 - **Prochaine tâche :** T3.14 — Playtest et équilibrage de la phase 3 ; T2.18 (playtest)
 - **Points d'attention :**

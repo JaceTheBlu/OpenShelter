@@ -81,6 +81,17 @@ func test_credits_open_over_the_title_and_close() -> void:
 	assert_not_null(main.screens().find(TitleScreen))
 
 
+func test_credits_show_the_third_party_notices_and_those_of_the_engine() -> void:
+	var main: Main = _new_main()
+	_title(main).press("credits")
+	var credits: CreditsScreen = main.screens().find(CreditsScreen)
+	var shown: String = credits.shown_text()
+	assert_string_contains(shown, "godot-rust")
+	assert_string_contains(shown, "serde_json")
+	assert_string_contains(shown, "Mozilla Public License")
+	assert_string_contains(shown, "FreeType")
+
+
 func _title(main: Main) -> TitleScreen:
 	return main.screens().find(TitleScreen)
 

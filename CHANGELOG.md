@@ -13,6 +13,12 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Cibles tactiles de 48 px au moins ; le compte rendu d'absence défile quand il est plus long que l'écran (R.04).
 - Tutoriel d'accueil à la première nouvelle partie : cinq étapes guidées et sautables, qui avancent sur les événements du jeu ; « Revoir le tutoriel » dans les options (R.05).
 - Sauvegarde abîmée : le jeu propose la copie de secours et garde le fichier abîmé, mode Survie compris (R.06).
+- Ouverture de « Qui prend ? », de l'inventaire et des objets d'un résident : les cartes sont construites à partir de l'image suivante (R.07).
+- Tailles de texte grande et très grande : plus de texte ni de bouton hors de l'écran sur les écrans passés en revue (R.08).
+- Export Linux et Windows par `tools/export_desktop.sh`, qui démarre le jeu exporté ; job CI `desktop` (R.09).
+- Équilibrage : joueur automatique (`openshelter-cli simulate --player`, `tools/balance.sh`) et rapport `docs/BALANCE.md` (R.10).
+- Corrigé : une pénurie d'énergie pouvait désactiver les générateurs pour toujours ; les salles d'énergie ne sont plus désactivées (R.10, Q-180).
+- Mentions et licences des composants tiers : `THIRD_PARTY_NOTICES.md` et écran Crédits (R.11).
 
 ### Phase 5
 - Interface des objectifs et succès, visiteur à toucher, décorations des saisons, santé de la porte dans le panneau du sas, choix du mode à la nouvelle partie, date locale envoyée au core (T5.18).

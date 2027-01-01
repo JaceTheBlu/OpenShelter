@@ -11,9 +11,10 @@ use anyhow::{Context, Result, bail};
 
 /// Paths, relative to the root, that are never scanned: the documentation, generated
 /// directories (builds, Godot cache, Android build template of Godot and its Gradle output),
-/// and the unmodified license text of a third-party font (its legal wording contains a
-/// forbidden word).
-const EXCLUDED: [&str; 10] = [
+/// and the unmodified license texts of others, whose legal wording contains a forbidden word:
+/// the license of a third-party font and the third-party notices written by
+/// `tools/make_notices.py`.
+const EXCLUDED: [&str; 12] = [
     "CLAUDE.md",
     "README.md",
     "docs",
@@ -24,6 +25,8 @@ const EXCLUDED: [&str; 10] = [
     "godot/android",
     "build",
     "godot/addons/gut/fonts/OFL.txt",
+    "THIRD_PARTY_NOTICES.md",
+    "godot/legal/notices.txt",
 ];
 /// Characters of a term that also match the other separators, or no separator at all.
 const SEPARATORS: [&str; 4] = [" ", "-", "_", ""];

@@ -11,7 +11,17 @@ const HUGE: int = 2
 ## Rounding of the layout.
 const SLACK: float = 1.5
 const SCREENS: Array[String] = [
-	"hud", "room", "list", "sheet", "child", "inventory", "confirm", "arrival", "offline", "options"
+	"hud",
+	"room",
+	"list",
+	"sheet",
+	"child",
+	"inventory",
+	"confirm",
+	"arrival",
+	"offline",
+	"options",
+	"credits",
 ]
 
 var _main: Main
@@ -128,6 +138,8 @@ func _open(screen: String) -> void:
 			_main.catch_up(3600000)
 		"options":
 			_main._open_options()
+		"credits":
+			_main._open_credits()
 
 
 func _resident(child: bool) -> int:
