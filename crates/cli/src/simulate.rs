@@ -11,6 +11,8 @@ use openshelter_core::model::Resident;
 use openshelter_core::units::{Milli, Ms};
 use openshelter_core::{Command, Simulation};
 
+use crate::balance::{self, Profile};
+
 /// Seconds in one hour.
 const SECONDS_PER_HOUR: u64 = 3_600;
 /// Milli-units in one unit, to print quantities.
@@ -40,8 +42,9 @@ fn send_explorers(sim: &mut Simulation, count: u32) -> Result<()> {
     Ok(())
 }
 
-/// Loads the packs of `packs`, simulates `hours` of a new game with `seed`, prints a summary.
-pub(crate) fn run(packs: &Path, hours: u64, seed: u64, explorers: u32) -> Result<ExitCode> {
+/// Loads the packs of `packs` and starts a new game with `seed`; `None` if they have errors,
+/// which are printed.
+fn new_game(packs: &Path, seed: u64) -> Result<Option<Simulation>> {
     let loaded = match load_packs(packs) {
         Ok(loaded) => loaded,
         Err(errors) => {
@@ -49,17 +52,34 @@ pub(crate) fn run(packs: &Path, hours: u64, seed: u64, explorers: u32) -> Result
                 println!("{error}");
             }
             eprintln!("{} error(s) in {}.", errors.len(), packs.display());
-            return Ok(ExitCode::FAILURE);
+            return Ok(None);
         }
     };
-    let ids: Vec<String> = loaded
-        .registry
+    Simulation::new_game(Arc::new(loaded.registry), seed, NewGameOptions::default())
+        .map(Some)
+        .map_err(|error| anyhow!("cannot start a game: {error}"))
+}
+
+/// Plays `days` of a new game with the automatic player and prints its measures.
+pub(crate) fn play(packs: &Path, days: u64, seed: u64, profile: Profile) -> Result<ExitCode> {
+    let Some(mut sim) = new_game(packs, seed)? else {
+        return Ok(ExitCode::FAILURE);
+    };
+    balance::play(&mut sim, days, profile);
+    Ok(ExitCode::SUCCESS)
+}
+
+/// Loads the packs of `packs`, simulates `hours` of a new game with `seed`, prints a summary.
+pub(crate) fn run(packs: &Path, hours: u64, seed: u64, explorers: u32) -> Result<ExitCode> {
+    let Some(mut sim) = new_game(packs, seed)? else {
+        return Ok(ExitCode::FAILURE);
+    };
+    let ids: Vec<String> = sim
+        .registry()
         .packs()
         .iter()
         .map(|p| p.id.clone())
         .collect();
-    let mut sim = Simulation::new_game(Arc::new(loaded.registry), seed, NewGameOptions::default())
-        .map_err(|error| anyhow!("cannot start a game: {error}"))?;
     send_explorers(&mut sim, explorers)?;
     let duration = Ms::from_seconds(hours.saturating_mul(SECONDS_PER_HOUR));
     sim.advance(duration);

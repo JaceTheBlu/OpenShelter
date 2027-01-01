@@ -146,8 +146,11 @@ fn is_above_restore_threshold(state: &GameState, power: &ContentId, stock: Milli
 }
 
 /// Disables rooms, farthest from a generator first (ties: newest first), until the power
-/// consumed is at most the power produced. Rooms that need no power are left alone.
+/// consumed is at most the power produced. Rooms that need no power and the rooms that
+/// produce power are left alone: disabled, their cycle would never end and the power would
+/// never come back.
 fn shed(ctx: &mut TickContext<'_>) {
+    enable_power_rooms(ctx);
     while power_consumption(ctx.state, ctx.registry) > power_production(ctx.state, ctx.registry) {
         let Some(room) = farthest_consumer(ctx.state, ctx.registry) else {
             return;
@@ -165,8 +168,33 @@ fn farthest_consumer(state: &GameState, registry: &Registry) -> Option<RoomId> {
     state
         .rooms()
         .filter(|room| room.is_powered() && power_need(registry, room) > Milli::ZERO)
+        .filter(|room| !produces_power(registry, room))
         .max_by_key(|room| (distance(state, room.id()), room.id()))
         .map(Room::id)
+}
+
+/// True if the type of `room` produces power.
+fn produces_power(registry: &Registry, room: &Room) -> bool {
+    registry
+        .room(room.def())
+        .and_then(|def| def.production.as_ref())
+        .is_some_and(|production| production.resource == registry.rules().power_resource)
+}
+
+/// Enables the disabled power rooms (a save made before they were left alone).
+fn enable_power_rooms(ctx: &mut TickContext<'_>) {
+    let disabled: Vec<RoomId> = ctx
+        .state
+        .rooms()
+        .filter(|room| !room.is_powered() && produces_power(ctx.registry, room))
+        .map(Room::id)
+        .collect();
+    for room in disabled {
+        if let Some(instance) = ctx.state.rooms.get_mut(&room) {
+            instance.powered = true;
+        }
+        ctx.events.push(SimEvent::RoomEnabled { room });
+    }
 }
 
 /// Distance to a generator, `u32::MAX` if the room reaches none.
@@ -288,18 +316,44 @@ mod tests {
         set_power(&mut sim, Milli::ZERO);
         sim.advance(Ms::from_millis(100));
         // Nothing produces power: every room that needs some is disabled, farthest first.
-        // The entrance needs none and stays enabled.
+        // The entrance needs none and stays enabled, as does the generator (9).
         let disabled: Vec<_> = sim.drain_events();
         assert_eq!(
             disabled,
-            [14, 12, 10, 9].map(|room| SimEvent::RoomDisabled { room: RoomId(room) })
+            [14, 12, 10].map(|room| SimEvent::RoomDisabled { room: RoomId(room) })
         );
         assert!(sim.state().room(RoomId(1)).unwrap().is_powered());
-        assert_eq!(power_consumption(sim.state(), sim.registry()), Milli::ZERO);
+        assert!(sim.state().room(RoomId(9)).unwrap().is_powered());
+        // Only the generator still consumes.
+        assert_eq!(power_consumption(sim.state(), sim.registry()), units(3));
         // Disabled rooms consume nothing.
         sim.advance(HOUR);
         assert_eq!(sim.state().stock(&id("test:power")), Milli::ZERO);
         assert_eq!(sim.drain_events(), []);
+    }
+
+    #[test]
+    fn a_shelter_without_power_comes_back_with_its_next_collection() {
+        let mut sim = three_floors();
+        set_power(&mut sim, Milli::ZERO);
+        sim.advance(Ms::from_millis(100));
+        // A generator disabled by an older version is enabled again.
+        sim.state_mut().rooms.get_mut(&RoomId(9)).unwrap().powered = false;
+        sim.drain_events();
+        sim.advance(Ms::from_millis(100));
+        assert_eq!(
+            sim.drain_events(),
+            [SimEvent::RoomEnabled { room: RoomId(9) }]
+        );
+        sim.apply(Command::AssignResident {
+            resident: ResidentId(3),
+            room: Some(RoomId(9)),
+        })
+        .unwrap();
+        sim.advance(HOUR);
+        sim.apply(Command::Collect { room: RoomId(9) }).unwrap();
+        sim.advance(Ms::from_millis(100));
+        assert!(sim.state().rooms().all(Room::is_powered));
     }
 
     #[test]
@@ -348,12 +402,12 @@ mod tests {
         set_power(&mut sim, units(5));
         sim.advance(Ms::from_millis(100));
         assert_eq!(sim.drain_events(), []);
-        // Above 5: every room is enabled, nearest first.
+        // Above 5: every disabled room is enabled, nearest first.
         set_power(&mut sim, Milli::from_millis(5_001));
         sim.advance(Ms::from_millis(100));
         assert_eq!(
             sim.drain_events(),
-            [9, 10, 12, 14].map(|room| SimEvent::RoomEnabled { room: RoomId(room) })
+            [10, 12, 14].map(|room| SimEvent::RoomEnabled { room: RoomId(room) })
         );
         assert!(sim.state().rooms().all(Room::is_powered));
     }

@@ -82,6 +82,7 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 | Compiler le pont pour Android | `./tools/build.sh android release` (`cargo-ndk`, NDK via `ANDROID_NDK_HOME`, ABI via `ANDROID_ABIS`, défaut `arm64-v8a`, API via `ANDROID_API`, défaut 34) |
 | Copier les packs dans le projet (avant un export) | `./tools/stage_packs.sh` (vers `godot/packs/`, ignoré par git ; ADR-012) |
 | Exporter l'APK | `godot --headless --path godot --install-android-build-template --export-release "Android" "$PWD/build/android/openshelter.apk"` (ou `--export-debug` ; build Gradle ; SDK, JDK, modèles d'export, clé : `docs/ARCHITECTURE.md` § 8) |
+| Mesurer l'équilibrage sur des parties longues | `./tools/balance.sh [DOSSIER]` (`openshelter-cli simulate --player`, tableaux de `docs/BALANCE.md`) |
 | Exporter le jeu pour un ordinateur | `./tools/export_desktop.sh linux` ou `windows` (pont en release, packs copiés, export, démarrage vérifié ; ce qu'il faut : `README.md`) |
 | Tests Godot (fumée, headless) | `./tools/test_godot.sh` (exécutable : `$GODOT`, sinon `godot`) |
 | Vérifier que les tests Godot échouent sur un test cassé | `./tools/test_godot_selftest.sh` (même exécutable) |

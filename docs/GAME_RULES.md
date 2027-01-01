@@ -93,7 +93,7 @@ Chaque salle a **3 niveaux**. Le niveau multiplie sa production, sa capacité de
 - Énergie : somme des `power_per_hour.by_level` des salles actives.
 
 ### 2.4 Pénuries
-- **Énergie à 0** : les salles sont désactivées une par une, dans l'ordre décroissant de leur distance au générateur le plus proche (distance = nombre de cellules en chemin dans l'abri), jusqu'à ce que la consommation soit inférieure ou égale à la production. Une salle désactivée ne produit plus et ne consomme plus. Elles se réactivent dans l'ordre inverse quand le stock remonte au-dessus de 5 % de la capacité.
+- **Énergie à 0** : les salles sont désactivées une par une, dans l'ordre décroissant de leur distance au générateur le plus proche (distance = nombre de cellules en chemin dans l'abri), jusqu'à ce que la consommation soit inférieure ou égale à la production. Les salles qui produisent de l'énergie ne sont jamais désactivées (R.10, Q-180) : leur cycle ne finirait jamais et l'énergie ne reviendrait plus (une telle salle désactivée par une version antérieure est réactivée). Une salle désactivée ne produit plus et ne consomme plus. Elles se réactivent dans l'ordre inverse quand le stock remonte au-dessus de 5 % de la capacité.
 - **Nourriture à 0** : chaque résident perd `starvation_damage_per_hour` points de santé.
 - **Eau à 0** : chaque résident gagne `dehydration_rad_per_hour` points de radiation.
 

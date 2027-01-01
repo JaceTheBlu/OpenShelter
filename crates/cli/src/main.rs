@@ -4,6 +4,8 @@
 
 #![forbid(unsafe_code)]
 
+mod autoplay;
+mod balance;
 mod forbidden;
 mod schema;
 mod simulate;
@@ -66,6 +68,12 @@ enum Command {
         /// Residents sent exploring at the start, the first ones by identifier.
         #[arg(long, default_value_t = 0)]
         explorers: u32,
+        /// Lets an automatic player play and prints measures as CSV (docs/BALANCE.md).
+        #[arg(long)]
+        player: Option<balance::Profile>,
+        /// Game days played by the automatic player.
+        #[arg(long, default_value_t = 1, requires = "player")]
+        days: u64,
     },
     /// Loads a packs directory and lists every problem (`docs/DATA_FORMAT.md`). Fails on error.
     Validate {
@@ -84,7 +92,12 @@ fn main() -> Result<ExitCode> {
             seed,
             packs,
             explorers,
-        } => simulate::run(&packs, hours, seed, explorers),
+            player,
+            days,
+        } => match player {
+            Some(profile) => simulate::play(&packs, days, seed, profile),
+            None => simulate::run(&packs, hours, seed, explorers),
+        },
     }
 }
 

@@ -605,3 +605,57 @@ Format :
 - Options envisagées : (1) proposer la copie dans tous les modes ; (2) la refuser en Survie et perdre la partie à la moindre corruption ; (3) la proposer en Survie en marquant la partie.
 - Réponse : provisoirement (1), demandé par R.06 : elle n'est proposée que si le fichier ne se charge pas.
 - Reporté dans : `godot/main.gd`
+
+## Q-180 — Pénurie d'énergie : les générateurs
+
+- Statut : open
+- Posée par : R.10 (2027-01-01)
+- Contexte : la règle § 2.4 désactivait aussi les salles d'énergie ; désactivées en cours de cycle, elles ne le finissaient jamais et la partie était perdue (3 graines sur 10 en parties à séances, `docs/BALANCE.md`).
+- Options envisagées : (1) ne jamais désactiver les salles d'énergie ; (2) les désactiver en dernier et les réactiver dès qu'elles ont un résident ; (3) produire un minimum d'énergie même désactivées.
+- Réponse : provisoirement (1), la plus simple qui rend le blocage impossible ; les salles d'énergie désactivées d'une ancienne sauvegarde sont réactivées.
+- Reporté dans : `GAME_RULES.md` § 2.4, `crates/core/src/systems/consumption.rs`
+
+## Q-181 — Production très supérieure à la consommation
+
+- Statut : open
+- Posée par : R.10 (2027-01-01)
+- Contexte : un module de production nourrit plus de 300 habitants ; les stocks restent au plafond (`docs/BALANCE.md`, constat 2).
+- Options envisagées : (1) cycles de base ×10 (générateur 300/280/260 s, cuisine et eau 320/300/280 s) ; (2) consommation ×10 ; (3) laisser, le jeu étant voulu détendu.
+- Réponse : aucune réponse : proposition (1), non appliquée.
+- Reporté dans : rien
+
+## Q-182 — Plafond de population
+
+- Statut : open
+- Posée par : R.10 (2027-01-01)
+- Contexte : rien ne limite la population sinon la grille : plus de 600 habitants en 30 jours, au-delà de l'abri de référence des performances (200).
+- Options envisagées : (1) plafond de 200 dans `pack.json` ; (2) coût des dortoirs qui monte plus vite ; (3) pas de plafond.
+- Réponse : aucune réponse : proposition (1), non appliquée.
+- Reporté dans : rien
+
+## Q-183 — Piles sans emploi
+
+- Statut : open
+- Posée par : R.10 (2027-01-01)
+- Contexte : après le jour 7 les piles s'accumulent (environ 20 000 par jour en présence continue).
+- Options envisagées : (1) coûts d'amélioration ×5 et piles bonus `[2, 3, 5]` ; (2) nouvelles dépenses (contenu) ; (3) laisser.
+- Réponse : aucune réponse : proposition (1), non appliquée.
+- Reporté dans : rien
+
+## Q-184 — Moments morts après le premier abri complet
+
+- Statut : open
+- Posée par : R.10 (2027-01-01)
+- Contexte : plus de 70 % de temps sans nouveauté au jour 30 ; le déblocage de salle le plus haut est à 50 habitants.
+- Options envisagées : (1) étaler les déblocages jusqu'à 200 habitants ; (2) objectifs et quêtes supplémentaires ; (3) les deux.
+- Réponse : aucune réponse : proposition (1), non appliquée.
+- Reporté dans : rien
+
+## Q-185 — Radiation permanente
+
+- Statut : open
+- Posée par : R.10 (2027-01-01)
+- Contexte : seul un anti-rad la retire ; les explorateurs en gardent à vie sans laboratoire. Un tombé ne peut pas être réanimé quand l'abri est plein.
+- Options envisagées : (1) la radiation baisse de 1 par heure sans pénurie d'eau ; (2) laisser ; (3) réanimation permise au-delà de la capacité.
+- Réponse : aucune réponse : proposition (1), non appliquée.
+- Reporté dans : rien
