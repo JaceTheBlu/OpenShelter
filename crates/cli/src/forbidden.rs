@@ -14,7 +14,7 @@ use anyhow::{Context, Result, bail};
 /// and the unmodified license texts of others, whose legal wording contains a forbidden word:
 /// the license of the project, the license of a third-party font and the third-party notices
 /// written by `tools/make_notices.py`.
-const EXCLUDED: [&str; 13] = [
+const EXCLUDED: [&str; 14] = [
     "LICENSE",
     "CLAUDE.md",
     "README.md",
@@ -23,7 +23,8 @@ const EXCLUDED: [&str; 13] = [
     "target",
     ".git",
     "godot/.godot",
-    "godot/android",
+    "godot/android/build",
+    "godot/android/.build_version",
     "build",
     "godot/addons/gut/fonts/OFL.txt",
     "THIRD_PARTY_NOTICES.md",

@@ -599,3 +599,22 @@ ui.quest.weekly_later,Comes back another week,Revient une autre semaine
 ui.quest.week_badge,Week,Semaine
 ui.credits.license,Licence,Licence
 ui.credits.license.text,"Free software: you may share and change it under the GNU GPL, version 3 or later (full text below). The content of the base pack is under CC BY-SA 4.0. No warranty. Source code: https://github.com/JaceTheBlu/OpenShelter","Logiciel libre : vous pouvez le partager et le modifier selon la licence GNU GPL, version 3 ou ultérieure (texte complet plus bas). Le contenu du pack de base est sous CC BY-SA 4.0. Aucune garantie. Code source : https://github.com/JaceTheBlu/OpenShelter"
+ui.options.notifications,Notifications,Notifications
+ui.options.notify_production_ready,Notify: production ready,Prévenir : production prête
+ui.options.notify_craft_ready,Notify: craft finished,Prévenir : fabrication terminée
+ui.options.notify_explorer_returned,Notify: explorer back,Prévenir : explorateur rentré
+ui.options.notify_quest_arrived,Notify: team arrived,Prévenir : équipe arrivée
+ui.options.notify_birth,Notify: birth,Prévenir : naissance
+ui.options.notify_child_grown,Notify: child grown up,Prévenir : enfant devenu grand
+ui.options.notify_objective_reroll_ready,Notify: new objective,Prévenir : nouvel objectif
+ui.options.notify_robot_returned,Notify: robot back,Prévenir : robot rentré
+ui.notifications.title,OpenShelter,OpenShelter
+ui.notifications.channel,Shelter news,Nouvelles de l'abri
+ui.notifications.production_ready,Your rooms have production to collect.,Vos salles ont de la production à ramasser.
+ui.notifications.craft_ready,A craft is finished.,Une fabrication est terminée.
+ui.notifications.explorer_returned,An explorer is back home.,Un explorateur est rentré.
+ui.notifications.quest_arrived,A team has arrived.,Une équipe est arrivée.
+ui.notifications.birth,A child is born.,Un enfant est né.
+ui.notifications.child_grown,A child has grown up.,Un enfant a grandi.
+ui.notifications.objective_reroll_ready,A new objective can be asked.,Un nouvel objectif peut être demandé.
+ui.notifications.robot_returned,A robot is back home.,Un robot est rentré.

@@ -50,6 +50,7 @@ func _init() -> void:
 	_add_switch("reduced_motion")
 	if not OS.has_feature("mobile"):
 		_add_switch("fullscreen")
+	_add_notifications()
 	_add_tutorial()
 
 
@@ -121,6 +122,15 @@ func _add_switch(key: String) -> void:
 	switch.button_pressed = current
 	switch.toggled.connect(func(on: bool) -> void: Options.set_value(key, on))
 	_add_row(key, switch)
+
+
+## Only where the system can notify (the Android plugin, T5.19).
+func _add_notifications() -> void:
+	if Notifications.plugin() == null:
+		return
+	_add_switch("notifications")
+	for kind: String in Notifications.KINDS:
+		_add_switch("notify_" + kind)
 
 
 ## Asks for the tutorial again: at once in a game, else at the next one.

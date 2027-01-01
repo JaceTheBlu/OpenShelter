@@ -6,6 +6,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Notifications
+- Sur Android, le jeu en arrière-plan prévient (production prête, explorateur rentré, naissance…) ; réglages en tout et par genre dans les options, permission demandée après la première sortie du jeu (R.35, T5.19).
+
 ### Licence
 - OpenShelter est libre à copyleft : code sous GPL-3.0-or-later, contenu du pack de base sous CC-BY-SA 4.0 ; textes dans `LICENSE` et `packs/base/LICENSE`, écran Crédits à jour (R.34).
 

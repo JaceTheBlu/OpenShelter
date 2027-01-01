@@ -707,7 +707,7 @@ Objectif : toutes les mécaniques restantes de la parité. Règles : `docs/GAME_
 | T5.16 | Pont phase 5 | T5.15 | done |
 | T5.17 | Interface : animaux, robots, caisses | T5.16 | done |
 | T5.18 | Interface : objectifs, succès, visiteur, saisons, porte, choix du mode | T5.16 | done |
-| T5.19 | Notifications du système (mobile) | T5.16, ADR-013 `accepted` | todo |
+| T5.19 | Notifications du système (mobile) | T5.16, ADR-013 `accepted` | done (R.35 ; jamais essayé sur un appareil) |
 | T5.20 | Benchmarks de la phase 5 | T5.14, T5.15 | done |
 | T5.21 | Playtest et équilibrage de la phase 5 [CONCEPTION] | T5.17, T5.18, T5.20 | todo |
 | T5.22 | Audit de parité complet [CONCEPTION] | T5.21 | done (R.13, sur le code, sans attendre T5.21 ; rien n'est encore `verified` en jeu) |
@@ -838,6 +838,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.28 | Très grands textes : cartes de l'inventaire et panneau du jardin hydroponique | R.27 | done |
 | R.29 | Mortalité en `sessions` : au plus 15 morts de médiane au jour 30, aucune graine au-delà de 40, par les données du pack ou le joueur automatique | R.28 | done (10 de médiane, 7 à 19) |
 | R.34 | Licence (ADR-005, Q-001) : textes GPL-3.0-or-later et CC-BY-SA 4.0, mentions et écran Crédits | R.29 | done |
+| R.35 | Notifications locales Android (T5.19, ADR-013 option 1) : greffon du dépôt, `platform/notifications.gd`, options | R.34 | done |
 
 ---
 

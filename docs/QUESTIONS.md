@@ -749,3 +749,12 @@ Format :
 - Options envisagées : (1) les assets générés restent en CC0, la CC-BY-SA couvre les données et les textes du pack ; (2) passer aussi ces assets sous CC-BY-SA 4.0.
 - Réponse : provisoirement (1), rien n'est changé aux assets.
 - Reporté dans : `CREDITS.md`
+
+## Q-241 — Détails des notifications
+
+- Statut : open
+- Posée par : R.35
+- Contexte : `GAME_RULES.md` § 12.9 demande de regrouper les `production_ready`, sans dire à quel moment ni avec quel délai minimal. Android ne peut pas afficher la demande de permission au-dessus d'un jeu en pause.
+- Options envisagées : (1) la notification groupée part quand la dernière salle est prête / (2) quand la première l'est ; délai minimal de 60 s ou aucun ; permission demandée au retour du premier passage en arrière-plan ou pendant la mise en pause.
+- Réponse : provisoirement (1), 60 s au moins, permission demandée au premier retour (et à l'activation de l'option). La toute première absence n'a donc pas de notification.
+- Reporté dans : `docs/GAME_RULES.md` § 12.9

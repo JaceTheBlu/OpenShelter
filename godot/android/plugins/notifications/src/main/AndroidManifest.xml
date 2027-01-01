@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application>
+        <!-- How Godot finds an Android plugin (v2). -->
+        <meta-data
+            android:name="org.godotengine.plugin.v2.OpenShelterNotifications"
+            android:value="org.openshelter.notifications.NotificationsPlugin" />
+
+        <receiver
+            android:name="org.openshelter.notifications.NotificationReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

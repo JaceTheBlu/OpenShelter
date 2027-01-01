@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original drawing of the OpenShelter contributors (CC0 1.0): a shelter under the ground.
+     Android only uses the shape (alpha) of a small icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M2,6 H22 V8 H2 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M4,21 V17 C4,12.6 7.6,10 12,10 C16.4,10 20,12.6 20,17 V21 Z M10,21 V16 H14 V21 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11,2 H13 V6 H11 Z" />
+</vector>

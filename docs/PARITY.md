@@ -104,7 +104,7 @@ La liste a été établie à partir de la connaissance générale du jeu de réf
 | P-406 | Visiteur à attraper | Mysterious Stranger | Visiteur rare | T5.10 | fait | `crates/core/src/systems/visitor_tests.rs`, `godot/shelter/visitor_layer.gd` |
 | P-407 | Améliorations de la porte | Vault Door upgrades | Porte du sas | T5.11 | fait | `crates/core/src/commands/upgrade_room.rs`, `crates/core/src/systems/raids.rs` |
 | P-408 | Events saisonniers | Halloween, Christmas | Thèmes saisonniers | T5.12 | fait | `crates/core/src/systems/seasons_tests.rs`, `godot/shelter/season_decor.gd` |
-| P-409 | Notifications | Push notifications | Notifications système | T5.13, T5.19 | partiel | `crates/core/src/queries/notifications_tests.rs` : prévision et pont faits (T5.13, T5.16) ; aucune notification du système (T5.19, attend ADR-013) |
+| P-409 | Notifications | Push notifications | Notifications système | T5.13, T5.19 | fait | `crates/core/src/queries/notifications_tests.rs` (prévision), `godot/platform/notifications.gd` et `godot/tests/test_notifications.gd`, greffon `godot/android/plugins/notifications/` (ADR-013) ; Android seulement, jamais essayé sur un appareil |
 | P-410 | Succès | Achievements | Succès internes au jeu | T5.08 | fait | `crates/core/src/systems/objectives_tests.rs` |
 
 ## Hors parité (volontairement)
@@ -117,10 +117,10 @@ La liste a été établie à partir de la connaissance générale du jeu de réf
 
 ## Reste à faire pour la parité
 
-Bilan : 71 mécaniques, dont 68 faites, 1 partielle, 0 absente et 2 écarts voulus.
+Bilan : 71 mécaniques, dont 69 faites, 0 partielle, 0 absente et 2 écarts voulus.
 
 | Priorité | Manque | Lignes | Ce qu'il faut |
 |---|---|---|---|
-| 1 | Notifications du système | P-409 | décision humaine sur ADR-013, puis T5.19 |
+| 1 | Notifications du système sur appareil | P-409 | essai sur un téléphone (permission, arrivée, annulation) |
 
 Hors mécaniques, avant la 1.0 : vérification en jeu de chaque ligne (`verified`), playtest et équilibrage (T5.21).

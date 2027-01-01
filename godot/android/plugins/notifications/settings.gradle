@@ -1,0 +1,18 @@
+// Gradle project of the Android notification plugin (docs/DECISIONS.md ADR-013), built by
+// tools/build_android_plugin.sh.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'openshelter-notifications'

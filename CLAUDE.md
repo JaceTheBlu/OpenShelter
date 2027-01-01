@@ -80,6 +80,7 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 | Régénérer les sons et la musique de l'interface | `python3 tools/make_sounds.py [dossier]` (défaut `godot/audio`) |
 | Compiler le pont pour Godot | `./tools/build.sh debug` |
 | Compiler le pont pour Android | `./tools/build.sh android release` (`cargo-ndk`, NDK via `ANDROID_NDK_HOME`, ABI via `ANDROID_ABIS`, défaut `arm64-v8a`, API via `ANDROID_API`, défaut 34) |
+| Construire le greffon de notifications Android | `./tools/build_android_plugin.sh` (appelé par `tools/build.sh android` ; `ANDROID_HOME`, Gradle ; ADR-013) |
 | Copier les packs dans le projet (avant un export) | `./tools/stage_packs.sh` (vers `godot/packs/`, ignoré par git ; ADR-012) |
 | Exporter l'APK | `godot --headless --path godot --install-android-build-template --export-release "Android" "$PWD/build/android/openshelter.apk"` (ou `--export-debug` ; build Gradle ; SDK, JDK, modèles d'export, clé : `docs/ARCHITECTURE.md` § 8) |
 | Mesurer l'équilibrage sur des parties longues | `./tools/balance.sh [DOSSIER]` (`openshelter-cli simulate --player`, tableaux de `docs/BALANCE.md`) |
@@ -155,8 +156,8 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 - **Phase 2 faite :** T2.01 (format des données), T2.02 (expérience et niveaux), T2.03 (rareté et arrivées), T2.04 (entraînement), T2.05 (couples), T2.06 (grossesses et enfants), T2.07 (radio), T2.08 (errants), T2.09 (trousses et anti-rad), T2.10 (tombés et réanimation), T2.11 (expulsion et renommage), T2.12 (pack `base`), T2.13 (`save_version` 2), T2.13b (performance hors ligne), T2.14 (pont phase 2), T2.15 (fiche du résident), T2.16 (vie de l'abri à l'écran), T2.17 (benchmarks), T2.17b (rattrapage de 24 h sous le budget PC)
 - **Phase 3 (avancée en parallèle du pont et de l'interface de la phase 2) :** T3.01 (format des données), T3.02 (objets et inventaire), T3.03 (équiper), T3.04 (recyclage), T3.05 (ateliers), T3.06 (plans), T3.07 (thèmes), T3.08 (pack `base`), T3.09 (`save_version` 3), T3.10 (pont phase 3), T3.11 (inventaire et équipement), T3.12 (ateliers, plans, thèmes), T3.13 (benchmarks)
 - **Phase 4 faite :** T4.01, T4.02, T4.03, T4.04, T4.05, T4.06, T4.07, T4.08, T4.09, T4.10, T4.11, T4.12, T4.13, T4.14, T4.15, T4.16, T4.17
-- **Phase 5, core :** T5.01 à T5.15 et T5.20 (format, animaux, robots, caisses, objectifs, succès, modes, visiteur, porte, calendrier et saisons, prévision des notifications, pack `base`, `save_version` 5, benchmarks) ; restent le pont (T5.16), l'interface (T5.17, T5.18), les notifications de la plateforme (T5.19, ADR-013 à accepter), le playtest (T5.21) et l'audit de parité (T5.22)
-- **Phase 5, pont et interface :** T5.16 à T5.18 faites (`ui/objectives/`, `ui/crates/`, `ui/robots/`, `ui/pets/`, `ui/new_game/`, `platform/calendar.gd`) ; restent T5.19 (ADR-013), T5.21 et T5.22
+- **Phase 5, core :** T5.01 à T5.15 et T5.20 (format, animaux, robots, caisses, objectifs, succès, modes, visiteur, porte, calendrier et saisons, prévision des notifications, pack `base`, `save_version` 5, benchmarks) ; restent le pont (T5.16), l'interface (T5.17, T5.18), les notifications de la plateforme (T5.19, faite en R.35), le playtest (T5.21) et l'audit de parité (T5.22)
+- **Phase 5, pont et interface :** T5.16 à T5.18 faites (`ui/objectives/`, `ui/crates/`, `ui/robots/`, `ui/pets/`, `ui/new_game/`, `platform/calendar.gd`) ; restent T5.21 et T5.22 (T5.19 faite en R.35)
 - **Passe qualité :** T1.40 à T1.46 faites (`docs/ROADMAP.md`)
 - **Finitions d'interface :** T1.50, T1.51, T1.52, T1.53, T1.54, T1.55, T1.56 (toutes faites ; restent les questions Q-134 à Q-133 ; `docs/ROADMAP.md`)
 - **Dernières tâches terminées :** fusion de la simulation de la phase 3 avec le pont et l'interface de la phase 2, T2.17b, T3.10, T3.11, T3.12
@@ -167,6 +168,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 - **Suites de la parité :** R.22 (rattrapage : 153 millions d'instructions, `tools/bench_instructions.sh`), R.23 (carte des quêtes lisible, `ui/map/map_layout.gd`) et R.24 (contrôle visuel de R.17 à R.21) faites
 - **Fin de la parité :** R.25 (nom de l'abri), R.26 (apparence et salon de coiffure, `save_version` 7), R.27 (quêtes hebdomadaires), R.28 (très grands textes) et R.29 (mortalité) faites ; Q-220 à Q-223 ouvertes ; restent les notifications
 - **Licence :** R.34 faite (ADR-005 `accepted`, Q-001 répondue) ; Q-240 ouverte
+- **Notifications :** R.35 (T5.19) faite, ADR-013 `accepted` ; greffon dans `godot/android/plugins/notifications/` ; jamais essayé sur un appareil ; Q-241 ouverte
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
 - **Prochaine tâche :** T3.14 — Playtest et équilibrage de la phase 3 ; T2.18 (playtest)
 - **Points d'attention :**
