@@ -225,7 +225,7 @@ struct Diffs {
 impl Tracker {
     /// Snapshot of what changed in `state` since the last call, then remembers `state`.
     ///
-    /// Format (docs/ARCHITECTURE.md § 6): the fields of [`snapshot::header`], then for
+    /// Format (docs/ARCHITECTURE.md § 6): the fields of [`snapshot::base_header`], then for
     /// `rooms`, `elevators`, `residents`, `incidents` and `fallen` (and `items`) the list of the changed or new
     /// entities and `removed_<kind>` the identifiers of those gone (incidents: their
     /// room), and `progress`, the cycle progress of every producing room, and `craft_progress`, that of
