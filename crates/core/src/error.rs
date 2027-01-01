@@ -972,6 +972,12 @@ pub enum CommandError {
         /// The item.
         item: crate::ids::ItemId,
     },
+    /// The rarity of the item has no sale value (GAME_RULES § 13.1).
+    #[error("item {item:?} cannot be sold")]
+    ItemNotSellable {
+        /// The item.
+        item: crate::ids::ItemId,
+    },
     /// Nothing is equipped in this slot (GAME_RULES § 10.3).
     #[error("resident {resident:?} has nothing in the {slot:?} slot")]
     SlotEmpty {
@@ -1246,6 +1252,7 @@ impl CommandError {
             Self::UnknownItem { .. } => "unknown_item",
             Self::NotEquippable { .. } => "not_equippable",
             Self::ItemInUse { .. } => "item_in_use",
+            Self::ItemNotSellable { .. } => "item_not_sellable",
             Self::SlotEmpty { .. } => "slot_empty",
             Self::NotAWorkshop { .. } => "not_a_workshop",
             Self::UnknownRecipe { .. } => "unknown_recipe",

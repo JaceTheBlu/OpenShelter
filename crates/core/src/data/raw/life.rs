@@ -32,6 +32,9 @@ pub struct RawRarity {
     pub aptitude_range: [u32; 2],
     /// Weights of the rarity of a child whose best parent has this rarity.
     pub child_weights: BTreeMap<String, u32>,
+    /// Currency earned by selling an item of this rarity (§ 13.1); 0: not sellable.
+    #[serde(default)]
+    pub sell_value: u32,
 }
 
 /// `training` of a room (GAME_RULES § 9.3).

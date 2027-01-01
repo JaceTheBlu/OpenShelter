@@ -63,6 +63,13 @@
           "type": "integer",
           "format": "uint32",
           "minimum": 0
+        },
+        "sell_value": {
+          "description": "Currency earned by selling an item of this rarity (§ 13.1); 0: not sellable.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
         }
       },
       "additionalProperties": false,

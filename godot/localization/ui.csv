@@ -565,3 +565,8 @@ ui.build.fact_size,Width: %d cells,Largeur : %d cases
 ui.build.fact_places,Places: %d,Places : %d
 ui.build.elevator_description,Links the floors: rooms beside it can be built and residents move between floors.,Relie les étages : on peut construire à côté et les résidents changent d'étage.
 ui.tutorial.step_build_pick,"Pick a production room, then tap Build.","Choisissez une salle de production, puis Construire."
+ui.inventory.sell_for,Sell (%s cells),Vendre (%s piles)
+ui.inventory.sell_all,Sell all (×%d),Tout vendre (×%d)
+ui.inventory.sell_confirm,Sell %s for %s cells?,Vendre %s contre %s piles ?
+ui.notify.item_sold,%s sold for %s cells.,%s vendu contre %s piles.
+error.item_not_sellable,This item cannot be sold.,Cet objet ne se vend pas.

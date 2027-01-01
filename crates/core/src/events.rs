@@ -467,6 +467,13 @@ pub enum SimEvent {
         /// Why.
         reason: crate::model::ScrapReason,
     },
+    /// A stored item was sold (GAME_RULES § 13.1).
+    ItemSold {
+        /// Item type.
+        def: crate::ids::ContentId,
+        /// Currency earned.
+        cells: crate::units::Milli,
+    },
     /// `resident` equipped `item`; `replaced` went back to the inventory (GAME_RULES
     /// § 10.3).
     ItemEquipped {

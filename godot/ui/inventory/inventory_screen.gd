@@ -1,11 +1,12 @@
 class_name InventoryScreen
 extends ListScreen
 ## The items of the shelter (docs/ROADMAP.md T3.11): the places taken, the items filtered by kind
-## and rarity, with their effect and who wears them; equip, take off and recycle (after a
-## confirmation). The items of the same type share one card "×N" (T1.50): equipping and
-## recycling act on one stored copy, taking off on one worn copy. A card is built again only when
-## its copies change. The items are those of the snapshots. Animals of a type differ by their
-## value: the best stored one is equipped first, the weakest one is released first.
+## and rarity, with their effect and who wears them; equip, take off, recycle (after a
+## confirmation) and sell (confirmed when rare or several, R.17). The items of the same type share
+## one card "×N" (T1.50): equipping and recycling act on one stored copy, selling on one or all,
+## taking off on one worn copy. A card is built again only when its copies change. The items are
+## those of the snapshots. Animals of a type differ by their value: the best stored one is
+## equipped first, the weakest one is released first.
 
 const KINDS: Array[String] = ["", "weapon", "outfit", "pet", "junk"]
 
@@ -118,6 +119,11 @@ func scrap(item: int) -> ConfirmDialog:
 		question = tr("ui.pet.release_confirm") % name
 	dialog.ask(_screens, question)
 	return dialog
+
+
+## Sells the stored items `items` of one type, after a confirmation for several or rare ones.
+func sell(items: Array[int]) -> ConfirmDialog:
+	return ItemSale.sell(_game, _screens, items)
 
 
 ## Takes the item `item` off the resident who wears it.
@@ -279,6 +285,7 @@ func _actions(type: String, def: Dictionary, stored: Array, worn: Array) -> Arra
 		var weakest: int = stored[-1]
 		recycle.pressed.connect(scrap.bind(weakest))
 		actions.append(recycle)
+		actions.append_array(_sale_actions(stored))
 	if worn.size() == 1:
 		var item: int = worn[0]
 		if not _game.store.fallen.has(_wearer_of(item)):
@@ -289,6 +296,28 @@ func _actions(type: String, def: Dictionary, stored: Array, worn: Array) -> Arra
 		var list: Button = UiStyle.button("ui.inventory.wearers")
 		list.pressed.connect(wearers.bind(type))
 		actions.append(list)
+	return actions
+
+
+## « Sell » for the weakest stored item, and « Sell ×N » for all of them.
+func _sale_actions(stored: Array) -> Array:
+	var ids: Array[int] = []
+	ids.assign(stored)
+	var actions: Array = []
+	if not ItemSale.is_sellable(_game, ids[-1]):
+		return actions
+	var one: Array[int] = [ids[-1]]
+	var single: Button = UiStyle.button("")
+	single.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	single.text = tr("ui.inventory.sell_for") % NumberFormat.integer(ItemSale.total(_game, one))
+	single.pressed.connect(sell.bind(one))
+	actions.append(single)
+	if ids.size() > 1:
+		var all: Button = UiStyle.button("")
+		all.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		all.text = tr("ui.inventory.sell_all") % ids.size()
+		all.pressed.connect(sell.bind(ids))
+		actions.append(all)
 	return actions
 
 

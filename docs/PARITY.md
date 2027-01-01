@@ -75,7 +75,7 @@ La liste a été établie à partir de la connaissance générale du jeu de réf
 | P-205 | Ateliers de fabrication | Weapon / Outfit Workshop | Ateliers | T3.05 | fait | `crates/core/src/systems/crafting_tests.rs`, `godot/tests/test_workshop.gd` |
 | P-206 | Plans | Recipes | Plans | T3.06 | fait | `crates/core/src/systems/crafting.rs`, `godot/ui/workshop/plans_screen.gd` |
 | P-207 | Thèmes de salles | Theme Workshop | Thèmes | T3.07 | fait | `crates/core/src/commands/set_room_theme.rs`, `packs/base/themes/` |
-| P-208 | Vendre un objet contre de la monnaie | Sell | Aucun : recyclage en ferraille seulement | — | absent | `crates/core/src/commands/` (pas de commande de vente) |
+| P-208 | Vendre un objet contre de la monnaie | Sell | Vente contre des piles, valeur par rareté | R.17 | fait | `crates/core/src/commands/sell_item.rs`, `godot/ui/inventory/item_sale.gd`, `godot/tests/test_inventory.gd` |
 
 ## Phase 4 — L'extérieur
 
@@ -122,7 +122,7 @@ Bilan : 71 mécaniques, dont 58 faites, 4 partielles, 7 absentes et 2 écarts vo
 | Priorité | Manque | Lignes | Ce qu'il faut |
 |---|---|---|---|
 | 1 | Notifications du système | P-409 | décision humaine sur ADR-013, puis T5.19 |
-| 1 | Vente d'objets | P-208 | commande, valeur de vente dans les données, interface |
+| 1 | Vente d'objets | P-208 | Vendre un objet contre de la monnaie | Sell | Vente contre des piles, valeur par rareté | R.17 | fait | `crates/core/src/commands/sell_item.rs`, `godot/ui/inventory/item_sale.gd`, `godot/tests/test_inventory.gd` |
 | 1 | Volume de quêtes et renouvellement | P-305, P-310 | surtout du contenu ; une règle de rotation quotidienne |
 | 2 | Variété des menaces (porte et nuisibles) | P-019, P-026, P-027 | nouveaux types d'incident, dont un déclenché par la position |
 | 2 | Résidents légendaires nommés | P-309 | format de données, sources (quêtes, caisses), textes originaux |

@@ -20,6 +20,7 @@ var _reading: int = 0
 var _more: HBoxContainer = HBoxContainer.new()
 var _count: Label = ItemFormat.text_label("", UiStyle.MUTED)
 var _all: Button = UiStyle.button("ui.equip.see_all")
+var _sell: Button = UiStyle.button("")
 
 
 func _init() -> void:
@@ -31,6 +32,11 @@ func _init() -> void:
 	_more.add_child(_all)
 	_more.visible = false
 	_top.add_child(_more)
+	_sell.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_sell.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_sell.visible = false
+	_sell.pressed.connect(sell_item)
+	_top.add_child(_sell)
 
 
 ## Opens the items that resident `resident` can put in `slot` (`"weapon"`, `"outfit"` or `"pet"`).
@@ -44,6 +50,21 @@ func show_for_resident(game: Main, screens: ScreenManager, resident: int, slot: 
 func show_for_item(game: Main, screens: ScreenManager, item: int) -> void:
 	_item = item
 	_open(game, screens)
+	_sell.visible = ItemSale.is_sellable(game, item)
+	var one: Array[int] = [item]
+	var money: String = NumberFormat.integer(ItemSale.total(game, one))
+	_sell.text = tr("ui.inventory.sell_for") % money
+
+
+## Sells the item of the sheet (R.17); the sheet closes with it.
+func sell_item() -> ConfirmDialog:
+	var one: Array[int] = [_item]
+	var dialog: ConfirmDialog = ItemSale.sell(_game, _screens, one)
+	if dialog == null:
+		_close()
+	else:
+		dialog.confirmed.connect(_close)
+	return dialog
 
 
 ## Equips `item` on `resident`, and closes the dialog if it was accepted.

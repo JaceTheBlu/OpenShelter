@@ -28,6 +28,7 @@ const SHOWN_EVENTS: Dictionary = {
 	"resident_revived": false,
 	"item_received": false,
 	"item_scrapped": true,
+	"item_sold": false,
 	"craft_ready": false,
 	"plan_learned": false,
 	"plan_duplicated": false,
@@ -145,6 +146,11 @@ func _message(event: Dictionary) -> String:
 		"item_received", "item_scrapped":
 			var item: String = event.get("def", "")
 			text = text % _game.content.display_name(_game.content.equipment.item(item))
+		"item_sold":
+			var sold: String = event.get("def", "")
+			var money: int = event.get("cells", 0)
+			var name: String = _game.content.display_name(_game.content.equipment.item(sold))
+			text = text % [name, NumberFormat.integer(floori(money / LootFormat.MILLI))]
 		"plan_learned", "plan_duplicated":
 			var recipe: String = event.get("recipe", "")
 			text = text % _game.content.display_name(_game.content.equipment.result_of(recipe))

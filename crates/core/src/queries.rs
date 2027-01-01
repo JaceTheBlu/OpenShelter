@@ -308,6 +308,16 @@ pub fn craft_status(state: &GameState, room: RoomId) -> Option<CraftStatus> {
     })
 }
 
+/// Currency earned by selling an item of type `def`: the `sell_value` of its rarity; 0 if
+/// it cannot be sold or is unknown (GAME_RULES § 13.1).
+#[must_use]
+pub fn sell_value(registry: &Registry, def: &ContentId) -> Milli {
+    registry
+        .item(def)
+        .and_then(|item| registry.rarity(&item.rarity))
+        .map_or(Milli::ZERO, |rarity| rarity.sell_value)
+}
+
 /// Places of the inventory (GAME_RULES § 10.2); 0 if the loaded packs have no items.
 #[must_use]
 pub fn inventory_capacity(state: &GameState) -> u32 {

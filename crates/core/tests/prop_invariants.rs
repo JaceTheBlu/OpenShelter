@@ -128,6 +128,7 @@ fn equipment_command() -> impl Strategy<Value = Command> {
             },
         }),
         (1..60_u32).prop_map(|item| Command::ScrapItem { item: ItemId(item) }),
+        (1..60_u32).prop_map(|item| Command::SellItem { item: ItemId(item) }),
         robot_command(),
         crate_command(),
         (room.clone(), 0..RECIPES.len()).prop_map(|(room, recipe)| Command::StartCraft {

@@ -6,6 +6,7 @@
       "name_key": "rarity.common.name",
       "rank": 0,
       "color": "#b8b8b8",
+      "sell_value": 8,
       "aptitude_range": [
         1,
         3
@@ -21,6 +22,7 @@
       "name_key": "rarity.rare.name",
       "rank": 1,
       "color": "#4f8fd6",
+      "sell_value": 30,
       "aptitude_range": [
         3,
         6
@@ -36,6 +38,7 @@
       "name_key": "rarity.legendary.name",
       "rank": 2,
       "color": "#e0a526",
+      "sell_value": 100,
       "aptitude_range": [
         5,
         9

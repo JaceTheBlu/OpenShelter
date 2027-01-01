@@ -6,6 +6,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Parité
+- Vente d'objets contre des piles, selon la rareté : bouton « Vendre » (et « Tout vendre ») dans l'inventaire et sur la fiche d'un objet, confirmation pour les objets rares et plus (R.17).
+
 ### Préparation de la sortie
 - Les résidents ne se téléportent plus : ils marchent d'une salle à l'autre et prennent le monte-charge, dont la cabine monte et descend ; ils entrent et sortent par la porte du sas. Option « Animations réduites » (R.16).
 - Menu de construction : bandeau en bas de l'écran qu'on fait glisser (ou molette, flèches), avec le visuel de chaque salle, les salles débloquées d'abord ; au-dessus, son explication et le bouton « Construire ». Annuler le placement ramène au carrousel (R.15).

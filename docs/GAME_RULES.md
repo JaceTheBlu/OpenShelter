@@ -1106,3 +1106,14 @@ Objectifs (`rules.objectives` : `slots` 3, `reroll_cooldown_seconds` 86 400). Qu
 Succès (cible, récompense) : `base:ach_newcomers` (`arrivals` 20 : 1 caisse de ravitaillement), `base:ach_builder` (`rooms_built` 30 : 500 piles), `base:ach_firefighter` (`incidents_resolved:base:fire` 50 : 1 caisse de ravitaillement), `base:ach_defender` (`incidents_resolved:base:raiders` 10 : 1 caisse de ravitaillement), `base:ach_veteran` (`level_ups` 200 : 1 caisse d'animal), `base:ach_craftsman` (`items_crafted` 25 : 1 caisse de ravitaillement), `base:ach_wanderer` (`explore_rounds` 2 880 : 3 accélérateurs), `base:ach_hunter` (`enemies_defeated` 500 : 1 caisse d'animal), `base:ach_questor` (`quests_completed` 6 : 2 caisses de ravitaillement), `base:ach_lucky` (`visitors_caught` 10 : 1 caisse d'animal), `base:ach_family` (`arrivals:birth` 20 : 1 caisse d'animal), `base:ach_healer` (`revives` 10 : 500 piles).
 
 Modes : `base:normal` Normal, `base:survival` Survie (§ 12.5). Visiteur (`rules.visitor`) : `check_interval_seconds` 60, `chance_base` 0,02, `chance_per_fortune` 0,002, `stay_seconds` 8, `cells` `[50, 250]`, `cells_fortune_weight` 5, `crate_chance` 0,05, `crate` `supply_crate`. Porte : § 12.7. Thème de saison `base:lanterns` Lanternes (rare : dortoir, salon). Saisons : § 12.8.
+
+## 13. Compléments de parité (R.17 à R.21) — SPÉCIFIÉ
+
+Comble les manques de parité de priorité 1 et 2 de `docs/PARITY.md`. Règles communes : § 9.0. Format : `docs/DATA_FORMAT.md` § 16.
+
+### 13.1 Vente d'objets (P-208)
+
+- Chaque rareté a une valeur de vente `sell_value` (unités de la monnaie, 0 par défaut). Tout objet rangé (arme, tenue, débris, animal) dont la rareté a une valeur de vente non nulle peut être vendu.
+- `SellItem { item }`, vérifications dans l'ordre : l'objet existe (`unknown_item`), n'est pas équipé (`item_in_use`), a une valeur de vente (`item_not_sellable`). L'objet est détruit et sa valeur ajoutée aux piles (sans plafond ; le multiplicateur `reward` du mode ne s'applique pas). Événement `ItemSold { def, cells }`.
+- Vendre plusieurs objets : une commande par objet. Godot demande une confirmation pour plusieurs objets ou pour un objet au-delà de la rareté la plus commune (`rank > 0`).
+- Pack `base` : commun 5, rare 25, légendaire 150 piles.

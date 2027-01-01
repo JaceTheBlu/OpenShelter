@@ -230,6 +230,7 @@ mod tests {
             Command::EquipItem { .. } => "equip_item",
             Command::UnequipItem { .. } => "unequip_item",
             Command::ScrapItem { .. } => "scrap_item",
+            Command::SellItem { .. } => "sell_item",
             Command::StartCraft { .. } => "start_craft",
             Command::CancelCraft { .. } => "cancel_craft",
             Command::TestGrantPlan { .. } => "test_grant_plan",
@@ -468,6 +469,10 @@ mod tests {
             (
                 json!({"type": "scrap_item", "item": 7}),
                 Command::ScrapItem { item: ItemId(7) },
+            ),
+            (
+                json!({"type": "sell_item", "item": 7}),
+                Command::SellItem { item: ItemId(7) },
             ),
             (
                 json!({"type": "unequip_item", "resident": 3, "slot": "outfit"}),
@@ -939,6 +944,13 @@ mod tests {
                        "reason": "inventory_full"}),
             ),
             (
+                SimEvent::ItemSold {
+                    def: id("test:blade"),
+                    cells: Milli::from_units(30),
+                },
+                json!({"type": "item_sold", "def": "test:blade", "cells": 30_000}),
+            ),
+            (
                 SimEvent::ItemReceived {
                     item: ItemId(7),
                     def: id("test:blade"),
@@ -1186,7 +1198,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 77;
+    const EVENT_TYPES: usize = 78;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -1257,6 +1269,7 @@ mod tests {
             SimEvent::RoomEnabled { .. } => "room_enabled",
             SimEvent::ItemReceived { .. } => "item_received",
             SimEvent::ItemScrapped { .. } => "item_scrapped",
+            SimEvent::ItemSold { .. } => "item_sold",
             SimEvent::ItemEquipped { .. } => "item_equipped",
             SimEvent::ItemUnequipped { .. } => "item_unequipped",
             SimEvent::CraftStarted { .. } => "craft_started",
@@ -1312,6 +1325,7 @@ mod tests {
             CommandError::IncidentInProgress { .. } => "incident_in_progress",
             CommandError::NotEquippable { .. } => "not_equippable",
             CommandError::ItemInUse { .. } => "item_in_use",
+            CommandError::ItemNotSellable { .. } => "item_not_sellable",
             CommandError::SlotEmpty { .. } => "slot_empty",
             CommandError::NotAWorkshop { .. } => "not_a_workshop",
             CommandError::UnknownRecipe { .. } => "unknown_recipe",
@@ -1487,6 +1501,7 @@ mod tests {
             CommandError::UnknownItem { item },
             CommandError::NotEquippable { item },
             CommandError::ItemInUse { item },
+            CommandError::ItemNotSellable { item },
             CommandError::SlotEmpty {
                 resident,
                 slot: EquipSlot::Weapon,

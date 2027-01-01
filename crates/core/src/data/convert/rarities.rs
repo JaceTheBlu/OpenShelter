@@ -8,6 +8,7 @@ use crate::data::loader::Sourced;
 use crate::data::raw::{RawRarities, RawRarity};
 use crate::error::DataError;
 use crate::ids::ContentId;
+use crate::units::Milli;
 
 /// Converts the rarities of pack `pack`; `None` if the default rarity is not readable.
 pub(super) fn convert(
@@ -51,6 +52,7 @@ fn rarity(ctx: &mut Ctx<'_>, index: usize, raw: &RawRarity) -> Option<RarityDef>
         aptitude_min,
         aptitude_max,
         child_weights: child_weights?,
+        sell_value: Milli::from_units(i64::from(raw.sell_value)),
     })
 }
 

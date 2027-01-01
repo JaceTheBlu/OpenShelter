@@ -50,6 +50,7 @@ const EVENT_SOUNDS: Dictionary = {
 	"resident_evicted": "close",
 	"item_received": "collect",
 	"item_scrapped": "destroy",
+	"item_sold": "collect",
 	"item_equipped": "drop",
 	"item_unequipped": "drop",
 	"craft_started": "build",

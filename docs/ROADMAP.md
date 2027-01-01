@@ -824,6 +824,11 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.14 | Playtest : sexes visibles (silhouettes, symbole) et couples du dortoir (progression, lien, grossesses, raison quand rien ne se passe) | R.13 | done |
 | R.15 | Playtest : menu de construction en carrousel au bas de l'écran, salles débloquées d'abord, explication et « Construire » au-dessus | R.14 | done |
 | R.16 | Playtest : les résidents marchent d'une salle à l'autre et prennent le monte-charge (cabine animée), option « Animations réduites » | R.15 | done |
+| R.17 | Parité : vente d'objets (P-208), `sell_item`, valeur par rareté, bouton « Vendre » | R.16 | done |
+| R.18 | Parité : quêtes du jour (rotation par le calendrier) et au moins 15 quêtes de plus (P-305, P-310) ; `save_version` 6 | R.17 | todo |
+| R.19 | Parité : menaces variées : second type de pillards, nuisibles du bord et des profondeurs (P-019, P-026, P-027) | R.18 | todo |
+| R.20 | Parité : résidents légendaires nommés, uniques (P-309) | R.19 | todo |
+| R.21 | Parité : salle à deux ressources (P-114) | R.20 | todo |
 
 ---
 

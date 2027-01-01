@@ -129,7 +129,7 @@ func test_identical_items_share_one_card() -> void:
 	assert_string_contains(screen.shown_text(), "×2")
 	assert_string_contains(screen.shown_text(), "In stock: 1 · Worn: 1")
 	var card: Control = screen.card_list().card_of("test:coverall")
-	assert_eq(card.find_children("*", "Button", true, false).size(), 3)
+	assert_eq(card.find_children("*", "Button", true, false).size(), 4)
 	# Recycling the stored copy leaves the worn one: the other card is not built again.
 	var blade: Control = screen.card_list().card_of("test:blade")
 	var built: int = screen.card_list().built_count()
@@ -150,6 +150,30 @@ func test_the_wearers_of_a_type_can_take_it_off() -> void:
 	dialog.buttons("Take off")[0].pressed.emit()
 	_main._process(0.0)
 	assert_eq(dialog.buttons("Take off").size(), 1)
+
+
+func test_selling_a_common_item_adds_its_value_at_once() -> void:
+	var screen: InventoryScreen = _inventory()
+	var money: float = _main.store.stock("test:cells")
+	assert_null(screen.sell([14] as Array[int]))
+	_main._process(0.0)
+	assert_false(_main.store.items.has(14))
+	assert_eq(_main.store.stock("test:cells"), money + 8.0)
+
+
+func test_selling_several_items_asks_a_confirmation() -> void:
+	_main.send_command({"type": "unequip_item", "resident": 3, "slot": "outfit"})
+	_main._process(0.0)
+	var screen: InventoryScreen = _inventory()
+	assert_eq(screen.buttons("Sell all (×2)").size(), 1)
+
+
+func test_the_sheet_of_a_stored_item_sells_it() -> void:
+	var screen: InventoryScreen = _inventory()
+	var dialog: EquipDialog = screen.equip(14)
+	assert_null(dialog.sell_item())
+	_main._process(0.0)
+	assert_false(_main.store.items.has(14))
 
 
 func _inventory() -> InventoryScreen:

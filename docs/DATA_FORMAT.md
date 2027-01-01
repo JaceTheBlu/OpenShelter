@@ -1089,3 +1089,11 @@ Entrée `files.seasons` (dossier).
 ### 15.8 Pack `base`
 
 `files` : `robots`, `crates`, `objectives`, `modes`, `seasons` ; 13 animaux, 1 robot, 2 caisses et 3 tables, 29 objectifs (17 quotidiens dont 3 de saison, 12 succès), 2 modes, 3 saisons, le thème `lanterns`, `door` et `upgrade_cost` du sas, objets de `rules` (`GAME_RULES.md` § 12.13) ; textes `fr` et `en` ; placeholders `assets/pets/`, `assets/robots/`, `assets/crates/`.
+
+## 16. Compléments de parité (R.17 à R.21)
+
+Additions facultatives (`schema_version` 2). Règles : `docs/GAME_RULES.md` § 13.
+
+### 16.1 `rarities.json` : `sell_value`
+
+Chaque rareté accepte `sell_value` (int, défaut `0`) : piles gagnées par la vente d'un objet de cette rareté ; `0` : les objets de cette rareté ne se vendent pas (§ 13.1).

@@ -42,6 +42,7 @@ pub(crate) mod reroll_objective;
 pub(crate) mod revive_resident;
 mod rush;
 mod scrap_item;
+mod sell_item;
 pub(crate) mod send_robot;
 mod set_calendar_date;
 mod set_room_theme;
@@ -179,6 +180,11 @@ pub enum Command {
     },
     /// Recycles the stored `item` into scrap (GAME_RULES § 10.4).
     ScrapItem {
+        /// Item.
+        item: ItemId,
+    },
+    /// Sells the stored `item` for the currency of its rarity (GAME_RULES § 13.1).
+    SellItem {
         /// Item.
         item: ItemId,
     },
@@ -408,6 +414,7 @@ pub(crate) fn validate(
         }
         Command::UnequipItem { resident, slot } => unequip_item::validate(state, resident, slot),
         Command::ScrapItem { item } => scrap_item::validate(state, item),
+        Command::SellItem { item } => sell_item::validate(state, registry, item),
         Command::StartCraft { room, ref recipe } => {
             start_craft::validate(state, registry, room, recipe)
         }
@@ -497,6 +504,7 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::EquipItem { resident, item } => equip_item::execute(ctx, resident, item),
         Command::UnequipItem { resident, slot } => unequip_item::execute(ctx, resident, slot),
         Command::ScrapItem { item } => scrap_item::execute(ctx, item),
+        Command::SellItem { item } => sell_item::execute(ctx, item),
         Command::StartCraft { room, recipe } => start_craft::execute(ctx, room, &recipe),
         Command::CancelCraft { room } => cancel_craft::execute(ctx, room),
         Command::SetRoomTheme { room, theme } => set_room_theme::execute(ctx, room, theme),

@@ -6,6 +6,7 @@ use openshelter_core::data::defs::{
     CraftKind, ItemData, ItemDef, ItemKind, RecipeDef, RoomDef, RulesDef, ThemeDef,
 };
 use openshelter_core::ids::ContentId;
+use openshelter_core::queries;
 use serde_json::{Map, Value};
 
 use super::object;
@@ -13,14 +14,14 @@ use crate::convert::{ms_to_godot, units_to_json};
 use crate::snapshot::optional;
 
 /// `[{"id", "pack", "name_key", "description_key", "kind", "rarity", "scrap_value",
-/// "icon", "damage", "aptitude_bonus", "sprite", "pet"}]`: `damage` is `[min, max]` for a
+/// "sell_value", "icon", "damage", "aptitude_bonus", "sprite", "pet"}]`: `damage` is `[min, max]` for a
 /// weapon, `aptitude_bonus` belongs to outfits, `sprite` to outfits and pets, and `pet` is
 /// `{"bonus", "min", "max"}` (basis points).
 pub(super) fn items(registry: &Registry) -> Value {
-    registry.items().map(item).collect()
+    registry.items().map(|def| item(registry, def)).collect()
 }
 
-fn item(item: &ItemDef) -> Value {
+fn item(registry: &Registry, item: &ItemDef) -> Value {
     let kind = match item.kind() {
         ItemKind::Weapon => "weapon",
         ItemKind::Outfit => "outfit",
@@ -64,6 +65,10 @@ fn item(item: &ItemDef) -> Value {
         ("kind", Value::from(kind)),
         ("rarity", Value::from(item.rarity.as_str())),
         ("scrap_value", units_to_json(item.scrap_value)),
+        (
+            "sell_value",
+            units_to_json(queries::sell_value(registry, &item.id)),
+        ),
         ("icon", Value::from(item.icon.clone())),
         ("damage", damage),
         ("aptitude_bonus", bonus),

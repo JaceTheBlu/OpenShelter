@@ -322,6 +322,8 @@ pub struct RarityDef {
     pub aptitude_min: u32,
     /// Highest base aptitude drawn.
     pub aptitude_max: u32,
+    /// Currency earned by selling an item of this rarity; 0: not sellable (§ 13.1).
+    pub sell_value: Milli,
     /// Weights of the rarity of a child whose best parent has this rarity.
     pub child_weights: BTreeMap<ContentId, u32>,
 }
