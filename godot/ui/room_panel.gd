@@ -25,6 +25,7 @@ var _progress: ProgressBar = ProgressBar.new()
 var _production: Label = UiStyle.label("")
 var _incident: Label = UiStyle.label("")
 var _residents: VBoxContainer = VBoxContainer.new()
+var _residents_title: Label = UiStyle.label("ui.room.residents")
 var _life: RoomLifeSection = RoomLifeSection.new()
 var _since_life: float = 0.0
 var _collect: Button = UiStyle.button("ui.room.collect", UiStyle.PRIMARY)
@@ -34,6 +35,7 @@ var _destroy: Button = UiStyle.button("", UiStyle.DANGER)
 var _craft: Label = UiStyle.label("")
 var _workshop: Button = UiStyle.button("ui.workshop.open", UiStyle.PRIMARY)
 var _theme: Button = UiStyle.button("ui.theme.open")
+var _quests: Button = UiStyle.button("ui.quest.open_map", UiStyle.PRIMARY)
 var _detail: Dictionary = {}
 
 
@@ -138,8 +140,8 @@ func resident_lines() -> Array[String]:
 	return lines
 
 
-## Text of the button `name` (`collect`, `upgrade`, `rush`, `destroy`, `workshop`, `theme`), for
-## the tests.
+## Text of the button `name` (`collect`, `upgrade`, `rush`, `destroy`, `workshop`, `theme`,
+## `quests`), for the tests.
 func button_text(button_name: String) -> String:
 	return _button(button_name).text
 
@@ -175,7 +177,7 @@ func _build_content() -> ScrollContainer:
 	_progress.show_percentage = false
 	_progress.custom_minimum_size.y = 12
 	_progress.max_value = 1.0
-	column.add_child(UiStyle.label("ui.room.residents"))
+	column.add_child(_residents_title)
 	column.add_child(_residents)
 	scroll.add_child(column)
 	return scroll
@@ -184,7 +186,7 @@ func _build_content() -> ScrollContainer:
 func _build_buttons() -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
-	for button: Button in [_workshop, _theme]:
+	for button: Button in [_quests, _workshop, _theme]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(button)
 	for button: Button in [_collect, _upgrade, _rush, _destroy]:
@@ -193,6 +195,7 @@ func _build_buttons() -> GridContainer:
 		grid.add_child(button)
 	_workshop.pressed.connect(open_workshop)
 	_theme.pressed.connect(open_themes)
+	_quests.pressed.connect(func() -> void: QuestMapScreen.open_for(_game))
 	_collect.pressed.connect(_send.bind("collect"))
 	_upgrade.pressed.connect(_send.bind("upgrade_room"))
 	_rush.pressed.connect(_send.bind("rush"))
@@ -272,6 +275,10 @@ func _show_residents(_def: Dictionary) -> void:
 		var resident: Dictionary = _game.store.residents.get(id, {})
 		_residents.add_child(_resident_row(id, resident))
 	var capacity: Variant = _detail.get("capacity")
+	# Nobody works in a room without places (the office).
+	var places: bool = not (capacity is int and capacity == 0)
+	_residents_title.visible = places
+	_residents.visible = places
 	if _residents.get_child_count() == 0:
 		_residents.add_child(UiStyle.label("ui.room.no_resident"))
 	if capacity != null:
@@ -334,6 +341,7 @@ func _show_workshop_buttons() -> void:
 	var def: Dictionary = _game.content.room_def(def_id)
 	_workshop.visible = def.get("crafting") is Dictionary
 	_theme.visible = ThemeScreen.applies(_game.content, def_id)
+	_quests.visible = def.get("quest_office") is Dictionary
 
 
 ## What a workshop is making.
@@ -350,18 +358,15 @@ func _show_craft() -> void:
 
 
 func _button(button_name: String) -> Button:
-	match button_name:
-		"collect":
-			return _collect
-		"upgrade":
-			return _upgrade
-		"rush":
-			return _rush
-		"workshop":
-			return _workshop
-		"theme":
-			return _theme
-	return _destroy
+	var buttons: Dictionary = {
+		"collect": _collect,
+		"upgrade": _upgrade,
+		"rush": _rush,
+		"workshop": _workshop,
+		"theme": _theme,
+		"quests": _quests,
+	}
+	return buttons.get(button_name, _destroy)
 
 
 func _send(type: String) -> void:

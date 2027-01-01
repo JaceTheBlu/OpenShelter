@@ -1,0 +1,56 @@
+class_name FoeCard
+extends CombatantCard
+## An enemy of a fight: a tap aims the team at it.
+
+## The enemy was tapped.
+signal tapped
+
+const WIDTH: float = 136.0
+const PICTURE: Vector2 = Vector2(64, 64)
+const TAP_DISTANCE: float = 16.0
+
+var _pressed_at: Vector2 = Vector2.INF
+
+
+## Builds the card of the enemy type `def` of `game`.
+func setup(game: Main, def: Dictionary) -> void:
+	custom_minimum_size.x = WIDTH
+	var picture: TextureRect = TextureRect.new()
+	var pack: String = def.get("pack", "")
+	var sprite: String = def.get("sprite", "")
+	picture.texture = game.content.texture(pack, sprite)
+	picture.custom_minimum_size = PICTURE
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	build(picture, ItemFormat.text_label(game.content.display_name(def)))
+	_ignore_mouse(self)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	gui_input.connect(_on_gui_input)
+
+
+## A dead enemy fades and cannot be aimed at.
+func set_dead(dead: bool) -> void:
+	modulate.a = 0.35 if dead else 1.0
+
+
+func _ignore_mouse(node: Node) -> void:
+	for child: Node in node.get_children():
+		if child is Control:
+			var control: Control = child
+			control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ignore_mouse(child)
+
+
+## A tap is a press and a release at the same place (a touch screen sends them as a mouse).
+func _on_gui_input(event: InputEvent) -> void:
+	if not event is InputEventMouseButton:
+		return
+	var button: InputEventMouseButton = event
+	if button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if button.pressed:
+		_pressed_at = button.position
+	elif button.position.distance_to(_pressed_at) <= TAP_DISTANCE:
+		tapped.emit()

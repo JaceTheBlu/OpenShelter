@@ -25,8 +25,13 @@ func enemy(id: String) -> Dictionary:
 
 
 ## Definition of location `id` (`{}` if unknown).
-func location(id: String) -> Dictionary:
+func place(id: String) -> Dictionary:
 	return _find("locations", id)
+
+
+## Locations, in identifier order.
+func places() -> Array:
+	return _definitions.get("locations", [])
 
 
 ## Definition of quest `id` (`{}` if unknown).

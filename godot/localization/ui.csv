@@ -384,3 +384,54 @@ ui.notify.exploration_started,%s leaves to explore,%s part explorer
 ui.notify.explorer_recalled,%s is heading home,%s prend le chemin du retour
 ui.notify.explorer_returned,%s is back,%s est de retour
 ui.notify.explorer_fell,%s fell outside!,%s est tombé dehors !
+ui.quest.button,Quests,Quêtes
+ui.quest.open_map,Quest map,Carte des quêtes
+ui.quest.map,Quest map,Carte des quêtes
+ui.quest.slots,Teams out: %d / %d,Équipes dehors : %d / %d
+ui.quest.summary,%s · travel %s · level %d advised · team of %d,%s · trajet %s · niveau conseillé %d · équipe de %d
+ui.quest.rewards,Rewards: %s,Récompenses : %s
+ui.quest.xp,%d XP,%d d'expérience
+ui.quest.surprise,a surprise,une surprise
+ui.quest.compose,Choose a team,Former une équipe
+ui.quest.follow,Follow,Suivre
+ui.quest.need_population,%d residents,%d résidents
+ui.quest.need_office,office level %d,bureau niveau %d
+ui.quest.need_quest,after “%s”,après « %s »
+ui.quest.done,Done,Déjà réussie
+ui.quest.done_repeats,Done: available again later,Réussie : de nouveau possible plus tard
+ui.quest.locked,Not available yet,Pas encore disponible
+ui.quest.team,Team: %d / %d,Équipe : %d / %d
+ui.quest.add,Add,Ajouter
+ui.quest.remove,Take out,Retirer
+ui.quest.start,Send the team,Envoyer l'équipe
+ui.quest.room,Room %d / %d,Salle %d / %d
+ui.quest.phase_outbound,On the way: %s,En route : %s
+ui.quest.phase_dialogue,Decide within %s,Décidez avant %s
+ui.quest.phase_combat,Fight!,Combat !
+ui.quest.phase_walking,Moving on: %s,On avance : %s
+ui.quest.phase_returning,Heading home: %s,Retour : %s
+ui.quest.medkit,Medkit (%d),Trousse (%d)
+ui.quest.down,Down,À terre
+ui.quest.armed,Critical ready ×%.2f,Critique armé ×%.2f
+ui.quest.perfect,Perfect! ×%.2f,Parfait ! ×%.2f
+ui.quest.success,It worked.,Réussi.
+ui.quest.failure,It did not work.,Raté.
+ui.quest.won,Room cleared.,Salle dégagée.
+ui.quest.lost,The team is down.,L'équipe est à terre.
+ui.quest.hint,Tap an enemy to aim at it. Strike when the ring meets the target.,Touchez un ennemi pour le viser. Frappez quand le cercle rejoint la cible.
+ui.quest.default,by default,par défaut
+ui.quest.abandon,Abandon,Abandonner
+ui.quest.abandon_confirm,The team will come home without the rewards. Continue?,L'équipe rentrera sans les récompenses. Continuer ?
+ui.quest.end_completed,Quest completed!,Quête réussie !
+ui.quest.end_abandoned,The team came home without the rewards.,L'équipe est rentrée sans les récompenses.
+ui.quest.end_failed,Quest failed: the team fell and the loot is lost. Revive them from the explorers.,Quête échouée : l'équipe est tombée et le butin est perdu. Réanimez-la depuis les explorateurs.
+ui.quest.xp_each,+%d XP for each member standing,+%d d'expérience par membre debout
+ui.quest.surprise_received,And a surprise in the inventory.,Et une surprise dans l'inventaire.
+ui.offline.quest_completed,Quest “%s” completed,Quête « %s » réussie
+ui.offline.quest_abandoned,Quest “%s” abandoned,Quête « %s » abandonnée
+ui.offline.quest_failed,Quest “%s” failed,Quête « %s » échouée
+ui.notify.quest_started,Team off: %s,Équipe partie : %s
+ui.notify.quest_room_reached,New room reached: %s,Nouvelle salle atteinte : %s
+ui.notify.quest_completed,Quest completed: %s,Quête réussie : %s
+ui.notify.quest_abandoned,Quest abandoned: %s,Quête abandonnée : %s
+ui.notify.quest_failed,Quest failed: %s,Quête échouée : %s

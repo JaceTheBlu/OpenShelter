@@ -1,7 +1,7 @@
 class_name OfflineReportScreen
 extends CenterContainer
 ## Report shown on return after a time away (docs/ROADMAP.md T1.26): time away, resources
-## produced and consumed, explorers back or lost, residents who arrived or
+## produced and consumed, explorers back or lost, quests ended, residents who arrived or
 ## died, crafts waiting to be collected. Every value comes from the report of `catch_up`
 ## (`{"duration_ms", "produced", "consumed", "arrivals", "deaths",
 ## "crafts_ready"}`).
@@ -44,17 +44,30 @@ func show_report(game: Main, screens: ScreenManager, report: Dictionary) -> void
 	var lost: Array = report.get("explorers_fallen", [])
 	for id: int in lost:
 		_add_line(tr("ui.offline.fell") % ItemFormat.resident_name(game.store, id), true)
+	var quests: Array = report.get("quests", [])
+	_add_quests(quests)
 	var deaths: Array = report.get("deaths", [])
 	for death: Dictionary in deaths:
 		var full_name: String = "%s %s" % [death.get("first_name", ""), death.get("last_name", "")]
 		_add_line(tr("ui.notify.resident_died") % full_name, true)
 	var nothing: bool = produced.is_empty() and consumed.is_empty() and arrivals.is_empty()
-	var quiet: bool = deaths.is_empty() and returned.is_empty() and lost.is_empty()
+	var quiet: bool = (
+		deaths.is_empty() and returned.is_empty() and lost.is_empty() and quests.is_empty()
+	)
 	if nothing and quiet and crafts.is_empty():
 		_add_line(tr("ui.offline.nothing"))
 	var close: Button = UiStyle.button("ui.offline.close", UiStyle.PRIMARY)
 	close.pressed.connect(_close)
 	_column.add_child(close)
+
+
+## One line per quest ended while away.
+func _add_quests(quests: Array) -> void:
+	for ended: Dictionary in quests:
+		var id: String = ended.get("quest", "")
+		var result: String = ended.get("result", "")
+		var quest_name: String = QuestFormat.quest_name(_game.content, id)
+		_add_line(tr("ui.offline.quest_" + result) % quest_name, result == "failed")
 
 
 ## One line per explorer who came home, with what it brought.

@@ -62,6 +62,15 @@ const EVENT_SOUNDS: Dictionary = {
 	"explorer_returned": "homecoming",
 	"explorer_fell": "death",
 	"accelerator_used": "rush",
+	"quest_started": "depart",
+	"quest_room_reached": "door",
+	"quest_dialogue_resolved": "notify",
+	"critical_ready": "ready",
+	"critical_armed": "critical",
+	"combat_ended": "resolved",
+	"quest_completed": "unlock",
+	"quest_abandoned": "notify",
+	"quest_failed": "death",
 }
 
 var _voices: Array[AudioStreamPlayer] = []

@@ -85,30 +85,36 @@ offset_top = -72.0
 offset_right = 712.0
 offset_bottom = -16.0
 grow_vertical = 0
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="BuildButton" type="Button" parent="Hud/Buttons"]
-custom_minimum_size = Vector2(160, 56)
+custom_minimum_size = Vector2(136, 56)
 layout_mode = 2
 text = "ui.build.open"
 
 [node name="ResidentsButton" type="Button" parent="Hud/Buttons"]
-custom_minimum_size = Vector2(160, 56)
+custom_minimum_size = Vector2(136, 56)
 layout_mode = 2
 text = "ui.residents.open"
 
 [node name="InventoryButton" type="Button" parent="Hud/Buttons"]
-custom_minimum_size = Vector2(160, 56)
+custom_minimum_size = Vector2(136, 56)
 layout_mode = 2
 text = "ui.inventory.open"
 
 [node name="OutsideButton" type="Button" parent="Hud/Buttons"]
-custom_minimum_size = Vector2(160, 56)
+custom_minimum_size = Vector2(136, 56)
 layout_mode = 2
 text = "ui.explore.open"
 
+[node name="QuestButton" type="Button" parent="Hud/Buttons"]
+visible = false
+custom_minimum_size = Vector2(136, 56)
+layout_mode = 2
+text = "ui.quest.button"
+
 [node name="MenuButton" type="Button" parent="Hud/Buttons"]
-custom_minimum_size = Vector2(160, 56)
+custom_minimum_size = Vector2(136, 56)
 layout_mode = 2
 text = "ui.pause.open"
 

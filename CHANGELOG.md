@@ -17,6 +17,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
 
 ### Ajouté
+- Interface des quêtes : carte des lieux, choix de l'équipe, combats (ciblage, trousses, coup critique), dialogues, récompenses (T4.16).
 - Interface de l'exploration : départ avec trousses et anti-rad (fiche, liste ou glisser vers la surface), explorateurs, journal, rappel, accélération, butin au retour, résumé hors ligne (T4.15).
 - Pont de la phase 4 : explorateurs, équipes de quête, journal, requêtes et définitions de l'extérieur (T4.14).
 - Benchmarks de l'extérieur : abri de référence avec explorateurs et équipes, `offline_outside` ; journal et tirages du butin allégés (T4.17).
@@ -109,6 +110,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Abri de référence des benchmarks avec salles d'entraînement, radio, couples, enfants et grossesses ; mesures de la phase 2 (T2.17).
 
 ### Corrigé
+- Erreur de format à la destruction de la porte ; tableaux typés acceptés par le pont (T4.16).
 - Android : le bouton retour ferme l'écran du dessus ou ouvre la pause au lieu de quitter le jeu (T1.45).
 
 ### Données

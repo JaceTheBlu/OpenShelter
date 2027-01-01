@@ -184,6 +184,9 @@ func _openers() -> Array[String]:
 		"picker",
 		"journal",
 		"loot",
+		"quest_map",
+		"team",
+		"quest",
 		"offline",
 		"title",
 	]
@@ -239,6 +242,25 @@ func _open(name: String) -> void:
 		"picker":
 			ExplorersScreen.open_for(_main)
 			(screens.find(ExplorersScreen) as ExplorersScreen).open_picker()
+		"quest_map", "team":
+			QuestMapScreen.open_for(_main)
+			if name == "team":
+				(screens.find(QuestMapScreen) as QuestMapScreen).open_team("base:first_steps")
+		"quest":
+			# The reference save may already have a team on a quest.
+			if _main.store.teams.is_empty():
+				_main.send_command(
+					{
+						"type": "start_quest",
+						"quest": "base:first_steps",
+						"team": [resident],
+						"medkits": 0
+					}
+				)
+				_main._process(0.0)
+			if not _main.store.teams.is_empty():
+				var team: int = _main.store.teams.keys()[0]
+				QuestScreen.open_for(_main, team)
 		"offline":
 			_main.catch_up(3600000)
 		"title":

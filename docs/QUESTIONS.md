@@ -438,6 +438,21 @@ Format :
 - Réponse : provisoirement (2) : `godot/icons/themes/base/<thème>.png`, dessinées par `tools/art.py` ; à déplacer dans le pack si le champ est ajouté.
 - Reporté dans : `godot/game/content.gd`, `tools/art.py`
 
+## Q-140 — Durée de survie d'un explorateur de départ
+
+- Statut : open
+- Posée par : T4.16 (2027-01-01)
+- Contexte : avec les valeurs du pack `base`, un résident de départ (niveau 1, sans arme ni trousse) tombe en 8 à 64 minutes, la moitié en moins de 24 minutes (`openshelter-cli simulate --explorers 6`, graines 1 à 20). Dans le jeu de référence, un débutant tient plusieurs heures. Les règles (`GAME_RULES.md` § 11) n'ont pas à changer : seules des valeurs de pack sont en cause. Aucune n'est appliquée (playtest T4.18).
+- Options envisagées, mesurées de la même façon (durée minimale / médiane avant de tomber) :
+  1. valeurs actuelles : 8 min / 24 min ;
+  2. `exploration.json` : poids `combat` 10, `quiet` 60 : 15 min / 62 min ;
+  3. dégâts de `feral_dog` [1, 1], `scavenger` [1, 2], `burrower` [1, 3] : 27 min / 72 min ;
+  4. poids `combat` 12, `quiet` 58 et les dégâts de l'option 3 : 57 min / 111 min ;
+  5. poids `combat` 10, `quiet` 60, dégâts [0, 1], [1, 1], [1, 2] : 104 min / 128 min.
+  Les ennemis sont aussi ceux des quêtes : baisser leurs dégâts rend les quêtes plus faciles, alors que les poids ne touchent que l'exploration.
+- Réponse : proposition : option 4, à confirmer au playtest.
+- Reporté dans : rien (valeurs non appliquées)
+
 ## Q-134 — Inventaire empilé : quel exemplaire reçoit l'action
 
 - Statut : open

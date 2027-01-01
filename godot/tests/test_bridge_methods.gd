@@ -339,3 +339,13 @@ func test_the_outside_is_followed_through_the_snapshot_and_the_queries() -> void
 	var report: Dictionary = _bridge.catch_up(60000)
 	var returned: Array = report.get("explorers_returned")
 	assert_eq(returned.size(), 1)
+
+
+func test_a_typed_array_is_accepted_in_a_command() -> void:
+	var team: Array[int] = [3]
+	var answer: Dictionary = _bridge.apply(
+		{"type": "start_quest", "quest": "test:first", "team": team, "medkits": 0}
+	)
+	var error: String = answer.get("error", "")
+	# No office in this new game: the command was read, the core judges it.
+	assert_eq(error, "no_quest_office")

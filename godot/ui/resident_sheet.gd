@@ -219,7 +219,7 @@ func _build_actions() -> HBoxContainer:
 	row.add_child(_change_room)
 	_explore.pressed.connect(func() -> void: SendDialog.open_for(_game, resident_id))
 	row.add_child(_explore)
-	_expedition.pressed.connect(func() -> void: ExplorersScreen.open_for(_game))
+	_expedition.pressed.connect(_follow)
 	row.add_child(_expedition)
 	var new_name: Button = _button("ui.sheet.rename")
 	new_name.pressed.connect(rename)
@@ -323,12 +323,22 @@ func _show_care_button(button: Button, key: String, query: String, resource: Str
 	button.disabled = effect <= 0.0 or stock < 1.0
 
 
+## The explorers, or the quest of the resident.
+func _follow() -> void:
+	var resident: Dictionary = _game.store.residents.get(resident_id, {})
+	if resident.get("away") == "quest":
+		var team: int = resident.get("team", -1)
+		QuestScreen.open_for(_game, team)
+	else:
+		ExplorersScreen.open_for(_game)
+
+
 ## Inside, the resident changes room or leaves to explore; outside, its place is shown.
 func _show_outside(resident: Dictionary) -> void:
 	var away: Variant = resident.get("away")
 	_change_room.visible = away == null
 	_explore.visible = away == null and _game.content.outside.enabled()
-	_expedition.visible = away == "exploring"
+	_expedition.visible = away != null
 	if away == null:
 		var check: Variant = _game.ask("departure_check", {"resident": resident_id})
 		var refusals: Dictionary = check if check is Dictionary else {"explore": "unknown"}

@@ -22,6 +22,9 @@ func _on_sim_event(event: Dictionary) -> void:
 
 
 func _on_changes_received(_changes: Dictionary) -> void:
+	# Not over the fight of a quest.
+	if _game.screens().find(QuestScreen) != null:
+		return
 	var arrived: Array[int] = _pending.duplicate()
 	_pending.clear()
 	for id: int in arrived:

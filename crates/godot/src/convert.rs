@@ -5,7 +5,9 @@
 //! Quantities shown to the player are converted for the display: `Milli` becomes a float
 //! in units, `Ms` an integer of milliseconds. Contains no game rule.
 
-use godot::builtin::{GString, StringName, VarArray, VarDictionary, Variant, VariantType};
+use godot::builtin::{
+    AnyArray, GString, StringName, VarArray, VarDictionary, Variant, VariantType,
+};
 use godot::meta::ToGodot;
 use openshelter_core::error::DataError;
 use openshelter_core::units::{Milli, Ms};
@@ -107,8 +109,9 @@ pub fn variant_to_json(value: &Variant) -> Result<Value, BridgeError> {
             .ok_or_else(|| malformed("a float is not finite")),
         VariantType::STRING => Ok(Value::String(value.to::<GString>().to_string())),
         VariantType::STRING_NAME => Ok(Value::String(value.to::<StringName>().to_string())),
+        // A typed array (`Array[int]`) is accepted like an untyped one.
         VariantType::ARRAY => value
-            .to::<VarArray>()
+            .to::<AnyArray>()
             .iter_shared()
             .map(|item| variant_to_json(&item))
             .collect::<Result<Vec<_>, _>>()

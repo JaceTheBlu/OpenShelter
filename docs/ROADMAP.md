@@ -602,7 +602,7 @@ Objectif : les résidents explorent seuls, partent en quête en équipe et rappo
 | T4.13 | Migration de sauvegarde (`save_version` 3 → 4) | T4.03 à T4.12 | done |
 | T4.14 | Pont phase 4 | T4.13 | done |
 | T4.15 | Interface : exploration et journal | T4.14 | done |
-| T4.16 | Interface : carte, quêtes, combat de quête | T4.14 | todo |
+| T4.16 | Interface : carte, quêtes, combat de quête | T4.14 | done |
 | T4.17 | Benchmarks de la phase 4 | T4.11, T4.13 | done |
 | T4.18 | Playtest et équilibrage de la phase 4 [CONCEPTION] | T4.15, T4.16, T4.17 | todo |
 
@@ -671,6 +671,7 @@ Objectif : les résidents explorent seuls, partent en quête en équipe et rappo
 ### T4.16 — Interface : carte, quêtes, combat
 - **Fichiers :** `godot/ui/map/*`, `godot/ui/quest_combat/*`, `godot/tests/test_quests_ui.gd`.
 - **Acceptation :** critères communs ; carte des lieux et quêtes disponibles ; composition de l'équipe ; suivi du trajet ; dialogue avec options ; combat : santés, cible au toucher, soins, indicateur de critique dessiné depuis `critical_window` (mi-cycle = parfait) ; abandon.
+- **Réalisé :** `ui/map/` (carte, quêtes, équipe) et `ui/quest_combat/` (écran de quête, indicateur, annonce de fin) ; accès par le bureau et par un bouton « Quêtes » du HUD ; les cartes d'arrivée et de butin d'exploration attendent la fermeture de l'écran de quête. Corrigés au passage : le pont refusait (en s'arrêtant) un tableau GDScript typé dans une commande ; le message de porte détruite provoquait une erreur de format ; le bureau n'affiche plus de section de résidents. Survie des explorateurs : Q-140.
 
 ### T4.17 — Benchmarks de la phase 4
 - **Fichiers :** `crates/core/tests/reference_save.rs`, `crates/core/benches/*`, `docs/PERFORMANCE.md`.

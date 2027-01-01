@@ -74,6 +74,7 @@ var _background_since: float = -1.0
 @onready var _residents_button: Button = $Hud/Buttons/ResidentsButton
 @onready var _inventory_button: Button = $Hud/Buttons/InventoryButton
 @onready var _outside_button: Button = $Hud/Buttons/OutsideButton
+@onready var _quest_button: Button = $Hud/Buttons/QuestButton
 @onready var _incidents: IncidentLayer = $World/Shelter/Incidents
 @onready var _effects: EffectsLayer = $World/Shelter/Effects
 @onready var _fallen: FallenLayer = $World/Shelter/Fallen
@@ -111,6 +112,12 @@ func _ready() -> void:
 	_inventory_button.visible = content.equipment.has_items()
 	_outside_button.pressed.connect(ExplorersScreen.open_for.bind(self))
 	_outside_button.visible = content.outside.enabled()
+	var quests: QuestAnnouncer = QuestAnnouncer.new()
+	add_child(quests)
+	quests.setup(self)
+	_quest_button.pressed.connect(QuestMapScreen.open_for.bind(self))
+	GameEvents.changes_received.connect(_show_quest_button)
+	GameEvents.snapshot_received.connect(_show_quest_button)
 	var returns: ReturnAnnouncer = ReturnAnnouncer.new()
 	add_child(returns)
 	returns.setup(self)
@@ -311,6 +318,15 @@ func screens() -> ScreenManager:
 ## Camera of the shelter view (for the tests).
 func camera() -> ShelterCamera:
 	return _camera
+
+
+## The quests are reached from the HUD once there is an office.
+func _show_quest_button(_changes: Dictionary) -> void:
+	var office: bool = not store.teams.is_empty()
+	for room: Dictionary in store.rooms.values():
+		var def_id: String = room.get("def", "")
+		office = office or content.room_def(def_id).get("quest_office") is Dictionary
+	_quest_button.visible = office
 
 
 ## Loads the game of `save_path` and catches up the time away; `false` if there is none or it

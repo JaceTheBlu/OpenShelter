@@ -21,7 +21,8 @@ func _on_sim_event(event: Dictionary) -> void:
 
 
 func _on_changes_received(_changes: Dictionary) -> void:
-	if _pending.is_empty():
+	# A card would cover the fight of a quest: it waits for the quest screen to close.
+	if _pending.is_empty() or _game.screens().find(QuestScreen) != null:
 		return
 	var screen: ArrivalScreen = _game.screens().find(ArrivalScreen)
 	if screen == null:

@@ -35,6 +35,11 @@ const SHOWN_EVENTS: Dictionary = {
 	"explorer_recalled": false,
 	"explorer_returned": false,
 	"explorer_fell": true,
+	"quest_started": false,
+	"quest_room_reached": false,
+	"quest_completed": false,
+	"quest_abandoned": false,
+	"quest_failed": true,
 }
 
 ## Last message shown (for the tests).
@@ -117,6 +122,15 @@ func _message(event: Dictionary) -> String:
 		"plan_learned", "plan_duplicated":
 			var recipe: String = event.get("recipe", "")
 			text = text % _game.content.display_name(_game.content.equipment.result_of(recipe))
+		"quest_started", "quest_completed", "quest_abandoned", "quest_failed":
+			var quest: String = event.get("quest", "")
+			text = text % QuestFormat.quest_name(_game.content, quest)
+		"quest_room_reached":
+			var team: Dictionary = _game.store.teams.get(event.get("team", -1), {})
+			var quest: String = team.get("quest", "")
+			text = text % QuestFormat.quest_name(_game.content, quest)
+		"door_destroyed":
+			pass
 		_:
 			text = _resident_message(event)
 	return text
