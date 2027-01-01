@@ -23,6 +23,18 @@ const DEFAULTS: Dictionary = {
 	# The welcome tutorial (docs/ROADMAP.md R.05): finished or skipped, and asked again.
 	"tutorial_done": false,
 	"tutorial_replay": false,
+	# System notifications on a mobile (T5.19), in all and per kind of forecast; whether the
+	# permission was already asked.
+	"notifications": true,
+	"notifications_asked": false,
+	"notify_production_ready": true,
+	"notify_craft_ready": true,
+	"notify_explorer_returned": true,
+	"notify_quest_arrived": true,
+	"notify_birth": true,
+	"notify_child_grown": true,
+	"notify_objective_reroll_ready": true,
+	"notify_robot_returned": true,
 }
 ## Factor of the font sizes for each value of `text_size`.
 const TEXT_SCALES: Array[float] = [1.0, 1.15, 1.3]

@@ -2,5 +2,9 @@
 godot/.godot/
 /build/
 /godot/packs/
-/godot/android/
+# Android build template of Godot (installed by the export); the plugins are sources.
+/godot/android/*
+!/godot/android/plugins/
+# Built by tools/build_android_plugin.sh.
+/godot/addons/openshelter_notifications/bin/
 __pycache__/

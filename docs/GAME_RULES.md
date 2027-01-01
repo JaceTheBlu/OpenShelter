@@ -1033,7 +1033,7 @@ Les événements d'un pas sont lus par la sous-étape `stats` (emplacement 12), 
 ### 12.9 Notifications (P-409)
 
 - Requête du core `notification_forecast(state, registry) -> Vec<Forecast { delay, kind, subject }>` : ce qui arrivera si rien ne change, trié par délai. Genres : `production_ready` (par salle en production active : `cycle − elapsed`), `craft_ready` (chantier), `explorer_returned` (retour), `quest_arrived` (trajet d'une équipe), `birth` (échéance, si la place le permet), `child_grown`, `objective_reroll_ready`, `robot_returned`. Aucun effet sur l'état.
-- Godot programme les notifications du système au passage en arrière-plan à partir de cette liste (réglages par genre dans les paramètres de l'interface, regroupement des `production_ready` en une seule notification) et les annule au retour. Sur Android, cela demande un greffon de notifications locales : nouvelle dépendance, donc ADR (`docs/DECISIONS.md`, ADR-013, `proposed`). Hors ligne, la collecte est automatique : les notifications sont indicatives.
+- Godot programme les notifications du système au passage en arrière-plan à partir de cette liste (réglages par genre dans les paramètres de l'interface, regroupement des `production_ready` en une seule notification) et les annule au retour. La notification groupée part quand la dernière salle est prête, et aucune avant 60 s (Q-241). La permission d'Android est demandée au premier retour après un passage en arrière-plan, ou à l'activation de l'option, jamais au lancement. Sur Android seulement, par le greffon du dépôt (ADR-013). Hors ligne, la collecte est automatique : les notifications sont indicatives.
 
 ### 12.10 Ordre du pas et hors ligne
 

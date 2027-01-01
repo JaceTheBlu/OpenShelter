@@ -6,7 +6,7 @@ extends PanelContainer
 ## are added a few blocks per frame, so that opening the screen stays short.
 
 ## Per section, the keys `ui.credits.<section>` (title) and `ui.credits.<section>.text`.
-const SECTIONS: Array[String] = ["game", "art", "audio", "engine", "bridge", "font"]
+const SECTIONS: Array[String] = ["game", "license", "art", "audio", "engine", "bridge", "font"]
 const NOTICES: String = "res://legal/notices.txt"
 ## Lines of a block of notices, and blocks added per frame (2 would make the worst frame
 ## 22 ms instead of 16).

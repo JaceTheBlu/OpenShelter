@@ -1,0 +1,29 @@
+plugins {
+    // The Android Gradle plugin of the Godot 4.8 build template.
+    id 'com.android.library' version '8.13.2'
+}
+
+// Everything Gradle writes stays out of the sources (and of the Godot project).
+layout.buildDirectory = file("$projectDir/../../../../build/android-plugin")
+
+android {
+    namespace = 'org.openshelter.notifications'
+    compileSdk = 36
+    buildToolsVersion = '36.1.0'
+
+    defaultConfig {
+        // Minimum SDK of the game (godot/export_presets.cfg).
+        minSdk = 28
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Godot's Android library, to compile against only: the exported game brings its own
+    // (ADR-011). Same version as .godot-version.
+    compileOnly 'org.godotengine:godot:4.8.0.stable'
+}

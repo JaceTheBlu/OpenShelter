@@ -9,7 +9,7 @@ all-features = true
 yanked = "deny"
 
 [licenses]
-# Licenses compatible with the provisional project license GPL-3.0-or-later (ADR-005).
+# Licenses compatible with the project license GPL-3.0-or-later (ADR-005).
 # Any license not listed here is refused.
 allow = [
     "Apache-2.0",

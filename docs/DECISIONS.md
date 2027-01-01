@@ -32,11 +32,11 @@ Un agent peut **proposer** un ADR (statut `proposed`). Seul un humain le passe �
 - **Pourquoi :** déterminisme sur toutes les plateformes (y compris pour un futur multijoueur), pas d'erreurs d'arrondi accumulées.
 
 ## ADR-005 — Licences
-- **Statut :** proposed (à confirmer par le porteur du projet)
+- **Statut :** accepted (décision du porteur du projet, 2027-01-01, appliquée en R.34)
 - **Contexte :** OpenTTD est sous GPL-2.0, ce qui garantit que les forks restent libres.
-- **Décision proposée :** code sous GPL-3.0-or-later ; contenu du pack de base sous CC-BY-SA 4.0 ; assets tiers acceptés en CC0, CC-BY, CC-BY-SA, OFL.
-- **Alternative :** code sous MIT ou MIT/Apache-2.0 (usage courant en Rust, autorise des forks fermés).
-- **Conséquences :** `cargo deny` vérifie que les dépendances sont compatibles avec la licence choisie. À trancher avant la première release publique.
+- **Décision :** code sous GPL-3.0-or-later (texte : `LICENSE`) ; contenu du pack de base sous CC-BY-SA 4.0 (texte : `packs/base/LICENSE`) ; assets tiers acceptés en CC0, CC-BY, CC-BY-SA, OFL.
+- **Écarté :** code sous MIT ou MIT/Apache-2.0 (usage courant en Rust, autorise des forks fermés).
+- **Conséquences :** `cargo deny` vérifie que les dépendances sont compatibles avec la licence choisie. Pas d'en-tête de licence dans les fichiers sources. Les assets générés par le projet déjà publiés en CC0 (`CREDITS.md`) le restent (Q-240). Le jeu livré montre la GPL dans l'écran Crédits ; le texte de la CC-BY-SA voyage avec le pack.
 
 ## ADR-006 — Langues du projet
 - **Statut :** accepted
@@ -86,7 +86,9 @@ Un agent peut **proposer** un ADR (statut `proposed`). Seul un humain le passe �
 | `proptest`, `insta` | dev | Tests de propriété, snapshots |
 | `criterion` | dev | Benchmarks |
 
-Addons Godot : GUT uniquement. Outils : `cargo-deny`, `cargo-llvm-cov`, `cargo-ndk` (Android), gdtoolkit.
+Addons Godot tiers : GUT uniquement (`godot/addons/openshelter_notifications/` est du code du projet, ADR-013). Outils : `cargo-deny`, `cargo-llvm-cov`, `cargo-ndk` (Android), gdtoolkit.
+
+Greffon Android (ADR-013), compilation seulement, rien d'ajouté au jeu livré : bibliothèque Android de Godot `org.godotengine:godot:4.8.0.stable` (Maven Central, `compileOnly`, à monter avec `.godot-version`), plugin Gradle Android `com.android.library` 8.13.2 (celui du modèle de build de Godot 4.8), Gradle 8.13 ou plus (essayé : 8.14.9).
 
 ## ADR-012 — Packs d'un jeu exporté (Android d'abord)
 - **Statut :** accepted (décision du porteur du projet, appliquée en T1.28)
@@ -102,10 +104,14 @@ Addons Godot : GUT uniquement. Outils : `cargo-deny`, `cargo-llvm-cov`, `cargo-n
   - Le core ne change pas (`std::fs` sur un vrai dossier).
 
 ## ADR-013 — Notifications locales sur mobile
-- **Statut :** proposed (posé par T5.00 ; à valider par un humain avant T5.19)
+- **Statut :** accepted (option 1, décision du porteur du projet, 2027-01-01, appliquée en T5.19)
 - **Contexte :** la parité demande des notifications du système quand le jeu est en arrière-plan (P-409 : production prête, explorateur rentré…). Le core fournit seulement la prévision (`notification_forecast`, `docs/GAME_RULES.md` § 12.9), sans horloge ni accès au système. Godot 4.8 n'a pas d'API de notifications locales sur Android : il faut un greffon Android (code Java ou Kotlin appelé par `Engine.get_singleton`), donc une nouvelle dépendance (`CLAUDE.md` § 2.6).
 - **Options :**
   1. écrire un petit greffon Android dans le dépôt (`godot/android/plugins/notifications/`, `AlarmManager` et `NotificationManager`, licence du projet), sans dépendance tierce ; desktop : aucune notification (le jeu tourne) ;
   2. utiliser un greffon communautaire publié (licence MIT ou compatible), figé par version, listé dans ADR-011 ;
   3. pas de notifications (P-409 hors parité).
-- **Proposition :** option 1 (pas de code tiers, surface minimale : programmer et annuler des notifications à un délai donné, demander la permission `POST_NOTIFICATIONS` d'Android 13 et plus). La partie core et pont (T5.13, T5.16) ne dépend pas de cette décision ; seule T5.19 l'attend.
+- **Décision :** option 1 (pas de code tiers, surface minimale : programmer et annuler des notifications à un délai donné, demander la permission `POST_NOTIFICATIONS` d'Android 13 et plus). La partie core et pont (T5.13, T5.16) ne dépend pas de cette décision ; seule T5.19 l'attend.
+- **Application (T5.19, R.35) :**
+  - source : `godot/android/plugins/notifications/` (projet Gradle, Java, greffon Android v2 ; `.gdignore` sur `godot/android/plugins/`), construit par `tools/build_android_plugin.sh` (appelé par `tools/build.sh android`) ;
+  - `godot/addons/openshelter_notifications/` : extension d'export écrite par le projet, activée dans `project.godot`, qui ajoute l'AAR (`bin/`, ignoré par git) à tout export Android ;
+  - alarmes inexactes (`setAndAllowWhileIdle`), donc aucune permission d'alarme exacte ; une notification peut arriver en retard ; un redémarrage de l'appareil les perd (pas de `RECEIVE_BOOT_COMPLETED`).

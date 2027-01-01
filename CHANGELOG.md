@@ -6,6 +6,15 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Android
+- L'APK s'installe dès Android 9 et sur les émulateurs x86_64 comme BlueStacks (`arm64-v8a` et `x86_64`) ; les notifications suivent la version d'Android (R.36, Q-250).
+
+### Notifications
+- Sur Android, le jeu en arrière-plan prévient (production prête, explorateur rentré, naissance…) ; réglages en tout et par genre dans les options, permission demandée après la première sortie du jeu (R.35, T5.19).
+
+### Licence
+- OpenShelter est libre à copyleft : code sous GPL-3.0-or-later, contenu du pack de base sous CC-BY-SA 4.0 ; textes dans `LICENSE` et `packs/base/LICENSE`, écran Crédits à jour (R.34).
+
 ### Parité
 - Nom de l'abri : proposé et modifiable à la nouvelle partie, montré et changé depuis le menu de pause (R.25).
 - Apparence des résidents (coiffure, couleurs, barbe) dans la partie, et salon de coiffure qui la change, avec aperçu (R.26).

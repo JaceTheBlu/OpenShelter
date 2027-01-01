@@ -45,8 +45,10 @@ Les exports ne sont pas signés.
 
 ## Licences
 
-Provisoire, à confirmer (voir `docs/DECISIONS.md`, ADR-005) :
-- code : GPL-3.0-or-later ;
-- contenu du pack de base : CC-BY-SA 4.0.
+Licences libres à copyleft (`docs/DECISIONS.md`, ADR-005) :
+- code : GPL-3.0-or-later (`LICENSE`) ;
+- contenu du pack de base : CC-BY-SA 4.0 (`packs/base/LICENSE`) ;
+- assets : leur propre licence, listée dans `CREDITS.md` ;
+- composants tiers : `THIRD_PARTY_NOTICES.md`.
 
 OpenShelter n'est ni affilié à, ni approuvé par Bethesda Softworks. Fallout Shelter est une marque de ses propriétaires.

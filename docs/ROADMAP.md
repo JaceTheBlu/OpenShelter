@@ -707,7 +707,7 @@ Objectif : toutes les mécaniques restantes de la parité. Règles : `docs/GAME_
 | T5.16 | Pont phase 5 | T5.15 | done |
 | T5.17 | Interface : animaux, robots, caisses | T5.16 | done |
 | T5.18 | Interface : objectifs, succès, visiteur, saisons, porte, choix du mode | T5.16 | done |
-| T5.19 | Notifications du système (mobile) | T5.16, ADR-013 `accepted` | todo |
+| T5.19 | Notifications du système (mobile) | T5.16, ADR-013 `accepted` | done (R.35 ; jamais essayé sur un appareil) |
 | T5.20 | Benchmarks de la phase 5 | T5.14, T5.15 | done |
 | T5.21 | Playtest et équilibrage de la phase 5 [CONCEPTION] | T5.17, T5.18, T5.20 | todo |
 | T5.22 | Audit de parité complet [CONCEPTION] | T5.21 | done (R.13, sur le code, sans attendre T5.21 ; rien n'est encore `verified` en jeu) |
@@ -841,6 +841,9 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.31 | Carte des quêtes : badge « Semaine » sans chevauchement avec les lieux et les noms ; test | R.30 | done |
 | R.32 | Très grands textes : revue de chaque écran à cartes ou listes (fr et en), textes coupés, chevauchements et boutons de moins de 48 px corrigés | R.31 | done |
 | R.33 | Avertir avant une expédition ou une quête risquée : requête du core, seuils dans les données du pack, confirmation quand le risque est élevé | R.32 | done |
+| R.34 | Licence (ADR-005, Q-001) : textes GPL-3.0-or-later et CC-BY-SA 4.0, mentions et écran Crédits | R.29 | done |
+| R.35 | Notifications locales Android (T5.19, ADR-013 option 1) : greffon du dépôt, `platform/notifications.gd`, options | R.34 | done |
+| R.36 | APK installable dès Android 9 (API 28) et sur les émulateurs x86_64 (BlueStacks) ; permission des notifications selon la version d'Android (Q-250) | R.35 | done |
 
 ---
 

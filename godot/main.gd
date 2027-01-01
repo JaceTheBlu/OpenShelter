@@ -117,6 +117,9 @@ func _ready() -> void:
 	add_child(announcer)
 	announcer.setup(self)
 	_feed.setup(self)
+	var notifications: Notifications = Notifications.new()
+	add_child(notifications)
+	notifications.setup(self)
 	tutorial = Tutorial.new()
 	# Above the screens: its step "build" frames the button of the carousel (R.15).
 	$Screens.add_child(tutorial)

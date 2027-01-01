@@ -80,12 +80,12 @@ Format :
 ---
 
 ## Q-001 — Licence du code
-- Statut : open
+- Statut : answered
 - Posée par : initialisation (2026-12-30)
 - Contexte : ADR-005 propose GPL-3.0-or-later, alternative MIT.
 - Options envisagées : A. GPL-3.0-or-later / B. GPL-2.0-or-later (comme OpenTTD) / C. MIT
-- Réponse :
-- Reporté dans :
+- Réponse : A, avec le contenu du pack de base sous CC-BY-SA 4.0 (porteur du projet, 2027-01-01).
+- Reporté dans : ADR-005, `LICENSE`, `packs/base/LICENSE`
 
 ## Q-003 — Longueur et premier caractère de la partie `thing_id` d'un identifiant
 - Statut : open
@@ -753,3 +753,29 @@ Format :
 - Contexte : un seuil unique ne convient pas à des quêtes de difficultés différentes.
 - Réponse : la quête fait foi (`recommended_level`) ; la quête sans niveau conseillé ne signale jamais `low_level`. La quête du tutoriel donne un avertissement, sans confirmation.
 - Reporté dans : `docs/GAME_RULES.md` § 11.13
+
+## Q-240 — Licence des assets générés par le projet
+
+- Statut : open
+- Posée par : R.34
+- Contexte : le contenu du pack de base passe sous CC-BY-SA 4.0 (ADR-005), mais ses images (`packs/base/assets/`), les sons et les icônes sont déjà listés en CC0 1.0 dans `CREDITS.md`.
+- Options envisagées : (1) les assets générés restent en CC0, la CC-BY-SA couvre les données et les textes du pack ; (2) passer aussi ces assets sous CC-BY-SA 4.0.
+- Réponse : provisoirement (1), rien n'est changé aux assets.
+- Reporté dans : `CREDITS.md`
+
+## Q-241 — Détails des notifications
+
+- Statut : open
+- Posée par : R.35
+- Contexte : `GAME_RULES.md` § 12.9 demande de regrouper les `production_ready`, sans dire à quel moment ni avec quel délai minimal. Android ne peut pas afficher la demande de permission au-dessus d'un jeu en pause.
+- Options envisagées : (1) la notification groupée part quand la dernière salle est prête / (2) quand la première l'est ; délai minimal de 60 s ou aucun ; permission demandée au retour du premier passage en arrière-plan ou pendant la mise en pause.
+- Réponse : provisoirement (1), 60 s au moins, permission demandée au premier retour (et à l'activation de l'option). La toute première absence n'a donc pas de notification.
+- Reporté dans : `docs/GAME_RULES.md` § 12.9
+
+## Q-250 — SDK minimum et ABI de l'APK
+
+- Statut : answered
+- Posée par : porteur du projet (2027-01-01), l'APK ne s'installait pas sur BlueStacks
+- Contexte : `minSdk` 34 (Android 14) écartait BlueStacks (Android 9 ou 11) et beaucoup de téléphones ; l'APK n'avait que `arm64-v8a`.
+- Réponse : `minSdk` 28 (Android 9) et `x86_64` en plus de `arm64-v8a`. Le greffon de notifications ne demande la permission `POST_NOTIFICATIONS` qu'à partir d'Android 13 ; avant, il suit le réglage des notifications de l'application. L'APK passe d'environ 83 à 161 Mo.
+- Reporté dans : `godot/export_presets.cfg`, `tools/build.sh`, `.github/workflows/ci.yml`, `docs/ARCHITECTURE.md` § 8
