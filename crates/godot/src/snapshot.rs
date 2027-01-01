@@ -300,7 +300,7 @@ pub fn incident_to_json(
         entry.insert("door".to_owned(), units_to_json(raid.door()));
         entry.insert(
             "door_max".to_owned(),
-            units_to_json(queries::door_max_health(registry)),
+            units_to_json(queries::door_max_health(state, registry)),
         );
         entry.insert("inside".to_owned(), Value::from(raid.is_inside()));
         entry.insert("visited".to_owned(), Value::Array(visited));

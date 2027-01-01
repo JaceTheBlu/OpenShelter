@@ -7,6 +7,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Phase 5
+- Porte du sas : amélioration permise si le sas a une porte (refusée pendant un raid), santé de la porte selon le niveau (T5.11).
 - Visiteur rare : arrivée en jeu seulement, départ à l'échéance, commande `catch_visitor`, monnaie selon la fortune, le mode et la saison, caisse possible (T5.10).
 - Modes de jeu : choix à la nouvelle partie, modificateurs (mort définitive, chances et dégâts, consommation, accélération, accélérateur, récompenses) (T5.09).
 - Succès : obtenus une fois, avec leur récompense, y compris pendant le rattrapage hors ligne (T5.08).

@@ -1,16 +1,18 @@
-//! `UpgradeRoom`: raises a room by one level (GAME_RULES § 1.4, § 1.5 and § 5.x).
+//! `UpgradeRoom`: raises a room by one level (GAME_RULES § 1.4, § 1.5, § 5.x and § 12.7).
 
 use crate::data::Registry;
 use crate::data::defs::{LEVEL_COUNT, RoomCategory};
 use crate::error::CommandError;
 use crate::events::SimEvent;
 use crate::ids::RoomId;
+use crate::model::IncidentOrigin;
 use crate::queries;
 use crate::state::GameState;
 use crate::systems::TickContext;
 
-/// Checks, in this order: the room exists, it is not the entrance, it is below the last
-/// level, the player can pay `upgrade_cost(next level) × modules`.
+/// Checks, in this order: the room exists, it is not an entrance without door, the
+/// entrance is not upgraded during a raid, it is below the last level, the player can pay
+/// `upgrade_cost(next level) × modules`.
 pub(crate) fn validate(
     state: &GameState,
     registry: &Registry,
@@ -19,11 +21,17 @@ pub(crate) fn validate(
     let Some(instance) = state.room(room) else {
         return Err(CommandError::UnknownRoom { room });
     };
-    let is_entrance = registry
+    let entrance = registry
         .room(instance.def())
-        .is_some_and(|def| def.category == RoomCategory::Entrance);
-    if is_entrance {
-        return Err(CommandError::NotUpgradable { room });
+        .filter(|def| def.category == RoomCategory::Entrance);
+    if let Some(entrance) = entrance {
+        if entrance.door.is_none() {
+            return Err(CommandError::NotUpgradable { room });
+        }
+        let mut incidents = state.incidents.values();
+        if incidents.any(|incident| incident.origin == IncidentOrigin::Raid) {
+            return Err(CommandError::IncidentInProgress { room });
+        }
     }
     if usize::from(instance.level()) >= LEVEL_COUNT {
         return Err(CommandError::MaxLevel { room });
@@ -52,7 +60,10 @@ mod tests {
     use crate::error::CommandError;
     use crate::events::SimEvent;
     use crate::ids::RoomId;
+    use crate::model::{Incident, IncidentOrigin, Raid};
+    use crate::queries::door_max_health;
     use crate::simulation::Simulation;
+    use crate::systems::incidents;
     use crate::test_support::{fixture_sim, id, units};
 
     fn build(sim: &mut Simulation, column: u8) {
@@ -116,10 +127,43 @@ mod tests {
 
     #[test]
     fn entrance_is_not_upgradable() {
-        let mut sim = fixture_sim("test_minimal");
+        // The entrance of this fixture has no door.
+        let mut sim = fixture_sim("valid_single");
         let error = sim.apply(upgrade(1)).unwrap_err();
         assert_eq!(error, CommandError::NotUpgradable { room: RoomId(1) });
         assert_eq!(error.code(), "not_upgradable");
+    }
+
+    #[test]
+    fn an_entrance_with_a_door_is_upgraded_and_its_door_is_stronger() {
+        let mut sim = fixture_sim("test_minimal");
+        let health = |sim: &Simulation| door_max_health(sim.state(), sim.registry());
+        assert_eq!(health(&sim), units(300));
+        sim.apply(upgrade(1)).unwrap(); // 1 000 − 400 = 600
+        assert_eq!(cells(&sim), units(600));
+        assert_eq!(health(&sim), units(600));
+        add_cells(&mut sim, 600);
+        sim.apply(upgrade(1)).unwrap(); // 1 200 − 1 200 = 0
+        assert_eq!(health(&sim), units(1_000));
+        assert_eq!(
+            sim.apply(upgrade(1)),
+            Err(CommandError::MaxLevel { room: RoomId(1) })
+        );
+    }
+
+    #[test]
+    fn the_door_is_not_upgraded_during_a_raid() {
+        let mut sim = fixture_sim("test_minimal");
+        let raiders = id("test:raiders");
+        let mut ctx = sim.context();
+        incidents::start(&mut ctx, RoomId(1), &raiders, IncidentOrigin::Raid);
+        let raid = sim.state().incident(RoomId(1)).and_then(Incident::raid);
+        assert_eq!(raid.map(Raid::door), Some(units(300)));
+        let refused = sim.apply(upgrade(1));
+        assert_eq!(
+            refused,
+            Err(CommandError::IncidentInProgress { room: RoomId(1) })
+        );
     }
 
     #[test]

@@ -405,11 +405,11 @@ pub fn incident_max_health(state: &GameState, registry: &Registry, room: RoomId)
     ))
 }
 
-/// Health of the door of the entrance at the start of a raid (`rules.door_health`,
-/// GAME_RULES § 6.3).
+/// Health of the door of the entrance at the start of a raid (GAME_RULES § 6.3 and
+/// § 12.7).
 #[must_use]
-pub fn door_max_health(registry: &Registry) -> Milli {
-    registry.rules().door_health
+pub fn door_max_health(state: &GameState, registry: &Registry) -> Milli {
+    raids::door_health(state, registry)
 }
 
 /// What the next collection of `room` gives, with the residents present now. `None` for
@@ -733,7 +733,7 @@ mod tests {
             incident_max_health(sim.state(), sim.registry(), RoomId(1)),
             Some(units(150))
         );
-        assert_eq!(door_max_health(sim.registry()), units(300));
+        assert_eq!(door_max_health(sim.state(), sim.registry()), units(300));
         assert_eq!(
             incident_max_health(sim.state(), sim.registry(), RoomId(2)),
             None

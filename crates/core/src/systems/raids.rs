@@ -57,11 +57,23 @@ pub(crate) fn check(ctx: &mut TickContext<'_>) {
     incidents::start(ctx, entrance, &def, IncidentOrigin::Raid);
 }
 
-/// Progress of new raiders in `room`: they attack the door (`door_health`) if `room` is the
+/// Health of the door at the start of a raid (GAME_RULES § 6.3 and § 12.7): the value of
+/// the level of the entrance if its type has a `door`, else `rules.door_health`.
+pub(crate) fn door_health(state: &GameState, registry: &Registry) -> Milli {
+    let upgraded = entrance(state, registry)
+        .and_then(|id| state.room(id))
+        .and_then(|room| {
+            let door = registry.room(room.def())?.door.as_ref()?;
+            door.get(room.level()).copied()
+        });
+    upgraded.unwrap_or(registry.rules().door_health)
+}
+
+/// Progress of new raiders in `room`: they attack the door ([`door_health`]) if `room` is the
 /// entrance, else they are already inside.
 pub(crate) fn new_raid(state: &GameState, registry: &Registry, room: RoomId) -> Raid {
     let door = if entrance(state, registry) == Some(room) {
-        registry.rules().door_health
+        door_health(state, registry)
     } else {
         Milli::ZERO
     };
