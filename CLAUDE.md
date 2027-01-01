@@ -162,6 +162,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 - **Préparation de la sortie :** R.01 à R.06 faites (marge du rattrapage, requêtes par image, format des nombres, cibles de 48 px, tutoriel, sauvegardes abîmées) ; Q-170 à Q-173 ouvertes
 - **Préparation de la sortie, suite :** R.07 à R.11 faites (ouverture des écrans d'objets, grandes tailles de texte, export bureau `tools/export_desktop.sh`, équilibrage `docs/BALANCE.md`, mentions tierces) ; seule règle de jeu changée : les salles d'énergie ne sont jamais désactivées ; Q-180 à Q-185 ouvertes
 - **Préparation de la sortie, retours de playtest :** R.14 (sexes visibles, couples du dortoir), R.15 (construction en carrousel) et R.16 (trajets des résidents par les monte-charges) faites ; Q-200 et Q-201 ouvertes
+- **Parité (priorités 1 et 2, sauf notifications) :** R.17 (vente d'objets), R.18 (quêtes du jour, `save_version` 6), R.19 (menaces variées), R.20 (résidents légendaires), R.21 (salle à deux ressources) faites ; Q-210 et Q-211 ouvertes ; restent P-115, P-116 et les notifications
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
 - **Prochaine tâche :** T3.14 — Playtest et équilibrage de la phase 3 ; T2.18 (playtest)
 - **Points d'attention :**

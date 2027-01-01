@@ -117,16 +117,11 @@ La liste a été établie à partir de la connaissance générale du jeu de réf
 
 ## Reste à faire pour la parité
 
-Bilan : 71 mécaniques, dont 58 faites, 4 partielles, 7 absentes et 2 écarts voulus. Aucun manque n'est trivial (chacun demande une règle, un champ ou du contenu) : rien n'a été codé pendant l'audit.
+Bilan : 71 mécaniques, dont 66 faites, 1 partielle, 2 absentes et 2 écarts voulus.
 
 | Priorité | Manque | Lignes | Ce qu'il faut |
 |---|---|---|---|
 | 1 | Notifications du système | P-409 | décision humaine sur ADR-013, puis T5.19 |
-| 1 | Vente d'objets | P-208 | Vendre un objet contre de la monnaie | Sell | Vente contre des piles, valeur par rareté | R.17 | fait | `crates/core/src/commands/sell_item.rs`, `godot/ui/inventory/item_sale.gd`, `godot/tests/test_inventory.gd` |
-| 1 | Volume de quêtes et renouvellement | P-305, P-310 | surtout du contenu ; une règle de rotation quotidienne |
-| 2 | Variété des menaces (porte et nuisibles) | P-019, P-026, P-027 | nouveaux types d'incident, dont un déclenché par la position |
-| 2 | Résidents légendaires nommés | P-309 | format de données, sources (quêtes, caisses), textes originaux |
-| 2 | Salle à deux ressources | P-114 | `production` à plusieurs ressources |
 | 3 | Apparence des résidents | P-115 | champ dans l'état (migration), salle ou écran |
 | 3 | Nom de l'abri | P-116 | champ dans l'état (migration), écran de nouvelle partie |
 

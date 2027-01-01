@@ -687,3 +687,21 @@ Format :
 - Réponse : provisoirement (1).
 - Reporté dans : `docs/ARCHITECTURE.md` § 7
 
+
+## Q-210 — Légendaire promis par une quête sans place libre
+
+- Statut : open
+- Posée par : R.20 (2027-01-01)
+- Contexte : une quête promet un résident légendaire et l'abri est plein au retour de l'équipe. La quête ne se refait pas forcément.
+- Options envisagées : (1) monnaie de remplacement, le légendaire reste à trouver (caisses) ; (2) le garder en attente à la porte jusqu'à ce qu'une place se libère (état et écran en plus).
+- Réponse : provisoirement (1), la règle existante des caisses.
+- Reporté dans : `docs/GAME_RULES.md` § 13.4
+
+## Q-211 — Quêtes hebdomadaires
+
+- Statut : open
+- Posée par : R.18 (2027-01-01)
+- Contexte : P-310 parle de quêtes quotidiennes et hebdomadaires ; seules les quêtes « du jour » ont été ajoutées.
+- Options envisagées : (1) quotidiennes seulement ; (2) ajouter un second rythme hebdomadaire.
+- Réponse : provisoirement (1), la ligne PARITY note l'absence d'hebdomadaires.
+- Reporté dans : `docs/PARITY.md` P-310
