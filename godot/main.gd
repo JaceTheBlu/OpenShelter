@@ -509,6 +509,8 @@ func _open_options() -> void:
 func _on_option_changed(key: String) -> void:
 	if key == "tutorial_replay" and _has_game and Options.value(key):
 		tutorial.start()
+	if key == "show_play_time":
+		_game_time_label.visible = _has_game and Options.value(key)
 	if _has_game and key in ["language", "power_saving"]:
 		_shown_seconds = -1
 		_send_snapshot()
@@ -527,8 +529,9 @@ func _back_to_title() -> void:
 
 ## The parts of the HUD that belong to a game.
 func _set_hud_visible(shown: bool) -> void:
-	for node: CanvasItem in [_resource_bar, _game_time_label, _build_menu, _buttons]:
+	for node: CanvasItem in [_resource_bar, _build_menu, _buttons]:
 		node.visible = shown
+	_game_time_label.visible = shown and Options.value("show_play_time")
 	_extras.set_shown(shown)
 
 

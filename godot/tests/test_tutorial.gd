@@ -97,6 +97,42 @@ func test_the_build_step_points_at_the_button_of_the_carousel() -> void:
 	Options.set_value("text_size", 0)
 
 
+func test_the_bubble_follows_the_game_time_option() -> void:
+	get_tree().root.content_scale_size = Vector2i(1280, 720)
+	_new_game()
+	var objectives: Button = _main.get_node("Hud/ObjectivesButton")
+	for shown: bool in [false, true]:
+		Options.set_value("show_play_time", shown)
+		_main.tutorial._process(0.0)
+		await wait_process_frames(3)
+		var bubble: Rect2 = _main.tutorial.bubble_rect()
+		assert_false(bubble.intersects(objectives.get_global_rect()), "%s %s" % [shown, bubble])
+		assert_lt(bubble.position.y - objectives.get_global_rect().end.y, 24.0, str(shown))
+
+
+func test_the_frame_of_a_room_crosses_nothing_of_the_hud() -> void:
+	get_tree().root.content_scale_size = Vector2i(1280, 720)
+	_new_game()
+	var tutorial: Tutorial = _main.tutorial
+	# A first generator under the bubble and the button, a second one in the clear.
+	assert_true(
+		_main.send_command({"type": "build_room", "def": "base:generator", "floor": 0, "column": 4})
+	)
+	_main._process(0.0)
+	tutorial.skip()
+	assert_eq(tutorial.step(), "collect")
+	for shown: bool in [false, true]:
+		Options.set_value("show_play_time", shown)
+		tutorial._process(0.0)
+		await wait_process_frames(3)
+		var frame: Rect2 = tutorial.target_rect()
+		assert_true(frame.has_area())
+		for path: String in ["Hud/GameTimeLabel", "Hud/ObjectivesButton", "Hud/ResourceBar"]:
+			var control: Control = _main.get_node(path)
+			if control.is_visible_in_tree():
+				assert_false(frame.intersects(control.get_global_rect()), "%s %s" % [shown, path])
+
+
 func test_a_step_done_early_is_not_asked_again() -> void:
 	_new_game()
 	var tutorial: Tutorial = _main.tutorial

@@ -844,6 +844,11 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.34 | Licence (ADR-005, Q-001) : textes GPL-3.0-or-later et CC-BY-SA 4.0, mentions et écran Crédits | R.29 | done |
 | R.35 | Notifications locales Android (T5.19, ADR-013 option 1) : greffon du dépôt, `platform/notifications.gd`, options | R.34 | done |
 | R.36 | APK installable dès Android 9 (API 28) et sur les émulateurs x86_64 (BlueStacks) ; permission des notifications selon la version d'Android (Q-250) | R.35 | done |
+| R.37 | Temps de jeu masqué par défaut, option « Afficher le temps de jeu » ; rien ne se décale mal sans lui ni avec lui | R.36 | done |
+| R.38 | Tutoriel, étape 5 : un résident se présente tout de suite à la porte (commande du core, une fois par partie) | R.37 | todo |
+| R.39 | Défauts connus : messages en mode construction, raison du choix d'explorateur, liste des résidents en très grand texte, panneau du bureau | R.38 | todo |
+| R.40 | Contrôle final de R.37 à R.39 : captures fr et en, tailles normale et très grande ; `CHANGELOG.md` et état de `CLAUDE.md` | R.39 | todo |
+| R.41 | Le sas débouche physiquement dehors (affichage seulement) ; départs, retours, visiteurs, arrivants et pillards passent par la sortie | R.40 | todo |
 
 ---
 

@@ -68,6 +68,25 @@ func test_language_is_applied_to_the_running_game() -> void:
 	assert_eq(label.text, "Temps de jeu : 00:00:00")
 
 
+func test_the_game_time_is_hidden_unless_asked() -> void:
+	var main: Main = _new_game(BASE_PACKS)
+	var label: Label = main.get_node("Hud/GameTimeLabel")
+	var objectives: Button = main.get_node("Hud/ObjectivesButton")
+	var shown: bool = Options.value("show_play_time")
+	assert_false(shown, "off by default")
+	assert_false(label.visible)
+	assert_eq(objectives.offset_top, ExtrasHud.OBJECTIVES_TOP)
+	Options.set_value("show_play_time", true)
+	assert_true(label.visible)
+	await wait_process_frames(3)
+	var time_rect: Rect2 = label.get_global_rect()
+	assert_false(time_rect.intersects(objectives.get_global_rect()), str(time_rect))
+	Options.set_value("show_play_time", false)
+	assert_false(label.visible)
+	var bar: Control = main.get_node("Hud/ResourceBar")
+	assert_false(bar.get_global_rect().intersects(objectives.get_global_rect()))
+
+
 func test_text_size_scales_the_theme() -> void:
 	Options.set_value("text_size", 2)
 	assert_eq(ThemeDB.get_default_theme().default_font_size, roundi(UiTheme.FONT_SIZE * 1.3))

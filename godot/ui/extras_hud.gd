@@ -5,8 +5,10 @@ extends Node
 ## of rewards to claim. It only reads the snapshots.
 
 const BUTTON_SIZE: Vector2 = Vector2(104, 56)
-## Top of the button of the objectives, under the game time.
-const OBJECTIVES_TOP: float = 126.0
+## Top of the button of the objectives, under the resources; lower when the game time is shown
+## there (R.37).
+const OBJECTIVES_TOP: float = 74.0
+const OBJECTIVES_TOP_UNDER_TIME: float = 126.0
 const SIDE: float = 8.0
 const PULSE: float = 0.25
 ## Meta of a button of the row: the width it has when there is room.
@@ -83,10 +85,19 @@ func _add_objectives(hud: Node) -> void:
 	_objectives.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_objectives.offset_right = -SIDE
 	_objectives.offset_left = -SIDE
-	_objectives.offset_top = OBJECTIVES_TOP
+	_place_objectives("show_play_time")
+	Options.changed.connect(_place_objectives)
 	_objectives.visible = false
 	_objectives.pressed.connect(open_objectives)
 	hud.add_child(_objectives)
+
+
+func _place_objectives(key: String) -> void:
+	if key != "show_play_time":
+		return
+	_objectives.offset_top = OBJECTIVES_TOP_UNDER_TIME if Options.value(key) else OBJECTIVES_TOP
+	_objectives.offset_bottom = _objectives.offset_top + BUTTON_SIZE.y
+	_objectives.reset_size()
 
 
 func _has_objectives() -> bool:

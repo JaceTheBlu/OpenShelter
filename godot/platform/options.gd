@@ -15,6 +15,8 @@ const DEFAULTS: Dictionary = {
 	"effects_volume": 0.9,
 	"language": "",
 	"text_size": 0,
+	# The indicator of the game time on the HUD (R.37): not needed to play.
+	"show_play_time": false,
 	"vibration": true,
 	"power_saving": false,
 	# No ornamental movement, and no walk from room to room (docs/ROADMAP.md R.16).

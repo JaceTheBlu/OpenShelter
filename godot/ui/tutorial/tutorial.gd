@@ -9,8 +9,9 @@ const STEPS: Array[String] = ["build", "assign", "collect", "objectives", "arriv
 const DOOR_SOURCES: Array[String] = ["radio", "wanderer", "crate"]
 const WIDTH: float = 460.0
 ## Top right, under the button of the objectives: a new shelter is on the left, and the places
-## of a first room must stay free.
-const TOP: float = 192.0
+## of a first room must stay free. Lower when the game time is shown above that button (R.37).
+const TOP: float = 140.0
+const TOP_UNDER_TIME: float = 192.0
 ## Higher and wider while the carousel of the build mode is open, with a shorter text, so that
 ## the bubble stays above the panel of the carousel, even with the largest texts.
 const BUILD_TOP: float = 80.0
@@ -146,7 +147,10 @@ func _process(delta: float) -> void:
 func _place() -> void:
 	var building: bool = step() == "build" and _game.screens().top() is BuildScreen
 	visible = _game.screens().count() == 0 or building
-	var top: float = BUILD_TOP if building else TOP
+	var under_time: bool = Options.value("show_play_time")
+	var top: float = TOP_UNDER_TIME if under_time else TOP
+	if building:
+		top = BUILD_TOP
 	var text: String = "ui.tutorial.step_build_pick" if building else "ui.tutorial.step_" + step()
 	if not is_equal_approx(_panel.offset_top, top) or _text.text != text:
 		_text.text = text
@@ -209,8 +213,11 @@ func _hud_rect(path: String) -> Rect2:
 	return control.get_global_rect() if control.is_visible_in_tree() else Rect2()
 
 
-## First room of `category` on screen.
+## First room of `category` on screen that the HUD and the bubble leave clear, so that its
+## frame crosses nothing (R.37); else the first one.
 func _room_rect(category: String) -> Rect2:
+	var first: Rect2 = Rect2()
+	var covers: Array[Rect2] = _covers()
 	var ids: Array = _game.store.rooms.keys()
 	ids.sort()
 	for id: int in ids:
@@ -219,6 +226,34 @@ func _room_rect(category: String) -> Rect2:
 		if _game.content.room_def(def_id).get("category", "") != category:
 			continue
 		var view: RoomView = _game.shelter().room_view(id)
-		if view != null:
-			return view.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, view.size)
-	return Rect2()
+		if view == null:
+			continue
+		var rect: Rect2 = view.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, view.size)
+		if _is_clear(rect.grow(FRAME_MARGIN + FRAME_WIDTH), covers):
+			return rect
+		if not first.has_area():
+			first = rect
+	return first
+
+
+## What is drawn over the shelter: the HUD, its messages and the bubble.
+func _covers() -> Array[Rect2]:
+	var covers: Array[Rect2] = [bubble_rect()]
+	for path: String in [
+		"Hud/ResourceBar", "Hud/GameTimeLabel", "Hud/ObjectivesButton", "Hud/Buttons"
+	]:
+		covers.append(_hud_rect(path))
+	for message: Node in _game.feed().get_children():
+		var control: Control = message as Control
+		if control != null and control.is_visible_in_tree():
+			covers.append(control.get_global_rect())
+	return covers
+
+
+func _is_clear(rect: Rect2, covers: Array[Rect2]) -> bool:
+	if not _game.get_viewport().get_visible_rect().encloses(rect):
+		return false
+	for cover: Rect2 in covers:
+		if cover.has_area() and cover.intersects(rect):
+			return false
+	return true

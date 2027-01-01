@@ -44,6 +44,7 @@ func _init() -> void:
 	_add_slider("effects_volume")
 	_add_language()
 	_add_text_size()
+	_add_switch("show_play_time")
 	if OS.has_feature("mobile"):
 		_add_switch("vibration")
 	_add_switch("power_saving")

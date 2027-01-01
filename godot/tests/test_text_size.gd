@@ -47,6 +47,8 @@ func before_all() -> void:
 func before_each() -> void:
 	Options.reset()
 	Options.set_value("tutorial_done", true)
+	# Hidden by default (R.37): shown here so that the HUD is checked at its fullest.
+	Options.set_value("show_play_time", true)
 
 
 func after_all() -> void:
