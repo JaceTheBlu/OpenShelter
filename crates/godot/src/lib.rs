@@ -2,13 +2,14 @@
 //!
 //! Contains no game rule: it only converts and forwards (docs/ARCHITECTURE.md § 6). The
 //! Godot types stay in [`bridge`] and [`convert`]; [`session`], [`snapshot`], [`residents`],
-//! [`tracker`], [`queries`] and [`definitions`] are plain Rust, tested without the engine.
+//! [`tracker`], [`queries`], [`definitions`] and [`outside`] are plain Rust, tested without the engine.
 
 pub mod bridge;
 pub mod convert;
 pub mod definitions;
 #[cfg(test)]
 mod equipment_tests;
+pub mod outside;
 pub mod queries;
 pub mod residents;
 pub mod session;

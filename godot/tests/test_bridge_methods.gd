@@ -303,3 +303,39 @@ func _load_equipment_save() -> void:
 	var answer: Dictionary = _bridge.load_save(FileAccess.get_file_as_string(path))
 	var ok: bool = answer.get("ok")
 	assert_true(ok)
+
+
+func test_the_outside_is_followed_through_the_snapshot_and_the_queries() -> void:
+	_bridge.get_snapshot()
+	var sent: Dictionary = _bridge.apply(
+		{"type": "start_exploration", "resident": 3, "medkits": 0, "antirads": 0}
+	)
+	var sent_ok: bool = sent.get("ok")
+	assert_true(sent_ok)
+	var changes: Dictionary = _bridge.get_changes()
+	var expeditions: Array = changes.get("expeditions")
+	assert_eq(expeditions.size(), 1)
+	var expedition: Dictionary = expeditions[0]
+	var phase: String = expedition.get("phase")
+	var resident: int = expedition.get("resident")
+	assert_eq(phase, "outbound")
+	assert_eq(resident, 3)
+	var journal: Dictionary = _bridge.query("expedition_journal", {"resident": 3}).get("value")
+	var entries: Array = journal.get("entries")
+	assert_eq(entries.size(), 1)
+	var check: Dictionary = _bridge.query("departure_check", {"resident": 3}).get("value")
+	var refusal: String = check.get("explore")
+	assert_eq(refusal, "resident_away")
+	var cost: Dictionary = _bridge.query("accelerator_cost", {"target": {"expedition": 3}})
+	var cost_ok: bool = cost.get("ok")
+	var nothing: bool = cost.get("value") == null
+	assert_true(cost_ok)
+	assert_true(nothing)
+	var definitions: Dictionary = _bridge.get_definitions()
+	for key: String in ["enemies", "locations", "quests"]:
+		var list: Array = definitions.get(key)
+		assert_false(list.is_empty(), key)
+	_bridge.apply({"type": "recall_explorer", "resident": 3})
+	var report: Dictionary = _bridge.catch_up(60000)
+	var returned: Array = report.get("explorers_returned")
+	assert_eq(returned.size(), 1)

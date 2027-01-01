@@ -460,7 +460,7 @@ Politique des versions pendant la parité (décidée par T2.00) : `save_version`
 
 État d'implémentation (T0.11, complété en T1.17) :
 - Toutes les méthodes du tableau sont exposées. `save` renvoie `""` sans partie, `load_save` garde la partie en cours en cas d'échec.
-- Organisation : `session.rs` (`Session`, Rust pur, sans type Godot, testé par `cargo test`) fait les appels au core ; `snapshot.rs`, `residents.rs`, `tracker.rs`, `queries.rs` et `definitions.rs` construisent les arbres `serde_json::Value` (Rust pur, testés par `cargo test`) ; `bridge.rs` (`SimulationBridge`) ne fait que convertir les valeurs Godot et appeler la `Session` ; `convert.rs` contient les conversions core ↔ JSON (testées en Rust) et JSON ↔ `Variant` (testées par GUT, `godot/tests/test_bridge_smoke.gd` et `test_bridge_methods.gd`, un test par méthode).
+- Organisation : `session.rs` (`Session`, Rust pur, sans type Godot, testé par `cargo test`) fait les appels au core ; `snapshot.rs`, `residents.rs`, `outside.rs` (phase 4), `tracker.rs`, `queries.rs` et `definitions.rs` construisent les arbres `serde_json::Value` (Rust pur, testés par `cargo test`) ; `bridge.rs` (`SimulationBridge`) ne fait que convertir les valeurs Godot et appeler la `Session` ; `convert.rs` contient les conversions core ↔ JSON (testées en Rust) et JSON ↔ `Variant` (testées par GUT, `godot/tests/test_bridge_smoke.gd` et `test_bridge_methods.gd`, un test par méthode).
 - Les `Dictionary` sont construits depuis un arbre `serde_json::Value`, jamais depuis du texte JSON (`docs/PERFORMANCE.md` § 5). Clés toujours des `String` ; les listes d'entités sont des `Array` triés par identifiant (pas de `Dictionary` à clés entières).
 - Chaque méthode passe par `session::guarded` (`std::panic::catch_unwind`) : un panic devient l'erreur `internal_error` et la partie en cours est abandonnée (elle peut être à moitié modifiée) ; les packs chargés sont gardés.
 - `load_packs(path)` reçoit un chemin du système de fichiers (`ProjectSettings.globalize_path()` côté Godot) ; chaque erreur est un `Dictionary` `{"file", "field", "message"}` ; les avertissements (traductions manquantes) vont dans la sortie Godot (`push_warning`). Charger des packs termine la partie en cours ; un échec ne laisse aucun contenu chargé.
@@ -490,7 +490,22 @@ Conventions des valeurs : quantités (stocks, coûts, santé, radiation, dégât
   "craft_progress": [{"room": int, "elapsed_ms": int, "cycle_ms": int}]  chaque atelier en chantier
                     (cycle_ms : 0 avant le premier pas),
   "progress": [{"room": int, "elapsed_ms": int, "cycle_ms": int}]  chaque salle "producing"
+  "expeditions": [Expédition], "removed_expeditions": [int],  (phase 4 ; identifiant : le résident)
+  "teams": [Équipe], "removed_teams": [int],               (phase 4)
+  "quests_done": [String]                                  quêtes réussies au moins une fois
 }
+Expédition = {"resident", "phase" ("outbound" | "returning" | "returned" | "fallen"),
+              "started_ms", "arrives_ms": int | null (retour), "rounds", "medkits", "antirads",
+              "loot": Butin, "journal_count", "journal_dropped"} (les entrées : requête
+              expedition_journal ; santé et radiation : le Résident, ou le Tombé)
+Équipe     = {"id", "quest", "members": [int] (ordre des places, tombés compris), "medkits",
+              "loot": Butin, "phase" ("outbound" | "dialogue" | "combat" | "walking" |
+              "returning"), "room": int | null (salle de quête), "deadline_ms": int | null,
+              "outcome": "completed" | "abandoned" | null, "combat": null | {"since_ms",
+              "target": int | null, "foes": [{"enemy", "health": float, "next_ms"}],
+              "fighters": [{"resident", "next_ms", "gauge": int (points de base),
+              "ready_ms": int | null, "armed": int | null (multiplicateur, points de base)}]}}
+Butin      = {"resources": {"<ressource>": float}, "items": [String], "plans": [String]}
 Salle      = {"id", "def", "floor", "column" (colonne de gauche), "modules", "width" (colonnes),
               "level", "state" ("idle" | "producing" | "ready"), "powered" (false : désactivée
               par une pénurie), "residents": [int], "capacity": int | null, "incident": "<type>" | null,
@@ -511,9 +526,11 @@ Résident   = {"id", "first_name", "last_name", "sex" ("female" | "male"), "leve
               "bond": {"partner": int, "until_ms": int} | null, "parents": [mère, père] | null,
               "training": {"aptitude", "value"} | null (dans une salle d'entraînement),
               "weapon": int | null, "outfit": int | null (objets équipés),
+              "away": null | "exploring" | "quest" (phase 4), "team": int | null,
               "aptitudes": {"<aptitude>": int} (valeurs effectives), "base_aptitudes": {"<aptitude>": int}}
 Tombé      = {"id", "first_name", "last_name", "sex", "level", "rarity",
-              "place": int | null (salle où il est tombé ; null : le sas), "fell_at_ms",
+              "place": int | null (salle où il est tombé ; null : le sas, ou dehors si "away"
+              n'est pas null), "away": null | "outside" | "quest", "team": int | null, "fell_at_ms",
               "revive_cost": float | null}
 Incident   = {"room", "def", "origin" ("random" | "rush" | "raid"), "health": float,
               "max_health": float (santé au départ), "started_ms", "spread": bool,
@@ -569,11 +586,22 @@ Incident   = {"room", "def", "origin" ("random" | "rush" | "raid"), "health": fl
 | `craft_status` | `room` | `{"recipe", "elapsed_ms", "cycle_ms", "ready"} \| null` (`queries::craft_status`) |
 | `equip_preview` | `resident`, `item` | `{"<aptitude>": int} \| null` : aptitudes effectives avec l'objet équipé (`queries::equip_preview` ; `null` pour un objet non équipable) |
 | `equip_candidates` | `item` | `[{"resident": int, "aptitudes": {"<aptitude>": int}}]` : `queries::equip_preview` de chaque résident, en une seule demande, dans l'ordre des identifiants (vide pour un objet non équipable ou inconnu) |
+| `available_quests` | — | `[String]` (`queries::available_quests`) |
+| `is_quest_available` | `quest` | `bool` (`queries::is_quest_available`) |
+| `quest_slots` | — | `int` : équipes en même temps (`queries::quest_slots`) |
+| `quest_record` | `quest` | `{"successes", "last_success_ms"} \| null` (`queries::quest_record`) |
+| `expedition_journal` | `resident` | `{"dropped", "entries": [{"round", "key": String \| null, "resident", "hours", "enemy"?, "item"?, "resource"?, "amount"?: float}]} \| null` (`queries::expedition_journal`, `JournalEntry::text_key` ; `enemy`, `item`, `resource` sont des clés de nom) |
+| `critical_window` | `team`, `resident` | `{"ready_ms", "cycle_ms", "perfect_ms"} \| null` (`queries::critical_window`) |
+| `accelerator_cost` | `target` (`{"expedition": id}`, `{"team": id}`, `{"craft": salle}`) | `int \| null` (`queries::accelerator_cost`) |
+| `departure_check` | `resident` | `{"explore": "<code>" \| null, "quest": "<code>" \| null}` (`queries::departure_check`) |
+| `recall_duration` | `resident` | `int` en millisecondes `\| null` : retour si rappelé maintenant (`queries::recall_duration`) |
 | `swap_preview` | `resident`, `room` | `{"evicted": int, "destination": int \| null} \| null` (`queries::swap_preview` : qui quitterait la salle pleine et où il irait, `null` : sas ; `null` si `swap_resident` serait refusée) |
 
 **Définitions** (`get_definitions()`) : `{"packs": [{"id", "dir", "version", "name_key", "description_key"}], "rules": {"currency", "food_resource", "water_resource", "power_resource", "fortune_aptitude", "base_max_health", "elevator_cost", "door_health", "max_offline_ms", "grid_columns", "grid_floors", "module_columns", "max_modules", "max_level" (des salles), "max_name_chars", "progression": {"max_level", "health_aptitude"} | null, "family": {"courtship_aptitude", "pregnancy_ms", "childhood_ms"} | null, "recruitment": {"radio_morale_cap"} | null, "healing": {"medkit_resource", "antirad_resource", "medkit_heal_bp", "antirad_remove_bp"} | null, "revive": {"cost_base", "cost_per_level"} | null}, "resources": [{"id", "pack", "name_key", "icon", "base_capacity": float | null, "shown_in_hud"}], "aptitudes": [{"id", "pack", "name_key", "short_key", "icon"}], "aptitude_bounds": {"base_min", "base_max", "bonus_max"} | null, "items": [TypeDObjet], "recipes": [Recette], "themes": [Thème], "rarities": [{"id", "pack", "name_key", "rank", "color", "aptitude_min", "aptitude_max"}], "default_rarity": "<rareté>" | null, "rooms": [TypeDeSalle], "incidents": [TypeDIncident], "languages": [String]}`. Un type de salle reprend les champs de `docs/DATA_FORMAT.md` (`category` en texte, `buildable` : `queries::is_room_buildable`, tableaux par niveau en listes de 3 valeurs, `base_cycle_ms` en millisecondes, `sprites` : liste par niveau d'une liste par largeur), un type d'incident aussi (`spread_after_ms`, `move_after_ms`). Phase 2 : un type de salle a aussi `"training": {"time_per_point_ms": [3]} | null` et `"recruitment": {"base_cycle_ms": [3], "aptitude_weight", "morale_bonus": [3]} | null`, et son `storage_bonus` a `"extra_amounts": {"<ressource>": [3]}`. Phase 3 : `rules.equipment` (`{"scrap_resource", "inventory_base_capacity", "xp_per_craft", "plan_duplicate_scrap"} | null`), un type de salle a aussi `"crafting": {"kinds", "max_rank": [3], "aptitude_weight"} | null` et `"inventory_bonus": [3] | null` ; `TypeDObjet` = `{"id", "pack", "name_key", "description_key", "kind" ("weapon" | "outfit" | "junk"), "rarity", "scrap_value", "icon", "damage": [min, max] | null, "aptitude_bonus": {} | null, "sprite": String | null}` ; `Recette` = `{"id", "pack", "kind" ("weapon" | "outfit" | "theme"), "result", "cost": {}, "ingredients": [{"item", "count"}], "base_time_ms", "requires_plan"}` ; `Thème` = `{"id", "pack", "name_key", "rarity", "rooms": {"<type de salle>": sprites par niveau et largeur}}`. Les chemins d'assets restent relatifs à leur pack (`pack` = préfixe de l'identifiant).
 
-**Rapport d'absence** (`catch_up`) : `{"duration_ms", "produced", "consumed", "deaths", "arrivals", "crafts_ready": [int]}` (ateliers dont le chantier attend la collecte).
+**Rapport d'absence** (`catch_up`) : `{"duration_ms", "produced", "consumed", "deaths", "arrivals", "crafts_ready": [int], "explorers_returned": [{"resident", "cells": float, "items": [String]}], "explorers_fallen": [int], "quests": [{"quest", "result" ("completed" | "abandoned" | "failed")}]}` (`crafts_ready` : ateliers dont le chantier attend la collecte).
+
+**Définitions de la phase 4** : `"enemies": [{"id", "pack", "name_key", "health": int, "damage": [min, max], "attack_interval_ms", "sprite"}]`, `"locations": [{"id", "pack", "name_key", "map": [x, y], "travel_ms", "icon"}]`, `"quests": [{"id", "pack", "name_key", "description_key", "location", "team_size", "recommended_level", "requires": {"population", "office_level", "quests"}, "repeat_after_ms": int | null, "rooms": [{"dialogue": null | {"text_key", "options": [{"text_key", "default", "check": null | {"aptitude", "difficulty"}}]}, "enemies": [{"enemy", "count"}], "loot": "<table>" | null}], "rewards": {"resources", "xp", "items", "plans", "loot"}}]` ; un type de salle a aussi `"max_count": int | null` et `"quest_office": {"slots": [3]} | null` ; `rules` a aussi `"outside": {"max_explorers", "max_carried"} | null`, `"quests": {"max_carried", "dialogue_timeout_ms", "crit_cycle_ms"} | null`, `"accelerator": {"resource", "per_unit_ms"} | null`.
 
 **Manques pour l'interface** : la liste établie en T1.17 (salle constructible, emplacements valides avec coût et déblocage, santé maximale d'un résident et d'un incident, production à la collecte et chance de bonus, cycle en pause, durée de cycle prévue, dossier du pack, clés de texte) est couverte depuis T1.17b (requêtes ci-dessus, `PackDef::dir`, champs ajoutés à l'instantané et aux définitions). Toute nouvelle donnée calculée dont l'UI a besoin suit le même chemin : fonction du core, puis requête ou champ du pont.
 

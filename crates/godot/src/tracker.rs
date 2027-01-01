@@ -10,11 +10,15 @@ use std::collections::BTreeMap;
 
 use openshelter_core::GameState;
 use openshelter_core::data::Registry;
-use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId};
-use openshelter_core::model::{Elevator, EquipSlot, Fallen, Incident, Resident, Room};
+use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId, TeamId};
+use openshelter_core::model::{
+    Elevator, EquipSlot, Expedition, ExpeditionPhase, Fallen, Incident, LootBag, QuestTeam,
+    Resident, Room,
+};
+use openshelter_core::units::Ms;
 use serde_json::{Map, Value};
 
-use crate::{residents, snapshot};
+use crate::{outside, residents, snapshot};
 
 /// What the display already knows of a room, except the progress of its cycle (sent
 /// apart, in `progress`, because it changes at every step).
@@ -80,6 +84,48 @@ impl RoomSeen {
     }
 }
 
+/// What the display already knows of an exploration: its journal is only counted (it only
+/// grows, and its entries are asked by a query).
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct ExpeditionSeen {
+    started: Ms,
+    phase: ExpeditionPhase,
+    rounds: u32,
+    medkits: u32,
+    antirads: u32,
+    journal: (usize, u32),
+    loot: LootBag,
+}
+
+impl ExpeditionSeen {
+    fn of(expedition: &Expedition) -> Self {
+        Self {
+            started: expedition.started(),
+            phase: expedition.phase(),
+            rounds: expedition.rounds(),
+            medkits: expedition.medkits(),
+            antirads: expedition.antirads(),
+            journal: journal_size(expedition),
+            loot: expedition.loot().clone(),
+        }
+    }
+
+    fn matches(&self, expedition: &Expedition) -> bool {
+        self.started == expedition.started()
+            && self.phase == expedition.phase()
+            && self.rounds == expedition.rounds()
+            && self.medkits == expedition.medkits()
+            && self.antirads == expedition.antirads()
+            && self.journal == journal_size(expedition)
+            && self.loot == *expedition.loot()
+    }
+}
+
+fn journal_size(expedition: &Expedition) -> (usize, u32) {
+    let journal = expedition.journal();
+    (journal.entries().len(), journal.dropped())
+}
+
 /// True if the display needs nothing new about `resident`. The advance of a training changes
 /// at every step and is not shown in the snapshot: a resident in training is compared field
 /// by field, without it.
@@ -102,6 +148,7 @@ fn same_resident(seen: &Resident, resident: &Resident, registry: &Registry) -> b
         && seen.parents() == resident.parents()
         && seen.bond() == resident.bond()
         && seen.pregnancy() == resident.pregnancy()
+        && seen.away() == resident.away()
         && seen.equipped(EquipSlot::Weapon) == resident.equipped(EquipSlot::Weapon)
         && seen.equipped(EquipSlot::Outfit) == resident.equipped(EquipSlot::Outfit)
         && registry
@@ -119,6 +166,8 @@ pub struct Tracker {
     incidents: BTreeMap<RoomId, Incident>,
     fallen: BTreeMap<ResidentId, Fallen>,
     items: BTreeMap<ItemId, (ContentId, Option<ResidentId>)>,
+    expeditions: BTreeMap<ResidentId, ExpeditionSeen>,
+    teams: BTreeMap<TeamId, QuestTeam>,
 }
 
 /// Identifiers of the entities of one kind that changed (or appeared), and of those that
@@ -136,6 +185,8 @@ struct Diffs {
     incidents: Diff<RoomId>,
     fallen: Diff<ResidentId>,
     items: Diff<ItemId>,
+    expeditions: Diff<ResidentId>,
+    teams: Diff<TeamId>,
 }
 
 impl Tracker {
@@ -155,6 +206,8 @@ impl Tracker {
             incidents,
             fallen,
             items,
+            expeditions,
+            teams,
         } = self.compare(state, registry, &owners);
         let mut out = snapshot::header(state, registry);
         let room_json = |id: &RoomId| {
@@ -189,6 +242,17 @@ impl Tracker {
                 .map(|item| snapshot::item_to_json(item, owners.get(id).copied()))
         };
         insert(&mut out, "items", &items, item_json, |id| id.0);
+        let expedition_json =
+            |id: &ResidentId| state.expedition(*id).map(outside::expedition_to_json);
+        insert(
+            &mut out,
+            "expeditions",
+            &expeditions,
+            expedition_json,
+            |id| id.0,
+        );
+        let team_json = |id: &TeamId| state.quest_team(*id).map(outside::team_to_json);
+        insert(&mut out, "teams", &teams, team_json, |id| id.0);
         let craft_progress: Vec<Value> = state
             .crafts()
             .map(|(room, craft)| snapshot::craft_progress_to_json(room, craft))
@@ -250,6 +314,18 @@ impl Tracker {
             |seen, (def, owner)| seen.0 == **def && seen.1 == *owner,
             |(def, owner)| ((*def).clone(), *owner),
         );
+        let expeditions = diff(
+            &mut self.expeditions,
+            state.expeditions().map(|e| (e.resident(), e)),
+            |seen, expedition| seen.matches(expedition),
+            |expedition| ExpeditionSeen::of(expedition),
+        );
+        let teams = diff(
+            &mut self.teams,
+            state.quest_teams().map(|team| (team.id(), team)),
+            |seen, team| seen == *team,
+            |team| (*team).clone(),
+        );
         Diffs {
             rooms,
             elevators,
@@ -257,6 +333,8 @@ impl Tracker {
             incidents,
             fallen,
             items,
+            expeditions,
+            teams,
         }
     }
 }
@@ -309,7 +387,6 @@ fn insert<K>(
 #[cfg(test)]
 mod tests {
     use openshelter_core::test_support::{fixture_sim, id};
-    use openshelter_core::units::Ms;
     use openshelter_core::{Command, Simulation};
     use serde_json::json;
 

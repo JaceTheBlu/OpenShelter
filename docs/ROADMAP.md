@@ -600,7 +600,7 @@ Objectif : les résidents explorent seuls, partent en quête en équipe et rappo
 | T4.11 | Pack `base` de la phase 4 | T4.06, T4.09 | done |
 | T4.12 | Réanimation dehors et équipes décimées | T4.05, T4.09 | done |
 | T4.13 | Migration de sauvegarde (`save_version` 3 → 4) | T4.03 à T4.12 | done |
-| T4.14 | Pont phase 4 | T4.13 | todo |
+| T4.14 | Pont phase 4 | T4.13 | done |
 | T4.15 | Interface : exploration et journal | T4.14 | todo |
 | T4.16 | Interface : carte, quêtes, combat de quête | T4.14 | todo |
 | T4.17 | Benchmarks de la phase 4 | T4.11, T4.13 | done |
@@ -661,6 +661,7 @@ Objectif : les résidents explorent seuls, partent en quête en équipe et rappo
 ### T4.14 — Pont phase 4
 - **Fichiers :** `crates/godot/src/*`, `godot/tests/test_bridge_methods.gd`, `docs/ARCHITECTURE.md` § 6.
 - **Acceptation :** commandes (la cible de `UseAccelerator` comprise) et événements convertis et testés ; instantané : expéditions (phase, échéance, soins, nombre d'entrées de journal), équipes (phase, salle, combat : santés, prochaines attaques, jauges, `crit_ready_at`), quêtes faites ; requêtes `available_quests`, `expedition_journal`, `critical_window`, `accelerator_cost` ; définitions : ennemis, lieux, quêtes, journal.
+- **Réalisé :** `crates/godot/src/outside.rs` (expéditions, équipes, butin, journal, rapport) ; `expeditions`, `teams`, `quests_done`, `away` des résidents et des tombés dans l'instantané (complet et incrémental) ; neuf requêtes (dont `departure_check` et `recall_duration`, ajoutées au core : `queries/outside.rs`) ; définitions des ennemis, lieux et quêtes. Les entrées du journal passent par la requête (l'instantané les compte seulement) ; les textes du journal sont ceux des packs, déjà donnés par `texts`.
 
 ### T4.15 — Interface : exploration et journal
 - **Fichiers :** `godot/ui/exploration/*`, `godot/tests/test_exploration_ui.gd`.

@@ -67,7 +67,17 @@ pub fn header(state: &GameState, registry: &Registry) -> Map<String, Value> {
     );
     header.insert("known_plans".to_owned(), ids_to_json(state.known_plans()));
     header.insert("themes_owned".to_owned(), ids_to_json(state.themes_owned()));
+    header.insert("quests_done".to_owned(), quests_done(state, registry));
     header
+}
+
+/// The quests done at least once, by identifier.
+fn quests_done(state: &GameState, registry: &Registry) -> Value {
+    registry
+        .quests()
+        .filter(|quest| queries::quest_record(state, &quest.id).is_some())
+        .map(|quest| Value::from(quest.id.as_str()))
+        .collect()
 }
 
 fn ids_to_json<'a>(ids: impl Iterator<Item = &'a ContentId>) -> Value {
@@ -365,6 +375,7 @@ pub fn report_to_json(report: &OfflineReport) -> Value {
     entry.insert("arrivals".to_owned(), Value::Object(arrivals));
     let crafts_ready = report.crafts_ready.iter().map(|room| Value::from(room.0));
     entry.insert("crafts_ready".to_owned(), crafts_ready.collect());
+    crate::outside::report_outside(report, &mut entry);
     Value::Object(entry)
 }
 
@@ -433,7 +444,7 @@ mod tests {
                 "population_capacity": 8,
                 "max_population_reached": 6,
                 "inventory_count": 0, "inventory_capacity": 4,
-                "known_plans": [], "themes_owned": []
+                "known_plans": [], "themes_owned": [], "quests_done": []
             })
         );
     }
@@ -583,7 +594,8 @@ mod tests {
                 "produced": {},
                 "consumed": {"test:food": 19.0, "test:water": 19.0},
                 "deaths": [],
-                "arrivals": {"wanderer": 1}, "crafts_ready": []
+                "arrivals": {"wanderer": 1}, "crafts_ready": [],
+                "explorers_returned": [], "explorers_fallen": [], "quests": []
             })
         );
     }

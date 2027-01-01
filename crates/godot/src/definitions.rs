@@ -21,10 +21,11 @@ use crate::snapshot::optional;
 
 mod equipment;
 mod life;
+mod outside;
 
 /// Every definition the interface needs: `{"packs", "rules", "resources", "aptitudes",
-/// "aptitude_bounds", "items", "recipes", "themes", "rarities", "default_rarity", "rooms",
-/// "incidents", "languages"}`.
+/// "aptitude_bounds", "items", "recipes", "themes", "enemies", "locations", "quests",
+/// "rarities", "default_rarity", "rooms", "incidents", "languages"}`.
 #[must_use]
 pub fn definitions_to_json(registry: &Registry) -> Value {
     let mut out = Map::new();
@@ -54,6 +55,9 @@ pub fn definitions_to_json(registry: &Registry) -> Value {
     out.insert("items".to_owned(), equipment::items(registry));
     out.insert("recipes".to_owned(), equipment::recipes(registry));
     out.insert("themes".to_owned(), equipment::themes(registry));
+    out.insert("enemies".to_owned(), outside::enemies(registry));
+    out.insert("locations".to_owned(), outside::locations(registry));
+    out.insert("quests".to_owned(), outside::quests(registry));
     out.insert("rarities".to_owned(), life::rarities(registry));
     out.insert(
         "default_rarity".to_owned(),
@@ -113,6 +117,7 @@ fn rules_to_json(rules: &RulesDef) -> Value {
     if let Value::Object(entry) = &mut out {
         life::extend_rules(rules, entry);
         entry.insert("equipment".to_owned(), equipment::rules(rules));
+        outside::extend_rules(rules, entry);
     }
     out
 }
@@ -190,6 +195,8 @@ fn room_to_json(registry: &Registry, room: &RoomDef) -> Value {
         ("random_incidents", weighted(&room.random_incidents)),
         ("rush_incidents", weighted(&room.rush_incidents)),
         ("sprites", sprites),
+        ("max_count", optional(room.max_count)),
+        ("quest_office", outside::office(room)),
     ])
 }
 
@@ -343,7 +350,11 @@ mod tests {
                 "healing": {"medkit_resource": "test:medkit",
                             "antirad_resource": "test:antirad", "medkit_heal_bp": 4000,
                             "antirad_remove_bp": 3500},
-                "revive": {"cost_base": 150.0, "cost_per_level": 30.0}
+                "revive": {"cost_base": 150.0, "cost_per_level": 30.0},
+                "outside": {"max_explorers": 20, "max_carried": 15},
+                "quests": {"max_carried": 15, "dialogue_timeout_ms": 30_000,
+                           "crit_cycle_ms": 1200},
+                "accelerator": {"resource": "test:accelerator", "per_unit_ms": 1_800_000}
             })
         );
     }

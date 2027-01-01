@@ -5,8 +5,7 @@
 
 use openshelter_core::GameState;
 use openshelter_core::data::Registry;
-use openshelter_core::model::FallenPlace;
-use openshelter_core::model::{EquipSlot, Fallen, Resident, Stage};
+use openshelter_core::model::{Away, EquipSlot, Fallen, FallenPlace, Resident, Stage};
 use openshelter_core::queries;
 use serde_json::{Map, Value};
 
@@ -15,8 +14,8 @@ use crate::snapshot::{optional, optional_units};
 
 /// A resident: `{"id", "first_name", "last_name", "sex", "level", "xp", "xp_current",
 /// "xp_next", "rarity", "morale", "health", "radiation", "max_health", "full_health", "room",
-/// "stage", "grows_at_ms", "pregnancy", "bond", "parents", "training", "aptitudes",
-/// "base_aptitudes"}`; `aptitudes` holds the effective values
+/// "stage", "grows_at_ms", "pregnancy", "bond", "parents", "away", "team", "training",
+/// "aptitudes", "base_aptitudes"}`; `aptitudes` holds the effective values
 /// (`queries::effective_aptitude`), `base_aptitudes` the base values. `max_health` is the
 /// effective maximum (without the radiation), `full_health` the maximum before it.
 #[must_use]
@@ -24,6 +23,13 @@ pub fn resident_to_json(state: &GameState, registry: &Registry, resident: &Resid
     let mut entry = identity_to_json(registry, resident);
     aptitudes_to_json(state, registry, resident, &mut entry);
     life_to_json(resident, &mut entry);
+    let (away, team) = match resident.away() {
+        None => (None, None),
+        Some(Away::Exploring) => (Some("exploring"), None),
+        Some(Away::Quest { team }) => (Some("quest"), Some(team.0)),
+    };
+    entry.insert("away".to_owned(), optional(away));
+    entry.insert("team".to_owned(), optional(team));
     let progress = queries::xp_progress(state, registry, resident.id());
     entry.insert(
         "xp_current".to_owned(),
@@ -69,7 +75,8 @@ pub fn resident_to_json(state: &GameState, registry: &Registry, resident: &Resid
 }
 
 /// A fallen resident: `{"id", "first_name", "last_name", "sex", "level", "rarity", "place",
-/// "fell_at_ms", "revive_cost"}`; `place` is the room it fell in (`null`: the entrance).
+/// "away", "team", "fell_at_ms", "revive_cost"}`; `place` is the room it fell in (`null`: the
+/// entrance, or outside when `away` is `"outside"` or `"quest"`).
 #[must_use]
 pub fn fallen_to_json(state: &GameState, registry: &Registry, fallen: &Fallen) -> Value {
     let resident = fallen.resident();
@@ -83,6 +90,13 @@ pub fn fallen_to_json(state: &GameState, registry: &Registry, fallen: &Fallen) -
                 .map(|room| room.0),
         ),
     );
+    let (away, team) = match fallen.place() {
+        None | Some(FallenPlace::Room(_)) => (None, None),
+        Some(FallenPlace::Outside) => (Some("outside"), None),
+        Some(FallenPlace::Quest { team }) => (Some("quest"), Some(team.0)),
+    };
+    entry.insert("away".to_owned(), optional(away));
+    entry.insert("team".to_owned(), optional(team));
     entry.insert(
         "fell_at_ms".to_owned(),
         Value::from(ms_to_godot(fallen.fell_at())),

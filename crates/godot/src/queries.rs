@@ -19,9 +19,10 @@ use crate::session::BridgeError;
 use crate::snapshot::{item_to_json, optional, optional_units};
 
 mod life;
+mod outside;
 
 /// Names of the queries, in the order of docs/ARCHITECTURE.md § 6.
-pub const QUERY_NAMES: [&str; 39] = [
+pub const QUERY_NAMES: [&str; 48] = [
     "build_cost",
     "is_room_unlocked",
     "elevator_cost",
@@ -61,6 +62,15 @@ pub const QUERY_NAMES: [&str; 39] = [
     "craft_status",
     "equip_preview",
     "equip_candidates",
+    "available_quests",
+    "is_quest_available",
+    "quest_slots",
+    "quest_record",
+    "expedition_journal",
+    "critical_window",
+    "accelerator_cost",
+    "departure_check",
+    "recall_duration",
 ];
 
 /// Runs the query `name` with `args` (a JSON object). `state` is `None` when no game is
@@ -210,6 +220,9 @@ fn game_query(
             let item = ItemId(int_arg(args, "item")?);
             Ok(equip_candidates(state, registry, item))
         }
+        "available_quests" | "is_quest_available" | "quest_slots" | "quest_record"
+        | "expedition_journal" | "critical_window" | "accelerator_cost" | "departure_check"
+        | "recall_duration" => outside::run(name, args, registry, state),
         _ => room_query(name, args, registry, state),
     }
 }
@@ -754,7 +767,12 @@ mod tests {
                 | "elevator_placements"
                 | "elevator_build_options"
                 | "inventory"
-                | "inventory_capacity" => json!({}),
+                | "inventory_capacity"
+                | "available_quests"
+                | "quest_slots" => json!({}),
+                "is_quest_available" | "quest_record" => json!({"quest": "test:first"}),
+                "critical_window" => json!({"team": 1, "resident": 3}),
+                "accelerator_cost" => json!({"target": {"expedition": 3}}),
                 "equip_preview" => json!({"resident": 3, "item": 1}),
                 "equip_candidates" => json!({"item": 1}),
                 "build_cost" | "is_room_unlocked" | "is_room_buildable" | "room_build_options" => {
@@ -771,7 +789,10 @@ mod tests {
                 | "revive_cost"
                 | "xp_progress"
                 | "resident_rarity"
-                | "training_status" => json!({"resident": 3}),
+                | "training_status"
+                | "expedition_journal"
+                | "departure_check"
+                | "recall_duration" => json!({"resident": 3}),
                 "cycle_preview" | "aptitude_fit" | "swap_preview" => {
                     json!({"room": 9, "resident": 3})
                 }

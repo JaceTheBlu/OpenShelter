@@ -29,7 +29,7 @@ mod quest_choose;
 pub(crate) mod quest_critical;
 mod quest_target;
 mod quest_use_medkit;
-mod recall_explorer;
+pub(crate) mod recall_explorer;
 mod rename_resident;
 pub(crate) mod revive_resident;
 mod rush;

@@ -17,6 +17,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Rattrapage de 24 h environ trois fois plus rapide, mêmes résultats (T2.17b).
 
 ### Ajouté
+- Pont de la phase 4 : explorateurs, équipes de quête, journal, requêtes et définitions de l'extérieur (T4.14).
 - Benchmarks de l'extérieur : abri de référence avec explorateurs et équipes, `offline_outside` ; journal et tirages du butin allégés (T4.17).
 - Sauvegarde version 4 et migration depuis la version 3 (T4.13).
 - Réanimation dehors : retour d'un explorateur, membre qui rejoint son équipe ou rentre seul après une équipe décimée (T4.12).
