@@ -9,6 +9,7 @@ use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
 use std::sync::Arc;
 
+use openshelter_core::NewGameOptions;
 use openshelter_core::Simulation;
 use openshelter_core::data::{self, Registry};
 use openshelter_core::error::{CommandError, DataError, DataWarning, SaveError};
@@ -130,8 +131,10 @@ impl Session {
     pub fn new_game(&mut self, seed: u64) -> Result<(), BridgeError> {
         let registry = self.registry.clone().ok_or(BridgeError::NoPacks)?;
         let simulation =
-            Simulation::new_game(registry, seed).map_err(|error| BridgeError::Internal {
-                message: error.to_string(),
+            Simulation::new_game(registry, seed, NewGameOptions::default()).map_err(|error| {
+                BridgeError::Internal {
+                    message: error.to_string(),
+                }
             })?;
         self.start(simulation);
         Ok(())

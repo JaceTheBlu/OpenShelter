@@ -10,8 +10,9 @@ use std::sync::Arc;
 use crate::commands::{self, Command};
 use crate::constants::{OFFLINE_STEP, TICK};
 use crate::data::Registry;
-use crate::error::{CommandError, DataError, SaveError};
+use crate::error::{CommandError, DataError, DataErrorKind, SaveError};
 use crate::events::SimEvent;
+use crate::ids::ContentId;
 use crate::offline::{OfflineReport, ReportBuilder};
 use crate::rng::SimRng;
 use crate::save::{PackRef, SAVE_VERSION, SaveFile};
@@ -19,6 +20,35 @@ use crate::state::GameState;
 use crate::systems::steady::Steady;
 use crate::systems::{self, TickContext};
 use crate::units::Ms;
+
+/// What is chosen when a game starts.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NewGameOptions {
+    /// The mode (GAME_RULES § 12.5); `None`: the default mode.
+    pub mode: Option<ContentId>,
+}
+
+/// `mode` if the content defines it.
+fn known_mode(
+    registry: &Registry,
+    mode: Option<ContentId>,
+) -> Result<Option<ContentId>, DataError> {
+    let Some(id) = mode else {
+        return Ok(None);
+    };
+    let modes = registry.modes();
+    if modes.is_some_and(|modes| modes.modes.iter().any(|known| known.id == id)) {
+        return Ok(Some(id));
+    }
+    Err(DataError {
+        file: crate::data::PACKS_DIR.to_owned(),
+        field: crate::data::WHOLE_FILE.to_owned(),
+        kind: DataErrorKind::UnknownReference {
+            kind: "mode",
+            id: id.to_string(),
+        },
+    })
+}
 
 /// A running game.
 #[derive(Debug, Clone)]
@@ -33,13 +63,19 @@ pub struct Simulation {
 
 impl Simulation {
     /// Starts a new game with the content of `registry` and the random seed `seed`: the
-    /// entrance, the first elevator and `rules.starting_population` residents.
+    /// entrance, the first elevator and `rules.starting_population` residents, in the mode of
+    /// `options`.
     ///
     /// # Errors
-    /// Returns a [`DataError`] if the content cannot start a game (no entrance room type).
+    /// Returns a [`DataError`] if the content cannot start a game (no entrance room type) or does not define the mode.
     /// Loaded packs are already checked, so this does not happen with them.
-    pub fn new_game(registry: Arc<Registry>, seed: u64) -> Result<Self, DataError> {
+    pub fn new_game(
+        registry: Arc<Registry>,
+        seed: u64,
+        options: NewGameOptions,
+    ) -> Result<Self, DataError> {
         let mut state = GameState::new(&registry)?;
+        state.mode = known_mode(&registry, options.mode)?;
         let mut rng = SimRng::from_seed(seed);
         systems::resident_factory::populate(&mut state, &registry, &mut rng);
         // The rooms unlocked by the starting population are not announced (GAME_RULES § 7).

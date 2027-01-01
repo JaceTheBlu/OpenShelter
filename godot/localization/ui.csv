@@ -445,3 +445,4 @@ error.no_crate,The shelter has no such crate.,L'abri n'a pas cette caisse.
 error.unknown_slot,This objective slot does not exist.,Cet emplacement d'objectif n'existe pas.
 error.objective_not_complete,This objective is not reached yet.,Cet objectif n'est pas encore atteint.
 error.reroll_not_ready,A new objective is not available yet.,Un nouvel objectif n'est pas encore disponible.
+error.revive_disabled,This game mode does not allow revivals.,Ce mode de jeu ne permet pas de réanimer.

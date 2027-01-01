@@ -7,7 +7,7 @@ use crate::error::CommandError;
 use crate::events::SimEvent;
 use crate::model::{CrateSource, ItemSource, LootBag, ObjectiveSlot};
 use crate::state::GameState;
-use crate::systems::{TickContext, crates, loot, objectives};
+use crate::systems::{TickContext, crates, loot, modes, objectives};
 use crate::units::Milli;
 
 /// The slot `index` of the rules, if there is one.
@@ -59,7 +59,7 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, slot: u32) {
 /// capacity), its crates, then its loot table.
 pub(crate) fn give(ctx: &mut TickContext<'_>, reward: &RewardDef, source: CrateSource) {
     let registry = ctx.registry;
-    let multiplier = registry.modifiers(None).reward;
+    let multiplier = modes::of(ctx.state, registry).reward;
     for (resource, &amount) in &reward.resources {
         let _stored: Milli = ctx.state.store(resource, amount.scale_bp(multiplier));
     }

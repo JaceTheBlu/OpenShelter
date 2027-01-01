@@ -9,6 +9,7 @@ use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::{Cell, Item};
 use crate::model::{Expedition, Journal};
 use crate::state::GameState;
+use crate::systems::modes;
 use crate::units::{Bp, Milli, Ms};
 
 mod display;
@@ -142,7 +143,11 @@ pub fn rush_fail_chance(state: &GameState, registry: &Registry, room: RoomId) ->
     let (fortune, present) = fortune_of(state, registry, room);
     Some(fail_chance(
         rules.rush_base_fail,
-        rules.rush_heat_fail.as_bp().saturating_mul(heat),
+        rules
+            .rush_heat_fail
+            .as_bp()
+            .saturating_mul(heat)
+            .saturating_add(modes::of(state, registry).rush_fail_bonus.as_bp()),
         fortune.saturating_mul(u64::from(rules.rush_fortune_reduction.as_bp())),
         present,
     ))

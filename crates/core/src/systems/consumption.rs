@@ -10,6 +10,7 @@ use crate::events::SimEvent;
 use crate::ids::{ContentId, RoomId};
 use crate::model::{Room, RoomState};
 use crate::state::GameState;
+use crate::systems::modes;
 use crate::systems::production;
 use crate::systems::{HOUR, TickContext, share_of_hour};
 use crate::units::{Bp, Milli};
@@ -29,8 +30,9 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
         .population()
         .saturating_sub(ctx.state.away_count());
     let population = i64::from(present);
-    let food = rules.food_per_resident_per_hour * population;
-    let water = rules.water_per_resident_per_hour * population;
+    let more = modes::of(ctx.state, registry).consumption;
+    let food = (rules.food_per_resident_per_hour * population).scale_bp(more);
+    let water = (rules.water_per_resident_per_hour * population).scale_bp(more);
     let power = match ctx.steady.as_deref() {
         // Offline the need of each room is kept.
         Some(steady) => ctx

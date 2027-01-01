@@ -3,6 +3,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use openshelter_core::NewGameOptions;
 use openshelter_core::data::defs::{CraftKind, ItemData, RoomCategory, RoomDef};
 use openshelter_core::data::{Registry, load_packs};
 use openshelter_core::save;
@@ -194,7 +195,7 @@ fn the_rooms_of_phase_two() {
 
 /// Save of a new game whose highest population reached is `population`.
 fn game_with_population(population: u32) -> Simulation {
-    let sim = Simulation::new_game(registry(), 1).unwrap();
+    let sim = Simulation::new_game(registry(), 1, NewGameOptions::default()).unwrap();
     let text = save::to_json(&sim.to_save()).unwrap();
     let mut value: serde_json::Value = serde_json::from_str(&text).unwrap();
     value["state"]["max_population_reached"] = population.into();

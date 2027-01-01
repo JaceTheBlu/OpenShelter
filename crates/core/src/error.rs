@@ -1128,6 +1128,9 @@ pub enum CommandError {
         /// Game time from which it can.
         ready_at: crate::units::Ms,
     },
+    /// The mode of the game forbids revivals (GAME_RULES § 12.5).
+    #[error("the mode of the game forbids revivals")]
+    ReviveDisabled,
     /// Only a broken robot is repaired.
     #[error("robot {robot:?} is not broken")]
     NotBroken {
@@ -1193,6 +1196,7 @@ impl CommandError {
             Self::UnknownEnemy { .. } => "unknown_enemy",
             Self::CriticalNotReady { .. } => "critical_not_ready",
             Self::UnknownTarget => "unknown_target",
+            Self::ReviveDisabled => "revive_disabled",
             Self::AcceleratorDisabled => "accelerator_disabled",
             Self::NothingToAccelerate => "nothing_to_accelerate",
             Self::NotExploring { .. } | Self::RobotNotExploring { .. } => "not_exploring",

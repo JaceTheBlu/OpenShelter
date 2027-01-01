@@ -7,6 +7,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use crate::NewGameOptions;
 use crate::data::{Registry, load_packs};
 use crate::ids::ContentId;
 use crate::simulation::Simulation;
@@ -41,7 +42,12 @@ pub fn fixture_registry(name: &str) -> Arc<Registry> {
 /// Panics if the fixture is invalid.
 #[must_use]
 pub fn fixture_sim(name: &str) -> Simulation {
-    Simulation::new_game(fixture_registry(name), FIXTURE_SEED).expect("new game")
+    Simulation::new_game(
+        fixture_registry(name),
+        FIXTURE_SEED,
+        NewGameOptions::default(),
+    )
+    .expect("new game")
 }
 
 /// Whole units as a quantity (`units(3)` is 3 000 milli-units).

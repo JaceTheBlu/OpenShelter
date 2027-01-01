@@ -8,7 +8,7 @@ use crate::events::SimEvent;
 use crate::ids::{ResidentId, RoomId, TeamId};
 use crate::model::{ExpeditionPhase, QuestPhase};
 use crate::state::GameState;
-use crate::systems::{TickContext, crafting, production};
+use crate::systems::{TickContext, crafting, modes, production};
 use crate::units::{Milli, Ms};
 
 /// What an accelerator is used on (`{"expedition": 3}`, `{"team": 9}`, `{"craft": 7}`).
@@ -89,6 +89,9 @@ pub(crate) fn validate(
     registry: &Registry,
     target: AcceleratorTarget,
 ) -> Result<(), CommandError> {
+    if !modes::of(state, registry).accelerator_allowed {
+        return Err(CommandError::AcceleratorDisabled);
+    }
     let cost = cost(state, registry, target)?;
     let Some(rules) = &registry.rules().accelerator else {
         return Err(CommandError::AcceleratorDisabled);

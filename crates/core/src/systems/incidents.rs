@@ -9,6 +9,7 @@ use crate::events::SimEvent;
 use crate::ids::{ContentId, RoomId};
 use crate::model::{Incident, IncidentOrigin, Occupant};
 use crate::state::GameState;
+use crate::systems::modes;
 use crate::systems::{TickContext, raids};
 use crate::units::Milli;
 
@@ -96,7 +97,9 @@ fn random_check(ctx: &mut TickContext<'_>) {
         .incidents
         .values()
         .any(|incident| incident.origin == IncidentOrigin::Random);
-    if random_active || !ctx.rng.roll_bp(rules.incident_chance) {
+    let multiplier = modes::of(ctx.state, registry).incident_chance;
+    let chance = modes::chance(rules.incident_chance, multiplier);
+    if random_active || !ctx.rng.roll_bp(chance) {
         return;
     }
     let candidates = candidates(ctx.state, registry);

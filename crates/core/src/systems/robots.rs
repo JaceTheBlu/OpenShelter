@@ -6,6 +6,7 @@ use crate::events::SimEvent;
 use crate::ids::{ContentId, RobotId, RoomId};
 use crate::model::{Robot, RobotPhase, RobotPlace, RoomState};
 use crate::state::GameState;
+use crate::systems::modes;
 use crate::systems::{TickContext, exploration, periods_crossed, progression};
 use crate::units::{Bp, Milli, Ms};
 
@@ -110,6 +111,7 @@ fn fight_one(ctx: &mut TickContext<'_>, id: RobotId) {
     let Some(room) = burning_room(ctx.state, floor) else {
         return;
     };
+    let more = modes::of(ctx.state, registry).incident_damage;
     let Some(incident) = ctx.state.incidents.get_mut(&room) else {
         return;
     };
@@ -125,8 +127,9 @@ fn fight_one(ctx: &mut TickContext<'_>, id: RobotId) {
             .push(SimEvent::IncidentResolved { room, incident });
         return;
     }
+    let damage = def.damage_per_second.scale_bp(more);
     if let Some(robot) = ctx.state.robots.get_mut(&id) {
-        robot.health = (robot.health - def.damage_per_second).max(Milli::ZERO);
+        robot.health = (robot.health - damage).max(Milli::ZERO);
         if robot.health == Milli::ZERO {
             robot.place = RobotPlace::Broken;
             ctx.events.push(SimEvent::RobotBroken { robot: id });

@@ -30,6 +30,7 @@ pub(crate) mod incidents;
 pub(crate) mod inventory;
 pub(crate) mod journal;
 pub(crate) mod loot;
+pub(crate) mod modes;
 pub(crate) mod morale;
 pub(crate) mod objectives;
 pub(crate) mod pets;

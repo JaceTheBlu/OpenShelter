@@ -12,6 +12,7 @@ use crate::model::{IncidentOrigin, Raid};
 use crate::state::GameState;
 use crate::systems::TickContext;
 use crate::systems::incidents;
+use crate::systems::modes;
 use crate::units::Milli;
 
 /// Raid check (GAME_RULES § 6.1): at each multiple of `raid_check_interval` after the grace
@@ -38,7 +39,11 @@ pub(crate) fn check(ctx: &mut TickContext<'_>) {
     if raid_active || population < rules.raid_min_population || ctx.state.has_incident(entrance) {
         return;
     }
-    if !ctx.rng.roll_bp(rules.raid_chance) {
+    let multiplier = modes::of(ctx.state, ctx.registry).raid_chance;
+    if !ctx
+        .rng
+        .roll_bp(modes::chance(rules.raid_chance, multiplier))
+    {
         return;
     }
     let invaders: Vec<&IncidentDef> = registry

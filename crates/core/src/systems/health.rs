@@ -10,6 +10,7 @@ use crate::data::defs::PetBonus;
 use crate::events::SimEvent;
 use crate::ids::ResidentId;
 use crate::model::Resident;
+use crate::systems::modes;
 use crate::systems::pets;
 use crate::systems::{TickContext, share_of_hour};
 use crate::units::{Milli, Ms};
@@ -101,7 +102,7 @@ pub(crate) fn remove_dead(ctx: &mut TickContext<'_>) {
         .filter(|resident| resident.health <= Milli::ZERO)
         .map(Resident::id)
         .collect();
-    let revivable = ctx.registry.rules().revive.is_some();
+    let revivable = modes::revivable(ctx.state, ctx.registry);
     for resident in dead {
         if revivable {
             ctx.state.fall(resident);

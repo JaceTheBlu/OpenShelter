@@ -366,6 +366,13 @@ impl Registry {
     }
 
     #[cfg(test)]
+    pub(crate) fn modifiers_mut(&mut self, id: &ContentId) -> &mut Modifiers {
+        let modes = self.modes.as_mut().expect("modes");
+        let mode = modes.modes.iter_mut().find(|mode| &mode.id == id);
+        &mut mode.expect("mode").modifiers
+    }
+
+    #[cfg(test)]
     pub(crate) fn crate_mut(&mut self, id: &ContentId) -> Option<&mut CrateDef> {
         self.crates.get_mut(id)
     }

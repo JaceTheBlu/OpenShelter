@@ -29,6 +29,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use openshelter_core::NewGameOptions;
 use openshelter_core::constants::TICK;
 use openshelter_core::data::{Registry, load_packs};
 use openshelter_core::ids::{ItemId, ResidentId, RoomId};
@@ -462,7 +463,8 @@ fn start_quests(sim: &mut Simulation) {
 /// Builds the reference shelter on the populous copy of `base`.
 fn generate() -> Simulation {
     let registry = populous_base();
-    let mut sim = Simulation::new_game(Arc::clone(&registry), SEED).unwrap();
+    let mut sim =
+        Simulation::new_game(Arc::clone(&registry), SEED, NewGameOptions::default()).unwrap();
     // Enough currency for every room and upgrade; brought back to 5 000 at the end.
     set_cells(&mut sim, units(1_000_000));
     build_shelter(&mut sim);

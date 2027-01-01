@@ -5,6 +5,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use anyhow::{Result, anyhow};
+use openshelter_core::NewGameOptions;
 use openshelter_core::data::load_packs;
 use openshelter_core::model::Resident;
 use openshelter_core::units::{Milli, Ms};
@@ -57,7 +58,7 @@ pub(crate) fn run(packs: &Path, hours: u64, seed: u64, explorers: u32) -> Result
         .iter()
         .map(|p| p.id.clone())
         .collect();
-    let mut sim = Simulation::new_game(Arc::new(loaded.registry), seed)
+    let mut sim = Simulation::new_game(Arc::new(loaded.registry), seed, NewGameOptions::default())
         .map_err(|error| anyhow!("cannot start a game: {error}"))?;
     send_explorers(&mut sim, explorers)?;
     let duration = Ms::from_seconds(hours.saturating_mul(SECONDS_PER_HOUR));
@@ -104,7 +105,8 @@ mod tests {
     fn the_first_residents_are_sent_exploring() {
         let packs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packs");
         let registry = load_packs(&packs).unwrap().registry;
-        let mut sim = Simulation::new_game(Arc::new(registry), 0).unwrap();
+        let mut sim =
+            Simulation::new_game(Arc::new(registry), 0, NewGameOptions::default()).unwrap();
         assert!(send_explorers(&mut sim.clone(), 99).is_err());
         send_explorers(&mut sim, 2).unwrap();
         assert_eq!(sim.state().expeditions().count(), 2);

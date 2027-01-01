@@ -17,6 +17,7 @@ use crate::model::{
     QuestOutcome, QuestPhase, QuestRecord,
 };
 use crate::state::GameState;
+use crate::systems::modes;
 use crate::systems::{TickContext, loot, progression, quest_combat};
 use crate::systems::{crates, pets};
 use crate::units::{Bp, Milli, Ms};
@@ -343,7 +344,7 @@ pub(crate) fn hurt(ctx: &mut TickContext<'_>, team: TeamId, member: ResidentId, 
     if person.health > Milli::ZERO {
         return;
     }
-    if ctx.registry.rules().revive.is_some() {
+    if modes::revivable(ctx.state, ctx.registry) {
         ctx.state.fall_at(member, Some(FallenPlace::Quest { team }));
     } else {
         ctx.state.remove_resident(member);

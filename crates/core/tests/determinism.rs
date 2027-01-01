@@ -2,6 +2,7 @@
 //!
 //! Enriched at each phase with the new commands and systems (docs/QUALITY.md § 2).
 
+use openshelter_core::NewGameOptions;
 use openshelter_core::ids::{ItemId, ResidentId, RoomId};
 use openshelter_core::model::EquipSlot;
 use openshelter_core::test_support::{fixture_registry, id, units};
@@ -120,7 +121,8 @@ fn run(seed: u64, commands: &[TimedCommand], frame: Ms) -> Simulation {
 
 /// [`run`] on the fixture `name`.
 fn run_on(name: &str, seed: u64, commands: &[TimedCommand], frame: Ms) -> Simulation {
-    let mut sim = Simulation::new_game(fixture_registry(name), seed).unwrap();
+    let mut sim =
+        Simulation::new_game(fixture_registry(name), seed, NewGameOptions::default()).unwrap();
     let mut pending = commands.iter().peekable();
     while sim.state().time() < ONE_HOUR {
         while let Some((_, command)) = pending.next_if(|(at, _)| *at <= sim.state().time()) {

@@ -94,6 +94,9 @@ pub struct GameState {
     /// Achievements obtained.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub(crate) achievements: BTreeSet<ContentId>,
+    /// Mode of the game (§ 12.5); `None`: the default mode. Never changes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) mode: Option<ContentId>,
     /// Seasons of the current date (§ 12.8).
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub(crate) active_seasons: BTreeSet<ContentId>,
@@ -151,6 +154,7 @@ impl GameState {
             objectives: Vec::new(),
             objective_reroll_ready_at: Ms::ZERO,
             achievements: BTreeSet::new(),
+            mode: None,
             active_seasons: BTreeSet::new(),
             cache: Cache::default(),
         };
@@ -444,6 +448,12 @@ impl GameState {
     #[must_use]
     pub const fn achievements(&self) -> &BTreeSet<ContentId> {
         &self.achievements
+    }
+
+    /// Mode chosen at the start of the game; `None`: the default mode.
+    #[must_use]
+    pub const fn mode(&self) -> Option<&ContentId> {
+        self.mode.as_ref()
     }
 
     /// Every team on a quest, by identifier.

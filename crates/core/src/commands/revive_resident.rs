@@ -8,16 +8,19 @@ use crate::ids::ResidentId;
 use crate::model::{Fallen, FallenPlace};
 use crate::queries;
 use crate::state::GameState;
-use crate::systems::{TickContext, exploration, quests};
+use crate::systems::{TickContext, exploration, modes, quests};
 use crate::units::{Milli, Ms};
 
-/// Checks, in this order: the resident is fallen, there is a free place
+/// Checks, in this order: the mode allows it (`revive_disabled`), the resident is fallen, there is a free place
 /// (`population_full`), the player has the price (`not_enough_currency`).
 pub(crate) fn validate(
     state: &GameState,
     registry: &Registry,
     resident: ResidentId,
 ) -> Result<(), CommandError> {
+    if !modes::of(state, registry).revive_allowed {
+        return Err(CommandError::ReviveDisabled);
+    }
     // Without `rules.revive` nobody falls.
     let (Some(fallen), Some(revive)) = (state.fallen_resident(resident), &registry.rules().revive)
     else {

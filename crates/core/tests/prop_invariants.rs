@@ -3,6 +3,7 @@
 //! commands.
 
 use openshelter_core::AcceleratorTarget;
+use openshelter_core::NewGameOptions;
 use openshelter_core::constants::TICK;
 use openshelter_core::ids::{ItemId, ResidentId, RobotId, RoomId, TeamId};
 use openshelter_core::model::EquipSlot;
@@ -384,7 +385,7 @@ proptest! {
         seed in any::<u64>(),
         steps in proptest::collection::vec((command(), 100..MAX_WAIT_MS), COMMANDS),
     ) {
-        let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed).unwrap();
+        let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed, NewGameOptions::default()).unwrap();
         let base_max_health = sim.registry().rules().base_max_health;
         for (command, wait) in steps {
             let _ = sim.apply(command);
@@ -420,7 +421,7 @@ proptest! {
         steps in proptest::collection::vec((command(), whole_steps()), SAVE_COMMANDS),
         after in proptest::collection::vec((command(), whole_steps()), 10),
     ) {
-        let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed).unwrap();
+        let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed, NewGameOptions::default()).unwrap();
         for (command, wait) in steps {
             let _ = sim.apply(command);
             sim.advance(Ms::from_millis(wait));
@@ -447,7 +448,7 @@ proptest! {
         steps in proptest::collection::vec((command(), 100..MAX_WAIT_MS), SAVE_COMMANDS),
         away in 0..48 * 3_600_000_u64,
     ) {
-        let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed).unwrap();
+        let mut sim = Simulation::new_game(fixture_registry("test_minimal"), seed, NewGameOptions::default()).unwrap();
         for (command, wait) in steps {
             let _ = sim.apply(command);
             sim.advance(Ms::from_millis(wait));

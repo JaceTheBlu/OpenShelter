@@ -10,6 +10,7 @@ use crate::events::SimEvent;
 use crate::ids::{ResidentId, TeamId};
 use crate::model::{Fighter, QuestCombat, QuestPhase, Resident};
 use crate::state::GameState;
+use crate::systems::modes;
 use crate::systems::pets;
 use crate::systems::{TickContext, health, progression, quests};
 use crate::units::{Bp, Milli, Ms};
@@ -223,7 +224,8 @@ fn enemy_damage(
     let weight = u64::from(rules.defense_aptitude_weight);
     let divisor = PERCENT.saturating_add(u64::from(value).saturating_mul(weight));
     let divisor = i64::try_from(divisor).unwrap_or(i64::MAX);
-    Milli::from_millis(drawn.saturating_mul(MILLI).saturating_mul(100) / divisor)
+    let taken = Milli::from_millis(drawn.saturating_mul(MILLI).saturating_mul(100) / divisor);
+    taken.scale_bp(modes::of(ctx.state, ctx.registry).enemy_damage)
 }
 
 fn enemy_attack(

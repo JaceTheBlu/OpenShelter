@@ -7,19 +7,14 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Phase 5
+- Modes de jeu : choix à la nouvelle partie, modificateurs (mort définitive, chances et dégâts, consommation, accélération, accélérateur, récompenses) (T5.09).
 - Succès : obtenus une fois, avec leur récompense, y compris pendant le rattrapage hors ligne (T5.08).
-- Succès : obtenus une fois, avec leur récompense, y compris pendant le rattrapage hors ligne (T5.08).
-- Compteurs lus des événements, objectifs quotidiens (tirage, récompense, nouveau tirage avec délai) ; événement `exploration_round_played` (T5.07).
 - Compteurs lus des événements, objectifs quotidiens (tirage, récompense, nouveau tirage avec délai) ; événement `exploration_round_played` (T5.07).
 - Caisses : réception, ouverture avec garantie de rang, entrées de butin résident, robot et caisse, récompenses de quête `crates` (T5.06).
 - Robots : exploration (un ramassage par tour, retour à la durée maximale ou au rappel, hors ligne compris) (T5.05).
-- Robots : exploration (un ramassage par tour, retour à la durée maximale ou au rappel, hors ligne compris) (T5.05).
-- Robots : exploration (un ramassage par tour, retour à la durée maximale ou au rappel, hors ligne compris) (T5.05).
-- Robots de service : placement (un par étage), collecte périodique, combat contre les incidents, panne et réparation, limite convertie en monnaie (T5.04).
 - Robots de service : placement (un par étage), collecte périodique, combat contre les incidents, panne et réparation, limite convertie en monnaie (T5.04).
 - Animaux : emplacement `pet`, valeur tirée à la réception, douze bonus appliqués à l'expérience, la santé, la production, les chantiers, l'entraînement, les combats, l'exploration, la radiation et la rareté des enfants (T5.03).
 - Format : objectifs (`files.objectives`), modes (`files.modes`), saisons (`files.seasons`), `rules.objectives` et `rules.visitor`, noms de compteurs vérifiés (T5.02).
-- Format : animaux (`kind: pet`), robots (`files.robots`), caisses (`files.crates`), entrées de butin `resident`, `robot`, `crate`, récompenses `rewards.crates`, `door` du sas, `rules.robots` et `rules.crates` (T5.01).
 - Format : animaux (`kind: pet`), robots (`files.robots`), caisses (`files.crates`), entrées de butin `resident`, `robot`, `crate`, récompenses `rewards.crates`, `door` du sas, `rules.robots` et `rules.crates` (T5.01).
 
 ### Données

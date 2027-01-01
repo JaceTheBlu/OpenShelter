@@ -5,6 +5,15 @@ Quand une règle de jeu, un format ou un comportement n'est pas spécifié, **on
 Format :
 
 ```
+## Q-154 — Mode et porte du sas
+
+- Statut : open
+- Posée par : T5.09 (2027-01-01)
+- Contexte : § 12.5, `incident_damage` multiplie les dégâts des incidents « (résidents et robots) » ; les pillards à la porte utilisent aussi `damage_per_second`.
+- Options envisagées et choix appliqués : la porte n'est pas multipliée (lecture stricte).
+- Réponse : provisoirement ce choix.
+- Reporté dans : `crates/core/src/systems/combat.rs`
+
 ## Q-153 — Compteurs d'objectifs : quand ils avancent
 
 - Statut : open

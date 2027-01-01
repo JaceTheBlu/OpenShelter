@@ -12,6 +12,7 @@ use crate::events::SimEvent;
 use crate::ids::RoomId;
 use crate::model::Incident;
 use crate::state::GameState;
+use crate::systems::modes;
 use crate::systems::{TickContext, health, progression, raids};
 use crate::systems::{pets, robots};
 use crate::units::Milli;
@@ -70,6 +71,8 @@ fn fight(ctx: &mut TickContext<'_>, room: RoomId) {
             .push(SimEvent::IncidentResolved { room, incident });
         return;
     }
+    let more = modes::of(ctx.state, registry).incident_damage;
+    let damage = def.damage_per_second.scale_bp(more);
     let state = &mut *ctx.state;
     let Some(instance) = state.rooms.get(&room) else {
         return;
@@ -79,7 +82,7 @@ fn fight(ctx: &mut TickContext<'_>, room: RoomId) {
             && !resident.is_protected()
         {
             let resist = pets::value(resident, PetBonus::DamageResist);
-            let taken = pets::divided(def.damage_per_second, resist);
+            let taken = pets::divided(damage, resist);
             resident.health = (resident.health - taken).max(Milli::ZERO);
         }
     }

@@ -12,6 +12,7 @@ use crate::data::defs::{
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId};
 use crate::model::{Away, EntryKind, ExpeditionPhase, ItemSource, Loot, Resident};
+use crate::systems::modes;
 use crate::systems::pets;
 use crate::systems::{HOUR, TickContext, health, journal, loot, progression};
 use crate::units::{Bp, Milli, Ms};
@@ -600,7 +601,7 @@ pub(crate) fn return_duration(out: Ms, ratio: Bp) -> Ms {
 /// The explorer falls (§ 11.3.2): it joins the fallen outside, the loot is kept.
 fn fall(ctx: &mut TickContext<'_>, rules: &OutsideRulesDef, resident: ResidentId) {
     let now = ctx.state.time;
-    let revivable = ctx.registry.rules().revive.is_some();
+    let revivable = modes::revivable(ctx.state, ctx.registry);
     let told = ctx.state.expedition(resident).is_some_and(|expedition| {
         let last = expedition.journal.entries().back();
         last.is_some_and(|e| {
