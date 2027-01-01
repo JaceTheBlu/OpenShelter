@@ -1,0 +1,217 @@
+extends GutTest
+## The largest text size (R.08): on representative screens, in both languages, no text leaves its
+## container, is cut or hides a line, and the parts of the HUD do not cover each other.
+
+const MAIN_SCENE: PackedScene = preload("res://main.tscn")
+const SAVE: String = "res://../crates/core/benches/fixtures/reference_save.json"
+const SAVE_PATH: String = "user://test_text_size.json"
+const SETTINGS: String = "user://test_text_size_settings.cfg"
+const VIEW: Vector2i = Vector2i(1280, 720)
+const HUGE: int = 2
+## Rounding of the layout.
+const SLACK: float = 1.5
+const SCREENS: Array[String] = [
+	"hud", "room", "list", "sheet", "child", "inventory", "confirm", "arrival", "offline", "options"
+]
+
+var _main: Main
+var _options_path: String
+var _view: Vector2i
+var _window: Vector2i
+
+
+func before_all() -> void:
+	_view = get_tree().root.content_scale_size
+	_options_path = Options.path
+	Options.path = SETTINGS
+	_window = get_tree().root.size
+	get_tree().root.content_scale_size = VIEW
+	# The headless window is square: without its size the screen would be 1280 px high.
+	get_tree().root.size = VIEW
+
+
+func before_each() -> void:
+	Options.reset()
+	Options.set_value("tutorial_done", true)
+
+
+func after_all() -> void:
+	Options.reset()
+	Options.path = _options_path
+	TranslationServer.set_locale("en")
+	get_tree().root.content_scale_size = _view
+	get_tree().root.size = _window
+	for path: String in [SETTINGS, SAVE_PATH]:
+		for suffix: String in ["", ".tmp", ".bak", ".corrupt"]:
+			if FileAccess.file_exists(path + suffix):
+				DirAccess.remove_absolute(path + suffix)
+
+
+func test_the_screen_is_the_one_of_the_game() -> void:
+	_start("en")
+	assert_eq(_main.screens().get_viewport_rect().size, Vector2(VIEW))
+
+
+func test_no_text_leaves_its_container_in_french() -> void:
+	await _check_every_screen("fr")
+
+
+func test_no_text_leaves_its_container_in_english() -> void:
+	await _check_every_screen("en")
+
+
+func test_the_messages_stay_below_the_top_of_the_screen() -> void:
+	_start("fr")
+	for index: int in 6:
+		_main.feed().push("%d %s" % [index, tr("ui.title.backup_offer")])
+	await wait_process_frames(3)
+	var objectives: Control = _main.get_node("Hud/ObjectivesButton")
+	var feed: NotificationFeed = _main.feed()
+	var first: Control = feed.get_child(0)
+	assert_gte(first.get_global_rect().position.y, objectives.get_global_rect().end.y)
+
+
+func _check_every_screen(language: String) -> void:
+	_start(language)
+	for screen: String in SCREENS:
+		_open(screen)
+		await wait_seconds(Motion.SCREEN * 2.0)
+		var problems: PackedStringArray = _problems()
+		assert_eq("\n".join(problems), "", "%s in %s" % [screen, language])
+		while _main.screens().count() > 0:
+			_main.screens().close_top()
+		await wait_seconds(Motion.SCREEN * 2.0)
+
+
+func _start(language: String) -> void:
+	Options.set_value("language", language)
+	TranslationServer.set_locale(language)
+	Options.set_value("text_size", HUGE)
+	var envelope: Dictionary = {
+		"envelope": 1,
+		"saved_at": Time.get_unix_time_from_system(),
+		"game": FileAccess.get_file_as_string(ProjectSettings.globalize_path(SAVE)),
+	}
+	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	file.store_string(JSON.stringify(envelope))
+	file.close()
+	_main = MAIN_SCENE.instantiate()
+	_main.save_path = SAVE_PATH
+	add_child_autofree(_main)
+	_main.save_path = ""
+	_main.set_process(false)
+	_main._process(0.0)
+	while _main.screens().count() > 0:
+		_main.screens().close_top()
+
+
+func _open(screen: String) -> void:
+	var screens: ScreenManager = _main.screens()
+	match screen:
+		"room":
+			GameEvents.room_selected.emit(_main.store.rooms.keys()[0])
+		"list":
+			_main.open_resident_list()
+		"sheet", "child", "confirm":
+			var sheet: ResidentSheet = ResidentSheet.new()
+			sheet.show_for(_main, screens, _resident(screen == "child"))
+			if screen == "confirm":
+				sheet.evict()
+		"inventory":
+			InventoryScreen.new().show_inventory(_main, screens)
+		"arrival":
+			var arrival: ArrivalScreen = ArrivalScreen.new()
+			arrival.setup(_main, screens)
+			screens.open(arrival, false)
+			arrival.add_arrival(_resident(false), "wanderer")
+		"offline":
+			_main.catch_up(3600000)
+		"options":
+			_main._open_options()
+
+
+func _resident(child: bool) -> int:
+	for resident: Dictionary in _main.store.residents.values():
+		if resident.get("away") == null and (resident.get("stage", "") == "child") == child:
+			return resident.get("id", -1)
+	fail_test("no resident")
+	return -1
+
+
+## What is wrong with the texts and the boxes shown, one line each.
+func _problems() -> PackedStringArray:
+	var problems: PackedStringArray = []
+	for parent: Node in [_main.get_node("Hud"), _main.screens()]:
+		for node: Node in parent.find_children("*", "Control", true, false):
+			var control: Control = node
+			if control.is_visible_in_tree() and not control is ScrollBar:
+				_check_box(control, problems)
+				_check_text(control, problems)
+	if _main.screens().count() == 0:
+		_check_hud(problems)
+	return problems
+
+
+## A box is on the screen, or inside the width of its list (which scrolls downwards).
+func _check_box(control: Control, problems: PackedStringArray) -> void:
+	var rect: Rect2 = control.get_global_rect()
+	var parent: Node = control.get_parent()
+	while parent != null and not parent is ScrollContainer:
+		parent = parent.get_parent()
+	if parent != null:
+		var area: Rect2 = (parent as ScrollContainer).get_global_rect()
+		if rect.position.x < area.position.x - SLACK or rect.end.x > area.end.x + SLACK:
+			problems.append("wider than its list: %s %s" % [_name(control), rect])
+	elif control is Label or control is BaseButton or control is PanelContainer:
+		if not control.get_viewport_rect().grow(SLACK).encloses(rect):
+			problems.append("outside the screen: %s %s" % [_name(control), rect])
+
+
+func _check_text(control: Control, problems: PackedStringArray) -> void:
+	if control is Label:
+		var label: Label = control
+		if label.get_visible_line_count() < label.get_line_count():
+			problems.append("hidden lines: " + _name(control))
+	if control is Tree:
+		var tree: Tree = control
+		_check_tree(tree, problems)
+
+
+func _check_tree(tree: Tree, problems: PackedStringArray) -> void:
+	var font: Font = tree.get_theme_font("font")
+	var font_size: int = tree.get_theme_default_font_size()
+	var rows: Array[TreeItem] = tree.get_root().get_children()
+	for column: int in tree.columns:
+		var texts: Array[String] = [tree.get_column_title(column)]
+		for row: TreeItem in rows:
+			texts.append(row.get_text(column))
+		for text: String in texts:
+			var needed: Vector2 = font.get_string_size(
+				text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size
+			)
+			if needed.x > tree.get_column_width(column):
+				problems.append("column %d cuts %s" % [column, text])
+				break
+
+
+func _check_hud(problems: PackedStringArray) -> void:
+	var parts: Array[Control] = []
+	for path: String in ["ResourceBar", "GameTimeLabel", "ObjectivesButton", "Buttons"]:
+		var part: Control = _main.get_node("Hud/" + path)
+		parts.append(part)
+	for index: int in parts.size():
+		for other: int in range(index + 1, parts.size()):
+			var shared: Rect2 = parts[index].get_global_rect().intersection(
+				parts[other].get_global_rect()
+			)
+			if shared.size.x > SLACK and shared.size.y > SLACK:
+				problems.append("%s covers %s" % [parts[index].name, parts[other].name])
+
+
+func _name(control: Control) -> String:
+	var text: String = ""
+	if control is Label:
+		text = (control as Label).text
+	elif control is Button:
+		text = (control as Button).text
+	return "%s '%s'" % [control.get_class(), text]

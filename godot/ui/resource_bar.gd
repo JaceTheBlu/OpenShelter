@@ -10,6 +10,8 @@ extends PanelContainer
 const ICON_SIZE: Vector2 = Vector2(28, 28)
 const GAUGE_SIZE: Vector2 = Vector2(58, 8)
 const BLINK_PERIOD: float = 0.5
+## Space above and below the items in the panel of the bar.
+const PANEL_MARGIN: float = 6.0
 ## Scale of the pop of a resource that is gained.
 const POP_SCALE: float = 1.15
 
@@ -27,6 +29,11 @@ var _counts: Dictionary = {}
 func _ready() -> void:
 	_row.add_theme_constant_override("separation", 4)
 	add_child(_row)
+	# Low enough to stay above the game time under it, at every text size (R.08).
+	var style: StyleBox = get_theme_stylebox("panel").duplicate()
+	style.content_margin_top = PANEL_MARGIN
+	style.content_margin_bottom = PANEL_MARGIN
+	add_theme_stylebox_override("panel", style)
 	GameEvents.snapshot_received.connect(_on_changes)
 	GameEvents.changes_received.connect(_on_changes)
 

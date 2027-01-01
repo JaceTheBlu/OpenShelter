@@ -815,7 +815,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.05 | Tutoriel d'accueil, sautable, avançant sur les événements de la simulation | R.03, R.04 | done |
 | R.06 | Stabilité des sauvegardes : écriture atomique, copie de secours, fichier corrompu | T5.15 | done |
 | R.07 | Pics d'image à l'ouverture : l'image qui suit « Qui prend ? », l'inventaire et « objets pour ce résident » sous 16 ms (PC) | R.02 | done |
-| R.08 | Tailles de texte grande et très grande : aucun débordement ni texte coupé sur les écrans et dialogues, en fr et en ; test | R.04 | todo |
+| R.08 | Tailles de texte grande et très grande : aucun débordement ni texte coupé sur les écrans et dialogues, en fr et en ; test | R.04 | done |
 | R.09 | Builds bureau : export Linux x86_64 vérifié (`tools/export_desktop.sh`), préréglage et cible Windows préparés | R.06 | todo |
 | R.10 | Équilibrage sur parties longues (1, 3, 7, 30 jours, joueur automatique) : rapport `docs/BALANCE.md`, réglages proposés | R.01 | todo |
 | R.11 | Mentions et licences tierces : `THIRD_PARTY_NOTICES.md` généré, affiché dans les Crédits | R.08 | todo |

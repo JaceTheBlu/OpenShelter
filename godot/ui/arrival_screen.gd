@@ -6,6 +6,8 @@ extends CenterContainer
 
 const WIDTH: float = 520.0
 const LIST_HEIGHT: float = 300.0
+## Width at which the lines of a resident wrap: the list without its scroll bar.
+const LINE_WIDTH: float = WIDTH - 24.0
 
 var _game: Main
 var _screens: ScreenManager
@@ -83,6 +85,8 @@ func _aptitudes_text(resident: Dictionary) -> String:
 func _add_line(box: VBoxContainer, text: String, variation: StringName = &"") -> Label:
 	var label: Label = UiStyle.label(text, variation)
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = LINE_WIDTH
 	box.add_child(label)
 	_lines.append(text)
 	return label

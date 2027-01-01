@@ -9,12 +9,15 @@ const BUTTON_SIZE: Vector2 = Vector2(104, 56)
 const OBJECTIVES_TOP: float = 126.0
 const SIDE: float = 8.0
 const PULSE: float = 0.25
+## Meta of a button of the row: the width it has when there is room.
+const WIDE: StringName = &"wide"
 
 var _game: Main
 var _robots: Button = UiStyle.button("ui.robots.button")
 var _crates: Button = UiStyle.button("")
 var _objectives: Button = UiStyle.button("")
 var _explorers: Button
+var _row: HBoxContainer
 var _crate_total: int = -1
 var _claimable: int = -1
 var _shown: bool = true
@@ -32,6 +35,11 @@ func setup(game: Main, row: HBoxContainer, hud: Node) -> void:
 	_crates.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	for button: Button in [_robots, _crates]:
 		_add(row, button)
+	_row = row
+	for button: Button in row.get_children():
+		button.set_meta(WIDE, button.custom_minimum_size.x)
+	row.minimum_size_changed.connect(_fit_row, CONNECT_DEFERRED)
+	row.get_viewport().size_changed.connect(_fit_row)
 	_robots.pressed.connect(open_robots)
 	_crates.pressed.connect(open_crates)
 	GameEvents.snapshot_received.connect(_on_snapshot)
@@ -91,6 +99,23 @@ func _add(row: HBoxContainer, button: Button) -> void:
 	button.visible = false
 	row.add_child(button)
 	row.move_child(button, row.get_child_count() - 2)
+
+
+## With a large text the buttons of the row are only as wide as their text, so that the last one
+## stays on the screen (R.08).
+func _fit_row() -> void:
+	var needed: float = 0.0
+	var shown: Array[Button] = []
+	for button: Button in _row.get_children():
+		if button.visible:
+			shown.append(button)
+			var wide: float = button.get_meta(WIDE)
+			needed += maxf(wide, button.get_minimum_size().x)
+	needed += _row.get_theme_constant("separation") * maxi(shown.size() - 1, 0)
+	var fits: bool = needed <= _row.get_viewport_rect().size.x - _row.offset_left - SIDE
+	for button: Button in _row.get_children():
+		var wide: float = button.get_meta(WIDE)
+		button.custom_minimum_size.x = wide if fits else UiStyle.MIN_BUTTON.x
 
 
 ## A snapshot may come from another language or another game: every text is written again.

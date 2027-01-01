@@ -10,10 +10,12 @@ const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 720)]
 
 var _main: Main
 var _max_fps: int
+var _view: Vector2i
 
 
 func before_all() -> void:
 	_max_fps = Engine.max_fps
+	_view = get_tree().root.content_scale_size
 
 
 func before_each() -> void:
@@ -40,7 +42,7 @@ func before_each() -> void:
 func after_all() -> void:
 	Options.idle_saving = OS.has_feature("mobile")
 	Engine.max_fps = _max_fps
-	get_tree().root.content_scale_size = Vector2i.ZERO
+	get_tree().root.content_scale_size = _view
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 
 

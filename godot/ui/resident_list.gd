@@ -22,6 +22,8 @@ const ROW_SEPARATION: int = 20
 const TAP_DISTANCE: float = 12.0
 ## Width of the numeric columns, in pixels.
 const NARROW_WIDTH: int = 52
+## Space of a cell around its text.
+const CELL_PADDING: float = 14.0
 
 var _game: Main
 var _screens: ScreenManager
@@ -35,6 +37,9 @@ var _since_rebuild: float = 0.0
 var _pressed_at: Vector2
 ## Per resident with a room, its fit for that room (`Main.aptitude_fit`), read at each rebuild.
 var _fits: Dictionary = {}
+## Per text of a cell or title, its width; and per column, its width without its texts.
+var _widths: Dictionary = {}
+var _base_widths: Array[float] = []
 
 
 func _init() -> void:
@@ -129,6 +134,30 @@ func rebuild() -> void:
 		for column: int in _tree.columns:
 			item.set_text(column, str(_cell(resident, column)))
 		_highlight(item, resident)
+	_widen_columns()
+
+
+## No cell nor title is cut: each column is at least as wide as its longest text, and the list
+## scrolls sideways when the text is too large for the screen (R.08).
+func _widen_columns() -> void:
+	var font: Font = _tree.get_theme_font("font")
+	var font_size: int = _tree.get_theme_default_font_size()
+	var rows: Array[TreeItem] = _tree.get_root().get_children()
+	for column: int in _tree.columns:
+		var texts: Dictionary = {}
+		for row: TreeItem in rows:
+			texts[row.get_text(column)] = true
+		texts[_tree.get_column_title(column)] = true
+		var widest: float = _base_widths[column]
+		for text: String in texts:
+			if not _widths.has(text):
+				var drawn: Vector2 = font.get_string_size(
+					text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size
+				)
+				_widths[text] = drawn.x
+			var needed: float = _widths[text]
+			widest = maxf(widest, needed + CELL_PADDING)
+		_tree.set_column_custom_minimum_width(column, ceili(widest))
 
 
 ## Column of the work: aptitude of the room of the resident and its value.
@@ -207,22 +236,28 @@ func shown_names() -> Array[String]:
 	return names
 
 
-## Widths of the columns: the name and the room take the remaining space.
+## Widths of the columns: the name and the room take the remaining space. The texts may widen
+## them (`_widen_columns`).
 func _size_columns() -> void:
 	# The fixed widths follow the text size of the options.
 	var narrow: int = NARROW_WIDTH * _tree.get_theme_default_font_size() / UiTheme.FONT_SIZE
+	_widths.clear()
+	_base_widths.clear()
 	for column: int in _tree.columns:
 		var wide: bool = column in [COLUMN_NAME, _morale_column() + 2]
 		_tree.set_column_expand(column, wide)
 		var factor: float = 1.0
-		if wide:
-			factor = 3.0 if column == COLUMN_NAME else 2.5
-		_tree.set_column_custom_minimum_width(column, roundi(narrow * factor))
-	_tree.set_column_custom_minimum_width(_morale_column() + 1, narrow * 3 / 2)
-	_tree.set_column_custom_minimum_width(fit_column(), narrow * 3 / 2)
+		if column == COLUMN_NAME:
+			factor = 3.0
+		elif column == _morale_column() + 2:
+			factor = 2.5
+		elif column == COLUMN_RARITY:
+			factor = 2.0
+		elif column in [_morale_column() + 1, fit_column()]:
+			factor = 1.5
+		_base_widths.append(narrow * factor)
 	_tree.set_column_expand_ratio(COLUMN_NAME, 3)
 	_tree.set_column_expand_ratio(_morale_column() + 2, 2)
-	_tree.set_column_custom_minimum_width(COLUMN_RARITY, narrow * 2)
 
 
 ## Column of the morale (the health and the room follow it).

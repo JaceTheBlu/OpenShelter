@@ -101,10 +101,21 @@ func push(text: String, alert: bool = false) -> void:
 		var oldest: Node = get_child(0)
 		remove_child(oldest)
 		oldest.queue_free()
+	# The messages stay below the buttons at the top right, whatever the text size (R.08).
+	_keep_room.call_deferred()
 	var tween: Tween = panel.create_tween()
 	tween.tween_interval(DURATION)
 	tween.tween_property(panel, "modulate:a", 0.0, FADE)
 	tween.tween_callback(panel.queue_free)
+
+
+## Removes the oldest messages while all of them are higher than the room of the feed.
+func _keep_room() -> void:
+	var room: float = offset_bottom - offset_top
+	while get_child_count() > 1 and get_combined_minimum_size().y > room:
+		var oldest: Node = get_child(0)
+		remove_child(oldest)
+		oldest.queue_free()
 
 
 ## Number of messages shown.
