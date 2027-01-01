@@ -6,7 +6,7 @@ members = ["crates/core", "crates/cli", "crates/godot"]
 version = "0.0.1"
 edition = "2024"
 rust-version = "1.100.1"
-# Provisional, see docs/DECISIONS.md ADR-005 and docs/QUESTIONS.md Q-001.
+# Code licence of the project (docs/DECISIONS.md ADR-005); the text is in LICENSE.
 license = "GPL-3.0-or-later"
 repository = "https://github.com/JaceTheBlu/OpenShelter"
 publish = false

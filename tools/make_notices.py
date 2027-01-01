@@ -139,6 +139,9 @@ def game_part(shipped):
     ]
     for identifier, text, names in grouped_texts(shipped):
         lines += ["", f"--- {identifier}: {', '.join(names)}", "", text]
+    # The GPL asks that who gets the game gets its licence: the Credits screen shows it.
+    lines += ["", "LICENCE OF OPENSHELTER (GPL-3.0-or-later)", ""]
+    lines.append((ROOT / "LICENSE").read_text(encoding="utf-8").rstrip())
     return "\n".join(line.rstrip() for line in "\n".join(lines).split("\n")) + "\n"
 
 
@@ -172,7 +175,7 @@ def markdown(shipped, others):
         "",
         "Fichier généré par `tools/make_notices.py` : ne pas le modifier à la main.",
         "",
-        "Ces mentions portent sur les composants des autres. La licence du projet lui-même n'est pas arrêtée (`docs/QUESTIONS.md`, Q-001).",
+        "Ces mentions portent sur les composants des autres. Le code du projet est sous GPL-3.0-or-later (`LICENSE`), le contenu du pack de base sous CC-BY-SA 4.0 (`packs/base/LICENSE`).",
         "",
         "Les images, sons et musiques du jeu sont des créations du projet (CC0 1.0, `CREDITS.md`), produites par `tools/art.py`, `tools/make_placeholders.py` et `tools/make_sounds.py` avec Python et sa bibliothèque standard seule : aucun échantillon ni dessin tiers. La police est celle du moteur (voir ses composants).",
         "",

@@ -12,9 +12,10 @@ use anyhow::{Context, Result, bail};
 /// Paths, relative to the root, that are never scanned: the documentation, generated
 /// directories (builds, Godot cache, Android build template of Godot and its Gradle output),
 /// and the unmodified license texts of others, whose legal wording contains a forbidden word:
-/// the license of a third-party font and the third-party notices written by
-/// `tools/make_notices.py`.
-const EXCLUDED: [&str; 12] = [
+/// the license of the project, the license of a third-party font and the third-party notices
+/// written by `tools/make_notices.py`.
+const EXCLUDED: [&str; 13] = [
+    "LICENSE",
     "CLAUDE.md",
     "README.md",
     "docs",

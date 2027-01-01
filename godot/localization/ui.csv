@@ -597,3 +597,5 @@ error.appearance_unchanged,The resident already looks like this.,Le résident a 
 ui.quest.weekly,Quest of the week · %s,Quête de la semaine · %s
 ui.quest.weekly_later,Comes back another week,Revient une autre semaine
 ui.quest.week_badge,Week,Semaine
+ui.credits.license,Licence,Licence
+ui.credits.license.text,"Free software: you may share and change it under the GNU GPL, version 3 or later (full text below). The content of the base pack is under CC BY-SA 4.0. No warranty. Source code: https://github.com/JaceTheBlu/OpenShelter","Logiciel libre : vous pouvez le partager et le modifier selon la licence GNU GPL, version 3 ou ultérieure (texte complet plus bas). Le contenu du pack de base est sous CC BY-SA 4.0. Aucune garantie. Code source : https://github.com/JaceTheBlu/OpenShelter"

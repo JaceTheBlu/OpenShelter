@@ -6,6 +6,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Licence
+- OpenShelter est libre à copyleft : code sous GPL-3.0-or-later, contenu du pack de base sous CC-BY-SA 4.0 ; textes dans `LICENSE` et `packs/base/LICENSE`, écran Crédits à jour (R.34).
+
 ### Parité
 - Nom de l'abri : proposé et modifiable à la nouvelle partie, montré et changé depuis le menu de pause (R.25).
 - Apparence des résidents (coiffure, couleurs, barbe) dans la partie, et salon de coiffure qui la change, avec aperçu (R.26).

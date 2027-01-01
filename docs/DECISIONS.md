@@ -32,11 +32,11 @@ Un agent peut **proposer** un ADR (statut `proposed`). Seul un humain le passe �
 - **Pourquoi :** déterminisme sur toutes les plateformes (y compris pour un futur multijoueur), pas d'erreurs d'arrondi accumulées.
 
 ## ADR-005 — Licences
-- **Statut :** proposed (à confirmer par le porteur du projet)
+- **Statut :** accepted (décision du porteur du projet, 2027-01-01, appliquée en R.34)
 - **Contexte :** OpenTTD est sous GPL-2.0, ce qui garantit que les forks restent libres.
-- **Décision proposée :** code sous GPL-3.0-or-later ; contenu du pack de base sous CC-BY-SA 4.0 ; assets tiers acceptés en CC0, CC-BY, CC-BY-SA, OFL.
-- **Alternative :** code sous MIT ou MIT/Apache-2.0 (usage courant en Rust, autorise des forks fermés).
-- **Conséquences :** `cargo deny` vérifie que les dépendances sont compatibles avec la licence choisie. À trancher avant la première release publique.
+- **Décision :** code sous GPL-3.0-or-later (texte : `LICENSE`) ; contenu du pack de base sous CC-BY-SA 4.0 (texte : `packs/base/LICENSE`) ; assets tiers acceptés en CC0, CC-BY, CC-BY-SA, OFL.
+- **Écarté :** code sous MIT ou MIT/Apache-2.0 (usage courant en Rust, autorise des forks fermés).
+- **Conséquences :** `cargo deny` vérifie que les dépendances sont compatibles avec la licence choisie. Pas d'en-tête de licence dans les fichiers sources. Les assets générés par le projet déjà publiés en CC0 (`CREDITS.md`) le restent (Q-240). Le jeu livré montre la GPL dans l'écran Crédits ; le texte de la CC-BY-SA voyage avec le pack.
 
 ## ADR-006 — Langues du projet
 - **Statut :** accepted

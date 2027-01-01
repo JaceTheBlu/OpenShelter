@@ -4,6 +4,8 @@ Tout asset du dépôt (image, son, musique, police) est listé ici. Un asset abs
 
 Les bibliothèques et le moteur livrés avec le jeu, avec leurs licences, sont dans `THIRD_PARTY_NOTICES.md` (généré par `tools/make_notices.py`) et dans l'écran Crédits.
 
+Le code est sous GPL-3.0-or-later (`LICENSE`) et le contenu du pack de base sous CC-BY-SA 4.0 (`packs/base/LICENSE`) ; les assets du tableau gardent la licence indiquée ici.
+
 Licences acceptées : CC0, CC-BY, CC-BY-SA, OFL (polices). Voir `docs/CONVENTIONS.md` § 7.
 
 | Fichier ou dossier | Auteur | Licence | Source |

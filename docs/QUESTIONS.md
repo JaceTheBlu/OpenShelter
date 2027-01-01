@@ -80,12 +80,12 @@ Format :
 ---
 
 ## Q-001 — Licence du code
-- Statut : open
+- Statut : answered
 - Posée par : initialisation (2026-12-30)
 - Contexte : ADR-005 propose GPL-3.0-or-later, alternative MIT.
 - Options envisagées : A. GPL-3.0-or-later / B. GPL-2.0-or-later (comme OpenTTD) / C. MIT
-- Réponse :
-- Reporté dans :
+- Réponse : A, avec le contenu du pack de base sous CC-BY-SA 4.0 (porteur du projet, 2027-01-01).
+- Reporté dans : ADR-005, `LICENSE`, `packs/base/LICENSE`
 
 ## Q-003 — Longueur et premier caractère de la partie `thing_id` d'un identifiant
 - Statut : open
@@ -740,3 +740,12 @@ Format :
 - Options envisagées : (1) joueur automatique plus prudent (niveau 10, 15 trousses et anti-rad) ; (2) adoucir l'exploration dans le pack (dégâts, radiation), ce qui change le jeu aussi en présence ; (3) rappel automatique hors ligne, une nouvelle règle.
 - Réponse : provisoirement (1). Le pack est inchangé ; le risque pour une personne qui joue est à juger au playtest (T5.21).
 - Reporté dans : `docs/BALANCE.md`
+
+## Q-240 — Licence des assets générés par le projet
+
+- Statut : open
+- Posée par : R.34
+- Contexte : le contenu du pack de base passe sous CC-BY-SA 4.0 (ADR-005), mais ses images (`packs/base/assets/`), les sons et les icônes sont déjà listés en CC0 1.0 dans `CREDITS.md`.
+- Options envisagées : (1) les assets générés restent en CC0, la CC-BY-SA couvre les données et les textes du pack ; (2) passer aussi ces assets sous CC-BY-SA 4.0.
+- Réponse : provisoirement (1), rien n'est changé aux assets.
+- Reporté dans : `CREDITS.md`
