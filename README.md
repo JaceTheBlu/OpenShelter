@@ -14,6 +14,16 @@ Moteur open source et moddable de jeu de gestion d'abri souterrain, en vue en co
 | Un contributeur | `CLAUDE.md`, puis `docs/CONVENTIONS.md` et `docs/ROADMAP.md` |
 | Un curieux | `docs/VISION.md` |
 
+## Construire le jeu pour ordinateur
+
+Il faut la version de Godot de `.godot-version` avec ses modèles d'export, et la variable `GODOT` si l'exécutable n'est pas dans le `PATH` sous le nom `godot`.
+
+- **Linux (x86_64) :** `./tools/export_desktop.sh linux`. Le jeu est écrit dans `build/linux/` (exécutable, `.pck` et bibliothèque du pont : les trois sont à distribuer ensemble), puis démarré sans affichage pour vérifier qu'il charge ses packs.
+- **Windows (x86_64), depuis Windows** (Git Bash, outils de compilation C++ de Visual Studio) : `./tools/export_desktop.sh windows`.
+- **Windows depuis Linux :** il faut en plus la cible Rust `x86_64-pc-windows-gnu` (`rustup target add x86_64-pc-windows-gnu`), MinGW-w64 (paquet `gcc-mingw-w64-x86-64` sous Debian et Ubuntu) et le modèle d'export `windows_release_x86_64.exe` ; même commande. Le jeu produit n'est pas démarré. Le script dit ce qui manque et n'installe rien. Cette voie n'a pas encore été essayée.
+
+Les exports ne sont pas signés.
+
 ## Documentation
 
 | Document | Contenu |

@@ -89,6 +89,8 @@ var _background_since: float = -1.0
 
 
 func _ready() -> void:
+	if SmokeTest.requested():
+		SmokeTest.run.call_deferred(self)
 	Options.changed.connect(_on_option_changed)
 	var packs_dir: String = _packs_dir()
 	var errors: Array = _bridge.load_packs(packs_dir)

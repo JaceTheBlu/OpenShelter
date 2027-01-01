@@ -6,6 +6,8 @@
 # `android` (step 13, docs/ARCHITECTURE.md § 8) runs after `bridge`: bridge for Android
 # (cargo-ndk), size budget, debug APK. Its emulator steps (start of the APK) only run when
 # the workflow is started by hand (workflow_dispatch), as they take several minutes.
+# `desktop` (after `bridge`, Linux and Windows): exported game, started to check that it loads
+# its packs (tools/export_desktop.sh), kept 7 days.
 name: CI
 
 on:
@@ -203,6 +205,75 @@ jobs:
 
       - name: 11b. Check that the tests fail on a broken test script
         run: GODOT="$HOME/godot/godot" ./tools/test_godot_selftest.sh
+
+  desktop:
+    name: Desktop export (${{ matrix.name }})
+    needs: bridge
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - name: linux
+            os: ubuntu-latest
+            archive: linux.x86_64.zip
+            executable: linux.x86_64
+            template: linux_release.x86_64
+          - name: windows
+            os: windows-latest
+            archive: win64.exe.zip
+            executable: win64_console.exe
+            template: windows_release_x86_64.exe
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install the toolchain of rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustc --version
+
+      - name: Cache compilation
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install Godot and its desktop export template (official release)
+        run: |
+          version="$(tr -d '[:space:]' < .godot-version)"
+          base="https://github.com/godotengine/godot/releases/download/${version}-stable"
+          editor="Godot_v${version}-stable_${{ matrix.archive }}"
+          templates="Godot_v${version}-stable_export_templates.tpz"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            data="$(cygpath -u "$APPDATA")/Godot"
+          else
+            data="$HOME/.local/share/godot"
+          fi
+          target="$data/export_templates/${version}.stable"
+          cd "$RUNNER_TEMP"
+          for file in "$editor" "$templates" SHA512-SUMS.txt; do
+            curl --fail --location --silent --show-error --output "$file" "$base/$file"
+          done
+          for file in "$editor" "$templates"; do
+            grep " $file\$" SHA512-SUMS.txt | sha512sum --check -
+          done
+          mkdir -p godot "$target"
+          unzip -q "$editor" -d godot
+          unzip -q -j "$templates" "templates/${{ matrix.template }}" templates/version.txt -d "$target"
+          rm "$editor" "$templates" SHA512-SUMS.txt
+          echo "GODOT=$PWD/godot/Godot_v${version}-stable_${{ matrix.executable }}" >> "$GITHUB_ENV"
+
+      - name: Export the game and start it
+        run: ./tools/export_desktop.sh ${{ matrix.name }}
+
+      - name: Keep the game
+        uses: actions/upload-artifact@v4
+        with:
+          name: openshelter-${{ matrix.name }}
+          path: build/${{ matrix.name }}/
+          if-no-files-found: error
+          retention-days: 7
 
   android:
     name: Android (debug APK)
