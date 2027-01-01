@@ -28,8 +28,13 @@ const UPGRADE_RESERVE: Milli = Milli::from_millis(600_000);
 const MAX_EXPLORERS: usize = 3;
 /// Time after which an explorer is called back.
 const EXPLORATION_TIME: Ms = Ms::from_seconds(4 * 3_600);
-/// Medkits and anti-rads given to an explorer, medkits given to a quest team.
-const EXPLORER_CARE: u32 = 5;
+/// Medkits and anti-rads given to an explorer: the most one can carry, as the player may be
+/// away for hours (docs/BALANCE.md, R.29).
+const EXPLORER_CARE: u32 = 15;
+/// Lowest level of an explorer: a beginner does not survive a night outside.
+const EXPLORER_MIN_LEVEL: u8 = 10;
+/// Medkits given to a quest team.
+const QUEST_CARE: u32 = 5;
 /// Health left, in percent of the maximum, under which an explorer is called back.
 const RECALL_UNDER_PERCENT: i64 = 60;
 /// Lowest population before an explorer or a quest team leaves.

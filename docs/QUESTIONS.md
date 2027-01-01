@@ -733,3 +733,10 @@ Format :
 - Réponse : provisoirement (1), comme les quêtes du jour. Les quêtes de la semaine ne sont pas marquées sur la carte une fois faites.
 - Reporté dans : `docs/GAME_RULES.md` § 14.3
 
+
+## Q-223 — Mortalité en `sessions` (R.29)
+
+- Contexte : les morts venaient des explorateurs restés dehors pendant une absence avec peu de trousses.
+- Options envisagées : (1) joueur automatique plus prudent (niveau 10, 15 trousses et anti-rad) ; (2) adoucir l'exploration dans le pack (dégâts, radiation), ce qui change le jeu aussi en présence ; (3) rappel automatique hors ligne, une nouvelle règle.
+- Réponse : provisoirement (1). Le pack est inchangé ; le risque pour une personne qui joue est à juger au playtest (T5.21).
+- Reporté dans : `docs/BALANCE.md`

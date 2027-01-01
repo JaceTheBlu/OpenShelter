@@ -7,8 +7,8 @@ use openshelter_core::units::Ms;
 use openshelter_core::{Command, Simulation};
 
 use super::{
-    EXPLORATION_TIME, EXPLORER_CARE, LEVELS_PER_FAILURE, MAX_EXPLORERS, POPULATION_TO_LEAVE,
-    Player, RECALL_UNDER_PERCENT,
+    EXPLORATION_TIME, EXPLORER_CARE, EXPLORER_MIN_LEVEL, LEVELS_PER_FAILURE, MAX_EXPLORERS,
+    POPULATION_TO_LEAVE, Player, QUEST_CARE, RECALL_UNDER_PERCENT,
 };
 
 const DAY_MS: u64 = 86_400_000;
@@ -47,7 +47,7 @@ impl Player {
         if team.len() < usize::try_from(size).unwrap_or(0) {
             return;
         }
-        for medkits in [EXPLORER_CARE, 0] {
+        for medkits in [QUEST_CARE, 0] {
             let command = Command::StartQuest {
                 quest: id.clone(),
                 team: team.clone(),
@@ -125,11 +125,17 @@ pub(super) fn explore(sim: &mut Simulation) {
     }
     let busy = sim.state().expeditions().count();
     let wanted = MAX_EXPLORERS.min(usize::try_from(sim.state().population() / 8).unwrap_or(0));
-    for resident in who_can_leave(sim)
+    let seasoned: Vec<ResidentId> = who_can_leave(sim)
         .into_iter()
-        .take(wanted.saturating_sub(busy))
-    {
-        for care in [EXPLORER_CARE, 0] {
+        .filter(|&id| {
+            sim.state()
+                .resident(id)
+                .is_some_and(|r| r.level() >= EXPLORER_MIN_LEVEL)
+        })
+        .collect();
+    for resident in seasoned.into_iter().take(wanted.saturating_sub(busy)) {
+        // Fewer supplies when the stock is short, none as a last resort.
+        for care in [EXPLORER_CARE, QUEST_CARE, 0] {
             let command = Command::StartExploration {
                 resident,
                 medkits: care,
