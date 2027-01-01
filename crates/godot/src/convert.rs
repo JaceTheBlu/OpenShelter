@@ -215,6 +215,8 @@ mod tests {
             Command::EvictResident { .. } => "evict_resident",
             Command::RenameResident { .. } => "rename_resident",
             Command::RenameShelter { .. } => "rename_shelter",
+            Command::TutorialArrival => "tutorial_arrival",
+            Command::EndTutorial => "end_tutorial",
             Command::SetAppearance { .. } => "set_appearance",
             Command::SwapResident { .. } => "swap_resident",
             Command::TestGiveItem { .. } => "test_give_item",
@@ -256,6 +258,11 @@ mod tests {
     /// Commands of the life of the residents (phase 2) with their JSON form.
     fn life_command_cases() -> Vec<(Value, Command)> {
         vec![
+            (
+                json!({"type": "tutorial_arrival"}),
+                Command::TutorialArrival,
+            ),
+            (json!({"type": "end_tutorial"}), Command::EndTutorial),
             (
                 json!({"type": "evict_resident", "resident": 3}),
                 Command::EvictResident {
@@ -1328,6 +1335,8 @@ mod tests {
     #[expect(clippy::too_many_lines, reason = "one arm per variant")]
     const fn error_code(error: &CommandError) -> &'static str {
         match *error {
+            CommandError::TutorialOver => "tutorial_over",
+            CommandError::ShelterFull => "shelter_full",
             CommandError::UnknownRoomType { .. } => "unknown_room_type",
             CommandError::NotBuildable { .. } => "not_buildable",
             CommandError::RoomLocked { .. } => "room_locked",
@@ -1441,6 +1450,8 @@ mod tests {
         let (def, room, resident) = (id("test:generator"), RoomId(9), ResidentId(3));
         let (column, floor, amount) = (1, 2, Milli::from_units(1));
         vec![
+            CommandError::TutorialOver,
+            CommandError::ShelterFull,
             CommandError::UnknownRoomType { def: def.clone() },
             CommandError::NotBuildable { def: def.clone() },
             CommandError::RoomLocked {

@@ -341,7 +341,10 @@ mod tests {
             assert_eq!(text.matches(field).count(), count, "{text}");
             text = text.replace(field, "");
         }
-        text
+        // Version 8: the tutorial has brought nobody.
+        let field = r#","tutorial_over":false"#;
+        assert_eq!(text.matches(field).count(), 1, "{text}");
+        text.replace(field, "")
     }
 
     #[test]

@@ -534,7 +534,10 @@ ui.tutorial.step_build,"Build a production room: tap Build, then choose the room
 ui.tutorial.step_assign,Put someone to work: drag a resident from the airlock into a room.,Mettez quelqu'un au travail : faites glisser un résident du sas vers une salle.
 ui.tutorial.step_collect,"After a few minutes a marker shows on a room: tap the room to collect.","Au bout de quelques minutes, un repère apparaît sur une salle : touchez la salle pour récolter."
 ui.tutorial.step_objectives,Tap Objectives: rewards are waiting there.,Touchez Objectifs : des récompenses vous y attendent.
-ui.tutorial.step_arrival,People sometimes knock at the airlock. Welcome the next one; a radio room brings them sooner.,Des gens frappent parfois à la porte du sas. Accueillez la prochaine personne ; une radio les fait venir plus vite.
+ui.tutorial.step_arrival,Someone is knocking at the airlock.,Quelqu'un frappe à la porte du sas.
+ui.tutorial.step_arrival_welcome,A newcomer is at the airlock: tap Welcome to let them in.,Une nouvelle personne est à la porte du sas : touchez Bienvenue pour l'accueillir.
+ui.tutorial.step_arrival_full,Your shelter is full: nobody can come in. A dormitory makes room for newcomers.,Votre abri est plein : personne ne peut entrer. Un dortoir fait de la place aux nouveaux venus.
+ui.tutorial.step_arrival_none,"Your first newcomer has already come. Others will knock; a radio room brings them sooner.","Votre première arrivée a déjà eu lieu. D'autres frapperont à la porte ; une radio les fait venir plus vite."
 ui.title.backup_offer,"The save is damaged. Load the backup copy? It is a little older.","La sauvegarde est abîmée. Charger la copie de secours ? Elle est un peu plus ancienne."
 ui.sex.female,Woman,Femme
 ui.sex.male,Man,Homme
@@ -581,6 +584,8 @@ ui.shelter.name,Name of the shelter,Nom de l'abri
 ui.shelter.unnamed,Unnamed shelter,Abri sans nom
 ui.shelter.rename,Rename the shelter,Renommer l'abri
 ui.pause.rename,Rename the shelter,Renommer l'abri
+error.tutorial_over,The tutorial is over.,Le tutoriel est terminé.
+error.shelter_full,The shelter is full.,L'abri est plein.
 error.invalid_shelter_name,The name of the shelter needs 1 to 24 characters.,Le nom de l'abri doit faire de 1 à 24 caractères.
 ui.sheet.salon,Hairdresser,Coiffeur
 ui.salon.open,Style a resident,Coiffer un résident

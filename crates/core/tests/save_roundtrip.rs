@@ -243,9 +243,13 @@ fn migrated_version_1_save_only_gains_default_fields() {
     assert_eq!(new["rng"], old["rng"]);
 }
 
-/// Removes the fields of version 7 from `state`, each holding its default value.
+/// Removes the fields of versions 7 and 8 from `state`, each holding its default value.
 fn remove_version_seven_fields(state: &mut serde_json::Map<String, serde_json::Value>) {
     assert_eq!(state.remove("shelter_name"), Some(serde_json::json!("")));
+    assert_eq!(
+        state.remove("tutorial_over"),
+        Some(serde_json::json!(false))
+    );
     remove_looks(state);
 }
 
@@ -558,15 +562,16 @@ fn save_of_version_5_loads_goes_on_and_is_written_back_unchanged() {
     // objectives under way, a visitor in the generator and the winter season.
     let text = fixture_save("v5_test_minimal.json");
     let save = save::from_json(&text).unwrap();
-    assert_eq!(save.save_version, 7);
+    assert_eq!(save.save_version, 8);
     let registry = fixture_registry("test_minimal");
     let mut sim = Simulation::from_save(registry, save).unwrap();
     let written: serde_json::Value =
         serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
     // Migrated to version 7: no quest had been done.
     let mut stored: serde_json::Value = serde_json::from_str(&text).unwrap();
-    stored["save_version"] = serde_json::json!(7);
+    stored["save_version"] = serde_json::json!(8);
     stored["state"]["shelter_name"] = serde_json::json!("");
+    stored["state"]["tutorial_over"] = serde_json::json!(false);
     insert_looks(stored["state"].as_object_mut().unwrap());
     stored["state"]["legends_met"] = serde_json::json!([]);
     for resident in stored["state"]["residents"]
@@ -596,8 +601,17 @@ fn save_of_version_6_gets_a_shelter_without_name() {
 }
 
 #[test]
-fn save_of_version_7_keeps_the_name_and_is_written_back_unchanged() {
+fn save_of_version_7_has_not_had_its_tutorial_arrival() {
     let text = fixture_save("v7_test_minimal.json");
+    let save = save::from_json(&text).unwrap();
+    let mut sim = Simulation::from_save(fixture_registry("test_minimal"), save).unwrap();
+    assert_eq!(sim.state().shelter_name(), "Les Aulnes");
+    assert_eq!(sim.apply(Command::TutorialArrival), Ok(()));
+}
+
+#[test]
+fn save_of_version_8_keeps_the_name_and_is_written_back_unchanged() {
+    let text = fixture_save("v8_test_minimal.json");
     let save = save::from_json(&text).unwrap();
     let sim = Simulation::from_save(fixture_registry("test_minimal"), save).unwrap();
     assert_eq!(sim.state().shelter_name(), "Les Aulnes");
@@ -605,6 +619,18 @@ fn save_of_version_7_keeps_the_name_and_is_written_back_unchanged() {
         serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
     let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
     assert_eq!(written, stored);
+}
+
+#[test]
+fn save_of_version_8_without_the_tutorial_is_refused() {
+    let text = fixture_save("v8_test_minimal.json");
+    let mut value: serde_json::Value = serde_json::from_str(&text).unwrap();
+    value["state"]
+        .as_object_mut()
+        .unwrap()
+        .remove("tutorial_over");
+    let error = save::from_json(&value.to_string()).unwrap_err();
+    assert_eq!(error.code(), "invalid_save");
 }
 
 #[test]
@@ -623,13 +649,14 @@ fn save_of_version_7_without_the_name_is_refused() {
 fn save_of_version_6_keeps_the_legends_and_the_dates_of_the_quests() {
     let text = fixture_save("v6_test_minimal.json");
     let save = save::from_json(&text).unwrap();
-    assert_eq!(save.save_version, 7);
+    assert_eq!(save.save_version, 8);
     let sim = Simulation::from_save(fixture_registry("test_minimal"), save).unwrap();
     let written: serde_json::Value =
         serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
     let mut stored: serde_json::Value = serde_json::from_str(&text).unwrap();
-    stored["save_version"] = serde_json::json!(7);
+    stored["save_version"] = serde_json::json!(8);
     stored["state"]["shelter_name"] = serde_json::json!("");
+    stored["state"]["tutorial_over"] = serde_json::json!(false);
     insert_looks(stored["state"].as_object_mut().unwrap());
     assert_eq!(written, stored);
     let legends: Vec<_> = sim.state().residents().filter_map(|r| r.legend()).collect();

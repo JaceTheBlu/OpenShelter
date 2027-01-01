@@ -66,6 +66,7 @@ mod test_grant_plan;
 mod test_roll_loot;
 #[cfg(any(test, feature = "test-support"))]
 mod test_start_incident;
+mod tutorial_arrival;
 mod unequip_item;
 mod upgrade_room;
 mod use_accelerator;
@@ -317,6 +318,11 @@ pub enum Command {
         /// The robot.
         robot: RobotId,
     },
+    /// The resident of the welcome tutorial knocks at the door, once per game
+    /// (GAME_RULES § 14.5).
+    TutorialArrival,
+    /// The welcome tutorial is finished or left: it brings nobody any more (§ 14.5).
+    EndTutorial,
     /// The host tells the date, at launch, after each catch-up and when the day changes
     /// (§ 12.8).
     SetCalendarDate {
@@ -424,6 +430,8 @@ pub(crate) fn validate(
             ref last_name,
         } => rename_resident::validate(state, resident, first_name, last_name),
         Command::RenameShelter { ref name } => rename_shelter::validate(state, name),
+        Command::TutorialArrival => tutorial_arrival::validate(state),
+        Command::EndTutorial => Ok(()),
         Command::SetAppearance { resident, look } => {
             set_appearance::validate(state, registry, resident, look)
         }
@@ -520,6 +528,8 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
             last_name,
         } => rename_resident::execute(ctx, resident, &first_name, &last_name),
         Command::RenameShelter { name } => rename_shelter::execute(ctx, &name),
+        Command::TutorialArrival => tutorial_arrival::execute(ctx),
+        Command::EndTutorial => ctx.state.tutorial_over = true,
         Command::SetAppearance { resident, look } => set_appearance::execute(ctx, resident, look),
         Command::UseAntirad { resident } => use_antirad::execute(ctx, resident),
         Command::EquipItem { resident, item } => equip_item::execute(ctx, resident, item),

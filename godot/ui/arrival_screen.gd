@@ -14,6 +14,7 @@ var _screens: ScreenManager
 var _list: VBoxContainer = VBoxContainer.new()
 var _lines: Array[String] = []
 var _scroll: ScrollContainer = TouchScroll.new()
+var _welcome: Button = UiStyle.button("ui.arrival.welcome", UiStyle.PRIMARY)
 
 
 func _init() -> void:
@@ -29,9 +30,8 @@ func _init() -> void:
 	_list.add_theme_constant_override("separation", 16)
 	_scroll.add_child(_list)
 	column.add_child(_scroll)
-	var welcome: Button = UiStyle.button("ui.arrival.welcome", UiStyle.PRIMARY)
-	welcome.pressed.connect(close_card)
-	column.add_child(welcome)
+	_welcome.pressed.connect(close_card)
+	column.add_child(_welcome)
 	panel.add_child(column)
 	add_child(panel)
 
@@ -68,6 +68,11 @@ func add_arrival(id: int, source: String) -> void:
 	_list.add_child(box)
 	var needed: float = _list.get_combined_minimum_size().y
 	_scroll.custom_minimum_size.y = minf(needed, LIST_HEIGHT)
+
+
+## Button that closes the card (the tutorial frames it).
+func welcome_button() -> Button:
+	return _welcome
 
 
 ## Texts of the card (for the tests).

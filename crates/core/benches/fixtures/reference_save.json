@@ -9,7 +9,7 @@
     "seed": 2027,
     "word_pos": 80948
   },
-  "save_version": 7,
+  "save_version": 8,
   "state": {
     "achievements": [
       "base:ach_builder",
@@ -24613,6 +24613,7 @@
       "base:lanterns"
     ],
     "time": 62260100,
+    "tutorial_over": false,
     "visitor": null
   }
 }

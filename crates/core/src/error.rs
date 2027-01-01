@@ -638,6 +638,12 @@ impl SaveError {
 /// (`error.<code>`). The gameplay variants arrive with their commands (phase 1).
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum CommandError {
+    /// The tutorial of this game is over, or its resident already came (GAME_RULES § 14.5).
+    #[error("the tutorial is over")]
+    TutorialOver,
+    /// There is no place for a newcomer.
+    #[error("the shelter is full")]
+    ShelterFull,
     /// No loaded pack defines this room type.
     #[error("unknown room type `{def}`")]
     UnknownRoomType {
@@ -1231,6 +1237,8 @@ impl CommandError {
     #[expect(clippy::too_many_lines, reason = "one arm per variant")]
     pub const fn code(&self) -> &'static str {
         match *self {
+            Self::TutorialOver => "tutorial_over",
+            Self::ShelterFull => "shelter_full",
             Self::UnknownRoomType { .. } => "unknown_room_type",
             Self::NotBuildable { .. } => "not_buildable",
             Self::RoomLocked { .. } => "room_locked",

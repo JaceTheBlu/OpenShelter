@@ -102,6 +102,8 @@ pub struct GameState {
     pub(crate) active_seasons: BTreeSet<ContentId>,
     /// Name of the shelter chosen by the player (§ 14.1); empty: never named.
     pub(crate) shelter_name: String,
+    /// The welcome tutorial of this game is over or its resident came (§ 14.5).
+    pub(crate) tutorial_over: bool,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
@@ -163,6 +165,7 @@ impl GameState {
             season_gifts: BTreeSet::new(),
             active_seasons: BTreeSet::new(),
             shelter_name: String::new(),
+            tutorial_over: false,
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());
@@ -891,7 +894,7 @@ mod tests {
                 r#""legends_met":[],"quest_teams":{},"#,
                 r#""robots":{},"crates":{},"stats":{},"objectives":[],"objective_reroll_ready_at":0,"#,
                 r#""achievements":[],"mode":null,"visitor":null,"calendar":null,"#,
-                r#""season_gifts":[],"active_seasons":[],"shelter_name":""}"#
+                r#""season_gifts":[],"active_seasons":[],"shelter_name":"","tutorial_over":false}"#
             )
         );
     }

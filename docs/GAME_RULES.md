@@ -1194,3 +1194,10 @@ Nouveaux champs (défaut de la migration 5 → 6) : `QuestRecord::day` (`null`),
 
 Nouveaux champs (défaut de la migration 6 → 7) : `GameState::shelter_name` (vide : abri sans nom) et `Resident::look`, vivants et morts (l'apparence de l'identifiant, § 14.2 : un abri chargé ne change pas d'aspect).
 
+### 14.5 Arrivée du tutoriel (R.38)
+
+- Le tutoriel d'accueil fait venir une personne à la porte, sans attendre les errants (§ 9.6) : commande `TutorialArrival`, une seule fois par partie.
+- Refus, dans cet ordre : `tutorial_over` (le tutoriel de cette partie est terminé, ou sa personne est déjà venue), `shelter_full` (aucune place libre ; l'arrivée reste disponible).
+- La personne arrive comme un errant : rareté tirée dans `wanderer_rarity`, mêmes tirages du générateur, source `wanderer`, elle attend au sas. Ni `incident_grace` ni `wanderer_chance` ne comptent.
+- `EndTutorial` (toujours accepté) : le tutoriel est terminé ou quitté ; il ne fera plus venir personne. L'interface l'envoie alors.
+- Sauvegarde (`save_version` 8) : `GameState::tutorial_over`, `false` après la migration 7 → 8.

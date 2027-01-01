@@ -15,7 +15,7 @@ pub use codec::{from_json, to_json};
 
 /// Version of the save format written by this engine. A change of `GameState` raises it by
 /// one and adds a migration (`save/migrations.rs`).
-pub const SAVE_VERSION: u32 = 7;
+pub const SAVE_VERSION: u32 = 8;
 
 /// A saved game: what [`crate::Simulation::from_save`] needs to resume it exactly.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

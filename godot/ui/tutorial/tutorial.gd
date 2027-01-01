@@ -3,6 +3,10 @@ extends Control
 ## The welcome tutorial (docs/ROADMAP.md R.05): a short list of steps, each with a bubble and a
 ## frame around what it talks about. A step ends on the real event of the game, or with "Skip";
 ## nothing of the game is decided here. "Done" is kept in the options (`user://settings.cfg`).
+##
+## The step "arrival" asks the core for its newcomer (`tutorial_arrival`, R.38) once the screens
+## are closed, and ends when the card of the arrival is closed. The core says when nobody can
+## come: the bubble tells why.
 
 const STEPS: Array[String] = ["build", "assign", "collect", "objectives", "arrival"]
 ## Arrivals that knock at the door (a birth does not).
@@ -16,6 +20,8 @@ const TOP_UNDER_TIME: float = 192.0
 ## the bubble stays above the panel of the carousel, even with the largest texts.
 const BUILD_TOP: float = 80.0
 const BUILD_WIDTH: float = 760.0
+## Narrow, beside the card of the arrival.
+const CARD_WIDTH: float = 320.0
 const SIDE: float = 8.0
 const FRAME_WIDTH: float = 4.0
 const FRAME_MARGIN: float = 4.0
@@ -30,6 +36,11 @@ var _text: Label = UiStyle.label("")
 var _skip: Button = UiStyle.button("ui.tutorial.skip", UiStyle.PRIMARY)
 var _quit: Button = UiStyle.button("ui.tutorial.quit")
 var _active: bool = false
+var _row: HBoxContainer = HBoxContainer.new()
+## The newcomer of the step "arrival": asked for, at the door, or refused (error code).
+var _asked: bool = false
+var _at_the_door: bool = false
+var _refusal: String = ""
 ## Steps already done, in any order: a player may be ahead of the bubble.
 var _done: Dictionary = {}
 var _clock: float = 0.0
@@ -45,12 +56,11 @@ func _init() -> void:
 	_column.add_child(_count)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_column.add_child(_text)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_END
-	row.add_theme_constant_override("separation", 12)
-	row.add_child(_quit)
-	row.add_child(_skip)
-	_column.add_child(row)
+	_row.alignment = BoxContainer.ALIGNMENT_END
+	_row.add_theme_constant_override("separation", 12)
+	_row.add_child(_quit)
+	_row.add_child(_skip)
+	_column.add_child(_row)
 	_panel.add_child(_column)
 	_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -68,12 +78,17 @@ func _init() -> void:
 func setup(game: Main) -> void:
 	_game = game
 	GameEvents.sim_event_received.connect(_on_sim_event)
+	GameEvents.command_failed.connect(_on_command_failed)
+	game.screens().screen_closed.connect(_on_screen_closed)
 
 
 ## Starts from the first step.
 func start() -> void:
 	_active = true
 	_done.clear()
+	_asked = false
+	_at_the_door = false
+	_refusal = ""
 	var objectives: Array = _game.content.definitions.get("objectives", [])
 	if objectives.is_empty():
 		_done["objectives"] = true
@@ -86,8 +101,10 @@ func stop() -> void:
 	visible = false
 
 
-## Ends the tutorial for good.
+## Ends the tutorial for good: the core will bring nobody for it any more.
 func finish() -> void:
+	if _active:
+		_game.send_command({"type": "end_tutorial"})
 	stop()
 	Options.set_value("tutorial_replay", false)
 	Options.set_value("tutorial_done", true)
@@ -117,11 +134,10 @@ func bubble_rect() -> Rect2:
 func target_rect() -> Rect2:
 	match step():
 		"build":
-			var screen: BuildScreen = _game.screens().find(BuildScreen)
-			if screen != null:
-				return screen.build_button().get_global_rect()
-			return _hud_rect("Hud/Buttons/BuildButton")
-		"assign", "arrival":
+			return _build_rect()
+		"arrival":
+			return _arrival_rect()
+		"assign":
 			return _room_rect("entrance")
 		"collect":
 			return _room_rect("production")
@@ -136,6 +152,8 @@ func _process(delta: float) -> void:
 	if step() == "objectives" and _game.screens().find(ObjectivesScreen) != null:
 		_complete("objectives")
 		return
+	if step() == "arrival" and not _asked and _game.screens().count() == 0:
+		_ask_arrival()
 	_place()
 	if visible:
 		_clock += delta
@@ -143,20 +161,51 @@ func _process(delta: float) -> void:
 
 
 ## A screen over the game hides the bubble, which must not cover what the player reads; the
-## carousel is what the step "build" talks about.
+## carousel is what the step "build" talks about, and the card of the newcomer the step
+## "arrival": the bubble stays beside it.
 func _place() -> void:
 	var building: bool = step() == "build" and _game.screens().top() is BuildScreen
-	visible = _game.screens().count() == 0 or building
+	var welcoming: bool = _card() != null
+	visible = _game.screens().count() == 0 or building or welcoming
 	var under_time: bool = Options.value("show_play_time")
 	var top: float = TOP_UNDER_TIME if under_time else TOP
+	var width: float = WIDTH
+	var text: String = "ui.tutorial.step_" + step()
 	if building:
 		top = BUILD_TOP
-	var text: String = "ui.tutorial.step_build_pick" if building else "ui.tutorial.step_" + step()
-	if not is_equal_approx(_panel.offset_top, top) or _text.text != text:
+		width = BUILD_WIDTH
+		text = "ui.tutorial.step_build_pick"
+	elif step() == "arrival":
+		width = CARD_WIDTH if welcoming else WIDTH
+		if _at_the_door:
+			text = "ui.tutorial.step_arrival_welcome"
+		elif _refusal == "shelter_full":
+			text = "ui.tutorial.step_arrival_full"
+		elif not _refusal.is_empty():
+			text = "ui.tutorial.step_arrival_none"
+	# Beside the card there is nothing to skip: its button ends the step.
+	_row.visible = not welcoming
+	if (
+		not is_equal_approx(_panel.offset_top, top)
+		or not is_equal_approx(_column.custom_minimum_size.x, width)
+		or _text.text != text
+	):
 		_text.text = text
-		_column.custom_minimum_size.x = BUILD_WIDTH if building else WIDTH
+		_column.custom_minimum_size.x = width
 		_panel.offset_top = top
 		_panel.reset_size()
+
+
+## Card of the newcomer, when the step "arrival" shows it on top.
+func _card() -> ArrivalScreen:
+	if step() != "arrival" or not _at_the_door:
+		return null
+	return _game.screens().top() as ArrivalScreen
+
+
+func _ask_arrival() -> void:
+	_asked = true
+	_game.send_command({"type": "tutorial_arrival"})
 
 
 func _draw() -> void:
@@ -183,8 +232,24 @@ func _on_sim_event(event: Dictionary) -> void:
 		"production_collected":
 			_complete("collect")
 		"resident_arrived":
-			if event.get("source", "") in DOOR_SOURCES:
+			if event.get("source", "") not in DOOR_SOURCES:
+				return
+			# At its step, the newcomer is to be welcomed first.
+			if step() == "arrival":
+				_at_the_door = true
+			else:
 				_complete("arrival")
+
+
+## The core refused the newcomer: the bubble says why, and "Skip" ends the step.
+func _on_command_failed(code: String) -> void:
+	if _active and _asked and code in ["shelter_full", "tutorial_over"]:
+		_refusal = code
+
+
+func _on_screen_closed(screen: Control) -> void:
+	if screen is ArrivalScreen and _at_the_door and step() == "arrival":
+		_complete("arrival")
 
 
 func _complete(id: String) -> void:
@@ -211,6 +276,22 @@ func _show_step() -> void:
 func _hud_rect(path: String) -> Rect2:
 	var control: Control = _game.get_node(path)
 	return control.get_global_rect() if control.is_visible_in_tree() else Rect2()
+
+
+## The button of the carousel, else the one of the HUD.
+func _build_rect() -> Rect2:
+	var screen: BuildScreen = _game.screens().find(BuildScreen)
+	if screen != null:
+		return screen.build_button().get_global_rect()
+	return _hud_rect("Hud/Buttons/BuildButton")
+
+
+## The button of the card of the newcomer, else the airlock.
+func _arrival_rect() -> Rect2:
+	var card: ArrivalScreen = _card()
+	if card != null:
+		return card.welcome_button().get_global_rect()
+	return _room_rect("entrance")
 
 
 ## First room of `category` on screen that the HUD and the bubble leave clear, so that its

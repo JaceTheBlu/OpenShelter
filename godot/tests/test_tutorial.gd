@@ -71,6 +71,13 @@ func test_each_step_ends_on_the_event_of_the_game() -> void:
 	GameEvents.sim_event_received.emit({"type": "resident_arrived", "source": "birth"})
 	assert_eq(tutorial.step(), "arrival", "a birth does not knock at the door")
 	GameEvents.sim_event_received.emit({"type": "resident_arrived", "source": "wanderer"})
+	assert_eq(tutorial.step(), "arrival", "the newcomer is to be welcomed")
+	_main.screens().close(_main.screens().find(ObjectivesScreen))
+	var card: ArrivalScreen = ArrivalScreen.new()
+	card.setup(_main, _main.screens())
+	_main.screens().open(card, false)
+	card.close_card()
+	await wait_seconds(Motion.SCREEN * 2.0)
 	assert_eq(tutorial.step(), "")
 	var done: bool = Options.value("tutorial_done")
 	assert_true(done)
@@ -133,6 +140,59 @@ func test_the_frame_of_a_room_crosses_nothing_of_the_hud() -> void:
 				assert_false(frame.intersects(control.get_global_rect()), "%s %s" % [shown, path])
 
 
+func test_the_arrival_step_brings_someone_to_the_door_at_once() -> void:
+	get_tree().root.content_scale_size = Vector2i(1280, 720)
+	_new_game()
+	var tutorial: Tutorial = _main.tutorial
+	var before: int = _main.store.residents.size()
+	_to_the_arrival()
+	tutorial._process(0.0)
+	_main._process(0.0)
+	_main._process(0.0)
+	tutorial._process(0.0)
+	assert_eq(_main.store.residents.size(), before + 1)
+	var card: ArrivalScreen = _main.screens().find(ArrivalScreen)
+	assert_not_null(card, "the newcomer is presented")
+	assert_true(tutorial.visible, "the bubble stays beside the card")
+	assert_eq(tutorial.target_rect(), card.welcome_button().get_global_rect())
+	for size: int in [0, 2]:
+		Options.set_value("text_size", size)
+		await wait_seconds(Motion.SCREEN * 2.0)
+		var panel: Control = card.get_child(0)
+		var bubble: Rect2 = tutorial.bubble_rect()
+		assert_false(bubble.intersects(panel.get_global_rect()), "%s %s" % [size, bubble])
+	Options.set_value("text_size", 0)
+	card.welcome_button().pressed.emit()
+	await wait_seconds(Motion.SCREEN * 2.0)
+	assert_eq(tutorial.step(), "")
+	var done: bool = Options.value("tutorial_done")
+	assert_true(done)
+	# Played again, the core brings nobody more, and the bubble says so.
+	tutorial.start()
+	_to_the_arrival()
+	tutorial._process(0.0)
+	_main._process(0.0)
+	tutorial._process(0.0)
+	assert_eq(_main.store.residents.size(), before + 1)
+	assert_eq(_text(), "ui.tutorial.step_arrival_none")
+	tutorial.skip()
+	assert_eq(tutorial.step(), "")
+
+
+func test_a_full_shelter_is_told_and_passed() -> void:
+	_new_game()
+	var tutorial: Tutorial = _main.tutorial
+	# The core refuses: the refusal it would send for a full shelter.
+	_to_the_arrival()
+	tutorial._asked = true
+	GameEvents.command_failed.emit("shelter_full")
+	tutorial._process(0.0)
+	assert_eq(_text(), "ui.tutorial.step_arrival_full")
+	assert_true(tutorial.visible)
+	tutorial.skip()
+	assert_eq(tutorial.step(), "")
+
+
 func test_a_step_done_early_is_not_asked_again() -> void:
 	_new_game()
 	var tutorial: Tutorial = _main.tutorial
@@ -176,6 +236,17 @@ func _new_game() -> void:
 		_main.screens().close(modes)
 	_main._process(0.0)
 	_main.tutorial._process(0.0)
+
+
+func _to_the_arrival() -> void:
+	while _main.tutorial.step() != "arrival":
+		_main.tutorial.skip()
+
+
+## Key of the text of the bubble.
+func _text() -> String:
+	var tutorial: Tutorial = _main.tutorial
+	return tutorial._text.text
 
 
 func _room(def: String) -> int:
