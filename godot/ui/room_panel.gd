@@ -383,7 +383,9 @@ func _show_buttons() -> void:
 	if risk != null:
 		_rush.text = tr("ui.room.rush") % risk
 	var refund: Variant = _detail.get("destroy_refund")
-	_destroy.text = _price("ui.room.destroy", refund)
+	_destroy.visible = refund != null
+	if refund != null:
+		_destroy.text = _price("ui.room.destroy", refund)
 
 
 ## The workshop button for a workshop; the theme button when a theme is made for the room.

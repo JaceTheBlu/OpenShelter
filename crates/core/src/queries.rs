@@ -80,10 +80,14 @@ pub fn upgrade_cost(state: &GameState, registry: &Registry, room: RoomId) -> Opt
 
 /// Currency given back when `room` is destroyed (GAME_RULES § 1.4): `refund_percent` of the
 /// current build cost of a module of its type ([`build_cost`]), times its modules, rounded
-/// down to a whole unit (see docs/QUESTIONS.md Q-009). `None` for an unknown room.
+/// down to a whole unit (see docs/QUESTIONS.md Q-009). `None` for an unknown room or a room
+/// type that cannot be destroyed (the entrance).
 #[must_use]
 pub fn destroy_refund(state: &GameState, registry: &Registry, room: RoomId) -> Option<Milli> {
     let instance = state.room(room)?;
+    if !registry.room(instance.def())?.destructible {
+        return None;
+    }
     let module_cost = build_cost(state, registry, instance.def())?;
     let total = (module_cost * i64::from(instance.modules())).scale_bp(registry.rules().refund);
     Some(Milli::from_units(total.whole_units()))
@@ -388,6 +392,8 @@ mod tests {
             destroy_refund(sim.state(), sim.registry(), RoomId(99)),
             None
         );
+        // The entrance (room 1) cannot be destroyed, so it has no refund.
+        assert_eq!(destroy_refund(sim.state(), sim.registry(), RoomId(1)), None);
         sim.state_mut().rooms.get_mut(&room).unwrap().level = 3;
         assert_eq!(upgrade_cost(sim.state(), sim.registry(), room), None);
     }

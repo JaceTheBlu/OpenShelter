@@ -29,6 +29,11 @@ func test_selecting_a_room_opens_its_panel() -> void:
 	assert_eq(panel.button_text("destroy"), "Destroy (+62 cells)")
 
 
+func test_the_entrance_has_no_destroy_button() -> void:
+	var panel: RoomPanel = _open(1)
+	assert_false(panel.open_button_visible("destroy"))
+
+
 func test_panel_follows_the_room() -> void:
 	var panel: RoomPanel = _open(9)
 	_main.send_command({"type": "assign_resident", "resident": 3, "room": 9})
