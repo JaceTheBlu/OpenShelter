@@ -37,7 +37,8 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     // context while the collections change it).
     let mut steady = ctx.steady.take();
     if let Some(steady) = steady.as_deref_mut() {
-        for kept in &mut steady.rooms {
+        let cycling = steady.rooms.iter_mut().filter(|r| r.facts.cycle.is_some());
+        for kept in cycling {
             let known = Known {
                 crew: &mut kept.crew,
                 blocked: kept.blocked,

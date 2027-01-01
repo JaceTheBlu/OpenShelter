@@ -59,11 +59,13 @@ fn step(state: &mut GameState, registry: &Registry, offline: bool, steady: &mut 
     let now = state.time;
     let aptitudes = Aptitudes::of(registry);
     let fortune = registry.rules().fortune_aptitude.as_ref();
-    let radio = state
-        .rooms()
-        .zip(&steady.rooms)
-        .filter(|(_, kept)| kept.facts.radio)
-        .map(|(room, _)| radio_share(state, room, registry.room(room.def())))
+    // Only the radios are looked up.
+    let radio = steady
+        .rooms
+        .iter()
+        .filter(|kept| kept.facts.radio)
+        .filter_map(|kept| state.room(kept.id))
+        .map(|room| radio_share(state, room, registry.room(room.def())))
         .fold(0, u32::saturating_add);
     let radio = capped_radio_bonus(registry, radio);
     // Everybody was at its target and nothing it reads changed: nobody moves, and the

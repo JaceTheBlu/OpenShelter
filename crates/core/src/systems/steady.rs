@@ -153,9 +153,21 @@ pub(crate) struct Steady {
     pub family_due: Option<Ms>,
     /// True if a due birth found no place: a free one is enough to look again.
     pub birth_waiting: bool,
+    /// What the consumption last read in the power of the rooms; `None`: to be read again.
+    /// Offline only the consumption enables or disables them.
+    pub power: Option<PowerSum>,
     /// What each round outside reads in the aptitudes of its explorer: outside, nothing
     /// changes them.
     pub explorers: BTreeMap<ResidentId, Senses>,
+}
+
+/// The power of the rooms.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct PowerSum {
+    /// Power needed per hour by the enabled rooms.
+    pub need: Milli,
+    /// True if a room is disabled.
+    pub any_disabled: bool,
 }
 
 /// Effective values of the aptitudes every exploration round reads.
@@ -275,6 +287,7 @@ impl Steady {
             healthy: false,
             family_due: None,
             birth_waiting: false,
+            power: None,
             explorers: BTreeMap::new(),
         }
     }
@@ -399,6 +412,41 @@ mod tests {
                 resource: id(resource),
                 amount,
             });
+        }
+    }
+
+    /// Sends the workers of the power rooms away, or back.
+    fn staff_generators(sim: &mut Simulation, crews: &[(RoomId, ResidentId)], working: bool) {
+        for &(room, resident) in crews {
+            let room = working.then_some(room);
+            let _ = sim.apply(Command::AssignResident { resident, room });
+        }
+    }
+
+    #[test]
+    fn kept_power_sums_follow_the_shortages() {
+        let mut kept = reference();
+        let mut read = reference();
+        let crews: Vec<(RoomId, ResidentId)> = kept
+            .state()
+            .rooms()
+            .filter(|room| room.def() == &id("base:generator"))
+            .flat_map(|room| room.residents().iter().map(|&r| (room.id(), r)))
+            .collect();
+        let power = id("base:power");
+        for (round, working) in [false, true, false, true].into_iter().enumerate() {
+            for sim in [&mut kept, &mut read] {
+                staff_generators(sim, &crews, working);
+                let amount = Milli::ZERO - sim.state().stock(&power);
+                sim.apply(Command::TestAdjustStock {
+                    resource: power.clone(),
+                    amount,
+                })
+                .unwrap();
+            }
+            let away = Ms::from_millis(7_200_000);
+            assert_eq!(kept.catch_up(away), read.catch_up_reading_every_step(away));
+            assert_eq!(kept.state(), read.state(), "round {round}");
         }
     }
 

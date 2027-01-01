@@ -91,6 +91,7 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 | Contrôle complet (avant chaque commit) | `./tools/check.sh` |
 | Lancer le jeu | `./tools/build.sh debug && godot --path godot` |
 | Benchmarks et budgets | `./tools/bench.sh` (tous) ou `./tools/bench.sh offline` (filtre `criterion`) |
+| Instructions d'un rattrapage de 24 h (plus stable que le temps ; `valgrind`) | `./tools/bench_instructions.sh [SAUVEGARDE]` |
 | Régénérer l'abri de référence | `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save` |
 
 `tools/check.sh` = `cargo fmt --check` + clippy + tests Rust + `cargo deny check` + validation des packs + schémas à jour + termes interdits + build du pont + lint GDScript + tests Godot (qui échouent aussi sur un script de test qui ne se charge pas) + auto-test de ces tests. Si un de ces scripts n'existe pas encore, c'est que la tâche T0.x correspondante n'est pas faite : `check.sh` saute alors l'étape avec un message `--> skipped: …` qui nomme la tâche. Un outil manquant pour une étape qui existe (`cargo-deny`, `gdformat`, Godot…) est une erreur.

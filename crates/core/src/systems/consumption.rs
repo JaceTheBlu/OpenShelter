@@ -12,6 +12,7 @@ use crate::model::{Room, RoomState};
 use crate::state::GameState;
 use crate::systems::modes;
 use crate::systems::production;
+use crate::systems::steady::{PowerSum, SteadyRoom};
 use crate::systems::{HOUR, TickContext, share_of_hour};
 use crate::units::{Bp, Milli};
 
@@ -33,17 +34,17 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     let more = modes::of(ctx.state, registry).consumption;
     let food = (rules.food_per_resident_per_hour * population).scale_bp(more);
     let water = (rules.water_per_resident_per_hour * population).scale_bp(more);
-    let power = match ctx.steady.as_deref() {
-        // Offline the need of each room is kept.
-        Some(steady) => ctx
-            .state
-            .rooms()
-            .zip(&steady.rooms)
-            .filter(|(room, _)| room.is_powered())
-            .fold(Milli::ZERO, |total, (_, kept)| {
-                total + kept.facts.power_need
-            }),
-        None => power_consumption(ctx.state, registry),
+    let (power, any_disabled) = match ctx.steady.as_deref_mut() {
+        // Offline the sum is kept from one step to the next.
+        Some(steady) => {
+            let sum = match steady.power {
+                Some(sum) => sum,
+                None => power_sum(ctx.state, &steady.rooms),
+            };
+            steady.power = Some(sum);
+            (sum.need, sum.any_disabled)
+        }
+        None => (power_consumption(ctx.state, registry), true),
     };
     consume(
         ctx.state,
@@ -63,9 +64,31 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     let stock = ctx.state.stock(&rules.power_resource);
     if stock == Milli::ZERO {
         shed(ctx);
-    } else if is_above_restore_threshold(ctx.state, &rules.power_resource, stock) {
+    } else if any_disabled && is_above_restore_threshold(ctx.state, &rules.power_resource, stock) {
         restore(ctx);
+    } else {
+        return;
     }
+    // Rooms may have been enabled or disabled.
+    if let Some(steady) = ctx.steady.as_deref_mut() {
+        steady.power = None;
+    }
+}
+
+/// [`PowerSum`] of the rooms, `kept` being what is known of each of them.
+fn power_sum(state: &GameState, kept: &[SteadyRoom]) -> PowerSum {
+    let mut sum = PowerSum {
+        need: Milli::ZERO,
+        any_disabled: false,
+    };
+    for (room, kept) in state.rooms().zip(kept) {
+        if room.is_powered() {
+            sum.need += kept.facts.power_need;
+        } else {
+            sum.any_disabled = true;
+        }
+    }
+    sum
 }
 
 /// Removes `amount` from the stock of `resource`, never below 0.

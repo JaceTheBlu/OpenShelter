@@ -221,3 +221,16 @@ Pas de réserve de cartes ni de préchauffage : inutiles sous la cible. À véri
 | 174 (tous à la fois) | 92 µs | 545 µs |
 
 Les nœuds des résidents sont réutilisés ; seuls ceux qui sont en route sont touchés ; au-delà de 4, tout le monde accélère. À vérifier sur un appareil (le rendu n'est pas compté ici).
+
+**R.22 : mesure fiable et marge après la vague de parité.** `./tools/bench_instructions.sh [SAUVEGARDE]` compte les instructions d'un seul `catch_up(24 h)` (callgrind, exemple `crates/core/examples/offline_instructions.rs`) : d'un lancement à l'autre le chiffre ne bouge pas, alors que le temps varie de plus de 50 % sur la machine de développement (13 à 22 ms pour le même binaire).
+
+| `catch_up(24 h)`, abri de référence | 0fe0ff7 (avant la parité) | 35a7797 (après la parité) | R.22 |
+|---|---|---|---|
+| Instructions | 177 millions | 179 millions (+ 1 %) | **153 millions** (valeur de référence) |
+| Médiane `criterion`, 6 passages alternés avec 0fe0ff7 | 16,2 à 20,8 ms (médiane 17,9) | — | 12,6 à 19,6 ms (médiane 14,9, 75 % du budget) |
+
+La vague de parité n'avait presque rien ajouté (la sauvegarde de 0fe0ff7 coûte 179 millions d'instructions avec le code d'après). La marge vient d'ailleurs, sans changer les résultats (états et rapports identiques sur 720 rattrapages de graines, de stocks d'énergie et de soins emportés différents, plus les tests d'équivalence de `systems/steady.rs`) :
+
+1. exploration : la monnaie des tours dus entre dans le sac en une fois, et un tour ne relit le résident que quand sa santé ou ses soins peuvent changer ;
+2. consommation hors ligne : besoin d'énergie et présence d'une salle désactivée gardés d'un pas à l'autre (`Steady::power`, oublié quand la consommation désactive ou réactive) ;
+3. production, moral, radios et salles d'entraînement hors ligne : seules les salles concernées sont cherchées.

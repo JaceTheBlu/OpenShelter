@@ -107,10 +107,14 @@ fn tick_kept(ctx: &mut TickContext<'_>) {
         return;
     };
     let state = &mut *ctx.state;
-    for (room, kept) in state.rooms.values().zip(&steady.rooms) {
+    for kept in &steady.rooms {
         let (Some(time_per_point), Some(aptitude)) =
             (kept.facts.training, kept.facts.aptitude.as_ref())
         else {
+            continue;
+        };
+        // Only the training rooms are looked up.
+        let Some(room) = state.rooms.get(&kept.id) else {
             continue;
         };
         if !room.is_powered() || kept.blocked {

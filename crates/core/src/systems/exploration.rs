@@ -177,7 +177,8 @@ fn play_due_round(
         resident,
         victory: explorer.won,
     });
-    if let Some(expedition) = ctx.state.expeditions.get_mut(&resident) {
+    let used = (explorer.medkits, explorer.antirads) != (rounds_medkits, rounds_antirads);
+    if let Some(expedition) = ctx.state.expeditions.get_mut(&resident).filter(|_| used) {
         expedition.medkits = explorer.medkits;
         expedition.antirads = explorer.antirads;
     }
@@ -194,12 +195,11 @@ fn round(
     rules: &OutsideRulesDef,
     explorer: &mut Explorer,
 ) -> bool {
-    irradiate(ctx, def, explorer);
-    if is_down(ctx, explorer.resident) {
+    if irradiate(ctx, def, explorer) {
         return false;
     }
-    encounter(ctx, def, rules, explorer);
-    if is_down(ctx, explorer.resident) {
+    // Only a fight or an event can take health away.
+    if encounter(ctx, def, rules, explorer) && is_down(ctx, explorer.resident) {
         return false;
     }
     cells(ctx, def, explorer);
@@ -243,15 +243,17 @@ fn is_down(ctx: &TickContext<'_>, resident: ResidentId) -> bool {
 }
 
 /// Adds `amount` of radiation, up to the maximum health, and lowers the health to what it
-/// leaves.
-fn add_radiation(ctx: &mut TickContext<'_>, resident: ResidentId, amount: Milli) {
+/// leaves. True if the resident is down (or unknown).
+fn add_radiation(ctx: &mut TickContext<'_>, resident: ResidentId, amount: Milli) -> bool {
     let registry = ctx.registry;
-    if let Some(person) = ctx.state.residents.get_mut(&resident) {
-        let max = person.max_health(registry.rules().base_max_health);
-        person.radiation = (person.radiation + amount).min(max);
-        let ceiling = health::effective_max_health(registry, person);
-        person.health = person.health.min(ceiling);
-    }
+    let Some(person) = ctx.state.residents.get_mut(&resident) else {
+        return true;
+    };
+    let max = person.max_health(registry.rules().base_max_health);
+    person.radiation = (person.radiation + amount).min(max);
+    let ceiling = health::effective_max_health(registry, person);
+    person.health = person.health.min(ceiling);
+    person.health <= Milli::ZERO
 }
 
 fn damage(ctx: &mut TickContext<'_>, resident: ResidentId, amount: Milli) {
@@ -268,14 +270,15 @@ fn heal(ctx: &mut TickContext<'_>, resident: ResidentId, amount: Milli) {
     }
 }
 
-/// Radiation of one round: `rad_per_round × 100 / (100 + stamina × weight)`.
-fn irradiate(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &Explorer) {
+/// Radiation of one round: `rad_per_round × 100 / (100 + stamina × weight)`. True if the
+/// explorer is down.
+fn irradiate(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &Explorer) -> bool {
     let divisor = percent_with(explorer.stamina, def.rad_aptitude_weight);
     let dose = def.rad_per_round.as_millis().saturating_mul(100);
     let dose = dose / i64::try_from(divisor).unwrap_or(i64::MAX);
     let resist = pet(explorer, PetBonus::RadiationResist);
     let dose = pets::divided(Milli::from_millis(dose), resist);
-    add_radiation(ctx, explorer.resident, dose);
+    add_radiation(ctx, explorer.resident, dose)
 }
 
 /// Weights of `[quiet, combat, find, event]`, the find raised by `acuity`.
@@ -288,22 +291,27 @@ fn encounter_weights(def: &ExplorationDef, acuity: u32, pet: u32) -> [u32; 4] {
     [weights.quiet, weights.combat, find, weights.event]
 }
 
+/// The encounter of one round; true if it may have taken health away.
 fn encounter(
     ctx: &mut TickContext<'_>,
     def: &ExplorationDef,
     rules: &OutsideRulesDef,
     explorer: &mut Explorer,
-) {
+) -> bool {
     match ctx.rng.pick_weighted(&encounter_weights(
         def,
         explorer.acuity,
         pet(explorer, PetBonus::ExploreFind),
     )) {
         Some(1) => combat(ctx, def, rules, explorer),
-        Some(2) => find(ctx, def, explorer),
+        Some(2) => {
+            find(ctx, def, explorer);
+            return false;
+        }
         Some(3) => event(ctx, def, explorer),
-        _ => {}
+        _ => return false,
     }
+    true
 }
 
 fn find(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explorer) {
@@ -342,7 +350,9 @@ fn event(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explore
                 let (registry, events) = (ctx.registry, &mut *ctx.events);
                 progression::grant_xp(ctx.state, registry, events, explorer.resident, amount);
             }
-            &EventEffect::Radiation(amount) => add_radiation(ctx, explorer.resident, amount),
+            &EventEffect::Radiation(amount) => {
+                add_radiation(ctx, explorer.resident, amount);
+            }
             &EventEffect::Damage(amount) => {
                 let resist = pet(explorer, PetBonus::DamageResist);
                 damage(ctx, explorer.resident, pets::divided(amount, resist));
@@ -371,7 +381,8 @@ fn cells(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explore
 /// Automatic care at the end of a round: at most one anti-rad, then at most one medkit.
 fn care(ctx: &mut TickContext<'_>, rules: &OutsideRulesDef, explorer: &mut Explorer) {
     let registry = ctx.registry;
-    let Some(healing) = &registry.rules().healing else {
+    let carries = explorer.medkits > 0 || explorer.antirads > 0;
+    let Some(healing) = registry.rules().healing.as_ref().filter(|_| carries) else {
         return;
     };
     let Some(person) = ctx.state.residents.get_mut(&explorer.resident) else {

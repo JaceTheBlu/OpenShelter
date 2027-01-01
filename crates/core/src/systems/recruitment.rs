@@ -2,7 +2,7 @@
 //! new resident, then the wanderers knock at the door, after `family` (§ 9.10).
 
 use crate::ids::RoomId;
-use crate::model::{ArrivalSource, RoomState};
+use crate::model::{ArrivalSource, Room, RoomState};
 use crate::systems::{TickContext, periods_crossed, production, resident_factory};
 use crate::units::Ms;
 
@@ -61,25 +61,34 @@ fn wanderers(ctx: &mut TickContext<'_>) {
 /// there is room, then starts a new cycle; the others wait.
 fn recruit(ctx: &mut TickContext<'_>) {
     let registry = ctx.registry;
-    // Offline the radios are known: without one, the other rooms are not looked at.
-    if let Some(steady) = ctx.steady.as_deref()
-        && !steady.rooms.iter().any(|room| room.facts.radio)
-    {
-        return;
-    }
-    let ready: Vec<RoomId> = ctx
-        .state
-        .rooms()
-        // The state first: it spares a search in the registry at every step.
-        .filter(|room| room.state() == RoomState::Ready)
-        .filter(|room| {
-            registry
+    // The state first: it spares a search in the registry at every step.
+    let waiting = |room: &Room| {
+        room.state() == RoomState::Ready && production::pause(ctx.state, registry, room).is_none()
+    };
+    let radio = |room: &&Room| {
+        room.state() == RoomState::Ready
+            && registry
                 .room(room.def())
                 .is_some_and(|def| def.recruitment.is_some())
-                && production::pause(ctx.state, registry, room).is_none()
-        })
-        .map(crate::model::Room::id)
-        .collect();
+    };
+    // Offline the radios are known: the other rooms are not looked at.
+    let ready: Vec<RoomId> = match ctx.steady.as_deref() {
+        Some(steady) => steady
+            .rooms
+            .iter()
+            .filter(|kept| kept.facts.radio)
+            .filter_map(|kept| ctx.state.room(kept.id))
+            .filter(|room| waiting(room))
+            .map(Room::id)
+            .collect(),
+        None => ctx
+            .state
+            .rooms()
+            .filter(radio)
+            .filter(|room| waiting(room))
+            .map(Room::id)
+            .collect(),
+    };
     for room in ready {
         // No draw of rarity without a free place.
         if ctx.state.population() >= ctx.state.population_capacity() {
