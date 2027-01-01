@@ -8,9 +8,10 @@ extends PanelContainer
 ## Per section, the keys `ui.credits.<section>` (title) and `ui.credits.<section>.text`.
 const SECTIONS: Array[String] = ["game", "art", "audio", "engine", "bridge", "font"]
 const NOTICES: String = "res://legal/notices.txt"
-## Lines of a block of notices, and blocks added per frame.
+## Lines of a block of notices, and blocks added per frame (2 would make the worst frame
+## 22 ms instead of 16).
 const BLOCK_LINES: int = 24
-const BLOCKS_PER_FRAME: int = 2
+const BLOCKS_PER_FRAME: int = 1
 
 var _screens: ScreenManager
 var _column: VBoxContainer = VBoxContainer.new()
