@@ -853,7 +853,7 @@ Nouveaux champs (défaut de la migration 3 → 4) : `Resident::away: Option<Away
 
 `rules.outside` : `max_explorers` 20, `max_carried` 15, `return_ratio` 0,5, `auto_heal_threshold` 0,35, `auto_antirad_threshold` 0,40, `journal_max_entries` 100, `loot_fortune_weight` 3.
 
-`exploration.json` : `round_seconds` 60, `combat_aptitude` `vigor`, `combat_max_seconds` 120, `rad_per_round` 0,8, `rad_aptitude` `stamina`, `rad_aptitude_weight` 8, `find_aptitude` `acuity`, `find_aptitude_weight` 4, `cells` `[1, 4]`, `cells_aptitude` `fortune`, `cells_aptitude_weight` 5 ; poids : calme 45, combat 25, trouvaille 22, événement 8 ; tables : `explore_early` dès 0 h, `explore_mid` dès 4 h, `explore_late` dès 12 h.
+`exploration.json` : `round_seconds` 60, `combat_aptitude` `vigor`, `combat_max_seconds` 120, `rad_per_round` 0,8, `rad_aptitude` `stamina`, `rad_aptitude_weight` 8, `find_aptitude` `acuity`, `find_aptitude_weight` 4, `cells` `[1, 4]`, `cells_aptitude` `fortune`, `cells_aptitude_weight` 5 ; poids : calme 58, combat 12, trouvaille 22, événement 8 ; tables : `explore_early` dès 0 h, `explore_mid` dès 4 h, `explore_late` dès 12 h.
 
 Exemple : endurance 5, `0,8 × 100 / 140 = 571` milli-points de radiation par tour, 34,3 points par heure.
 
@@ -867,9 +867,9 @@ Ennemis (exploration : poids et heures minimales) :
 
 | Identifiant | Nom provisoire | Santé | Dégâts | Intervalle (s) | XP | Poids | Dès (h) |
 |---|---|---|---|---|---|---|---|
-| `base:feral_dog` | Chien errant | 12 | 1 – 3 | 1,6 | 8 | 30 | 0 |
-| `base:scavenger` | Pilleur | 20 | 2 – 4 | 2,0 | 12 | 25 | 0 |
-| `base:burrower` | Fouisseur | 30 | 2 – 5 | 1,8 | 18 | 20 | 2 |
+| `base:feral_dog` | Chien errant | 12 | 1 – 1 | 1,6 | 8 | 30 | 0 |
+| `base:scavenger` | Pilleur | 20 | 1 – 2 | 2,0 | 12 | 25 | 0 |
+| `base:burrower` | Fouisseur | 30 | 1 – 3 | 1,8 | 18 | 20 | 2 |
 | `base:rust_crawler` | Rampeur rouillé | 45 | 3 – 6 | 2,2 | 25 | 15 | 4 |
 | `base:marauder` | Maraudeur | 60 | 4 – 8 | 2,0 | 35 | 10 | 8 |
 | `base:ash_stalker` | Rôdeur des cendres | 90 | 6 – 10 | 1,8 | 55 | 6 | 14 |

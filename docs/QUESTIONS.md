@@ -440,7 +440,7 @@ Format :
 
 ## Q-140 — Durée de survie d'un explorateur de départ
 
-- Statut : open
+- Statut : answered
 - Posée par : T4.16 (2027-01-01)
 - Contexte : avec les valeurs du pack `base`, un résident de départ (niveau 1, sans arme ni trousse) tombe en 8 à 64 minutes, la moitié en moins de 24 minutes (`openshelter-cli simulate --explorers 6`, graines 1 à 20). Dans le jeu de référence, un débutant tient plusieurs heures. Les règles (`GAME_RULES.md` § 11) n'ont pas à changer : seules des valeurs de pack sont en cause. Aucune n'est appliquée (playtest T4.18).
 - Options envisagées, mesurées de la même façon (durée minimale / médiane avant de tomber) :
@@ -450,8 +450,8 @@ Format :
   4. poids `combat` 12, `quiet` 58 et les dégâts de l'option 3 : 57 min / 111 min ;
   5. poids `combat` 10, `quiet` 60, dégâts [0, 1], [1, 1], [1, 2] : 104 min / 128 min.
   Les ennemis sont aussi ceux des quêtes : baisser leurs dégâts rend les quêtes plus faciles, alors que les poids ne touchent que l'exploration.
-- Réponse : proposition : option 4, à confirmer au playtest.
-- Reporté dans : rien (valeurs non appliquées)
+- Réponse : option 4 (décision du porteur de conception), à revoir au playtest. Mesure (graines 1 à 20, 6 explorateurs, sans arme ni trousse) : les 120 explorateurs tombent entre 57 et 148 min, médiane 111 min. Quêtes : les ennemis baissés ne portent que les premières quêtes, déjà gagnées d'avance auparavant ; les quêtes suivantes reposent sur des ennemis inchangés ; leur santé et leur nombre ne sont pas modifiés (à vérifier au playtest).
+- Reporté dans : `packs/base/exploration.json`, `packs/base/enemies/`, `docs/GAME_RULES.md` § 11.12
 
 ## Q-134 — Inventaire empilé : quel exemplaire reçoit l'action
 

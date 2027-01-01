@@ -6,6 +6,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Données
+- Pack `base` : exploration plus douce (poids combat 12, calme 58 ; chien 1, pilleur 1 à 2, fouisseur 1 à 3) : un explorateur de départ sans trousse tient 111 min en médiane (Q-140).
+
 ### Modifié
 - Inventaire : les objets identiques tiennent sur une carte « ×N » ; seules les cartes qui changent sont reconstruites, les longues listes sont construites par pages (T1.50).
 - « Qui prend cet objet ? » : une seule requête groupée du pont (`equip_candidates`), les résidents par gain décroissant, les 20 meilleurs puis « Voir tout » (T1.51).

@@ -3,8 +3,8 @@
   "name_key": "enemy.scavenger.name",
   "health": 20,
   "damage": [
-    2,
-    4
+    1,
+    2
   ],
   "attack_interval_seconds": 2.0,
   "xp_reward": 12,

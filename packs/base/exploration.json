@@ -14,8 +14,8 @@
   "cells_aptitude": "fortune",
   "cells_aptitude_weight": 5,
   "encounter_weights": {
-    "quiet": 45,
-    "combat": 25,
+    "quiet": 58,
+    "combat": 12,
     "find": 22,
     "event": 8
   },
