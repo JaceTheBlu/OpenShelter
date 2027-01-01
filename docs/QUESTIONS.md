@@ -779,3 +779,12 @@ Format :
 - Contexte : `minSdk` 34 (Android 14) écartait BlueStacks (Android 9 ou 11) et beaucoup de téléphones ; l'APK n'avait que `arm64-v8a`.
 - Réponse : `minSdk` 28 (Android 9) et `x86_64` en plus de `arm64-v8a`. Le greffon de notifications ne demande la permission `POST_NOTIFICATIONS` qu'à partir d'Android 13 ; avant, il suit le réglage des notifications de l'application. L'APK passe d'environ 83 à 161 Mo.
 - Reporté dans : `godot/export_presets.cfg`, `tools/build.sh`, `.github/workflows/ci.yml`, `docs/ARCHITECTURE.md` § 8
+
+## Q-260 — Arrivée du tutoriel
+
+- Statut : open
+- Posée par : R.38
+- Contexte : le tutoriel est un réglage de l'appareil, l'arrivée est une règle de la partie.
+- Choix appliqués : une seule fois par partie (`tutorial_arrival`) ; le tutoriel fini ou quitté ferme l'arrivée de la partie (`end_tutorial`) ; une partie d'avant `save_version` 8 garde son arrivée (le tutoriel relancé depuis les options la donne) ; un raid en cours ne l'empêche pas, contrairement aux errants ; abri plein, la bulle le dit et « Passer » termine le tutoriel. `save_version` monte hors de la règle « une fois par phase ».
+- Reporté dans : `docs/GAME_RULES.md` § 14.5
+
