@@ -341,7 +341,11 @@ mod tests {
         let mother = (ResidentId(100), ResidentId(101));
         for resident in [3, 4] {
             let state = sim.state_mut();
-            state.residents.get_mut(&ResidentId(resident)).unwrap().parents = Some(mother);
+            state
+                .residents
+                .get_mut(&ResidentId(resident))
+                .unwrap()
+                .parents = Some(mother);
         }
         assert_eq!(status(&sim).blocker, Some(CourtshipBlocker::Related));
         // A child is not an adult: one adult is left.
