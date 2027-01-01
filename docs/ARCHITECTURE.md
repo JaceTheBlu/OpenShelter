@@ -586,7 +586,7 @@ Incident   = {"room", "def", "origin" ("random" | "rush" | "raid"), "health": fl
 |---|---|---|
 | `build_cost` | `def` | `float \| null` (`queries::build_cost`) |
 | `is_room_unlocked` | `def` | `bool \| null` (`queries::is_room_unlocked`) |
-| `salon_cost` | — | prix d'un changement d'apparence au salon de coiffure alimenté le moins cher, ou `null` (§ 14.2). Les définitions donnent `appearance` et le champ `salon` des salles ; l'instantané d'un résident donne `look` : les indices, la forme (`style`) et les couleurs (`hair`, `outfit`) |
+| `salon_cost` | — | prix d'un changement d'apparence au salon de coiffure alimenté le moins cher, ou `null` (§ 14.2). Les définitions des quêtes donnent `daily` et `weekly` ; elles donnent aussi `appearance` et le champ `salon` des salles ; l'instantané d'un résident donne `look` : les indices, la forme (`style`) et les couleurs (`hair`, `outfit`) |
 | `default_shelter_name` | `seed` | `String` (`queries::default_shelter_name`, § 14.1) |
 | `is_valid_shelter_name` | `name` | `bool` (`queries::is_valid_shelter_name`) |
 | `elevator_cost` | — | `float` (`queries::elevator_cost`) |

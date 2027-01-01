@@ -365,5 +365,21 @@
   "hair.cropped": "Cropped",
   "hair.quiff": "Quiff",
   "hair.curly": "Curls",
-  "hair.shaved": "Shaved"
+  "hair.shaved": "Shaved",
+  "quest.cistern_run.name": "The cistern run",
+  "quest.cistern_run.description": "Three cisterns to check before the week is out, with prowlers around each of them.",
+  "quest.school_inventory.name": "The school inventory",
+  "quest.school_inventory.description": "Classroom after classroom, note down what can still be used.",
+  "quest.relay_watch.name": "The relay watch",
+  "quest.relay_watch.description": "Hold the mast one more week, long enough for the messages to get through.",
+  "quest.freight_escort.name": "The freight escort",
+  "quest.freight_escort.description": "A load is moving up the old line. It needs an escort all the way.",
+  "quest.gallery_survey.name": "The gallery survey",
+  "quest.gallery_survey.description": "Map the flooded galleries, one section at a time.",
+  "quest.border_truce.name": "The border post truce",
+  "quest.border_truce.description": "The traders will only come through if the road is held all week.",
+  "quest.dam_overhaul.name": "The dam overhaul",
+  "quest.dam_overhaul.description": "Gates, turbines, walkways: go over it all before something gives.",
+  "quest.long_watch.name": "The long watch",
+  "quest.long_watch.description": "Seven nights in the dome, noting everything that moves in the valley."
 }

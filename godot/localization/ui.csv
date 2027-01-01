@@ -594,3 +594,6 @@ ui.salon.confirm,Pay and change,Payer et changer
 error.no_salon,The shelter has no hair salon with power.,L'abri n'a pas de salon de coiffure alimenté.
 error.invalid_appearance,This appearance is not available.,Cette apparence n'est pas proposée.
 error.appearance_unchanged,The resident already looks like this.,Le résident a déjà cette apparence.
+ui.quest.weekly,Quest of the week · %s,Quête de la semaine · %s
+ui.quest.weekly_later,Comes back another week,Revient une autre semaine
+ui.quest.week_badge,Week,Semaine

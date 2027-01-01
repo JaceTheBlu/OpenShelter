@@ -1,0 +1,69 @@
+{
+  "id": "dam_overhaul",
+  "name_key": "quest.dam_overhaul.name",
+  "description_key": "quest.dam_overhaul.description",
+  "location": "dam",
+  "team_size": 3,
+  "recommended_level": 10,
+  "requires": {
+    "population": 60,
+    "office_level": 3
+  },
+  "repeat_after_hours": null,
+  "weekly": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "warlord",
+          "count": 1
+        }
+      ],
+      "loot": "explore_late"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 3600,
+      "accelerator": 3,
+      "scrap": 80
+    },
+    "xp": 850,
+    "crates": {
+      "supply_crate": 2,
+      "pet_crate": 1
+    }
+  }
+}

@@ -70,6 +70,7 @@ func _refresh() -> void:
 	_slots.text = tr("ui.quest.slots") % [_game.store.teams.size(), count]
 	var answer: Variant = _game.ask("available_quests")
 	var available: Array = answer if answer is Array else []
+	_map.mark_weekly(_weekly_places(available))
 	var keys: Array = []
 	var running: Array = _game.store.teams.keys()
 	running.sort()
@@ -95,6 +96,17 @@ func _refresh() -> void:
 		if card != null:
 			var status: Label = card.get_meta("status")
 			status.text = _team_status(id)
+
+
+## The places of the quests of the week that can start.
+func _weekly_places(available: Array) -> Array[String]:
+	var places: Array[String] = []
+	for id: String in available:
+		var quest: Dictionary = _game.content.outside.quest(id)
+		if quest.get("weekly", false):
+			var location: String = quest.get("location", "")
+			places.append(location)
+	return places
 
 
 func _signature(key: String) -> String:
@@ -155,11 +167,13 @@ func _quest_card(id: String, open: bool) -> Control:
 		var done: Array = _game.store.header.get("quests_done", [])
 		var reason: String = QuestFormat.requirements(_game.content, quest)
 		var repeats: bool = quest.get("repeat_after_ms") != null
-		var daily: bool = quest.get("daily", false)
-		if daily and reason.is_empty():
-			reason = tr("ui.quest.daily_later")
-		elif daily:
-			reason = "%s · %s" % [reason, tr("ui.quest.daily_later")]
+		var rotation: String = ""
+		if quest.get("weekly", false):
+			rotation = tr("ui.quest.weekly_later")
+		elif quest.get("daily", false):
+			rotation = tr("ui.quest.daily_later")
+		if not rotation.is_empty():
+			reason = rotation if reason.is_empty() else "%s · %s" % [reason, rotation]
 		elif done.has(id):
 			reason = tr("ui.quest.done_repeats" if repeats else "ui.quest.done")
 		elif reason.is_empty():

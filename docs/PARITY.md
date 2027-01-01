@@ -90,7 +90,7 @@ La liste a été établie à partir de la connaissance générale du jeu de réf
 | P-307 | Coup critique | Critical hit | Coup critique | T4.09 | fait | `crates/core/src/commands/quest_critical.rs`, `crates/core/src/systems/quest_combat_tests.rs`, `godot/ui/quest_combat/crit_indicator.gd` |
 | P-308 | Accélérer une attente | Nuka-Cola Quantum | Accélérateur | T4.10 | fait | `crates/core/src/commands/use_accelerator_tests.rs` |
 | P-309 | Résidents légendaires uniques, nommés | Legendary dwellers | Dix résidents légendaires nommés, jamais en double | R.20 | fait | `packs/base/residents/`, `crates/core/src/systems/legends.rs` et `legends_tests.rs` |
-| P-310 | Quêtes nombreuses et renouvelées | Daily and weekly quests | Vingt-six quêtes, dont dix « du jour » en rotation | R.18 | fait | `crates/core/src/queries/quests.rs`, `packs/base/quests/` ; pas de quêtes hebdomadaires |
+| P-310 | Quêtes nombreuses et renouvelées | Daily and weekly quests | Trente-quatre quêtes, dont dix « du jour » et huit « de la semaine » en rotation | R.18, R.27 | fait | `crates/core/src/queries/quests.rs`, `packs/base/quests/`, `godot/tests/test_quests_ui.gd` |
 
 ## Phase 5 — Les compléments
 

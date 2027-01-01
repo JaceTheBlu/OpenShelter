@@ -9,9 +9,11 @@ static func quest_name(content: Content, id: String) -> String:
 	return content.display_name(content.outside.quest(id))
 
 
-## Name of `quest`, marked when it is a quest of the day (R.18).
+## Name of `quest`, marked when it is a quest of the day (R.18) or of the week (R.27).
 static func title(content: Content, quest: Dictionary) -> String:
 	var name: String = content.display_name(quest)
+	if quest.get("weekly", false):
+		return TranslationServer.translate("ui.quest.weekly") % name
 	if not quest.get("daily", false):
 		return name
 	return TranslationServer.translate("ui.quest.daily") % name

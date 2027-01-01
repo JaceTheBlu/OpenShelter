@@ -1,0 +1,63 @@
+{
+  "id": "freight_escort",
+  "name_key": "quest.freight_escort.name",
+  "description_key": "quest.freight_escort.description",
+  "location": "rail_yard",
+  "team_size": 3,
+  "recommended_level": 6,
+  "requires": {
+    "population": 25,
+    "office_level": 2
+  },
+  "repeat_after_hours": null,
+  "weekly": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "feral_dog",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 1
+        },
+        {
+          "enemy": "scavenger",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 2
+        }
+      ],
+      "loot": "explore_mid"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 1600,
+      "scrap": 60
+    },
+    "xp": 420,
+    "crates": {
+      "supply_crate": 2
+    }
+  }
+}

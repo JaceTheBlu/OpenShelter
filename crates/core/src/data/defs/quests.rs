@@ -43,6 +43,8 @@ pub struct QuestDef {
     pub repeat_after: Option<Ms>,
     /// Offered by the daily rotation (GAME_RULES § 13.2), once per day offered.
     pub daily: bool,
+    /// Offered by the weekly rotation.
+    pub weekly: bool,
     /// Quest rooms, in order, not empty.
     pub rooms: Vec<QuestRoomDef>,
     /// Rewards.
@@ -206,6 +208,8 @@ pub struct QuestRulesDef {
     pub max_carried: u32,
     /// Daily quests offered at the same time (§ 13.2).
     pub daily_slots: u32,
+    /// Weekly quests offered at the same time.
+    pub weekly_slots: u32,
     /// Gauge gained per attack.
     pub crit_base: Bp,
     /// Aptitude of the gauge.

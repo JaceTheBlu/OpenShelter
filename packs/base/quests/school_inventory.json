@@ -1,0 +1,47 @@
+{
+  "id": "school_inventory",
+  "name_key": "quest.school_inventory.name",
+  "description_key": "quest.school_inventory.description",
+  "location": "village_school",
+  "team_size": 2,
+  "recommended_level": 2,
+  "repeat_after_hours": null,
+  "weekly": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "scavenger",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "feral_dog",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "scavenger",
+          "count": 2
+        }
+      ],
+      "loot": "explore_early"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 500,
+      "scrap": 30
+    },
+    "xp": 150,
+    "crates": {
+      "pet_crate": 1
+    }
+  }
+}

@@ -1103,6 +1103,8 @@ Chaque rareté accepte `sell_value` (int, défaut `0`) : piles gagnées par la v
 
 `quests/<id>.json` : `daily` (bool, défaut `false`) : la quête suit la rotation quotidienne (§ 13.2) ; `repeat_after_hours` doit alors être `null` ou absent (erreur sinon). `rules.quests.daily_slots` (int, défaut `3`) : quêtes du jour proposées en même temps.
 
+`weekly` (bool, défaut `false`) : la quête suit la rotation hebdomadaire (`GAME_RULES.md` § 14.3) ; mêmes règles pour `repeat_after_hours`, et `daily` doit être `false`. `rules.quests.weekly_slots` (int, défaut `2`) : quêtes de la semaine proposées en même temps.
+
 ### 16.3 Menaces
 
 `incidents/<id>.json` :

@@ -1,0 +1,47 @@
+{
+  "id": "cistern_run",
+  "name_key": "quest.cistern_run.name",
+  "description_key": "quest.cistern_run.description",
+  "location": "dry_well",
+  "team_size": 2,
+  "recommended_level": 2,
+  "repeat_after_hours": null,
+  "weekly": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "feral_dog",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "scavenger",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "feral_dog",
+          "count": 3
+        }
+      ],
+      "loot": "explore_early"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 600,
+      "scrap": 20
+    },
+    "xp": 150,
+    "crates": {
+      "supply_crate": 1
+    }
+  }
+}

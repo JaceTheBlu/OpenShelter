@@ -68,6 +68,23 @@ func test_the_map_opens_from_the_office_and_from_the_hud() -> void:
 	assert_has(keys, "closed:test:talk")
 
 
+func test_the_quest_of_the_week_is_marked_in_the_list_and_on_the_map() -> void:
+	_office()
+	QuestMapScreen.open_for(_main)
+	var map: QuestMapScreen = _main.screens().find(QuestMapScreen)
+	map.card_list().flush()
+	assert_string_contains(map.shown_text(), "Quest of the week")
+	assert_string_contains(map.shown_text(), "Comes back another week")
+	var available: Array = _main.ask("available_quests")
+	var weekly: Array = available.filter(
+		func(id: String) -> bool: return id.begins_with("test:weekly_")
+	)
+	assert_eq(weekly.size(), 1)
+	var quest: Dictionary = _main.content.outside.quest(str(weekly[0]))
+	var location: String = quest.get("location", "")
+	assert_true(map.map_view().shows_week_badge(location))
+
+
 func test_a_place_filters_the_quests() -> void:
 	_office()
 	QuestMapScreen.open_for(_main)

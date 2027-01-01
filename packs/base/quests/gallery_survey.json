@@ -1,0 +1,60 @@
+{
+  "id": "gallery_survey",
+  "name_key": "quest.gallery_survey.name",
+  "description_key": "quest.gallery_survey.description",
+  "location": "metro_station",
+  "team_size": 3,
+  "recommended_level": 7,
+  "requires": {
+    "population": 40,
+    "office_level": 2
+  },
+  "repeat_after_hours": null,
+  "weekly": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 1
+        }
+      ],
+      "loot": "explore_mid"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 2000,
+      "accelerator": 2
+    },
+    "xp": 550,
+    "crates": {
+      "supply_crate": 1,
+      "pet_crate": 1
+    }
+  }
+}

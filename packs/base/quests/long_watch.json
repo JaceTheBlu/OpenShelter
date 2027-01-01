@@ -1,0 +1,67 @@
+{
+  "id": "long_watch",
+  "name_key": "quest.long_watch.name",
+  "description_key": "quest.long_watch.description",
+  "location": "observatory",
+  "team_size": 3,
+  "recommended_level": 12,
+  "requires": {
+    "population": 75,
+    "office_level": 3
+  },
+  "repeat_after_hours": null,
+  "weekly": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 2
+        }
+      ],
+      "loot": "explore_late"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 4200,
+      "accelerator": 4
+    },
+    "xp": 1000,
+    "crates": {
+      "supply_crate": 3
+    }
+  }
+}

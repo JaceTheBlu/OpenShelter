@@ -51,26 +51,38 @@ fn is_met(state: &GameState, quest: &QuestDef, level: u8) -> bool {
             .all(|done| state.quests_done.contains_key(done))
 }
 
-/// Daily rotation (§ 13.2). The pool is the daily quests whose conditions are met, by
-/// identifier: `n` of them. With a date of day number `d` and `s` slots, all of them are
-/// offered if `n <= s`, else those of index `(d × s + k) mod n` for `k` below `s`. A quest
-/// done on today's date (or later) waits for another day. Without date, none is offered.
-fn is_offered_today(state: &GameState, registry: &Registry, quest: &QuestDef, level: u8) -> bool {
+/// Week of the day number `day`, from Monday to Sunday (2000-01-01, day 0, is a Saturday).
+const fn week_of(day: u32) -> u32 {
+    day.saturating_add(5) / 7
+}
+
+/// Rotation of the daily (§ 13.2) and weekly (§ 14.3) quests. The pool is the quests of the
+/// same rhythm whose conditions are met, by identifier: `n` of them. With a period `p` (the
+/// day number or the week of today's date) and `s` slots, all of them are offered if
+/// `n <= s`, else those of index `(p × s + k) mod n` for `k` below `s`. A quest done in the
+/// current period (or later) waits for another one. Without date, none is offered.
+fn is_offered(state: &GameState, registry: &Registry, quest: &QuestDef, level: u8) -> bool {
     let (Some(today), Some(rules)) = (state.calendar, registry.rules().quests.as_ref()) else {
         return false;
     };
-    let day = today.day_number();
-    let done_today = state
+    let (slots, period_of): (u32, fn(u32) -> u32) = if quest.weekly {
+        (rules.weekly_slots, week_of)
+    } else {
+        (rules.daily_slots, |day| day)
+    };
+    let period = period_of(today.day_number());
+    let done_now = state
         .quests_done
         .get(&quest.id)
         .and_then(|record| record.day)
-        .is_some_and(|date| date.day_number() >= day);
-    if done_today {
+        .is_some_and(|date| period_of(date.day_number()) >= period);
+    if done_now {
         return false;
     }
     let pool: Vec<&ContentId> = registry
         .quests()
-        .filter(|other| other.daily && is_met(state, other, level))
+        .filter(|other| other.daily == quest.daily && other.weekly == quest.weekly)
+        .filter(|other| is_met(state, other, level))
         .map(|other| &other.id)
         .collect();
     let (Ok(count), Some(index)) = (
@@ -79,18 +91,18 @@ fn is_offered_today(state: &GameState, registry: &Registry, quest: &QuestDef, le
     ) else {
         return false;
     };
-    let slots = u64::from(rules.daily_slots);
+    let slots = u64::from(slots);
     if count <= slots {
         return true;
     }
-    let first = u64::from(day).saturating_mul(slots) % count;
+    let first = u64::from(period).saturating_mul(slots) % count;
     let index = u64::try_from(index).unwrap_or(0);
     (index + count - first) % count < slots
 }
 
 /// True if quest `id` can be started (§ 11.7): an office, its conditions met, no team on it,
-/// never done or repeatable and its delay over; a daily quest only when the rotation offers
-/// it (§ 13.2).
+/// never done or repeatable and its delay over; a daily or weekly quest only when its rotation
+/// offers it (§ 13.2, § 14.3).
 #[must_use]
 pub fn is_quest_available(state: &GameState, registry: &Registry, id: &ContentId) -> bool {
     let (Some(quest), Some(level)) = (registry.quest(id), office_level(state, registry)) else {
@@ -102,8 +114,8 @@ pub fn is_quest_available(state: &GameState, registry: &Registry, id: &ContentId
     if !is_met(state, quest, level) {
         return false;
     }
-    if quest.daily {
-        return is_offered_today(state, registry, quest, level);
+    if quest.daily || quest.weekly {
+        return is_offered(state, registry, quest, level);
     }
     match (state.quests_done.get(id), quest.repeat_after) {
         (None, _) => true,
@@ -326,5 +338,51 @@ mod tests {
         // A clock set back does not offer it again.
         date(&mut sim, 1);
         assert_eq!(offered(&sim), ["test:daily_2"]);
+    }
+
+    fn weekly(sim: &Simulation) -> Vec<String> {
+        let mut quests = available(sim);
+        quests.retain(|quest| quest.contains("weekly"));
+        quests
+    }
+
+    #[test]
+    fn one_weekly_quest_is_offered_from_monday_to_sunday() {
+        // 2027-01-04 is a Monday, of week 1410: 1410 mod 3 = 0.
+        let mut sim = rotation(4);
+        assert_eq!(weekly(&sim), ["test:weekly_1"]);
+        date(&mut sim, 10);
+        assert_eq!(weekly(&sim), ["test:weekly_1"]);
+        date(&mut sim, 11);
+        assert_eq!(weekly(&sim), ["test:weekly_2"]);
+        date(&mut sim, 18);
+        assert_eq!(weekly(&sim), ["test:weekly_3"]);
+    }
+
+    #[test]
+    fn a_weekly_quest_done_waits_for_another_week() {
+        let mut sim = rotation(4);
+        let record = QuestRecord {
+            successes: 1,
+            last_success: Ms::ZERO,
+            day: Some(CalendarDate {
+                year: 2027,
+                month: 1,
+                day: 4,
+            }),
+        };
+        sim.state_mut()
+            .quests_done
+            .insert(id("test:weekly_1"), record);
+        date(&mut sim, 10);
+        assert_eq!(weekly(&sim), Vec::<String>::new());
+    }
+
+    #[test]
+    fn no_weekly_quest_without_a_date() {
+        let mut sim = sim();
+        build_office(&mut sim, 4).unwrap();
+        sim.state_mut().max_population_reached = 20;
+        assert_eq!(weekly(&sim), Vec::<String>::new());
     }
 }

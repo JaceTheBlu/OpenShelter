@@ -134,5 +134,11 @@
   "hair.long": "Long hair",
   "hair.bob": "Bob",
   "hair.cropped": "Cropped",
-  "hair.quiff": "Quiff"
+  "hair.quiff": "Quiff",
+  "quest.weekly_1.name": "Week 1",
+  "quest.weekly_1.description": "A long errand.",
+  "quest.weekly_2.name": "Week 2",
+  "quest.weekly_2.description": "A long errand.",
+  "quest.weekly_3.name": "Week 3",
+  "quest.weekly_3.description": "A long errand."
 }

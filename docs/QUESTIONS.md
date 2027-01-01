@@ -699,12 +699,12 @@ Format :
 
 ## Q-211 — Quêtes hebdomadaires
 
-- Statut : open
+- Statut : answered
 - Posée par : R.18 (2027-01-01)
 - Contexte : P-310 parle de quêtes quotidiennes et hebdomadaires ; seules les quêtes « du jour » ont été ajoutées.
 - Options envisagées : (1) quotidiennes seulement ; (2) ajouter un second rythme hebdomadaire.
-- Réponse : provisoirement (1), la ligne PARITY note l'absence d'hebdomadaires.
-- Reporté dans : `docs/PARITY.md` P-310
+- Réponse : (2), demandée par la tâche R.27.
+- Reporté dans : `docs/PARITY.md` P-310, `docs/GAME_RULES.md` § 14.3
 
 ## Q-220 — Nom d'un abri d'avant la version 7
 
@@ -723,4 +723,13 @@ Format :
 - Options envisagées : (1) salle unique sans poste, débloquée à 24 résidents, construite 800 piles, changement à 150, 100 puis 60 piles selon le niveau ; (2) salle avec un coiffeur affecté et une durée.
 - Réponse : provisoirement (1). Les niveaux servent à baisser le prix. Le joueur automatique ne la construit pas.
 - Reporté dans : `docs/GAME_RULES.md` § 14.2
+
+## Q-222 — Semaine et nombre de quêtes de la semaine
+
+- Statut : open
+- Posée par : R.27
+- Contexte : la tâche demande une ou deux quêtes de la semaine, qui tournent de façon déterministe.
+- Options envisagées : (1) semaine du lundi au dimanche d'après la date envoyée par l'hôte, deux quêtes, huit dans le pack ; (2) sept jours glissants depuis le début de la partie.
+- Réponse : provisoirement (1), comme les quêtes du jour. Les quêtes de la semaine ne sont pas marquées sur la carte une fois faites.
+- Reporté dans : `docs/GAME_RULES.md` § 14.3
 

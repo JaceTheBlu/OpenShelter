@@ -365,5 +365,21 @@
   "hair.cropped": "Coupe courte",
   "hair.quiff": "Houppe",
   "hair.curly": "Cheveux bouclés",
-  "hair.shaved": "Crâne rasé"
+  "hair.shaved": "Crâne rasé",
+  "quest.cistern_run.name": "La tournée des citernes",
+  "quest.cistern_run.description": "Trois citernes à vérifier avant la fin de la semaine, et des rôdeurs autour de chacune.",
+  "quest.school_inventory.name": "L'inventaire de l'école",
+  "quest.school_inventory.description": "Classe après classe, relever ce qui peut encore servir.",
+  "quest.relay_watch.name": "La veille du relais",
+  "quest.relay_watch.description": "Tenir le mât une semaine de plus, le temps que les messages passent.",
+  "quest.freight_escort.name": "Le convoi de marchandises",
+  "quest.freight_escort.description": "Un chargement remonte la vieille voie. Il lui faut une escorte jusqu'au bout.",
+  "quest.gallery_survey.name": "Le relevé des galeries",
+  "quest.gallery_survey.description": "Cartographier les galeries inondées, section par section.",
+  "quest.border_truce.name": "La trêve du poste-frontière",
+  "quest.border_truce.description": "Les marchands ne passeront que si la route est tenue toute la semaine.",
+  "quest.dam_overhaul.name": "La grande révision du barrage",
+  "quest.dam_overhaul.description": "Vannes, turbines, passerelles : tout reprendre avant que quelque chose cède.",
+  "quest.long_watch.name": "La longue veille",
+  "quest.long_watch.description": "Sept nuits à la coupole, à noter ce qui bouge dans la vallée."
 }

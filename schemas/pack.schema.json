@@ -683,6 +683,13 @@
           },
           "maxItems": 2,
           "minItems": 2
+        },
+        "weekly_slots": {
+          "description": "Weekly quests offered at the same time (§ 14.3).",
+          "type": "integer",
+          "format": "uint32",
+          "default": 2,
+          "minimum": 0
         }
       },
       "additionalProperties": false,

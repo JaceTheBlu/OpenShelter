@@ -318,8 +318,11 @@ pub enum DataErrorKind {
     #[error("a production gives each resource once")]
     DuplicateOutput,
     /// A daily quest also has a delay before it can be done again.
-    #[error("a daily quest has no repeat_after_hours")]
+    #[error("a daily or weekly quest has no repeat_after_hours")]
     DailyWithDelay,
+    /// A quest is both of the day and of the week.
+    #[error("a quest cannot be both daily and weekly")]
+    DailyAndWeekly,
     /// Raiders have a `spawn` by position.
     #[error("only an incident of kind room may have a spawn")]
     InvaderWithSpawn,

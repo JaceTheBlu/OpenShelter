@@ -1167,6 +1167,14 @@ Nouveaux champs (défaut de la migration 5 → 6) : `QuestRecord::day` (`null`),
 - Le salon de coiffure (`base:hair_salon`, débloqué à 24 résidents, un seul) change l'apparence d'un résident contre 150, 100 ou 60 piles selon son niveau. Personne n'y est affecté ; il lui faut du courant.
 - `SetAppearance { resident, look }` : refus, dans cet ordre, `unknown_resident`, `resident_is_child`, `resident_away`, `no_salon` (aucun salon alimenté), `invalid_appearance` (indice hors liste, ou barbe d'une femme), `appearance_unchanged`, `not_enough_currency`. Événement `AppearanceChanged { resident, cells }`.
 
+### 14.3 Quêtes de la semaine (P-310)
+
+- Une quête avec `weekly: true` suit une rotation comme celle des quêtes du jour (§ 13.2), à la semaine. Elle n'est pas `daily` et n'a pas de `repeat_after_hours`.
+- **Semaine** : du lundi au dimanche, d'indice `(jour + 5) / 7` (division entière ; le jour 0, 2000-01-01, est un samedi).
+- **Réserve** : les quêtes `weekly` dont les conditions sont remplies, par identifiant : `n` quêtes. Avec `s = rules.quests.weekly_slots` (2 dans `base`) : si `n ≤ s`, toutes sont proposées ; sinon celles d'indice `(semaine × s + k) mod n`, `k` de 0 à `s − 1`.
+- Une quête de la semaine réussie attend une autre semaine. Sans date, aucune n'est proposée.
+- `base` en a huit, plus longues (3 à 5 salles) et mieux récompensées que celles du jour, avec des caisses. La carte marque d'un badge les lieux où l'une d'elles peut partir.
+
 ### 14.4 Sauvegarde (`save_version` 7)
 
 Nouveaux champs (défaut de la migration 6 → 7) : `GameState::shelter_name` (vide : abri sans nom) et `Resident::look`, vivants et morts (l'apparence de l'identifiant, § 14.2 : un abri chargé ne change pas d'aspect).

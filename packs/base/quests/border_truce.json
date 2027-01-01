@@ -1,0 +1,59 @@
+{
+  "id": "border_truce",
+  "name_key": "quest.border_truce.name",
+  "description_key": "quest.border_truce.description",
+  "location": "border_post",
+  "team_size": 3,
+  "recommended_level": 8,
+  "requires": {
+    "population": 50,
+    "office_level": 3
+  },
+  "repeat_after_hours": null,
+  "weekly": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 3
+        }
+      ],
+      "loot": "explore_mid"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 2600,
+      "accelerator": 2
+    },
+    "xp": 650,
+    "crates": {
+      "supply_crate": 2
+    }
+  }
+}

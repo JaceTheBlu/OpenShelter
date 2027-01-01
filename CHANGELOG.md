@@ -9,6 +9,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ### Parité
 - Nom de l'abri : proposé et modifiable à la nouvelle partie, montré et changé depuis le menu de pause (R.25).
 - Apparence des résidents (coiffure, couleurs, barbe) dans la partie, et salon de coiffure qui la change, avec aperçu (R.26).
+- Quêtes de la semaine : huit quêtes longues et mieux récompensées, deux par semaine, marquées sur la carte (R.27).
 - Format : `save_version` 7.
 - Vente d'objets contre des piles, selon la rareté : bouton « Vendre » (et « Tout vendre ») dans l'inventaire et sur la fiche d'un objet, confirmation pour les objets rares et plus (R.17).
 - Quêtes du jour : chaque jour, le bureau en propose trois parmi celles débloquées ; vingt quêtes de plus et cinq lieux de plus (R.18).

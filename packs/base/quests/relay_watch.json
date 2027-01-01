@@ -1,0 +1,59 @@
+{
+  "id": "relay_watch",
+  "name_key": "quest.relay_watch.name",
+  "description_key": "quest.relay_watch.description",
+  "location": "radio_mast",
+  "team_size": 3,
+  "recommended_level": 5,
+  "requires": {
+    "population": 25,
+    "office_level": 2
+  },
+  "repeat_after_hours": null,
+  "weekly": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "scavenger",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 1
+        }
+      ],
+      "loot": "explore_mid"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 1400,
+      "accelerator": 1
+    },
+    "xp": 400,
+    "crates": {
+      "supply_crate": 1
+    }
+  }
+}

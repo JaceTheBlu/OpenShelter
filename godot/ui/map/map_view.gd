@@ -8,6 +8,8 @@ extends TouchScroll
 ## The chosen place changed (`""`: every place).
 signal place_chosen(location: String)
 
+const WEEK_BADGE: String = "WeekBadge"
+const BADGE_FONT: int = 16
 const MARKER: Vector2 = Vector2(76, 76)
 ## Room between the edge of a marker and its icon.
 const ICON_MARGIN: int = 4
@@ -72,6 +74,36 @@ func choose(location: String) -> void:
 ## Marker of `location`, or `null` (for the tests).
 func marker(location: String) -> Button:
 	return _buttons.get(location)
+
+
+## Puts a badge on the markers of `locations`, where a quest of the week waits (R.27), and
+## takes it off the others.
+func mark_weekly(locations: Array[String]) -> void:
+	for id: String in _buttons:
+		var button: Button = _buttons[id]
+		var badge: Label = button.get_node_or_null(WEEK_BADGE)
+		if badge == null and locations.has(id):
+			badge = UiStyle.label("ui.quest.week_badge")
+			badge.name = WEEK_BADGE
+			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			badge.add_theme_color_override("font_color", UiStyle.TEXT)
+			var back: StyleBoxFlat = UiStyle.flat(UiStyle.ALERT, 8)
+			back.content_margin_left = 6.0
+			back.content_margin_right = 6.0
+			badge.add_theme_stylebox_override("normal", back)
+			badge.add_theme_font_size_override("font_size", BADGE_FONT)
+			badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+			badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+			button.add_child(badge)
+		if badge != null:
+			badge.visible = locations.has(id)
+
+
+## `true` if the marker of `location` shows the badge of the week (for the tests).
+func shows_week_badge(location: String) -> bool:
+	var button: Button = _buttons[location]
+	var badge: Label = button.get_node_or_null(WEEK_BADGE)
+	return badge != null and badge.visible
 
 
 ## Name of `location`, or `null` (for the tests).

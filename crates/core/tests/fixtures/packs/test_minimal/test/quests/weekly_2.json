@@ -1,0 +1,23 @@
+{
+  "id": "weekly_2",
+  "name_key": "quest.weekly_2.name",
+  "description_key": "quest.weekly_2.description",
+  "location": "near",
+  "team_size": 1,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "dog",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 50
+    }
+  },
+  "weekly": true
+}

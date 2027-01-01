@@ -150,7 +150,8 @@
       "crit_perfect_seconds": 0.1,
       "crit_min_multiplier": 1.5,
       "crit_max_multiplier": 3,
-      "daily_slots": 2
+      "daily_slots": 2,
+      "weekly_slots": 1
     },
     "accelerator": {
       "resource": "accelerator",
