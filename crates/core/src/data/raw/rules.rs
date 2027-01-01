@@ -6,8 +6,8 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 
 use crate::data::raw::{
-    RawAccelerator, RawCratesRules, RawDecimal, RawEquipmentRules, RawOutside, RawQuests,
-    RawRobotsRules,
+    RawAccelerator, RawCratesRules, RawDecimal, RawEquipmentRules, RawObjectivesRules, RawOutside,
+    RawQuests, RawRobotsRules, RawVisitor,
 };
 
 /// `rules` of `pack.json`: global parameters (`docs/GAME_RULES.md` § 5 and § 6).
@@ -120,6 +120,12 @@ pub struct RawRules {
     /// Crates (§ 12.3). Needed with a crate.
     #[serde(default)]
     pub crates: Option<RawCratesRules>,
+    /// Daily objectives and achievements (§ 12.4). Needed with an objective.
+    #[serde(default)]
+    pub objectives: Option<RawObjectivesRules>,
+    /// Rare visitor (§ 12.6). Absent: none.
+    #[serde(default)]
+    pub visitor: Option<RawVisitor>,
 }
 
 /// `rules.progression`: experience, levels and health per level (GAME_RULES § 9.1).

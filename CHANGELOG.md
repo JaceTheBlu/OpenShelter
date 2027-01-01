@@ -7,6 +7,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Phase 5
+- Format : objectifs (`files.objectives`), modes (`files.modes`), saisons (`files.seasons`), `rules.objectives` et `rules.visitor`, noms de compteurs vérifiés (T5.02).
 - Format : animaux (`kind: pet`), robots (`files.robots`), caisses (`files.crates`), entrées de butin `resident`, `robot`, `crate`, récompenses `rewards.crates`, `door` du sas, `rules.robots` et `rules.crates` (T5.01).
 - Format : animaux (`kind: pet`), robots (`files.robots`), caisses (`files.crates`), entrées de butin `resident`, `robot`, `crate`, récompenses `rewards.crates`, `door` du sas, `rules.robots` et `rules.crates` (T5.01).
 

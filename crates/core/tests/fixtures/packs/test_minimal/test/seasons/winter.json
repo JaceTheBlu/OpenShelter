@@ -1,0 +1,12 @@
+{
+  "id": "winter",
+  "name_key": "season.winter.name",
+  "start": "12-15",
+  "end": "01-05",
+  "gift": {
+    "crates": {
+      "box": 1
+    }
+  },
+  "visitor_reward": 2
+}

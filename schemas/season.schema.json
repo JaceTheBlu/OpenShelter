@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawSeason",
+  "description": "`seasons/<id>.json`.",
+  "type": "object",
+  "properties": {
+    "decor": {
+      "description": "Key of the decorations, read by the display.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "end": {
+      "description": "Last day, `MM-DD`; before `start`: the season passes the new year.",
+      "type": "string"
+    },
+    "gift": {
+      "description": "Gift of each occurrence.",
+      "$ref": "#/$defs/RawGift"
+    },
+    "id": {
+      "description": "Identifier; the file name is `<id>.json`.",
+      "type": "string"
+    },
+    "name_key": {
+      "description": "Localization key of the name.",
+      "type": "string"
+    },
+    "start": {
+      "description": "First day, `MM-DD`.",
+      "type": "string"
+    },
+    "themes": {
+      "description": "Room themes owned from the season on.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "visitor_reward": {
+      "description": "Multiplier of the currency of the visitor (default 1).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Decimal"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name_key",
+    "start",
+    "end"
+  ],
+  "$defs": {
+    "Decimal": {
+      "description": "Decimal number: at most 3 decimal places for a quantity, 4 for a fraction.",
+      "type": "number"
+    },
+    "RawGift": {
+      "description": "`gift` of a season.",
+      "type": "object",
+      "properties": {
+        "crates": {
+          "description": "Crates: crate to number.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "default": {}
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

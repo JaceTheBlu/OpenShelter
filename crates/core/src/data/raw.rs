@@ -13,6 +13,7 @@ mod equipment;
 mod extras;
 mod life;
 mod outside;
+mod progress;
 mod quests;
 mod rules;
 
@@ -29,6 +30,10 @@ pub use outside::{
     RawEncounterWeights, RawEnemy, RawEventEffect, RawEventEffectType, RawExploration,
     RawExplorationEnemy, RawExplorationEvent, RawFindTable, RawJournal, RawJournalEntries,
     RawLootEntry, RawLootTable, RawLootType,
+};
+pub use progress::{
+    RawGift, RawMode, RawModes, RawObjective, RawObjectiveKind, RawObjectivesRules, RawReward,
+    RawSeason, RawVisitor,
 };
 pub use quests::{
     RawAccelerator, RawCheck, RawDialogue, RawDialogueOption, RawEnemyCount, RawLocation,
@@ -174,6 +179,15 @@ pub struct RawPackFiles {
     /// Directory of the crate files (phase 5).
     #[serde(default)]
     pub crates: Option<String>,
+    /// Directory of the objective files (phase 5).
+    #[serde(default)]
+    pub objectives: Option<String>,
+    /// Modes file (phase 5).
+    #[serde(default)]
+    pub modes: Option<String>,
+    /// Directory of the season files (phase 5).
+    #[serde(default)]
+    pub seasons: Option<String>,
 }
 
 /// `resources.json` (`docs/DATA_FORMAT.md` § 3).
@@ -496,6 +510,9 @@ pub fn schemas() -> Result<Vec<SchemaFile>, serde_json::Error> {
         ("quest.schema.json", schemars::schema_for!(RawQuest)),
         ("robot.schema.json", schemars::schema_for!(RawRobot)),
         ("crate.schema.json", schemars::schema_for!(RawCrate)),
+        ("objective.schema.json", schemars::schema_for!(RawObjective)),
+        ("modes.schema.json", schemars::schema_for!(RawModes)),
+        ("season.schema.json", schemars::schema_for!(RawSeason)),
         (
             "localization.schema.json",
             schemars::schema_for!(RawLocalization),
@@ -596,6 +613,9 @@ mod tests {
                 "quest.schema.json",
                 "robot.schema.json",
                 "crate.schema.json",
+                "objective.schema.json",
+                "modes.schema.json",
+                "season.schema.json",
                 "localization.schema.json",
             ]
         );

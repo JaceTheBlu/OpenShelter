@@ -151,6 +151,18 @@ fn referenced_keys(contents: &[PackContent]) -> BTreeMap<String, Origin> {
         for c in &content.crates {
             add(&c.value.name_key, &c.file, "name_key");
         }
+        for o in &content.objectives {
+            add(&o.value.text_key, &o.file, "text_key");
+        }
+        for s in &content.seasons {
+            add(&s.value.name_key, &s.file, "name_key");
+        }
+        if let Some(file) = &content.modes {
+            for mode in &file.value.modes {
+                add(&mode.name_key, &file.file, "modes.name_key");
+                add(&mode.description_key, &file.file, "modes.description_key");
+            }
+        }
         for (key, file) in outside::journal_keys(content) {
             add(key, file, key);
         }

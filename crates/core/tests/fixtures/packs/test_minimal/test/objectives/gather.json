@@ -1,0 +1,17 @@
+{
+  "id": "gather",
+  "kind": "daily",
+  "text_key": "objective.gather.text",
+  "stat": "collected:food",
+  "target_range": [
+    10,
+    30
+  ],
+  "target_step": 10,
+  "weight": 2,
+  "reward": {
+    "resources": {
+      "cells": 40
+    }
+  }
+}

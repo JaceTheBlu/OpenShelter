@@ -18,6 +18,7 @@ mod extras;
 mod life;
 mod localization;
 mod outside;
+mod progress;
 mod quests;
 
 pub(crate) use localization::REFERENCE_LANGUAGE;
@@ -69,6 +70,7 @@ pub(crate) fn validate(
     outside::check(contents, &known, errors);
     quests::check(contents, &known, errors);
     extras::check(contents, errors);
+    progress::check(contents, &known, errors);
     localization::check(contents, errors, warnings);
 }
 

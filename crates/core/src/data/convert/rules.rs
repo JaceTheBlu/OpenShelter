@@ -3,7 +3,7 @@
 use crate::data::convert::extras;
 use std::collections::BTreeMap;
 
-use crate::data::convert::{Ctx, equipment, hours, percent, quests, seconds, units};
+use crate::data::convert::{Ctx, equipment, hours, percent, progress, quests, seconds, units};
 use crate::data::defs::RulesDef;
 use crate::data::raw::RawRules;
 use crate::ids::ContentId;
@@ -51,6 +51,11 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         .accelerator
         .as_ref()
         .map(|a| quests::accelerator(ctx, a));
+    let objective_rules = raw.objectives.map(|o| progress::objective_rules(ctx, o));
+    let visitor_rules = raw
+        .visitor
+        .as_ref()
+        .map(|v| progress::visitor_rules(ctx, v));
     Some(RulesDef {
         starting_cells: units(raw.starting_cells),
         starting_population: raw.starting_population,
@@ -101,6 +106,8 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         quests: quest_rules.map_or(Some(None), |q| q.map(Some))?,
         accelerator: accelerator.map_or(Some(None), |a| a.map(Some))?,
         robots: raw.robots.map(extras::robot_rules),
+        objectives: objective_rules,
+        visitor: visitor_rules.map_or(Some(None), |v| v.map(Some))?,
         crates: raw.crates.map(extras::crate_rules),
     })
 }

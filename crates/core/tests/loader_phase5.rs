@@ -4,7 +4,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use openshelter_core::data::defs::{ItemData, LootKind, PetBonus};
+use openshelter_core::data::defs::{ItemData, LootKind, Modifiers, ObjectiveKind, PetBonus};
 use openshelter_core::data::load_packs;
 use openshelter_core::error::{DataError, DataErrorKind};
 use openshelter_core::test_support::{fixture_dir, fixture_registry, id, units};
@@ -256,5 +256,183 @@ fn a_crate_cannot_contain_itself() {
             "table",
             DataErrorKind::CrateCycle { crates }
         )]
+    );
+}
+
+#[test]
+fn objectives_modes_and_seasons_are_converted() {
+    let registry = fixture_registry("test_minimal");
+    let gather = registry.objective(&id("test:gather")).unwrap();
+    assert_eq!(gather.stat.as_str(), "collected:test:food");
+    assert_eq!(
+        gather.kind,
+        ObjectiveKind::Daily {
+            target_min: 10,
+            target_max: 30,
+            step: 10,
+            weight: 2,
+            min_population: 0,
+            season: None,
+        }
+    );
+    assert_eq!(gather.reward.resources[&id("test:cells")], units(40));
+    let builder = registry.objective(&id("test:builder")).unwrap();
+    assert_eq!(builder.kind, ObjectiveKind::Achievement { target: 3 });
+    assert_eq!(registry.modifiers(None), Modifiers::NEUTRAL);
+    let hard = registry.modifiers(Some(&id("test:hard")));
+    assert!(!hard.revive_allowed && hard.accelerator_allowed);
+    assert_eq!(
+        (
+            hard.incident_chance,
+            hard.enemy_damage,
+            hard.rush_fail_bonus
+        ),
+        (Bp::from_bp(15_000), Bp::from_bp(12_500), Bp::from_bp(1_000))
+    );
+    let winter = registry.season(&id("test:winter")).unwrap();
+    assert_eq!((winter.start.month, winter.start.day), (12, 15));
+    assert_eq!((winter.end.month, winter.end.day), (1, 5));
+    assert_eq!(winter.visitor_reward, Bp::from_bp(20_000));
+    assert_eq!(registry.rules().objectives.unwrap().slots, 2);
+    assert_eq!(registry.rules().visitor, None);
+}
+
+#[test]
+fn counter_names_and_dates_are_checked() {
+    let errors = errors_of(
+        "stats",
+        &[
+            ("objectives/gather.json", "collected:food", "collected"),
+            (
+                "objectives/build.json",
+                "\"rooms_built\"",
+                "\"rooms_painted\"",
+            ),
+            (
+                "objectives/builder.json",
+                "\"rooms_built\"",
+                "\"level_ups:gym\"",
+            ),
+            ("seasons/winter.json", "12-15", "02-29"),
+        ],
+    );
+    let stat = |stat: &str| DataErrorKind::InvalidStat {
+        stat: stat.to_owned(),
+    };
+    let date = DataErrorKind::InvalidMonthDay {
+        date: "02-29".to_owned(),
+    };
+    for expected in [
+        error("objectives/gather.json", "stat", stat("collected")),
+        error("objectives/build.json", "stat", stat("rooms_painted")),
+        error("objectives/builder.json", "stat", stat("level_ups:gym")),
+        error("seasons/winter.json", "start", date),
+    ] {
+        assert!(
+            errors.contains(&expected),
+            "{expected:?} not in {errors:#?}"
+        );
+    }
+}
+
+#[test]
+fn values_of_objectives_and_visitor_are_checked() {
+    let visitor = "\"visitor\": {\"check_interval_seconds\": 0, \"chance_base\": 0.02, \
+        \"chance_per_fortune\": 0.002, \"stay_seconds\": 8, \"cells\": [5, 4], \
+        \"cells_fortune_weight\": 5, \"crate_chance\": 0.05, \"crate\": \"nope\"}, ";
+    let errors = errors_of(
+        "progress",
+        &[
+            (
+                "objectives/gather.json",
+                "\"target_step\": 10",
+                "\"target_step\": 15",
+            ),
+            (
+                "objectives/builder.json",
+                "\"target\": 3",
+                "\"target\": 3, \"weight\": 2",
+            ),
+            (
+                "modes.json",
+                "\"default\": \"normal\"",
+                "\"default\": \"nope\"",
+            ),
+            ("pack.json", "\"slots\": 2", "\"slots\": 6"),
+            (
+                "pack.json",
+                "\"objectives\": {",
+                &format!("{visitor}\"objectives\": {{"),
+            ),
+        ],
+    );
+    for expected in [
+        error(
+            "objectives/gather.json",
+            "target_step",
+            DataErrorKind::UnevenRange {
+                min: 10,
+                max: 30,
+                step: 15,
+            },
+        ),
+        error(
+            "objectives/builder.json",
+            "weight",
+            DataErrorKind::UnexpectedField { field: "weight" },
+        ),
+        error("modes.json", "default", unknown("mode", "test:nope")),
+        error(
+            "pack.json",
+            "rules.objectives.slots",
+            DataErrorKind::OutOfRange { value: 6, max: 5 },
+        ),
+        error(
+            "pack.json",
+            "rules.visitor.check_interval_seconds",
+            DataErrorKind::ZeroValue,
+        ),
+        error(
+            "pack.json",
+            "rules.visitor.cells",
+            DataErrorKind::InvalidRange { min: 5, max: 4 },
+        ),
+    ] {
+        assert!(
+            errors.contains(&expected),
+            "{expected:?} not in {errors:#?}"
+        );
+    }
+}
+
+#[test]
+fn references_of_objectives_and_seasons_are_checked() {
+    let errors = errors_of(
+        "progress_references",
+        &[
+            ("objectives/gather.json", "collected:food", "collected:gold"),
+            ("objectives/build.json", "\"box\": 1", "\"nope\": 1"),
+            ("seasons/winter.json", "\"box\": 1", "\"nope\": 1"),
+        ],
+    );
+    assert_eq!(
+        errors,
+        [
+            error(
+                "objectives/build.json",
+                "reward.crates",
+                unknown("crate", "test:nope")
+            ),
+            error(
+                "objectives/gather.json",
+                "stat",
+                unknown("resource", "test:gold")
+            ),
+            error(
+                "seasons/winter.json",
+                "gift.crates",
+                unknown("crate", "test:nope")
+            ),
+        ]
     );
 }

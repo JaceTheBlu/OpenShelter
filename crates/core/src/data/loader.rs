@@ -10,8 +10,8 @@ use serde::de::DeserializeOwned;
 
 use crate::data::raw::{
     RawAptitudesFile, RawCrate, RawEnemy, RawExploration, RawIncident, RawItem, RawJournal,
-    RawLocalization, RawLocation, RawLootTable, RawNames, RawPack, RawQuest, RawRarities,
-    RawRecipe, RawResourcesFile, RawRobot, RawRoom, RawTheme,
+    RawLocalization, RawLocation, RawLootTable, RawModes, RawNames, RawObjective, RawPack,
+    RawQuest, RawRarities, RawRecipe, RawResourcesFile, RawRobot, RawRoom, RawSeason, RawTheme,
 };
 use crate::error::{DataError, DataErrorKind};
 
@@ -72,6 +72,12 @@ pub(crate) struct PackSource {
     pub robots: Vec<Sourced<RawRobot>>,
     /// Files of `crates/`, sorted by name.
     pub crates: Vec<Sourced<RawCrate>>,
+    /// Files of `objectives/`, sorted by name.
+    pub objectives: Vec<Sourced<RawObjective>>,
+    /// `modes.json`, if the pack has one.
+    pub modes: Option<Sourced<RawModes>>,
+    /// Files of `seasons/`, sorted by name.
+    pub seasons: Vec<Sourced<RawSeason>>,
     /// Files of `localization/`, sorted by language code (file name without extension).
     pub localization: Vec<(String, Sourced<RawLocalization>)>,
 }
@@ -140,6 +146,9 @@ fn read_pack(root: &Path, dir: &str, errors: &mut Vec<DataError>) -> Option<Pack
         quests: read_all(root, file(files.quests), errors),
         robots: read_all(root, file(files.robots), errors),
         crates: read_all(root, file(files.crates), errors),
+        objectives: read_all(root, file(files.objectives), errors),
+        modes: read_optional(root, file(files.modes), errors),
+        seasons: read_all(root, file(files.seasons), errors),
         localization: read_languages(root, file(files.localization), errors),
         manifest: Sourced {
             file: manifest_file,

@@ -1,0 +1,16 @@
+{
+  "id": "build",
+  "kind": "daily",
+  "text_key": "objective.build.text",
+  "stat": "rooms_built",
+  "target_range": [
+    1,
+    1
+  ],
+  "target_step": 1,
+  "reward": {
+    "crates": {
+      "box": 1
+    }
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawObjective",
+  "description": "`objectives/<id>.json`: a daily objective or an achievement.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Identifier; the file name is `<id>.json`.",
+      "type": "string"
+    },
+    "kind": {
+      "description": "`daily` or `achievement`.",
+      "$ref": "#/$defs/RawObjectiveKind"
+    },
+    "min_population": {
+      "description": "`daily`: highest population reached needed (default 0).",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "default": null,
+      "minimum": 0
+    },
+    "reward": {
+      "description": "Reward.",
+      "$ref": "#/$defs/RawReward"
+    },
+    "season": {
+      "description": "`daily`: only during this season.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "stat": {
+      "description": "Counter measured: a kind, followed by `:` and an identifier for some kinds.",
+      "type": "string"
+    },
+    "target": {
+      "description": "`achievement`: target.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "default": null,
+      "minimum": 0
+    },
+    "target_range": {
+      "description": "`daily`: lowest and highest target.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "default": null,
+      "items": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0
+      },
+      "maxItems": 2,
+      "minItems": 2
+    },
+    "target_step": {
+      "description": "`daily`: step between two targets.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "default": null,
+      "minimum": 0
+    },
+    "text_key": {
+      "description": "Localization key of the text, with `{target}`.",
+      "type": "string"
+    },
+    "weight": {
+      "description": "`daily`: weight of the draw (default 1).",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "default": null,
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "kind",
+    "text_key",
+    "stat"
+  ],
+  "$defs": {
+    "RawObjectiveKind": {
+      "description": "Kind of an objective.",
+      "oneOf": [
+        {
+          "description": "Drawn in a slot.",
+          "type": "string",
+          "const": "daily"
+        },
+        {
+          "description": "Obtained once.",
+          "type": "string",
+          "const": "achievement"
+        }
+      ]
+    },
+    "RawReward": {
+      "description": "Reward of an objective.",
+      "type": "object",
+      "properties": {
+        "crates": {
+          "description": "Crates: crate to number.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "default": {}
+        },
+        "loot": {
+          "description": "Loot table drawn.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "resources": {
+          "description": "Resources.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "default": {}
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

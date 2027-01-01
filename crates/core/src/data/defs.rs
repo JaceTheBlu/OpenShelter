@@ -12,6 +12,7 @@ use crate::units::{Bp, Milli, Ms};
 mod equipment;
 mod extras;
 mod outside;
+mod progress;
 mod quests;
 
 pub use equipment::{
@@ -24,6 +25,10 @@ pub use extras::{
 pub use outside::{
     EncounterWeights, EnemyDef, EventDef, EventEffect, ExplorationDef, ExplorationEnemy, FindTable,
     JournalDef, JournalKind, LootEntry, LootKind, LootTableDef,
+};
+pub use progress::{
+    ModeDef, ModesDef, Modifiers, MonthDay, ObjectiveDef, ObjectiveKind, ObjectiveRulesDef,
+    RewardDef, SeasonDef, VisitorRulesDef,
 };
 pub use quests::{
     AcceleratorDef, CheckDef, DialogueDef, DialogueOption, EnemyCount, LocationDef,
@@ -216,6 +221,10 @@ pub struct RulesDef {
     pub robots: Option<RobotRulesDef>,
     /// Crates (§ 12.3); `None`: none.
     pub crates: Option<CrateRulesDef>,
+    /// Objectives (§ 12.4); `None`: none.
+    pub objectives: Option<ObjectiveRulesDef>,
+    /// Rare visitor (§ 12.6); `None`: none.
+    pub visitor: Option<VisitorRulesDef>,
 }
 
 /// `rules.progression` (GAME_RULES § 9.1).

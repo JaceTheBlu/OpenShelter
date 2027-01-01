@@ -466,6 +466,34 @@ pub enum DataErrorKind {
     /// The perfect window of a critical attack is wider than the cycle.
     #[error("must be at most half of `crit_cycle_seconds`")]
     PerfectWindowTooWide,
+    /// A counter name that the engine does not know, or a detail it does not take.
+    #[error("unknown counter `{stat}`")]
+    InvalidStat {
+        /// Text read.
+        stat: String,
+    },
+    /// The span of a target range is not a multiple of its step.
+    #[error("the range [{min}, {max}] is not a multiple of the step {step}")]
+    UnevenRange {
+        /// Lowest target.
+        min: u32,
+        /// Highest target.
+        max: u32,
+        /// Step.
+        step: u32,
+    },
+    /// A date that is not a valid `MM-DD` (the 29th of February included).
+    #[error("`{date}` is not a MM-DD day of the year")]
+    InvalidMonthDay {
+        /// Text read.
+        date: String,
+    },
+    /// Several packs have a `modes.json`.
+    #[error("modes are defined by several packs: {}", packs.join(", "))]
+    MultipleModes {
+        /// Packs that define them.
+        packs: Vec<String>,
+    },
     /// A crate contains itself, possibly through other crates.
     #[error("crates that contain themselves: {}", crates.join(", "))]
     CrateCycle {

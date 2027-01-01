@@ -1,0 +1,23 @@
+{
+  "default": "normal",
+  "modes": [
+    {
+      "id": "normal",
+      "name_key": "mode.normal.name",
+      "description_key": "mode.normal.description"
+    },
+    {
+      "id": "hard",
+      "name_key": "mode.hard.name",
+      "description_key": "mode.hard.description",
+      "revive_allowed": false,
+      "incident_chance": 1.5,
+      "raid_chance": 1.5,
+      "incident_damage": 1.5,
+      "enemy_damage": 1.25,
+      "consumption": 1.25,
+      "rush_fail_bonus": 0.1,
+      "reward": 1.5
+    }
+  ]
+}

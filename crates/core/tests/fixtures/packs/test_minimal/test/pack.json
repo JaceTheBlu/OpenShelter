@@ -27,7 +27,10 @@
     "locations": "locations/",
     "quests": "quests/",
     "robots": "robots/",
-    "crates": "crates/"
+    "crates": "crates/",
+    "objectives": "objectives/",
+    "modes": "modes.json",
+    "seasons": "seasons/"
   },
   "rules": {
     "starting_cells": 1000,
@@ -156,6 +159,10 @@
     },
     "crates": {
       "resident_fallback_cells": 30
+    },
+    "objectives": {
+      "slots": 2,
+      "reroll_cooldown_seconds": 3600
     }
   }
 }

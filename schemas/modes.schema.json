@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawModes",
+  "description": "`modes.json`.",
+  "type": "object",
+  "properties": {
+    "default": {
+      "description": "Default mode.",
+      "type": "string"
+    },
+    "modes": {
+      "description": "Modes.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawMode"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "default",
+    "modes"
+  ],
+  "$defs": {
+    "Decimal": {
+      "description": "Decimal number: at most 3 decimal places for a quantity, 4 for a fraction.",
+      "type": "number"
+    },
+    "RawMode": {
+      "description": "A game mode and its modifiers (GAME_RULES § 12.5).",
+      "type": "object",
+      "properties": {
+        "accelerator_allowed": {
+          "description": "The accelerator can be used (default true).",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "consumption": {
+          "description": "Multiplier of the food and water consumed.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description_key": {
+          "description": "Localization key of the description.",
+          "type": "string"
+        },
+        "enemy_damage": {
+          "description": "Multiplier of the damage of the enemies.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "description": "Identifier.",
+          "type": "string"
+        },
+        "incident_chance": {
+          "description": "Multiplier of the incident chance.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "incident_damage": {
+          "description": "Multiplier of the damage of the incidents.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name_key": {
+          "description": "Localization key of the name.",
+          "type": "string"
+        },
+        "raid_chance": {
+          "description": "Multiplier of the raid chance.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revive_allowed": {
+          "description": "The fallen can be revived (default true).",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "reward": {
+          "description": "Multiplier of the currency of the objectives and of the visitor.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rush_fail_bonus": {
+          "description": "Added to the risk of a rush.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name_key",
+        "description_key"
+      ]
+    }
+  }
+}

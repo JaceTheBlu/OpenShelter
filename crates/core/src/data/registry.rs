@@ -8,8 +8,9 @@ use std::collections::BTreeMap;
 use crate::data::convert::PackContent;
 use crate::data::defs::{
     AptitudeBounds, AptitudeDef, CrateDef, EnemyDef, ExplorationDef, IncidentDef, ItemData,
-    ItemDef, JournalDef, LocationDef, LootTableDef, NamePool, PackDef, QuestDef, RarityDef,
-    RecipeDef, ResourceDef, RobotDef, RoomCategory, RoomDef, RulesDef, ThemeDef,
+    ItemDef, JournalDef, LocationDef, LootTableDef, ModesDef, Modifiers, NamePool, ObjectiveDef,
+    PackDef, QuestDef, RarityDef, RecipeDef, ResourceDef, RobotDef, RoomCategory, RoomDef,
+    RulesDef, SeasonDef, ThemeDef,
 };
 use crate::ids::ContentId;
 use crate::systems::loot;
@@ -39,6 +40,9 @@ pub struct Registry {
     quests: BTreeMap<ContentId, QuestDef>,
     robots: BTreeMap<ContentId, RobotDef>,
     crates: BTreeMap<ContentId, CrateDef>,
+    objectives: BTreeMap<ContentId, ObjectiveDef>,
+    modes: Option<ModesDef>,
+    seasons: BTreeMap<ContentId, SeasonDef>,
     texts: BTreeMap<String, BTreeMap<String, String>>,
 }
 
@@ -68,6 +72,9 @@ impl Registry {
             quests: BTreeMap::new(),
             robots: BTreeMap::new(),
             crates: BTreeMap::new(),
+            objectives: BTreeMap::new(),
+            modes: None,
+            seasons: BTreeMap::new(),
             texts: BTreeMap::new(),
         };
         for content in contents {
@@ -200,6 +207,15 @@ impl Registry {
         for c in content.crates {
             self.crates.insert(c.value.id.clone(), c.value);
         }
+        for o in content.objectives {
+            self.objectives.insert(o.value.id.clone(), o.value);
+        }
+        if let Some(file) = content.modes {
+            self.modes = Some(file.value);
+        }
+        for s in content.seasons {
+            self.seasons.insert(s.value.id.clone(), s.value);
+        }
         for (language, file) in content.localization {
             self.texts.entry(language).or_default().extend(file.value);
         }
@@ -290,6 +306,48 @@ impl Registry {
     /// Every crate, by identifier.
     pub fn crates(&self) -> impl Iterator<Item = &CrateDef> {
         self.crates.values()
+    }
+
+    /// Objective or achievement `id`.
+    #[must_use]
+    pub fn objective(&self, id: &ContentId) -> Option<&ObjectiveDef> {
+        self.objectives.get(id)
+    }
+
+    /// Every objective and achievement, by identifier.
+    pub fn objectives(&self) -> impl Iterator<Item = &ObjectiveDef> {
+        self.objectives.values()
+    }
+
+    /// The game modes, if a pack defines them.
+    #[must_use]
+    pub const fn modes(&self) -> Option<&ModesDef> {
+        self.modes.as_ref()
+    }
+
+    /// Modifiers of the mode `id` (`None`: the default mode); neutral without modes.
+    #[must_use]
+    pub fn modifiers(&self, id: Option<&ContentId>) -> Modifiers {
+        let Some(modes) = &self.modes else {
+            return Modifiers::NEUTRAL;
+        };
+        let id = id.unwrap_or(&modes.default);
+        modes
+            .modes
+            .iter()
+            .find(|mode| &mode.id == id)
+            .map_or(Modifiers::NEUTRAL, |mode| mode.modifiers)
+    }
+
+    /// Season `id`.
+    #[must_use]
+    pub fn season(&self, id: &ContentId) -> Option<&SeasonDef> {
+        self.seasons.get(id)
+    }
+
+    /// Every season, by identifier.
+    pub fn seasons(&self) -> impl Iterator<Item = &SeasonDef> {
+        self.seasons.values()
     }
 
     /// Loaded packs, in load order (dependencies first).

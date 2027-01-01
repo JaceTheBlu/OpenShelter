@@ -245,6 +245,29 @@
         "antirad_remove"
       ]
     },
+    "RawObjectivesRules": {
+      "description": "`rules.objectives` (GAME_RULES § 12.4).",
+      "type": "object",
+      "properties": {
+        "reroll_cooldown_seconds": {
+          "description": "Seconds between two new draws asked by the player.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "slots": {
+          "description": "Number of slots, 1 to 5.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "slots",
+        "reroll_cooldown_seconds"
+      ]
+    },
     "RawOutside": {
       "description": "`rules.outside`: the exploration (`GAME_RULES.md` § 11.0 to § 11.4).",
       "type": "object",
@@ -381,8 +404,24 @@
           ],
           "default": null
         },
+        "modes": {
+          "description": "Modes file (phase 5).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
         "names": {
           "description": "Names file.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "objectives": {
+          "description": "Directory of the objective files (phase 5).",
           "type": [
             "string",
             "null"
@@ -431,6 +470,14 @@
         },
         "rooms": {
           "description": "Directory of the room files.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "seasons": {
+          "description": "Directory of the season files (phase 5).",
           "type": [
             "string",
             "null"
@@ -850,6 +897,17 @@
           "format": "uint32",
           "minimum": 0
         },
+        "objectives": {
+          "description": "Daily objectives and achievements (§ 12.4). Needed with an objective.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawObjectivesRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "outside": {
           "description": "Exploration (GAME_RULES § 11). Needed with an exploration or a quest.",
           "anyOf": [
@@ -1006,6 +1064,17 @@
           "format": "uint32",
           "minimum": 0
         },
+        "visitor": {
+          "description": "Rare visitor (§ 12.6). Absent: none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawVisitor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "water_per_resident_per_hour": {
           "description": "Water drunk by each resident per hour.",
           "type": "integer",
@@ -1063,6 +1132,71 @@
         "door_health",
         "grid_columns",
         "grid_floors"
+      ]
+    },
+    "RawVisitor": {
+      "description": "`rules.visitor` (GAME_RULES § 12.6).",
+      "type": "object",
+      "properties": {
+        "cells": {
+          "description": "Lowest and highest currency.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "cells_fortune_weight": {
+          "description": "Percent added per point of average fortune.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "chance_base": {
+          "description": "Chance at each check.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "chance_per_fortune": {
+          "description": "Chance added per point of average fortune.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "check_interval_seconds": {
+          "description": "Period of the check, in seconds.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "crate": {
+          "description": "The crate.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "crate_chance": {
+          "description": "Chance of a crate.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "stay_seconds": {
+          "description": "Seconds the visitor stays.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "check_interval_seconds",
+        "chance_base",
+        "chance_per_fortune",
+        "stay_seconds",
+        "cells",
+        "cells_fortune_weight",
+        "crate_chance"
       ]
     }
   }

@@ -18,6 +18,7 @@ mod quest;
 mod quest_team;
 mod resident;
 mod room;
+mod stat;
 
 pub use craft::Craft;
 pub use elevator::Elevator;
@@ -35,3 +36,4 @@ pub use quest_team::{Fighter, Foe, QuestCombat, QuestOutcome, QuestPhase, QuestT
 pub(crate) use resident::effective_value;
 pub use resident::{AptitudeValues, ArrivalSource, Resident, Sex};
 pub use room::{MAX_MODULES, MODULE_COLUMNS, Room, RoomState};
+pub use stat::{StatKey, StatKind};
