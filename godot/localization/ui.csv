@@ -435,3 +435,8 @@ ui.notify.quest_room_reached,New room reached: %s,Nouvelle salle atteinte : %s
 ui.notify.quest_completed,Quest completed: %s,Quête réussie : %s
 ui.notify.quest_abandoned,Quest abandoned: %s,Quête abandonnée : %s
 ui.notify.quest_failed,Quest failed: %s,Quête échouée : %s
+error.unknown_robot,This robot does not exist.,Ce robot n'existe pas.
+error.robot_broken,This robot is broken.,Ce robot est cassé.
+error.robot_away,This robot is outside.,Ce robot est dehors.
+error.floor_taken,This floor already has a robot.,Cet étage a déjà un robot.
+error.not_broken,This robot is not broken.,Ce robot n'est pas cassé.

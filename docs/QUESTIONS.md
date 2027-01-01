@@ -5,6 +5,15 @@ Quand une règle de jeu, un format ou un comportement n'est pas spécifié, **on
 Format :
 
 ```
+## Q-152 — Robots : points que la règle ne précise pas
+
+- Statut : open
+- Posée par : T5.04 (2027-01-01)
+- Contexte : `GAME_RULES.md` § 12.2 ne dit pas tout.
+- Options envisagées et choix appliqués : (a) un robot ne combat pas des pillards encore à la porte du sas (ils ne sont dans aucune salle) ; (b) le coup qui résout un incident ne blesse plus le robot, comme pour les résidents ; (c) `out_of_grid` d'un étage hors grille indique la colonne 0.
+- Réponse : provisoirement les choix ci-dessus.
+- Reporté dans : `crates/core/src/systems/robots.rs`
+
 ## Q-151 — Animaux : points que la règle ne précise pas
 
 - Statut : open

@@ -4,7 +4,7 @@
 
 use openshelter_core::AcceleratorTarget;
 use openshelter_core::constants::TICK;
-use openshelter_core::ids::{ItemId, ResidentId, RoomId, TeamId};
+use openshelter_core::ids::{ItemId, ResidentId, RobotId, RoomId, TeamId};
 use openshelter_core::model::EquipSlot;
 use openshelter_core::save;
 use openshelter_core::test_support::{fixture_registry, id, units};
@@ -87,6 +87,18 @@ fn equipment_command() -> impl Strategy<Value = Command> {
             },
         }),
         (1..60_u32).prop_map(|item| Command::ScrapItem { item: ItemId(item) }),
+        Just(Command::TestGiveRobot {
+            def: id("test:bot")
+        }),
+        (1..60_u32, proptest::option::of(0..4_u8)).prop_map(|(robot, floor)| {
+            Command::PlaceRobot {
+                robot: RobotId(robot),
+                floor,
+            }
+        }),
+        (1..60_u32).prop_map(|robot| Command::RepairRobot {
+            robot: RobotId(robot)
+        }),
         (room.clone(), 0..RECIPES.len()).prop_map(|(room, recipe)| Command::StartCraft {
             room: RoomId(room),
             recipe: id(RECIPES[recipe]),
@@ -291,6 +303,14 @@ fn check_invariants(state: &GameState, base_max_health: Milli) -> Result<(), Tes
     let fallen = state
         .fallen()
         .map(openshelter_core::model::Fallen::resident);
+    prop_assert!(state.robots().count() <= 2, "too many robots");
+    let mut floors = std::collections::BTreeSet::new();
+    for robot in state.robots() {
+        prop_assert!(robot.health() >= Milli::ZERO);
+        if let Some(floor) = robot.floor() {
+            prop_assert!(floors.insert(floor), "two robots on floor {floor}");
+        }
+    }
     let mut worn = std::collections::BTreeSet::new();
     for resident in state.residents().chain(fallen) {
         for slot in [EquipSlot::Weapon, EquipSlot::Outfit, EquipSlot::Pet] {

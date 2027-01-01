@@ -1055,6 +1055,43 @@ pub enum CommandError {
         /// Identifier of the item type.
         item: crate::ids::ContentId,
     },
+    /// The robot type is not defined by any loaded pack (test-only command).
+    #[cfg(any(test, feature = "test-support"))]
+    #[error("unknown robot type `{def}`")]
+    UnknownRobotType {
+        /// Identifier of the robot type.
+        def: crate::ids::ContentId,
+    },
+    /// No robot with this identifier (GAME_RULES § 12.2).
+    #[error("unknown robot {robot:?}")]
+    UnknownRobot {
+        /// Identifier asked.
+        robot: crate::ids::RobotId,
+    },
+    /// The robot is broken.
+    #[error("robot {robot:?} is broken")]
+    RobotBroken {
+        /// The robot.
+        robot: crate::ids::RobotId,
+    },
+    /// The robot is outside.
+    #[error("robot {robot:?} is outside")]
+    RobotAway {
+        /// The robot.
+        robot: crate::ids::RobotId,
+    },
+    /// Another robot serves this floor.
+    #[error("floor {floor} already has a robot")]
+    FloorTaken {
+        /// Floor asked.
+        floor: u8,
+    },
+    /// Only a broken robot is repaired.
+    #[error("robot {robot:?} is not broken")]
+    NotBroken {
+        /// The robot.
+        robot: crate::ids::RobotId,
+    },
     /// The incident type is not defined by any loaded pack (test-only command).
     #[cfg(any(test, feature = "test-support"))]
     #[error("unknown incident `{incident}`")]
@@ -1086,6 +1123,11 @@ impl CommandError {
             Self::NotEnoughCurrency { .. } => "not_enough_currency",
             Self::UnknownRoom { .. } => "unknown_room",
             Self::UnknownResident { .. } => "unknown_resident",
+            Self::UnknownRobot { .. } => "unknown_robot",
+            Self::RobotBroken { .. } => "robot_broken",
+            Self::RobotAway { .. } => "robot_away",
+            Self::FloorTaken { .. } => "floor_taken",
+            Self::NotBroken { .. } => "not_broken",
             Self::ResidentIsChild { .. } => "resident_is_child",
             Self::ResidentPregnant { .. } => "resident_pregnant",
             Self::ResidentAway { .. } => "resident_away",
@@ -1151,6 +1193,8 @@ impl CommandError {
             Self::IncidentInProgress { .. } => "incident_in_progress",
             #[cfg(any(test, feature = "test-support"))]
             Self::UnknownResource { .. } => "unknown_resource",
+            #[cfg(any(test, feature = "test-support"))]
+            Self::UnknownRobotType { .. } => "unknown_robot",
             #[cfg(any(test, feature = "test-support"))]
             Self::UnknownItemType { .. } => "unknown_item",
             #[cfg(any(test, feature = "test-support"))]

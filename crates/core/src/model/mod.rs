@@ -17,6 +17,7 @@ mod loot;
 mod quest;
 mod quest_team;
 mod resident;
+mod robot;
 mod room;
 mod stat;
 
@@ -35,5 +36,6 @@ pub use quest::QuestRecord;
 pub use quest_team::{Fighter, Foe, QuestCombat, QuestOutcome, QuestPhase, QuestTeam};
 pub(crate) use resident::effective_value;
 pub use resident::{AptitudeValues, ArrivalSource, Resident, Sex};
+pub use robot::{Robot, RobotPhase, RobotPlace};
 pub use room::{MAX_MODULES, MODULE_COLUMNS, Room, RoomState};
 pub use stat::{StatKey, StatKind};

@@ -12,8 +12,8 @@ use crate::events::SimEvent;
 use crate::ids::RoomId;
 use crate::model::Incident;
 use crate::state::GameState;
-use crate::systems::pets;
 use crate::systems::{TickContext, health, progression, raids};
+use crate::systems::{pets, robots};
 use crate::units::Milli;
 
 /// Damage per second of a resident without aptitude nor weapon: 1 (GAME_RULES § 6.2).
@@ -39,6 +39,7 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     for room in rooms {
         fight(ctx, room);
     }
+    robots::fight(ctx);
     health::remove_dead(ctx);
 }
 

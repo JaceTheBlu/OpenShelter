@@ -11,10 +11,10 @@ use serde::{Deserialize, Serialize};
 use crate::data::Registry;
 use crate::data::defs::ItemData;
 use crate::error::{DataError, DataErrorKind};
-use crate::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId, TeamId};
+use crate::ids::{ContentId, ElevatorId, ItemId, ResidentId, RobotId, RoomId, TeamId};
 use crate::model::{
     Cell, Courtship, Craft, Elevator, EquipSlot, Expedition, ExpeditionPhase, Fallen, FallenPlace,
-    Gear, Grid, Incident, Item, Occupant, QuestRecord, QuestTeam, Resident, Room,
+    Gear, Grid, Incident, Item, Occupant, QuestRecord, QuestTeam, Resident, Robot, Room,
 };
 use crate::units::{Milli, Ms};
 
@@ -75,6 +75,9 @@ pub struct GameState {
     pub(crate) quests_done: BTreeMap<ContentId, QuestRecord>,
     /// Teams on a quest (§ 11.7).
     pub(crate) quest_teams: BTreeMap<TeamId, QuestTeam>,
+    /// Service robots (§ 12.2).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) robots: BTreeMap<RobotId, Robot>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
@@ -117,6 +120,7 @@ impl GameState {
             expeditions: BTreeMap::new(),
             quests_done: BTreeMap::new(),
             quest_teams: BTreeMap::new(),
+            robots: BTreeMap::new(),
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());
@@ -362,6 +366,17 @@ impl GameState {
             .filter(|member| self.residents.contains_key(member))
             .count();
         u32::try_from(explorers.saturating_add(questing)).unwrap_or(u32::MAX)
+    }
+
+    /// Every service robot, by identifier.
+    pub fn robots(&self) -> impl Iterator<Item = &Robot> {
+        self.robots.values()
+    }
+
+    /// Robot `id`.
+    #[must_use]
+    pub fn robot(&self, id: RobotId) -> Option<&Robot> {
+        self.robots.get(&id)
     }
 
     /// Every team on a quest, by identifier.

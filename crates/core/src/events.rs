@@ -313,6 +313,23 @@ pub enum SimEvent {
         quest: crate::ids::ContentId,
     },
     /// The fallen `resident` was revived for `cost` and waits at the entrance
+    /// A robot serves a floor or is stored (GAME_RULES § 12.2).
+    RobotPlaced {
+        /// The robot.
+        robot: crate::ids::RobotId,
+        /// Its floor; `None`: stored.
+        floor: Option<u8>,
+    },
+    /// A broken robot was repaired (§ 12.2).
+    RobotRepaired {
+        /// The robot.
+        robot: crate::ids::RobotId,
+    },
+    /// A robot was broken by an incident (§ 12.2).
+    RobotBroken {
+        /// The robot.
+        robot: crate::ids::RobotId,
+    },
     /// (GAME_RULES § 9.8).
     ResidentRevived {
         /// The resident.

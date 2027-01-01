@@ -182,7 +182,9 @@ fn malformed(message: &str) -> BridgeError {
 mod tests {
     use openshelter_core::AcceleratorTarget;
     use openshelter_core::error::CommandError;
-    use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId, TeamId};
+    use openshelter_core::ids::{
+        ContentId, ElevatorId, ItemId, ResidentId, RobotId, RoomId, TeamId,
+    };
     use openshelter_core::model::{ArrivalSource, EquipSlot, ItemSource, ScrapReason};
     use openshelter_core::units::Bp;
     use serde_json::json;
@@ -212,6 +214,9 @@ mod tests {
             Command::RenameResident { .. } => "rename_resident",
             Command::SwapResident { .. } => "swap_resident",
             Command::TestGiveItem { .. } => "test_give_item",
+            Command::PlaceRobot { .. } => "place_robot",
+            Command::RepairRobot { .. } => "repair_robot",
+            Command::TestGiveRobot { .. } => "test_give_robot",
             Command::EquipItem { .. } => "equip_item",
             Command::UnequipItem { .. } => "unequip_item",
             Command::ScrapItem { .. } => "scrap_item",
@@ -356,6 +361,23 @@ mod tests {
     /// Commands of the equipment (phase 3) with their JSON form.
     fn equipment_command_cases() -> Vec<(Value, Command)> {
         vec![
+            (
+                json!({"type": "place_robot", "robot": 7, "floor": 2}),
+                Command::PlaceRobot {
+                    robot: RobotId(7),
+                    floor: Some(2),
+                },
+            ),
+            (
+                json!({"type": "repair_robot", "robot": 7}),
+                Command::RepairRobot { robot: RobotId(7) },
+            ),
+            (
+                json!({"type": "test_give_robot", "def": "test:bot"}),
+                Command::TestGiveRobot {
+                    def: id("test:bot"),
+                },
+            ),
             (
                 json!({"type": "set_room_theme", "room": 9, "theme": null}),
                 Command::SetRoomTheme {
@@ -870,6 +892,26 @@ mod tests {
     }
 
     /// The events of the outside (phase 4).
+    fn phase_five_event_cases() -> Vec<(SimEvent, Value)> {
+        vec![
+            (
+                SimEvent::RobotPlaced {
+                    robot: RobotId(7),
+                    floor: None,
+                },
+                json!({"type": "robot_placed", "robot": 7, "floor": null}),
+            ),
+            (
+                SimEvent::RobotRepaired { robot: RobotId(7) },
+                json!({"type": "robot_repaired", "robot": 7}),
+            ),
+            (
+                SimEvent::RobotBroken { robot: RobotId(7) },
+                json!({"type": "robot_broken", "robot": 7}),
+            ),
+        ]
+    }
+
     fn outside_event_cases() -> Vec<(SimEvent, Value)> {
         vec![
             (
@@ -982,6 +1024,7 @@ mod tests {
         cases.extend(life_event_cases());
         cases.extend(equipment_event_cases());
         cases.extend(outside_event_cases());
+        cases.extend(phase_five_event_cases());
         let mut seen = std::collections::BTreeSet::new();
         for (event, expected) in &cases {
             seen.insert(event_type(event));
@@ -992,7 +1035,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 60;
+    const EVENT_TYPES: usize = 63;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -1024,6 +1067,9 @@ mod tests {
             SimEvent::MedkitUsed { .. } => "medkit_used",
             SimEvent::AntiradUsed { .. } => "antirad_used",
             SimEvent::ResidentRevived { .. } => "resident_revived",
+            SimEvent::RobotPlaced { .. } => "robot_placed",
+            SimEvent::RobotRepaired { .. } => "robot_repaired",
+            SimEvent::RobotBroken { .. } => "robot_broken",
             SimEvent::ExplorationStarted { .. } => "exploration_started",
             SimEvent::ExplorerFell { .. } => "explorer_fell",
             SimEvent::ExplorerRecalled { .. } => "explorer_recalled",
@@ -1115,6 +1161,13 @@ mod tests {
             CommandError::UnknownItem { .. } | CommandError::UnknownItemType { .. } => {
                 "unknown_item"
             }
+            CommandError::UnknownRobot { .. } | CommandError::UnknownRobotType { .. } => {
+                "unknown_robot"
+            }
+            CommandError::RobotBroken { .. } => "robot_broken",
+            CommandError::RobotAway { .. } => "robot_away",
+            CommandError::FloorTaken { .. } => "floor_taken",
+            CommandError::NotBroken { .. } => "not_broken",
             CommandError::UnknownIncident { .. } => "unknown_incident",
             CommandError::UnknownLootTable { .. } => "unknown_loot_table",
             CommandError::ResidentPregnant { .. } => "resident_pregnant",
@@ -1288,6 +1341,14 @@ mod tests {
             },
             CommandError::ThemeNotApplicable { room, theme },
             CommandError::UnknownItemType { item: recipe },
+            CommandError::UnknownRobot { robot: RobotId(7) },
+            CommandError::RobotBroken { robot: RobotId(7) },
+            CommandError::RobotAway { robot: RobotId(7) },
+            CommandError::FloorTaken { floor: 2 },
+            CommandError::NotBroken { robot: RobotId(7) },
+            CommandError::UnknownRobotType {
+                def: id("test:bot"),
+            },
         ]
     }
 

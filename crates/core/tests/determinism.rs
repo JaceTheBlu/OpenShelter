@@ -442,18 +442,23 @@ fn quests_are_deterministic() {
 #[test]
 fn pets_are_deterministic() {
     let mut commands = vec![(Ms::from_seconds(1), build("test:generator", 4, 0))];
+    let def = id("test:bot");
+    commands.push((Ms::from_seconds(1), Command::TestGiveRobot { def }));
     // Items of a new game take the identifiers that follow the residents.
     commands.extend((0..4).map(|n| {
         let def = id("test:hound");
         (Ms::from_seconds(2 + n), Command::TestGiveItem { def })
     }));
-    for (resident, item) in [(3, 10), (4, 11), (5, 12)] {
+    for (resident, item) in [(3, 11), (4, 12), (5, 13)] {
         let command = Command::EquipItem {
             resident: ResidentId(resident),
             item: ItemId(item),
         };
         commands.push((Ms::from_seconds(10), command));
     }
+    let robot = openshelter_core::ids::RobotId(10);
+    let floor = Some(0);
+    commands.push((Ms::from_seconds(11), Command::PlaceRobot { robot, floor }));
     commands.push((
         Ms::from_seconds(12),
         Command::StartExploration {
@@ -468,7 +473,8 @@ fn pets_are_deterministic() {
         let resident = sim.state().resident(ResidentId(resident));
         resident.and_then(|person| person.equipped(EquipSlot::Pet))
     };
-    assert_eq!(worn(&a, 5), Some(ItemId(12)));
+    assert_eq!(worn(&a, 5), Some(ItemId(13)));
+    assert_eq!(a.state().robots().count(), 1);
     assert_eq!(a.state().hash(), b.state().hash());
     assert_eq!(a.state(), b.state());
     assert_eq!(a.rng(), b.rng());

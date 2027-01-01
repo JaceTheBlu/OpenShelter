@@ -40,6 +40,7 @@ pub(crate) mod quests;
 pub(crate) mod raids;
 mod recruitment;
 pub(crate) mod resident_factory;
+pub(crate) mod robots;
 pub(crate) mod steady;
 mod storage;
 mod time;
@@ -83,6 +84,9 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     time::tick(ctx);
     production::tick(ctx);
     crafting::tick(ctx);
+    if !ctx.offline {
+        robots::collect(ctx);
+    }
     consumption::tick(ctx);
     storage::tick(ctx);
     morale::tick(ctx);

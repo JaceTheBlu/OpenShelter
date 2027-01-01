@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::Registry;
 use crate::error::CommandError;
-use crate::ids::{ContentId, ItemId, ResidentId, RoomId, TeamId};
+use crate::ids::{ContentId, ItemId, ResidentId, RobotId, RoomId, TeamId};
 use crate::model::EquipSlot;
 use crate::state::GameState;
 use crate::systems::TickContext;
@@ -25,12 +25,14 @@ mod dismiss_fallen;
 mod equip_item;
 mod evict_resident;
 mod merge;
+mod place_robot;
 mod quest_choose;
 pub(crate) mod quest_critical;
 mod quest_target;
 mod quest_use_medkit;
 pub(crate) mod recall_explorer;
 mod rename_resident;
+mod repair_robot;
 pub(crate) mod revive_resident;
 mod rush;
 mod scrap_item;
@@ -43,6 +45,8 @@ pub(crate) mod swap_resident;
 mod test_adjust_stock;
 #[cfg(any(test, feature = "test-support"))]
 mod test_give_item;
+#[cfg(any(test, feature = "test-support"))]
+mod test_give_robot;
 #[cfg(any(test, feature = "test-support"))]
 mod test_grant_plan;
 #[cfg(any(test, feature = "test-support"))]
@@ -261,6 +265,24 @@ pub enum Command {
         /// What is waited for.
         target: AcceleratorTarget,
     },
+    /// A robot serves `floor`, or is stored (`floor` absent, GAME_RULES § 12.2).
+    PlaceRobot {
+        /// The robot.
+        robot: RobotId,
+        /// Floor to serve.
+        floor: Option<u8>,
+    },
+    /// A broken robot is repaired (§ 12.2).
+    RepairRobot {
+        /// The robot.
+        robot: RobotId,
+    },
+    /// Test only: the shelter receives a robot of type `def` (§ 12.2).
+    #[cfg(any(test, feature = "test-support"))]
+    TestGiveRobot {
+        /// Robot type.
+        def: ContentId,
+    },
     /// Test only: the shelter receives an item of type `def` (GAME_RULES § 10.2).
     #[cfg(any(test, feature = "test-support"))]
     TestGiveItem {
@@ -342,6 +364,10 @@ pub(crate) fn validate(
         Command::TestAdjustStock { ref resource, .. } => {
             test_adjust_stock::validate(state, registry, resource)
         }
+        Command::PlaceRobot { robot, floor } => place_robot::validate(state, robot, floor),
+        Command::RepairRobot { robot } => repair_robot::validate(state, registry, robot),
+        #[cfg(any(test, feature = "test-support"))]
+        Command::TestGiveRobot { ref def } => test_give_robot::validate(registry, def),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGiveItem { ref def } => test_give_item::validate(registry, def),
         Command::StartExploration {
@@ -414,6 +440,10 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::TestAdjustStock { resource, amount } => {
             test_adjust_stock::execute(ctx, resource, amount);
         }
+        Command::PlaceRobot { robot, floor } => place_robot::execute(ctx, robot, floor),
+        Command::RepairRobot { robot } => repair_robot::execute(ctx, robot),
+        #[cfg(any(test, feature = "test-support"))]
+        Command::TestGiveRobot { def } => test_give_robot::execute(ctx, &def),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGiveItem { def } => test_give_item::execute(ctx, &def),
         Command::StartExploration {

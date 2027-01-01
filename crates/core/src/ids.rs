@@ -171,6 +171,11 @@ pub struct ItemId(pub u32);
 #[serde(transparent)]
 pub struct TeamId(pub u32);
 
+/// Identifier of a robot of a game: handed out by `GameState::next_id`, never reused.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct RobotId(pub u32);
+
 /// Identifier of a resident of a game: handed out by `GameState::next_id`, never reused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
