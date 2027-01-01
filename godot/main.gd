@@ -372,7 +372,7 @@ func _start_new_game() -> void:
 		var seed_generator: RandomNumberGenerator = RandomNumberGenerator.new()
 		seed_generator.randomize()
 		game_seed_value = seed_generator.randi()
-	_bridge.new_game(game_seed_value)
+	_bridge.new_game(game_seed_value, "")
 	_has_game = true
 	_pending_ms = 0.0
 	_next_save_ms = AUTOSAVE_MS

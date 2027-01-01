@@ -454,7 +454,7 @@ Politique des versions pendant la parité (décidée par T2.00) : `save_version`
 | Méthode | Rôle |
 |---|---|
 | `load_packs(path: String) -> Array` | Charge les packs, renvoie la liste des erreurs (vide si OK) |
-| `new_game(seed: int) -> void` | |
+| `new_game(seed: int, mode: String) -> bool` | Nouvelle partie dans le mode (`""` : mode par défaut) ; `false` (partie en cours gardée) si elle ne peut pas commencer |
 | `load_save(json: String) -> Dictionary` | `{ "ok": bool, "error": String }` |
 | `save() -> String` | JSON de sauvegarde |
 | `advance(delta_ms: int) -> void` | |
@@ -478,7 +478,7 @@ Politique des versions pendant la parité (décidée par T2.00) : `save_version`
 - Les `Dictionary` sont construits depuis un arbre `serde_json::Value`, jamais depuis du texte JSON (`docs/PERFORMANCE.md` § 5). Clés toujours des `String` ; les listes d'entités sont des `Array` triés par identifiant (pas de `Dictionary` à clés entières).
 - Chaque méthode passe par `session::guarded` (`std::panic::catch_unwind`) : un panic devient l'erreur `internal_error` et la partie en cours est abandonnée (elle peut être à moitié modifiée) ; les packs chargés sont gardés.
 - `load_packs(path)` reçoit un chemin du système de fichiers (`ProjectSettings.globalize_path()` côté Godot) ; chaque erreur est un `Dictionary` `{"file", "field", "message"}` ; les avertissements (traductions manquantes) vont dans la sortie Godot (`push_warning`). Charger des packs termine la partie en cours ; un échec ne laisse aucun contenu chargé.
-- `new_game(seed)` : les 64 bits de l'`int` Godot sont la graine (tout entier est valide). `advance(delta_ms)` et `catch_up(offline_ms)` refusent une durée négative. Les méthodes sans valeur de retour, et celles qui renvoient un `Dictionary` vide en cas d'échec (`get_snapshot`, `get_changes`, `get_room`, `catch_up`, `get_definitions`), signalent l'erreur par `push_error` ; `get_room` d'une salle inconnue renvoie `{}` sans erreur.
+- `new_game(seed, mode)` : les 64 bits de l'`int` Godot sont la graine (tout entier est valide). `advance(delta_ms)` et `catch_up(offline_ms)` refusent une durée négative. Les méthodes sans valeur de retour, et celles qui renvoient un `Dictionary` vide en cas d'échec (`get_snapshot`, `get_changes`, `get_room`, `catch_up`, `get_definitions`), signalent l'erreur par `push_error` ; `get_room` d'une salle inconnue renvoie `{}` sans erreur.
 - Codes d'erreur propres au pont (en plus de ceux de `CommandError::code()` et de `SaveError::code()`) : `no_packs`, `no_game`, `malformed_command`, `unknown_query`, `invalid_argument`, `internal_error`.
 - `apply` convertit le `Dictionary` en arbre `serde_json::Value` (sans texte JSON) puis en `Command` ; clés texte uniquement, `float` non fini refusé ; un `float` n'est pas accepté là où la commande attend un entier ; champ inconnu refusé. Pour `assign_resident`, `room` absent vaut `null`.
 - `drain_events()` : les événements gardent leur forme `serde` ; une quantité `Milli` d'un événement y reste un entier de milli-unités (la conversion en unités n'est faite que dans les instantanés, les requêtes et les définitions).
@@ -506,8 +506,19 @@ Conventions des valeurs : quantités (stocks, coûts, santé, radiation, dégât
   "progress": [{"room": int, "elapsed_ms": int, "cycle_ms": int}]  chaque salle "producing"
   "expeditions": [Expédition], "removed_expeditions": [int],  (phase 4 ; identifiant : le résident)
   "teams": [Équipe], "removed_teams": [int],               (phase 4)
-  "quests_done": [String]                                  quêtes réussies au moins une fois
+  "quests_done": [String],                                 quêtes réussies au moins une fois
+  "robots": [Robot], "removed_robots": [int],              (phase 5, comme les lignes suivantes)
+  "mode": String | null,                                   mode de la partie (queries::current_mode)
+  "crates": {"<caisse>": int},                             caisses possédées
+  "objectives": [{"slot", "objective": String | null, "progress", "target", "complete"}],
+  "achievements": [String],                                succès obtenus
+  "visitor": {"room": int, "leaves_ms": int} | null,
+  "calendar": {"year", "month", "day"} | null,             dernière date envoyée
+  "active_seasons": [String], "decor": [String]            saisons actives et leurs décorations
 }
+Robot      = {"id", "def", "health": float, "place" ("idle" | "floor" | "exploring" | "returning" |
+              "broken"), "floor": int | null, "started_ms", "arrives_ms" (retour), "rounds": int |
+              null, "cells": float | null (piles ramassées)}
 Expédition = {"resident", "phase" ("outbound" | "returning" | "returned" | "fallen"),
               "started_ms", "arrives_ms": int | null (retour), "rounds", "medkits", "antirads",
               "loot": Butin, "journal_count", "journal_dropped"} (les entrées : requête
@@ -527,7 +538,8 @@ Salle      = {"id", "def", "floor", "column" (colonne de gauche), "modules", "wi
               (null sans production ni recrutement, queries::cycle_status),
               "courtship": {"female": int, "male": int} | null,
               "theme": "<thème>" | null, "craft": {"recipe", "ready"} | null}
-Objet      = {"id", "def", "equipped_by": int | null (résident, tombé compris ; null : rangé)}
+Objet      = {"id", "def", "equipped_by": int | null (résident, tombé compris ; null : rangé),
+              "bonus": int | null (valeur d'un animal, en points de base)}
 MonteCharge = {"id", "floor", "column"}
 Résident   = {"id", "first_name", "last_name", "sex" ("female" | "male"), "level", "xp",
               "xp_current", "xp_next" (seuils du niveau courant et du suivant, queries::xp_progress ;
@@ -539,7 +551,7 @@ Résident   = {"id", "first_name", "last_name", "sex" ("female" | "male"), "leve
               "pregnancy": {"father": int, "due_ms": int} | null,
               "bond": {"partner": int, "until_ms": int} | null, "parents": [mère, père] | null,
               "training": {"aptitude", "value"} | null (dans une salle d'entraînement),
-              "weapon": int | null, "outfit": int | null (objets équipés),
+              "weapon": int | null, "outfit": int | null, "pet": int | null (objets équipés),
               "away": null | "exploring" | "quest" (phase 4), "team": int | null,
               "aptitudes": {"<aptitude>": int} (valeurs effectives), "base_aptitudes": {"<aptitude>": int}}
 Tombé      = {"id", "first_name", "last_name", "sex", "level", "rarity",
@@ -556,7 +568,11 @@ Incident   = {"room", "def", "origin" ("random" | "rush" | "raid"), "health": fl
 - `get_snapshot()` renvoie tout (listes `removed_*` vides) ; à appeler au début d'une partie ou après un chargement. `get_changes()` ne renvoie, dans `rooms`, `elevators`, `residents`, `incidents`, `fallen` et `items`, que les entités nouvelles ou changées depuis le dernier appel de l'une des deux méthodes, et dans `removed_*` celles qui ont disparu ; les champs d'en-tête, `progress` et `craft_progress` sont toujours complets (taille fixe ou proportionnelle aux salles en production). Une nouvelle partie, un chargement de sauvegarde ou de packs remettent le suivi à zéro : le `get_changes()` suivant renvoie tout.
 - Le suivi (`tracker.rs`) garde la dernière valeur envoyée de chaque entité et la compare aux valeurs du core avant toute conversion : une entité inchangée ne coûte aucune allocation. La progression du cycle n'entre pas dans la comparaison des salles (elle change à chaque pas) : elle est envoyée dans `progress`. Un résident change dès que sa santé, son moral, son expérience ou sa salle change (l'avance d'un entraînement, qui change à chaque pas, ne compte pas : elle est dans `trainees` du détail de la salle ; de même l'avance d'un rapprochement n'est pas envoyée) ; un incident dès que sa santé (ou celle de la porte) change.
 
-**Détail d'une salle** (`get_room(id)`) : les champs de `Salle`, plus `"elapsed_ms"`, `"cycle_ms"` (`null` hors production), `"upgrade_cost": float | null` (`null` au niveau 3), `"destroy_refund": float | null`, `"rush_heat": int`, `"rush_fail_percent": int | null` (`null` sans production), `"generator_distance": int | null` (`null` sans générateur atteignable), `"incident_detail": Incident | null`, `"collect": {"resource", "amount": float, "bonus": float, "bonus_chance": int} | null` (prochaine collecte, `null` sans production), `"craft": {"recipe", "elapsed_ms", "cycle_ms", "ready"} | null` (remplace le `craft` court), `"trainees": [{"resident", "aptitude", "value", "elapsed_ms", "remaining_ms": int | null}]` (vide hors salle d'entraînement ; `remaining_ms` null au maximum ou salle arrêtée).
+**Détail d'une salle** (`get_room(id)`) : les champs de `Salle`, plus `"elapsed_ms"`, `"cycle_ms"` (`null` hors production), `"upgrade_cost": float | null` (`null` au niveau 3), `"destroy_refund": float | null`, `"rush_heat": int`, `"rush_fail_percent": int | null` (`null` sans production), `"generator_distance": int | null` (`null` sans générateur atteignable), `"incident_detail": Incident | null`, `"collect": {"resource", "amount": float, "bonus": float, "bonus_chance": int} | null` (prochaine collecte, `null` sans production), `"craft": {"recipe", "elapsed_ms", "cycle_ms", "ready"} | null` (remplace le `craft` court), `"trainees": [{"resident", "aptitude", "value", "elapsed_ms", "remaining_ms": int | null}]` (vide hors salle d'entraînement ; `remaining_ms` null au maximum ou salle arrêtée), `"door": {"health": float, "next": float | null} | null` (sas avec porte : santé au prochain raid et après amélioration).
+
+**Phase 5, requêtes** : `objectives` (comme le champ de l'instantané), `objective_reroll_delay` (`int` en millisecondes, 0 : permis ; `queries::reroll_delay`), `achievements` (`[{"id", "progress", "target", "obtained"}]`), `robot_status` (`robot` : `{"max_health", "repair_cost", "explores", "floors": [int], "store", "send", "recall", "repair": code d'erreur | null, "returns_in_ms": int | null} | null` ; chaque code est celui que la commande répondrait maintenant, `queries::robot_status`), `notification_forecast` (`[{"delay_ms", "kind", "subject": int | null}]`, pour T5.19).
+
+**Phase 5, définitions** : `items` portent `"pet": {"bonus", "min", "max"} | null` (points de base) et `"sprite"` (marche d'un animal) ; `rooms` portent `"door": [float] | null` (santé par niveau) ; `robots` (`id`, `pack`, `name_key`, `rarity`, `health`, `collect_interval_ms`, `combat_dps`, `repair_cost`, `explore: {"cells_min", "cells_max", "max_ms"} | null`, `sprite`), `crates` (`id`, `pack`, `name_key`, `icon`, `cards`), `objectives` (`id`, `pack`, `kind` `"daily"` | `"achievement"`, `text_key` avec `{target}`, `stat`, `season`, `reward: {"resources", "crates", "loot"}`), `modes` (`id`, `name_key`, `description_key`), `default_mode`, `seasons` (`id`, `name_key`, `decor`).
 
 **Requêtes** (`query(name, args)`) : renvoie `{"ok": true, "value": …}` ou `{"ok": false, "error": "<code>"}`. Arguments exacts (manquant, en trop ou de mauvais type : `invalid_argument`) ; une valeur que le core ne connaît pas (salle inconnue…) donne `"value": null`. `elevator_cost`, `text`, `texts` et `is_room_buildable` n'ont besoin que des packs ; les autres d'une partie (`no_game`).
 

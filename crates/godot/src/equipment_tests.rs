@@ -46,9 +46,9 @@ fn full_snapshot_gives_the_items_the_plans_and_the_themes() {
     assert_eq!(
         full["items"],
         json!([
-            {"id": 11, "def": "test:coverall", "equipped_by": 3},
-            {"id": 12, "def": "test:blade", "equipped_by": 4},
-            {"id": 14, "def": "test:coverall", "equipped_by": null}
+            {"id": 11, "def": "test:coverall", "equipped_by": 3, "bonus": null},
+            {"id": 12, "def": "test:blade", "equipped_by": 4, "bonus": null},
+            {"id": 14, "def": "test:coverall", "equipped_by": null, "bonus": null}
         ])
     );
     assert_eq!(full["inventory_count"], json!(1));
@@ -97,7 +97,7 @@ fn changes_give_only_the_items_rooms_and_residents_that_changed() {
     let changes = tracker.changes(sim.state(), sim.registry());
     assert_eq!(
         changes["items"],
-        json!([{"id": 14, "def": "test:coverall", "equipped_by": 5}])
+        json!([{"id": 14, "def": "test:coverall", "equipped_by": 5, "bonus": null}])
     );
     assert_eq!(entry(&changes["residents"], 5)["outfit"], json!(14));
     assert_eq!(entry(&changes["rooms"], 10)["theme"], json!(null));
@@ -136,7 +136,7 @@ fn queries_of_the_equipment() {
     let sim = sim();
     assert_eq!(
         ask(&sim, "inventory", &json!({})).unwrap(),
-        json!([{"id": 14, "def": "test:coverall", "equipped_by": null}])
+        json!([{"id": 14, "def": "test:coverall", "equipped_by": null, "bonus": null}])
     );
     assert_eq!(
         ask(&sim, "inventory_capacity", &json!({})).unwrap(),

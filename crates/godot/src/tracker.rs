@@ -10,15 +10,15 @@ use std::collections::BTreeMap;
 
 use openshelter_core::GameState;
 use openshelter_core::data::Registry;
-use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RoomId, TeamId};
+use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RobotId, RoomId, TeamId};
 use openshelter_core::model::{
     Elevator, EquipSlot, Expedition, ExpeditionPhase, Fallen, Incident, LootBag, QuestTeam,
-    Resident, Room,
+    Resident, Robot, Room,
 };
 use openshelter_core::units::Ms;
 use serde_json::{Map, Value};
 
-use crate::{outside, residents, snapshot};
+use crate::{extras, outside, residents, snapshot};
 
 /// What the display already knows of a room, except the progress of its cycle (sent
 /// apart, in `progress`, because it changes at every step).
@@ -151,6 +151,7 @@ fn same_resident(seen: &Resident, resident: &Resident, registry: &Registry) -> b
         && seen.away() == resident.away()
         && seen.equipped(EquipSlot::Weapon) == resident.equipped(EquipSlot::Weapon)
         && seen.equipped(EquipSlot::Outfit) == resident.equipped(EquipSlot::Outfit)
+        && seen.equipped(EquipSlot::Pet) == resident.equipped(EquipSlot::Pet)
         && registry
             .aptitudes()
             .all(|a| seen.base_aptitude(&a.id) == resident.base_aptitude(&a.id))
@@ -168,6 +169,7 @@ pub struct Tracker {
     items: BTreeMap<ItemId, (ContentId, Option<ResidentId>)>,
     expeditions: BTreeMap<ResidentId, ExpeditionSeen>,
     teams: BTreeMap<TeamId, QuestTeam>,
+    robots: BTreeMap<RobotId, Robot>,
 }
 
 /// Identifiers of the entities of one kind that changed (or appeared), and of those that
@@ -187,6 +189,7 @@ struct Diffs {
     items: Diff<ItemId>,
     expeditions: Diff<ResidentId>,
     teams: Diff<TeamId>,
+    robots: Diff<RobotId>,
 }
 
 impl Tracker {
@@ -208,6 +211,7 @@ impl Tracker {
             items,
             expeditions,
             teams,
+            robots,
         } = self.compare(state, registry, &owners);
         let mut out = snapshot::header(state, registry);
         let room_json = |id: &RoomId| {
@@ -253,6 +257,8 @@ impl Tracker {
         );
         let team_json = |id: &TeamId| state.quest_team(*id).map(outside::team_to_json);
         insert(&mut out, "teams", &teams, team_json, |id| id.0);
+        let robot_json = |id: &RobotId| state.robot(*id).map(extras::robot_to_json);
+        insert(&mut out, "robots", &robots, robot_json, |id| id.0);
         let craft_progress: Vec<Value> = state
             .crafts()
             .map(|(room, craft)| snapshot::craft_progress_to_json(room, craft))
@@ -326,6 +332,12 @@ impl Tracker {
             |seen, team| seen == *team,
             |team| (*team).clone(),
         );
+        let robots = diff(
+            &mut self.robots,
+            state.robots().map(|robot| (robot.id(), robot)),
+            |seen, robot| seen == *robot,
+            |robot| (*robot).clone(),
+        );
         Diffs {
             rooms,
             elevators,
@@ -335,6 +347,7 @@ impl Tracker {
             items,
             expeditions,
             teams,
+            robots,
         }
     }
 }

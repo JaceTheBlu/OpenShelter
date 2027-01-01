@@ -13,8 +13,9 @@ use crate::convert::{ms_to_godot, units_to_json};
 use crate::snapshot::optional;
 
 /// `[{"id", "pack", "name_key", "description_key", "kind", "rarity", "scrap_value",
-/// "icon", "damage", "aptitude_bonus", "sprite"}]`: `damage` is `[min, max]` for a weapon,
-/// `aptitude_bonus` and `sprite` belong to outfits.
+/// "icon", "damage", "aptitude_bonus", "sprite", "pet"}]`: `damage` is `[min, max]` for a
+/// weapon, `aptitude_bonus` belongs to outfits, `sprite` to outfits and pets, and `pet` is
+/// `{"bonus", "min", "max"}` (basis points).
 pub(super) fn items(registry: &Registry) -> Value {
     registry.items().map(item).collect()
 }
@@ -27,6 +28,7 @@ fn item(item: &ItemDef) -> Value {
         ItemKind::Pet => "pet",
     };
     let (mut damage, mut bonus, mut sprite) = (Value::Null, Value::Null, Value::Null);
+    let mut pet = Value::Null;
     match &item.data {
         ItemData::Weapon { min, max } => damage = Value::from(vec![*min, *max]),
         ItemData::Outfit {
@@ -39,8 +41,20 @@ fn item(item: &ItemDef) -> Value {
             bonus = Value::Object(entries.collect());
             sprite = optional(worn.clone());
         }
-        // Pets are exposed by the phase 5 bridge (T5.16).
-        ItemData::Junk | ItemData::Pet { .. } => {}
+        ItemData::Pet {
+            bonus: effect,
+            min,
+            max,
+            sprite: walking,
+        } => {
+            sprite = Value::from(walking.clone());
+            pet = object([
+                ("bonus", Value::from(effect.name())),
+                ("min", Value::from(min.as_bp())),
+                ("max", Value::from(max.as_bp())),
+            ]);
+        }
+        ItemData::Junk => {}
     }
     object([
         ("id", Value::from(item.id.as_str())),
@@ -54,6 +68,7 @@ fn item(item: &ItemDef) -> Value {
         ("damage", damage),
         ("aptitude_bonus", bonus),
         ("sprite", sprite),
+        ("pet", pet),
     ])
 }
 

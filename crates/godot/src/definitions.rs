@@ -20,12 +20,14 @@ use crate::convert::{ms_to_godot, units_to_json};
 use crate::snapshot::optional;
 
 mod equipment;
+mod extras;
 mod life;
 mod outside;
 
 /// Every definition the interface needs: `{"packs", "rules", "resources", "aptitudes",
 /// "aptitude_bounds", "items", "recipes", "themes", "enemies", "locations", "quests",
-/// "rarities", "default_rarity", "rooms", "incidents", "languages"}`.
+/// "rarities", "default_rarity", "rooms", "incidents", "languages", "robots", "crates",
+/// "objectives", "modes", "default_mode", "seasons"}`.
 #[must_use]
 pub fn definitions_to_json(registry: &Registry) -> Value {
     let mut out = Map::new();
@@ -59,6 +61,7 @@ pub fn definitions_to_json(registry: &Registry) -> Value {
     out.insert("locations".to_owned(), outside::locations(registry));
     out.insert("quests".to_owned(), outside::quests(registry));
     out.insert("exploration".to_owned(), outside::exploration(registry));
+    extras::extend(registry, &mut out);
     out.insert("rarities".to_owned(), life::rarities(registry));
     out.insert(
         "default_rarity".to_owned(),
@@ -190,6 +193,10 @@ fn room_to_json(registry: &Registry, room: &RoomDef) -> Value {
         ("storage_bonus", storage_to_json(room)),
         ("training", life::training(room)),
         ("crafting", equipment::crafting(room)),
+        (
+            "door",
+            room.door.as_ref().map_or(Value::Null, units_by_level),
+        ),
         ("inventory_bonus", equipment::inventory_bonus(room)),
         ("recruitment", life::recruitment(room)),
         ("population_bonus", population),

@@ -60,8 +60,9 @@ pub fn equip_preview(
     match kind {
         ItemKind::Weapon => preview.weapon = Some(item),
         ItemKind::Outfit => preview.outfit = Some(item),
-        // The preview of a pet arrives with the phase 5 display (T5.17).
-        ItemKind::Junk | ItemKind::Pet => return None,
+        // A pet changes no aptitude: its preview lets the interface list who can have it.
+        ItemKind::Pet => preview.pet = Some(item),
+        ItemKind::Junk => return None,
     }
     refresh_gear(&state.items, registry, &mut preview);
     Some(

@@ -13,6 +13,7 @@ use crate::systems::modes;
 use crate::units::{Bp, Milli, Ms};
 
 mod display;
+mod extras;
 mod notifications;
 mod outside;
 mod quests;
@@ -23,6 +24,10 @@ pub use display::{
     cycle_preview, cycle_status, door_max_health, elevator_build_options, equip_preview,
     incident_max_health, is_room_buildable, medkit_preview, resident_max_health, resident_rarity,
     revive_cost, room_build_options, swap_preview, training_status, xp_progress,
+};
+pub use extras::{
+    AchievementStatus, ObjectiveStatus, RobotStatus, achievement_statuses, current_mode,
+    door_next_health, objective_statuses, reroll_delay, robot_status,
 };
 pub use notifications::{Forecast, ForecastKind, ForecastSubject, notification_forecast};
 pub use outside::{DepartureCheck, departure_check, recall_duration};

@@ -68,6 +68,7 @@ pub fn header(state: &GameState, registry: &Registry) -> Map<String, Value> {
     header.insert("known_plans".to_owned(), ids_to_json(state.known_plans()));
     header.insert("themes_owned".to_owned(), ids_to_json(state.themes_owned()));
     header.insert("quests_done".to_owned(), quests_done(state, registry));
+    crate::extras::extend_header(state, registry, &mut header);
     header
 }
 
@@ -92,7 +93,7 @@ pub fn item_owners(state: &GameState) -> BTreeMap<ItemId, ResidentId> {
         .residents()
         .chain(fallen)
         .flat_map(|resident| {
-            [EquipSlot::Weapon, EquipSlot::Outfit]
+            [EquipSlot::Weapon, EquipSlot::Outfit, EquipSlot::Pet]
                 .into_iter()
                 .filter_map(|slot| resident.equipped(slot))
                 .map(|item| (item, resident.id()))
@@ -100,13 +101,18 @@ pub fn item_owners(state: &GameState) -> BTreeMap<ItemId, ResidentId> {
         .collect()
 }
 
-/// An item: `{"id", "def", "equipped_by"}`; `equipped_by` is `null` for a stored item.
+/// An item: `{"id", "def", "equipped_by", "bonus"}`; `equipped_by` is `null` for a stored
+/// item, `bonus` is the value of a pet in basis points (`null` for another item).
 #[must_use]
 pub fn item_to_json(item: &Item, owner: Option<ResidentId>) -> Value {
     let mut entry = Map::new();
     entry.insert("id".to_owned(), Value::from(item.id().0));
     entry.insert("def".to_owned(), Value::from(item.def().as_str()));
     entry.insert("equipped_by".to_owned(), optional(owner.map(|id| id.0)));
+    entry.insert(
+        "bonus".to_owned(),
+        optional(item.bonus().map(openshelter_core::units::Bp::as_bp)),
+    );
     Value::Object(entry)
 }
 
@@ -200,10 +206,25 @@ pub fn progress_to_json(room: &Room) -> Option<Value> {
     Some(Value::Object(entry))
 }
 
+/// The door of the entrance: `{"health", "next"}` (`next` is `null` at the last level).
+fn door_to_json(state: &GameState, registry: &Registry) -> Value {
+    let mut entry = Map::new();
+    entry.insert(
+        "health".to_owned(),
+        units_to_json(queries::door_max_health(state, registry)),
+    );
+    entry.insert(
+        "next".to_owned(),
+        optional_units(queries::door_next_health(state, registry)),
+    );
+    Value::Object(entry)
+}
+
 /// Detail of a room for its panel: the fields of [`room_to_json`], plus `"elapsed_ms"`,
 /// `"cycle_ms"`, `"upgrade_cost"`, `"destroy_refund"`, `"rush_heat"`,
 /// `"rush_fail_percent"`, `"generator_distance"`, `"incident_detail"`, `"collect"`
-/// (next collection, `null` without production) and `"trainees"` (the residents in
+/// (next collection, `null` without production), `"door"` (entrance with a door) and
+/// `"trainees"` (the residents in
 /// training, `[{"resident", "aptitude", "value", "elapsed_ms", "remaining_ms"}]`).
 /// `None` for an unknown room.
 #[must_use]
@@ -260,6 +281,11 @@ pub fn room_detail(state: &GameState, registry: &Registry, id: RoomId) -> Option
         }),
     );
     entry.insert("trainees".to_owned(), trainees(state, registry, room));
+    let door = registry.room(room.def()).and_then(|def| def.door.as_ref());
+    entry.insert(
+        "door".to_owned(),
+        door.map_or(Value::Null, |_| door_to_json(state, registry)),
+    );
     Some(Value::Object(entry))
 }
 
@@ -444,7 +470,13 @@ mod tests {
                 "population_capacity": 8,
                 "max_population_reached": 6,
                 "inventory_count": 0, "inventory_capacity": 4,
-                "known_plans": [], "themes_owned": [], "quests_done": []
+                "known_plans": [], "themes_owned": [], "quests_done": [],
+                "mode": "test:normal", "crates": {}, "achievements": [], "visitor": null,
+                "calendar": null, "active_seasons": [], "decor": [],
+                "objectives": [
+                    {"slot": 0, "objective": null, "progress": 0, "target": 0, "complete": false},
+                    {"slot": 1, "objective": null, "progress": 0, "target": 0, "complete": false}
+                ]
             })
         );
     }

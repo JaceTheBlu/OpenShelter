@@ -8,13 +8,14 @@
 use openshelter_core::GameState;
 use openshelter_core::data::Registry;
 use openshelter_core::error::CommandError;
-use openshelter_core::ids::{ContentId, ItemId, ResidentId, RoomId};
+use openshelter_core::ids::{ContentId, ItemId, ResidentId, RobotId, RoomId};
 use openshelter_core::model::Cell;
 use openshelter_core::queries;
 use openshelter_core::units::Bp;
 use serde_json::{Map, Value};
 
 use crate::convert::{ms_to_godot, units_to_json};
+use crate::extras;
 use crate::session::BridgeError;
 use crate::snapshot::{item_to_json, optional, optional_units};
 
@@ -22,7 +23,7 @@ mod life;
 mod outside;
 
 /// Names of the queries, in the order of docs/ARCHITECTURE.md § 6.
-pub const QUERY_NAMES: [&str; 48] = [
+pub const QUERY_NAMES: [&str; 53] = [
     "build_cost",
     "is_room_unlocked",
     "elevator_cost",
@@ -71,6 +72,11 @@ pub const QUERY_NAMES: [&str; 48] = [
     "accelerator_cost",
     "departure_check",
     "recall_duration",
+    "objectives",
+    "objective_reroll_delay",
+    "achievements",
+    "robot_status",
+    "notification_forecast",
 ];
 
 /// Runs the query `name` with `args` (a JSON object). `state` is `None` when no game is
@@ -223,8 +229,35 @@ fn game_query(
         "available_quests" | "is_quest_available" | "quest_slots" | "quest_record"
         | "expedition_journal" | "critical_window" | "accelerator_cost" | "departure_check"
         | "recall_duration" => outside::run(name, args, registry, state),
+        "objectives"
+        | "objective_reroll_delay"
+        | "achievements"
+        | "notification_forecast"
+        | "robot_status" => extra_query(name, args, registry, state),
         _ => room_query(name, args, registry, state),
     }
+}
+
+/// The queries of the phase 5 screens.
+fn extra_query(
+    name: &str,
+    args: &Map<String, Value>,
+    registry: &Registry,
+    state: &GameState,
+) -> Result<Value, BridgeError> {
+    if name == "robot_status" {
+        expect(args, &["robot"])?;
+        let robot = RobotId(int_arg(args, "robot")?);
+        return Ok(queries::robot_status(state, registry, robot)
+            .map_or(Value::Null, |status| extras::robot_status_to_json(&status)));
+    }
+    expect(args, &[])?;
+    Ok(match name {
+        "objectives" => extras::objectives(state, registry),
+        "achievements" => extras::achievements(state, registry),
+        "notification_forecast" => extras::forecast_to_json(state, registry),
+        _ => Value::from(ms_to_godot(queries::reroll_delay(state, registry))),
+    })
 }
 
 /// Effective aptitudes: `{"<aptitude>": int}`.
@@ -769,7 +802,12 @@ mod tests {
                 | "inventory"
                 | "inventory_capacity"
                 | "available_quests"
-                | "quest_slots" => json!({}),
+                | "quest_slots"
+                | "objectives"
+                | "objective_reroll_delay"
+                | "achievements"
+                | "notification_forecast" => json!({}),
+                "robot_status" => json!({"robot": 1}),
                 "is_quest_available" | "quest_record" => json!({"quest": "test:first"}),
                 "critical_window" => json!({"team": 1, "resident": 3}),
                 "accelerator_cost" => json!({"target": {"expedition": 3}}),

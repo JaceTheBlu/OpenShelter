@@ -18,7 +18,7 @@ func test_the_bridge_class_is_registered() -> void:
 func test_one_second_of_a_new_game_gives_the_expected_snapshot() -> void:
 	var errors: Array = _bridge.load_packs(ProjectSettings.globalize_path(TEST_PACKS))
 	assert_eq(errors.size(), 0)
-	_bridge.new_game(42)
+	_bridge.new_game(42, "")
 	_bridge.advance(1000)
 	var snapshot: Dictionary = _bridge.get_snapshot()
 	var time_ms: int = snapshot.get("time_ms")
@@ -35,7 +35,7 @@ func test_one_second_of_a_new_game_gives_the_expected_snapshot() -> void:
 
 func test_a_malformed_command_is_refused() -> void:
 	_bridge.load_packs(ProjectSettings.globalize_path(TEST_PACKS))
-	_bridge.new_game(42)
+	_bridge.new_game(42, "")
 	var answer: Dictionary = _bridge.apply({"type": "nothing", "floor": 2})
 	var ok: bool = answer.get("ok")
 	var error: String = answer.get("error")

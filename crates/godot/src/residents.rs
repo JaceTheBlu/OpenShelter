@@ -15,7 +15,7 @@ use crate::snapshot::{optional, optional_units};
 /// A resident: `{"id", "first_name", "last_name", "sex", "level", "xp", "xp_current",
 /// "xp_next", "rarity", "morale", "health", "radiation", "max_health", "full_health", "room",
 /// "stage", "grows_at_ms", "pregnancy", "bond", "parents", "away", "team", "training",
-/// "aptitudes", "base_aptitudes"}`; `aptitudes` holds the effective values
+/// "aptitudes", "base_aptitudes", "weapon", "outfit", "pet"}`; `aptitudes` holds the effective values
 /// (`queries::effective_aptitude`), `base_aptitudes` the base values. `max_health` is the
 /// effective maximum (without the radiation), `full_health` the maximum before it.
 #[must_use]
@@ -55,7 +55,11 @@ pub fn resident_to_json(state: &GameState, registry: &Registry, resident: &Resid
         "room".to_owned(),
         optional(resident.room().map(|room| room.0)),
     );
-    for (key, slot) in [("weapon", EquipSlot::Weapon), ("outfit", EquipSlot::Outfit)] {
+    for (key, slot) in [
+        ("weapon", EquipSlot::Weapon),
+        ("outfit", EquipSlot::Outfit),
+        ("pet", EquipSlot::Pet),
+    ] {
         let item = resident.equipped(slot).map(|item| item.0);
         entry.insert(key.to_owned(), optional(item));
     }
