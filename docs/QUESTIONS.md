@@ -5,6 +5,15 @@ Quand une règle de jeu, un format ou un comportement n'est pas spécifié, **on
 Format :
 
 ```
+## Q-156 — Caisses, objectifs et modes : points que la règle ne précise pas
+
+- Statut : open
+- Posée par : T5.06, T5.07, T5.09 (2027-01-01)
+- Contexte : § 12.3, 12.4 et 12.7 ne disent pas comment arrivent les résidents tirés d'une caisse, ce qu'est une « carte », ce qui est gardé quand le mode normal est choisi à la main, ni ce que devient un objectif de saison quand elle finit.
+- Options envisagées : les plus simples et les plus strictes.
+- Réponse : provisoirement : résidents et robots d'une caisse arrivent avec l'origine `crate`, sans ligne de journal ; une carte réunit les résultats d'un tirage de la table ; un mode choisi explicitement est gardé tel quel ; un objectif de saison garde son emplacement après la fin de la saison.
+- Reporté dans : `crates/core/src/systems/crates.rs`, `systems/objectives.rs`, `simulation.rs`
+
 ## Q-155 — Prévision des notifications : trajets et robots
 
 - Statut : open

@@ -2,9 +2,12 @@
 //!
 //! Enriched at each phase with the new commands and systems (docs/QUALITY.md § 2).
 
+use std::sync::Arc;
+
 use openshelter_core::NewGameOptions;
+use openshelter_core::data::load_packs;
 use openshelter_core::ids::{ItemId, ResidentId, RoomId};
-use openshelter_core::model::EquipSlot;
+use openshelter_core::model::{CalendarDate, EquipSlot};
 use openshelter_core::test_support::{fixture_registry, id, units};
 use openshelter_core::units::Ms;
 use openshelter_core::{Command, Simulation};
@@ -498,5 +501,46 @@ fn crates_are_deterministic() {
     assert_eq!(a.state().crate_count(&supply()), 0);
     assert_eq!(a.state().hash(), b.state().hash());
     assert_eq!(a.state(), b.state());
+    assert_eq!(a.rng(), b.rng());
+}
+
+#[test]
+fn survival_objectives_visitors_and_seasons_are_deterministic() {
+    // The `base` pack in survival mode during the winter season, the visitor chased in
+    // every room each minute and the objectives claimed, then a day away.
+    let run = || {
+        let packs = concat!(env!("CARGO_MANIFEST_DIR"), "/../../packs");
+        let registry = load_packs(std::path::Path::new(packs)).unwrap().registry;
+        let options = NewGameOptions {
+            mode: Some(id("base:survival")),
+        };
+        let mut sim = Simulation::new_game(Arc::new(registry), 42, options).unwrap();
+        sim.apply(Command::SetCalendarDate {
+            date: CalendarDate {
+                year: 2027,
+                month: 12,
+                day: 20,
+            },
+        })
+        .unwrap();
+        for _ in 0..60 {
+            sim.advance(Ms::from_seconds(60));
+            for room in 1..3 {
+                let _ = sim.apply(Command::CatchVisitor { room: RoomId(room) });
+            }
+            for slot in 0..3 {
+                let _ = sim.apply(Command::ClaimObjective { slot });
+            }
+        }
+        let report = sim.catch_up(Ms::from_seconds(86_400));
+        (sim, report)
+    };
+    let (a, report_a) = run();
+    let (b, report_b) = run();
+    assert!(a.state().mode().is_some());
+    assert_ne!(a.state().active_seasons().len(), 0);
+    assert_ne!(a.state().objectives(), []);
+    assert_eq!(report_a, report_b);
+    assert_eq!(a.state().hash(), b.state().hash());
     assert_eq!(a.rng(), b.rng());
 }

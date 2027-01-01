@@ -123,7 +123,7 @@ Un nouveau crate ou un nouveau dossier de premier niveau exige un ADR.
 pub struct Simulation { /* registry, state, rng, events, accumulator */ }
 
 impl Simulation {
-    pub fn new_game(registry: Arc<Registry>, seed: u64) -> Result<Self, DataError>;
+    pub fn new_game(registry: Arc<Registry>, seed: u64, options: NewGameOptions) -> Result<Self, DataError>;
     pub fn from_save(registry: Arc<Registry>, save: SaveFile) -> Result<Self, SaveError>;
     pub fn advance(&mut self, delta: Ms);                         // fait avancer le temps
     pub fn apply(&mut self, command: Command) -> Result<(), CommandError>;
@@ -164,7 +164,7 @@ Ordre **fixe**. Le changer est une décision (ADR).
 
 Systèmes implémentés, dans cet ordre : `time`, `production` (`systems/production.rs`, T1.07), `consumption` et `storage` (`systems/consumption.rs`, `systems/storage.rs`, T1.08), `morale` puis `health` (`systems/morale.rs`, T1.09, et `systems/health.rs`, T1.10, à la place « residents »), `incidents` et `combat` (`systems/incidents.rs`, `systems/combat.rs`, T1.12), `unlocks` (`systems/unlocks.rs`, T1.14). Les taux horaires (consommation, plus tard santé) sont répartis par `systems::share_of_hour(taux, maintenant, période)` = `taux × maintenant / 1 h − taux × (maintenant − période) / 1 h`, chacun arrondi vers le bas : la somme sur des périodes consécutives donne le taux exact, sans état ni arrondi cumulé.
 
-Systèmes prévus par les phases 2 à 5 (`docs/GAME_RULES.md` § 9 à 12). Ils se rangent **dans** les emplacements ci-dessus, sans changer l'ordre existant ; à l'intérieur d'un emplacement, l'ordre donné ici est fixe :
+Systèmes des phases 2 à 5 (`docs/GAME_RULES.md` § 9 à 12). Ils se rangent **dans** les emplacements ci-dessus, sans changer l'ordre existant ; à l'intérieur d'un emplacement, l'ordre donné ici est fixe :
 
 | Emplacement | Phase | Sous-étapes, dans l'ordre | Hors ligne |
 |---|---|---|---|
@@ -177,7 +177,7 @@ Systèmes prévus par les phases 2 à 5 (`docs/GAME_RULES.md` § 9 à 12). Ils s
 | 3 `production` | 5 | `robots` (collecte), après `crafting` | non |
 | 9 `combat` | 5 | robots, après les résidents | non |
 | 10 `exploration` | 5 | robots en exploration, après les expéditions | oui |
-| 12 `objectives` | 5 | `stats`, `objectives`, `achievements`, `visitor` | oui, sauf `visitor` |
+| 12 `objectives` | 5 | `stats`, `objectives`, `achievements`, `visitor` | oui, sauf `visitor` ; `achievements` une seule fois, à la fin du rattrapage |
 
 Données de la phase 2 (T2.01) : `data/raw/life.rs`, `data/convert/rarities.rs`, `data/convert/rules/life.rs`, `data/validate/life.rs` ; définitions `RarityDef`, `TrainingDef`, `RoomRecruitmentDef`, `ProgressionDef` (seuils `seuil(n)` précalculés), `FamilyDef`, `RecruitmentRulesDef`, `HealingDef`, `ReviveDef` ; le registre garde les raretés par rang croissant.
 
@@ -238,6 +238,20 @@ Performance (T4.17) : `Journal` est une file (`VecDeque`, même JSON) ; le regis
 Nouveaux modules de la phase 4 : `model/expedition.rs`, `model/journal.rs`, `model/quest_team.rs` (`TeamId` dans `ids.rs`), `systems/loot.rs` (`roll`, `deliver`), `systems/exploration.rs`, `systems/quests.rs`, `systems/quest_combat.rs`, `queries/quests.rs`, `commands/{start_exploration,recall_explorer,clear_expedition_report,start_quest,quest_choose,quest_target,quest_use_medkit,quest_critical,abandon_quest,use_accelerator}.rs` ; données `enemies/`, `loot_tables/`, `locations/`, `quests/`, `exploration.json`, `journal.json`. Le core ne produit aucun texte : le journal garde des clés de localisation et des paramètres.
 
 Nouveaux modules de la phase 5 : `model/robot.rs` (`RobotId`), `model/objective.rs`, `systems/{pets,robots,crates,objectives,modes,visitor,seasons}.rs`, `queries/notifications.rs`, `commands/{place_robot,send_robot,recall_robot,repair_robot,open_crate,claim_objective,reroll_objective,catch_visitor,set_calendar_date}.rs` ; `Simulation::new_game(registry, seed, NewGameOptions)` (mode de jeu) ; `TickContext` garde l'indice du premier événement du pas (compteurs). La date du calendrier est une commande (`SetCalendarDate`) : le core n'a toujours aucune horloge.
+
+Commandes de la phase 5 :
+
+| Commande | Erreurs (dans l'ordre des vérifications) | Événements |
+|---|---|---|
+| `PlaceRobot { robot, floor }` (`floor: null` : rangé) | `unknown_robot`, `robot_broken`, `robot_away`, `out_of_grid`, `floor_taken` | `RobotPlaced` |
+| `SendRobot { robot }` | `unknown_robot`, `robot_broken`, `robot_away`, `exploration_disabled` | `RobotSent` |
+| `RecallRobot { robot }` | `unknown_robot`, `already_returning`, `not_exploring` | `RobotRecalled` |
+| `RepairRobot { robot }` | `unknown_robot`, `not_broken`, `not_enough_currency` | `RobotRepaired` |
+| `OpenCrate { crate }` | `unknown_crate`, `no_crate` | `CrateOpened`, puis ce que donnent les cartes |
+| `ClaimObjective { slot }` | `unknown_slot`, `objective_not_complete` | `ObjectiveClaimed`, puis la récompense |
+| `RerollObjective { slot }` | `unknown_slot`, `reroll_not_ready` | — |
+| `CatchVisitor { room }` | `no_visitor`, `wrong_room` | `VisitorCaught` |
+| `SetCalendarDate { year, month, day }` | `invalid_date` | `SeasonStarted`, `SeasonEnded` |
 
 Chaque système est un module avec une fonction libre :
 
@@ -422,7 +436,7 @@ Les JSON Schema de `schemas/` sont **générés** depuis les structures `raw` av
 Politique des versions pendant la parité (décidée par T2.00) : `save_version` augmente **une fois par phase** (2 à la fin de la phase 2, 3, 4, 5 ensuite), dans la tâche de migration de la phase. Pendant la phase, les tâches qui ajoutent un champ à `GameState` lui donnent la valeur par défaut neutre écrite dans `GAME_RULES.md` (§ 9.13, 10.10, 11.11, 12.12), avec `#[serde(default)]` provisoire ; la tâche de migration écrit la fonction `migrate_v<n>_to_v<n+1>` (qui ajoute ces valeurs), la fixture de l'ancienne version et retire les défauts provisoires. Aucune version intermédiaire n'est publiée, donc aucune sauvegarde intermédiaire n'est à migrer.
 
 État d'implémentation (T1.15) :
-- `save::SAVE_VERSION = 4` depuis T4.13. `Simulation::to_save()` donne le `SaveFile` (packs chargés dans l'ordre de chargement, `PackRef { id, version }` avec la version en texte `MAJOR.MINOR.PATCH`) ; `save::to_json` / `save::from_json` font le texte JSON. `from_json` lit d'abord `save_version` : absent ou non entier → `invalid_save`, supérieur à `SAVE_VERSION` → `save_from_future_version`, 0 ou sans migration → `unsupported_save_version` ; puis les migrations (`save/migrations.rs` : `migrate_v1_to_v2`, `migrate_v2_to_v3`, `migrate_v3_to_v4`) ; puis la désérialisation stricte (`deny_unknown_fields`).
+- `save::SAVE_VERSION = 5` depuis T5.15. `Simulation::to_save()` donne le `SaveFile` (packs chargés dans l'ordre de chargement, `PackRef { id, version }` avec la version en texte `MAJOR.MINOR.PATCH`) ; `save::to_json` / `save::from_json` font le texte JSON. `from_json` lit d'abord `save_version` : absent ou non entier → `invalid_save`, supérieur à `SAVE_VERSION` → `save_from_future_version`, 0 ou sans migration → `unsupported_save_version` ; puis les migrations (`save/migrations.rs` : `migrate_v1_to_v2`, `migrate_v2_to_v3`, `migrate_v3_to_v4`, `migrate_v4_to_v5`) ; puis la désérialisation stricte (`deny_unknown_fields`).
 - `Simulation::from_save(registry, save)` : chaque pack de la sauvegarde doit être chargé (`save_pack_missing`) et dans la même version exacte (`save_pack_version_mismatch`) ; un pack chargé absent de la sauvegarde est accepté. Le cache est reconstruit (`rebuild_cache`). Ne sont pas sauvegardés : le temps pas encore simulé (moins d'un pas, l'accumulateur de `advance`) et les événements non lus. Voir Q-017.
 - Erreurs : `SaveError` (`invalid_save`, `save_from_future_version`, `unsupported_save_version`, `save_pack_missing`, `save_pack_version_mismatch`), dans `error.rs`.
 - Fixture : `crates/core/tests/fixtures/saves/v1_test_minimal.json` (partie de `test_minimal` à 312,3 s, avec des rats et des pillards), chargée par `tests/save_roundtrip.rs` ; l'aller-retour est aussi un test de propriété (`tests/prop_invariants.rs`).
