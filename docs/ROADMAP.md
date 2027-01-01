@@ -710,7 +710,7 @@ Objectif : toutes les mécaniques restantes de la parité. Règles : `docs/GAME_
 | T5.19 | Notifications du système (mobile) | T5.16, ADR-013 `accepted` | todo |
 | T5.20 | Benchmarks de la phase 5 | T5.14, T5.15 | done |
 | T5.21 | Playtest et équilibrage de la phase 5 [CONCEPTION] | T5.17, T5.18, T5.20 | todo |
-| T5.22 | Audit de parité complet [CONCEPTION] | T5.21 | todo |
+| T5.22 | Audit de parité complet [CONCEPTION] | T5.21 | done (R.13, sur le code, sans attendre T5.21 ; rien n'est encore `verified` en jeu) |
 
 ### T5.01 — Format : animaux, robots, caisses, butin, porte
 - **Fichiers :** `data/raw.rs` (`RawPet`, `RawRobot`, `RawCrate`, entrées `resident`, `robot`, `crate` des tables, `rewards.crates`, `RawDoor`, `RawRobotsRules`, `RawCratesRules`), `data/defs.rs`, `data/convert*.rs`, `data/validate*.rs`, `data/loader.rs`, `data/registry.rs`, `schemas/`, fixtures, `test_minimal` (un animal, un robot, une caisse, `door` du sas).
@@ -820,7 +820,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.10 | Équilibrage sur parties longues (1, 3, 7, 30 jours, joueur automatique) : rapport `docs/BALANCE.md`, réglages proposés | R.01 | done |
 | R.11 | Mentions et licences tierces : `THIRD_PARTY_NOTICES.md` généré, affiché dans les Crédits | R.08 | done |
 | R.12 | Équilibrage : décisions de Q-181 à Q-185 (cycles, plafond de population, piles, déblocages), mesures avant et après dans `docs/BALANCE.md` | R.10 | done |
-| R.13 | Audit de parité (T5.22) : statut réel et preuve de chaque ligne de `docs/PARITY.md`, liste des manques | R.12 | todo |
+| R.13 | Audit de parité (T5.22) : statut réel et preuve de chaque ligne de `docs/PARITY.md`, liste des manques | R.12 | done |
 
 ---
 
