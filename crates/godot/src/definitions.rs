@@ -214,6 +214,19 @@ fn production_to_json(room: &RoomDef) -> Value {
     room.production.as_ref().map_or(Value::Null, |production| {
         object([
             ("resource", Value::from(production.resource.as_str())),
+            (
+                "extra_outputs",
+                production
+                    .extra_outputs
+                    .iter()
+                    .map(|extra| {
+                        object([
+                            ("resource", Value::from(extra.resource.as_str())),
+                            ("output", units_by_level(&extra.output)),
+                        ])
+                    })
+                    .collect(),
+            ),
             ("output", units_by_level(&production.output)),
             ("base_cycle_ms", ms_by_level(&production.base_cycle)),
             ("aptitude_weight", Value::from(production.aptitude_weight)),
@@ -416,7 +429,7 @@ mod tests {
         assert_eq!(generator["aptitude"], json!("test:vigor"));
         assert_eq!(
             generator["production"],
-            json!({"resource": "test:power", "output": [10.0, 13.0, 16.0],
+            json!({"resource": "test:power", "extra_outputs": [], "output": [10.0, 13.0, 16.0],
                    "base_cycle_ms": [30_000, 28_000, 26_000], "aptitude_weight": 10,
                    "bonus_cells": [5.0, 8.0, 12.0]})
         );

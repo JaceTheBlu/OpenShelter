@@ -464,6 +464,11 @@ fn location_and_quest_values_are_checked() {
                 "repeat_after_hours",
                 DataErrorKind::DailyWithDelay,
             ),
+            error(
+                "test/rooms/kitchen.json",
+                "production.extra_outputs[0].resource",
+                DataErrorKind::DuplicateOutput,
+            ),
             error(near, "map", out_of_range(101, 100)),
             error(near, "travel_seconds", DataErrorKind::ZeroValue),
             error(first, "team_size", out_of_range(4, 3)),

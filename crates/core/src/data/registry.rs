@@ -398,6 +398,11 @@ impl Registry {
     }
 
     #[cfg(test)]
+    pub(crate) fn room_mut(&mut self, id: &ContentId) -> &mut RoomDef {
+        self.rooms.get_mut(id).expect("room")
+    }
+
+    #[cfg(test)]
     pub(crate) fn loot_table_mut(&mut self, id: &ContentId) -> Option<&mut LootTableDef> {
         self.loot_tables.get_mut(id)
     }

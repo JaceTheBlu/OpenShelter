@@ -1141,6 +1141,12 @@ Comble les manques de parité de priorité 1 et 2 de `docs/PARITY.md`. Règles c
 - **Arrivée impossible** : sans place libre, ou si celui nommé est déjà là, la monnaie `rules.crates.resident_fallback_cells` est donnée ; faute de place, il reste à trouver. Quand tous sont rencontrés, une entrée `legend` donne un résident ordinaire de la rareté la plus haute.
 - Pack `base` : dix personnages originaux (`packs/base/residents/`), dont quatre promis par des quêtes (douanes, carte du ciel, cour du chef, chorale).
 
+### 13.5 Salle à deux ressources (P-114)
+
+- Une production peut avoir des `extra_outputs` : d'autres ressources, chacune une fois, produites par le **même cycle**. Chaque collecte (manuelle, automatique ou hors ligne) donne `output(niveau) × modules` de chaque ressource, plafonnée à la capacité de chacune ; un événement `ProductionCollected` par ressource. La monnaie bonus n'est tirée qu'une fois et va avec la ressource principale ; l'expérience n'est donnée qu'une fois.
+- Une salle qui produit de l'énergie, même en second, compte comme un générateur.
+- Pack `base` : `base:hydroponics` (jardin hydroponique), déblocage 32, coût 400 / 80, amélioration 4 000 / 12 000, énergie 5 / 6 / 7, `acuity`, nourriture et eau 6 / 8 / 10 chacune, cycle 360 / 340 / 320 s, bonus 5 / 8 / 12.
+
 ### 13.6 Sauvegarde (`save_version` 6)
 
 Nouveaux champs (défaut de la migration 5 → 6) : `QuestRecord::day` (`null`), `Resident::unique` (`null`), `GameState::legends_met` (vide). Les sacs de butin gagnent `legends`, absent s'il est vide.

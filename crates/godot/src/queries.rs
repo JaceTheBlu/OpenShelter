@@ -432,7 +432,8 @@ fn build_options_to_json(options: queries::BuildOptions) -> Value {
     Value::Object(entry)
 }
 
-/// Next collection: `{"resource", "amount": float, "bonus": float, "bonus_chance": int}`.
+/// Next collection: `{"resource", "amount": float, "bonus": float, "bonus_chance": int,
+/// "extra": [{"resource", "amount": float}]}`.
 #[must_use]
 pub fn collect_preview_to_json(preview: &queries::CollectPreview) -> Value {
     let mut entry = Map::new();
@@ -446,6 +447,13 @@ pub fn collect_preview_to_json(preview: &queries::CollectPreview) -> Value {
         "bonus_chance".to_owned(),
         Value::from(preview.bonus_chance.as_bp()),
     );
+    let extra = preview.extras.iter().map(|(resource, amount)| {
+        let mut entry = Map::new();
+        entry.insert("resource".to_owned(), Value::from(resource.as_str()));
+        entry.insert("amount".to_owned(), units_to_json(*amount));
+        Value::Object(entry)
+    });
+    entry.insert("extra".to_owned(), extra.collect());
     Value::Object(entry)
 }
 

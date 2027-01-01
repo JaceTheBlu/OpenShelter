@@ -103,7 +103,7 @@ impl GameState {
             registry
                 .room(&room.def)
                 .and_then(|def| def.production.as_ref())
-                .is_some_and(|production| &production.resource == power)
+                .is_some_and(|production| production.output_of(power).is_some())
         };
         let sources = self
             .rooms

@@ -33,8 +33,10 @@ fn supply_per_hour(sim: &Simulation, resource: &ContentId) -> i64 {
         .filter_map(|room| {
             let def = sim.registry().room(room.def())?;
             let production = def.production.as_ref()?;
-            (&production.resource == resource).then_some(())?;
-            let output = production.output.get(room.level())?.as_millis();
+            let output = production
+                .output_of(resource)?
+                .get(room.level())?
+                .as_millis();
             let cycle = i64::try_from(production.base_cycle.get(room.level())?.as_millis()).ok()?;
             Some(output * i64::from(room.modules()) * 3_600_000 / cycle.max(1))
         })
@@ -117,10 +119,9 @@ fn wanted_rooms(sim: &Simulation) -> Vec<ContentId> {
     let others = registry.rooms().filter(|def| {
         def.recruitment.is_some()
             || def.quest_office.is_some()
-            || def
-                .production
-                .as_ref()
-                .is_some_and(|p| !life_resources(rules).contains(&&p.resource))
+            || def.production.as_ref().is_some_and(|p| {
+                !life_resources(rules).contains(&&p.resource) || !p.extra_outputs.is_empty()
+            })
     });
     for def in others {
         if count(&def.id) == 0 {

@@ -458,6 +458,29 @@ pub struct ProductionDef {
     pub aptitude_weight: u32,
     /// Bonus currency possibly won at a collection.
     pub bonus_cells: ByLevel<Milli>,
+    /// Other resources produced by the same cycle, each different from `resource`.
+    pub extra_outputs: Vec<ExtraOutput>,
+}
+
+/// One more resource of a production.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExtraOutput {
+    /// Produced resource.
+    pub resource: ContentId,
+    /// Quantity per cycle and per module.
+    pub output: ByLevel<Milli>,
+}
+
+impl ProductionDef {
+    /// Quantity per cycle and per module of `resource`, if the room produces it.
+    #[must_use]
+    pub fn output_of(&self, resource: &ContentId) -> Option<&ByLevel<Milli>> {
+        if &self.resource == resource {
+            return Some(&self.output);
+        }
+        let extra = self.extra_outputs.iter().find(|e| &e.resource == resource);
+        extra.map(|extra| &extra.output)
+    }
 }
 
 /// Training of a room (GAME_RULES § 9.3).

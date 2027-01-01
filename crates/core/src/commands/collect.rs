@@ -1,5 +1,7 @@
 //! `Collect`: takes the production of a ready room (GAME_RULES § 4.2 and § 4.3).
 
+use std::borrow::Cow;
+
 use crate::data::Registry;
 use crate::data::defs::ProductionDef;
 use crate::error::CommandError;
@@ -8,7 +10,7 @@ use crate::ids::{ContentId, RoomId};
 use crate::model::{ItemSource, Room, RoomState};
 use crate::queries;
 use crate::state::GameState;
-use crate::systems::steady::OutputFacts;
+use crate::systems::steady::{self, OutputFacts};
 use crate::systems::{TickContext, progression};
 use crate::systems::{crafting, inventory, production};
 use crate::units::{Bp, Milli, Ms};
@@ -150,8 +152,13 @@ pub(crate) fn take_output(
     times: u32,
     chance: Bp,
 ) {
-    let (resource, produced, bonus_cells) = (output.resource, output.produced, output.bonus_cells);
-    let one_by_one = resource == &ctx.registry.rules().currency;
+    let bonus_cells = output.bonus_cells;
+    let currency = &ctx.registry.rules().currency;
+    let one_by_one = output.resource == currency
+        || output
+            .extras
+            .iter()
+            .any(|(resource, _)| resource == currency);
     let (batches, per_batch) = if one_by_one { (times, 1) } else { (1, times) };
     for _ in 0..batches {
         let mut bonus = Milli::ZERO;
@@ -160,21 +167,41 @@ pub(crate) fn take_output(
                 bonus += bonus_cells;
             }
         }
-        let output = produced * i64::from(per_batch);
-        let amount = ctx.state.store(resource, output);
-        ctx.state.earn(ctx.registry, bonus);
-        ctx.events.push(SimEvent::ProductionCollected {
+        give(
+            ctx,
             room,
-            resource: resource.clone(),
-            amount,
+            output.resource,
+            output.produced * i64::from(per_batch),
             bonus,
-        });
-        // Offline the events only feed the report, which does not read this one.
-        if amount < output && !ctx.offline {
-            ctx.events.push(SimEvent::StorageFull {
-                resource: resource.clone(),
-            });
+        );
+        for (resource, produced) in output.extras.iter() {
+            let produced = *produced * i64::from(per_batch);
+            give(ctx, room, resource, produced, Milli::ZERO);
         }
+    }
+}
+
+/// Stores `output` of `resource` and the bonus currency `bonus`, and reports it.
+fn give(
+    ctx: &mut TickContext<'_>,
+    room: RoomId,
+    resource: &ContentId,
+    output: Milli,
+    bonus: Milli,
+) {
+    let amount = ctx.state.store(resource, output);
+    ctx.state.earn(ctx.registry, bonus);
+    ctx.events.push(SimEvent::ProductionCollected {
+        room,
+        resource: resource.clone(),
+        amount,
+        bonus,
+    });
+    // Offline the events only feed the report, which does not read this one.
+    if amount < output && !ctx.offline {
+        ctx.events.push(SimEvent::StorageFull {
+            resource: resource.clone(),
+        });
     }
 }
 
@@ -186,6 +213,8 @@ pub(crate) struct Output<'a> {
     pub produced: Milli,
     /// Bonus currency of the level, if drawn.
     pub bonus_cells: Milli,
+    /// The other resources of the same cycle, each with its quantity.
+    pub extras: Cow<'a, [(ContentId, Milli)]>,
 }
 
 impl<'a> Output<'a> {
@@ -195,6 +224,7 @@ impl<'a> Output<'a> {
             resource: &facts.resource,
             produced: facts.produced,
             bonus_cells: facts.bonus_cells,
+            extras: Cow::Borrowed(&facts.extras),
         }
     }
 
@@ -204,6 +234,11 @@ impl<'a> Output<'a> {
         let output = production.output.get(level).copied().unwrap_or_default();
         Self {
             resource: &production.resource,
+            extras: Cow::Owned(steady::extra_quantities(
+                production,
+                level,
+                i64::from(room.modules()),
+            )),
             produced: output * i64::from(room.modules()),
             bonus_cells: production
                 .bonus_cells
@@ -250,10 +285,12 @@ fn restart(ctx: &mut TickContext<'_>, room: RoomId) {
 mod tests {
     use super::bonus_chance;
     use crate::Command;
+    use crate::data::defs::{ByLevel, ExtraOutput};
     use crate::error::CommandError;
     use crate::events::SimEvent;
     use crate::ids::{ResidentId, RoomId};
     use crate::model::RoomState;
+    use crate::queries;
     use crate::simulation::Simulation;
     use crate::test_support::{fixture_sim, id, units};
     use crate::units::{Bp, Milli, Ms};
@@ -420,5 +457,53 @@ mod tests {
         assert_eq!(error, CommandError::NotReady { room: RoomId(1) });
         let error = sim.apply(collect(99)).unwrap_err();
         assert_eq!(error, CommandError::UnknownRoom { room: RoomId(99) });
+    }
+
+    /// The generator of [`ready_generator`] gives 4 water per module beside its power.
+    fn two_resources(sim: &mut Simulation) {
+        let registry = std::sync::Arc::make_mut(sim.registry_mut());
+        let generator = registry.room_mut(&id("test:generator"));
+        let production = generator.production.as_mut().unwrap();
+        production.extra_outputs = vec![ExtraOutput {
+            resource: id("test:water"),
+            output: ByLevel::new([4, 5, 6].map(units)),
+        }];
+    }
+
+    #[test]
+    fn a_room_of_two_resources_gives_both_at_one_collection() {
+        let mut sim = ready_generator(0);
+        two_resources(&mut sim);
+        let preview = queries::collect_preview(sim.state(), sim.registry(), RoomId(9)).unwrap();
+        assert_eq!(preview.extras, [(id("test:water"), units(4))]);
+        let water = sim.state().stock(&id("test:water"));
+        sim.apply(collect(9)).unwrap();
+        assert_eq!(sim.state().stock(&id("test:power")), units(60));
+        assert_eq!(sim.state().stock(&id("test:water")), water + units(4));
+        let produced: Vec<_> = sim
+            .drain_events()
+            .into_iter()
+            .filter_map(|event| match event {
+                SimEvent::ProductionCollected {
+                    resource, amount, ..
+                } => Some((resource, amount)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            produced,
+            [(id("test:power"), units(10)), (id("test:water"), units(4))]
+        );
+    }
+
+    #[test]
+    fn offline_a_room_of_two_resources_stores_both() {
+        let mut sim = ready_generator(0);
+        two_resources(&mut sim);
+        let power = sim.state().stock(&id("test:power"));
+        let report = sim.catch_up(Ms::from_seconds(600));
+        assert!(report.produced[&id("test:water")] > Milli::ZERO);
+        assert!(report.produced[&id("test:power")] > Milli::ZERO);
+        assert_ne!(sim.state().stock(&id("test:power")), power);
     }
 }

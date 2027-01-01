@@ -594,7 +594,8 @@ mod tests {
         assert_eq!(detail["cycle_status"], json!("no_resident"));
         assert_eq!(
             detail["collect"],
-            json!({"resource": "test:power", "amount": 10.0, "bonus": 5.0, "bonus_chance": 0})
+            json!({"resource": "test:power", "amount": 10.0, "bonus": 5.0, "bonus_chance": 0,
+                   "extra": []})
         );
         assert_eq!(room_detail(sim.state(), sim.registry(), RoomId(99)), None);
     }

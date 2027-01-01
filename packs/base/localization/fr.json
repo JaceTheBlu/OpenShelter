@@ -353,5 +353,7 @@
   "resident.sanne_verhulst.description": "Ancienne funambule. Personne d'autre ne franchit un pont effondré avec autant de calme.",
   "resident.matei_corbu.description": "Il a tiré la courte paille une douzaine de fois et il est revenu à chaque fois, à la surprise générale.",
   "resident.liv_haugen.description": "Plongeuse de secours venue des quartiers noyés. Elle retient son souffle plus longtemps que personne.",
-  "resident.yannis_rell.description": "Instituteur, il a fait la classe dans des caves pendant tout le long hiver."
+  "resident.yannis_rell.description": "Instituteur, il a fait la classe dans des caves pendant tout le long hiver.",
+  "room.hydroponics.name": "Jardin hydroponique",
+  "room.hydroponics.description": "Fait pousser de la nourriture et rend de l'eau propre en même temps."
 }

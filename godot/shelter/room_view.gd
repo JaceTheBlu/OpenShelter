@@ -29,7 +29,6 @@ const FONT_SIZE: int = 15
 ## Smallest size of a long room name.
 const MIN_FONT_SIZE: int = 9
 const PLATE_COLOR: Color = Color(0.05, 0.07, 0.1, 0.72)
-const READY_SIZE: float = 34.0
 
 ## Identifier of the room shown.
 var room_id: int = 0
@@ -49,8 +48,7 @@ var _plate: Panel = Panel.new()
 var _count_label: Label = Label.new()
 var _progress_back: ColorRect = ColorRect.new()
 var _progress_fill: ColorRect = ColorRect.new()
-var _ready_marker: Panel = Panel.new()
-var _ready_icon: TextureRect = TextureRect.new()
+var _ready_marker: ReadyMarkers = ReadyMarkers.new(READY_COLOR, BORDER)
 var _unpowered: ColorRect = ColorRect.new()
 ## Badge shown while a resident is dragged over the room (T1.30); hidden otherwise.
 var _hint: Label = Label.new()
@@ -91,7 +89,8 @@ func _init() -> void:
 	for rect: ColorRect in [_progress_back, _progress_fill]:
 		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(rect)
-	_build_ready_marker()
+	_ready_marker.visible = false
+	add_child(_ready_marker)
 	add_child(_marks)
 	_hint.add_theme_font_size_override("font_size", FONT_SIZE + 4)
 	_hint.add_theme_color_override("font_outline_color", TEXT_OUTLINE)
@@ -148,18 +147,36 @@ func show_room(room: Dictionary, content: Content, cell: Vector2) -> void:
 	_unpowered.visible = not powered
 	_ambience.show_state(size, powered)
 	_show_pulse(ready_to_collect)
-	var production: Variant = def.get("production")
-	if _ready_marker.visible and production is Dictionary:
-		var production_def: Dictionary = production
-		var resource_id: String = production_def.get("resource", "")
-		_ready_icon.texture = content.icon(content.resource_def(resource_id))
-	if crafted:
+	var icons: Array[Texture2D] = _ready_icons(def, craft if crafted else null, content)
+	_ready_marker.show_icons(icons, size / 2.0)
+	if state != "producing" and not craft is Dictionary:
+		set_progress(-1.0)
+
+
+## Icons of what waits: the craft, else every resource of the production.
+func _ready_icons(def: Dictionary, craft: Variant, content: Content) -> Array[Texture2D]:
+	var icons: Array[Texture2D] = []
+	if craft is Dictionary:
 		var made: Dictionary = craft
 		var recipe: String = made.get("recipe", "")
 		# A theme has no icon: the marker stays plain.
-		_ready_icon.texture = content.icon(content.equipment.result_of(recipe))
-	if state != "producing" and not craft is Dictionary:
-		set_progress(-1.0)
+		icons.append(content.icon(content.equipment.result_of(recipe)))
+		return icons
+	var production: Variant = def.get("production")
+	if not production is Dictionary:
+		return icons
+	var details: Dictionary = production
+	var outputs: Array = [details]
+	var more: Array = details.get("extra_outputs", [])
+	outputs.append_array(more)
+	for output: Dictionary in outputs:
+		icons.append(content.icon(content.resource_def(str(output.get("resource", "")))))
+	return icons
+
+
+## Badges of the ready marker (for the tests).
+func ready_badges() -> int:
+	return _ready_marker.count()
 
 
 ## Effects of the state of the room (for the tests).
@@ -326,7 +343,6 @@ func _layout() -> void:
 	_progress_fill.position = _progress_back.position
 	_progress_fill.size.y = PROGRESS_HEIGHT
 	_fill_progress()
-	_ready_marker.position = Vector2((size.x - READY_SIZE) / 2.0, size.y / 2.0 - READY_SIZE / 2.0)
 	_frame.position = Vector2.ZERO
 	_frame.size = size
 	_hint_box.reset_size()
@@ -367,23 +383,3 @@ func is_name_whole() -> bool:
 		font.get_string_size(_name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	)
 	return needed <= _name_label.size.x
-
-
-func _build_ready_marker() -> void:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = READY_COLOR
-	style.set_corner_radius_all(int(READY_SIZE / 2.0))
-	style.set_border_width_all(2)
-	style.border_color = BORDER
-	_ready_marker.add_theme_stylebox_override("panel", style)
-	_ready_marker.size = Vector2(READY_SIZE, READY_SIZE)
-	_ready_marker.pivot_offset = _ready_marker.size / 2.0
-	_ready_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ready_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_ready_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_ready_icon.position = Vector2(5, 5)
-	_ready_icon.size = Vector2(READY_SIZE - 10, READY_SIZE - 10)
-	_ready_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ready_marker.add_child(_ready_icon)
-	_ready_marker.visible = false
-	add_child(_ready_marker)

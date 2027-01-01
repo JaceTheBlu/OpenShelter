@@ -155,6 +155,20 @@ fn check_room(room: &Sourced<RoomDef>, known: &Known, errors: &mut Vec<DataError
         let resource = &production.resource;
         let field = "production.resource";
         check_ref(&known.resources, "resource", resource, file, field, errors);
+        let mut produced = BTreeSet::from([resource]);
+        for (index, extra) in production.extra_outputs.iter().enumerate() {
+            let field = format!("production.extra_outputs[{index}].resource");
+            let resource = &extra.resource;
+            check_ref(&known.resources, "resource", resource, file, &field, errors);
+            if !produced.insert(resource) {
+                let kind = DataErrorKind::DuplicateOutput;
+                errors.push(DataError {
+                    file: file.to_owned(),
+                    field,
+                    kind,
+                });
+            }
+        }
     }
     if let Some(bonus) = &def.storage_bonus {
         for (index, resource) in bonus.resources.iter().enumerate() {

@@ -314,6 +314,30 @@
         "health"
       ]
     },
+    "RawExtraOutput": {
+      "description": "One more resource of a production (`docs/DATA_FORMAT.md` § 16.5).",
+      "type": "object",
+      "properties": {
+        "output": {
+          "description": "Quantity per cycle and per module, per level.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "resource": {
+          "description": "Produced resource.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resource",
+        "output"
+      ]
+    },
     "RawProduction": {
       "description": "Production of a room.",
       "type": "object",
@@ -345,6 +369,13 @@
             "type": "integer",
             "format": "uint32",
             "minimum": 0
+          }
+        },
+        "extra_outputs": {
+          "description": "Other resources produced by the same cycle (§ 16.5).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RawExtraOutput"
           }
         },
         "output": {

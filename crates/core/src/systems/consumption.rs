@@ -108,17 +108,13 @@ pub(crate) fn power_production(state: &GameState, registry: &Registry) -> Milli 
         else {
             continue;
         };
-        if !running || &production.resource != power {
+        let Some(output) = production.output_of(power).filter(|_| running) else {
             continue;
-        }
+        };
         let Some(cycle) = production::current_cycle(state, registry, room) else {
             continue;
         };
-        let output = production
-            .output
-            .get(room.level())
-            .copied()
-            .unwrap_or_default();
+        let output = output.get(room.level()).copied().unwrap_or_default();
         let per_cycle = i128::from((output * i64::from(room.modules())).as_millis());
         let per_hour = (per_cycle * i128::from(HOUR.as_millis()))
             .checked_div(i128::from(cycle.as_millis()))
@@ -178,7 +174,11 @@ fn produces_power(registry: &Registry, room: &Room) -> bool {
     registry
         .room(room.def())
         .and_then(|def| def.production.as_ref())
-        .is_some_and(|production| production.resource == registry.rules().power_resource)
+        .is_some_and(|production| {
+            production
+                .output_of(&registry.rules().power_resource)
+                .is_some()
+        })
 }
 
 /// Enables the disabled power rooms (a save made before they were left alone).

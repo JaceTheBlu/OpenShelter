@@ -324,9 +324,14 @@ func _facts_of(id: String, details: Dictionary) -> PackedStringArray:
 	var production: Variant = def.get("production")
 	if production is Dictionary:
 		var made: Dictionary = production
-		var resource: String = made.get("resource", "")
-		var name: String = _game.content.display_name(_game.content.resource_def(resource))
-		facts.append(tr("ui.build.fact_produces") % name)
+		var outputs: Array = [made]
+		var more: Array = made.get("extra_outputs", [])
+		outputs.append_array(more)
+		var names: PackedStringArray = []
+		for output: Dictionary in outputs:
+			var resource: Dictionary = _game.content.resource_def(str(output.get("resource", "")))
+			names.append(_game.content.display_name(resource))
+		facts.append(tr("ui.build.fact_produces") % " + ".join(names))
 	var bonus: Variant = def.get("population_bonus")
 	if bonus is Array:
 		var by_level: Array = bonus

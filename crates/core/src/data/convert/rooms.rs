@@ -3,12 +3,13 @@
 use crate::data::convert::extras;
 use crate::data::convert::{Ctx, category, equipment, quests, seconds, units};
 use crate::data::defs::{
-    ByLevel, LEVEL_COUNT, ProductionDef, RoomDef, RoomRecruitmentDef, StorageBonusDef, TrainingDef,
-    WeightedIncident,
+    ByLevel, ExtraOutput, LEVEL_COUNT, ProductionDef, RoomDef, RoomRecruitmentDef, StorageBonusDef,
+    TrainingDef, WeightedIncident,
 };
 use crate::data::loader::Sourced;
 use crate::data::raw::{
-    RawProduction, RawRecruitment, RawRoom, RawStorageBonus, RawTraining, RawWeightedIncident,
+    RawExtraOutput, RawProduction, RawRecruitment, RawRoom, RawStorageBonus, RawTraining,
+    RawWeightedIncident,
 };
 use crate::error::{DataError, DataErrorKind};
 
@@ -106,12 +107,30 @@ fn production(ctx: &mut Ctx<'_>, raw: &RawProduction) -> Option<ProductionDef> {
         seconds,
     );
     let bonus_cells = ctx.levels("production.bonus_cells", &raw.bonus_cells, units);
+    let extra_outputs: Vec<_> = raw
+        .extra_outputs
+        .iter()
+        .enumerate()
+        .map(|(index, extra)| extra_output(ctx, index, extra))
+        .collect();
     Some(ProductionDef {
+        extra_outputs: extra_outputs.into_iter().collect::<Option<_>>()?,
         resource: resource?,
         output: output?,
         base_cycle: base_cycle?,
         aptitude_weight: raw.aptitude_weight,
         bonus_cells: bonus_cells?,
+    })
+}
+
+/// Converts one more resource of a production.
+fn extra_output(ctx: &mut Ctx<'_>, index: usize, raw: &RawExtraOutput) -> Option<ExtraOutput> {
+    let field = format!("production.extra_outputs[{index}]");
+    let resource = ctx.id(&format!("{field}.resource"), &raw.resource);
+    let output = ctx.levels(&format!("{field}.output"), &raw.output, units);
+    Some(ExtraOutput {
+        resource: resource?,
+        output: output?,
     })
 }
 

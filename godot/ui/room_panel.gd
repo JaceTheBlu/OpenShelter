@@ -23,6 +23,7 @@ var _status: Label = UiStyle.label("")
 var _aptitude: Label = UiStyle.label("")
 var _progress: ProgressBar = ProgressBar.new()
 var _production: Label = UiStyle.label("")
+var _gauges: CollectGauges = CollectGauges.new()
 var _incident: Label = UiStyle.label("")
 var _residents: VBoxContainer = VBoxContainer.new()
 var _residents_title: Label = UiStyle.label("ui.room.residents")
@@ -159,6 +160,11 @@ func press(button_name: String) -> void:
 	_button(button_name).pressed.emit()
 
 
+## Gauges of the two resources (for the tests).
+func gauges() -> CollectGauges:
+	return _gauges
+
+
 ## Text of the state of the cycle (for the tests).
 func status_text() -> String:
 	return _status.text
@@ -174,7 +180,7 @@ func _build_content() -> ScrollContainer:
 	column.add_theme_constant_override("separation", 10)
 	# The fallen and the training come before the lists, to stay above the fold.
 	var nodes: Array[Control] = [_aptitude, _status, _door, _craft, _progress, _incident, _life]
-	nodes.append(_production)
+	nodes.append_array([_production, _gauges])
 	for node: Control in nodes:
 		column.add_child(node)
 	_progress.show_percentage = false
@@ -227,11 +233,15 @@ func _show_progress() -> void:
 	var elapsed: int = entry.get("elapsed_ms", 0)
 	var state: String = _detail.get("state", "")
 	_progress.value = 1.0 if state == "ready" else (float(elapsed) / cycle if cycle > 0 else 0.0)
+	_gauges.set_ratio(_progress.value)
+	_progress.visible = _detail.get("cycle_status") != null and not _gauges.visible
 
 
 func _show_production() -> void:
 	var collect: Variant = _detail.get("collect")
 	_production.visible = collect is Dictionary
+	_gauges.show_preview(_game.content, collect)
+	_show_progress()
 	if not collect is Dictionary:
 		return
 	var preview: Dictionary = collect
@@ -241,7 +251,13 @@ func _show_production() -> void:
 	var bonus: float = preview.get("bonus", 0.0)
 	var chance: int = preview.get("bonus_chance", 0)
 	var made: String = NumberFormat.integer(floori(amount))
-	_production.text = tr("ui.room.production") % [made, resource]
+	var lines: PackedStringArray = [tr("ui.room.production") % [made, resource]]
+	for output: Dictionary in preview.get("extra", []):
+		var def: Dictionary = _game.content.resource_def(str(output.get("resource", "")))
+		var more: float = output.get("amount", 0.0)
+		var units: String = NumberFormat.integer(floori(more))
+		lines.append(tr("ui.room.production") % [units, _game.content.display_name(def)])
+	_production.text = "\n".join(lines)
 	if bonus > 0.0:
 		var extra: String = NumberFormat.integer(floori(bonus))
 		var odds: String = NumberFormat.decimal(chance / 100.0, 0)

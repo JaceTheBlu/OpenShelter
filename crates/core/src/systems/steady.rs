@@ -16,7 +16,7 @@ use std::collections::BTreeMap;
 
 use crate::data::Registry;
 use crate::data::defs::PetBonus;
-use crate::data::defs::{AptitudeBounds, RoomCategory};
+use crate::data::defs::{AptitudeBounds, ProductionDef, RoomCategory};
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::{Resident, Room};
@@ -61,6 +61,8 @@ pub(crate) struct OutputFacts {
     pub produced: Milli,
     /// Bonus currency of the level, if drawn.
     pub bonus_cells: Milli,
+    /// The other resources of the same cycle, each with its quantity.
+    pub extras: Vec<(ContentId, Milli)>,
 }
 
 impl RoomFacts {
@@ -93,6 +95,7 @@ impl RoomFacts {
             })
         });
         let output = def.production.as_ref().map(|production| OutputFacts {
+            extras: extra_quantities(production, level, modules),
             resource: production.resource.clone(),
             produced: production.output.get(level).copied().unwrap_or_default() * modules,
             bonus_cells: production
@@ -115,6 +118,22 @@ impl RoomFacts {
             power_need: per_module.unwrap_or_default() * modules,
         }
     }
+}
+
+/// `output(level) × modules` of each of the other resources of `production`.
+pub(crate) fn extra_quantities(
+    production: &ProductionDef,
+    level: u8,
+    modules: i64,
+) -> Vec<(ContentId, Milli)> {
+    production
+        .extra_outputs
+        .iter()
+        .map(|extra| {
+            let output = extra.output.get(level).copied().unwrap_or_default();
+            (extra.resource.clone(), output * modules)
+        })
+        .collect()
 }
 
 /// Kept values of the offline progression.

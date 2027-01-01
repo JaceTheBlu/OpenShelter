@@ -828,7 +828,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.18 | Parité : quêtes du jour (rotation par le calendrier) et au moins 15 quêtes de plus (P-305, P-310) ; `save_version` 6 | R.17 | done |
 | R.19 | Parité : menaces variées : second type de pillards, nuisibles du bord et des profondeurs (P-019, P-026, P-027) | R.18 | done |
 | R.20 | Parité : résidents légendaires nommés, uniques (P-309) | R.19 | done |
-| R.21 | Parité : salle à deux ressources (P-114) | R.20 | todo |
+| R.21 | Parité : salle à deux ressources (P-114) | R.20 | done |
 
 ---
 

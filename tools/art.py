@@ -1185,6 +1185,23 @@ def greenhouse(c, x, level):
                 c.circle(cx, y - height - 3, 3, (228, 90, 62))
 
 
+def hydroponics(c, x, level):
+    # Two shelves of plants over troughs of water, fed by a tank on the right.
+    for y in (58, 100):
+        c.rect(x + 12, y - 36, 122, 4, (214, 130, 230))
+        c.rect(x + 12, y, 122, 12, (58, 150, 214), radius=4)
+        c.rect(x + 12, y, 122, 3, (158, 220, 250))
+        for i in range(5):
+            cx, height = x + 24 + i * 24, 8 + level * 3 + (i % 2) * 3
+            c.line(cx, y, cx, y - height, 3, (72, 140, 66))
+            c.ellipse(cx - 5, y - height + 3, 6, 4, (96, 190, 76))
+            c.ellipse(cx + 5, y - height, 6, 4, (120, 210, 90))
+    c.rect(x + 146, 40, 34, 74, METAL, radius=8)
+    c.rect(x + 152, 52 + 6 * (3 - level), 22, 56 - 6 * (3 - level), (58, 150, 214), radius=5)
+    c.line(x + 134, 106, x + 146, 106, 5, METAL_DARK)
+    c.line(x + 134, 64, x + 146, 64, 5, METAL_DARK)
+
+
 def weapon_workshop(c, x, level):
     c.rect(x + 14, 84, 120, 8, (150, 96, 62), radius=2)
     for leg in (20, 122):
@@ -1406,6 +1423,7 @@ ROOMS = {
     "power_station": ((68, 70, 88), power_station),
     "purifier": ((62, 96, 108), purifier),
     "greenhouse": ((66, 82, 66), greenhouse),
+    "hydroponics": ((58, 86, 82), hydroponics),
     "weapon_workshop": ((88, 70, 66), weapon_workshop),
     "outfit_workshop": ((102, 76, 96), outfit_workshop),
     "theme_workshop": ((74, 84, 108), theme_workshop),

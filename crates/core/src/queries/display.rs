@@ -13,7 +13,7 @@ use crate::ids::{ContentId, ItemId, ResidentId, RoomId};
 use crate::model::{Cell, RoomState};
 use crate::state::{GameState, refresh_gear};
 use crate::systems::production::{self, Pause};
-use crate::systems::{health, incidents, morale, raids, training};
+use crate::systems::{health, incidents, morale, raids, steady, training};
 use crate::units::{Bp, Milli, Ms};
 
 /// What the build menu shows for one room type or for the elevator.
@@ -42,6 +42,8 @@ pub struct CollectPreview {
     pub bonus: Milli,
     /// Chance of the bonus with the residents present now.
     pub bonus_chance: Bp,
+    /// The other resources of the same collection, each with its quantity.
+    pub extras: Vec<(ContentId, Milli)>,
 }
 
 /// Effective aptitudes `resident` would have with `item` in the slot of its kind, by
@@ -434,6 +436,7 @@ pub fn collect_preview(
             .copied()
             .unwrap_or_default(),
         bonus_chance: collect::bonus_chance(state, registry, room),
+        extras: steady::extra_quantities(production, level, i64::from(instance.modules())),
     })
 }
 

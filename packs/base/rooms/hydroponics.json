@@ -1,0 +1,87 @@
+{
+  "id": "hydroponics",
+  "name_key": "room.hydroponics.name",
+  "description_key": "room.hydroponics.description",
+  "category": "production",
+  "unlock_population": 32,
+  "residents_per_module": 2,
+  "build_cost_base": 400,
+  "build_cost_step": 80,
+  "upgrade_cost": [
+    0,
+    4000,
+    12000
+  ],
+  "power_per_hour": [
+    5,
+    6,
+    7
+  ],
+  "aptitude": "acuity",
+  "production": {
+    "resource": "food",
+    "output": [
+      6,
+      8,
+      10
+    ],
+    "base_cycle_seconds": [
+      360,
+      340,
+      320
+    ],
+    "aptitude_weight": 10,
+    "bonus_cells": [
+      5,
+      8,
+      12
+    ],
+    "extra_outputs": [
+      {
+        "resource": "water",
+        "output": [
+          6,
+          8,
+          10
+        ]
+      }
+    ]
+  },
+  "random_incidents": [
+    {
+      "incident": "fire",
+      "weight": 2
+    },
+    {
+      "incident": "rats",
+      "weight": 2
+    }
+  ],
+  "rush_incidents": [
+    {
+      "incident": "fire",
+      "weight": 1
+    },
+    {
+      "incident": "rats",
+      "weight": 1
+    }
+  ],
+  "sprites": {
+    "1": [
+      "assets/rooms/hydroponics_l1_w1.png",
+      "assets/rooms/hydroponics_l1_w2.png",
+      "assets/rooms/hydroponics_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/hydroponics_l2_w1.png",
+      "assets/rooms/hydroponics_l2_w2.png",
+      "assets/rooms/hydroponics_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/hydroponics_l3_w1.png",
+      "assets/rooms/hydroponics_l3_w2.png",
+      "assets/rooms/hydroponics_l3_w3.png"
+    ]
+  }
+}

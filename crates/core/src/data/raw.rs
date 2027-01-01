@@ -369,6 +369,19 @@ pub struct RawProduction {
     /// Bonus currency possibly won at a collection, per level.
     #[serde(default = "default_per_level")]
     pub bonus_cells: Vec<u32>,
+    /// Other resources produced by the same cycle (§ 16.5).
+    #[serde(default)]
+    pub extra_outputs: Vec<RawExtraOutput>,
+}
+
+/// One more resource of a production (`docs/DATA_FORMAT.md` § 16.5).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawExtraOutput {
+    /// Produced resource.
+    pub resource: String,
+    /// Quantity per cycle and per module, per level.
+    pub output: Vec<u32>,
 }
 
 /// Storage capacity added by a room.

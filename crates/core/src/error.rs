@@ -302,6 +302,9 @@ pub enum DataErrorKind {
     /// A name is empty.
     #[error("must not be empty")]
     EmptyName,
+    /// A production names the same resource twice.
+    #[error("a production gives each resource once")]
+    DuplicateOutput,
     /// A daily quest also has a delay before it can be done again.
     #[error("a daily quest has no repeat_after_hours")]
     DailyWithDelay,

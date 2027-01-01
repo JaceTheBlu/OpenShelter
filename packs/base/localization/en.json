@@ -353,5 +353,7 @@
   "resident.sanne_verhulst.description": "Once a tightrope walker. Nobody else crosses a fallen bridge as calmly.",
   "resident.matei_corbu.description": "He drew the short straw a dozen times and came back each time, to the surprise of all.",
   "resident.liv_haugen.description": "A rescue diver from the drowned districts. She holds her breath longer than anyone.",
-  "resident.yannis_rell.description": "A schoolteacher who taught in cellars all through the long winter."
+  "resident.yannis_rell.description": "A schoolteacher who taught in cellars all through the long winter.",
+  "room.hydroponics.name": "Hydroponic garden",
+  "room.hydroponics.description": "Grows food and gives back clean water at the same time."
 }

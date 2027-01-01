@@ -11,6 +11,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Quêtes du jour : chaque jour, le bureau en propose trois parmi celles débloquées ; vingt quêtes de plus et cinq lieux de plus (R.18).
 - Menaces : les rafleurs de vivres attaquent la porte et volent de la nourriture ; les scarabées foreurs apparaissent plutôt au bord de l'abri, les sangsues dans les salles les plus profondes (R.19).
 - Résidents légendaires : dix personnages nommés, uniques, trouvés dans les caisses rares ou promis par des quêtes (R.20).
+- Jardin hydroponique : une salle qui produit à la fois de la nourriture et de l'eau (R.21).
 - Format : `save_version` 6 (date des réussites de quêtes ; résidents légendaires).
 
 ### Préparation de la sortie

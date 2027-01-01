@@ -1119,3 +1119,7 @@ Chaque rareté accepte `sell_value` (int, défaut `0`) : piles gagnées par la v
 - `aptitudes` : une valeur pour **chaque** aptitude des packs, entre `base_min` et `base_max`.
 
 Table de butin : entrée `{ "weight": n, "type": "legend" }`, sans autre champ. Quête : `rewards.legends` (liste d'identifiants).
+
+### 16.5 Production à plusieurs ressources
+
+`rooms/<id>.json`, `production.extra_outputs` (facultatif) : liste de `{ "resource": id, "output": [niveau 1, 2, 3] }`. Chaque ressource diffère de `production.resource` et des autres de la liste.
