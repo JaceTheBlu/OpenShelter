@@ -6,7 +6,9 @@ extends PanelContainer
 ## when it is its best aptitude (`aptitude_fit` of the bridge). The values are those of the last
 ## snapshots (`SnapshotStore`); the list is rebuilt when residents change while it is open.
 ## The name takes the colour of the rarity of the resident (T2.15).
-## Selecting a resident opens its sheet (`ResidentSheet`).
+## Selecting a resident opens its sheet (`ResidentSheet`). The list never scrolls sideways
+## (R.39): when its texts are too wide for the screen, names, rarities and rooms take two lines,
+## then, if that is not enough, the text of the list alone gets smaller, down to the normal size.
 
 const COLUMN_NAME: int = 0
 const COLUMN_LEVEL: int = 1
@@ -24,6 +26,8 @@ const TAP_DISTANCE: float = 12.0
 const NARROW_WIDTH: int = 52
 ## Space of a cell around its text.
 const CELL_PADDING: float = 14.0
+## Room of the vertical scroll bar of the list.
+const SCROLL_ROOM: float = 16.0
 
 var _game: Main
 ## Sex shown in the list (`""`: everybody).
@@ -40,8 +44,10 @@ var _since_rebuild: float = 0.0
 var _pressed_at: Vector2
 ## Per resident with a room, its fit for that room (`Main.aptitude_fit`), read at each rebuild.
 var _fits: Dictionary = {}
-## Per text of a cell or title, its width; and per column, its width without its texts.
+## Per text of a cell or title, its width at the size `_widths_size`; and per column, its width
+## without its texts.
 var _widths: Dictionary = {}
+var _widths_size: int = 0
 var _base_widths: Array[float] = []
 
 
@@ -71,6 +77,7 @@ func _init() -> void:
 	_tree.column_title_clicked.connect(_on_column_title_clicked)
 	_tree.gui_input.connect(_on_tree_input)
 	_tree.item_activated.connect(_on_item_activated)
+	_tree.resized.connect(_fit_columns, CONNECT_DEFERRED)
 	column.add_child(_tree)
 	var legend: Label = UiStyle.label("ui.residents.legend", UiStyle.MUTED)
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -109,7 +116,6 @@ func show_list(game: Main, screens: ScreenManager) -> void:
 	_tree.set_column_title(_morale_column() + 1, tr("ui.residents.health"))
 	_tree.set_column_title(_morale_column() + 2, tr("ui.residents.room"))
 	_tree.set_column_title(fit_column(), tr("ui.residents.fit"))
-	_size_columns()
 	rebuild()
 
 
@@ -149,6 +155,10 @@ func rebuild() -> void:
 	_dirty = false
 	_since_rebuild = 0.0
 	_tree.clear()
+	# The fixed widths follow the text size, which the fit may then lower.
+	_tree.remove_theme_font_size_override("font_size")
+	_tree.remove_theme_font_size_override("title_button_font_size")
+	_size_columns()
 	var root: TreeItem = _tree.create_item()
 	var residents: Array = _game.store.residents.values().filter(_is_listed)
 	_fits.clear()
@@ -164,31 +174,96 @@ func rebuild() -> void:
 			item.set_text(column, str(_cell(resident, column)))
 		item.set_icon(COLUMN_NAME, SexIcon.texture(str(resident.get("sex", ""))))
 		_highlight(item, resident)
-	_widen_columns()
+	_fit_columns()
 
 
-## No cell nor title is cut: each column is at least as wide as its longest text, and the list
-## scrolls sideways when the text is too large for the screen (R.08).
-func _widen_columns() -> void:
+## No cell nor title is cut, and the list is no wider than the screen.
+func _fit_columns() -> void:
+	if _tree.get_root() == null or _base_widths.is_empty():
+		return
+	_tree.remove_theme_font_size_override("font_size")
+	_tree.remove_theme_font_size_override("title_button_font_size")
+	var size: int = _tree.get_theme_default_font_size()
+	var compact: bool = false
+	_break_lines(false)
+	var widths: Array[float] = _column_widths(size, false)
+	var room: float = _room()
+	if _sum(widths) > room:
+		compact = true
+		_break_lines(true)
+		widths = _column_widths(size, true)
+	while _sum(widths) > room and size > UiTheme.FONT_SIZE:
+		size -= 1
+		_tree.add_theme_font_size_override("font_size", size)
+		_tree.add_theme_font_size_override("title_button_font_size", size)
+		widths = _column_widths(size, compact)
+	for column: int in _tree.columns:
+		_tree.set_column_custom_minimum_width(column, ceili(widths[column]))
+
+
+## Width each column needs for its texts drawn at `size`; `compact` drops the fixed widths.
+func _column_widths(size: int, compact: bool) -> Array[float]:
+	if size != _widths_size:
+		_widths.clear()
+		_widths_size = size
 	var font: Font = _tree.get_theme_font("font")
-	var font_size: int = _tree.get_theme_default_font_size()
 	var rows: Array[TreeItem] = _tree.get_root().get_children()
+	var widths: Array[float] = []
 	for column: int in _tree.columns:
 		var texts: Dictionary = {}
 		for row: TreeItem in rows:
 			texts[row.get_text(column)] = true
 		texts[_tree.get_column_title(column)] = true
-		var widest: float = _base_widths[column]
+		var widest: float = 0.0 if compact else _base_widths[column]
 		for text: String in texts:
 			if not _widths.has(text):
-				var drawn: Vector2 = font.get_string_size(
-					text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size
-				)
-				_widths[text] = drawn.x
+				var drawn: float = 0.0
+				for line: String in text.split("\n"):
+					var line_size: Vector2 = font.get_string_size(
+						line, HORIZONTAL_ALIGNMENT_LEFT, -1, size
+					)
+					drawn = maxf(drawn, line_size.x)
+				_widths[text] = drawn
 			var needed: float = _widths[text]
 			var icon: float = SexIcon.SIZE + CELL_PADDING if column == COLUMN_NAME else 0.0
 			widest = maxf(widest, needed + icon + CELL_PADDING)
-		_tree.set_column_custom_minimum_width(column, ceili(widest))
+		widths.append(widest)
+	return widths
+
+
+## Width of the list, without its borders and its scroll bar.
+func _room() -> float:
+	var width: float = _tree.size.x
+	if width <= 0.0:
+		width = get_viewport_rect().size.x - offset_left + offset_right
+	var border: StyleBox = _tree.get_theme_stylebox("panel")
+	return width - border.get_margin(SIDE_LEFT) - border.get_margin(SIDE_RIGHT) - SCROLL_ROOM
+
+
+func _sum(widths: Array[float]) -> float:
+	var total: float = 0.0
+	for width: float in widths:
+		total += width
+	return total
+
+
+## Writes names, rarities and rooms on two lines (`broken`), cut at the space nearest their
+## middle, or on one.
+func _break_lines(broken: bool) -> void:
+	var columns: Array[int] = [COLUMN_NAME, COLUMN_RARITY, _morale_column() + 2]
+	for row: TreeItem in _tree.get_root().get_children():
+		for column: int in columns:
+			var text: String = row.get_text(column).replace("\n", " ")
+			row.set_text(column, _on_two_lines(text) if broken else text)
+
+
+func _on_two_lines(text: String) -> String:
+	var middle: int = text.length() / 2
+	var best: int = -1
+	for index: int in text.length():
+		if text[index] == " " and (best < 0 or absi(index - middle) < absi(best - middle)):
+			best = index
+	return text if best < 0 else text.left(best) + "\n" + text.substr(best + 1)
 
 
 ## Column of the work: aptitude of the room of the resident and its value.
@@ -235,7 +310,7 @@ func cell_text(resident_id: int, column: int) -> String:
 	var row: int = shown_ids().find(resident_id)
 	if row < 0:
 		return ""
-	return _tree.get_root().get_child(row).get_text(column)
+	return _tree.get_root().get_child(row).get_text(column).replace("\n", " ")
 
 
 ## Marks the aptitude used by the room of `resident` and colours its work.
@@ -263,12 +338,12 @@ func shown_names() -> Array[String]:
 	if root == null:
 		return names
 	for item: TreeItem in root.get_children():
-		names.append(item.get_text(COLUMN_NAME))
+		names.append(item.get_text(COLUMN_NAME).replace("\n", " "))
 	return names
 
 
 ## Widths of the columns: the name and the room take the remaining space. The texts may widen
-## them (`_widen_columns`).
+## them (`_fit_columns`).
 func _size_columns() -> void:
 	# The fixed widths follow the text size of the options.
 	var narrow: int = NARROW_WIDTH * _tree.get_theme_default_font_size() / UiTheme.FONT_SIZE

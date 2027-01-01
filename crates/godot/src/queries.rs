@@ -23,7 +23,7 @@ mod life;
 mod outside;
 
 /// Names of the queries, in the order of docs/ARCHITECTURE.md § 6.
-pub const QUERY_NAMES: [&str; 58] = [
+pub const QUERY_NAMES: [&str; 59] = [
     "build_cost",
     "is_room_unlocked",
     "elevator_cost",
@@ -82,6 +82,7 @@ pub const QUERY_NAMES: [&str; 58] = [
     "default_shelter_name",
     "is_valid_shelter_name",
     "salon_cost",
+    "exploration_refusal",
 ];
 
 /// Runs the query `name` with `args` (a JSON object). `state` is `None` when no game is
@@ -254,6 +255,7 @@ fn game_query(
         | "achievements"
         | "notification_forecast"
         | "salon_cost"
+        | "exploration_refusal"
         | "robot_status" => extra_query(name, args, registry, state),
         _ => room_query(name, args, registry, state),
     }
@@ -278,6 +280,8 @@ fn extra_query(
         "achievements" => extras::achievements(state, registry),
         "salon_cost" => optional_units(queries::salon_cost(state, registry)),
         "notification_forecast" => extras::forecast_to_json(state, registry),
+        "exploration_refusal" => queries::exploration_refusal(state, registry)
+            .map_or(Value::Null, |error| Value::from(error.code())),
         _ => Value::from(ms_to_godot(queries::reroll_delay(state, registry))),
     })
 }
@@ -837,7 +841,8 @@ mod tests {
                 | "objective_reroll_delay"
                 | "achievements"
                 | "notification_forecast"
-                | "salon_cost" => json!({}),
+                | "salon_cost"
+                | "exploration_refusal" => json!({}),
                 "robot_status" => json!({"robot": 1}),
                 "is_quest_available" | "quest_record" => json!({"quest": "test:first"}),
                 "critical_window" => json!({"team": 1, "resident": 3}),

@@ -36,7 +36,8 @@ var _destroy: Button = UiStyle.button("", UiStyle.DANGER)
 var _craft: Label = UiStyle.label("")
 ## Health of the door, at the entrance (T5.18).
 var _door: Label = UiStyle.label("")
-## What a hair salon does, its price and whom it can serve (R.30).
+## What a hair salon does, its price and whom it can serve (R.30), or what the office of the
+## quests is for (R.39).
 var _about: Label = UiStyle.label("")
 var _workshop: Button = UiStyle.button("ui.workshop.open", UiStyle.PRIMARY)
 var _theme: Button = UiStyle.button("ui.theme.open")
@@ -100,6 +101,7 @@ func refresh() -> void:
 	_show_craft()
 	_show_door()
 	_show_salon(def)
+	_show_office(def)
 	_show_incident()
 	_show_residents(def)
 	_life.show_room(_game, _screens, _detail)
@@ -181,7 +183,7 @@ func gauges() -> CollectGauges:
 	return _gauges
 
 
-## Text about the hair salon, `""` for another room (for the tests).
+## Text about the hair salon or the office, `""` for another room (for the tests).
 func about_text() -> String:
 	return _about.text if _about.visible else ""
 
@@ -336,6 +338,23 @@ func _show_salon(def: Dictionary) -> void:
 		lines.append(tr("ui.salon.room_clients") % AppearanceDialog.clients(_game).size())
 	var description: String = tr(str(def.get("description_key", "")))
 	_about.text = description + "\n\n" + "\n".join(lines)
+
+
+## The office has no worker either: it tells what it is for and where the teams are.
+func _show_office(def: Dictionary) -> void:
+	if not def.get("quest_office") is Dictionary:
+		return
+	var answer: Variant = _game.ask("quest_slots")
+	var slots: int = answer if answer != null else 0
+	var quests: Variant = _game.ask("available_quests")
+	var offered: Array = quests if quests is Array else []
+	var lines: PackedStringArray = []
+	lines.append(tr("ui.quest.office_teams") % [_game.store.teams.size(), slots])
+	lines.append(tr("ui.quest.office_offered") % offered.size())
+	lines.append(tr("ui.quest.office_help"))
+	var description: String = tr(str(def.get("description_key", "")))
+	_about.text = description + "\n\n" + "\n".join(lines)
+	_about.visible = true
 
 
 ## Text of the door, `""` without one (for the tests).

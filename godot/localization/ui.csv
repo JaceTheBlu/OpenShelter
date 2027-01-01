@@ -588,6 +588,9 @@ error.tutorial_over,The tutorial is over.,Le tutoriel est terminé.
 error.shelter_full,The shelter is full.,L'abri est plein.
 error.invalid_shelter_name,The name of the shelter needs 1 to 24 characters.,Le nom de l'abri doit faire de 1 à 24 caractères.
 ui.sheet.salon,Hairdresser,Coiffeur
+ui.quest.office_teams,Teams outside: %d / %d,Équipes dehors : %d / %d
+ui.quest.office_offered,Quests on offer: %d,Quêtes proposées : %d
+ui.quest.office_help,Open the map of the quests to choose one and form a team.,Ouvrez la carte des quêtes pour en choisir une et former une équipe.
 ui.salon.open,Style a resident,Coiffer un résident
 ui.salon.title,Hair salon,Salon de coiffure
 ui.salon.style,Haircut,Coiffure

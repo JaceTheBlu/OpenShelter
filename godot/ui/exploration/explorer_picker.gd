@@ -41,7 +41,10 @@ func choose(id: int) -> SendDialog:
 
 func _refresh() -> void:
 	if _ids.is_empty() and _top.get_child_count() == 0:
-		_top.add_child(ItemFormat.text_label(tr("ui.explore.nobody"), UiStyle.MUTED))
+		# The core says when it is the shelter, not the residents, that keeps them in.
+		var code: Variant = _game.ask("exploration_refusal")
+		var reason: String = tr("ui.explore.nobody") if code == null else tr("error.%s" % code)
+		_top.add_child(ItemFormat.text_label(reason, UiStyle.MUTED))
 	_list.show_cards(_ids, func(id: int) -> String: return str(id), _card)
 
 

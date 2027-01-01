@@ -33,6 +33,13 @@ pub fn departure_check(
     }
 }
 
+/// Why nobody can leave to explore, whatever the resident: exploration off or as many
+/// explorers outside as allowed; `None` when it depends on who leaves.
+#[must_use]
+pub fn exploration_refusal(state: &GameState, registry: &Registry) -> Option<CommandError> {
+    start_exploration::check_shelter(state, registry).err()
+}
+
 /// Duration of the way back of `resident` if it were recalled now; `None` while it cannot
 /// be recalled.
 #[must_use]
@@ -51,6 +58,34 @@ mod tests {
     use super::*;
     use crate::Command;
     use crate::test_support::fixture_sim;
+
+    #[test]
+    fn a_shelter_at_its_limit_of_explorers_says_so() {
+        let mut sim = fixture_sim("test_minimal");
+        assert_eq!(exploration_refusal(sim.state(), sim.registry()), None);
+        let max = sim
+            .registry()
+            .rules()
+            .outside
+            .as_ref()
+            .unwrap()
+            .max_explorers;
+        let explorer = ResidentId(3);
+        sim.apply(Command::StartExploration {
+            resident: explorer,
+            medkits: 0,
+            antirads: 0,
+        })
+        .unwrap();
+        let expedition = sim.state().expedition(explorer).unwrap().clone();
+        for other in 0..max {
+            sim.state_mut()
+                .expeditions
+                .insert(ResidentId(1_000 + other), expedition.clone());
+        }
+        let refusal = exploration_refusal(sim.state(), sim.registry()).unwrap();
+        assert_eq!(refusal.code(), "exploration_limit");
+    }
 
     #[test]
     fn departure_is_refused_once_outside() {

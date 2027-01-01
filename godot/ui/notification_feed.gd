@@ -8,7 +8,8 @@ extends VBoxContainer
 const DURATION: float = 4.0
 const FADE: float = 0.6
 const MAX_SHOWN: int = 5
-## Room between the bubble of the tutorial and the first message.
+## Room between the bubble of the tutorial and the first message, and between a message and what
+## the build mode shows.
 const BUBBLE_GAP: float = 8.0
 ## Events shown, and whether each one is an alert.
 const SHOWN_EVENTS: Dictionary = {
@@ -68,11 +69,16 @@ var _game: Main
 var _shown: Dictionary = {}
 ## Arrivals waiting for the snapshot that holds the new residents.
 var _arrivals: Array[Dictionary] = []
+## Top and bottom of the feed outside the build mode.
+var _rest_top: float
+var _rest_bottom: float
 
 
 func _ready() -> void:
 	alignment = BoxContainer.ALIGNMENT_END
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rest_top = offset_top
+	_rest_bottom = offset_bottom
 	GameEvents.command_failed.connect(_on_command_failed)
 	GameEvents.sim_event_received.connect(_on_sim_event)
 	GameEvents.changes_received.connect(_on_changes_received)
@@ -113,8 +119,41 @@ func push(text: String, alert: bool = false) -> void:
 
 
 func _process(_delta: float) -> void:
-	if get_child_count() > 1 and _game != null and _game.tutorial.visible:
+	if _game == null:
+		return
+	var moved: bool = _dock()
+	if get_child_count() > 1 and (moved or _game.tutorial.visible):
 		_keep_room()
+
+
+## In the build mode the messages stand above the panel of the carousel, or above the bar of a
+## placement, up to the button of the objectives (R.39). Returns `true` if the feed moved.
+func _dock() -> bool:
+	var top: float = _rest_top
+	var bottom: float = _rest_bottom
+	var covered: float = _build_mode_top()
+	if covered >= 0.0:
+		var height: float = get_viewport_rect().size.y
+		var objectives: Control = _game.get_node("Hud/ObjectivesButton")
+		var ceiling: float = objectives.get_global_rect().end.y + BUBBLE_GAP
+		bottom = minf(bottom, covered - BUBBLE_GAP - height)
+		top = minf(ceiling - height, bottom)
+	if is_equal_approx(top, offset_top) and is_equal_approx(bottom, offset_bottom):
+		return false
+	offset_top = top
+	offset_bottom = bottom
+	return true
+
+
+## Top of the panel of the build mode at the bottom of the screen; `-1` outside it.
+func _build_mode_top() -> float:
+	var screen: BuildScreen = _game.screens().find(BuildScreen)
+	if screen != null:
+		return screen.panel_top()
+	var bar: PlacementBar = _game.screens().find(PlacementBar)
+	if bar != null:
+		return bar.get_global_rect().position.y
+	return -1.0
 
 
 ## Removes the oldest messages while all of them are higher than the room of the feed: its own

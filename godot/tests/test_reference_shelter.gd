@@ -114,3 +114,68 @@ func _stored_item(kind: String) -> int:
 			_main._process(0.0)
 			return entry.get("id", -1)
 	return -1
+
+
+func test_the_picker_says_why_nobody_can_leave() -> void:
+	var refusal: String = str(_main.ask("exploration_refusal"))
+	assert_eq(refusal, "exploration_limit")
+	ExplorerPicker.new().show_picker(_main, _main.screens())
+	var picker: ExplorerPicker = _main.screens().find(ExplorerPicker)
+	await wait_process_frames(3)
+	var texts: PackedStringArray = []
+	for label: Label in picker.find_children("*", "Label", true, false):
+		texts.append(label.text)
+	assert_has(Array(texts), tr("error.exploration_limit"))
+	assert_does_not_have(Array(texts), tr("ui.explore.nobody"))
+
+
+func test_the_list_of_the_residents_fits_the_width() -> void:
+	var window: Vector2i = get_tree().root.content_scale_size
+	get_tree().root.content_scale_size = Vector2i(1280, 720)
+	for language: String in ["fr", "en"]:
+		TranslationServer.set_locale(language)
+		for size: int in [0, 2]:
+			Options.set_value("text_size", size)
+			_main.open_resident_list()
+			await wait_process_frames(5)
+			var list: ResidentList = _main.screens().find(ResidentList)
+			var tree: Tree = list.find_children("*", "Tree", true, false)[0]
+			var total: int = 0
+			for column: int in tree.columns:
+				total += tree.get_column_width(column)
+			assert_true(
+				total <= tree.size.x, "%s %d: %d in %d" % [language, size, total, tree.size.x]
+			)
+			assert_eq(tree.get_scroll().x, 0.0)
+			assert_gte(tree.get_theme_font_size("font_size"), UiTheme.FONT_SIZE)
+			assert_false(list.shown_names()[0].contains("\n"))
+			_main.screens().close(list)
+			await wait_seconds(Motion.SCREEN * 2.0)
+	Options.set_value("text_size", 0)
+	TranslationServer.set_locale("en")
+	get_tree().root.content_scale_size = window
+
+
+func test_the_messages_stay_above_the_build_mode() -> void:
+	var window: Vector2i = get_tree().root.content_scale_size
+	get_tree().root.content_scale_size = Vector2i(1280, 720)
+	var feed: NotificationFeed = _main.feed()
+	for size: int in [0, 2]:
+		Options.set_value("text_size", size)
+		_main.build_menu().open()
+		await wait_seconds(Motion.SCREEN * 2.0)
+		for index: int in 4:
+			feed.push("A rather long message of the shelter, number %d-%d" % [size, index])
+		await wait_process_frames(5)
+		var screen: BuildScreen = _main.screens().find(BuildScreen)
+		assert_gt(feed.shown_count(), 0)
+		for message: Control in feed.get_children():
+			var rect: Rect2 = message.get_global_rect()
+			assert_lte(rect.end.y, screen.panel_top(), "%d %s" % [size, rect])
+			assert_gte(rect.position.y, 72.0, "under the resources: %s" % rect)
+		_main.screens().close(screen)
+		await wait_seconds(Motion.SCREEN * 2.0)
+	# Back where it was once the mode is left.
+	assert_eq(feed.offset_bottom, -80.0)
+	Options.set_value("text_size", 0)
+	get_tree().root.content_scale_size = window

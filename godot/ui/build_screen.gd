@@ -92,6 +92,11 @@ func refresh(initial: String = "") -> void:
 	_show_details()
 
 
+## Top of what covers the bottom of the screen, in the coordinates of the screen.
+func panel_top() -> float:
+	return _details.get_global_rect().position.y
+
+
 ## Identifiers of the entries in the order shown.
 func ordered_ids() -> Array[String]:
 	return _order

@@ -21,6 +21,17 @@ pub(crate) fn validate(
 ) -> Result<(), CommandError> {
     let rules = rules(registry)?;
     check_can_leave(state, resident)?;
+    check_limit(state, rules)?;
+    check_care(state, registry, rules.max_carried, medkits, antirads)
+}
+
+/// Why nobody at all can leave to explore, whoever is chosen.
+pub(crate) fn check_shelter(state: &GameState, registry: &Registry) -> Result<(), CommandError> {
+    check_limit(state, rules(registry)?)
+}
+
+/// No more than `max_explorers` are outside.
+fn check_limit(state: &GameState, rules: &OutsideRulesDef) -> Result<(), CommandError> {
     let explorers = state
         .expeditions()
         .filter(|e| e.phase() != ExpeditionPhase::Returned)
@@ -30,7 +41,7 @@ pub(crate) fn validate(
             max: rules.max_explorers,
         });
     }
-    check_care(state, registry, rules.max_carried, medkits, antirads)
+    Ok(())
 }
 
 fn rules(registry: &Registry) -> Result<&OutsideRulesDef, CommandError> {

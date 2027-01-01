@@ -334,17 +334,26 @@ func _check_text(control: Control, problems: PackedStringArray) -> void:
 
 func _check_tree(tree: Tree, problems: PackedStringArray) -> void:
 	var font: Font = tree.get_theme_font("font")
-	var font_size: int = tree.get_theme_default_font_size()
+	var font_size: int = tree.get_theme_font_size("font_size")
 	var rows: Array[TreeItem] = tree.get_root().get_children()
+	# The list never scrolls sideways (R.39).
+	var total: float = 0.0
+	for column: int in tree.columns:
+		total += tree.get_column_width(column)
+	if total > tree.size.x:
+		problems.append("the list is %d wide in %d" % [total, tree.size.x])
 	for column: int in tree.columns:
 		var texts: Array[String] = [tree.get_column_title(column)]
 		for row: TreeItem in rows:
 			texts.append(row.get_text(column))
 		for text: String in texts:
-			var needed: Vector2 = font.get_string_size(
-				text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size
-			)
-			if needed.x > tree.get_column_width(column):
+			var needed: float = 0.0
+			for line: String in text.split("\n"):
+				var drawn: Vector2 = font.get_string_size(
+					line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size
+				)
+				needed = maxf(needed, drawn.x)
+			if needed > tree.get_column_width(column):
 				problems.append("column %d cuts %s" % [column, text])
 				break
 

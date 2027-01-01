@@ -58,6 +58,8 @@ func test_the_map_opens_from_the_office_and_from_the_hud() -> void:
 	GameEvents.room_selected.emit(office)
 	var panel: RoomPanel = _main.screens().find(RoomPanel)
 	assert_true(panel.open_button_visible("quests"))
+	assert_string_contains(panel.about_text(), "Teams outside: 0 / 1")
+	assert_string_contains(panel.about_text(), "Quests on offer: ")
 	panel.press("quests")
 	var map: QuestMapScreen = _main.screens().find(QuestMapScreen)
 	assert_not_null(map)

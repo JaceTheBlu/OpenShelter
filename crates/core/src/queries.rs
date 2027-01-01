@@ -36,7 +36,7 @@ pub use family::{
     couple_status,
 };
 pub use notifications::{Forecast, ForecastKind, ForecastSubject, notification_forecast};
-pub use outside::{DepartureCheck, departure_check, recall_duration};
+pub use outside::{DepartureCheck, departure_check, exploration_refusal, recall_duration};
 pub use quests::{
     CriticalWindow, accelerator_cost, available_quests, critical_window, is_quest_available,
     quest_record, quest_slots,
