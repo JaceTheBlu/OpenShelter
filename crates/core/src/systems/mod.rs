@@ -116,7 +116,11 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
         ctx.events.get(first..).unwrap_or_default(),
     );
     objectives::tick(ctx);
-    objectives::achievements(ctx);
+    // Offline, once at the end of the catch-up (`Simulation::catch_up`): the counters only
+    // grow and nothing reads the achievements meanwhile (docs/PERFORMANCE.md).
+    if !ctx.offline {
+        objectives::achievements(ctx);
+    }
     visitor::tick(ctx);
 }
 

@@ -2,7 +2,6 @@
 //! events of a step at slot 12, those of a command just after it.
 
 use std::collections::BTreeMap;
-use std::fmt::Write;
 
 use crate::data::Registry;
 use crate::events::SimEvent;
@@ -18,11 +17,36 @@ pub(crate) fn count(state: &mut GameState, registry: &Registry, events: &[SimEve
     }
     let mut counter = Counter {
         stats: &mut state.stats,
-        key: String::new(),
+        key: String::with_capacity(64),
     };
+    // The collections and the rounds outside are summed and counted once: the offline
+    // progression has dozens of them per step (docs/PERFORMANCE.md).
+    let (mut rounds, mut victories) = (0, 0);
+    let mut collected: Vec<(&ContentId, u64)> = Vec::new();
     for (index, event) in events.iter().enumerate() {
+        if let SimEvent::ProductionCollected {
+            resource, amount, ..
+        } = event
+        {
+            let units = u64::try_from(amount.whole_units()).unwrap_or(0);
+            match collected.iter_mut().find(|(id, _)| id.is_same(resource)) {
+                Some((_, total)) => *total = total.saturating_add(units),
+                None => collected.push((resource, units)),
+            }
+            continue;
+        }
+        if let SimEvent::ExplorationRoundPlayed { victory, .. } = event {
+            rounds += 1;
+            victories += u64::from(*victory);
+            continue;
+        }
         let later = events.get(index + 1..).unwrap_or_default();
         counter.event(&state.rooms, event, later);
+    }
+    counter.add(StatKind::ExploreRounds, None, rounds);
+    counter.add(StatKind::EnemiesDefeated, None, victories);
+    for (resource, units) in collected {
+        counter.add(StatKind::Collected, Some(resource.as_str()), units);
     }
 }
 
@@ -43,7 +67,8 @@ impl Counter<'_> {
         self.key.push_str(kind.name());
         self.bump(amount);
         if let Some(detail) = detail {
-            let _ = write!(self.key, ":{detail}");
+            self.key.push(':');
+            self.key.push_str(detail);
             self.bump(amount);
         }
     }
@@ -62,12 +87,6 @@ impl Counter<'_> {
 
     fn event(&mut self, rooms: &BTreeMap<RoomId, Room>, event: &SimEvent, later: &[SimEvent]) {
         match event {
-            SimEvent::ProductionCollected {
-                resource, amount, ..
-            } => {
-                let units = u64::try_from(amount.whole_units()).unwrap_or(0);
-                self.add(StatKind::Collected, Some(resource.as_str()), units);
-            }
             SimEvent::RoomBuilt { room } => {
                 let def = room_def(rooms, *room, later);
                 self.one(StatKind::RoomsBuilt, def);
@@ -91,12 +110,6 @@ impl Counter<'_> {
             SimEvent::ResidentRevived { .. } => self.one(StatKind::Revives, None),
             SimEvent::CraftCollected { .. } => self.one(StatKind::ItemsCrafted, None),
             SimEvent::ItemScrapped { .. } => self.one(StatKind::ItemsScrapped, None),
-            SimEvent::ExplorationRoundPlayed { victory, .. } => {
-                self.one(StatKind::ExploreRounds, None);
-                if *victory {
-                    self.one(StatKind::EnemiesDefeated, None);
-                }
-            }
             &SimEvent::CombatEnded {
                 victory: true,
                 enemies,

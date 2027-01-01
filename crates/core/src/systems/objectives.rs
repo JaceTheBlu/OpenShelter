@@ -131,9 +131,10 @@ pub(crate) fn achievements(ctx: &mut TickContext<'_>) {
     let reached: Vec<&ObjectiveDef> = registry
         .objectives()
         .filter(|def| match def.kind {
+            // The counter first: most are far from their target.
             ObjectiveKind::Achievement { target } => {
-                !ctx.state.achievements.contains(&def.id)
-                    && ctx.state.stat(def.stat.as_str()) >= u64::from(target)
+                ctx.state.stat(def.stat.as_str()) >= u64::from(target)
+                    && !ctx.state.achievements.contains(&def.id)
             }
             ObjectiveKind::Daily { .. } => false,
         })
@@ -146,6 +147,9 @@ pub(crate) fn achievements(ctx: &mut TickContext<'_>) {
         claim_objective::give(ctx, &def.reward, CrateSource::Achievement);
     }
     let events = ctx.events.get(first..).unwrap_or_default();
+    if events.is_empty() {
+        return;
+    }
     stats::count(ctx.state, registry, events);
 }
 

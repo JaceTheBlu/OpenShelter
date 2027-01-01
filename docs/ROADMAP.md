@@ -708,7 +708,7 @@ Objectif : toutes les mécaniques restantes de la parité. Règles : `docs/GAME_
 | T5.17 | Interface : animaux, robots, caisses | T5.16 | todo |
 | T5.18 | Interface : objectifs, succès, visiteur, saisons, porte, choix du mode | T5.16 | todo |
 | T5.19 | Notifications du système (mobile) | T5.16, ADR-013 `accepted` | todo |
-| T5.20 | Benchmarks de la phase 5 | T5.14, T5.15 | todo |
+| T5.20 | Benchmarks de la phase 5 | T5.14, T5.15 | done |
 | T5.21 | Playtest et équilibrage de la phase 5 [CONCEPTION] | T5.17, T5.18, T5.20 | todo |
 | T5.22 | Audit de parité complet [CONCEPTION] | T5.21 | todo |
 

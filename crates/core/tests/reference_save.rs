@@ -9,7 +9,9 @@
 //! - a weapon and an outfit per adult, 3 workshops crafting and a full inventory
 //!   (phase 3);
 //! - an office of level 3, 3 quest teams in combat, and 20 explorers, 10 of them out for
-//!   12 hours (phase 4).
+//!   12 hours (phase 4);
+//! - a pet per adult, 5 service robots (3 on floors, 2 exploring), 3 daily objectives and
+//!   the winter season (phase 5).
 //!
 //! The explorers are given 100 000 health through the save text, so that they survive the
 //! measured day; the quests are hurried to their first fight with the accelerator.
@@ -34,7 +36,8 @@ use openshelter_core::constants::TICK;
 use openshelter_core::data::{Registry, load_packs};
 use openshelter_core::ids::{ItemId, ResidentId, RoomId};
 use openshelter_core::model::{
-    EquipSlot, MODULE_COLUMNS, QuestPhase, QuestTeam, Resident, Room, RoomState,
+    CalendarDate, EquipSlot, MODULE_COLUMNS, QuestPhase, QuestTeam, Resident, Robot, Room,
+    RoomState,
 };
 use openshelter_core::save;
 use openshelter_core::test_support::{id, units};
@@ -132,6 +135,24 @@ const OUTFITS: [&str; 11] = [
     "base:gambler_vest",
     "base:scholar_robe",
 ];
+/// The pets given to the adults, in turn.
+const PETS: [&str; 13] = [
+    "base:terrier",
+    "base:tabby_cat",
+    "base:parrot",
+    "base:ferret",
+    "base:raven",
+    "base:shepherd_dog",
+    "base:siamese_cat",
+    "base:tortoise",
+    "base:owl",
+    "base:husky",
+    "base:rabbit",
+    "base:fox",
+    "base:snow_owl",
+];
+/// Floors of the robots at work; the two others explore.
+const ROBOT_FLOORS: [u8; 3] = [1, 8, 15];
 /// Junk that fills the inventory, in turn.
 const JUNK: [&str; 4] = [
     "base:copper_wire",
@@ -500,6 +521,7 @@ fn generate() -> Simulation {
     equip_everyone(&mut sim);
     start_crafts(&mut sim);
     fill_inventory(&mut sim);
+    add_robots_and_season(&mut sim);
     // A fire in a merged kitchen, rats in a single generator.
     let kitchen = room_of(&sim, "base:kitchen", 3);
     let generator = room_of(&sim, "base:generator", 1);
@@ -538,18 +560,19 @@ fn give(sim: &mut Simulation, def: &str) -> ItemId {
         .id()
 }
 
-/// A weapon and an outfit for `resident`, the `index`-th of its series.
+/// A weapon, an outfit and a pet for `resident`, the `index`-th of its series.
 fn equip(sim: &mut Simulation, resident: ResidentId, index: usize) {
     for def in [
         WEAPONS[index % WEAPONS.len()],
         OUTFITS[index % OUTFITS.len()],
+        PETS[index % PETS.len()],
     ] {
         let item = give(sim, def);
         sim.apply(Command::EquipItem { resident, item }).unwrap();
     }
 }
 
-/// A weapon and an outfit for every adult still unequipped (children cannot be equipped),
+/// A weapon, an outfit and a pet for every adult still unequipped (children cannot be equipped),
 /// one item at a time: the inventory is small.
 fn equip_everyone(sim: &mut Simulation) {
     let adults: Vec<ResidentId> = sim
@@ -562,6 +585,35 @@ fn equip_everyone(sim: &mut Simulation) {
     for (index, resident) in adults.into_iter().enumerate() {
         equip(sim, resident, index);
     }
+}
+
+/// The five robots of the rules, and the date that starts the winter season.
+fn add_robots_and_season(sim: &mut Simulation) {
+    for _ in 0..ROBOT_FLOORS.len() + 2 {
+        sim.apply(Command::TestGiveRobot {
+            def: id("base:service_bot"),
+        })
+        .unwrap();
+    }
+    let robots: Vec<_> = sim.state().robots().map(Robot::id).collect();
+    for (index, robot) in robots.into_iter().enumerate() {
+        let command = match ROBOT_FLOORS.get(index) {
+            Some(&floor) => Command::PlaceRobot {
+                robot,
+                floor: Some(floor),
+            },
+            None => Command::SendRobot { robot },
+        };
+        sim.apply(command).unwrap();
+    }
+    sim.apply(Command::SetCalendarDate {
+        date: CalendarDate {
+            year: 2027,
+            month: 12,
+            day: 20,
+        },
+    })
+    .unwrap();
 }
 
 /// One craft under way in each workshop.
@@ -696,6 +748,21 @@ fn reference_save_matches_the_reference_configuration() {
         queries::inventory(state).len(),
         usize::try_from(capacity).unwrap()
     );
+    assert_eq!(state.robots().count(), ROBOT_FLOORS.len() + 2);
+    assert!(
+        state
+            .residents()
+            .filter(|r| r.is_adult())
+            .all(|resident| { resident.equipped(EquipSlot::Pet).is_some() })
+    );
+    assert_eq!(state.objectives().len(), 3);
+    assert!(
+        state
+            .objectives()
+            .iter()
+            .all(|slot| slot.objective().is_some())
+    );
+    assert!(state.active_seasons().contains(&id("base:longest_night")));
     // Every production room is in a cycle (none waits for a collection); only the radio
     // may wait for a free place.
     assert!(

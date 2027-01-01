@@ -7,7 +7,7 @@
 ## 2. Configuration de référence
 
 - **Abri de référence** (`crates/core/benches/fixtures/reference_save.json`, créé en T1.27) : 200 résidents, 60 salles (dont 20 fusionnées en 3 modules), 24 étages, 2 incidents actifs.
-  Il est généré par `crates/core/tests/reference_save.rs` (graine fixe) avec une copie du pack `base` dont seules `starting_population` et `starting_population_capacity` passent à 200 : la sauvegarde se charge donc avec le vrai pack `base`. Contenu : un monte-charge par étage, sur les étages 0 à 19 une salle de 3 modules (7 dortoirs niveau 3, 5 générateurs, 4 cuisines, 4 stations d'eau) et une salle d'un module, sur les étages 20 à 23 cinq salles d'un module ; les 200 résidents affectés, une minute de jeu écoulée, un incendie et des rats. Depuis T2.17 : 8 des salles d'un module des étages 20 à 23 sont les sept salles d'entraînement et la radio ; depuis T3.13, les trois autres salles d'un module de l'étage 23 sont les trois ateliers, chacun avec une fabrication de rang 0 en cours, les adultes ont tous une arme et une tenue et l'inventaire (12 places) est plein de débris ; la partie commence avec 180 résidents puis passe 2 h 38 hors ligne, ce qui donne des couples (13), des enfants (9), des grossesses (4) et des arrivées par la radio, tous issus de la simulation ; les arrivées au-delà de 200 sont expulsées, les adultes sont tous affectés (les enfants ne peuvent pas l'être). Régénération après un changement du format, du pack `base` ou des règles : `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save`.
+  Il est généré par `crates/core/tests/reference_save.rs` (graine fixe) avec une copie du pack `base` dont seules `starting_population` et `starting_population_capacity` passent à 200 : la sauvegarde se charge donc avec le vrai pack `base`. Contenu : un monte-charge par étage, sur les étages 0 à 19 une salle de 3 modules (7 dortoirs niveau 3, 5 générateurs, 4 cuisines, 4 stations d'eau) et une salle d'un module, sur les étages 20 à 23 cinq salles d'un module ; les 200 résidents affectés, une minute de jeu écoulée, un incendie et des rats. Depuis T2.17 : 8 des salles d'un module des étages 20 à 23 sont les sept salles d'entraînement et la radio ; depuis T3.13, les trois autres salles d'un module de l'étage 23 sont les trois ateliers, chacun avec une fabrication de rang 0 en cours, les adultes ont tous une arme, une tenue et (depuis T5.20) un animal, 5 robots (3 placés, 2 dehors) et la saison d'hiver et l'inventaire (12 places) est plein de débris ; la partie commence avec 180 résidents puis passe 2 h 38 hors ligne, ce qui donne des couples (13), des enfants (9), des grossesses (4) et des arrivées par la radio, tous issus de la simulation ; les arrivées au-delà de 200 sont expulsées, les adultes sont tous affectés (les enfants ne peuvent pas l'être). Régénération après un changement du format, du pack `base` ou des règles : `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save`.
 - **Appareil de référence bas de gamme :** téléphone Android avec 4 Go de RAM et un processeur de milieu de gamme de 2021. Les mesures sur PC servent d'indication : on vise 5 fois moins que le budget sur PC.
 
 ## 3. Budgets
@@ -152,3 +152,17 @@ Un nouveau système hors ligne qui change le moral, la santé, les membres d'une
 | `save_load` | 2,9 ms | 10 ms | 29 % |
 
 Instructions de `catch_up(24 h)` (callgrind) : 157 millions sur l'abri de référence de la phase 3 (inchangé), 257 millions sur celui de la phase 4. L'extérieur coûte environ 100 millions (28 800 tours joués un à un, avec leurs tirages et leur journal) ; la marge sur le budget est faible. Une première mesure donnait 478 millions : le journal plein décalait ses 100 entrées à chaque ajout (`VecDeque` depuis), et le rang des entrées de butin était recherché à chaque tirage (calculé au chargement depuis).
+
+**Phase 5 (T5.20).** L'abri de référence ajoute un animal à chaque adulte (ceux des explorateurs compris), 5 robots de service (3 sur des étages, 2 en exploration), les 3 objectifs quotidiens et la saison d'hiver. Machine virtuelle à 4 cœurs, charge 1 :
+
+| Benchmark | Médiane | Budget PC | Part du budget |
+|---|---|---|---|
+| `tick` | 16,0 µs | 100 µs | 16 % |
+| `frame` (core) | 15,2 µs | 400 µs | 4 % |
+| `offline_24h` | 19,8 ms | 20 ms | 99 % |
+| `offline_outside` | 12,0 ms | 20 ms | 60 % |
+| `load_packs` | 1,5 ms | 40 ms | 4 % |
+| `save_serialize` | 0,43 ms | 4 ms | 11 % |
+| `save_load` | 3,1 ms | 10 ms | 31 % |
+
+Instructions de `catch_up(24 h)` (callgrind) : 273 millions sur l'abri de la phase 5 ; sur l'abri de la phase 4 rechargé, 266 millions contre 248 avec le code d'avant la phase 5 (+ 7 %, surtout les compteurs). Une première mesure donnait 298 millions (`offline_24h` 21,5 ms, hors budget). Corrigé sans changer les résultats : les collectes et les tours dehors d'un pas sont additionnés avant d'entrer dans les compteurs, et les succès hors ligne sont vérifiés une fois, à la fin du rattrapage (les compteurs ne font que monter et rien ne lit les succès entre-temps). La marge restante est de 1 % : tout ajout au rattrapage demandera une optimisation, et le budget mobile de 100 ms reste à vérifier sur l'appareil de référence.
