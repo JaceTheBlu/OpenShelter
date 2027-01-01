@@ -1,0 +1,15 @@
+{
+  "id": "odd",
+  "first_name": " ",
+  "last_name": "Test",
+  "sex": "female",
+  "description_key": "resident.odd.description",
+  "aptitudes": {
+    "acuity": 10,
+    "stamina": 10,
+    "charm": 10,
+    "knowledge": 10,
+    "dexterity": 10,
+    "fortune": 11
+  }
+}

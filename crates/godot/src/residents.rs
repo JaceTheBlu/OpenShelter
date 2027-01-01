@@ -12,7 +12,7 @@ use serde_json::{Map, Value};
 use crate::convert::{ms_to_godot, units_to_json};
 use crate::snapshot::{optional, optional_units};
 
-/// A resident: `{"id", "first_name", "last_name", "sex", "level", "xp", "xp_current",
+/// A resident: `{"id", "first_name", "last_name", "sex", "level", "legend", "xp", "xp_current",
 /// "xp_next", "rarity", "morale", "health", "radiation", "max_health", "full_health", "room",
 /// "stage", "grows_at_ms", "pregnancy", "bond", "parents", "away", "team", "training",
 /// "aptitudes", "base_aptitudes", "weapon", "outfit", "pet"}`; `aptitudes` holds the effective values
@@ -78,7 +78,7 @@ pub fn resident_to_json(state: &GameState, registry: &Registry, resident: &Resid
     Value::Object(entry)
 }
 
-/// A fallen resident: `{"id", "first_name", "last_name", "sex", "level", "rarity", "place",
+/// A fallen resident: `{"id", "first_name", "last_name", "sex", "level", "legend", "rarity", "place",
 /// "away", "team", "fell_at_ms", "revive_cost"}`; `place` is the room it fell in (`null`: the
 /// entrance, or outside when `away` is `"outside"` or `"quest"`).
 #[must_use]
@@ -123,6 +123,14 @@ fn identity_to_json(registry: &Registry, resident: &Resident) -> Map<String, Val
         serde_json::to_value(resident.sex()).unwrap_or(Value::Null),
     );
     entry.insert("level".to_owned(), Value::from(resident.level()));
+    entry.insert(
+        "legend".to_owned(),
+        optional(
+            resident
+                .legend()
+                .map(openshelter_core::ids::ContentId::as_str),
+        ),
+    );
     // Without a rarity of its own, a resident has the default one (GAME_RULES § 9.2).
     let rarity = resident
         .rarity()

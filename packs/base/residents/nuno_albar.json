@@ -1,0 +1,16 @@
+{
+  "id": "nuno_albar",
+  "first_name": "Nuno",
+  "last_name": "Albar",
+  "sex": "male",
+  "description_key": "resident.nuno_albar.description",
+  "aptitudes": {
+    "vigor": 7,
+    "acuity": 6,
+    "stamina": 7,
+    "charm": 10,
+    "knowledge": 5,
+    "dexterity": 7,
+    "fortune": 8
+  }
+}

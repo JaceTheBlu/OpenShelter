@@ -1,0 +1,16 @@
+{
+  "id": "ada",
+  "first_name": "Ada",
+  "last_name": "Test",
+  "sex": "female",
+  "description_key": "resident.ada.description",
+  "aptitudes": {
+    "vigor": 10,
+    "acuity": 10,
+    "stamina": 10,
+    "charm": 10,
+    "knowledge": 10,
+    "dexterity": 10,
+    "fortune": 10
+  }
+}

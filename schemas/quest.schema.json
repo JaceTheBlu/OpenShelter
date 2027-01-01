@@ -361,6 +361,14 @@
             "type": "string"
           }
         },
+        "legends": {
+          "description": "Legendary residents given (§ 13.4).",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
         "loot": {
           "description": "Loot table.",
           "type": [

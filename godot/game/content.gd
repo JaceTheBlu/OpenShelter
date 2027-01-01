@@ -35,7 +35,7 @@ func _init(defs: Dictionary, packs_dir: String) -> void:
 		_pack_dirs[pack.get("id", "")] = pack.get("dir", "")
 	var kinds: Array[String] = ["rooms", "resources", "aptitudes", "incidents", "rarities"]
 	kinds.append_array(["items", "recipes", "themes", "enemies", "locations", "quests"])
-	kinds.append_array(["robots", "crates", "objectives", "modes", "seasons"])
+	kinds.append_array(["robots", "crates", "objectives", "modes", "seasons", "legends"])
 	for kind: String in kinds:
 		var index: Dictionary = {}
 		for entry: Dictionary in defs.get(kind, []):

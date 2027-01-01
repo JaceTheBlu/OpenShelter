@@ -7,7 +7,7 @@ use crate::ids::ContentId;
 use crate::model::{CrateSource, Loot, LootBag};
 use crate::rng::SimRng;
 use crate::state::GameState;
-use crate::systems::{TickContext, loot};
+use crate::systems::{TickContext, legends, loot};
 
 /// Adds `count` crates of type `def`. Does nothing for an unknown type or a count of 0.
 pub(crate) fn receive(
@@ -65,7 +65,8 @@ pub(crate) fn open(ctx: &mut TickContext<'_>, def: &ContentId) {
     if *held == 0 {
         ctx.state.crates.remove(def);
     }
-    let cards = draw(registry, ctx.rng, supply);
+    let mut cards = draw(registry, ctx.rng, supply);
+    legends::name_cards(ctx.state, registry, ctx.rng, &mut cards);
     ctx.events.push(SimEvent::CrateOpened {
         supply: supply.id.clone(),
         cards: cards.clone(),

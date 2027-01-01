@@ -34,6 +34,12 @@ static func loot_summary(content: Content, loot: Dictionary) -> String:
 	var plans: Array = loot.get("plans", [])
 	if not plans.is_empty():
 		parts.append(TranslationServer.translate("ui.outside.plans") % plans.size())
+	for id: Variant in loot.get("legends", []):
+		parts.append(LootFormat.legend_name(content, str(id)))
+	var crates: Dictionary = loot.get("crates", {})
+	for id: String in crates:
+		var name: String = content.display_name(content.def_of("crates", id))
+		parts.append(TranslationServer.translate("ui.loot.crate") % [name, crates[id]])
 	return " · ".join(parts)
 
 
@@ -63,6 +69,8 @@ static func loot_rows(content: Content, loot: Dictionary) -> Array[Control]:
 		var def: Dictionary = content.equipment.result_of(recipe)
 		var text: String = TranslationServer.translate("ui.outside.plan")
 		rows.append(_row(content.icon(def), text % content.display_name(def)))
+	for id: Variant in loot.get("legends", []):
+		rows.append(_row(null, LootFormat.legend_name(content, str(id))))
 	return rows
 
 

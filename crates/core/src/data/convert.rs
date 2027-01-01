@@ -5,9 +5,10 @@
 
 use crate::data::defs::{
     AptitudeBounds, AptitudeDef, ByLevel, CrateDef, EnemyDef, ExplorationDef, IncidentDef,
-    IncidentKind, ItemDef, ItemKind, JournalDef, LEVEL_COUNT, LocationDef, LootTableDef, ModesDef,
-    NamePool, ObjectiveDef, PackDef, PackDependency, PackVersion, QuestDef, RarityDef, RecipeDef,
-    ResourceDef, RobotDef, RoomCategory, RoomDef, SeasonDef, SpawnDef, SpawnPlace, ThemeDef,
+    IncidentKind, ItemDef, ItemKind, JournalDef, LEVEL_COUNT, LegendDef, LocationDef, LootTableDef,
+    ModesDef, NamePool, ObjectiveDef, PackDef, PackDependency, PackVersion, QuestDef, RarityDef,
+    RecipeDef, ResourceDef, RobotDef, RoomCategory, RoomDef, SeasonDef, SpawnDef, SpawnPlace,
+    ThemeDef,
 };
 use crate::data::loader::{PackSource, Sourced, file_stem};
 use crate::data::raw::{
@@ -20,6 +21,7 @@ use crate::units::{Bp, Milli, Ms};
 
 mod equipment;
 mod extras;
+mod legends;
 mod outside;
 mod progress;
 mod quests;
@@ -71,6 +73,8 @@ pub(crate) struct PackContent {
     pub locations: Vec<Sourced<LocationDef>>,
     /// Quests.
     pub quests: Vec<Sourced<QuestDef>>,
+    /// Legendary residents.
+    pub residents: Vec<Sourced<LegendDef>>,
     /// Service robots.
     pub robots: Vec<Sourced<RobotDef>>,
     /// Crates.
@@ -309,6 +313,7 @@ pub(crate) fn convert_content(
         }),
         locations: equipment::convert_all(&id, &source.locations, errors, quests::location),
         quests: equipment::convert_all(&id, &source.quests, errors, quests::quest),
+        residents: equipment::convert_all(&id, &source.residents, errors, legends::legend),
         robots: equipment::convert_all(&id, &source.robots, errors, extras::robot),
         crates: equipment::convert_all(&id, &source.crates, errors, extras::supply_crate),
         objectives: equipment::convert_all(&id, &source.objectives, errors, progress::objective),

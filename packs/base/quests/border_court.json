@@ -59,6 +59,9 @@
     "xp": 1200,
     "crates": {
       "supply_crate": 2
-    }
+    },
+    "legends": [
+      "brigid_oyelle"
+    ]
   }
 }

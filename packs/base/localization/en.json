@@ -343,5 +343,15 @@
   "quest.clear_sky.description": "The clouds are lifting. The observatory dome must be opened while it lasts.",
   "incident.gleaners.name": "Food gleaners",
   "incident.borers.name": "Boring beetles",
-  "incident.leeches.name": "Leeches from below"
+  "incident.leeches.name": "Leeches from below",
+  "resident.aune_kestrel.description": "She kept a mountain weather station running alone for two winters, and still notes the sky every morning.",
+  "resident.tadek_wrona.description": "A shipyard welder who sealed the doors of three shelters before finding his own.",
+  "resident.ilse_marwitz.description": "Night surgeon of a field hospital. Her notebooks of remedies travel with her, wrapped in oilcloth.",
+  "resident.nuno_albar.description": "A fairground singer who talked his way past every checkpoint between the sea and here.",
+  "resident.brigid_oyelle.description": "A lorry driver who delivered flour through the ash for a year without losing a single sack.",
+  "resident.casimir_dufort.description": "A clockmaker who repairs what others have given up on, and never says how.",
+  "resident.sanne_verhulst.description": "Once a tightrope walker. Nobody else crosses a fallen bridge as calmly.",
+  "resident.matei_corbu.description": "He drew the short straw a dozen times and came back each time, to the surprise of all.",
+  "resident.liv_haugen.description": "A rescue diver from the drowned districts. She holds her breath longer than anyone.",
+  "resident.yannis_rell.description": "A schoolteacher who taught in cellars all through the long winter."
 }

@@ -1132,6 +1132,15 @@ Comble les manques de parité de priorité 1 et 2 de `docs/PARITY.md`. Règles c
 - **Nuisibles par position** : un type d'incident `room` avec `spawn` n'apparaît pas au hasard ordinaire mais par le **contrôle d'infestation** : à chaque multiple de `rules.infestation.check_interval_seconds` après le délai de grâce, jamais hors ligne, si aucun incident aléatoire n'est actif, un tirage `chance` (× `incident_chance` du mode) ; le type est tiré parmi ceux que la population permet, puis la salle parmi les salles **occupées**, sans incident, autres que le sas. Une salle préférée pèse `spawn.weight`, les autres 1. `edge` : aucune salle de son étage plus à gauche, ou aucune plus à droite. `deep` : à l'étage le plus profond qui a une salle. Ensuite : un incident ordinaire (origine aléatoire, combat, extension aux voisines).
 - Pack `base` : `infestation` toutes les 1 500 s, chance 0,12. `base:borers` (scarabées foreurs, `edge`, poids 4, santé 100, dégâts 2, `stamina`, extension 30 s, population 15, 25 XP) ; `base:leeches` (sangsues des profondeurs, `deep`, poids 4, santé 70, dégâts 1,5, `acuity`, extension 20 s, population 25, 25 XP).
 
+### 13.4 Résidents légendaires (P-309)
+
+- Un **résident légendaire** est défini par le pack : prénom, nom, sexe, biographie et ses sept aptitudes. Il a la rareté de rang le plus élevé. Il arrive adulte, au niveau 1, sans tirage.
+- **Jamais en double** : `GameState::legends_met` garde chaque légendaire arrivé, même mort ou renvoyé.
+- **Sources** : une entrée de butin `legend` (caisses rares ; le pack `base` la met dans `crate_supply_rare`, poids 4) et `rewards.legends` d'une quête.
+- Une entrée `legend` d'une caisse est nommée à l'ouverture : tirée parmi les non rencontrés, un différent par carte. Ailleurs (butin rapporté), le nom est tiré à l'arrivée.
+- **Arrivée impossible** : sans place libre, ou si celui nommé est déjà là, la monnaie `rules.crates.resident_fallback_cells` est donnée ; faute de place, il reste à trouver. Quand tous sont rencontrés, une entrée `legend` donne un résident ordinaire de la rareté la plus haute.
+- Pack `base` : dix personnages originaux (`packs/base/residents/`), dont quatre promis par des quêtes (douanes, carte du ciel, cour du chef, chorale).
+
 ### 13.6 Sauvegarde (`save_version` 6)
 
-Nouveaux champs (défaut de la migration 5 → 6) : `QuestRecord::day` (`null`).
+Nouveaux champs (défaut de la migration 5 → 6) : `QuestRecord::day` (`null`), `Resident::unique` (`null`), `GameState::legends_met` (vide). Les sacs de butin gagnent `legends`, absent s'il est vide.

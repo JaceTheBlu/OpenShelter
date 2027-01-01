@@ -10,8 +10,9 @@ use serde::de::DeserializeOwned;
 
 use crate::data::raw::{
     RawAptitudesFile, RawCrate, RawEnemy, RawExploration, RawIncident, RawItem, RawJournal,
-    RawLocalization, RawLocation, RawLootTable, RawModes, RawNames, RawObjective, RawPack,
-    RawQuest, RawRarities, RawRecipe, RawResourcesFile, RawRobot, RawRoom, RawSeason, RawTheme,
+    RawLegend, RawLocalization, RawLocation, RawLootTable, RawModes, RawNames, RawObjective,
+    RawPack, RawQuest, RawRarities, RawRecipe, RawResourcesFile, RawRobot, RawRoom, RawSeason,
+    RawTheme,
 };
 use crate::error::{DataError, DataErrorKind};
 
@@ -68,6 +69,8 @@ pub(crate) struct PackSource {
     pub locations: Vec<Sourced<RawLocation>>,
     /// Files of `quests/`, sorted by name.
     pub quests: Vec<Sourced<RawQuest>>,
+    /// Files of `residents/`, sorted by name.
+    pub residents: Vec<Sourced<RawLegend>>,
     /// Files of `robots/`, sorted by name.
     pub robots: Vec<Sourced<RawRobot>>,
     /// Files of `crates/`, sorted by name.
@@ -144,6 +147,7 @@ fn read_pack(root: &Path, dir: &str, errors: &mut Vec<DataError>) -> Option<Pack
         journal: read_optional(root, file(files.journal), errors),
         locations: read_all(root, file(files.locations), errors),
         quests: read_all(root, file(files.quests), errors),
+        residents: read_all(root, file(files.residents), errors),
         robots: read_all(root, file(files.robots), errors),
         crates: read_all(root, file(files.crates), errors),
         objectives: read_all(root, file(files.objectives), errors),

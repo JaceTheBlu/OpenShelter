@@ -8,9 +8,9 @@ use std::collections::BTreeMap;
 use crate::data::convert::PackContent;
 use crate::data::defs::{
     AptitudeBounds, AptitudeDef, CrateDef, EnemyDef, ExplorationDef, IncidentDef, ItemData,
-    ItemDef, JournalDef, LocationDef, LootTableDef, ModesDef, Modifiers, NamePool, ObjectiveDef,
-    PackDef, QuestDef, RarityDef, RecipeDef, ResourceDef, RobotDef, RoomCategory, RoomDef,
-    RulesDef, SeasonDef, ThemeDef,
+    ItemDef, JournalDef, LegendDef, LocationDef, LootTableDef, ModesDef, Modifiers, NamePool,
+    ObjectiveDef, PackDef, QuestDef, RarityDef, RecipeDef, ResourceDef, RobotDef, RoomCategory,
+    RoomDef, RulesDef, SeasonDef, ThemeDef,
 };
 use crate::ids::ContentId;
 use crate::systems::loot;
@@ -38,6 +38,7 @@ pub struct Registry {
     journal: Option<JournalDef>,
     locations: BTreeMap<ContentId, LocationDef>,
     quests: BTreeMap<ContentId, QuestDef>,
+    residents: BTreeMap<ContentId, LegendDef>,
     robots: BTreeMap<ContentId, RobotDef>,
     crates: BTreeMap<ContentId, CrateDef>,
     objectives: BTreeMap<ContentId, ObjectiveDef>,
@@ -70,6 +71,7 @@ impl Registry {
             journal: None,
             locations: BTreeMap::new(),
             quests: BTreeMap::new(),
+            residents: BTreeMap::new(),
             robots: BTreeMap::new(),
             crates: BTreeMap::new(),
             objectives: BTreeMap::new(),
@@ -222,6 +224,9 @@ impl Registry {
         for q in content.quests {
             self.quests.insert(q.value.id.clone(), q.value);
         }
+        for r in content.residents {
+            self.residents.insert(r.value.id.clone(), r.value);
+        }
         for r in content.robots {
             self.robots.insert(r.value.id.clone(), r.value);
         }
@@ -307,7 +312,18 @@ impl Registry {
         self.quests.values()
     }
 
-    /// Service robot `id`.
+    /// Legendary resident `id`.
+    #[must_use]
+    pub fn legend(&self, id: &ContentId) -> Option<&LegendDef> {
+        self.residents.get(id)
+    }
+
+    /// Legendary residents, by identifier.
+    pub fn legends(&self) -> impl Iterator<Item = &LegendDef> {
+        self.residents.values()
+    }
+
+    /// Robot type `id`.
     #[must_use]
     pub fn robot(&self, id: &ContentId) -> Option<&RobotDef> {
         self.robots.get(id)

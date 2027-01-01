@@ -216,6 +216,9 @@ pub struct RawRewards {
     /// Crates given (phase 5): crate to number.
     #[serde(default)]
     pub crates: std::collections::BTreeMap<String, u32>,
+    /// Legendary residents given (§ 13.4).
+    #[serde(default)]
+    pub legends: Vec<String>,
 }
 
 /// `quest_office` of a room type.

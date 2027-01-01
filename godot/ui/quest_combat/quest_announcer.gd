@@ -44,6 +44,8 @@ func _merged(first: Dictionary, second: Dictionary) -> Dictionary:
 	var resources: Dictionary = {}
 	var items: Array = []
 	var plans: Array = []
+	var legends: Array = []
+	var crates: Dictionary = {}
 	for bag: Dictionary in [first, second]:
 		var amounts: Dictionary = bag.get("resources", {})
 		for id: String in amounts:
@@ -54,4 +56,14 @@ func _merged(first: Dictionary, second: Dictionary) -> Dictionary:
 		items.append_array(found)
 		var learned: Array = bag.get("plans", [])
 		plans.append_array(learned)
-	return {"resources": resources, "items": items, "plans": plans}
+		var met: Array = bag.get("legends", [])
+		legends.append_array(met)
+		var given: Dictionary = bag.get("crates", {})
+		crates.merge(given)
+	return {
+		"resources": resources,
+		"items": items,
+		"plans": plans,
+		"legends": legends,
+		"crates": crates,
+	}

@@ -1,0 +1,16 @@
+{
+  "id": "sanne_verhulst",
+  "first_name": "Sanne",
+  "last_name": "Verhulst",
+  "sex": "female",
+  "description_key": "resident.sanne_verhulst.description",
+  "aptitudes": {
+    "vigor": 7,
+    "acuity": 9,
+    "stamina": 6,
+    "charm": 6,
+    "knowledge": 6,
+    "dexterity": 10,
+    "fortune": 6
+  }
+}

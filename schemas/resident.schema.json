@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawLegend",
+  "description": "`residents/<id>.json`: a legendary resident (`docs/DATA_FORMAT.md` § 16.4).",
+  "type": "object",
+  "properties": {
+    "aptitudes": {
+      "description": "Base value of every aptitude.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "format": "uint32",
+        "minimum": 0
+      }
+    },
+    "description_key": {
+      "description": "Localization key of the biography.",
+      "type": "string"
+    },
+    "first_name": {
+      "description": "First name, a proper noun.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Identifier; the file name is `<id>.json`.",
+      "type": "string"
+    },
+    "last_name": {
+      "description": "Last name.",
+      "type": "string"
+    },
+    "sex": {
+      "description": "Sex.",
+      "$ref": "#/$defs/RawSex"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "first_name",
+    "last_name",
+    "sex",
+    "description_key",
+    "aptitudes"
+  ],
+  "$defs": {
+    "RawSex": {
+      "description": "Sex of a legendary resident.",
+      "oneOf": [
+        {
+          "description": "Woman.",
+          "type": "string",
+          "const": "female"
+        },
+        {
+          "description": "Man.",
+          "type": "string",
+          "const": "male"
+        }
+      ]
+    }
+  }
+}

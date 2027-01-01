@@ -74,6 +74,8 @@ pub struct GameState {
     pub(crate) expeditions: BTreeMap<ResidentId, Expedition>,
     /// Successes of the quests done (§ 11.7).
     pub(crate) quests_done: BTreeMap<ContentId, QuestRecord>,
+    /// Legendary residents ever met (§ 13.4): never twice.
+    pub(crate) legends_met: std::collections::BTreeSet<ContentId>,
     /// Teams on a quest (§ 11.7).
     pub(crate) quest_teams: BTreeMap<TeamId, QuestTeam>,
     /// Service robots (§ 12.2).
@@ -139,6 +141,7 @@ impl GameState {
             themes_owned: BTreeSet::new(),
             expeditions: BTreeMap::new(),
             quests_done: BTreeMap::new(),
+            legends_met: std::collections::BTreeSet::new(),
             quest_teams: BTreeMap::new(),
             robots: BTreeMap::new(),
             crates: BTreeMap::new(),
@@ -875,7 +878,8 @@ mod tests {
                 r#""modules":1,"level":1,"state":"idle","powered":true,"residents":[],"rushes":[],"theme":null}},"#,
                 r#""elevators":{"2":{"id":2,"floor":0,"column":3}},"residents":{},"#,
                 r#""max_population_reached":0,"announced_population":0,"incidents":{},"courtships":{},"fallen":{},"#,
-                r#""items":{},"crafts":{},"known_plans":[],"themes_owned":[],"expeditions":{},"quests_done":{},"quest_teams":{},"#,
+                r#""items":{},"crafts":{},"known_plans":[],"themes_owned":[],"expeditions":{},"quests_done":{},"#,
+                r#""legends_met":[],"quest_teams":{},"#,
                 r#""robots":{},"crates":{},"stats":{},"objectives":[],"objective_reroll_ready_at":0,"#,
                 r#""achievements":[],"mode":null,"visitor":null,"calendar":null,"#,
                 r#""season_gifts":[],"active_seasons":[]}"#

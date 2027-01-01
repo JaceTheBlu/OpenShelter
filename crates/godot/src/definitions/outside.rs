@@ -132,6 +132,17 @@ fn rewards(rewards: &Rewards) -> Value {
             "loot",
             optional(rewards.loot.as_ref().map(ContentId::as_str)),
         ),
+        (
+            "crates",
+            Value::Object(
+                rewards
+                    .crates
+                    .iter()
+                    .map(|(supply, &count)| (supply.to_string(), Value::from(count)))
+                    .collect(),
+            ),
+        ),
+        ("legends", ids(&rewards.legends)),
     ])
 }
 

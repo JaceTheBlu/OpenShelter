@@ -145,6 +145,8 @@ pub struct Rewards {
     pub loot: Option<ContentId>,
     /// Crates (§ 12.3): crate to number.
     pub crates: std::collections::BTreeMap<ContentId, u32>,
+    /// Legendary residents (§ 13.4).
+    pub legends: Vec<ContentId>,
 }
 
 /// The office of the quests, a room function.

@@ -477,6 +477,21 @@ fn location_and_quest_values_are_checked() {
                 "rooms[0].dialogue.options",
                 DataErrorKind::EmptyList,
             ),
+            error(
+                "test/residents/odd.json",
+                "first_name",
+                DataErrorKind::EmptyName,
+            ),
+            error(
+                "test/residents/odd.json",
+                "aptitudes.fortune",
+                out_of_range(11, 10),
+            ),
+            error(
+                "test/residents/odd.json",
+                "aptitudes.vigor",
+                DataErrorKind::MissingAptitudeValue,
+            ),
         ],
     );
 }

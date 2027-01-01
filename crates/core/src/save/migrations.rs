@@ -161,14 +161,24 @@ fn insert_absent(object: &mut Map<String, Value>, field: &str, default: Value) {
     object.entry(field).or_insert(default);
 }
 
-/// Version 6 (parity, GAME_RULES § 13.6): the date of the successes of the quests.
+/// Version 6 (parity, GAME_RULES § 13.6): the date of the successes of the quests and the
+/// legendary residents.
 #[allow(clippy::unnecessary_wraps)] // the signature of every migration
 fn migrate_v5_to_v6(mut value: Value) -> Result<Value, SaveError> {
     let Some(state) = value.get_mut("state").and_then(Value::as_object_mut) else {
         return Ok(value);
     };
+    insert_absent(state, "legends_met", Value::Array(Vec::new()));
     for record in objects(state, "quests_done") {
         insert_absent(record, "day", Value::Null);
+    }
+    for resident in objects(state, "residents") {
+        insert_absent(resident, "unique", Value::Null);
+    }
+    for fallen in objects(state, "fallen") {
+        if let Some(resident) = fallen.get_mut("resident").and_then(Value::as_object_mut) {
+            insert_absent(resident, "unique", Value::Null);
+        }
     }
     Ok(value)
 }
@@ -214,7 +224,7 @@ mod tests {
         let resident = json!({
             "health_gained": 0, "rarity": null, "training_elapsed": 0, "stage": "adult",
             "parents": null, "bond": null, "pregnancy": null, "weapon": null, "outfit": null,
-            "away": null, "pet": null
+            "away": null, "pet": null, "unique": null
         });
         let mut first = resident.clone();
         first["xp"] = json!(7);
@@ -230,7 +240,7 @@ mod tests {
                     "active_seasons": [], "objective_reroll_ready_at": 0,
                     "courtships": {}, "fallen": {},
                     "items": {}, "crafts": {}, "known_plans": [], "themes_owned": [],
-                    "expeditions": {}, "quest_teams": {}, "quests_done": {},
+                    "expeditions": {}, "quest_teams": {}, "quests_done": {}, "legends_met": [],
                     "residents": { "3": first, "4": second }
                 }
             })
@@ -256,15 +266,17 @@ mod tests {
                     "stats": {}, "objectives": [], "achievements": [], "season_gifts": [],
                     "active_seasons": [], "objective_reroll_ready_at": 0,
                     "items": {}, "crafts": {}, "known_plans": [], "themes_owned": [],
-                    "expeditions": {}, "quest_teams": {}, "quests_done": {},
+                    "expeditions": {}, "quest_teams": {}, "quests_done": {}, "legends_met": [],
                     "rooms": { "1": { "level": 2, "theme": null } },
                     "residents": { "3": {
-                        "xp": 7, "weapon": null, "outfit": null, "away": null, "pet": null
+                        "xp": 7, "weapon": null, "outfit": null, "away": null, "pet": null,
+                        "unique": null
                     } },
                     "fallen": { "4": {
                         "fell_at": 9,
                         "resident": {
-                            "xp": 1, "weapon": null, "outfit": null, "away": null, "pet": null
+                            "xp": 1, "weapon": null, "outfit": null, "away": null, "pet": null,
+                            "unique": null
                         }
                     } }
                 }
@@ -289,10 +301,10 @@ mod tests {
                     "mode": null, "visitor": null, "calendar": null, "robots": {}, "crates": {},
                     "stats": {}, "objectives": [], "achievements": [], "season_gifts": [],
                     "active_seasons": [], "objective_reroll_ready_at": 0,
-                    "expeditions": {}, "quest_teams": {}, "quests_done": {},
-                    "residents": { "3": { "xp": 7, "away": null, "pet": null } },
+                    "expeditions": {}, "quest_teams": {}, "quests_done": {}, "legends_met": [],
+                    "residents": { "3": { "xp": 7, "away": null, "pet": null, "unique": null } },
                     "fallen": { "4": {
-                        "place": 9, "resident": { "xp": 1, "away": null, "pet": null }
+                        "place": 9, "resident": { "xp": 1, "away": null, "pet": null, "unique": null }
                     } }
                 }
             })
@@ -317,12 +329,17 @@ mod tests {
                     "mode": null, "visitor": null, "calendar": null, "robots": {},
                     "crates": {}, "stats": {}, "objectives": [], "achievements": [],
                     "season_gifts": [], "active_seasons": [], "objective_reroll_ready_at": 0,
-                    "items": { "7": { "id": 7, "bonus": null } },
+                    "legends_met": [], "items": { "7": { "id": 7, "bonus": null } },
                     "residents": {
-                        "3": { "pregnancy": { "due": 9, "father_pet_bonus": 0 }, "pet": null },
-                        "4": { "pregnancy": null, "pet": null }
+                        "3": {
+                            "pregnancy": { "due": 9, "father_pet_bonus": 0 }, "pet": null,
+                            "unique": null
+                        },
+                        "4": { "pregnancy": null, "pet": null, "unique": null }
                     },
-                    "fallen": { "5": { "resident": { "pregnancy": null, "pet": null } } }
+                    "fallen": { "5": { "resident": {
+                        "pregnancy": null, "pet": null, "unique": null
+                    } } }
                 }
             })
         );
@@ -338,7 +355,10 @@ mod tests {
             migrate(old, 5).unwrap(),
             json!({
                 "save_version": 6,
-                "state": { "quests_done": { "test:first": { "successes": 2, "day": null } } }
+                "state": {
+                    "legends_met": [],
+                    "quests_done": { "test:first": { "successes": 2, "day": null } }
+                }
             })
         );
     }

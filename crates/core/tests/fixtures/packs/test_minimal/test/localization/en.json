@@ -125,5 +125,7 @@
   "quest.daily_3.name": "Daily 3",
   "quest.daily_3.description": "Daily quest 3.",
   "quest.daily_4.name": "Daily 4",
-  "quest.daily_4.description": "Daily quest 4."
+  "quest.daily_4.description": "Daily quest 4.",
+  "resident.ada.description": "Legend Ada.",
+  "resident.bo.description": "Legend Bo."
 }

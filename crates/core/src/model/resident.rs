@@ -66,6 +66,8 @@ pub struct Resident {
     pub(crate) pet: Option<ItemId>,
     /// Why the resident is out of the shelter (§ 11.0); `None`: inside.
     pub(crate) away: Option<Away>,
+    /// The legendary resident this one is (§ 13.4); `None`: an ordinary one.
+    pub(crate) unique: Option<ContentId>,
     /// What the equipment gives, derived from the items, never saved.
     #[serde(skip)]
     pub(crate) gear: Gear,
@@ -214,6 +216,12 @@ impl Resident {
     #[must_use]
     pub fn last_name(&self) -> &str {
         &self.last_name
+    }
+
+    /// The legendary resident this one is, if any.
+    #[must_use]
+    pub const fn legend(&self) -> Option<&ContentId> {
+        self.unique.as_ref()
     }
 
     /// Sex.

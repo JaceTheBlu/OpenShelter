@@ -15,7 +15,8 @@ use serde_json::{Map, Value};
 use crate::convert::{ms_to_godot, units_to_json};
 use crate::snapshot::{amounts_to_json, optional};
 
-/// A loot bag: `{"resources": {id: float}, "items": [id], "plans": [id]}`.
+/// A loot bag: `{"resources": {id: float}, "items": [id], "plans": [id], "legends": [id |
+/// null]}`.
 #[must_use]
 pub fn loot_to_json(loot: &LootBag) -> Value {
     let ids = |list: &[openshelter_core::ids::ContentId]| -> Value {
@@ -25,6 +26,10 @@ pub fn loot_to_json(loot: &LootBag) -> Value {
     entry.insert("resources".to_owned(), amounts_to_json(loot.resources()));
     entry.insert("items".to_owned(), ids(loot.items()));
     entry.insert("plans".to_owned(), ids(loot.plans()));
+    let legends = loot.legends().iter();
+    let legends =
+        legends.map(|id| optional(id.as_ref().map(openshelter_core::ids::ContentId::as_str)));
+    entry.insert("legends".to_owned(), legends.collect());
     Value::Object(entry)
 }
 

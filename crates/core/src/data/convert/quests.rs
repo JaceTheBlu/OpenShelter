@@ -255,6 +255,7 @@ fn rewards(ctx: &mut Ctx<'_>, raw: &RawRewards) -> Option<Rewards> {
     let items = ids(ctx, "rewards.items", &raw.items);
     let plans = ids(ctx, "rewards.plans", &raw.plans);
     let loot = raw.loot.as_deref().map(|t| ctx.id("rewards.loot", t));
+    let legends = ids(ctx, "rewards.legends", &raw.legends);
     let crates: Vec<_> = raw
         .crates
         .iter()
@@ -269,6 +270,7 @@ fn rewards(ctx: &mut Ctx<'_>, raw: &RawRewards) -> Option<Rewards> {
         items: items?,
         plans: plans?,
         crates: crates.into_iter().collect::<Option<_>>()?,
+        legends: legends?,
         loot: loot.map_or(Some(None), |id| id.map(Some))?,
     })
 }

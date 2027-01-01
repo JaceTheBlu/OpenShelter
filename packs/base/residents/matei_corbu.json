@@ -1,0 +1,16 @@
+{
+  "id": "matei_corbu",
+  "first_name": "Matei",
+  "last_name": "Corbu",
+  "sex": "male",
+  "description_key": "resident.matei_corbu.description",
+  "aptitudes": {
+    "vigor": 6,
+    "acuity": 8,
+    "stamina": 7,
+    "charm": 5,
+    "knowledge": 8,
+    "dexterity": 6,
+    "fortune": 10
+  }
+}

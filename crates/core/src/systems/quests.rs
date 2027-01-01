@@ -465,6 +465,7 @@ fn arrive(ctx: &mut TickContext<'_>, id: TeamId, quest: &QuestDef, outcome: Ques
             resources: rewards.resources.clone(),
             items: rewards.items.clone(),
             plans: rewards.plans.clone(),
+            legends: rewards.legends.iter().cloned().map(Some).collect(),
             ..LootBag::default()
         };
         for &member in &members {

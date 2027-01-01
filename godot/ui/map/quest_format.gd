@@ -68,6 +68,8 @@ static func promised_loot(quest: Dictionary) -> Dictionary:
 		"resources": promised.get("resources", {}),
 		"items": promised.get("items", []),
 		"plans": promised.get("plans", []),
+		"legends": promised.get("legends", []),
+		"crates": promised.get("crates", {}),
 	}
 
 

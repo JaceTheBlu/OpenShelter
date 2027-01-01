@@ -75,6 +75,9 @@
     "xp": 500,
     "items": [
       "shotgun"
+    ],
+    "legends": [
+      "casimir_dufort"
     ]
   }
 }

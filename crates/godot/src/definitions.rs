@@ -26,7 +26,8 @@ mod outside;
 
 /// Every definition the interface needs: `{"packs", "rules", "resources", "aptitudes",
 /// "aptitude_bounds", "items", "recipes", "themes", "enemies", "locations", "quests",
-/// "rarities", "default_rarity", "rooms", "incidents", "languages", "robots", "crates",
+/// "rarities", "legends",
+/// "default_rarity", "rooms", "incidents", "languages", "robots", "crates",
 /// "objectives", "modes", "default_mode", "seasons"}`.
 #[must_use]
 pub fn definitions_to_json(registry: &Registry) -> Value {
@@ -63,6 +64,7 @@ pub fn definitions_to_json(registry: &Registry) -> Value {
     out.insert("exploration".to_owned(), outside::exploration(registry));
     extras::extend(registry, &mut out);
     out.insert("rarities".to_owned(), life::rarities(registry));
+    out.insert("legends".to_owned(), life::legends(registry));
     out.insert(
         "default_rarity".to_owned(),
         optional(registry.default_rarity().map(|rarity| rarity.id.as_str())),

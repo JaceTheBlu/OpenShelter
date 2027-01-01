@@ -572,3 +572,6 @@ ui.notify.item_sold,%s sold for %s cells.,%s vendu contre %s piles.
 error.item_not_sellable,This item cannot be sold.,Cet objet ne se vend pas.
 ui.quest.daily,Quest of the day · %s,Quête du jour · %s
 ui.quest.daily_later,Comes back another day,Revient un autre jour
+ui.sheet.legend,Legend · %s,Légende · %s
+ui.loot.legend,Legend: %s,Légende : %s
+ui.loot.legend_any,a legendary survivor,une figure légendaire

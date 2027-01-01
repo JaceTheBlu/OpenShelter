@@ -60,6 +60,8 @@ pub enum RawLootType {
     Plan,
     /// The result of another table.
     Table,
+    /// A legendary resident (§ 13.4).
+    Legend,
     /// A new resident of a rarity (phase 5).
     Resident,
     /// A service robot (phase 5).

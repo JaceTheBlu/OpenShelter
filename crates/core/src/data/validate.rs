@@ -15,6 +15,7 @@ use crate::model::MODULE_COLUMNS;
 
 mod equipment;
 mod extras;
+mod legends;
 mod life;
 mod localization;
 mod outside;
@@ -74,6 +75,7 @@ pub(crate) fn validate(
     outside::check(contents, &known, errors);
     quests::check(contents, &known, errors);
     extras::check(contents, errors);
+    legends::check(contents, errors);
     progress::check(contents, &known, errors);
     localization::check(contents, errors, warnings);
 }

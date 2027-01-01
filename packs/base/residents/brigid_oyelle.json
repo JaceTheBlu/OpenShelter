@@ -1,0 +1,16 @@
+{
+  "id": "brigid_oyelle",
+  "first_name": "Brigid",
+  "last_name": "Oyelle",
+  "sex": "female",
+  "description_key": "resident.brigid_oyelle.description",
+  "aptitudes": {
+    "vigor": 8,
+    "acuity": 7,
+    "stamina": 10,
+    "charm": 6,
+    "knowledge": 6,
+    "dexterity": 7,
+    "fortune": 6
+  }
+}

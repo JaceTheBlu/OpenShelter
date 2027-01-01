@@ -190,6 +190,9 @@ pub struct RawPackFiles {
     /// Directory of the season files (phase 5).
     #[serde(default)]
     pub seasons: Option<String>,
+    /// Directory of the files of the legendary residents (§ 16.4).
+    #[serde(default)]
+    pub residents: Option<String>,
 }
 
 /// `resources.json` (`docs/DATA_FORMAT.md` § 3).
@@ -471,6 +474,34 @@ pub enum RawSpawnPlace {
     Deep,
 }
 
+/// `residents/<id>.json`: a legendary resident (`docs/DATA_FORMAT.md` § 16.4).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawLegend {
+    /// Identifier; the file name is `<id>.json`.
+    pub id: String,
+    /// First name, a proper noun.
+    pub first_name: String,
+    /// Last name.
+    pub last_name: String,
+    /// Sex.
+    pub sex: RawSex,
+    /// Localization key of the biography.
+    pub description_key: String,
+    /// Base value of every aptitude.
+    pub aptitudes: BTreeMap<String, u32>,
+}
+
+/// Sex of a legendary resident.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum RawSex {
+    /// Woman.
+    Female,
+    /// Man.
+    Male,
+}
+
 /// `names.json` (`docs/DATA_FORMAT.md` § 7).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -522,6 +553,7 @@ pub fn schemas() -> Result<Vec<SchemaFile>, serde_json::Error> {
         ("incident.schema.json", schemars::schema_for!(RawIncident)),
         ("names.schema.json", schemars::schema_for!(RawNames)),
         ("rarities.schema.json", schemars::schema_for!(RawRarities)),
+        ("resident.schema.json", schemars::schema_for!(RawLegend)),
         ("item.schema.json", schemars::schema_for!(RawItem)),
         ("recipe.schema.json", schemars::schema_for!(RawRecipe)),
         ("theme.schema.json", schemars::schema_for!(RawTheme)),
@@ -631,6 +663,7 @@ mod tests {
                 "incident.schema.json",
                 "names.schema.json",
                 "rarities.schema.json",
+                "resident.schema.json",
                 "item.schema.json",
                 "recipe.schema.json",
                 "theme.schema.json",

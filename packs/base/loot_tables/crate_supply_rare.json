@@ -50,6 +50,10 @@
       "weight": 2,
       "type": "table",
       "table": "plans_legendary"
+    },
+    {
+      "weight": 4,
+      "type": "legend"
     }
   ]
 }

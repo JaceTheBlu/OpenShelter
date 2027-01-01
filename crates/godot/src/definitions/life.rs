@@ -129,3 +129,29 @@ pub(super) fn extra_amounts(room: &RoomDef) -> Value {
     });
     Value::Object(amounts.collect())
 }
+
+/// `[{"id", "pack", "first_name", "last_name", "sex", "description_key"}]`: the legendary
+/// residents.
+pub(super) fn legends(registry: &Registry) -> Value {
+    registry
+        .legends()
+        .map(|legend| {
+            let mut entry = Map::new();
+            entry.insert("id".to_owned(), Value::from(legend.id.as_str()));
+            entry.insert("pack".to_owned(), Value::from(legend.id.pack()));
+            entry.insert(
+                "first_name".to_owned(),
+                Value::from(legend.first_name.clone()),
+            );
+            entry.insert(
+                "last_name".to_owned(),
+                Value::from(legend.last_name.clone()),
+            );
+            let sex = serde_json::to_value(legend.sex).unwrap_or(Value::Null);
+            entry.insert("sex".to_owned(), sex);
+            let description = Value::from(legend.description_key.clone());
+            entry.insert("description_key".to_owned(), description);
+            Value::Object(entry)
+        })
+        .collect()
+}

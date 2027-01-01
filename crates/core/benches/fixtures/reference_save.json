@@ -14999,6 +14999,7 @@
       }
     },
     "known_plans": [],
+    "legends_met": [],
     "max_population_reached": 344,
     "mode": null,
     "next_id": 1114,
@@ -15203,6 +15204,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 357,
         "xp": 2012
       },
@@ -15235,6 +15237,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 815,
         "xp": 3630
       },
@@ -15267,6 +15270,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 818,
         "xp": 3630
       },
@@ -15299,6 +15303,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 821,
         "xp": 3630
       },
@@ -15331,6 +15336,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 824,
         "xp": 2600
       },
@@ -15363,6 +15369,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 827,
         "xp": 2600
       },
@@ -15395,6 +15402,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 830,
         "xp": 3980
       },
@@ -15427,6 +15435,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 833,
         "xp": 3980
       },
@@ -15459,6 +15468,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 836,
         "xp": 3980
       },
@@ -15491,6 +15501,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 839,
         "xp": 3980
       },
@@ -15523,6 +15534,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 842,
         "xp": 3980
       },
@@ -15555,6 +15567,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 360,
         "xp": 1347
       },
@@ -15587,6 +15600,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 845,
         "xp": 3980
       },
@@ -15619,6 +15633,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 848,
         "xp": 2560
       },
@@ -15651,6 +15666,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 851,
         "xp": 2560
       },
@@ -15683,6 +15699,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 854,
         "xp": 4160
       },
@@ -15715,6 +15732,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 857,
         "xp": 4160
       },
@@ -15747,6 +15765,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 860,
         "xp": 4160
       },
@@ -15779,6 +15798,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 863,
         "xp": 4160
       },
@@ -15811,6 +15831,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 866,
         "xp": 4160
       },
@@ -15843,6 +15864,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 869,
         "xp": 4160
       },
@@ -15875,6 +15897,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 872,
         "xp": 2410
       },
@@ -15907,6 +15930,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 363,
         "xp": 1912
       },
@@ -15939,6 +15963,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 875,
         "xp": 2410
       },
@@ -15971,6 +15996,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 878,
         "xp": 4270
       },
@@ -16003,6 +16029,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 881,
         "xp": 4270
       },
@@ -16035,6 +16062,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 884,
         "xp": 4270
       },
@@ -16067,6 +16095,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 887,
         "xp": 4270
       },
@@ -16099,6 +16128,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 890,
         "xp": 4270
       },
@@ -16131,6 +16161,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 893,
         "xp": 4270
       },
@@ -16163,6 +16194,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 896,
         "xp": 2780
       },
@@ -16195,6 +16227,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 899,
         "xp": 2780
       },
@@ -16227,6 +16260,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 902,
         "xp": 3730
       },
@@ -16259,6 +16293,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 551,
         "xp": 0
       },
@@ -16291,6 +16326,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 905,
         "xp": 3730
       },
@@ -16323,6 +16359,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 908,
         "xp": 3730
       },
@@ -16355,6 +16392,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 911,
         "xp": 3730
       },
@@ -16387,6 +16425,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 914,
         "xp": 3730
       },
@@ -16419,6 +16458,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 917,
         "xp": 3730
       },
@@ -16451,6 +16491,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 920,
         "xp": 2400
       },
@@ -16483,6 +16524,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 923,
         "xp": 2400
       },
@@ -16515,6 +16557,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 926,
         "xp": 3960
       },
@@ -16547,6 +16590,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 929,
         "xp": 3960
       },
@@ -16579,6 +16623,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 932,
         "xp": 3960
       },
@@ -16611,6 +16656,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 554,
         "xp": 0
       },
@@ -16643,6 +16689,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 935,
         "xp": 3960
       },
@@ -16678,6 +16725,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 938,
         "xp": 3300
       },
@@ -16713,6 +16761,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 941,
         "xp": 3300
       },
@@ -16748,6 +16797,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 944,
         "xp": 2200
       },
@@ -16780,6 +16830,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 947,
         "xp": 2200
       },
@@ -16815,6 +16866,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 950,
         "xp": 3470
       },
@@ -16847,6 +16899,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 953,
         "xp": 3470
       },
@@ -16882,6 +16935,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 956,
         "xp": 3470
       },
@@ -16922,6 +16976,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 959,
         "xp": 3470
       },
@@ -16957,6 +17012,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 962,
         "xp": 3470
       },
@@ -16989,6 +17045,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 557,
         "xp": 0
       },
@@ -17024,6 +17081,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 965,
         "xp": 3470
       },
@@ -17056,6 +17114,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 968,
         "xp": 2170
       },
@@ -17088,6 +17147,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 971,
         "xp": 2170
       },
@@ -17123,6 +17183,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 974,
         "xp": 3150
       },
@@ -17158,6 +17219,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 977,
         "xp": 3150
       },
@@ -17190,6 +17252,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 980,
         "xp": 3150
       },
@@ -17225,6 +17288,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 983,
         "xp": 3150
       },
@@ -17260,6 +17324,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 986,
         "xp": 3150
       },
@@ -17292,6 +17357,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 989,
         "xp": 3150
       },
@@ -17327,6 +17393,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 992,
         "xp": 2170
       },
@@ -17359,6 +17426,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 560,
         "xp": 0
       },
@@ -17394,6 +17462,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 995,
         "xp": 2170
       },
@@ -17429,6 +17498,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 998,
         "xp": 3940
       },
@@ -17464,6 +17534,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1001,
         "xp": 3940
       },
@@ -17496,6 +17567,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1004,
         "xp": 3940
       },
@@ -17528,6 +17600,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1007,
         "xp": 3940
       },
@@ -17560,6 +17633,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1010,
         "xp": 3940
       },
@@ -17592,6 +17666,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1013,
         "xp": 3940
       },
@@ -17624,6 +17699,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1016,
         "xp": 2170
       },
@@ -17656,6 +17732,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1019,
         "xp": 2170
       },
@@ -17688,6 +17765,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1022,
         "xp": 2980
       },
@@ -17720,6 +17798,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 563,
         "xp": 0
       },
@@ -17752,6 +17831,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1025,
         "xp": 2980
       },
@@ -17787,6 +17867,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1028,
         "xp": 2980
       },
@@ -17822,6 +17903,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1031,
         "xp": 2980
       },
@@ -17857,6 +17939,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1034,
         "xp": 2980
       },
@@ -17892,6 +17975,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1037,
         "xp": 2980
       },
@@ -17924,6 +18008,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1040,
         "xp": 2170
       },
@@ -17956,6 +18041,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1043,
         "xp": 2170
       },
@@ -17991,6 +18077,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1046,
         "xp": 2830
       },
@@ -18026,6 +18113,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1049,
         "xp": 2830
       },
@@ -18061,6 +18149,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1052,
         "xp": 2830
       },
@@ -18093,6 +18182,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 566,
         "xp": 0
       },
@@ -18125,6 +18215,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1055,
         "xp": 2830
       },
@@ -18157,6 +18248,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1058,
         "xp": 2830
       },
@@ -18192,6 +18284,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1061,
         "xp": 2830
       },
@@ -18224,6 +18317,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 569,
         "xp": 0
       },
@@ -18256,6 +18350,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 572,
         "xp": 0
       },
@@ -18288,6 +18383,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 575,
         "xp": 0
       },
@@ -18320,6 +18416,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 578,
         "xp": 0
       },
@@ -18356,6 +18453,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 581,
         "xp": 0
       },
@@ -18392,6 +18490,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 585,
         "xp": 0
       },
@@ -18431,6 +18530,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 588,
         "xp": 0
       },
@@ -18470,6 +18570,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 592,
         "xp": 0
       },
@@ -18506,6 +18607,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 595,
         "xp": 0
       },
@@ -18545,6 +18647,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 598,
         "xp": 0
       },
@@ -18580,6 +18683,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 2060100,
+        "unique": null,
         "weapon": 602,
         "xp": 0
       },
@@ -18612,6 +18716,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 336,
         "xp": 1620
       },
@@ -18644,6 +18749,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 1648011,
+        "unique": null,
         "weapon": 605,
         "xp": 0
       },
@@ -18676,6 +18782,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 608,
         "xp": 2770
       },
@@ -18708,6 +18815,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 611,
         "xp": 2770
       },
@@ -18743,6 +18851,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 3092076,
+        "unique": null,
         "weapon": 614,
         "xp": 0
       },
@@ -18778,6 +18887,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 3123084,
+        "unique": null,
         "weapon": 617,
         "xp": 0
       },
@@ -18813,6 +18923,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 2060100,
+        "unique": null,
         "weapon": 620,
         "xp": 0
       },
@@ -18845,6 +18956,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 1648011,
+        "unique": null,
         "weapon": 623,
         "xp": 0
       },
@@ -18880,6 +18992,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 626,
         "xp": 660
       },
@@ -18912,6 +19025,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 629,
         "xp": 660
       },
@@ -18944,6 +19058,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 632,
         "xp": 2780
       },
@@ -18976,6 +19091,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 339,
         "xp": 1952
       },
@@ -19008,6 +19124,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 635,
         "xp": 2780
       },
@@ -19043,6 +19160,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 638,
         "xp": 370
       },
@@ -19078,6 +19196,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 641,
         "xp": 370
       },
@@ -19113,6 +19232,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 644,
         "xp": 640
       },
@@ -19148,6 +19268,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 647,
         "xp": 640
       },
@@ -19183,6 +19304,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 650,
         "xp": 640
       },
@@ -19218,6 +19340,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 653,
         "xp": 640
       },
@@ -19250,6 +19373,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 656,
         "xp": 2250
       },
@@ -19282,6 +19406,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 659,
         "xp": 2250
       },
@@ -19317,6 +19442,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 662,
         "xp": 640
       },
@@ -19349,6 +19475,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 342,
         "xp": 1954
       },
@@ -19384,6 +19511,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 665,
         "xp": 640
       },
@@ -19419,6 +19547,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1064,
         "xp": 0
       },
@@ -19454,6 +19583,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1067,
         "xp": 0
       },
@@ -19489,6 +19619,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1070,
         "xp": 0
       },
@@ -19524,6 +19655,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1073,
         "xp": 0
       },
@@ -19559,6 +19691,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1076,
         "xp": 0
       },
@@ -19591,6 +19724,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1079,
         "xp": 0
       },
@@ -19626,6 +19760,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1082,
         "xp": 0
       },
@@ -19661,6 +19796,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1085,
         "xp": 0
       },
@@ -19696,6 +19832,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 1088,
         "xp": 0
       },
@@ -19731,6 +19868,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 668,
         "xp": 430
       },
@@ -19763,6 +19901,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 671,
         "xp": 430
       },
@@ -19795,6 +19934,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 674,
         "xp": 650
       },
@@ -19834,6 +19974,7 @@
           }
         },
         "training_elapsed": 0,
+        "unique": null,
         "weapon": null,
         "xp": 0
       },
@@ -19869,6 +20010,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 677,
         "xp": 650
       },
@@ -19908,6 +20050,7 @@
           }
         },
         "training_elapsed": 0,
+        "unique": null,
         "weapon": null,
         "xp": 0
       },
@@ -19947,6 +20090,7 @@
           }
         },
         "training_elapsed": 0,
+        "unique": null,
         "weapon": null,
         "xp": 0
       },
@@ -19986,6 +20130,7 @@
           }
         },
         "training_elapsed": 0,
+        "unique": null,
         "weapon": null,
         "xp": 0
       },
@@ -20025,6 +20170,7 @@
           }
         },
         "training_elapsed": 0,
+        "unique": null,
         "weapon": null,
         "xp": 0
       },
@@ -20064,6 +20210,7 @@
           }
         },
         "training_elapsed": 0,
+        "unique": null,
         "weapon": null,
         "xp": 0
       },
@@ -20103,6 +20250,7 @@
           }
         },
         "training_elapsed": 0,
+        "unique": null,
         "weapon": null,
         "xp": 0
       },
@@ -20142,6 +20290,7 @@
           }
         },
         "training_elapsed": 0,
+        "unique": null,
         "weapon": null,
         "xp": 0
       },
@@ -20181,6 +20330,7 @@
           }
         },
         "training_elapsed": 0,
+        "unique": null,
         "weapon": null,
         "xp": 0
       },
@@ -20220,6 +20370,7 @@
           }
         },
         "training_elapsed": 0,
+        "unique": null,
         "weapon": null,
         "xp": 0
       },
@@ -20252,6 +20403,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 680,
         "xp": 2770
       },
@@ -20291,6 +20443,7 @@
           }
         },
         "training_elapsed": 0,
+        "unique": null,
         "weapon": null,
         "xp": 0
       },
@@ -20323,6 +20476,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 683,
         "xp": 2770
       },
@@ -20358,6 +20512,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 686,
         "xp": 650
       },
@@ -20393,6 +20548,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 689,
         "xp": 650
       },
@@ -20428,6 +20584,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 692,
         "xp": 650
       },
@@ -20460,6 +20617,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 345,
         "xp": 1962
       },
@@ -20495,6 +20653,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 695,
         "xp": 650
       },
@@ -20530,6 +20689,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 698,
         "xp": 470
       },
@@ -20565,6 +20725,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 701,
         "xp": 470
       },
@@ -20597,6 +20758,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 704,
         "xp": 2990
       },
@@ -20629,6 +20791,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 707,
         "xp": 2990
       },
@@ -20664,6 +20827,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 710,
         "xp": 550
       },
@@ -20699,6 +20863,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 713,
         "xp": 550
       },
@@ -20734,6 +20899,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 716,
         "xp": 550
       },
@@ -20766,6 +20932,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 719,
         "xp": 550
       },
@@ -20801,6 +20968,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 722,
         "xp": 550
       },
@@ -20833,6 +21001,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 348,
         "xp": 1740
       },
@@ -20865,6 +21034,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 725,
         "xp": 550
       },
@@ -20897,6 +21067,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 728,
         "xp": 2560
       },
@@ -20929,6 +21100,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 731,
         "xp": 2560
       },
@@ -20964,6 +21136,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 734,
         "xp": 470
       },
@@ -20999,6 +21172,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 737,
         "xp": 470
       },
@@ -21034,6 +21208,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 740,
         "xp": 500
       },
@@ -21069,6 +21244,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 743,
         "xp": 500
       },
@@ -21104,6 +21280,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 746,
         "xp": 500
       },
@@ -21139,6 +21316,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 749,
         "xp": 500
       },
@@ -21171,6 +21349,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 752,
         "xp": 2730
       },
@@ -21203,6 +21382,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 351,
         "xp": 2123
       },
@@ -21235,6 +21415,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 755,
         "xp": 2730
       },
@@ -21267,6 +21448,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 758,
         "xp": 4780
       },
@@ -21299,6 +21481,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 761,
         "xp": 4780
       },
@@ -21331,6 +21514,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 764,
         "xp": 4780
       },
@@ -21363,6 +21547,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 767,
         "xp": 4780
       },
@@ -21395,6 +21580,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 770,
         "xp": 4780
       },
@@ -21427,6 +21613,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 773,
         "xp": 4780
       },
@@ -21459,6 +21646,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 776,
         "xp": 2600
       },
@@ -21491,6 +21679,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 779,
         "xp": 2600
       },
@@ -21523,6 +21712,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 782,
         "xp": 4330
       },
@@ -21555,6 +21745,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 354,
         "xp": 1957
       },
@@ -21587,6 +21778,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 785,
         "xp": 4330
       },
@@ -21619,6 +21811,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 788,
         "xp": 4330
       },
@@ -21651,6 +21844,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 791,
         "xp": 4330
       },
@@ -21683,6 +21877,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 794,
         "xp": 4330
       },
@@ -21715,6 +21910,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 797,
         "xp": 4330
       },
@@ -21747,6 +21943,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 800,
         "xp": 2600
       },
@@ -21779,6 +21976,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 803,
         "xp": 2600
       },
@@ -21811,6 +22009,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 806,
         "xp": 3630
       },
@@ -21843,6 +22042,7 @@
         "sex": "female",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 809,
         "xp": 3630
       },
@@ -21875,6 +22075,7 @@
         "sex": "male",
         "stage": "adult",
         "training_elapsed": 0,
+        "unique": null,
         "weapon": 812,
         "xp": 3630
       }

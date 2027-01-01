@@ -343,5 +343,15 @@
   "quest.clear_sky.description": "Les nuages se dissipent. Il faut ouvrir la coupole tant que ça dure.",
   "incident.gleaners.name": "Rafleurs de vivres",
   "incident.borers.name": "Scarabées foreurs",
-  "incident.leeches.name": "Sangsues des profondeurs"
+  "incident.leeches.name": "Sangsues des profondeurs",
+  "resident.aune_kestrel.description": "Elle a tenu seule une station météo de montagne pendant deux hivers et note encore le ciel chaque matin.",
+  "resident.tadek_wrona.description": "Soudeur de chantier naval, il a scellé les portes de trois abris avant de trouver le sien.",
+  "resident.ilse_marwitz.description": "Chirurgienne de nuit d'un hôpital de campagne. Ses carnets de remèdes la suivent, roulés dans une toile cirée.",
+  "resident.nuno_albar.description": "Chanteur de foire, il a franchi à force de paroles tous les barrages entre la mer et ici.",
+  "resident.brigid_oyelle.description": "Conductrice de poids lourd, elle a livré de la farine à travers les cendres pendant un an sans perdre un sac.",
+  "resident.casimir_dufort.description": "Horloger, il répare ce que les autres ont abandonné et ne dit jamais comment.",
+  "resident.sanne_verhulst.description": "Ancienne funambule. Personne d'autre ne franchit un pont effondré avec autant de calme.",
+  "resident.matei_corbu.description": "Il a tiré la courte paille une douzaine de fois et il est revenu à chaque fois, à la surprise générale.",
+  "resident.liv_haugen.description": "Plongeuse de secours venue des quartiers noyés. Elle retient son souffle plus longtemps que personne.",
+  "resident.yannis_rell.description": "Instituteur, il a fait la classe dans des caves pendant tout le long hiver."
 }

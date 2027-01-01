@@ -20,7 +20,18 @@ static func line(content: Content, loot: Dictionary) -> String:
 		var supply: String = loot.get("crate", "")
 		var crate: String = content.display_name(content.def_of("crates", supply))
 		return text % [crate, loot.get("count", 1)]
+	if type == "legend":
+		return text % legend_name(content, str(loot.get("legend", "")))
 	return text % _name_of(content, type, loot)
+
+
+## First and last name of the legendary resident `id`, or a general word when the crate
+## could not name one.
+static func legend_name(content: Content, id: String) -> String:
+	var def: Dictionary = content.def_of("legends", id)
+	if def.is_empty():
+		return TranslationServer.translate("ui.loot.legend_any")
+	return "%s %s" % [def.get("first_name", ""), def.get("last_name", "")]
 
 
 ## Name of what an item, plan, resident or robot result gives.

@@ -11,6 +11,7 @@ use crate::ids::ContentId;
 use crate::model::{ArrivalSource, CrateSource, ItemSource, Loot, LootBag};
 use crate::rng::SimRng;
 use crate::state::GameState;
+use crate::systems::legends::{self, highest_rarity};
 use crate::systems::{crafting, crates, inventory, resident_factory, robots};
 use crate::units::Milli;
 
@@ -56,6 +57,7 @@ fn roll_into(
         };
         match &entry.result {
             LootKind::Nothing => {}
+            LootKind::Legend => found.push(Loot::Legend { legend: None }),
             LootKind::Resident { rarity } => {
                 let rarity = rarity.clone();
                 found.push(Loot::Resident { rarity });
@@ -136,6 +138,7 @@ pub(crate) fn rank_of(registry: &Registry, result: &LootKind) -> u32 {
                 _ => registry.theme(&recipe.result).map(|theme| &theme.rarity),
             }),
             LootKind::Robot { robot } => registry.robot(robot).map(|def| &def.rarity),
+            LootKind::Legend => highest_rarity(registry).map(|def| &def.id),
             LootKind::Nothing
             | LootKind::Resource { .. }
             | LootKind::Table { .. }
@@ -160,11 +163,13 @@ pub(crate) fn rank_of_found(registry: &Registry, found: &Loot) -> u32 {
         Loot::Robot { robot } => LootKind::Robot {
             robot: robot.clone(),
         },
+        Loot::Legend { .. } => LootKind::Legend,
     };
     rank_of(registry, &result)
 }
 
-/// The residents of `bag` arrive, or count for currency without place; then its robots and
+/// The legendary residents of `bag` arrive, then its residents; each counts for currency
+/// when it cannot. Then its robots and
 /// its crates. Returns the currency given.
 fn deliver_others(
     state: &mut GameState,
@@ -174,13 +179,19 @@ fn deliver_others(
     bag: &LootBag,
 ) -> Milli {
     let mut fallback = Milli::ZERO;
+    let cells = registry.rules().crates.map(|rules| rules.resident_fallback);
+    let cells = cells.unwrap_or(Milli::ZERO);
+    for legend in &bag.legends {
+        if !legends::deliver(state, registry, rng, events, legend.as_ref()) {
+            fallback += cells;
+        }
+    }
     for rarity in &bag.residents {
         let rarity = Some(rarity.clone());
         let source = ArrivalSource::Crate;
         let arrived = resident_factory::arrive(state, registry, rng, events, source, rarity, None);
         if arrived.is_none() {
-            let cells = registry.rules().crates.map(|rules| rules.resident_fallback);
-            fallback += cells.unwrap_or(Milli::ZERO);
+            fallback += cells;
         }
     }
     state.earn(registry, fallback);

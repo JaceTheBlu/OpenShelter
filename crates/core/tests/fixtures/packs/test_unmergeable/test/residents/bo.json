@@ -1,0 +1,16 @@
+{
+  "id": "bo",
+  "first_name": "Bo",
+  "last_name": "Test",
+  "sex": "male",
+  "description_key": "resident.bo.description",
+  "aptitudes": {
+    "vigor": 9,
+    "acuity": 9,
+    "stamina": 9,
+    "charm": 9,
+    "knowledge": 9,
+    "dexterity": 9,
+    "fortune": 9
+  }
+}

@@ -50,7 +50,7 @@ fn explorer_is_listed_with_its_journal_then_removed() {
     assert_eq!(expedition["journal_count"], json!(1));
     assert_eq!(
         expedition["loot"],
-        json!({"resources": {}, "items": [], "plans": []})
+        json!({"resources": {}, "items": [], "plans": [], "legends": []})
     );
     assert_eq!(left["residents"][0]["away"], json!("exploring"));
     assert_eq!(left["residents"][0]["room"], json!(null));

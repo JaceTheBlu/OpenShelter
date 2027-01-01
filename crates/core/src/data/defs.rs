@@ -571,6 +571,23 @@ pub struct InfestationRules {
     pub chance: Bp,
 }
 
+/// A legendary resident (GAME_RULES § 13.4): unique, of the highest rarity.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LegendDef {
+    /// Identifier.
+    pub id: ContentId,
+    /// First name.
+    pub first_name: String,
+    /// Last name.
+    pub last_name: String,
+    /// Sex.
+    pub sex: crate::model::Sex,
+    /// Localization key of the biography.
+    pub description_key: String,
+    /// Base value of every aptitude.
+    pub aptitudes: std::collections::BTreeMap<ContentId, u32>,
+}
+
 /// Names of the residents, from every loaded pack in load order.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct NamePool {

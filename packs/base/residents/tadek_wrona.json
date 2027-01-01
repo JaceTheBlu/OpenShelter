@@ -1,0 +1,16 @@
+{
+  "id": "tadek_wrona",
+  "first_name": "Tadek",
+  "last_name": "Wrona",
+  "sex": "male",
+  "description_key": "resident.tadek_wrona.description",
+  "aptitudes": {
+    "vigor": 10,
+    "acuity": 6,
+    "stamina": 9,
+    "charm": 5,
+    "knowledge": 6,
+    "dexterity": 8,
+    "fortune": 6
+  }
+}

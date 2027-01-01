@@ -150,6 +150,7 @@ fn loot_entry(ctx: &mut Ctx<'_>, field: &str, raw: &RawLootEntry) -> Option<Loot
         RawLootType::Table => LootKind::Table {
             table: id("table", &raw.table)?,
         },
+        RawLootType::Legend => LootKind::Legend,
         RawLootType::Resident => LootKind::Resident {
             rarity: id("rarity", &raw.rarity)?,
         },

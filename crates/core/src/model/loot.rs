@@ -28,6 +28,11 @@ pub enum Loot {
         /// Recipe.
         recipe: ContentId,
     },
+    /// A legendary resident (§ 13.4); `None`: chosen when it arrives.
+    Legend {
+        /// Legendary resident.
+        legend: Option<ContentId>,
+    },
     /// A new resident (§ 12.3).
     Resident {
         /// Rarity.
@@ -61,6 +66,9 @@ pub struct LootBag {
     /// Rarities of the new residents found, in the order found.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) residents: Vec<ContentId>,
+    /// Legendary residents found, in the order found; `None`: not chosen yet.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) legends: Vec<Option<ContentId>>,
     /// Robot types found, in the order found.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) robots: Vec<ContentId>,
@@ -78,6 +86,7 @@ impl LootBag {
             Loot::Plan { recipe } => self.plans.push(recipe),
             Loot::Resident { rarity } => self.residents.push(rarity),
             Loot::Robot { robot } => self.robots.push(robot),
+            Loot::Legend { legend } => self.legends.push(legend),
             Loot::Crate { supply, count } => {
                 let held = self.crates.entry(supply).or_insert(0);
                 *held = held.saturating_add(count);
@@ -110,6 +119,12 @@ impl LootBag {
         &self.plans
     }
 
+    /// Legendary residents found, in the order found; `None`: not chosen yet.
+    #[must_use]
+    pub fn legends(&self) -> &[Option<ContentId>] {
+        &self.legends
+    }
+
     /// True if nothing is carried.
     #[must_use]
     pub fn is_empty(&self) -> bool {
@@ -117,6 +132,7 @@ impl LootBag {
             && self.items.is_empty()
             && self.plans.is_empty()
             && self.residents.is_empty()
+            && self.legends.is_empty()
             && self.robots.is_empty()
             && self.crates.is_empty()
     }

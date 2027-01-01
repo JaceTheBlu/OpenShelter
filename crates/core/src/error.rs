@@ -296,6 +296,12 @@ pub enum DataErrorKind {
     /// A duration or a level that must be at least 1 is 0.
     #[error("must be above 0")]
     ZeroValue,
+    /// A legendary resident lacks an aptitude.
+    #[error("a legendary resident gives every aptitude")]
+    MissingAptitudeValue,
+    /// A name is empty.
+    #[error("must not be empty")]
+    EmptyName,
     /// A daily quest also has a delay before it can be done again.
     #[error("a daily quest has no repeat_after_hours")]
     DailyWithDelay,

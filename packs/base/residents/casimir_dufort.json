@@ -1,0 +1,16 @@
+{
+  "id": "casimir_dufort",
+  "first_name": "Casimir",
+  "last_name": "Dufort",
+  "sex": "male",
+  "description_key": "resident.casimir_dufort.description",
+  "aptitudes": {
+    "vigor": 5,
+    "acuity": 7,
+    "stamina": 5,
+    "charm": 7,
+    "knowledge": 10,
+    "dexterity": 9,
+    "fortune": 7
+  }
+}

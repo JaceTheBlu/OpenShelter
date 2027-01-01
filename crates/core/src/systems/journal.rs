@@ -103,7 +103,9 @@ pub(crate) fn found(ctx: &mut TickContext<'_>, resident: ResidentId, loot: &Loot
             JournalKind::FoundPlan
         }
         // The journal has no line for the finds of phase 5.
-        Loot::Resident { .. } | Loot::Robot { .. } | Loot::Crate { .. } => return,
+        Loot::Resident { .. } | Loot::Legend { .. } | Loot::Robot { .. } | Loot::Crate { .. } => {
+            return;
+        }
     };
     write(ctx, resident, EntryKind::Model(kind), params);
 }
@@ -176,7 +178,10 @@ mod tests {
         });
         for find in &finds {
             sim.run_system(match find {
-                Loot::Resident { .. } | Loot::Robot { .. } | Loot::Crate { .. } => {
+                Loot::Resident { .. }
+                | Loot::Legend { .. }
+                | Loot::Robot { .. }
+                | Loot::Crate { .. } => {
                     unreachable!()
                 }
                 Loot::Resource { .. } => |ctx: &mut TickContext<'_>| {

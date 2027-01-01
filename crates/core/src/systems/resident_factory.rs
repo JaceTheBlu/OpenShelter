@@ -4,11 +4,13 @@
 use std::collections::BTreeMap;
 
 use crate::data::Registry;
+use crate::data::defs::LegendDef;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId};
 use crate::model::{AptitudeValues, ArrivalSource, Gear, Resident, Sex, Stage};
 use crate::rng::SimRng;
 use crate::state::GameState;
+use crate::systems::legends;
 use crate::units::{Milli, Ms};
 
 /// Lowest base value of an aptitude without rarities (GAME_RULES § 3.2).
@@ -104,21 +106,58 @@ fn create(
         .aptitudes()
         .map(|aptitude| (aptitude.id.clone(), draw(rng, low, high)))
         .collect();
-    let id = ResidentId(state.next_id());
-    let resident = Resident {
-        id,
+    let mut resident = newcomer(state, registry, first_name, last_name, sex);
+    resident.aptitudes = aptitudes;
+    resident.rarity = rarity;
+    let id = resident.id;
+    state.add_resident(resident);
+    id
+}
+
+/// Creates the legendary resident `def`, of the highest rarity, and adds it to the shelter.
+/// Draws nothing.
+pub(crate) fn create_legend(
+    state: &mut GameState,
+    registry: &Registry,
+    def: &LegendDef,
+) -> ResidentId {
+    let first_name = def.first_name.clone();
+    let mut resident = newcomer(state, registry, first_name, def.last_name.clone(), def.sex);
+    resident.aptitudes = def
+        .aptitudes
+        .iter()
+        .map(|(aptitude, &value)| (aptitude.clone(), value))
+        .collect();
+    resident.rarity = legends::highest_rarity(registry).map(|rarity| rarity.id.clone());
+    resident.unique = Some(def.id.clone());
+    let id = resident.id;
+    state.add_resident(resident);
+    id
+}
+
+/// A new adult of level 1 with the next identifier, without aptitude nor rarity.
+fn newcomer(
+    state: &mut GameState,
+    registry: &Registry,
+    first_name: String,
+    last_name: String,
+    sex: Sex,
+) -> Resident {
+    Resident {
+        id: ResidentId(state.next_id()),
         first_name,
         last_name,
         sex,
         level: STARTING_LEVEL,
         xp: 0,
-        aptitudes,
+        aptitudes: AptitudeValues::default(),
         morale: STARTING_MORALE,
         health: registry.rules().base_max_health,
         radiation: Milli::ZERO,
         room: None,
         health_gained: Milli::ZERO,
-        rarity,
+        rarity: None,
+        unique: None,
         training_elapsed: Ms::ZERO,
         stage: Stage::Adult,
         parents: None,
@@ -129,9 +168,7 @@ fn create(
         pet: None,
         away: None,
         gear: Gear::default(),
-    };
-    state.add_resident(resident);
-    id
+    }
 }
 
 /// Uniform value in `[low, high]`.
@@ -258,6 +295,11 @@ mod tests {
                 1,
             ),
         ] {
+            assert_eq!(text.matches(field).count(), count, "{text}");
+            text = text.replace(field, "");
+        }
+        // Version 6: nobody legendary.
+        for (field, count) in [(r#","unique":null"#, 6), (r#","legends_met":[]"#, 1)] {
             assert_eq!(text.matches(field).count(), count, "{text}");
             text = text.replace(field, "");
         }

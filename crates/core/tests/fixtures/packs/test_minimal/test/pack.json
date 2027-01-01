@@ -15,6 +15,7 @@
     "rooms": "rooms/",
     "incidents": "incidents/",
     "names": "names.json",
+    "residents": "residents/",
     "localization": "localization/",
     "rarities": "rarities.json",
     "items": "items/",

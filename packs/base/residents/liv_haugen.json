@@ -1,0 +1,16 @@
+{
+  "id": "liv_haugen",
+  "first_name": "Liv",
+  "last_name": "Haugen",
+  "sex": "female",
+  "description_key": "resident.liv_haugen.description",
+  "aptitudes": {
+    "vigor": 9,
+    "acuity": 7,
+    "stamina": 8,
+    "charm": 6,
+    "knowledge": 7,
+    "dexterity": 6,
+    "fortune": 7
+  }
+}

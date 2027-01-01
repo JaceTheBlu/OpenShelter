@@ -1,0 +1,16 @@
+{
+  "id": "yannis_rell",
+  "first_name": "Yannis",
+  "last_name": "Rell",
+  "sex": "male",
+  "description_key": "resident.yannis_rell.description",
+  "aptitudes": {
+    "vigor": 6,
+    "acuity": 8,
+    "stamina": 6,
+    "charm": 9,
+    "knowledge": 9,
+    "dexterity": 6,
+    "fortune": 6
+  }
+}

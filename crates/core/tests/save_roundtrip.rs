@@ -243,8 +243,24 @@ fn migrated_version_1_save_only_gains_default_fields() {
     assert_eq!(new["rng"], old["rng"]);
 }
 
+/// Removes the fields of version 6 from `state`, each holding its default value.
+fn remove_version_six_fields(state: &mut serde_json::Map<String, serde_json::Value>) {
+    assert_eq!(state.remove("legends_met"), Some(serde_json::json!([])));
+    for resident in state["residents"].as_object_mut().unwrap().values_mut() {
+        let unique = resident.as_object_mut().unwrap().remove("unique");
+        assert_eq!(unique, Some(serde_json::Value::Null));
+    }
+    if let Some(fallen) = state.get_mut("fallen").and_then(|f| f.as_object_mut()) {
+        for one in fallen.values_mut() {
+            let resident = one["resident"].as_object_mut().unwrap();
+            assert_eq!(resident.remove("unique"), Some(serde_json::Value::Null));
+        }
+    }
+}
+
 /// Removes the fields of version 5 from `state`, each holding its default value.
 fn remove_phase_five_fields(state: &mut serde_json::Map<String, serde_json::Value>) {
+    remove_version_six_fields(state);
     for field in ["robots", "crates", "stats"] {
         assert_eq!(state.remove(field), Some(serde_json::json!({})), "{field}");
     }
@@ -505,6 +521,14 @@ fn save_of_version_5_loads_goes_on_and_is_written_back_unchanged() {
     // Migrated to version 6: no quest had been done.
     let mut stored: serde_json::Value = serde_json::from_str(&text).unwrap();
     stored["save_version"] = serde_json::json!(6);
+    stored["state"]["legends_met"] = serde_json::json!([]);
+    for resident in stored["state"]["residents"]
+        .as_object_mut()
+        .unwrap()
+        .values_mut()
+    {
+        resident["unique"] = serde_json::Value::Null;
+    }
     assert_eq!(written, stored);
     let state = sim.state();
     assert_eq!(state.robots().count(), 2);
@@ -515,4 +539,30 @@ fn save_of_version_5_loads_goes_on_and_is_written_back_unchanged() {
     assert_eq!(state.calendar().map(|date| date.year), Some(2027));
     sim.advance(Ms::from_seconds(6));
     assert_eq!(sim.state().visitor(), None);
+}
+
+#[test]
+fn save_of_version_6_keeps_the_legends_and_the_dates_of_the_quests() {
+    let text = fixture_save("v6_test_minimal.json");
+    let save = save::from_json(&text).unwrap();
+    assert_eq!(save.save_version, 6);
+    let sim = Simulation::from_save(fixture_registry("test_minimal"), save).unwrap();
+    let written: serde_json::Value =
+        serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
+    let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(written, stored);
+    let legends: Vec<_> = sim.state().residents().filter_map(|r| r.legend()).collect();
+    assert_eq!(legends, [&id("test:ada")]);
+}
+
+#[test]
+fn save_of_version_6_without_a_new_field_is_refused() {
+    let text = fixture_save("v6_test_minimal.json");
+    let mut value: serde_json::Value = serde_json::from_str(&text).unwrap();
+    value["state"]
+        .as_object_mut()
+        .unwrap()
+        .remove("legends_met");
+    let error = save::from_json(&value.to_string()).unwrap_err();
+    assert_eq!(error.code(), "invalid_save");
 }

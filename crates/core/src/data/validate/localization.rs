@@ -145,6 +145,9 @@ fn referenced_keys(contents: &[PackContent]) -> BTreeMap<String, Origin> {
                 }
             }
         }
+        for r in &content.residents {
+            add(&r.value.description_key, &r.file, "description_key");
+        }
         for r in &content.robots {
             add(&r.value.name_key, &r.file, "name_key");
         }

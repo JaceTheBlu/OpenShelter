@@ -1,0 +1,16 @@
+{
+  "id": "ilse_marwitz",
+  "first_name": "Ilse",
+  "last_name": "Marwitz",
+  "sex": "female",
+  "description_key": "resident.ilse_marwitz.description",
+  "aptitudes": {
+    "vigor": 5,
+    "acuity": 8,
+    "stamina": 6,
+    "charm": 7,
+    "knowledge": 10,
+    "dexterity": 8,
+    "fortune": 6
+  }
+}

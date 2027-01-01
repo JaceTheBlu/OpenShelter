@@ -21,6 +21,8 @@ var _name: Label = _plain_label(UiStyle.TITLE)
 var _sex_icon: TextureRect = SexIcon.rect("female")
 var _sex: Label = _plain_label(UiStyle.MUTED)
 var _rarity: Label = _plain_label()
+## Biography of a legendary resident (R.20).
+var _legend: Label = _plain_label(UiStyle.MUTED)
 var _level: Label = _plain_label()
 var _xp_bar: ProgressBar = _gauge()
 var _xp: Label = _plain_label(UiStyle.MUTED)
@@ -47,6 +49,9 @@ func _init() -> void:
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	column.add_child(_build_header())
+	_legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_legend.visible = false
+	column.add_child(_legend)
 	var columns: HBoxContainer = HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 32)
 	columns.add_child(_build_progress())
@@ -243,6 +248,7 @@ func _show_identity(resident: Dictionary) -> void:
 	_name.add_theme_color_override("font_color", _game.content.rarity_color(rarity))
 	_rarity.text = _game.content.display_name(_game.content.rarity_def(rarity))
 	_rarity.add_theme_color_override("font_color", _game.content.rarity_color(rarity))
+	_show_legend(resident)
 	var sex: String = resident.get("sex", "")
 	_sex_icon.texture = SexIcon.texture(sex)
 	_sex.text = SexIcon.word(sex)
@@ -259,6 +265,15 @@ func _show_identity(resident: Dictionary) -> void:
 	_xp.text = tr("ui.sheet.xp") % [done, NumberFormat.integer(goal)]
 	_xp_bar.max_value = maxi(goal - current, 1)
 	_xp_bar.value = xp - current
+
+
+func _show_legend(resident: Dictionary) -> void:
+	var id: Variant = resident.get("legend")
+	_legend.visible = id is String
+	if not id is String:
+		return
+	var key: String = _game.content.def_of("legends", str(id)).get("description_key", "")
+	_legend.text = tr("ui.sheet.legend") % tr(key)
 
 
 func _show_aptitudes(resident: Dictionary) -> void:

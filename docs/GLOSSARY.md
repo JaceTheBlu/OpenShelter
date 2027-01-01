@@ -94,6 +94,7 @@ Vocabulaire du projet : terme français utilisé dans la documentation et le jeu
 | Passage de niveau | `level up` (`ResidentLeveledUp`) | |
 | Santé gagnée par les niveaux | `health_gained` | Santé max = `base_max_health + health_gained` |
 | Rareté | `rarity` (`rarities.json`) | Commun `base:common`, rare `base:rare`, légendaire `base:legendary` |
+| Résident légendaire | `legend` (`residents/`) | Personnage nommé, unique, de la rareté la plus haute |
 | Rang de rareté | `rank` | 0 = la plus commune |
 | Arrivée | `arrival` (`ResidentArrived`, `source`) | Naissance, radio, errant, caisse |
 | Résident errant | `wanderer` | Arrive seul au sas |

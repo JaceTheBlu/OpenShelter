@@ -1110,3 +1110,12 @@ Chaque rareté accepte `sell_value` (int, défaut `0`) : piles gagnées par la v
 - `spawn` (facultatif, `kind: "room"` seulement) : `{ "where": "edge" | "deep", "weight": n }` avec `n ≥ 1` (§ 13.3 des règles).
 
 `rules.infestation` (facultatif) : `{ "check_interval_seconds": n ≥ 1, "chance": fraction }` ; absent, les incidents avec `spawn` n'apparaissent jamais.
+
+### 16.4 Résidents légendaires
+
+`pack.json` : `files.residents` (dossier, facultatif). `residents/<id>.json` (`schemas/resident.schema.json`) :
+
+- `id` (nom du fichier), `first_name`, `last_name` (noms propres, non traduits, non vides), `sex` (`"female"` | `"male"`), `description_key` (biographie) ;
+- `aptitudes` : une valeur pour **chaque** aptitude des packs, entre `base_min` et `base_max`.
+
+Table de butin : entrée `{ "weight": n, "type": "legend" }`, sans autre champ. Quête : `rewards.legends` (liste d'identifiants).

@@ -201,6 +201,11 @@
           "const": "table"
         },
         {
+          "description": "A legendary resident (§ 13.4).",
+          "type": "string",
+          "const": "legend"
+        },
+        {
           "description": "A new resident of a rarity (phase 5).",
           "type": "string",
           "const": "resident"

@@ -89,6 +89,8 @@ pub enum LootKind {
         /// Table.
         table: ContentId,
     },
+    /// A legendary resident not met yet (§ 13.4).
+    Legend,
     /// A new resident (§ 12.3).
     Resident {
         /// Its rarity.

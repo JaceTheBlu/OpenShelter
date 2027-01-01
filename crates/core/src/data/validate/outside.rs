@@ -126,6 +126,7 @@ fn check_table(all: &Content<'_>, table: &Sourced<LootTableDef>, errors: &mut Ve
         match &entry.result {
             // Phase 5 results are checked in `extras`.
             LootKind::Nothing
+            | LootKind::Legend
             | LootKind::Resident { .. }
             | LootKind::Robot { .. }
             | LootKind::Crate { .. } => {}

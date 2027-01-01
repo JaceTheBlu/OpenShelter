@@ -543,7 +543,8 @@ Salle      = {"id", "def", "floor", "column" (colonne de gauche), "modules", "wi
 Objet      = {"id", "def", "equipped_by": int | null (résident, tombé compris ; null : rangé),
               "bonus": int | null (valeur d'un animal, en points de base)}
 MonteCharge = {"id", "floor", "column"}
-Résident   = {"id", "first_name", "last_name", "sex" ("female" | "male"), "level", "xp",
+Résident   = {"id", "first_name", "last_name", "sex" ("female" | "male"), "level",
+              "legend": "<résident légendaire>" | null (§ 13.4), "xp",
               "xp_current", "xp_next" (seuils du niveau courant et du suivant, queries::xp_progress ;
               null sans niveaux, "xp_next" null au dernier), "rarity": "<rareté>" | null (celle par
               défaut s'il n'en a pas ; null sans rarities.json), "morale" (0-100), "health": float,
@@ -556,7 +557,7 @@ Résident   = {"id", "first_name", "last_name", "sex" ("female" | "male"), "leve
               "weapon": int | null, "outfit": int | null, "pet": int | null (objets équipés),
               "away": null | "exploring" | "quest" (phase 4), "team": int | null,
               "aptitudes": {"<aptitude>": int} (valeurs effectives), "base_aptitudes": {"<aptitude>": int}}
-Tombé      = {"id", "first_name", "last_name", "sex", "level", "rarity",
+Tombé      = {"id", "first_name", "last_name", "sex", "level", "legend", "rarity",
               "place": int | null (salle où il est tombé ; null : le sas, ou dehors si "away"
               n'est pas null), "away": null | "outside" | "quest", "team": int | null, "fell_at_ms",
               "revive_cost": float | null}
@@ -575,6 +576,8 @@ Incident   = {"room", "def", "origin" ("random" | "rush" | "raid"), "health": fl
 **Phase 5, requêtes** : `objectives` (comme le champ de l'instantané), `objective_reroll_delay` (`int` en millisecondes, 0 : permis ; `queries::reroll_delay`), `achievements` (`[{"id", "progress", "target", "obtained", "reward"}]`), `robot_status` (`robot` : `{"max_health", "repair_cost", "explores", "floors": [int], "store", "send", "recall", "repair": code d'erreur | null, "returns_in_ms": int | null} | null` ; chaque code est celui que la commande répondrait maintenant, `queries::robot_status`), `notification_forecast` (`[{"delay_ms", "kind", "subject": int | null}]`, pour T5.19).
 
 **Phase 5, définitions** : `items` portent `"pet": {"bonus", "min", "max"} | null` (points de base) et `"sprite"` (marche d'un animal) ; `rooms` portent `"door": [float] | null` (santé par niveau) ; `robots` (`id`, `pack`, `name_key`, `rarity`, `health`, `collect_interval_ms`, `combat_dps`, `repair_cost`, `explore: {"cells_min", "cells_max", "max_ms"} | null`, `sprite`), `crates` (`id`, `pack`, `name_key`, `icon`, `cards`), `objectives` (`id`, `pack`, `kind` `"daily"` | `"achievement"`, `text_key` avec `{target}`, `stat`, `season`, `reward: {"resources", "crates", "loot"}`), `modes` (`id`, `name_key`, `description_key`), `default_mode`, `seasons` (`id`, `name_key`, `decor`).
+
+**Parité (R.18 et R.20), définitions** : les `quests` portent `"daily": bool` et leurs `rewards` aussi `"crates": {"<caisse>": int}` et `"legends": ["<résident>"]` ; `legends` (`id`, `pack`, `first_name`, `last_name`, `sex`, `description_key`). Les sacs de butin portent `"legends": ["<résident>" | null]`, et une carte de caisse peut être `{"type": "legend", "legend": "<résident>" | null}`.
 
 **Requêtes** (`query(name, args)`) : renvoie `{"ok": true, "value": …}` ou `{"ok": false, "error": "<code>"}`. Arguments exacts (manquant, en trop ou de mauvais type : `invalid_argument`) ; une valeur que le core ne connaît pas (salle inconnue…) donne `"value": null`. `elevator_cost`, `text`, `texts` et `is_room_buildable` n'ont besoin que des packs ; les autres d'une partie (`no_game`).
 
