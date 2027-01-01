@@ -166,6 +166,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 - **Parité (priorités 1 et 2, sauf notifications) :** R.17 (vente d'objets), R.18 (quêtes du jour, `save_version` 6), R.19 (menaces variées), R.20 (résidents légendaires), R.21 (salle à deux ressources) faites ; Q-210 et Q-211 ouvertes ; restent P-115, P-116 et les notifications
 - **Suites de la parité :** R.22 (rattrapage : 153 millions d'instructions, `tools/bench_instructions.sh`), R.23 (carte des quêtes lisible, `ui/map/map_layout.gd`) et R.24 (contrôle visuel de R.17 à R.21) faites
 - **Fin de la parité :** R.25 (nom de l'abri), R.26 (apparence et salon de coiffure, `save_version` 7), R.27 (quêtes hebdomadaires), R.28 (très grands textes) et R.29 (mortalité) faites ; Q-220 à Q-223 ouvertes ; restent les notifications
+- **Finitions :** R.30 (panneau du salon de coiffure), R.31 (badge de la semaine), R.32 (très grands textes, revue écran par écran) et R.33 (avertissement avant un départ risqué, `rules.risk`) faites ; Q-230 et Q-231 ouvertes
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
 - **Prochaine tâche :** T3.14 — Playtest et équilibrage de la phase 3 ; T2.18 (playtest)
 - **Points d'attention :**
