@@ -206,6 +206,9 @@ pub struct RawRewards {
     /// Loot table.
     #[serde(default)]
     pub loot: Option<String>,
+    /// Crates given (phase 5): crate to number.
+    #[serde(default)]
+    pub crates: std::collections::BTreeMap<String, u32>,
 }
 
 /// `quest_office` of a room type.

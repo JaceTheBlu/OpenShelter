@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::data::convert::{Ctx, seconds, units};
+use crate::data::convert::{Ctx, extras, seconds, units};
 use crate::data::defs::{
     ByLevel, CraftKind, CraftingDef, EquipmentRulesDef, Ingredient, ItemData, ItemDef, LEVEL_COUNT,
     RecipeDef, ThemeDef,
@@ -63,6 +63,7 @@ fn item_data(ctx: &mut Ctx<'_>, raw: &RawItem) -> Option<ItemData> {
     let blocks = [
         ("weapon", RawItemKind::Weapon, raw.weapon.is_some()),
         ("outfit", RawItemKind::Outfit, raw.outfit.is_some()),
+        ("pet", RawItemKind::Pet, raw.pet.is_some()),
     ];
     let mut is_valid = true;
     for (block, kind, present) in blocks {
@@ -100,6 +101,7 @@ fn item_data(ctx: &mut Ctx<'_>, raw: &RawItem) -> Option<ItemData> {
             })
         }
         (RawItemKind::Junk, _, _) => Some(ItemData::Junk),
+        (RawItemKind::Pet, _, _) => raw.pet.as_ref().and_then(|pet| extras::pet(ctx, pet)),
         _ => None,
     };
     data.filter(|_| is_valid)

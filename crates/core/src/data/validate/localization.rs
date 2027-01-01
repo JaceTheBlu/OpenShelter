@@ -145,6 +145,12 @@ fn referenced_keys(contents: &[PackContent]) -> BTreeMap<String, Origin> {
                 }
             }
         }
+        for r in &content.robots {
+            add(&r.value.name_key, &r.file, "name_key");
+        }
+        for c in &content.crates {
+            add(&c.value.name_key, &c.file, "name_key");
+        }
         for (key, file) in outside::journal_keys(content) {
             add(key, file, key);
         }

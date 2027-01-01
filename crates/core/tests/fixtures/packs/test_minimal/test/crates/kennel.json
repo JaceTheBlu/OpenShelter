@@ -1,0 +1,7 @@
+{
+  "id": "kennel",
+  "name_key": "crate.kennel.name",
+  "icon": "assets/crates/kennel.png",
+  "cards": 1,
+  "table": "kennel"
+}

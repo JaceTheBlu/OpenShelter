@@ -124,7 +124,11 @@ fn check_table(all: &Content<'_>, table: &Sourced<LootTableDef>, errors: &mut Ve
     for (index, entry) in table.value.entries.iter().enumerate() {
         let field = |name: &str| format!("entries[{index}].{name}");
         match &entry.result {
-            LootKind::Nothing => {}
+            // Phase 5 results are checked in `extras`.
+            LootKind::Nothing
+            | LootKind::Resident { .. }
+            | LootKind::Robot { .. }
+            | LootKind::Crate { .. } => {}
             LootKind::Resource { resource, .. } => {
                 let field = field("resource");
                 check_ref(

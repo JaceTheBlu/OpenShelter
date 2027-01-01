@@ -55,7 +55,11 @@ fn roll_into(
             continue;
         };
         match &entry.result {
-            LootKind::Nothing => {}
+            // The phase 5 results arrive with the crates (T5.06).
+            LootKind::Nothing
+            | LootKind::Resident { .. }
+            | LootKind::Robot { .. }
+            | LootKind::Crate { .. } => {}
             LootKind::Resource { resource, min, max } => {
                 let units = rng.range(i64::from(*min), i64::from(*max).saturating_add(1));
                 let resource = resource.clone();
@@ -108,14 +112,18 @@ pub(crate) fn rank_of(registry: &Registry, result: &LootKind) -> u32 {
     let rarity =
         match result {
             LootKind::Item { item } => registry.item(item).map(|def| &def.rarity),
-            LootKind::ItemRarity { rarity, .. } => Some(rarity),
+            LootKind::ItemRarity { rarity, .. } | LootKind::Resident { rarity } => Some(rarity),
             LootKind::Plan { recipe } => registry.recipe(recipe).and_then(|recipe| match registry
                 .item(&recipe.result)
             {
                 Some(item) if crafting::makes_an_item(recipe) => Some(&item.rarity),
                 _ => registry.theme(&recipe.result).map(|theme| &theme.rarity),
             }),
-            LootKind::Nothing | LootKind::Resource { .. } | LootKind::Table { .. } => None,
+            LootKind::Robot { robot } => registry.robot(robot).map(|def| &def.rarity),
+            LootKind::Nothing
+            | LootKind::Resource { .. }
+            | LootKind::Table { .. }
+            | LootKind::Crate { .. } => None,
         };
     rarity
         .and_then(|id| registry.rarity(id))

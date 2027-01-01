@@ -71,7 +71,7 @@ fn enemies_and_loot_tables_are_converted_to_simulation_units() {
     assert_eq!(brute.loot, Some(id("test:junk")));
     assert_eq!(registry.enemy(&id("test:dog")).unwrap().loot, None);
 
-    assert_eq!(registry.loot_tables().count(), 3);
+    assert_eq!(registry.loot_tables().count(), 6);
     let early = registry.loot_table(&id("test:early")).unwrap();
     assert_eq!((early.rolls, early.entries.len()), (1, 5));
     assert_eq!(

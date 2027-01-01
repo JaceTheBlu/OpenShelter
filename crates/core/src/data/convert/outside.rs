@@ -119,7 +119,14 @@ fn loot_entry(ctx: &mut Ctx<'_>, field: &str, raw: &RawLootEntry) -> Option<Loot
         ("amount", of(RawLootType::Resource), raw.amount.is_some()),
         ("item", of(RawLootType::Item), raw.item.is_some()),
         ("kind", of(RawLootType::ItemRarity), raw.item_kind.is_some()),
-        ("rarity", of(RawLootType::ItemRarity), raw.rarity.is_some()),
+        (
+            "rarity",
+            of(RawLootType::ItemRarity) || of(RawLootType::Resident),
+            raw.rarity.is_some(),
+        ),
+        ("robot", of(RawLootType::Robot), raw.robot.is_some()),
+        ("crate", of(RawLootType::Crate), raw.supply.is_some()),
+        ("count", of(RawLootType::Crate), raw.count.is_some()),
         ("recipe", of(RawLootType::Plan), raw.recipe.is_some()),
         ("table", of(RawLootType::Table), raw.table.is_some()),
     ];
@@ -142,6 +149,16 @@ fn loot_entry(ctx: &mut Ctx<'_>, field: &str, raw: &RawLootEntry) -> Option<Loot
         },
         RawLootType::Table => LootKind::Table {
             table: id("table", &raw.table)?,
+        },
+        RawLootType::Resident => LootKind::Resident {
+            rarity: id("rarity", &raw.rarity)?,
+        },
+        RawLootType::Robot => LootKind::Robot {
+            robot: id("robot", &raw.robot)?,
+        },
+        RawLootType::Crate => LootKind::Crate {
+            supply: id("crate", &raw.supply)?,
+            count: raw.count?,
         },
         RawLootType::Resource => {
             let resource = id("resource", &raw.resource)?;

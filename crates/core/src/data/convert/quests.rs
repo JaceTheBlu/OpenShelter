@@ -251,11 +251,20 @@ fn rewards(ctx: &mut Ctx<'_>, raw: &RawRewards) -> Option<Rewards> {
     let items = ids(ctx, "rewards.items", &raw.items);
     let plans = ids(ctx, "rewards.plans", &raw.plans);
     let loot = raw.loot.as_deref().map(|t| ctx.id("rewards.loot", t));
+    let crates: Vec<_> = raw
+        .crates
+        .iter()
+        .map(|(supply, &count)| {
+            let field = format!("rewards.crates.{supply}");
+            Some((ctx.id(&field, supply)?, count))
+        })
+        .collect();
     Some(Rewards {
         resources: resources?,
         xp: raw.xp,
         items: items?,
         plans: plans?,
+        crates: crates.into_iter().collect::<Option<_>>()?,
         loot: loot.map_or(Some(None), |id| id.map(Some))?,
     })
 }

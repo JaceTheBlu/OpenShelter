@@ -7,9 +7,9 @@ use std::collections::BTreeMap;
 
 use crate::data::convert::PackContent;
 use crate::data::defs::{
-    AptitudeBounds, AptitudeDef, EnemyDef, ExplorationDef, IncidentDef, ItemData, ItemDef,
-    JournalDef, LocationDef, LootTableDef, NamePool, PackDef, QuestDef, RarityDef, RecipeDef,
-    ResourceDef, RoomCategory, RoomDef, RulesDef, ThemeDef,
+    AptitudeBounds, AptitudeDef, CrateDef, EnemyDef, ExplorationDef, IncidentDef, ItemData,
+    ItemDef, JournalDef, LocationDef, LootTableDef, NamePool, PackDef, QuestDef, RarityDef,
+    RecipeDef, ResourceDef, RobotDef, RoomCategory, RoomDef, RulesDef, ThemeDef,
 };
 use crate::ids::ContentId;
 use crate::systems::loot;
@@ -37,6 +37,8 @@ pub struct Registry {
     journal: Option<JournalDef>,
     locations: BTreeMap<ContentId, LocationDef>,
     quests: BTreeMap<ContentId, QuestDef>,
+    robots: BTreeMap<ContentId, RobotDef>,
+    crates: BTreeMap<ContentId, CrateDef>,
     texts: BTreeMap<String, BTreeMap<String, String>>,
 }
 
@@ -64,6 +66,8 @@ impl Registry {
             journal: None,
             locations: BTreeMap::new(),
             quests: BTreeMap::new(),
+            robots: BTreeMap::new(),
+            crates: BTreeMap::new(),
             texts: BTreeMap::new(),
         };
         for content in contents {
@@ -190,6 +194,12 @@ impl Registry {
         for q in content.quests {
             self.quests.insert(q.value.id.clone(), q.value);
         }
+        for r in content.robots {
+            self.robots.insert(r.value.id.clone(), r.value);
+        }
+        for c in content.crates {
+            self.crates.insert(c.value.id.clone(), c.value);
+        }
         for (language, file) in content.localization {
             self.texts.entry(language).or_default().extend(file.value);
         }
@@ -258,6 +268,28 @@ impl Registry {
     /// Every quest, by identifier.
     pub fn quests(&self) -> impl Iterator<Item = &QuestDef> {
         self.quests.values()
+    }
+
+    /// Service robot `id`.
+    #[must_use]
+    pub fn robot(&self, id: &ContentId) -> Option<&RobotDef> {
+        self.robots.get(id)
+    }
+
+    /// Every service robot, by identifier.
+    pub fn robots(&self) -> impl Iterator<Item = &RobotDef> {
+        self.robots.values()
+    }
+
+    /// Crate `id`.
+    #[must_use]
+    pub fn supply_crate(&self, id: &ContentId) -> Option<&CrateDef> {
+        self.crates.get(id)
+    }
+
+    /// Every crate, by identifier.
+    pub fn crates(&self) -> impl Iterator<Item = &CrateDef> {
+        self.crates.values()
     }
 
     /// Loaded packs, in load order (dependencies first).

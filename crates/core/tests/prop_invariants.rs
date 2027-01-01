@@ -46,7 +46,8 @@ const ROOM_TYPES: [&str; 11] = [
 ];
 
 /// Item types of the `test_minimal` fixture, and one unknown (refused).
-const ITEM_TYPES: [&str; 5] = [
+const ITEM_TYPES: [&str; 6] = [
+    "test:hound",
     "test:blade",
     "test:coverall",
     "test:gear",

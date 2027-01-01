@@ -1,0 +1,17 @@
+{
+  "id": "bot",
+  "name_key": "robot.bot.name",
+  "rarity": "rare",
+  "health": 100,
+  "collect_interval_seconds": 5,
+  "combat_dps": 4,
+  "repair_cost": 30,
+  "explore": {
+    "cells": [
+      3,
+      8
+    ],
+    "max_hours": 12
+  },
+  "sprite": "assets/robots/bot.png"
+}

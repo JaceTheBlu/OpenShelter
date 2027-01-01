@@ -50,6 +50,17 @@
       "type": "boolean",
       "default": true
     },
+    "door": {
+      "description": "Health of the door per level, on the entrance only (phase 5).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawDoor"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "id": {
       "description": "Identifier; the file name is `<id>.json`.",
       "type": "string"
@@ -282,6 +293,25 @@
         "kinds",
         "max_rank",
         "aptitude_weight"
+      ]
+    },
+    "RawDoor": {
+      "description": "`door` of the entrance: its health per level (GAME_RULES § 12.7).",
+      "type": "object",
+      "properties": {
+        "health": {
+          "description": "Health per level, each above 0.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "health"
       ]
     },
     "RawProduction": {

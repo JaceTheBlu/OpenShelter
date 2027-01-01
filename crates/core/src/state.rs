@@ -682,7 +682,7 @@ pub(crate) fn refresh_gear(
                     gear.add_bonus(aptitude, *value);
                 }
             }
-            ItemData::Junk => {}
+            ItemData::Junk | ItemData::Pet { .. } => {}
         }
     }
     resident.gear = gear;

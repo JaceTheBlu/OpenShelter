@@ -466,6 +466,12 @@ pub enum DataErrorKind {
     /// The perfect window of a critical attack is wider than the cycle.
     #[error("must be at most half of `crit_cycle_seconds`")]
     PerfectWindowTooWide,
+    /// A crate contains itself, possibly through other crates.
+    #[error("crates that contain themselves: {}", crates.join(", "))]
+    CrateCycle {
+        /// Crates of the cycles, sorted.
+        crates: Vec<String>,
+    },
     /// Several packs have a `journal.json`.
     #[error("the journal is defined by several packs: {}", packs.join(", "))]
     MultipleJournals {

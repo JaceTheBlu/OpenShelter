@@ -24,6 +24,7 @@ fn item(item: &ItemDef) -> Value {
         ItemKind::Weapon => "weapon",
         ItemKind::Outfit => "outfit",
         ItemKind::Junk => "junk",
+        ItemKind::Pet => "pet",
     };
     let (mut damage, mut bonus, mut sprite) = (Value::Null, Value::Null, Value::Null);
     match &item.data {
@@ -38,7 +39,8 @@ fn item(item: &ItemDef) -> Value {
             bonus = Value::Object(entries.collect());
             sprite = optional(worn.clone());
         }
-        ItemData::Junk => {}
+        // Pets are exposed by the phase 5 bridge (T5.16).
+        ItemData::Junk | ItemData::Pet { .. } => {}
     }
     object([
         ("id", Value::from(item.id.as_str())),

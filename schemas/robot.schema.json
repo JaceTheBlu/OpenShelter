@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawRobot",
+  "description": "`robots/<id>.json`: a service robot.",
+  "type": "object",
+  "properties": {
+    "collect_interval_seconds": {
+      "description": "Seconds between two collections, above 0.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "combat_dps": {
+      "description": "Damage per second against an incident.",
+      "$ref": "#/$defs/Decimal"
+    },
+    "explore": {
+      "description": "Exploration; absent: the robot does not explore.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawRobotExplore"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "health": {
+      "description": "Health points, above 0.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "id": {
+      "description": "Identifier; the file name is `<id>.json`.",
+      "type": "string"
+    },
+    "name_key": {
+      "description": "Localization key of the name.",
+      "type": "string"
+    },
+    "rarity": {
+      "description": "Rarity of `rarities.json`.",
+      "type": "string"
+    },
+    "repair_cost": {
+      "description": "Price of a repair, in currency.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "sprite": {
+      "description": "Sprite, relative to the pack.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name_key",
+    "rarity",
+    "health",
+    "collect_interval_seconds",
+    "combat_dps",
+    "repair_cost",
+    "sprite"
+  ],
+  "$defs": {
+    "Decimal": {
+      "description": "Decimal number: at most 3 decimal places for a quantity, 4 for a fraction.",
+      "type": "number"
+    },
+    "RawRobotExplore": {
+      "description": "`explore` of a robot.",
+      "type": "object",
+      "properties": {
+        "cells": {
+          "description": "Lowest and highest currency of a round.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "max_hours": {
+          "description": "Hours after which the robot comes back by itself, above 0.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cells",
+        "max_hours"
+      ]
+    }
+  }
+}

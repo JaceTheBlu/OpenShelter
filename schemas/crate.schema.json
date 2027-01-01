@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RawCrate",
+  "description": "`crates/<id>.json`: a crate.",
+  "type": "object",
+  "properties": {
+    "cards": {
+      "description": "Number of cards, at least 1.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "guaranteed": {
+      "description": "Guarantee of a rank.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawGuarantee"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "icon": {
+      "description": "Icon, relative to the pack.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Identifier; the file name is `<id>.json`.",
+      "type": "string"
+    },
+    "name_key": {
+      "description": "Localization key of the name.",
+      "type": "string"
+    },
+    "table": {
+      "description": "Loot table of each card.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name_key",
+    "icon",
+    "cards",
+    "table"
+  ],
+  "$defs": {
+    "RawGuarantee": {
+      "description": "`guaranteed` of a crate.",
+      "type": "object",
+      "properties": {
+        "min_rank": {
+          "description": "Lowest rarity rank that one card at least has.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "table": {
+          "description": "Table of the last card when no card has it.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min_rank",
+        "table"
+      ]
+    }
+  }
+}

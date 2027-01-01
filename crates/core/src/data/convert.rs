@@ -4,10 +4,10 @@
 //! identifiers are completed with the pack prefix. Problems are collected.
 
 use crate::data::defs::{
-    AptitudeBounds, AptitudeDef, ByLevel, EnemyDef, ExplorationDef, IncidentDef, IncidentKind,
-    ItemDef, ItemKind, JournalDef, LEVEL_COUNT, LocationDef, LootTableDef, NamePool, PackDef,
-    PackDependency, PackVersion, QuestDef, RarityDef, RecipeDef, ResourceDef, RoomCategory,
-    RoomDef, ThemeDef,
+    AptitudeBounds, AptitudeDef, ByLevel, CrateDef, EnemyDef, ExplorationDef, IncidentDef,
+    IncidentKind, ItemDef, ItemKind, JournalDef, LEVEL_COUNT, LocationDef, LootTableDef, NamePool,
+    PackDef, PackDependency, PackVersion, QuestDef, RarityDef, RecipeDef, ResourceDef, RobotDef,
+    RoomCategory, RoomDef, ThemeDef,
 };
 use crate::data::loader::{PackSource, Sourced, file_stem};
 use crate::data::raw::{
@@ -19,6 +19,7 @@ use crate::ids::{ContentId, is_valid_pack_id};
 use crate::units::{Bp, Milli, Ms};
 
 mod equipment;
+mod extras;
 mod outside;
 mod quests;
 mod rarities;
@@ -69,6 +70,10 @@ pub(crate) struct PackContent {
     pub locations: Vec<Sourced<LocationDef>>,
     /// Quests.
     pub quests: Vec<Sourced<QuestDef>>,
+    /// Service robots.
+    pub robots: Vec<Sourced<RobotDef>>,
+    /// Crates.
+    pub crates: Vec<Sourced<CrateDef>>,
     /// Texts, by language.
     pub localization: Vec<(String, Sourced<RawLocalization>)>,
 }
@@ -297,6 +302,8 @@ pub(crate) fn convert_content(
         }),
         locations: equipment::convert_all(&id, &source.locations, errors, quests::location),
         quests: equipment::convert_all(&id, &source.quests, errors, quests::quest),
+        robots: equipment::convert_all(&id, &source.robots, errors, extras::robot),
+        crates: equipment::convert_all(&id, &source.crates, errors, extras::supply_crate),
         pack,
     }
 }
@@ -327,6 +334,7 @@ pub(crate) const fn item_kind(raw: RawItemKind) -> ItemKind {
         RawItemKind::Weapon => ItemKind::Weapon,
         RawItemKind::Outfit => ItemKind::Outfit,
         RawItemKind::Junk => ItemKind::Junk,
+        RawItemKind::Pet => ItemKind::Pet,
     }
 }
 

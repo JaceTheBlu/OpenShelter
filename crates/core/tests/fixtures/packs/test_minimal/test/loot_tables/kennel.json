@@ -1,0 +1,12 @@
+{
+  "id": "kennel",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 1,
+      "type": "item_rarity",
+      "kind": "pet",
+      "rarity": "rare"
+    }
+  ]
+}

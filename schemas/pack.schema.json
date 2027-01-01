@@ -97,6 +97,22 @@
         "seconds_per_unit"
       ]
     },
+    "RawCratesRules": {
+      "description": "`rules.crates` (GAME_RULES § 12.3).",
+      "type": "object",
+      "properties": {
+        "resident_fallback_cells": {
+          "description": "Currency given for a resident without place.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resident_fallback_cells"
+      ]
+    },
     "RawDependency": {
       "description": "A pack required by another one.",
       "type": "object",
@@ -293,6 +309,14 @@
           ],
           "default": null
         },
+        "crates": {
+          "description": "Directory of the crate files (phase 5).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
         "enemies": {
           "description": "Directory of the enemy files (phase 4).",
           "type": [
@@ -391,6 +415,14 @@
         },
         "resources": {
           "description": "Resources file.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "robots": {
+          "description": "Directory of the robot files (phase 5).",
           "type": [
             "string",
             "null"
@@ -656,6 +688,29 @@
         "revive_cost_per_level"
       ]
     },
+    "RawRobotsRules": {
+      "description": "`rules.robots` (GAME_RULES § 12.2).",
+      "type": "object",
+      "properties": {
+        "max_count": {
+          "description": "Most robots the shelter keeps.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "robot_fallback_cells": {
+          "description": "Currency given for a robot above the limit.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "max_count",
+        "robot_fallback_cells"
+      ]
+    },
     "RawRules": {
       "description": "`rules` of `pack.json`: global parameters (`docs/GAME_RULES.md` § 5 and § 6).\n\nQuantities are in units, durations in seconds, chances in fractions of 1.",
       "type": "object",
@@ -676,6 +731,17 @@
           "type": "integer",
           "format": "uint32",
           "minimum": 0
+        },
+        "crates": {
+          "description": "Crates (§ 12.3). Needed with a crate.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawCratesRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "currency": {
           "description": "Resource used as currency.",
@@ -865,6 +931,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/RawRevive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "robots": {
+          "description": "Service robots (GAME_RULES § 12.2). Needed with a robot.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawRobotsRules"
             },
             {
               "type": "null"

@@ -17,6 +17,13 @@
     0,
     0
   ],
+  "door": {
+    "health": [
+      300,
+      600,
+      1000
+    ]
+  },
   "sprites": {
     "1": [
       "assets/rooms/entrance_l1.png"

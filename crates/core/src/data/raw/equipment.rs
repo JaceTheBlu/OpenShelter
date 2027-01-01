@@ -16,6 +16,8 @@ pub enum RawItemKind {
     Outfit,
     /// Junk, used as an ingredient.
     Junk,
+    /// Animal (phase 5).
+    Pet,
 }
 
 /// What a workshop makes, and the kind of a recipe.
@@ -55,6 +57,9 @@ pub struct RawItem {
     /// Outfit values; required for an outfit, refused otherwise.
     #[serde(default)]
     pub outfit: Option<RawOutfit>,
+    /// Pet values; required for a pet, refused otherwise.
+    #[serde(default)]
+    pub pet: Option<crate::data::raw::RawPet>,
 }
 
 /// `weapon` of an item.

@@ -10,12 +10,16 @@ use crate::ids::ContentId;
 use crate::units::{Bp, Milli, Ms};
 
 mod equipment;
+mod extras;
 mod outside;
 mod quests;
 
 pub use equipment::{
     CraftKind, CraftingDef, EquipmentRulesDef, Ingredient, ItemData, ItemDef, ItemKind, RecipeDef,
     ThemeDef,
+};
+pub use extras::{
+    CrateDef, CrateRulesDef, Guarantee, PetBonus, RobotDef, RobotExploreDef, RobotRulesDef,
 };
 pub use outside::{
     EncounterWeights, EnemyDef, EventDef, EventEffect, ExplorationDef, ExplorationEnemy, FindTable,
@@ -208,6 +212,10 @@ pub struct RulesDef {
     pub quests: Option<QuestRulesDef>,
     /// Accelerator (§ 11.9); `None`: nothing can be accelerated.
     pub accelerator: Option<AcceleratorDef>,
+    /// Service robots (§ 12.2); `None`: none.
+    pub robots: Option<RobotRulesDef>,
+    /// Crates (§ 12.3); `None`: none.
+    pub crates: Option<CrateRulesDef>,
 }
 
 /// `rules.progression` (GAME_RULES § 9.1).
@@ -418,6 +426,8 @@ pub struct RoomDef {
     pub max_count: Option<u32>,
     /// Office of the quests.
     pub quest_office: Option<QuestOfficeDef>,
+    /// Health of the door per level, for the entrance (GAME_RULES § 12.7).
+    pub door: Option<ByLevel<Milli>>,
 }
 
 /// Production of a room.

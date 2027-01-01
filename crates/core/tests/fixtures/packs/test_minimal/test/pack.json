@@ -25,7 +25,9 @@
     "exploration": "exploration.json",
     "journal": "journal.json",
     "locations": "locations/",
-    "quests": "quests/"
+    "quests": "quests/",
+    "robots": "robots/",
+    "crates": "crates/"
   },
   "rules": {
     "starting_cells": 1000,
@@ -147,6 +149,13 @@
     "accelerator": {
       "resource": "accelerator",
       "seconds_per_unit": 1800
+    },
+    "robots": {
+      "max_count": 2,
+      "robot_fallback_cells": 50
+    },
+    "crates": {
+      "resident_fallback_cells": 30
     }
   }
 }

@@ -689,7 +689,7 @@ Objectif : toutes les mécaniques restantes de la parité. Règles : `docs/GAME_
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
 | T5.00 | Spécifier les compléments [CONCEPTION] | phase 4 | done |
-| T5.01 | Format : animaux, robots, caisses, entrées de butin, porte | T5.00, T4.18 | todo |
+| T5.01 | Format : animaux, robots, caisses, entrées de butin, porte | T5.00, T4.18 | done |
 | T5.02 | Format : objectifs, modes, saisons, visiteur | T5.01 | todo |
 | T5.03 | Animaux | T5.01 | todo |
 | T5.04 | Robots : placement, collecte, incidents, réparation | T5.01 | todo |

@@ -35,6 +35,17 @@
         }
       ]
     },
+    "pet": {
+      "description": "Pet values; required for a pet, refused otherwise.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawPet"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "rarity": {
       "description": "Rarity of `rarities.json`.",
       "type": "string"
@@ -68,6 +79,10 @@
     "icon"
   ],
   "$defs": {
+    "Decimal": {
+      "description": "Decimal number: at most 3 decimal places for a quantity, 4 for a fraction.",
+      "type": "number"
+    },
     "RawItemKind": {
       "description": "Kind of an item.",
       "oneOf": [
@@ -85,6 +100,11 @@
           "description": "Junk, used as an ingredient.",
           "type": "string",
           "const": "junk"
+        },
+        {
+          "description": "Animal (phase 5).",
+          "type": "string",
+          "const": "pet"
         }
       ]
     },
@@ -113,6 +133,100 @@
       "additionalProperties": false,
       "required": [
         "aptitude_bonus"
+      ]
+    },
+    "RawPet": {
+      "description": "`pet` of an item of kind `pet`.",
+      "type": "object",
+      "properties": {
+        "bonus": {
+          "description": "What the pet improves.",
+          "$ref": "#/$defs/RawPetBonus"
+        },
+        "sprite": {
+          "description": "Sprite of the pet next to its resident, relative to the pack.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Lowest and highest value, fractions of 1.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Decimal"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bonus",
+        "value",
+        "sprite"
+      ]
+    },
+    "RawPetBonus": {
+      "description": "Bonus of a pet (GAME_RULES § 12.1).",
+      "oneOf": [
+        {
+          "description": "Experience gained.",
+          "type": "string",
+          "const": "xp_gain"
+        },
+        {
+          "description": "Health gained per level.",
+          "type": "string",
+          "const": "max_health"
+        },
+        {
+          "description": "Production cycles of its room.",
+          "type": "string",
+          "const": "production_speed"
+        },
+        {
+          "description": "Crafts of its workshop.",
+          "type": "string",
+          "const": "crafting_speed"
+        },
+        {
+          "description": "Training.",
+          "type": "string",
+          "const": "training_speed"
+        },
+        {
+          "description": "Damage dealt.",
+          "type": "string",
+          "const": "damage"
+        },
+        {
+          "description": "Damage received.",
+          "type": "string",
+          "const": "damage_resist"
+        },
+        {
+          "description": "Finds of the exploration.",
+          "type": "string",
+          "const": "explore_find"
+        },
+        {
+          "description": "Currency found per round.",
+          "type": "string",
+          "const": "explore_cells"
+        },
+        {
+          "description": "Way back of the exploration.",
+          "type": "string",
+          "const": "return_speed"
+        },
+        {
+          "description": "Radiation received.",
+          "type": "string",
+          "const": "radiation_resist"
+        },
+        {
+          "description": "Rarity of the children.",
+          "type": "string",
+          "const": "child_rarity"
+        }
       ]
     },
     "RawWeapon": {

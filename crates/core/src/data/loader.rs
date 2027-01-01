@@ -9,9 +9,9 @@ use std::path::Path;
 use serde::de::DeserializeOwned;
 
 use crate::data::raw::{
-    RawAptitudesFile, RawEnemy, RawExploration, RawIncident, RawItem, RawJournal, RawLocalization,
-    RawLocation, RawLootTable, RawNames, RawPack, RawQuest, RawRarities, RawRecipe,
-    RawResourcesFile, RawRoom, RawTheme,
+    RawAptitudesFile, RawCrate, RawEnemy, RawExploration, RawIncident, RawItem, RawJournal,
+    RawLocalization, RawLocation, RawLootTable, RawNames, RawPack, RawQuest, RawRarities,
+    RawRecipe, RawResourcesFile, RawRobot, RawRoom, RawTheme,
 };
 use crate::error::{DataError, DataErrorKind};
 
@@ -68,6 +68,10 @@ pub(crate) struct PackSource {
     pub locations: Vec<Sourced<RawLocation>>,
     /// Files of `quests/`, sorted by name.
     pub quests: Vec<Sourced<RawQuest>>,
+    /// Files of `robots/`, sorted by name.
+    pub robots: Vec<Sourced<RawRobot>>,
+    /// Files of `crates/`, sorted by name.
+    pub crates: Vec<Sourced<RawCrate>>,
     /// Files of `localization/`, sorted by language code (file name without extension).
     pub localization: Vec<(String, Sourced<RawLocalization>)>,
 }
@@ -134,6 +138,8 @@ fn read_pack(root: &Path, dir: &str, errors: &mut Vec<DataError>) -> Option<Pack
         journal: read_optional(root, file(files.journal), errors),
         locations: read_all(root, file(files.locations), errors),
         quests: read_all(root, file(files.quests), errors),
+        robots: read_all(root, file(files.robots), errors),
+        crates: read_all(root, file(files.crates), errors),
         localization: read_languages(root, file(files.localization), errors),
         manifest: Sourced {
             file: manifest_file,

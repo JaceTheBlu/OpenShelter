@@ -1,5 +1,6 @@
 //! Converts the room types of a pack (`docs/DATA_FORMAT.md` § 5).
 
+use crate::data::convert::extras;
 use crate::data::convert::{Ctx, category, equipment, quests, seconds, units};
 use crate::data::defs::{
     ByLevel, LEVEL_COUNT, ProductionDef, RoomDef, RoomRecruitmentDef, StorageBonusDef, TrainingDef,
@@ -61,6 +62,7 @@ fn convert(ctx: &mut Ctx<'_>, raw: &RawRoom) -> Option<RoomDef> {
     let rush_incidents = incidents(ctx, "rush_incidents", &raw.rush_incidents);
     let sprites = sprites(ctx, raw);
     let quest_office = raw.quest_office.as_ref().map(|o| quests::office(ctx, o));
+    let door = raw.door.as_ref().map(|d| extras::door(ctx, d));
     if raw.max_count == Some(0) {
         ctx.error("max_count", DataErrorKind::ZeroValue);
     }
@@ -90,6 +92,7 @@ fn convert(ctx: &mut Ctx<'_>, raw: &RawRoom) -> Option<RoomDef> {
         sprites: sprites?,
         max_count: raw.max_count,
         quest_office: quest_office.map_or(Some(None), |o| o.map(Some))?,
+        door: door.map_or(Some(None), |d| d.map(Some))?,
     })
 }
 

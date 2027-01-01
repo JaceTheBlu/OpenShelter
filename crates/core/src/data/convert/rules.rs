@@ -1,5 +1,6 @@
 //! Converts the `rules` of a manifest (GAME_RULES § 5 and § 6).
 
+use crate::data::convert::extras;
 use std::collections::BTreeMap;
 
 use crate::data::convert::{Ctx, equipment, hours, percent, quests, seconds, units};
@@ -99,6 +100,8 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         outside: outside.map_or(Some(None), |o| o.map(Some))?,
         quests: quest_rules.map_or(Some(None), |q| q.map(Some))?,
         accelerator: accelerator.map_or(Some(None), |a| a.map(Some))?,
+        robots: raw.robots.map(extras::robot_rules),
+        crates: raw.crates.map(extras::crate_rules),
     })
 }
 

@@ -60,6 +60,12 @@ pub enum RawLootType {
     Plan,
     /// The result of another table.
     Table,
+    /// A new resident of a rarity (phase 5).
+    Resident,
+    /// A service robot (phase 5).
+    Robot,
+    /// Crates (phase 5).
+    Crate,
 }
 
 /// An entry of a loot table: the fields of its `type`, and only those.
@@ -92,6 +98,15 @@ pub struct RawLootEntry {
     /// `table`: the table.
     #[serde(default)]
     pub table: Option<String>,
+    /// `robot`: the robot.
+    #[serde(default)]
+    pub robot: Option<String>,
+    /// `crate`: the crate.
+    #[serde(default, rename = "crate")]
+    pub supply: Option<String>,
+    /// `crate`: how many.
+    #[serde(default)]
+    pub count: Option<u32>,
 }
 
 /// `exploration.json` (`docs/GAME_RULES.md` § 11.3).

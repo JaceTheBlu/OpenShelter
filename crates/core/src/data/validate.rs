@@ -14,6 +14,7 @@ use crate::ids::ContentId;
 use crate::model::MODULE_COLUMNS;
 
 mod equipment;
+mod extras;
 mod life;
 mod localization;
 mod outside;
@@ -67,6 +68,7 @@ pub(crate) fn validate(
     equipment::check(contents, &known, errors);
     outside::check(contents, &known, errors);
     quests::check(contents, &known, errors);
+    extras::check(contents, errors);
     localization::check(contents, errors, warnings);
 }
 

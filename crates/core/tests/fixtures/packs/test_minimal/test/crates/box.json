@@ -1,0 +1,11 @@
+{
+  "id": "box",
+  "name_key": "crate.box.name",
+  "icon": "assets/crates/box.png",
+  "cards": 3,
+  "table": "box",
+  "guaranteed": {
+    "min_rank": 1,
+    "table": "box_rare"
+  }
+}

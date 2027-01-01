@@ -28,6 +28,8 @@ pub enum ItemKind {
     Outfit,
     /// Junk, used as an ingredient; never equipped.
     Junk,
+    /// Animal (§ 12.1).
+    Pet,
 }
 
 /// What an item does, by kind.
@@ -49,6 +51,17 @@ pub enum ItemData {
     },
     /// Junk.
     Junk,
+    /// An animal.
+    Pet {
+        /// What it improves.
+        bonus: crate::data::defs::PetBonus,
+        /// Lowest value.
+        min: crate::units::Bp,
+        /// Highest value.
+        max: crate::units::Bp,
+        /// Sprite, relative to its pack.
+        sprite: String,
+    },
 }
 
 /// An item (`items/<id>.json`).
@@ -78,6 +91,7 @@ impl ItemDef {
             ItemData::Weapon { .. } => ItemKind::Weapon,
             ItemData::Outfit { .. } => ItemKind::Outfit,
             ItemData::Junk => ItemKind::Junk,
+            ItemData::Pet { .. } => ItemKind::Pet,
         }
     }
 }

@@ -10,6 +10,7 @@ use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Deserializer};
 
 mod equipment;
+mod extras;
 mod life;
 mod outside;
 mod quests;
@@ -18,6 +19,10 @@ mod rules;
 pub use equipment::{
     RawCraftKind, RawCrafting, RawEquipmentRules, RawIngredient, RawItem, RawItemKind, RawOutfit,
     RawRecipe, RawTheme, RawWeapon,
+};
+pub use extras::{
+    RawCrate, RawCratesRules, RawDoor, RawGuarantee, RawPet, RawPetBonus, RawRobot,
+    RawRobotExplore, RawRobotsRules,
 };
 pub use life::{RawRarities, RawRarity, RawRecruitment, RawTraining};
 pub use outside::{
@@ -163,6 +168,12 @@ pub struct RawPackFiles {
     /// Directory of the quest files (phase 4).
     #[serde(default)]
     pub quests: Option<String>,
+    /// Directory of the robot files (phase 5).
+    #[serde(default)]
+    pub robots: Option<String>,
+    /// Directory of the crate files (phase 5).
+    #[serde(default)]
+    pub crates: Option<String>,
 }
 
 /// `resources.json` (`docs/DATA_FORMAT.md` § 3).
@@ -314,6 +325,9 @@ pub struct RawRoom {
     /// Office of the quests (phase 4).
     #[serde(default)]
     pub quest_office: Option<RawQuestOffice>,
+    /// Health of the door per level, on the entrance only (phase 5).
+    #[serde(default)]
+    pub door: Option<RawDoor>,
 }
 
 /// Default value of the "per level" arrays: `[0, 0, 0]`.
@@ -480,6 +494,8 @@ pub fn schemas() -> Result<Vec<SchemaFile>, serde_json::Error> {
         ("journal.schema.json", schemars::schema_for!(RawJournal)),
         ("location.schema.json", schemars::schema_for!(RawLocation)),
         ("quest.schema.json", schemars::schema_for!(RawQuest)),
+        ("robot.schema.json", schemars::schema_for!(RawRobot)),
+        ("crate.schema.json", schemars::schema_for!(RawCrate)),
         (
             "localization.schema.json",
             schemars::schema_for!(RawLocalization),
@@ -578,6 +594,8 @@ mod tests {
                 "journal.schema.json",
                 "location.schema.json",
                 "quest.schema.json",
+                "robot.schema.json",
+                "crate.schema.json",
                 "localization.schema.json",
             ]
         );

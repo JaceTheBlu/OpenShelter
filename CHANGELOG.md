@@ -6,6 +6,10 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Phase 5
+- Format : animaux (`kind: pet`), robots (`files.robots`), caisses (`files.crates`), entrées de butin `resident`, `robot`, `crate`, récompenses `rewards.crates`, `door` du sas, `rules.robots` et `rules.crates` (T5.01).
+- Format : animaux (`kind: pet`), robots (`files.robots`), caisses (`files.crates`), entrées de butin `resident`, `robot`, `crate`, récompenses `rewards.crates`, `door` du sas, `rules.robots` et `rules.crates` (T5.01).
+
 ### Données
 - Pack `base` : exploration plus douce (poids combat 12, calme 58 ; chien 1, pilleur 1 à 2, fouisseur 1 à 3) : un explorateur de départ sans trousse tient 111 min en médiane (Q-140).
 

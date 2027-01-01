@@ -60,7 +60,7 @@ pub fn equip_preview(
     match kind {
         ItemKind::Weapon => preview.weapon = Some(item),
         ItemKind::Outfit => preview.outfit = Some(item),
-        ItemKind::Junk => return None,
+        ItemKind::Junk | ItemKind::Pet => return None,
     }
     refresh_gear(&state.items, registry, &mut preview);
     Some(

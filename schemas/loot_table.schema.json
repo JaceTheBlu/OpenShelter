@@ -46,6 +46,11 @@
           "description": "Junk, used as an ingredient.",
           "type": "string",
           "const": "junk"
+        },
+        {
+          "description": "Animal (phase 5).",
+          "type": "string",
+          "const": "pet"
         }
       ]
     },
@@ -67,6 +72,24 @@
           },
           "maxItems": 2,
           "minItems": 2
+        },
+        "count": {
+          "description": "`crate`: how many.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "default": null,
+          "minimum": 0
+        },
+        "crate": {
+          "description": "`crate`: the crate.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
         },
         "item": {
           "description": "`item`: the item type.",
@@ -105,6 +128,14 @@
         },
         "resource": {
           "description": "`resource`: the resource.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "robot": {
+          "description": "`robot`: the robot.",
           "type": [
             "string",
             "null"
@@ -168,6 +199,21 @@
           "description": "The result of another table.",
           "type": "string",
           "const": "table"
+        },
+        {
+          "description": "A new resident of a rarity (phase 5).",
+          "type": "string",
+          "const": "resident"
+        },
+        {
+          "description": "A service robot (phase 5).",
+          "type": "string",
+          "const": "robot"
+        },
+        {
+          "description": "Crates (phase 5).",
+          "type": "string",
+          "const": "crate"
         }
       ]
     }

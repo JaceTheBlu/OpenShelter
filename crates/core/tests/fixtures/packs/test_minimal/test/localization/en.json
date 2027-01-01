@@ -104,5 +104,10 @@
   "quest.errand.dialogue.knock": "Knock",
   "quest.errand.dialogue.force": "Force it",
   "quest.errand.dialogue.shelf": "A shelf.",
-  "quest.errand.dialogue.take": "Take it all"
+  "quest.errand.dialogue.take": "Take it all",
+  "item.hound.name": "Hound",
+  "item.hound.description": "A loyal dog.",
+  "robot.bot.name": "Bot",
+  "crate.box.name": "Box",
+  "crate.kennel.name": "Kennel"
 }

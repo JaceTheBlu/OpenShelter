@@ -338,6 +338,16 @@
       "description": "Rewards of a quest.",
       "type": "object",
       "properties": {
+        "crates": {
+          "description": "Crates given (phase 5): crate to number.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "default": {}
+        },
         "items": {
           "description": "Item types.",
           "type": "array",

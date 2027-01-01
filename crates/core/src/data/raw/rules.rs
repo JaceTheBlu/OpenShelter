@@ -5,7 +5,10 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use crate::data::raw::{RawAccelerator, RawDecimal, RawEquipmentRules, RawOutside, RawQuests};
+use crate::data::raw::{
+    RawAccelerator, RawCratesRules, RawDecimal, RawEquipmentRules, RawOutside, RawQuests,
+    RawRobotsRules,
+};
 
 /// `rules` of `pack.json`: global parameters (`docs/GAME_RULES.md` § 5 and § 6).
 ///
@@ -111,6 +114,12 @@ pub struct RawRules {
     /// Accelerator (§ 11.9). Absent: nothing can be accelerated.
     #[serde(default)]
     pub accelerator: Option<RawAccelerator>,
+    /// Service robots (GAME_RULES § 12.2). Needed with a robot.
+    #[serde(default)]
+    pub robots: Option<RawRobotsRules>,
+    /// Crates (§ 12.3). Needed with a crate.
+    #[serde(default)]
+    pub crates: Option<RawCratesRules>,
 }
 
 /// `rules.progression`: experience, levels and health per level (GAME_RULES § 9.1).

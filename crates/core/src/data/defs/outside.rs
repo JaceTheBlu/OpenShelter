@@ -89,6 +89,23 @@ pub enum LootKind {
         /// Table.
         table: ContentId,
     },
+    /// A new resident (§ 12.3).
+    Resident {
+        /// Its rarity.
+        rarity: ContentId,
+    },
+    /// A service robot.
+    Robot {
+        /// Robot type.
+        robot: ContentId,
+    },
+    /// Crates.
+    Crate {
+        /// Crate type.
+        supply: ContentId,
+        /// How many.
+        count: u32,
+    },
 }
 
 /// The exploration (`exploration.json`, § 11.3).

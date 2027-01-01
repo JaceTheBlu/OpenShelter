@@ -1,0 +1,36 @@
+{
+  "id": "box",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 10,
+      "type": "resource",
+      "resource": "cells",
+      "amount": [
+        10,
+        20
+      ]
+    },
+    {
+      "weight": 5,
+      "type": "item",
+      "item": "wire"
+    },
+    {
+      "weight": 2,
+      "type": "resident",
+      "rarity": "rare"
+    },
+    {
+      "weight": 1,
+      "type": "robot",
+      "robot": "bot"
+    },
+    {
+      "weight": 1,
+      "type": "crate",
+      "crate": "kennel",
+      "count": 1
+    }
+  ]
+}

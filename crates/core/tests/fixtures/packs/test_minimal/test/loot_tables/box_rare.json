@@ -1,0 +1,11 @@
+{
+  "id": "box_rare",
+  "rolls": 1,
+  "entries": [
+    {
+      "weight": 1,
+      "type": "item",
+      "item": "blade"
+    }
+  ]
+}
