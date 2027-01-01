@@ -14,6 +14,8 @@ use crate::units::{Milli, Ms};
 
 /// One hour of game time: the period of the hourly rates of GAME_RULES § 2.3 and § 3.5.
 pub(crate) const HOUR: Ms = Ms::from_seconds(3_600);
+/// [`HOUR`] for [`share_of_hour`].
+const HOUR_MILLIS: i64 = 3_600_000;
 
 mod combat;
 mod consumption;
@@ -128,10 +130,21 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
 /// `rate × now / 1 h − rate × (now − period) / 1 h`, each rounded down. Applied period after
 /// period, the shares add up to the exact hourly rate (the rounding never accumulates).
 pub(crate) fn share_of_hour(rate_per_hour: Milli, now: Ms, period: Ms) -> Milli {
+    let start = now.checked_sub(period).unwrap_or(Ms::ZERO);
+    // 64 bits are enough for any real game and much cheaper than the 128-bit division
+    // below, which only the products too large for them need (same result).
+    let short = |time: Ms| {
+        let time = i64::try_from(time.as_millis()).ok()?;
+        let product = rate_per_hour.as_millis().checked_mul(time)?;
+        Some(product.div_euclid(HOUR_MILLIS))
+    };
+    if let (Some(end), Some(start)) = (short(now), short(start)) {
+        return Milli::from_millis(end - start);
+    }
     let rate = i128::from(rate_per_hour.as_millis());
     let hour = i128::from(HOUR.as_millis());
     let end = i128::from(now.as_millis());
-    let start = i128::from(now.checked_sub(period).unwrap_or(Ms::ZERO).as_millis());
+    let start = i128::from(start.as_millis());
     let share = (rate * end).div_euclid(hour) - (rate * start).div_euclid(hour);
     Milli::from_millis(i64::try_from(share).unwrap_or(i64::MAX))
 }
@@ -175,6 +188,14 @@ mod tests {
         assert_eq!(periods_crossed(period, TICK, period), 1);
         assert_eq!(periods_crossed(period + TICK, TICK, period), 0);
         assert_eq!(periods_crossed(HOUR, HOUR, Ms::ZERO), 0);
+    }
+
+    #[test]
+    fn shares_too_large_for_64_bits_are_the_same() {
+        // 10^12 × 3.6 × 10^7 overflows 64 bits: 10^12 per hour over the 10th hour.
+        let rate = Milli::from_millis(1_000_000_000_000);
+        let share = share_of_hour(rate, HOUR * 10_000_000, HOUR);
+        assert_eq!(share, rate);
     }
 
     #[test]

@@ -802,6 +802,21 @@ Objectif : toutes les mécaniques restantes de la parité. Règles : `docs/GAME_
 
 ---
 
+## Préparation de la sortie
+
+Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvelle règle de jeu.
+
+| ID | Tâche | Dépend de | Statut |
+|---|---|---|---|
+| R.01 | Marge du rattrapage hors ligne : `offline_24h` à 80 % du budget PC au plus, mêmes résultats | T5.20 | done (15,6 ms, 78 %) |
+| R.02 | Requêtes par image : objectifs et robots recalculés sur changement ; « Qui prend ? » et première ouverture de l'inventaire sous 16 ms | T5.17, T5.18 | todo |
+| R.03 | Format des nombres selon la langue (virgule décimale en français) | T5.18 | todo |
+| R.04 | Cibles tactiles de 48 px au moins à l'échelle de référence | T1.56, T5.18 | todo |
+| R.05 | Tutoriel d'accueil, sautable, avançant sur les événements de la simulation | R.03, R.04 | todo |
+| R.06 | Stabilité des sauvegardes : écriture atomique, copie de secours, fichier corrompu | T5.15 | todo |
+
+---
+
 ## Étape 2 — Modding (esquisse, à planifier après la 1.0)
 - Stabiliser et documenter l'API des packs (version 2 du format).
 - Plusieurs packs de `rules` combinables, surcharges de contenu.

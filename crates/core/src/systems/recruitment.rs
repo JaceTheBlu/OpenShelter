@@ -61,6 +61,12 @@ fn wanderers(ctx: &mut TickContext<'_>) {
 /// there is room, then starts a new cycle; the others wait.
 fn recruit(ctx: &mut TickContext<'_>) {
     let registry = ctx.registry;
+    // Offline the radios are known: without one, the other rooms are not looked at.
+    if let Some(steady) = ctx.steady.as_deref()
+        && !steady.rooms.iter().any(|room| room.facts.radio)
+    {
+        return;
+    }
     let ready: Vec<RoomId> = ctx
         .state
         .rooms()

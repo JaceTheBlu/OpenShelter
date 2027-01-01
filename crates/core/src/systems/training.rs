@@ -6,7 +6,7 @@
 use crate::data::Registry;
 use crate::data::defs::PetBonus;
 use crate::events::SimEvent;
-use crate::ids::{ContentId, ResidentId, RoomId};
+use crate::ids::{ContentId, RoomId};
 use crate::model::{Resident, Room};
 use crate::state::GameState;
 use crate::systems::pets;
@@ -68,30 +68,22 @@ pub(crate) fn lesson_duration(time_per_point: Ms, value: u32, resident: &Residen
 
 /// Advances the training of every resident of the active training rooms by one step.
 pub(crate) fn tick(ctx: &mut TickContext<'_>) {
+    if ctx.steady.is_some() {
+        tick_kept(ctx);
+        return;
+    }
     let registry = ctx.registry;
-    // One search per room for the many rooms that train nothing, none offline, where
-    // what the content says of the rooms is kept (docs/PERFORMANCE.md § 9,
-    // `bench_offline`).
     let trains = |room: &Room| {
         registry
             .room(room.def())
             .is_some_and(|def| def.training.is_some())
     };
-    let rooms: Vec<RoomId> = match ctx.steady.as_deref() {
-        Some(steady) => ctx
-            .state
-            .rooms()
-            .zip(&steady.rooms)
-            .filter(|(room, kept)| kept.facts.training && !room.residents().is_empty())
-            .map(|(room, _)| room.id())
-            .collect(),
-        None => ctx
-            .state
-            .rooms()
-            .filter(|room| !room.residents().is_empty() && trains(room))
-            .map(Room::id)
-            .collect(),
-    };
+    let rooms: Vec<RoomId> = ctx
+        .state
+        .rooms()
+        .filter(|room| !room.residents().is_empty() && trains(room))
+        .map(Room::id)
+        .collect();
     for room in rooms {
         let Some(lesson) = lesson(ctx.state, registry, room).filter(|lesson| lesson.active) else {
             continue;
@@ -99,16 +91,41 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
         let Some(instance) = ctx.state.rooms.get(&room) else {
             continue;
         };
-        // Copied only to release the borrow of the room.
-        let residents: Vec<ResidentId> = instance.residents().iter().copied().collect();
-        for id in residents {
-            let Some(resident) = ctx.state.residents.get_mut(&id) else {
-                continue;
-            };
-            if !resident.is_adult() {
-                continue;
+        for id in instance.residents() {
+            let resident = ctx.state.residents.get_mut(id);
+            if let Some(resident) = resident.filter(|resident| resident.is_adult()) {
+                train(ctx.events, registry, resident, &lesson, ctx.step);
             }
-            train(ctx.events, registry, resident, &lesson, ctx.step);
+        }
+    }
+}
+
+/// [`tick`] offline, where what the content says of the rooms and the incidents that block
+/// them are kept (docs/PERFORMANCE.md § 9, `bench_offline`).
+fn tick_kept(ctx: &mut TickContext<'_>) {
+    let Some(steady) = ctx.steady.as_deref() else {
+        return;
+    };
+    let state = &mut *ctx.state;
+    for (room, kept) in state.rooms.values().zip(&steady.rooms) {
+        let (Some(time_per_point), Some(aptitude)) =
+            (kept.facts.training, kept.facts.aptitude.as_ref())
+        else {
+            continue;
+        };
+        if !room.is_powered() || kept.blocked {
+            continue;
+        }
+        let lesson = Lesson {
+            aptitude,
+            time_per_point,
+            active: true,
+        };
+        for id in room.residents() {
+            let resident = state.residents.get_mut(id);
+            if let Some(resident) = resident.filter(|resident| resident.is_adult()) {
+                train(ctx.events, ctx.registry, resident, &lesson, ctx.step);
+            }
         }
     }
 }
@@ -128,8 +145,15 @@ fn train(
         resident.training_elapsed = Ms::ZERO;
         return;
     }
-    let duration = lesson_duration(lesson.time_per_point, value, resident);
     let elapsed = resident.training_elapsed + step;
+    // A point never takes less than at a morale of 100, whose duration needs no division:
+    // the exact duration is only computed from there (docs/PERFORMANCE.md § 9).
+    let pet = pets::value(resident, PetBonus::TrainingSpeed);
+    if elapsed < pets::shortened(lesson.time_per_point * u64::from(value), pet) {
+        resident.training_elapsed = elapsed;
+        return;
+    }
+    let duration = lesson_duration(lesson.time_per_point, value, resident);
     let Some(rest) = elapsed.checked_sub(duration) else {
         resident.training_elapsed = elapsed;
         return;
@@ -150,6 +174,7 @@ mod tests {
     use super::*;
     use crate::Command;
     use crate::constants::TICK;
+    use crate::ids::ResidentId;
     use crate::queries::training_status;
     use crate::rng::SimRng;
     use crate::simulation::Simulation;

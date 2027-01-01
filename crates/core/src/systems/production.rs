@@ -38,7 +38,11 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     let mut steady = ctx.steady.take();
     if let Some(steady) = steady.as_deref_mut() {
         for kept in &mut steady.rooms {
-            advance(ctx, kept.id, &kept.facts, Some(&mut kept.crew), fortune);
+            let known = Known {
+                crew: &mut kept.crew,
+                blocked: kept.blocked,
+            };
+            advance(ctx, kept.id, &kept.facts, Some(known), fortune);
         }
     } else {
         let rooms: Vec<RoomId> = ctx.state.rooms.keys().copied().collect();
@@ -53,13 +57,21 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     ctx.steady = steady;
 }
 
-/// Advances the cycle of `room`, described by `facts`, by one step. `kept`: where its crew
-/// is kept offline.
+/// What the offline progression knows of a room beyond what its content says.
+struct Known<'a> {
+    /// Where its crew is kept.
+    crew: &'a mut Option<CrewSums>,
+    /// True if an incident pauses it.
+    blocked: bool,
+}
+
+/// Advances the cycle of `room`, described by `facts`, by one step. `kept`: what is known
+/// of it offline.
 fn advance(
     ctx: &mut TickContext<'_>,
     room: RoomId,
     facts: &RoomFacts,
-    kept: Option<&mut Option<CrewSums>>,
+    kept: Option<Known<'_>>,
     fortune: Option<&ContentId>,
 ) {
     let Some((cycle, crew)) = running_cycle(ctx.state, ctx.registry, room, facts, kept, fortune)
@@ -147,12 +159,16 @@ fn running_cycle(
     registry: &Registry,
     room: RoomId,
     facts: &RoomFacts,
-    kept: Option<&mut Option<CrewSums>>,
+    kept: Option<Known<'_>>,
     fortune: Option<&ContentId>,
 ) -> Option<(Ms, Crew)> {
     let cycle = facts.cycle?;
     let instance = state.room(room)?;
-    if pause(state, registry, instance).is_some() {
+    let paused = match &kept {
+        Some(known) => instance.residents().is_empty() || !instance.is_powered() || known.blocked,
+        None => pause(state, registry, instance).is_some(),
+    };
+    if paused {
         return None;
     }
     let read = || {
@@ -160,7 +176,7 @@ fn running_cycle(
         let bounds = registry.aptitude_bounds();
         Crew::of(state, residents, facts.aptitude.as_ref(), fortune, bounds)
     };
-    let crew = match kept {
+    let crew = match kept.map(|known| known.crew) {
         Some(&mut Some(sums)) => Crew::from(sums),
         Some(kept) => {
             let crew = read();
@@ -394,6 +410,9 @@ fn weighted_duration(base: Ms, aptitude_sum: u64, aptitude_weight: u32, morale: 
 pub(crate) fn rescale(elapsed: Ms, old: Ms, new: Ms) -> Ms {
     if old == new {
         return elapsed;
+    }
+    if let Some(scaled) = elapsed.as_millis().checked_mul(new.as_millis()) {
+        return Ms::from_millis(scaled.checked_div(old.as_millis()).unwrap_or(0));
     }
     let scaled = u128::from(elapsed.as_millis()) * u128::from(new.as_millis());
     let scaled = scaled.checked_div(u128::from(old.as_millis())).unwrap_or(0);

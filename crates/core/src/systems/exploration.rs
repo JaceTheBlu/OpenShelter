@@ -7,13 +7,14 @@ use crate::commands::use_antirad::removed_by;
 use crate::commands::use_medkit::healed_by;
 use crate::data::defs::PetBonus;
 use crate::data::defs::{
-    EnemyDef, EventDef, EventEffect, ExplorationDef, HealingDef, JournalKind, OutsideRulesDef,
+    EnemyDef, EventEffect, ExplorationDef, HealingDef, JournalKind, OutsideRulesDef,
 };
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId};
 use crate::model::{Away, EntryKind, ExpeditionPhase, ItemSource, Loot, Resident};
 use crate::systems::modes;
 use crate::systems::pets;
+use crate::systems::steady::Senses;
 use crate::systems::{HOUR, TickContext, health, journal, loot, progression};
 use crate::units::{Bp, Milli, Ms};
 
@@ -106,8 +107,8 @@ struct Explorer {
     medkits: u32,
     antirads: u32,
     /// Effective values of the aptitudes every round reads; nothing changes them outside,
-    /// so they are read once per round rather than at each use (a day away is played round
-    /// by round, docs/PERFORMANCE.md § 9).
+    /// so they are not read at each use (a day away is played round by round,
+    /// docs/PERFORMANCE.md § 9).
     stamina: u32,
     acuity: u32,
     luck: u32,
@@ -150,14 +151,24 @@ fn play_due_round(
         return false;
     };
     let value = |aptitude| person.effective_aptitude(aptitude, bounds);
+    let read = || Senses {
+        stamina: value(&def.rad_aptitude),
+        acuity: value(&def.find_aptitude),
+        luck: value(&def.cells_aptitude),
+    };
+    // Offline the values are kept from one round to the next.
+    let senses = match ctx.steady.as_deref_mut() {
+        Some(steady) => *steady.explorers.entry(resident).or_insert_with(read),
+        None => read(),
+    };
     let mut explorer = Explorer {
         resident,
         hours: u32::try_from(out.as_millis() / HOUR.as_millis()).unwrap_or(u32::MAX),
         medkits: rounds_medkits,
         antirads: rounds_antirads,
-        stamina: value(&def.rad_aptitude),
-        acuity: value(&def.find_aptitude),
-        luck: value(&def.cells_aptitude),
+        stamina: senses.stamina,
+        acuity: senses.acuity,
+        luck: senses.luck,
         won: false,
         pet: person.gear.pet,
     };
@@ -311,14 +322,9 @@ fn find(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explorer
 }
 
 fn event(ctx: &mut TickContext<'_>, def: &ExplorationDef, explorer: &mut Explorer) {
-    let reached: Vec<&EventDef> = def
-        .events
-        .iter()
-        .filter(|e| e.min_hours <= explorer.hours)
-        .collect();
-    let weights: Vec<u32> = reached.iter().map(|e| e.weight).collect();
-    let chosen = ctx.rng.pick_weighted(&weights);
-    let Some(event) = chosen.and_then(|index| reached.get(index)) else {
+    let hours = explorer.hours;
+    let reached = def.events.iter().filter(|e| e.min_hours <= hours);
+    let Some(event) = ctx.rng.pick_weighted_by(reached, |e| e.weight) else {
         return;
     };
     for effect in &event.effects {
@@ -538,18 +544,11 @@ fn combat(
     rules: &OutsideRulesDef,
     explorer: &mut Explorer,
 ) {
-    let reached: Vec<_> = def
-        .enemies
-        .iter()
-        .filter(|e| e.min_hours <= explorer.hours)
-        .collect();
-    let weights: Vec<u32> = reached.iter().map(|e| e.weight).collect();
-    let chosen = ctx.rng.pick_weighted(&weights);
+    let hours = explorer.hours;
+    let reached = def.enemies.iter().filter(|e| e.min_hours <= hours);
+    let chosen = ctx.rng.pick_weighted_by(reached, |e| e.weight);
     let registry = ctx.registry;
-    let Some(enemy) = chosen
-        .and_then(|index| reached.get(index))
-        .and_then(|e| registry.enemy(&e.enemy))
-    else {
+    let Some(enemy) = chosen.and_then(|e| registry.enemy(&e.enemy)) else {
         return;
     };
     let Some(fight) = fight_of(ctx, def, rules, enemy, explorer) else {

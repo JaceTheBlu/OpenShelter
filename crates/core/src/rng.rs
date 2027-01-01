@@ -80,15 +80,27 @@ impl SimRng {
     /// Returns `None` if `weights` is empty or if every weight is zero. A zero weight is
     /// never chosen.
     pub fn pick_weighted(&mut self, weights: &[u32]) -> Option<usize> {
-        let total: u64 = weights.iter().map(|&weight| u64::from(weight)).sum();
+        let items = weights.iter().copied().enumerate();
+        self.pick_weighted_by(items, |&(_, weight)| weight)
+            .map(|(index, _)| index)
+    }
+
+    /// [`SimRng::pick_weighted`] over `items`, each of the weight `weight` gives, without
+    /// collecting them: the item chosen, with the same draw.
+    pub(crate) fn pick_weighted_by<I: Iterator + Clone>(
+        &mut self,
+        items: I,
+        weight: impl Fn(&I::Item) -> u32,
+    ) -> Option<I::Item> {
+        let total: u64 = items.clone().map(|item| u64::from(weight(&item))).sum();
         if total == 0 {
             return None;
         }
         let mut draw = self.below(total);
-        for (index, &weight) in weights.iter().enumerate() {
-            let weight = u64::from(weight);
+        for item in items {
+            let weight = u64::from(weight(&item));
             if draw < weight {
-                return Some(index);
+                return Some(item);
             }
             draw -= weight;
         }
@@ -98,12 +110,16 @@ impl SimRng {
     /// Uniform integer in `[0, span)` by rejection sampling. `span` must not be zero.
     fn below(&mut self, span: u64) -> u64 {
         // Values above `zone` are rejected so that every result has the same number of
-        // antecedents: 2^64 - (2^64 mod span) accepted values.
-        let rejected = (u64::MAX % span).wrapping_add(1) % span;
-        let zone = u64::MAX - rejected;
+        // antecedents: 2^64 - (2^64 mod span) accepted values. Fewer than `span` values
+        // are rejected: a value at least that far from the top is accepted without
+        // computing the zone, which spares two divisions (docs/PERFORMANCE.md § 9).
+        let zone = || {
+            let rejected = (u64::MAX % span).wrapping_add(1) % span;
+            u64::MAX - rejected
+        };
         loop {
             let value = self.inner.next_u64();
-            if value <= zone {
+            if value <= u64::MAX - span || value <= zone() {
                 return value % span;
             }
         }

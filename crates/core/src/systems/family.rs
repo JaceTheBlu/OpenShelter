@@ -48,6 +48,7 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
         if let Some(steady) = ctx.steady.as_deref_mut() {
             // A birth or a growth changes what was just found: read again next step.
             steady.family_due = (!growing).then_some(due.next);
+            steady.forget_lonely();
         }
     }
     drop_broken_courtships(ctx.state, ctx.registry);
@@ -60,8 +61,10 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
             .zip(&steady.rooms)
             .filter(|(room, kept)| {
                 kept.facts.housing
+                    && !kept.lonely
+                    && !kept.blocked
+                    && room.is_powered()
                     && !room.residents().is_empty()
-                    && is_active_housing(ctx.state, ctx.registry, room)
             })
             .map(|(room, _)| room.id())
             .collect(),
@@ -75,7 +78,13 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
             .collect(),
     };
     for room in rooms {
-        court(ctx, family, room);
+        if !court(ctx, family, room)
+            && let Some(steady) = ctx.steady.as_deref_mut()
+            && let Some(index) = steady.index(room)
+            && let Some(kept) = steady.rooms.get_mut(index)
+        {
+            kept.lonely = true;
+        }
     }
 }
 
@@ -288,8 +297,9 @@ fn speed(registry: &Registry, family: &FamilyDef, couple: [&Resident; 2]) -> u64
         + charm * u64::from(family.courtship_per_aptitude.as_bp())
 }
 
-/// One step of the courtship of `room`, chosen first if the room has none.
-fn court(ctx: &mut TickContext<'_>, family: &FamilyDef, room: RoomId) {
+/// One step of the courtship of `room`, chosen first if the room has none; false if there
+/// is nobody to choose.
+fn court(ctx: &mut TickContext<'_>, family: &FamilyDef, room: RoomId) -> bool {
     let state = &mut *ctx.state;
     let new = |(female, male)| Courtship {
         female,
@@ -298,13 +308,13 @@ fn court(ctx: &mut TickContext<'_>, family: &FamilyDef, room: RoomId) {
     };
     let current = state.courtships.get(&room).copied();
     let Some(mut courtship) = current.or_else(|| choose(state, room).map(new)) else {
-        return;
+        return false;
     };
     let (Some(female), Some(male)) = (
         state.residents.get(&courtship.female),
         state.residents.get(&courtship.male),
     ) else {
-        return;
+        return true;
     };
     let rate = speed(ctx.registry, family, [female, male]);
     courtship.progress = courtship
@@ -312,10 +322,11 @@ fn court(ctx: &mut TickContext<'_>, family: &FamilyDef, room: RoomId) {
         .saturating_add(rate.saturating_mul(ctx.step.as_millis()));
     if courtship.progress < COURTSHIP_GOAL {
         state.courtships.insert(room, courtship);
-        return;
+        return true;
     }
     state.courtships.remove(&room);
     form_couple(ctx, family, room, courtship);
+    true
 }
 
 /// Bonds the two residents of a finished courtship, and starts a pregnancy if the shelter

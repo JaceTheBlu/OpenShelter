@@ -98,6 +98,10 @@ impl Milli {
     /// Multiplies by a factor, rounded down (GAME_RULES § 0), saturating.
     #[must_use]
     pub fn scale_bp(self, factor: Bp) -> Self {
+        // 64 bits first: a 128-bit division costs far more, and most products are small.
+        if let Some(product) = self.0.checked_mul(i64::from(factor.0)) {
+            return Self(product.div_euclid(i64::from(BP_PER_ONE)));
+        }
         let product = i128::from(self.0) * i128::from(factor.0);
         Self(saturate_i64(product.div_euclid(i128::from(BP_PER_ONE))))
     }
@@ -201,6 +205,9 @@ impl Ms {
     /// Multiplies by a factor, rounded down (default of GAME_RULES § 0), saturating.
     #[must_use]
     pub fn scale_bp(self, factor: Bp) -> Self {
+        if let Some(product) = self.0.checked_mul(u64::from(factor.0)) {
+            return Self(product / u64::from(BP_PER_ONE));
+        }
         let product = u128::from(self.0) * u128::from(factor.0);
         Self(saturate_u64(product / u128::from(BP_PER_ONE)))
     }
@@ -211,6 +218,9 @@ impl Ms {
     /// applied by the caller, after rounding.
     #[must_use]
     pub fn scale_bp_ceil(self, factor: Bp) -> Self {
+        if let Some(product) = self.0.checked_mul(u64::from(factor.0)) {
+            return Self(product.div_ceil(u64::from(BP_PER_ONE)));
+        }
         let product = u128::from(self.0) * u128::from(factor.0);
         Self(saturate_u64(product.div_ceil(u128::from(BP_PER_ONE))))
     }

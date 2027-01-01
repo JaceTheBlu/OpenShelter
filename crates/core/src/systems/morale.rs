@@ -92,17 +92,16 @@ fn step(state: &mut GameState, registry: &Registry, offline: bool, steady: &mut 
     // The target of a resident reads nothing of the others: computed and applied in one
     // pass (docs/PERFORMANCE.md § 9, `bench_offline`).
     for (position, resident) in state.residents.values_mut().enumerate() {
-        let member = if let Some(&member) = steady.members.get(position) {
-            member
-        } else {
-            let room = resident.room().and_then(|id| steady.index(id));
-            let aptitude = room
-                .and_then(|index| steady.rooms.get(index))
-                .and_then(|room| room.facts.aptitude.as_ref());
-            let best = aptitude.is_some_and(|aptitude| aptitudes.is_best(resident, aptitude));
-            let member = Member { room, best };
-            steady.members.push(member);
-            member
+        let member = match steady.members.get(position) {
+            Some(&member) if !member.stale => member,
+            _ => {
+                let member = read_member(resident, steady, &aptitudes);
+                match steady.members.get_mut(position) {
+                    Some(kept) => *kept = member,
+                    None => steady.members.push(member),
+                }
+                member
+            }
         };
         // Outside, the morale is frozen (§ 11.0).
         if resident.away.is_some() {
@@ -139,6 +138,21 @@ fn step(state: &mut GameState, registry: &Registry, offline: bool, steady: &mut 
         radio,
         until,
     });
+}
+
+/// What the morale keeps of `resident`: its room, and whether the main aptitude of that
+/// room is its best one.
+fn read_member(resident: &Resident, steady: &Steady, aptitudes: &Aptitudes<'_>) -> Member {
+    let room = resident.room().and_then(|id| steady.index(id));
+    let aptitude = room
+        .and_then(|index| steady.rooms.get(index))
+        .and_then(|room| room.facts.aptitude.as_ref());
+    Member {
+        id: resident.id(),
+        stale: false,
+        room,
+        best: aptitude.is_some_and(|aptitude| aptitudes.is_best(resident, aptitude)),
+    }
 }
 
 /// Main aptitude of the room type `def`, if it has one.

@@ -12,14 +12,16 @@
 //! morale when every resident is at its target, the health when nobody can gain or lose
 //! any, the family until the next bond, birth or child is due.
 
+use std::collections::BTreeMap;
+
 use crate::data::Registry;
 use crate::data::defs::PetBonus;
 use crate::data::defs::{AptitudeBounds, RoomCategory};
 use crate::events::SimEvent;
-use crate::ids::{ContentId, RoomId};
+use crate::ids::{ContentId, ResidentId, RoomId};
 use crate::model::{Resident, Room};
 use crate::state::GameState;
-use crate::systems::pets;
+use crate::systems::{pets, production};
 use crate::units::{Milli, Ms};
 
 /// What the content says of a room at its level and size. The step reads it in the
@@ -35,8 +37,9 @@ pub(crate) struct RoomFacts {
     pub radio: bool,
     /// True for a housing room.
     pub housing: bool,
-    /// True for a training room.
-    pub training: bool,
+    /// Time per point of aptitude at the level of a training room; `None` for a room that
+    /// trains nothing.
+    pub training: Option<Ms>,
     /// Power needed per hour when enabled.
     pub power_need: Milli,
 }
@@ -70,7 +73,7 @@ impl RoomFacts {
                 output: None,
                 radio: false,
                 housing: false,
-                training: false,
+                training: None,
                 power_need: Milli::ZERO,
             };
         };
@@ -105,7 +108,10 @@ impl RoomFacts {
             output,
             radio: def.recruitment.is_some(),
             housing: def.category == RoomCategory::Housing,
-            training: def.training.is_some(),
+            training: def
+                .training
+                .as_ref()
+                .and_then(|training| training.time_per_point.get(level).copied()),
             power_need: per_module.unwrap_or_default() * modules,
         }
     }
@@ -126,6 +132,20 @@ pub(crate) struct Steady {
     /// Game time of the next bond to end, birth to happen or child to grow up; `None`:
     /// to be found again.
     pub family_due: Option<Ms>,
+    /// What each round outside reads in the aptitudes of its explorer: outside, nothing
+    /// changes them.
+    pub explorers: BTreeMap<ResidentId, Senses>,
+}
+
+/// Effective values of the aptitudes every exploration round reads.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Senses {
+    /// Against radiation.
+    pub stamina: u32,
+    /// For the finds.
+    pub acuity: u32,
+    /// For the currency.
+    pub luck: u32,
 }
 
 /// The inputs of the morale targets that can change without an event: while they do not, a
@@ -143,6 +163,10 @@ pub(crate) struct Settled {
 /// Kept values of one resident.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Member {
+    /// The resident.
+    pub id: ResidentId,
+    /// True after a change of its aptitudes: [`Member::best`] is to be read again.
+    pub stale: bool,
     /// Position of its room in [`Steady::rooms`].
     pub room: Option<usize>,
     /// True if the main aptitude of the room is its best one.
@@ -158,6 +182,11 @@ pub(crate) struct SteadyRoom {
     /// Sums over the members; `None` until first read, and after a change of members or
     /// aptitudes.
     pub crew: Option<CrewSums>,
+    /// True if an incident pauses the room; incidents are frozen offline.
+    pub blocked: bool,
+    /// True once the family system found no couple to form in it; forgotten with the
+    /// members, the bonds and the ages.
+    pub lonely: bool,
 }
 
 /// Sums over the members of a room (see `production::Crew`).
@@ -214,6 +243,8 @@ impl Steady {
                 id: room.id(),
                 facts: RoomFacts::of(registry, room),
                 crew: None,
+                blocked: production::is_blocked_by_incident(state, registry, room.id()),
+                lonely: false,
             })
             .collect();
         Self {
@@ -222,6 +253,7 @@ impl Steady {
             settled: None,
             healthy: false,
             family_due: None,
+            explorers: BTreeMap::new(),
         }
     }
 
@@ -243,8 +275,11 @@ impl Steady {
                 | SimEvent::QuestCompleted { .. }
                 | SimEvent::QuestAbandoned { .. }
                 | SimEvent::QuestFailed { .. }
-                | SimEvent::ResidentGrewUp { .. }
-                | SimEvent::AptitudeTrained { .. } => members = true,
+                | SimEvent::ResidentGrewUp { .. } => members = true,
+                &SimEvent::AptitudeTrained { resident, .. } => {
+                    self.forget_aptitudes(resident);
+                    family = true;
+                }
                 SimEvent::CoupleFormed { .. } | SimEvent::PregnancyStarted { .. } => {
                     family = true;
                 }
@@ -256,11 +291,37 @@ impl Steady {
                 room.crew = None;
             }
             self.members.clear();
+            self.explorers.clear();
         }
         if members || family {
+            self.forget_lonely();
             self.settled = None;
             self.healthy = false;
             self.family_due = None;
+        }
+    }
+
+    /// Forgets what was read in the aptitudes of `resident`, and the sums of its room: a
+    /// point of training changes nothing else, and happens dozens of times in a day away.
+    fn forget_aptitudes(&mut self, resident: ResidentId) {
+        self.explorers.remove(&resident);
+        let found = self
+            .members
+            .binary_search_by_key(&resident, |member| member.id);
+        let member = found.ok().and_then(|at| self.members.get_mut(at));
+        let Some(member) = member else {
+            return;
+        };
+        member.stale = true;
+        if let Some(room) = member.room.and_then(|at| self.rooms.get_mut(at)) {
+            room.crew = None;
+        }
+    }
+
+    /// Forgets the rooms found without a couple to form.
+    pub(crate) fn forget_lonely(&mut self) {
+        for room in &mut self.rooms {
+            room.lonely = false;
         }
     }
 }

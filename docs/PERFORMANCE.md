@@ -166,3 +166,19 @@ Instructions de `catch_up(24 h)` (callgrind) : 157 millions sur l'abri de réfé
 | `save_load` | 3,1 ms | 10 ms | 31 % |
 
 Instructions de `catch_up(24 h)` (callgrind) : 273 millions sur l'abri de la phase 5 ; sur l'abri de la phase 4 rechargé, 266 millions contre 248 avec le code d'avant la phase 5 (+ 7 %, surtout les compteurs). Une première mesure donnait 298 millions (`offline_24h` 21,5 ms, hors budget). Corrigé sans changer les résultats : les collectes et les tours dehors d'un pas sont additionnés avant d'entrer dans les compteurs, et les succès hors ligne sont vérifiés une fois, à la fin du rattrapage (les compteurs ne font que monter et rien ne lit les succès entre-temps). La marge restante est de 1 % : tout ajout au rattrapage demandera une optimisation, et le budget mobile de 100 ms reste à vérifier sur l'appareil de référence.
+
+**R.01 : marge du rattrapage (préparation de la sortie).** Machine virtuelle à 4 cœurs, charge 1, même abri de référence (phase 5) :
+
+| `offline_24h` | Avant | Après | Budget PC |
+|---|---|---|---|
+| Instructions de `catch_up(24 h)` (callgrind) | 272 millions | 204 millions (− 25 %) | — |
+| Médiane `criterion` (`./tools/bench.sh offline_24h`) | 20,3 ms (101 %) | 15,6 ms (78 %) | 20 ms |
+
+Résultats inchangés : les hashes d'état et de générateur et les rapports de l'ancien et du nouveau code sont identiques sur 448 rattrapages (abri de référence et parties neuves, commandes au hasard entre deux rattrapages), en plus du test d'équivalence de `systems/steady.rs` et des fixtures. Ce qui a changé :
+
+1. calculs en 64 bits quand le produit tient (`share_of_hour`, `scale_bp`, animaux, progression d'un cycle), le 128 bits restant le repli ; `SimRng` ne calcule la zone de rejet que près du haut de l'intervalle ;
+2. hors ligne, gardé d'un pas à l'autre : salles bloquées par un incident, durée par point d'entraînement, logements sans couple possible, aptitudes lues par les explorateurs ; un point d'entraînement n'oublie que ce qui concerne le résident et sa salle ;
+3. entraînement : la durée exacte (une division) n'est calculée qu'à partir de la durée à moral maximal ;
+4. choix d'un ennemi ou d'un événement sans tableau intermédiaire ; identifiants des ressources partagés avec le registre (`Registry::share_ids`).
+
+Toute valeur gardée dans `Steady` doit être oubliée par `Steady::observe` quand elle change. La marge est de 22 % ; le budget mobile de 100 ms reste à vérifier sur l'appareil de référence.

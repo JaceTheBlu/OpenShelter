@@ -73,8 +73,12 @@ fn consume(state: &mut GameState, resource: &ContentId, amount: Milli) {
     if amount == Milli::ZERO {
         return;
     }
-    let stock = state.stocks.entry(resource.clone()).or_insert(Milli::ZERO);
-    *stock = (*stock - amount).max(Milli::ZERO);
+    // The identifier is copied for a new stock only, not at each step.
+    if let Some(stock) = state.stocks.get_mut(resource) {
+        *stock = (*stock - amount).max(Milli::ZERO);
+    } else {
+        state.stocks.insert(resource.clone(), Milli::ZERO);
+    }
 }
 
 /// Power consumed per hour (GAME_RULES § 2.3): `power_per_hour(level) × modules` of every

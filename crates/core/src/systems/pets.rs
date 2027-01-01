@@ -73,6 +73,10 @@ pub(crate) fn shortened(time: Ms, value: u32) -> Ms {
     if value == 0 {
         return time;
     }
+    // 64 bits when the product fits: same result, far cheaper (docs/PERFORMANCE.md § 9).
+    if let Some(scaled) = time.as_millis().checked_mul(u64::from(Bp::ONE.as_bp())) {
+        return Ms::from_millis(scaled.div_ceil(factor(value)));
+    }
     let scaled = u128::from(time.as_millis()) * u128::from(Bp::ONE.as_bp());
     let shortened = scaled.div_ceil(u128::from(factor(value)));
     Ms::from_millis(u64::try_from(shortened).unwrap_or(u64::MAX))

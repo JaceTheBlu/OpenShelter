@@ -6,6 +6,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Préparation de la sortie
+- Rattrapage de 24 h : de 20,3 ms à 15,6 ms (78 % du budget), mêmes résultats (R.01).
+
 ### Phase 5
 - Interface des objectifs et succès, visiteur à toucher, décorations des saisons, santé de la porte dans le panneau du sas, choix du mode à la nouvelle partie, date locale envoyée au core (T5.18).
 - Pont de la phase 5 : mode à la nouvelle partie, robots, caisses, objectifs, succès, visiteur, calendrier et saisons dans l'instantané, les définitions et les requêtes (T5.16).

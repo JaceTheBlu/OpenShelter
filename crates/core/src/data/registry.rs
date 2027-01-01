@@ -96,6 +96,7 @@ impl Registry {
     /// systems find it among the aptitudes of a resident by a pointer comparison
     /// ([`ContentId::is_same`]).
     fn share_ids(&mut self) {
+        self.share_resource_ids();
         let aptitudes = &self.aptitudes;
         let shared = |id: &mut ContentId| {
             if let Some(def) = aptitudes.get(id) {
@@ -146,6 +147,26 @@ impl Registry {
         if let Some(family) = &mut self.rules.family {
             shared(&mut family.courtship_aptitude);
         }
+    }
+
+    /// The same for the resources the steps look up in the stocks: what the rooms
+    /// produce and what the rules name.
+    fn share_resource_ids(&mut self) {
+        let resources = &self.resources;
+        let shared = |id: &mut ContentId| {
+            if let Some(def) = resources.get(id) {
+                *id = def.id.clone();
+            }
+        };
+        for room in self.rooms.values_mut() {
+            if let Some(production) = &mut room.production {
+                shared(&mut production.resource);
+            }
+        }
+        shared(&mut self.rules.food_resource);
+        shared(&mut self.rules.water_resource);
+        shared(&mut self.rules.power_resource);
+        shared(&mut self.rules.currency);
     }
 
     /// Adds the content of one pack.
