@@ -13,6 +13,7 @@ use crate::systems::modes;
 use crate::units::{Bp, Milli, Ms};
 
 mod display;
+mod notifications;
 mod outside;
 mod quests;
 
@@ -23,6 +24,7 @@ pub use display::{
     incident_max_health, is_room_buildable, medkit_preview, resident_max_health, resident_rarity,
     revive_cost, room_build_options, swap_preview, training_status, xp_progress,
 };
+pub use notifications::{Forecast, ForecastKind, ForecastSubject, notification_forecast};
 pub use outside::{DepartureCheck, departure_check, recall_duration};
 pub use quests::{
     CriticalWindow, accelerator_cost, available_quests, critical_window, is_quest_available,

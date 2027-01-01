@@ -7,6 +7,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Phase 5
+- Prévision des notifications (`notification_forecast`) : ce qui arrivera si rien ne change, par délai, sans effet sur la partie (T5.13).
 - Calendrier (commande `set_calendar_date`, le core n'a pas d'horloge) et saisons : début, fin, cadeau une fois par occurrence, thèmes, objectifs de saison (T5.12).
 - Porte du sas : amélioration permise si le sas a une porte (refusée pendant un raid), santé de la porte selon le niveau (T5.11).
 - Visiteur rare : arrivée en jeu seulement, départ à l'échéance, commande `catch_visitor`, monnaie selon la fortune, le mode et la saison, caisse possible (T5.10).

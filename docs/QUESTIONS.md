@@ -5,6 +5,15 @@ Quand une règle de jeu, un format ou un comportement n'est pas spécifié, **on
 Format :
 
 ```
+## Q-155 — Prévision des notifications : trajets et robots
+
+- Statut : open
+- Posée par : T5.13 (2027-01-01)
+- Contexte : § 12.9 liste les genres sans préciser quels trajets d'équipe ni si un robot parti seul est prévu.
+- Options envisagées et choix appliqués : `quest_arrived` couvre l'aller et le retour ; `robot_returned` couvre aussi un robot encore dehors (il rentre seul à sa durée maximale) ; `production_ready` seulement pour un cycle commencé et non en pause.
+- Réponse : provisoirement les choix ci-dessus.
+- Reporté dans : `crates/core/src/queries/notifications.rs`
+
 ## Q-154 — Mode et porte du sas
 
 - Statut : open
