@@ -570,3 +570,5 @@ ui.inventory.sell_all,Sell all (×%d),Tout vendre (×%d)
 ui.inventory.sell_confirm,Sell %s for %s cells?,Vendre %s contre %s piles ?
 ui.notify.item_sold,%s sold for %s cells.,%s vendu contre %s piles.
 error.item_not_sellable,This item cannot be sold.,Cet objet ne se vend pas.
+ui.quest.daily,Quest of the day · %s,Quête du jour · %s
+ui.quest.daily_later,Comes back another day,Revient un autre jour

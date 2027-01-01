@@ -1117,3 +1117,15 @@ Comble les manques de parité de priorité 1 et 2 de `docs/PARITY.md`. Règles c
 - `SellItem { item }`, vérifications dans l'ordre : l'objet existe (`unknown_item`), n'est pas équipé (`item_in_use`), a une valeur de vente (`item_not_sellable`). L'objet est détruit et sa valeur ajoutée aux piles (sans plafond ; le multiplicateur `reward` du mode ne s'applique pas). Événement `ItemSold { def, cells }`.
 - Vendre plusieurs objets : une commande par objet. Godot demande une confirmation pour plusieurs objets ou pour un objet au-delà de la rareté la plus commune (`rank > 0`).
 - Pack `base` : commun 5, rare 25, légendaire 150 piles.
+
+### 13.2 Quêtes du jour (P-305, P-310)
+
+- Une quête avec `daily: true` n'est jamais disponible par la règle de § 11.7 seule : la **rotation** la propose. Elle n'a pas de `repeat_after_hours`.
+- **Jour** : nombre de jours depuis le 2000-01-01 (jour 0) de la dernière date envoyée par l'hôte (`GameState::calendar`, § 12.8). Sans date, aucune quête du jour n'est proposée.
+- **Réserve** : les quêtes `daily` dont les conditions (`requires`, bureau) sont remplies, par identifiant : `n` quêtes. Avec `s = rules.quests.daily_slots` : si `n ≤ s`, toutes sont proposées ; sinon celles d'indice `(jour × s + k) mod n`, `k` de 0 à `s − 1`. La réserve qui s'agrandit en cours de journée peut changer la sélection.
+- **Une fois par jour proposé** : la réussite d'une quête note la date du moment (`QuestRecord::day`) ; une quête du jour réussie à la date courante ou à une date postérieure (horloge reculée) n'est pas proposée. Un échec ou un abandon ne note rien.
+- Pack `base` : `daily_slots` 3 ; 10 quêtes du jour et 10 quêtes uniques de plus (liste dans `packs/base/quests/`, récompenses de 90 à 5 000 piles selon la progression), 5 lieux de plus (aire d'autoroute, école du village, métro noyé, poste frontière, observatoire).
+
+### 13.6 Sauvegarde (`save_version` 6)
+
+Nouveaux champs (défaut de la migration 5 → 6) : `QuestRecord::day` (`null`).

@@ -78,6 +78,7 @@ fn quest(def: &QuestDef) -> Value {
             "repeat_after_ms",
             optional(def.repeat_after.map(ms_to_godot)),
         ),
+        ("daily", Value::from(def.daily)),
         ("rooms", def.rooms.iter().map(quest_room).collect()),
         ("rewards", rewards(&def.rewards)),
     ])

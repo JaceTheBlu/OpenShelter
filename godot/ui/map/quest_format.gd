@@ -9,6 +9,14 @@ static func quest_name(content: Content, id: String) -> String:
 	return content.display_name(content.outside.quest(id))
 
 
+## Name of `quest`, marked when it is a quest of the day (R.18).
+static func title(content: Content, quest: Dictionary) -> String:
+	var name: String = content.display_name(quest)
+	if not quest.get("daily", false):
+		return name
+	return TranslationServer.translate("ui.quest.daily") % name
+
+
 ## `"Dry well · 15 min · level 1 · 1 resident"`.
 static func summary(content: Content, quest: Dictionary) -> String:
 	var location: String = quest.get("location", "")

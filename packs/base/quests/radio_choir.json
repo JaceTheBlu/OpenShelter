@@ -1,0 +1,74 @@
+{
+  "id": "radio_choir",
+  "name_key": "quest.radio_choir.name",
+  "description_key": "quest.radio_choir.description",
+  "location": "radio_mast",
+  "team_size": 2,
+  "recommended_level": 4,
+  "requires": {
+    "population": 30,
+    "office_level": 2,
+    "quests": [
+      "lost_signal"
+    ]
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "text_key": "quest.radio_choir.dialogue.text",
+        "options": [
+          {
+            "text_key": "quest.radio_choir.dialogue.try",
+            "check": {
+              "aptitude": "dexterity",
+              "difficulty": 7
+            },
+            "success": [
+              {
+                "type": "skip_combat"
+              },
+              {
+                "type": "loot",
+                "table": "explore_mid"
+              }
+            ],
+            "failure": [
+              {
+                "type": "damage",
+                "amount": 6
+              }
+            ]
+          },
+          {
+            "text_key": "quest.radio_choir.dialogue.pass",
+            "default": true
+          }
+        ]
+      },
+      "enemies": [
+        {
+          "enemy": "feral_dog",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 700
+    },
+    "xp": 200,
+    "plans": [
+      "neon"
+    ]
+  }
+}

@@ -349,6 +349,7 @@ fn a_dialogue_can_skip_the_fight_or_add_enemies() {
         sim.state_mut().quests_done.insert(
             id("test:first"),
             QuestRecord {
+                day: None,
                 successes: 1,
                 last_success: Ms::ZERO,
             },

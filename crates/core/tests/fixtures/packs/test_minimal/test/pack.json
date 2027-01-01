@@ -147,7 +147,8 @@
       "crit_cycle_seconds": 1.2,
       "crit_perfect_seconds": 0.1,
       "crit_min_multiplier": 1.5,
-      "crit_max_multiplier": 3
+      "crit_max_multiplier": 3,
+      "daily_slots": 2
     },
     "accelerator": {
       "resource": "accelerator",

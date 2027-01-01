@@ -1,0 +1,61 @@
+{
+  "id": "flooded_line",
+  "name_key": "quest.flooded_line.name",
+  "description_key": "quest.flooded_line.description",
+  "location": "metro_station",
+  "team_size": 3,
+  "recommended_level": 5,
+  "requires": {
+    "population": 35,
+    "office_level": 2,
+    "quests": [
+      "lost_signal"
+    ]
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 2
+        }
+      ],
+      "loot": "explore_mid"
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 1300,
+      "scrap": 40
+    },
+    "xp": 320,
+    "items": [
+      "nail_gun"
+    ]
+  }
+}

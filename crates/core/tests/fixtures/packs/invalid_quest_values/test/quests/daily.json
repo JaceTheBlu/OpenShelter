@@ -1,0 +1,19 @@
+{
+  "id": "daily",
+  "name_key": "quest.first.name",
+  "description_key": "quest.first.description",
+  "location": "near",
+  "team_size": 1,
+  "repeat_after_hours": 1,
+  "daily": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "dog",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

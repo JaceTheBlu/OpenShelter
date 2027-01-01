@@ -1,0 +1,27 @@
+{
+  "id": "well_watch",
+  "name_key": "quest.well_watch.name",
+  "description_key": "quest.well_watch.description",
+  "location": "dry_well",
+  "team_size": 1,
+  "recommended_level": 1,
+  "repeat_after_hours": null,
+  "daily": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "feral_dog",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 90,
+      "water": 15
+    },
+    "xp": 30
+  }
+}

@@ -1,7 +1,7 @@
 //! Explorations and quests of the automatic player.
 
 use openshelter_core::ids::ResidentId;
-use openshelter_core::model::ExpeditionPhase;
+use openshelter_core::model::{CalendarDate, ExpeditionPhase};
 use openshelter_core::queries;
 use openshelter_core::units::Ms;
 use openshelter_core::{Command, Simulation};
@@ -10,6 +10,8 @@ use super::{
     EXPLORATION_TIME, EXPLORER_CARE, LEVELS_PER_FAILURE, MAX_EXPLORERS, POPULATION_TO_LEAVE,
     Player, RECALL_UNDER_PERCENT,
 };
+
+const DAY_MS: u64 = 86_400_000;
 
 impl Player {
     /// Sends a team on the first available quest; its dialogues are answered by their timeout.
@@ -55,6 +57,25 @@ impl Player {
                 break;
             }
         }
+    }
+}
+
+/// Tells the game the date, one day of game time per day from 1 June 2027 (no season then),
+/// so that the quests of the day rotate (GAME_RULES § 13.2).
+pub(super) fn tell_date(sim: &mut Simulation) {
+    let elapsed = sim.state().time().as_millis() / DAY_MS;
+    let (month, day) = if elapsed < 30 {
+        (6, elapsed + 1)
+    } else {
+        (7, (elapsed - 30) % 31 + 1)
+    };
+    let date = CalendarDate {
+        year: 2027,
+        month,
+        day: u8::try_from(day).unwrap_or(1),
+    };
+    if sim.state().calendar() != Some(date) {
+        let _ = sim.apply(Command::SetCalendarDate { date });
     }
 }
 

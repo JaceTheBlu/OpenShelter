@@ -1,0 +1,35 @@
+{
+  "id": "chalk_round",
+  "name_key": "quest.chalk_round.name",
+  "description_key": "quest.chalk_round.description",
+  "location": "village_school",
+  "team_size": 1,
+  "recommended_level": 1,
+  "repeat_after_hours": null,
+  "daily": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "scavenger",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "feral_dog",
+          "count": 1
+        }
+      ],
+      "loot": "explore_early"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 120
+    },
+    "xp": 40
+  }
+}

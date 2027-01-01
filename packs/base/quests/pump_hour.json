@@ -1,0 +1,39 @@
+{
+  "id": "pump_hour",
+  "name_key": "quest.pump_hour.name",
+  "description_key": "quest.pump_hour.description",
+  "location": "metro_station",
+  "team_size": 2,
+  "recommended_level": 5,
+  "requires": {
+    "population": 40,
+    "office_level": 2
+  },
+  "repeat_after_hours": null,
+  "daily": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 480,
+      "accelerator": 1
+    },
+    "xp": 140
+  }
+}

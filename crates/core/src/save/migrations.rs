@@ -18,6 +18,7 @@ const MIGRATIONS: &[Migration] = &[
     migrate_v2_to_v3,
     migrate_v3_to_v4,
     migrate_v4_to_v5,
+    migrate_v5_to_v6,
 ];
 
 /// Version 2 (phase 2, GAME_RULES § 9.13): the life of the residents. Adds each new field
@@ -160,6 +161,18 @@ fn insert_absent(object: &mut Map<String, Value>, field: &str, default: Value) {
     object.entry(field).or_insert(default);
 }
 
+/// Version 6 (parity, GAME_RULES § 13.6): the date of the successes of the quests.
+#[allow(clippy::unnecessary_wraps)] // the signature of every migration
+fn migrate_v5_to_v6(mut value: Value) -> Result<Value, SaveError> {
+    let Some(state) = value.get_mut("state").and_then(Value::as_object_mut) else {
+        return Ok(value);
+    };
+    for record in objects(state, "quests_done") {
+        insert_absent(record, "day", Value::Null);
+    }
+    Ok(value)
+}
+
 /// Migrates `value`, a save of version `from`, up to [`SAVE_VERSION`].
 ///
 /// # Errors
@@ -210,7 +223,7 @@ mod tests {
         assert_eq!(
             migrate(old, 1).unwrap(),
             json!({
-                "save_version": 5,
+                "save_version": 6,
                 "state": {
                     "mode": null, "visitor": null, "calendar": null, "robots": {}, "crates": {},
                     "stats": {}, "objectives": [], "achievements": [], "season_gifts": [],
@@ -237,7 +250,7 @@ mod tests {
         assert_eq!(
             migrate(old, 2).unwrap(),
             json!({
-                "save_version": 5,
+                "save_version": 6,
                 "state": {
                     "mode": null, "visitor": null, "calendar": null, "robots": {}, "crates": {},
                     "stats": {}, "objectives": [], "achievements": [], "season_gifts": [],
@@ -271,7 +284,7 @@ mod tests {
         assert_eq!(
             migrate(old, 3).unwrap(),
             json!({
-                "save_version": 5,
+                "save_version": 6,
                 "state": {
                     "mode": null, "visitor": null, "calendar": null, "robots": {}, "crates": {},
                     "stats": {}, "objectives": [], "achievements": [], "season_gifts": [],
@@ -299,7 +312,7 @@ mod tests {
         assert_eq!(
             migrate(old, 4).unwrap(),
             json!({
-                "save_version": 5,
+                "save_version": 6,
                 "state": {
                     "mode": null, "visitor": null, "calendar": null, "robots": {},
                     "crates": {}, "stats": {}, "objectives": [], "achievements": [],
@@ -311,6 +324,21 @@ mod tests {
                     },
                     "fallen": { "5": { "resident": { "pregnancy": null, "pet": null } } }
                 }
+            })
+        );
+    }
+
+    #[test]
+    fn version_5_gets_the_date_of_the_successes_of_the_quests() {
+        let old = json!({
+            "save_version": 5,
+            "state": { "quests_done": { "test:first": { "successes": 2 } } }
+        });
+        assert_eq!(
+            migrate(old, 5).unwrap(),
+            json!({
+                "save_version": 6,
+                "state": { "quests_done": { "test:first": { "successes": 2, "day": null } } }
             })
         );
     }

@@ -1,0 +1,40 @@
+{
+  "id": "depot_sweep",
+  "name_key": "quest.depot_sweep.name",
+  "description_key": "quest.depot_sweep.description",
+  "location": "sealed_depot",
+  "team_size": 2,
+  "recommended_level": 4,
+  "requires": {
+    "population": 25,
+    "office_level": 2
+  },
+  "repeat_after_hours": null,
+  "daily": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 1
+        }
+      ],
+      "loot": "junk_rare"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 380,
+      "scrap": 15
+    },
+    "xp": 110
+  }
+}

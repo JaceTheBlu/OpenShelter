@@ -156,8 +156,12 @@ fn definitions_describe_enemies_places_and_quests() {
     assert_eq!(definitions["enemies"].as_array().unwrap().len(), 2);
     assert_eq!(definitions["locations"].as_array().unwrap().len(), 2);
     let quests = definitions["quests"].as_array().unwrap();
-    let errand = &quests[0];
-    assert_eq!(errand["id"], json!("test:errand"));
+    let errand = quests
+        .iter()
+        .find(|quest| quest["id"] == json!("test:errand"))
+        .unwrap();
+    assert_eq!(errand["daily"], json!(false));
+    assert_eq!(quests[0]["daily"], json!(true));
     assert_eq!(errand["repeat_after_ms"], json!(3_600_000));
     let option = &errand["rooms"][0]["dialogue"]["options"][1];
     assert_eq!(

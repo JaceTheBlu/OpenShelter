@@ -1,0 +1,10 @@
+{
+  "id": "observatory",
+  "name_key": "location.observatory.name",
+  "map": [
+    78,
+    6
+  ],
+  "travel_seconds": 3900,
+  "icon": "assets/map/observatory.png"
+}

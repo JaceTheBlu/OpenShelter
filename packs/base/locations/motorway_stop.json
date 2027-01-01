@@ -1,0 +1,10 @@
+{
+  "id": "motorway_stop",
+  "name_key": "location.motorway_stop.name",
+  "map": [
+    12,
+    45
+  ],
+  "travel_seconds": 1200,
+  "icon": "assets/map/motorway_stop.png"
+}

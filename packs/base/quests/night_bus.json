@@ -1,0 +1,56 @@
+{
+  "id": "night_bus",
+  "name_key": "quest.night_bus.name",
+  "description_key": "quest.night_bus.description",
+  "location": "motorway_stop",
+  "team_size": 3,
+  "recommended_level": 4,
+  "requires": {
+    "population": 25,
+    "office_level": 2,
+    "quests": [
+      "toll_barrier"
+    ]
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 1
+        },
+        {
+          "enemy": "scavenger",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 2
+        }
+      ],
+      "loot": "explore_mid"
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 900
+    },
+    "xp": 220,
+    "items": [
+      "hunting_bow"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "fairground_lights",
+  "name_key": "quest.fairground_lights.name",
+  "description_key": "quest.fairground_lights.description",
+  "location": "motorway_stop",
+  "team_size": 2,
+  "recommended_level": 5,
+  "requires": {
+    "population": 45,
+    "office_level": 2,
+    "quests": [
+      "night_bus"
+    ]
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "scavenger",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 2
+        }
+      ],
+      "loot": "explore_mid"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 1100
+    },
+    "xp": 280,
+    "crates": {
+      "supply_crate": 1
+    }
+  }
+}

@@ -85,12 +85,12 @@ La liste a été établie à partir de la connaissance générale du jeu de réf
 | P-302 | Journal d'exploration | Exploration log | Journal | T4.06 | fait | `crates/core/src/systems/journal.rs` |
 | P-303 | Butin | Loot | Tables de butin | T4.03 | fait | `crates/core/src/systems/loot.rs`, `packs/base/loot_tables/` |
 | P-304 | Bureau qui débloque les quêtes | Overseer's Office | Bureau du responsable | T4.07 | fait | `packs/base/rooms/warden_office.json`, `crates/core/src/systems/quests_tests.rs` |
-| P-305 | Quêtes en équipe sur une carte | Quests | Quêtes | T4.08 | partiel | `crates/core/src/systems/quests_tests.rs`, `godot/tests/test_quests_ui.gd`, `packs/base/quests/` ; le système est complet, le contenu tient en six quêtes (P-310) |
+| P-305 | Quêtes en équipe sur une carte | Quests | Quêtes | T4.08, R.18 | fait | `crates/core/src/systems/quests_tests.rs`, `godot/tests/test_quests_ui.gd`, `packs/base/quests/` |
 | P-306 | Combat de quête | Quest combat | Combat de quête | T4.09 | fait | `crates/core/src/systems/quest_combat_tests.rs` |
 | P-307 | Coup critique | Critical hit | Coup critique | T4.09 | fait | `crates/core/src/commands/quest_critical.rs`, `crates/core/src/systems/quest_combat_tests.rs`, `godot/ui/quest_combat/crit_indicator.gd` |
 | P-308 | Accélérer une attente | Nuka-Cola Quantum | Accélérateur | T4.10 | fait | `crates/core/src/commands/use_accelerator_tests.rs` |
 | P-309 | Résidents légendaires uniques, nommés | Legendary dwellers | Aucun : les légendaires sont générés | — | absent | `crates/core/src/systems/resident_factory.rs` |
-| P-310 | Quêtes nombreuses et renouvelées | Daily and weekly quests | Six quêtes, dont une répétable | — | partiel | `packs/base/quests/` |
+| P-310 | Quêtes nombreuses et renouvelées | Daily and weekly quests | Vingt-six quêtes, dont dix « du jour » en rotation | R.18 | fait | `crates/core/src/queries/quests.rs`, `packs/base/quests/` ; pas de quêtes hebdomadaires |
 
 ## Phase 5 — Les compléments
 

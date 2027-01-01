@@ -1,0 +1,10 @@
+{
+  "id": "metro_station",
+  "name_key": "location.metro_station.name",
+  "map": [
+    57,
+    12
+  ],
+  "travel_seconds": 2400,
+  "icon": "assets/map/metro_station.png"
+}

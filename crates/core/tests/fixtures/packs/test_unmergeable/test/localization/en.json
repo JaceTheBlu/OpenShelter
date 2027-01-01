@@ -106,5 +106,13 @@
   "quest.errand.dialogue.knock": "Knock",
   "quest.errand.dialogue.force": "Force it",
   "quest.errand.dialogue.shelf": "A shelf.",
-  "quest.errand.dialogue.take": "Take it all"
+  "quest.errand.dialogue.take": "Take it all",
+  "quest.daily_1.name": "Daily 1",
+  "quest.daily_1.description": "Daily quest 1.",
+  "quest.daily_2.name": "Daily 2",
+  "quest.daily_2.description": "Daily quest 2.",
+  "quest.daily_3.name": "Daily 3",
+  "quest.daily_3.description": "Daily quest 3.",
+  "quest.daily_4.name": "Daily 4",
+  "quest.daily_4.description": "Daily quest 4."
 }

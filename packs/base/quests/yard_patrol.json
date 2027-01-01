@@ -1,0 +1,47 @@
+{
+  "id": "yard_patrol",
+  "name_key": "quest.yard_patrol.name",
+  "description_key": "quest.yard_patrol.description",
+  "location": "rail_yard",
+  "team_size": 3,
+  "recommended_level": 4,
+  "requires": {
+    "population": 30,
+    "office_level": 2
+  },
+  "repeat_after_hours": null,
+  "daily": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 1
+        }
+      ],
+      "loot": "explore_mid"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 520
+    },
+    "xp": 150
+  }
+}

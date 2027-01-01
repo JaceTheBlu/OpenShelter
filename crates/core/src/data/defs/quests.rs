@@ -41,6 +41,8 @@ pub struct QuestDef {
     pub requires: QuestRequires,
     /// Delay before the quest can be done again; `None`: only once.
     pub repeat_after: Option<Ms>,
+    /// Offered by the daily rotation (GAME_RULES § 13.2), once per day offered.
+    pub daily: bool,
     /// Quest rooms, in order, not empty.
     pub rooms: Vec<QuestRoomDef>,
     /// Rewards.
@@ -200,6 +202,8 @@ pub struct QuestRulesDef {
     pub unarmed_max: u32,
     /// Medkits a team can carry.
     pub max_carried: u32,
+    /// Daily quests offered at the same time (§ 13.2).
+    pub daily_slots: u32,
     /// Gauge gained per attack.
     pub crit_base: Bp,
     /// Aptitude of the gauge.

@@ -1,0 +1,62 @@
+{
+  "id": "mast_repair",
+  "name_key": "quest.mast_repair.name",
+  "description_key": "quest.mast_repair.description",
+  "location": "radio_mast",
+  "team_size": 2,
+  "recommended_level": 3,
+  "requires": {
+    "population": 12
+  },
+  "repeat_after_hours": null,
+  "daily": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "text_key": "quest.mast_repair.dialogue.text",
+        "options": [
+          {
+            "text_key": "quest.mast_repair.dialogue.try",
+            "check": {
+              "aptitude": "stamina",
+              "difficulty": 6
+            },
+            "success": [
+              {
+                "type": "resources",
+                "resources": {
+                  "cells": 100
+                }
+              }
+            ],
+            "failure": [
+              {
+                "type": "damage",
+                "amount": 5
+              }
+            ]
+          },
+          {
+            "text_key": "quest.mast_repair.dialogue.pass",
+            "default": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 220
+    },
+    "xp": 70,
+    "loot": "explore_early"
+  }
+}

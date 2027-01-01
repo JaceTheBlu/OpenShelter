@@ -4,6 +4,11 @@
   "description": "`quests/<id>.json`.",
   "type": "object",
   "properties": {
+    "daily": {
+      "description": "Offered by the daily rotation (§ 13.2); then `repeat_after_hours` is `null`.",
+      "type": "boolean",
+      "default": false
+    },
     "description_key": {
       "description": "Localization key of the description.",
       "type": "string"

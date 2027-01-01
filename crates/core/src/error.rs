@@ -296,6 +296,9 @@ pub enum DataErrorKind {
     /// A duration or a level that must be at least 1 is 0.
     #[error("must be above 0")]
     ZeroValue,
+    /// A daily quest also has a delay before it can be done again.
+    #[error("a daily quest has no repeat_after_hours")]
+    DailyWithDelay,
     /// A room without production has a `rush_incidents` table.
     #[error("rush_incidents needs a production")]
     RushWithoutProduction,

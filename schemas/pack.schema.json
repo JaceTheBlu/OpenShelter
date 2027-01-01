@@ -593,6 +593,13 @@
           "description": "Half width of the perfect window.",
           "$ref": "#/$defs/Decimal"
         },
+        "daily_slots": {
+          "description": "Daily quests offered at the same time (§ 13.2).",
+          "type": "integer",
+          "format": "uint32",
+          "default": 3,
+          "minimum": 0
+        },
         "damage_aptitude": {
           "description": "Aptitude of the damage.",
           "type": "string"

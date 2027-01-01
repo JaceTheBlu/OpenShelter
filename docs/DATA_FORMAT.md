@@ -1097,3 +1097,7 @@ Additions facultatives (`schema_version` 2). Règles : `docs/GAME_RULES.md` § 1
 ### 16.1 `rarities.json` : `sell_value`
 
 Chaque rareté accepte `sell_value` (int, défaut `0`) : piles gagnées par la vente d'un objet de cette rareté ; `0` : les objets de cette rareté ne se vendent pas (§ 13.1).
+
+### 16.2 Quêtes du jour
+
+`quests/<id>.json` : `daily` (bool, défaut `false`) : la quête suit la rotation quotidienne (§ 13.2) ; `repeat_after_hours` doit alors être `null` ou absent (erreur sinon). `rules.quests.daily_slots` (int, défaut `3`) : quêtes du jour proposées en même temps.

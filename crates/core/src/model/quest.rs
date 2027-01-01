@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::model::CalendarDate;
 use crate::units::Ms;
 
 /// The successes of one quest.
@@ -12,4 +13,6 @@ pub struct QuestRecord {
     pub successes: u32,
     /// Game time of the last one.
     pub last_success: Ms,
+    /// Date of the host at the last one; `None` without date (GAME_RULES § 13.2).
+    pub day: Option<CalendarDate>,
 }

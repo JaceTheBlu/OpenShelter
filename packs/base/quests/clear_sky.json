@@ -1,0 +1,51 @@
+{
+  "id": "clear_sky",
+  "name_key": "quest.clear_sky.name",
+  "description_key": "quest.clear_sky.description",
+  "location": "observatory",
+  "team_size": 3,
+  "recommended_level": 8,
+  "requires": {
+    "population": 80,
+    "office_level": 3
+  },
+  "repeat_after_hours": null,
+  "daily": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "warlord",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 3
+        }
+      ],
+      "loot": "explore_late"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 1400,
+      "accelerator": 2
+    },
+    "xp": 420,
+    "crates": {
+      "pet_crate": 1
+    }
+  }
+}

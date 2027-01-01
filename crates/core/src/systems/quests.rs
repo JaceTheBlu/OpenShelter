@@ -501,6 +501,7 @@ fn arrive(ctx: &mut TickContext<'_>, id: TeamId, quest: &QuestDef, outcome: Ques
     let quest = quest_id;
     let event = match outcome {
         QuestOutcome::Completed => {
+            let day = ctx.state.calendar;
             let record = ctx
                 .state
                 .quests_done
@@ -508,9 +509,11 @@ fn arrive(ctx: &mut TickContext<'_>, id: TeamId, quest: &QuestDef, outcome: Ques
                 .or_insert(QuestRecord {
                     successes: 0,
                     last_success: at,
+                    day,
                 });
             record.successes = record.successes.saturating_add(1);
             record.last_success = at;
+            record.day = day;
             SimEvent::QuestCompleted { team, quest }
         }
         QuestOutcome::Abandoned => SimEvent::QuestAbandoned { team, quest },

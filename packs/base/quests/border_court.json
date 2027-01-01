@@ -1,0 +1,64 @@
+{
+  "id": "border_court",
+  "name_key": "quest.border_court.name",
+  "description_key": "quest.border_court.description",
+  "location": "border_post",
+  "team_size": 3,
+  "recommended_level": 9,
+  "requires": {
+    "population": 100,
+    "office_level": 3,
+    "quests": [
+      "dam_gates"
+    ]
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "warlord",
+          "count": 1
+        },
+        {
+          "enemy": "marauder",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "warlord",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 5000,
+      "accelerator": 4
+    },
+    "xp": 1200,
+    "crates": {
+      "supply_crate": 2
+    }
+  }
+}

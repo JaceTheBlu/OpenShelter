@@ -59,6 +59,7 @@ impl Player {
 
     /// One round of actions.
     pub(crate) fn act(&mut self, sim: &mut Simulation) {
+        outside::tell_date(sim);
         collect_all(sim);
         take_rewards(sim);
         self.fight_incidents(sim);

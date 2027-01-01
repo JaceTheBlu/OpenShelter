@@ -1,0 +1,42 @@
+{
+  "id": "ration_convoy",
+  "name_key": "quest.ration_convoy.name",
+  "description_key": "quest.ration_convoy.description",
+  "location": "motorway_stop",
+  "team_size": 2,
+  "recommended_level": 3,
+  "requires": {
+    "population": 20
+  },
+  "repeat_after_hours": null,
+  "daily": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "scavenger",
+          "count": 2
+        },
+        {
+          "enemy": "feral_dog",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 250,
+      "food": 30
+    },
+    "xp": 80
+  }
+}

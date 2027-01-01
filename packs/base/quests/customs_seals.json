@@ -1,0 +1,80 @@
+{
+  "id": "customs_seals",
+  "name_key": "quest.customs_seals.name",
+  "description_key": "quest.customs_seals.description",
+  "location": "border_post",
+  "team_size": 3,
+  "recommended_level": 6,
+  "requires": {
+    "population": 60,
+    "office_level": 3,
+    "quests": [
+      "sealed_depot"
+    ]
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 1
+        },
+        {
+          "enemy": "rust_crawler",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "text_key": "quest.customs_seals.dialogue.text",
+        "options": [
+          {
+            "text_key": "quest.customs_seals.dialogue.try",
+            "check": {
+              "aptitude": "knowledge",
+              "difficulty": 10
+            },
+            "success": [
+              {
+                "type": "loot",
+                "table": "explore_late"
+              }
+            ]
+          },
+          {
+            "text_key": "quest.customs_seals.dialogue.pass",
+            "default": true
+          }
+        ]
+      }
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 2000,
+      "accelerator": 2
+    },
+    "xp": 500,
+    "items": [
+      "shotgun"
+    ]
+  }
+}

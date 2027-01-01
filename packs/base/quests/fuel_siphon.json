@@ -1,0 +1,35 @@
+{
+  "id": "fuel_siphon",
+  "name_key": "quest.fuel_siphon.name",
+  "description_key": "quest.fuel_siphon.description",
+  "location": "motorway_stop",
+  "team_size": 2,
+  "recommended_level": 2,
+  "repeat_after_hours": null,
+  "daily": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "scavenger",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "feral_dog",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 180,
+      "power": 25
+    },
+    "xp": 55
+  }
+}

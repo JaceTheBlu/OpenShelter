@@ -47,6 +47,9 @@ pub struct RawQuest {
     /// Hours before the quest can be done again; `null`: only once.
     #[serde(default)]
     pub repeat_after_hours: Option<u32>,
+    /// Offered by the daily rotation (§ 13.2); then `repeat_after_hours` is `null`.
+    #[serde(default)]
+    pub daily: bool,
     /// Quest rooms, not empty.
     pub rooms: Vec<RawQuestRoom>,
     /// Rewards.
@@ -56,6 +59,10 @@ pub struct RawQuest {
 
 const fn default_one() -> u32 {
     1
+}
+
+const fn default_daily_slots() -> u32 {
+    3
 }
 
 /// `requires` of a quest.
@@ -267,6 +274,9 @@ pub struct RawQuests {
     pub unarmed_damage: [u32; 2],
     /// Medkits a team can carry.
     pub max_carried: u32,
+    /// Daily quests offered at the same time (§ 13.2).
+    #[serde(default = "default_daily_slots")]
+    pub daily_slots: u32,
     /// Gauge gained per attack.
     pub crit_base: RawDecimal,
     /// Aptitude of the gauge.

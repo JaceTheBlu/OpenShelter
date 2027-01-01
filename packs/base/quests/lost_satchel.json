@@ -1,0 +1,66 @@
+{
+  "id": "lost_satchel",
+  "name_key": "quest.lost_satchel.name",
+  "description_key": "quest.lost_satchel.description",
+  "location": "village_school",
+  "team_size": 2,
+  "recommended_level": 2,
+  "requires": {
+    "population": 12,
+    "quests": [
+      "first_steps"
+    ]
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "text_key": "quest.lost_satchel.dialogue.text",
+        "options": [
+          {
+            "text_key": "quest.lost_satchel.dialogue.try",
+            "check": {
+              "aptitude": "charm",
+              "difficulty": 6
+            },
+            "success": [
+              {
+                "type": "skip_combat"
+              },
+              {
+                "type": "resources",
+                "resources": {
+                  "cells": 120
+                }
+              }
+            ]
+          },
+          {
+            "text_key": "quest.lost_satchel.dialogue.pass",
+            "default": true
+          }
+        ]
+      },
+      "enemies": [
+        {
+          "enemy": "scavenger",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 300
+    },
+    "xp": 100
+  }
+}

@@ -2,6 +2,7 @@
 
 use crate::commands::{AcceleratorTarget, accelerator_cost_of};
 use crate::data::Registry;
+use crate::data::defs::QuestDef;
 use crate::ids::{ContentId, ResidentId, TeamId};
 use crate::model::{QuestPhase, QuestRecord};
 use crate::state::GameState;
@@ -39,8 +40,57 @@ pub fn quest_record<'a>(state: &'a GameState, id: &ContentId) -> Option<&'a Ques
     state.quests_done.get(id)
 }
 
+/// True if the conditions of `quest` are met with an office of level `level`.
+fn is_met(state: &GameState, quest: &QuestDef, level: u8) -> bool {
+    let requires = &quest.requires;
+    state.max_population_reached >= requires.population
+        && level >= requires.office_level
+        && requires
+            .quests
+            .iter()
+            .all(|done| state.quests_done.contains_key(done))
+}
+
+/// Daily rotation (§ 13.2). The pool is the daily quests whose conditions are met, by
+/// identifier: `n` of them. With a date of day number `d` and `s` slots, all of them are
+/// offered if `n <= s`, else those of index `(d × s + k) mod n` for `k` below `s`. A quest
+/// done on today's date (or later) waits for another day. Without date, none is offered.
+fn is_offered_today(state: &GameState, registry: &Registry, quest: &QuestDef, level: u8) -> bool {
+    let (Some(today), Some(rules)) = (state.calendar, registry.rules().quests.as_ref()) else {
+        return false;
+    };
+    let day = today.day_number();
+    let done_today = state
+        .quests_done
+        .get(&quest.id)
+        .and_then(|record| record.day)
+        .is_some_and(|date| date.day_number() >= day);
+    if done_today {
+        return false;
+    }
+    let pool: Vec<&ContentId> = registry
+        .quests()
+        .filter(|other| other.daily && is_met(state, other, level))
+        .map(|other| &other.id)
+        .collect();
+    let (Ok(count), Some(index)) = (
+        u64::try_from(pool.len()),
+        pool.iter().position(|id| **id == quest.id),
+    ) else {
+        return false;
+    };
+    let slots = u64::from(rules.daily_slots);
+    if count <= slots {
+        return true;
+    }
+    let first = u64::from(day).saturating_mul(slots) % count;
+    let index = u64::try_from(index).unwrap_or(0);
+    (index + count - first) % count < slots
+}
+
 /// True if quest `id` can be started (§ 11.7): an office, its conditions met, no team on it,
-/// never done or repeatable and its delay over.
+/// never done or repeatable and its delay over; a daily quest only when the rotation offers
+/// it (§ 13.2).
 #[must_use]
 pub fn is_quest_available(state: &GameState, registry: &Registry, id: &ContentId) -> bool {
     let (Some(quest), Some(level)) = (registry.quest(id), office_level(state, registry)) else {
@@ -49,15 +99,11 @@ pub fn is_quest_available(state: &GameState, registry: &Registry, id: &ContentId
     if state.quest_teams.values().any(|team| &team.quest == id) {
         return false;
     }
-    let requires = &quest.requires;
-    let met = state.max_population_reached >= requires.population
-        && level >= requires.office_level
-        && requires
-            .quests
-            .iter()
-            .all(|done| state.quests_done.contains_key(done));
-    if !met {
+    if !is_met(state, quest, level) {
         return false;
+    }
+    if quest.daily {
+        return is_offered_today(state, registry, quest, level);
     }
     match (state.quests_done.get(id), quest.repeat_after) {
         (None, _) => true,
@@ -127,6 +173,7 @@ pub fn accelerator_cost(
 mod tests {
     use super::*;
     use crate::Command;
+    use crate::model::CalendarDate;
     use crate::simulation::Simulation;
     use crate::test_support::{fixture_sim, id, units};
 
@@ -157,6 +204,7 @@ mod tests {
         let record = QuestRecord {
             successes: 1,
             last_success,
+            day: None,
         };
         sim.state_mut().quests_done.insert(id(quest), record);
     }
@@ -214,5 +262,69 @@ mod tests {
         assert_eq!(available(&sim), ["test:errand"]);
         sim.state_mut().time = Ms::from_millis(28_800_100);
         assert_eq!(available(&sim), ["test:errand", "test:talk"]);
+    }
+
+    /// A shelter with an office, a population of 20 and the date `day` of January 2027.
+    fn rotation(day: u8) -> Simulation {
+        let mut sim = sim();
+        build_office(&mut sim, 4).unwrap();
+        sim.state_mut().max_population_reached = 20;
+        date(&mut sim, day);
+        sim
+    }
+
+    fn date(sim: &mut Simulation, day: u8) {
+        let date = CalendarDate {
+            year: 2027,
+            month: 1,
+            day,
+        };
+        sim.apply(Command::SetCalendarDate { date }).unwrap();
+    }
+
+    fn offered(sim: &Simulation) -> Vec<String> {
+        let mut quests = available(sim);
+        quests.retain(|quest| quest.contains("daily"));
+        quests
+    }
+
+    #[test]
+    fn two_of_the_four_daily_quests_are_offered_each_day() {
+        // 2027-01-01 is the day number 9862: 9862 × 2 mod 4 = 0, so the indices 0 and 1;
+        // the next day 2 and 3.
+        let mut sim = rotation(1);
+        assert_eq!(offered(&sim), ["test:daily_1", "test:daily_2"]);
+        date(&mut sim, 2);
+        assert_eq!(offered(&sim), ["test:daily_3", "test:daily_4"]);
+        date(&mut sim, 3);
+        assert_eq!(offered(&sim), ["test:daily_1", "test:daily_2"]);
+    }
+
+    #[test]
+    fn no_daily_quest_without_a_date() {
+        let mut sim = sim();
+        build_office(&mut sim, 4).unwrap();
+        sim.state_mut().max_population_reached = 20;
+        assert_eq!(offered(&sim), [] as [&str; 0]);
+    }
+
+    #[test]
+    fn a_daily_quest_done_today_waits_for_another_day() {
+        let mut sim = rotation(3);
+        let record = QuestRecord {
+            successes: 1,
+            last_success: Ms::ZERO,
+            day: sim.state().calendar(),
+        };
+        sim.state_mut()
+            .quests_done
+            .insert(id("test:daily_1"), record);
+        assert_eq!(offered(&sim), ["test:daily_2"]);
+        // Two days later the same pair comes back, done or not.
+        date(&mut sim, 5);
+        assert_eq!(offered(&sim), ["test:daily_1", "test:daily_2"]);
+        // A clock set back does not offer it again.
+        date(&mut sim, 1);
+        assert_eq!(offered(&sim), ["test:daily_2"]);
     }
 }

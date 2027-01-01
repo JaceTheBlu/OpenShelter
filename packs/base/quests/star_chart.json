@@ -1,0 +1,65 @@
+{
+  "id": "star_chart",
+  "name_key": "quest.star_chart.name",
+  "description_key": "quest.star_chart.description",
+  "location": "observatory",
+  "team_size": 3,
+  "recommended_level": 7,
+  "requires": {
+    "population": 75,
+    "office_level": 3,
+    "quests": [
+      "flooded_line"
+    ]
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 4
+        }
+      ],
+      "loot": "explore_late"
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 2
+        },
+        {
+          "enemy": "marauder",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 2400,
+      "accelerator": 2
+    },
+    "xp": 650,
+    "plans": [
+      "ember_rifle"
+    ]
+  }
+}

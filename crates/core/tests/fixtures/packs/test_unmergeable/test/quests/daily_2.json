@@ -1,0 +1,26 @@
+{
+  "id": "daily_2",
+  "name_key": "quest.daily_2.name",
+  "description_key": "quest.daily_2.description",
+  "location": "near",
+  "team_size": 1,
+  "requires": {
+    "population": 20
+  },
+  "daily": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "dog",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 20
+    }
+  }
+}

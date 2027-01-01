@@ -1,0 +1,51 @@
+{
+  "id": "class_photo",
+  "name_key": "quest.class_photo.name",
+  "description_key": "quest.class_photo.description",
+  "location": "village_school",
+  "team_size": 2,
+  "recommended_level": 3,
+  "requires": {
+    "population": 18,
+    "quests": [
+      "lost_satchel"
+    ]
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "feral_dog",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "burrower",
+          "count": 2
+        }
+      ],
+      "loot": "explore_early"
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "rust_crawler",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 450
+    },
+    "xp": 130,
+    "crates": {
+      "supply_crate": 1
+    }
+  }
+}

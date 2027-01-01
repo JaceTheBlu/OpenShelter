@@ -66,6 +66,9 @@ pub(super) fn quest(ctx: &mut Ctx<'_>, raw: &RawQuest) -> Option<QuestDef> {
     let id = ctx.id("id", &raw.id);
     let location = ctx.id("location", &raw.location);
     above_zero(ctx, "team_size", raw.team_size);
+    if raw.daily && raw.repeat_after_hours.is_some() {
+        ctx.error("repeat_after_hours", DataErrorKind::DailyWithDelay);
+    }
     at_most(ctx, "team_size", raw.team_size, MAX_TEAM);
     let office_level = raw.requires.office_level;
     at_most(ctx, "requires.office_level", office_level, MAX_LEVEL);
@@ -93,6 +96,7 @@ pub(super) fn quest(ctx: &mut Ctx<'_>, raw: &RawQuest) -> Option<QuestDef> {
             quests: required?,
         },
         repeat_after: raw.repeat_after_hours.map(hours),
+        daily: raw.daily,
         rooms: rooms.into_iter().collect::<Option<_>>()?,
         rewards: rewards?,
     })
@@ -365,6 +369,7 @@ pub(super) fn quests(ctx: &mut Ctx<'_>, raw: &RawQuests) -> Option<QuestRulesDef
         unarmed_min,
         unarmed_max,
         max_carried: raw.max_carried,
+        daily_slots: raw.daily_slots,
         crit_base: crit_base?,
         crit_aptitude: crit?,
         crit_per_aptitude: crit_per?,

@@ -1,0 +1,10 @@
+{
+  "id": "border_post",
+  "name_key": "location.border_post.name",
+  "map": [
+    92,
+    68
+  ],
+  "travel_seconds": 3000,
+  "icon": "assets/map/border_post.png"
+}

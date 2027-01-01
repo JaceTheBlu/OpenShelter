@@ -138,7 +138,7 @@ func _quest_card(id: String, open: bool) -> Control:
 	var quest: Dictionary = _game.content.outside.quest(id)
 	var description: String = quest.get("description_key", "")
 	var lines: Array = [
-		ItemFormat.text_label(_game.content.display_name(quest)),
+		ItemFormat.text_label(QuestFormat.title(_game.content, quest)),
 		ItemFormat.text_label(QuestFormat.summary(_game.content, quest), UiStyle.MUTED),
 		ItemFormat.text_label(tr(description)),
 		ItemFormat.text_label(
@@ -154,7 +154,12 @@ func _quest_card(id: String, open: bool) -> Control:
 		var done: Array = _game.store.header.get("quests_done", [])
 		var reason: String = QuestFormat.requirements(_game.content, quest)
 		var repeats: bool = quest.get("repeat_after_ms") != null
-		if done.has(id):
+		var daily: bool = quest.get("daily", false)
+		if daily and reason.is_empty():
+			reason = tr("ui.quest.daily_later")
+		elif daily:
+			reason = "%s · %s" % [reason, tr("ui.quest.daily_later")]
+		elif done.has(id):
 			reason = tr("ui.quest.done_repeats" if repeats else "ui.quest.done")
 		elif reason.is_empty():
 			reason = tr("ui.quest.locked")

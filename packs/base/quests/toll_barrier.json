@@ -1,0 +1,42 @@
+{
+  "id": "toll_barrier",
+  "name_key": "quest.toll_barrier.name",
+  "description_key": "quest.toll_barrier.description",
+  "location": "motorway_stop",
+  "team_size": 2,
+  "recommended_level": 2,
+  "requires": {
+    "quests": [
+      "first_steps"
+    ]
+  },
+  "repeat_after_hours": null,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "scavenger",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "feral_dog",
+          "count": 3
+        }
+      ],
+      "loot": "explore_early"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 250
+    },
+    "xp": 80,
+    "items": [
+      "crowbar"
+    ]
+  }
+}

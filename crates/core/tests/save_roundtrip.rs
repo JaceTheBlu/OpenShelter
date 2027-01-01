@@ -497,12 +497,14 @@ fn save_of_version_5_loads_goes_on_and_is_written_back_unchanged() {
     // objectives under way, a visitor in the generator and the winter season.
     let text = fixture_save("v5_test_minimal.json");
     let save = save::from_json(&text).unwrap();
-    assert_eq!(save.save_version, 5);
+    assert_eq!(save.save_version, 6);
     let registry = fixture_registry("test_minimal");
     let mut sim = Simulation::from_save(registry, save).unwrap();
     let written: serde_json::Value =
         serde_json::from_str(&save::to_json(&sim.to_save()).unwrap()).unwrap();
-    let stored: serde_json::Value = serde_json::from_str(&text).unwrap();
+    // Migrated to version 6: no quest had been done.
+    let mut stored: serde_json::Value = serde_json::from_str(&text).unwrap();
+    stored["save_version"] = serde_json::json!(6);
     assert_eq!(written, stored);
     let state = sim.state();
     assert_eq!(state.robots().count(), 2);

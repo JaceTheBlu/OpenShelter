@@ -1,0 +1,40 @@
+{
+  "id": "smugglers",
+  "name_key": "quest.smugglers.name",
+  "description_key": "quest.smugglers.description",
+  "location": "border_post",
+  "team_size": 3,
+  "recommended_level": 7,
+  "requires": {
+    "population": 60,
+    "office_level": 3
+  },
+  "repeat_after_hours": null,
+  "daily": true,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "marauder",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "ash_stalker",
+          "count": 2
+        }
+      ],
+      "loot": "explore_late"
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "cells": 900,
+      "accelerator": 1
+    },
+    "xp": 300
+  }
+}
