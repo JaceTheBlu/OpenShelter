@@ -11,15 +11,15 @@ func before_each() -> void:
 	_bridge = SimulationBridge.new()
 	var errors: Array = _bridge.load_packs(ProjectSettings.globalize_path(TEST_PACKS))
 	assert_eq(errors.size(), 0)
-	_bridge.new_game(42, "")
+	_bridge.new_game(42, "", "")
 
 
 func test_new_game_takes_a_mode_and_keeps_the_game_on_an_unknown_one() -> void:
-	var started: bool = _bridge.new_game(1, "test:hard")
+	var started: bool = _bridge.new_game(1, "test:hard", "")
 	assert_true(started)
 	var mode: String = _bridge.get_snapshot().get("mode")
 	assert_eq(mode, "test:hard")
-	var refused: bool = _bridge.new_game(1, "test:nothing")
+	var refused: bool = _bridge.new_game(1, "test:nothing", "")
 	assert_false(refused)
 	assert_engine_error("new_game")
 	var kept: String = _bridge.get_snapshot().get("mode")

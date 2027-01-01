@@ -523,6 +523,9 @@ pub struct RawNames {
     pub first_names: RawFirstNames,
     /// Last names.
     pub last_names: Vec<String>,
+    /// Names proposed for a new shelter (GAME_RULES § 14.1).
+    #[serde(default)]
+    pub shelter_names: Vec<String>,
 }
 
 /// First names, by sex.

@@ -213,6 +213,7 @@ func _openers() -> Array[String]:
 		"objectives",
 		"achievements",
 		"modes",
+		"shelter_name",
 		"title",
 	]
 
@@ -305,6 +306,8 @@ func _open(name: String) -> void:
 				objectives.show_tab(true)
 		"modes":
 			ModeScreen.new().show_modes(_main, screens)
+		"shelter_name":
+			ShelterNameDialog.new().show_for(_main, screens)
 		"title":
 			_main._open_title()
 	await wait_seconds(Motion.SCREEN * 2.0)

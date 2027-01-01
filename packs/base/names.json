@@ -121,6 +121,20 @@
       "Mirko"
     ]
   },
+  "shelter_names": [
+    "Aubépine",
+    "Belvédère",
+    "Cairn",
+    "Clairière",
+    "Grand Tilleul",
+    "Hautefontaine",
+    "La Serre",
+    "Les Aulnes",
+    "Mistral",
+    "Pierre Levée",
+    "Solstice",
+    "Trois Sources"
+  ],
   "last_names": [
     "Berg",
     "Moreau",

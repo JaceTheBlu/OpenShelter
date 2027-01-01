@@ -9,7 +9,7 @@ var _bridge: SimulationBridge
 func before_each() -> void:
 	_bridge = SimulationBridge.new()
 	_bridge.load_packs(ProjectSettings.globalize_path(TEST_PACKS))
-	_bridge.new_game(42, "")
+	_bridge.new_game(42, "", "")
 
 
 func test_room_build_options_give_cost_and_valid_cells() -> void:

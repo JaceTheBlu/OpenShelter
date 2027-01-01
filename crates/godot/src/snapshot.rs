@@ -57,6 +57,7 @@ pub fn base_header(state: &GameState, registry: &Registry) -> Map<String, Value>
         .collect();
     let mut header = Map::new();
     header.insert("time_ms".to_owned(), Value::from(ms_to_godot(state.time())));
+    header.insert("shelter_name".to_owned(), Value::from(state.shelter_name()));
     header.insert("stocks".to_owned(), Value::Object(stocks));
     header.insert("capacities".to_owned(), Value::Object(capacities));
     header.insert("population".to_owned(), Value::from(state.population()));
@@ -538,6 +539,7 @@ mod tests {
                 "inventory_count": 0, "inventory_capacity": 4,
                 "known_plans": [], "themes_owned": [], "quests_done": [],
                 "mode": "test:normal", "crates": {}, "achievements": [], "visitor": null,
+                "shelter_name": "Les Aulnes",
                 "calendar": null, "active_seasons": [], "decor": [],
                 "objectives": [
                     {"slot": 0, "objective": null, "progress": 0, "target": 0, "complete": false, "reward": {}},

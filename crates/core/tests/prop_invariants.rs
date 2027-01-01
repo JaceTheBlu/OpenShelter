@@ -252,6 +252,7 @@ fn shelter_command() -> impl Strategy<Value = Command> {
                 last_name: name,
             }
         }),
+        "[ a-zé\t]{0,30}".prop_map(|name| Command::RenameShelter { name }),
         // Medkits and anti-rad to use.
         (0..2_usize, 0..5_i64).prop_map(|(resource, amount)| Command::TestAdjustStock {
             resource: id(["test:medkit", "test:antirad"][resource]),

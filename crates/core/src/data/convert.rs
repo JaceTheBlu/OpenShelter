@@ -277,6 +277,7 @@ pub(crate) fn convert_content(
         })
     });
     let (aptitudes, aptitude_bounds) = convert_aptitudes(&id, source, errors);
+    check_shelter_names(source, errors);
     PackContent {
         rules,
         resources: convert_resources(&id, source, errors),
@@ -291,6 +292,7 @@ pub(crate) fn convert_content(
                 female: names.value.first_names.female.clone(),
                 male: names.value.first_names.male.clone(),
                 last: names.value.last_names.clone(),
+                shelters: names.value.shelter_names.clone(),
             }),
         localization: source.localization.clone(),
         rarities: source
@@ -385,6 +387,22 @@ fn convert_resources(
         });
     }
     resources
+}
+
+/// The names of shelter of a pack follow the rule of the names (GAME_RULES § 14.1).
+fn check_shelter_names(source: &PackSource, errors: &mut Vec<DataError>) {
+    let Some(names) = &source.names else {
+        return;
+    };
+    for name in &names.value.shelter_names {
+        if !crate::queries::is_valid_shelter_name(name) {
+            errors.push(DataError {
+                file: names.file.clone(),
+                field: "shelter_names".to_owned(),
+                kind: DataErrorKind::InvalidShelterName { name: name.clone() },
+            });
+        }
+    }
 }
 
 /// Converts `aptitudes.json`: the aptitudes and the bounds.

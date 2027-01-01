@@ -26,6 +26,26 @@ use crate::units::Ms;
 pub struct NewGameOptions {
     /// The mode (GAME_RULES § 12.5); `None`: the default mode.
     pub mode: Option<ContentId>,
+    /// Name of the shelter (§ 14.1); `None`: one of the packs, chosen by the seed.
+    pub name: Option<String>,
+}
+
+/// The name of a new shelter: `name` if given and valid, else the one of the packs that
+/// `seed` points at (empty without any).
+fn shelter_name(registry: &Registry, seed: u64, name: Option<&str>) -> Result<String, DataError> {
+    let Some(name) = name else {
+        return Ok(crate::queries::default_shelter_name(registry, seed).to_owned());
+    };
+    if crate::queries::is_valid_shelter_name(name) {
+        return Ok(name.trim().to_owned());
+    }
+    Err(DataError {
+        file: crate::data::PACKS_DIR.to_owned(),
+        field: crate::data::WHOLE_FILE.to_owned(),
+        kind: DataErrorKind::InvalidShelterName {
+            name: name.to_owned(),
+        },
+    })
 }
 
 /// `mode` if the content defines it.
@@ -76,6 +96,7 @@ impl Simulation {
     ) -> Result<Self, DataError> {
         let mut state = GameState::new(&registry)?;
         state.mode = known_mode(&registry, options.mode)?;
+        state.shelter_name = shelter_name(&registry, seed, options.name.as_deref())?;
         let mut rng = SimRng::from_seed(seed);
         systems::resident_factory::populate(&mut state, &registry, &mut rng);
         // The rooms unlocked by the starting population are not announced (GAME_RULES § 7).

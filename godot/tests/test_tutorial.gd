@@ -136,7 +136,7 @@ func _new_game() -> void:
 	title.press("new")
 	var modes: ModeScreen = _main.screens().find(ModeScreen)
 	if modes != null:
-		modes.chosen.emit("base:normal")
+		modes.choose("base:normal")
 		_main.screens().close(modes)
 	_main._process(0.0)
 	_main.tutorial._process(0.0)

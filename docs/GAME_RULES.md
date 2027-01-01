@@ -1150,3 +1150,17 @@ Comble les manques de parité de priorité 1 et 2 de `docs/PARITY.md`. Règles c
 ### 13.6 Sauvegarde (`save_version` 6)
 
 Nouveaux champs (défaut de la migration 5 → 6) : `QuestRecord::day` (`null`), `Resident::unique` (`null`), `GameState::legends_met` (vide). Les sacs de butin gagnent `legends`, absent s'il est vide.
+
+## 14. Suites de la parité (R.25 à R.29) — SPÉCIFIÉ
+
+### 14.1 Nom de l'abri (P-116)
+
+- L'abri a un nom (`GameState::shelter_name`). Règle d'un nom : sans ses espaces de début et de fin, 1 à 24 caractères (valeurs scalaires Unicode), aucun caractère de contrôle (celle des noms des résidents, § 9.9). Les espaces de début et de fin sont retirés.
+- Les packs proposent des noms (`names.json`, `shelter_names`). Une nouvelle partie sans nom prend celui d'indice `graine mod nombre de noms`, sans tirage (la suite aléatoire de la partie ne change pas) ; sans aucun nom dans les packs, l'abri n'en a pas.
+- `RenameShelter { name }` : refus `invalid_shelter_name` si le nom n'est pas valide. Événement `ShelterRenamed`. Gratuit, à tout moment.
+- Godot propose le nom à la nouvelle partie (requête `default_shelter_name`), le vérifie (`is_valid_shelter_name`), et le montre dans le menu de pause, où il se change.
+
+### 14.4 Sauvegarde (`save_version` 7)
+
+Nouveaux champs (défaut de la migration 6 → 7) : `GameState::shelter_name` (vide : abri sans nom).
+

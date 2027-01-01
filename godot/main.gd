@@ -393,13 +393,18 @@ func _packs_dir() -> String:
 	return ProjectSettings.globalize_path(PackInstaller.INSTALLED)
 
 
-func _start_new_game(mode: String = "") -> void:
-	var game_seed_value: int = game_seed
-	if game_seed_value < 0:
-		var seed_generator: RandomNumberGenerator = RandomNumberGenerator.new()
-		seed_generator.randomize()
-		game_seed_value = seed_generator.randi()
-	_bridge.new_game(game_seed_value, mode)
+## `game_seed`, or a random seed when it is negative.
+func _new_seed() -> int:
+	if game_seed >= 0:
+		return game_seed
+	var seed_generator: RandomNumberGenerator = RandomNumberGenerator.new()
+	seed_generator.randomize()
+	return seed_generator.randi()
+
+
+func _start_new_game(mode: String = "", shelter_name: String = "", seed_value: int = -1) -> void:
+	var game_seed_value: int = seed_value if seed_value >= 0 else _new_seed()
+	_bridge.new_game(game_seed_value, mode, shelter_name)
 	_has_game = true
 	_pending_ms = 0.0
 	_next_save_ms = AUTOSAVE_MS
@@ -465,21 +470,20 @@ func _ask_new_game(title: TitleScreen) -> void:
 	dialog.ask(_screens, tr("ui.title.new_confirm"))
 
 
-## The mode is asked when the packs offer more than one (T5.18).
+## The screen of the new game asks the name of the shelter (R.25) and the mode (T5.18).
 func _choose_mode(title: TitleScreen) -> void:
-	var modes: Array = content.definitions.get("modes", [])
-	if modes.size() < 2:
-		_play_new_game("", title)
-		return
 	var screen: ModeScreen = ModeScreen.new()
-	screen.chosen.connect(_play_new_game.bind(title))
-	screen.show_modes(self, _screens)
+	var seed_value: int = _new_seed()
+	screen.chosen.connect(_play_new_game.bind(seed_value, title))
+	screen.show_modes(self, _screens, seed_value)
 
 
-func _play_new_game(mode: String, title: TitleScreen) -> void:
+func _play_new_game(
+	mode: String, shelter_name: String, seed_value: int, title: TitleScreen
+) -> void:
 	_screens.close(title)
 	_set_hud_visible(true)
-	_start_new_game(mode)
+	_start_new_game(mode, shelter_name, seed_value)
 	save_now()
 	if not Options.value("tutorial_done"):
 		tutorial.start()

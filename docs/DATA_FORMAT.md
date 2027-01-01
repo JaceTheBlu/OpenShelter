@@ -296,11 +296,12 @@ Les règles communes à tous les fichiers sont au § 11.
 ```json
 {
   "first_names": { "female": ["Alma", "Nora"], "male": ["Bruno", "Ilan"] },
-  "last_names": ["Berg", "Moreau", "Novak"]
+  "last_names": ["Berg", "Moreau", "Novak"],
+  "shelter_names": ["Les Aulnes", "Cairn"]
 }
 ```
 
-Au moins 50 prénoms par liste et 100 noms de famille dans le pack `base`. Les noms doivent être génériques (aucun nom de personnage existant d'une œuvre).
+Au moins 50 prénoms par liste et 100 noms de famille dans le pack `base`. Les noms doivent être génériques (aucun nom de personnage existant d'une œuvre). `shelter_names` (facultatif) : noms proposés pour un nouvel abri, chacun valide selon `GAME_RULES.md` § 14.1.
 
 ---
 

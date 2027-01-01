@@ -575,3 +575,9 @@ ui.quest.daily_later,Comes back another day,Revient un autre jour
 ui.sheet.legend,Legend · %s,Légende · %s
 ui.loot.legend,Legend: %s,Légende : %s
 ui.loot.legend_any,a legendary survivor,une figure légendaire
+ui.new_game.title,New game,Nouvelle partie
+ui.shelter.name,Name of the shelter,Nom de l'abri
+ui.shelter.unnamed,Unnamed shelter,Abri sans nom
+ui.shelter.rename,Rename the shelter,Renommer l'abri
+ui.pause.rename,Rename the shelter,Renommer l'abri
+error.invalid_shelter_name,The name of the shelter needs 1 to 24 characters.,Le nom de l'abri doit faire de 1 à 24 caractères.

@@ -9,7 +9,7 @@
     "seed": 2027,
     "word_pos": 80948
   },
-  "save_version": 6,
+  "save_version": 7,
   "state": {
     "achievements": [
       "base:ach_builder",
@@ -23359,6 +23359,7 @@
         2027
       ]
     ],
+    "shelter_name": "Trois Sources",
     "stats": {
       "aptitude_points": 101,
       "aptitude_points:base:acuity": 15,

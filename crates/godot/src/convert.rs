@@ -214,6 +214,7 @@ mod tests {
             Command::DismissFallen { .. } => "dismiss_fallen",
             Command::EvictResident { .. } => "evict_resident",
             Command::RenameResident { .. } => "rename_resident",
+            Command::RenameShelter { .. } => "rename_shelter",
             Command::SwapResident { .. } => "swap_resident",
             Command::TestGiveItem { .. } => "test_give_item",
             Command::PlaceRobot { .. } => "place_robot",
@@ -258,6 +259,12 @@ mod tests {
                 json!({"type": "evict_resident", "resident": 3}),
                 Command::EvictResident {
                     resident: ResidentId(3),
+                },
+            ),
+            (
+                json!({"type": "rename_shelter", "name": "Cairn"}),
+                Command::RenameShelter {
+                    name: "Cairn".to_owned(),
                 },
             ),
             (
@@ -785,6 +792,7 @@ mod tests {
                 },
                 json!({"type": "resident_renamed", "resident": 3}),
             ),
+            (SimEvent::ShelterRenamed, json!({"type": "shelter_renamed"})),
         ]
     }
 
@@ -1206,7 +1214,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 79;
+    const EVENT_TYPES: usize = 80;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -1273,6 +1281,7 @@ mod tests {
             SimEvent::FallenDismissed { .. } => "fallen_dismissed",
             SimEvent::ResidentEvicted { .. } => "resident_evicted",
             SimEvent::ResidentRenamed { .. } => "resident_renamed",
+            SimEvent::ShelterRenamed => "shelter_renamed",
             SimEvent::ResidentDied { .. } => "resident_died",
             SimEvent::RoomDisabled { .. } => "room_disabled",
             SimEvent::RoomEnabled { .. } => "room_enabled",
@@ -1329,6 +1338,7 @@ mod tests {
             CommandError::PopulationLimit => "population_limit",
             CommandError::CannotEvict { .. } => "cannot_evict",
             CommandError::InvalidName => "invalid_name",
+            CommandError::InvalidShelterName => "invalid_shelter_name",
             CommandError::NotRushable { .. } => "not_rushable",
             CommandError::NotProducing { .. } => "not_producing",
             CommandError::IncidentInProgress { .. } => "incident_in_progress",
@@ -1448,6 +1458,7 @@ mod tests {
             CommandError::PopulationLimit,
             CommandError::CannotEvict { resident },
             CommandError::InvalidName,
+            CommandError::InvalidShelterName,
             CommandError::UnknownResource {
                 resource: def.clone(),
             },

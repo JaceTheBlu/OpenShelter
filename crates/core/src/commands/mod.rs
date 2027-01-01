@@ -36,7 +36,8 @@ mod quest_target;
 mod quest_use_medkit;
 pub(crate) mod recall_explorer;
 pub(crate) mod recall_robot;
-mod rename_resident;
+pub(crate) mod rename_resident;
+mod rename_shelter;
 pub(crate) mod repair_robot;
 pub(crate) mod reroll_objective;
 pub(crate) mod revive_resident;
@@ -163,6 +164,11 @@ pub enum Command {
         first_name: String,
         /// New last name.
         last_name: String,
+    },
+    /// Gives the shelter another name (GAME_RULES § 14.1).
+    RenameShelter {
+        /// New name.
+        name: String,
     },
     /// Makes `resident` equip the stored `item` (GAME_RULES § 10.3).
     EquipItem {
@@ -408,6 +414,7 @@ pub(crate) fn validate(
             ref first_name,
             ref last_name,
         } => rename_resident::validate(state, resident, first_name, last_name),
+        Command::RenameShelter { ref name } => rename_shelter::validate(state, name),
         Command::UseAntirad { resident } => use_antirad::validate(state, registry, resident),
         Command::EquipItem { resident, item } => {
             equip_item::validate(state, registry, resident, item)
@@ -500,6 +507,7 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
             first_name,
             last_name,
         } => rename_resident::execute(ctx, resident, &first_name, &last_name),
+        Command::RenameShelter { name } => rename_shelter::execute(ctx, &name),
         Command::UseAntirad { resident } => use_antirad::execute(ctx, resident),
         Command::EquipItem { resident, item } => equip_item::execute(ctx, resident, item),
         Command::UnequipItem { resident, slot } => unequip_item::execute(ctx, resident, slot),

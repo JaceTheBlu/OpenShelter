@@ -57,6 +57,7 @@ func apply(changes: Dictionary) -> void:
 		"population",
 		"population_capacity",
 		"max_population_reached",
+		"shelter_name",
 		"inventory_count",
 		"inventory_capacity",
 		"known_plans",

@@ -59,7 +59,7 @@ func test_nothing_to_read_gives_an_empty_text() -> void:
 func test_a_game_saved_to_disk_resumes_in_a_new_bridge() -> void:
 	var bridge: SimulationBridge = SimulationBridge.new()
 	bridge.load_packs(ProjectSettings.globalize_path(TEST_PACKS))
-	bridge.new_game(42, "")
+	bridge.new_game(42, "", "")
 	bridge.advance(5000)
 	assert_eq(SaveStorage.write_save(_path, bridge.save()), OK)
 	var other: SimulationBridge = SimulationBridge.new()

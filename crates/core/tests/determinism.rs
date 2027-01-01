@@ -513,6 +513,7 @@ fn survival_objectives_visitors_and_seasons_are_deterministic() {
         let registry = load_packs(std::path::Path::new(packs)).unwrap().registry;
         let options = NewGameOptions {
             mode: Some(id("base:survival")),
+            name: None,
         };
         let mut sim = Simulation::new_game(Arc::new(registry), 42, options).unwrap();
         sim.apply(Command::SetCalendarDate {

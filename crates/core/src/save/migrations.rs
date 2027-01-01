@@ -19,6 +19,7 @@ const MIGRATIONS: &[Migration] = &[
     migrate_v3_to_v4,
     migrate_v4_to_v5,
     migrate_v5_to_v6,
+    migrate_v6_to_v7,
 ];
 
 /// Version 2 (phase 2, GAME_RULES § 9.13): the life of the residents. Adds each new field
@@ -183,6 +184,16 @@ fn migrate_v5_to_v6(mut value: Value) -> Result<Value, SaveError> {
     Ok(value)
 }
 
+/// Version 7 (GAME_RULES § 14.4): the name of the shelter. A shelter of before has none.
+#[allow(clippy::unnecessary_wraps)] // the signature of every migration
+fn migrate_v6_to_v7(mut value: Value) -> Result<Value, SaveError> {
+    let Some(state) = value.get_mut("state").and_then(Value::as_object_mut) else {
+        return Ok(value);
+    };
+    insert_absent(state, "shelter_name", json!(""));
+    Ok(value)
+}
+
 /// Migrates `value`, a save of version `from`, up to [`SAVE_VERSION`].
 ///
 /// # Errors
@@ -233,14 +244,14 @@ mod tests {
         assert_eq!(
             migrate(old, 1).unwrap(),
             json!({
-                "save_version": 6,
+                "save_version": 7,
                 "state": {
                     "mode": null, "visitor": null, "calendar": null, "robots": {}, "crates": {},
                     "stats": {}, "objectives": [], "achievements": [], "season_gifts": [],
                     "active_seasons": [], "objective_reroll_ready_at": 0,
                     "courtships": {}, "fallen": {},
                     "items": {}, "crafts": {}, "known_plans": [], "themes_owned": [],
-                    "expeditions": {}, "quest_teams": {}, "quests_done": {}, "legends_met": [],
+                    "expeditions": {}, "quest_teams": {}, "quests_done": {}, "legends_met": [], "shelter_name": "",
                     "residents": { "3": first, "4": second }
                 }
             })
@@ -260,13 +271,13 @@ mod tests {
         assert_eq!(
             migrate(old, 2).unwrap(),
             json!({
-                "save_version": 6,
+                "save_version": 7,
                 "state": {
                     "mode": null, "visitor": null, "calendar": null, "robots": {}, "crates": {},
                     "stats": {}, "objectives": [], "achievements": [], "season_gifts": [],
                     "active_seasons": [], "objective_reroll_ready_at": 0,
                     "items": {}, "crafts": {}, "known_plans": [], "themes_owned": [],
-                    "expeditions": {}, "quest_teams": {}, "quests_done": {}, "legends_met": [],
+                    "expeditions": {}, "quest_teams": {}, "quests_done": {}, "legends_met": [], "shelter_name": "",
                     "rooms": { "1": { "level": 2, "theme": null } },
                     "residents": { "3": {
                         "xp": 7, "weapon": null, "outfit": null, "away": null, "pet": null,
@@ -296,12 +307,12 @@ mod tests {
         assert_eq!(
             migrate(old, 3).unwrap(),
             json!({
-                "save_version": 6,
+                "save_version": 7,
                 "state": {
                     "mode": null, "visitor": null, "calendar": null, "robots": {}, "crates": {},
                     "stats": {}, "objectives": [], "achievements": [], "season_gifts": [],
                     "active_seasons": [], "objective_reroll_ready_at": 0,
-                    "expeditions": {}, "quest_teams": {}, "quests_done": {}, "legends_met": [],
+                    "expeditions": {}, "quest_teams": {}, "quests_done": {}, "legends_met": [], "shelter_name": "",
                     "residents": { "3": { "xp": 7, "away": null, "pet": null, "unique": null } },
                     "fallen": { "4": {
                         "place": 9, "resident": { "xp": 1, "away": null, "pet": null, "unique": null }
@@ -324,12 +335,12 @@ mod tests {
         assert_eq!(
             migrate(old, 4).unwrap(),
             json!({
-                "save_version": 6,
+                "save_version": 7,
                 "state": {
                     "mode": null, "visitor": null, "calendar": null, "robots": {},
                     "crates": {}, "stats": {}, "objectives": [], "achievements": [],
                     "season_gifts": [], "active_seasons": [], "objective_reroll_ready_at": 0,
-                    "legends_met": [], "items": { "7": { "id": 7, "bonus": null } },
+                    "legends_met": [], "shelter_name": "", "items": { "7": { "id": 7, "bonus": null } },
                     "residents": {
                         "3": {
                             "pregnancy": { "due": 9, "father_pet_bonus": 0 }, "pet": null,
@@ -354,9 +365,9 @@ mod tests {
         assert_eq!(
             migrate(old, 5).unwrap(),
             json!({
-                "save_version": 6,
+                "save_version": 7,
                 "state": {
-                    "legends_met": [],
+                    "legends_met": [], "shelter_name": "",
                     "quests_done": { "test:first": { "successes": 2, "day": null } }
                 }
             })

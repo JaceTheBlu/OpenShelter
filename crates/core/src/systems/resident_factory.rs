@@ -298,6 +298,10 @@ mod tests {
             assert_eq!(text.matches(field).count(), count, "{text}");
             text = text.replace(field, "");
         }
+        // Version 7: the shelter has one of the names of the pack.
+        let named = r#","shelter_name":"Les Aulnes""#;
+        assert_eq!(text.matches(named).count(), 1, "{text}");
+        text = text.replace(named, "");
         // Version 6: nobody legendary.
         for (field, count) in [(r#","unique":null"#, 6), (r#","legends_met":[]"#, 1)] {
             assert_eq!(text.matches(field).count(), count, "{text}");

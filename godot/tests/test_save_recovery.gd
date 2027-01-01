@@ -96,7 +96,7 @@ func _two_saves(mode: String) -> void:
 	var title: TitleScreen = main.screens().find(TitleScreen)
 	title.press("new")
 	var modes: ModeScreen = main.screens().find(ModeScreen)
-	modes.chosen.emit(mode if not mode.is_empty() else "base:normal")
+	modes.choose(mode if not mode.is_empty() else "base:normal")
 	main._process(30.0)
 	assert_true(main.save_now())
 	main.free()

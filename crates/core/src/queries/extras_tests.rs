@@ -126,6 +126,7 @@ fn the_mode_of_a_game_is_the_chosen_one_or_the_default() {
     );
     let options = NewGameOptions {
         mode: Some(id("test:hard")),
+        name: None,
     };
     let registry = crate::test_support::fixture_registry("test_minimal");
     let sim = Simulation::new_game(registry, 1, options).unwrap();

@@ -14,6 +14,7 @@ const BUTTON_SIZE: Vector2 = Vector2(300, 52)
 var _game: Main
 var _screens: ScreenManager
 var _buttons: Dictionary = {}
+var _shelter_name: Label = UiStyle.label("", UiStyle.MUTED)
 
 
 func _init() -> void:
@@ -25,7 +26,11 @@ func _init() -> void:
 	var title: Label = UiStyle.label("ui.pause.title", UiStyle.TITLE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	var actions: Array[String] = ["resume", "save", "options", "title"]
+	_shelter_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_shelter_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_shelter_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_shelter_name)
+	var actions: Array[String] = ["resume", "save", "rename", "options", "title"]
 	if not OS.has_feature("mobile"):
 		actions.append("quit")
 	for action: String in actions:
@@ -45,9 +50,21 @@ func _init() -> void:
 func show_menu(game: Main, screens: ScreenManager) -> void:
 	_game = game
 	_screens = screens
+	_show_name()
+	GameEvents.changes_received.connect(func(_changes: Dictionary) -> void: _show_name())
 
 
-## Does what the button `action` (`resume`, `save`, `options`, `title`, `quit`) does.
+## The name of the shelter, as the menu shows it (for the tests).
+func shown_name() -> String:
+	return _shelter_name.text
+
+
+func _show_name() -> void:
+	var shelter_name: String = _game.store.header.get("shelter_name", "")
+	_shelter_name.text = shelter_name if not shelter_name.is_empty() else tr("ui.shelter.unnamed")
+
+
+## Does what the button `action` (`resume`, `save`, `rename`, `options`, `title`, `quit`) does.
 func press(action: String) -> void:
 	match action:
 		"resume":
@@ -55,6 +72,8 @@ func press(action: String) -> void:
 		"save":
 			var saved: bool = _game.save_now()
 			_game.feed().push(tr("ui.pause.saved" if saved else "ui.pause.save_failed"), not saved)
+		"rename":
+			ShelterNameDialog.new().show_for(_game, _screens)
 		"options":
 			options_requested.emit()
 		"title":

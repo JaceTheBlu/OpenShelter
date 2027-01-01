@@ -190,6 +190,7 @@ impl Registry {
             self.incidents.insert(i.value.id.clone(), i.value);
         }
         self.names.female.extend(content.names.female);
+        self.names.shelters.extend(content.names.shelters);
         self.names.male.extend(content.names.male);
         self.names.last.extend(content.names.last);
         if let Some(file) = content.rarities {

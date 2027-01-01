@@ -705,3 +705,13 @@ Format :
 - Options envisagées : (1) quotidiennes seulement ; (2) ajouter un second rythme hebdomadaire.
 - Réponse : provisoirement (1), la ligne PARITY note l'absence d'hebdomadaires.
 - Reporté dans : `docs/PARITY.md` P-310
+
+## Q-220 — Nom d'un abri d'avant la version 7
+
+- Statut : open
+- Posée par : R.25
+- Contexte : une sauvegarde de version 6 n'a pas de nom, et la migration ne lit pas les packs.
+- Options envisagées : (1) nom vide, montré « Abri sans nom », que le joueur choisit depuis le menu ; (2) lui donner un nom des packs au chargement.
+- Réponse : provisoirement (1). Le nom par défaut d'une nouvelle partie dépend de la graine sans tirage, et l'écran de nouvelle partie s'ouvre désormais même avec un seul mode.
+- Reporté dans : `docs/GAME_RULES.md` § 14.1
+

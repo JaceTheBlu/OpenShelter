@@ -448,6 +448,8 @@ pub enum SimEvent {
         /// The resident.
         resident: crate::ids::ResidentId,
     },
+    /// The shelter has a new name (GAME_RULES § 14.1).
+    ShelterRenamed,
     /// `room` was disabled by a power shortage: it neither produces nor consumes
     /// (GAME_RULES § 2.4).
     RoomDisabled {

@@ -14,7 +14,10 @@ use crate::test_support::{FIXTURE_SEED, fixture_registry, fixture_sim, id, units
 use crate::units::{Bp, Milli};
 
 fn game(mode: Option<&str>) -> Simulation {
-    let options = NewGameOptions { mode: mode.map(id) };
+    let options = NewGameOptions {
+        mode: mode.map(id),
+        name: None,
+    };
     let registry = fixture_registry("test_minimal");
     Simulation::new_game(registry, FIXTURE_SEED, options).unwrap()
 }
@@ -35,6 +38,7 @@ fn the_mode_is_chosen_at_the_start_and_saved() {
     assert_eq!(loaded.state().mode(), Some(&id("test:hard")));
     let unknown = NewGameOptions {
         mode: Some(ContentId::parse("test:easy").unwrap()),
+        name: None,
     };
     let refused = Simulation::new_game(registry, 1, unknown).unwrap_err();
     let expected = DataErrorKind::UnknownReference {

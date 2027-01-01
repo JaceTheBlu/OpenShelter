@@ -125,12 +125,12 @@ impl Session {
     }
 
     /// Starts a new game with the loaded content and `seed` in `mode` (`""`: the default
-    /// mode), replacing the running one.
+    /// mode), replacing the running one. `name` (`""`: one of the packs) is the shelter's.
     ///
     /// # Errors
     /// [`BridgeError::NoPacks`] if no content is loaded, [`BridgeError::InvalidArgument`]
-    /// for an unknown mode (the running game is kept).
-    pub fn new_game(&mut self, seed: u64, mode: &str) -> Result<(), BridgeError> {
+    /// for an unknown mode or a bad name (the running game is kept).
+    pub fn new_game(&mut self, seed: u64, mode: &str, name: &str) -> Result<(), BridgeError> {
         let registry = self.registry.clone().ok_or(BridgeError::NoPacks)?;
         let invalid = |message: String| BridgeError::InvalidArgument { message };
         let mode = if mode.is_empty() {
@@ -138,7 +138,8 @@ impl Session {
         } else {
             Some(ContentId::parse(mode).map_err(|error| invalid(error.to_string()))?)
         };
-        let options = NewGameOptions { mode };
+        let name = (!name.is_empty()).then(|| name.to_owned());
+        let options = NewGameOptions { mode, name };
         let simulation = Simulation::new_game(registry, seed, options)
             .map_err(|error| invalid(error.to_string()))?;
         self.start(simulation);
@@ -344,14 +345,14 @@ mod tests {
         let mut session = Session::default();
         let report = session.load_packs(&fixture("test_minimal"));
         assert!(report.errors.is_empty(), "{:?}", report.errors);
-        session.new_game(42, "").unwrap();
+        session.new_game(42, "", "").unwrap();
         session
     }
 
     #[test]
     fn operations_without_a_game_are_refused() {
         let mut session = Session::default();
-        assert_eq!(session.new_game(1, ""), Err(BridgeError::NoPacks));
+        assert_eq!(session.new_game(1, "", ""), Err(BridgeError::NoPacks));
         assert_eq!(
             session.advance(Ms::from_millis(100)),
             Err(BridgeError::NoGame)
@@ -397,7 +398,7 @@ mod tests {
         let report = session.load_packs(&fixture("invalid_json"));
         assert_ne!(report.errors.len(), 0);
         assert!(!session.has_game());
-        assert_eq!(session.new_game(1, ""), Err(BridgeError::NoPacks));
+        assert_eq!(session.new_game(1, "", ""), Err(BridgeError::NoPacks));
     }
 
     fn count(snapshot: &Value, kind: &str) -> usize {
@@ -432,7 +433,7 @@ mod tests {
         assert_eq!(count(&session.snapshot().unwrap(), "residents"), 6);
         assert_eq!(count(&session.changes().unwrap(), "residents"), 0);
         // A new game or a loaded save is unknown to the display.
-        session.new_game(7, "").unwrap();
+        session.new_game(7, "", "").unwrap();
         assert_eq!(count(&session.changes().unwrap(), "residents"), 6);
         let text = session.save().unwrap();
         session.load_save(&text).unwrap();
@@ -479,7 +480,7 @@ mod tests {
             session.query("upgrade_cost", &json!({"room": 1})),
             Err(BridgeError::NoGame)
         );
-        session.new_game(42, "").unwrap();
+        session.new_game(42, "", "").unwrap();
         assert_eq!(
             session.query("upgrade_cost", &json!({"room": 1})).unwrap(),
             json!(400.0)
@@ -540,7 +541,7 @@ mod tests {
         );
         assert!(!session.has_game());
         // The content stays loaded: a new game can start.
-        session.new_game(7, "").unwrap();
+        session.new_game(7, "", "").unwrap();
     }
 
     #[test]

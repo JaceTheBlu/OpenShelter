@@ -25,7 +25,7 @@ pub(crate) fn validate(
 
 /// True if `name`, without its surrounding spaces, has 1 to [`MAX_NAME_CHARS`] characters
 /// (Unicode scalar values) and no control character.
-fn is_valid(name: &str) -> bool {
+pub(crate) fn is_valid(name: &str) -> bool {
     let name = name.trim();
     let length = name.chars().count();
     (1..=MAX_NAME_CHARS).contains(&length) && !name.chars().any(char::is_control)

@@ -14,7 +14,7 @@ use openshelter_core::queries;
 use openshelter_core::units::Bp;
 use serde_json::{Map, Value};
 
-use crate::convert::{ms_to_godot, units_to_json};
+use crate::convert::{ms_to_godot, seed_from_godot, units_to_json};
 use crate::extras;
 use crate::session::BridgeError;
 use crate::snapshot::{item_to_json, optional, optional_units};
@@ -23,7 +23,7 @@ mod life;
 mod outside;
 
 /// Names of the queries, in the order of docs/ARCHITECTURE.md § 6.
-pub const QUERY_NAMES: [&str; 53] = [
+pub const QUERY_NAMES: [&str; 55] = [
     "build_cost",
     "is_room_unlocked",
     "elevator_cost",
@@ -77,6 +77,8 @@ pub const QUERY_NAMES: [&str; 53] = [
     "achievements",
     "robot_status",
     "notification_forecast",
+    "default_shelter_name",
+    "is_valid_shelter_name",
 ];
 
 /// Runs the query `name` with `args` (a JSON object). `state` is `None` when no game is
@@ -113,6 +115,18 @@ pub fn run(
                     .map(|(key, text)| (key.to_owned(), Value::from(text)))
                     .collect(),
             ))
+        }
+        "default_shelter_name" => {
+            expect(args, &["seed"])?;
+            let seed = args.get("seed").and_then(Value::as_i64);
+            let seed = seed.ok_or_else(|| invalid("`seed` is not an integer"))?;
+            let name = queries::default_shelter_name(registry, seed_from_godot(seed));
+            Ok(Value::from(name))
+        }
+        "is_valid_shelter_name" => {
+            expect(args, &["name"])?;
+            let name = text_arg(args, "name")?;
+            Ok(Value::from(queries::is_valid_shelter_name(name)))
         }
         "is_room_buildable" => {
             expect(args, &["def"])?;
@@ -828,6 +842,8 @@ mod tests {
                 "storage_capacity" => json!({"resource": "test:food"}),
                 "text" => json!({"language": "en", "key": "resource.food.name"}),
                 "texts" => json!({"language": "en"}),
+                "default_shelter_name" => json!({"seed": 4}),
+                "is_valid_shelter_name" => json!({"name": "Cairn"}),
                 "resident_max_health"
                 | "assignment_options"
                 | "medkit_preview"

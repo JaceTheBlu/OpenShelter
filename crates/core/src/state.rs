@@ -100,12 +100,20 @@ pub struct GameState {
     pub(crate) season_gifts: BTreeSet<(ContentId, u16)>,
     /// Seasons of the current date (§ 12.8).
     pub(crate) active_seasons: BTreeSet<ContentId>,
+    /// Name of the shelter chosen by the player (§ 14.1); empty: never named.
+    pub(crate) shelter_name: String,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
 }
 
 impl GameState {
+    /// Name of the shelter (GAME_RULES § 14.1); empty if it was never named.
+    #[must_use]
+    pub fn shelter_name(&self) -> &str {
+        &self.shelter_name
+    }
+
     /// State at the start of a game (GAME_RULES § 1.1 and § 5): starting stocks and
     /// currency, the entrance on columns 0 to 2 of floor 0 and an elevator in column 3.
     ///
@@ -154,6 +162,7 @@ impl GameState {
             calendar: None,
             season_gifts: BTreeSet::new(),
             active_seasons: BTreeSet::new(),
+            shelter_name: String::new(),
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());
@@ -882,7 +891,7 @@ mod tests {
                 r#""legends_met":[],"quest_teams":{},"#,
                 r#""robots":{},"crates":{},"stats":{},"objectives":[],"objective_reroll_ready_at":0,"#,
                 r#""achievements":[],"mode":null,"visitor":null,"calendar":null,"#,
-                r#""season_gifts":[],"active_seasons":[]}"#
+                r#""season_gifts":[],"active_seasons":[],"shelter_name":""}"#
             )
         );
     }

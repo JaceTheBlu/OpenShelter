@@ -620,6 +620,8 @@ pub struct NamePool {
     pub male: Vec<String>,
     /// Last names.
     pub last: Vec<String>,
+    /// Names proposed for a new shelter.
+    pub shelters: Vec<String>,
 }
 
 #[cfg(test)]

@@ -51,12 +51,17 @@ impl SimulationBridge {
         })
     }
 
-    /// Starts a new game with the loaded packs in `mode` (`""`: the default mode); every
-    /// `int` is a valid seed. Returns `false` (the running game is kept) if it cannot.
+    /// Starts a new game with the loaded packs in `mode` (`""`: the default mode) for the
+    /// shelter `name` (`""`: one of the packs); every `int` is a valid seed. Returns `false`
+    /// (the running game is kept) if it cannot.
     #[func]
-    fn new_game(&mut self, seed: i64, mode: GString) -> bool {
+    fn new_game(&mut self, seed: i64, mode: GString, name: GString) -> bool {
         let result = guarded(&mut self.session, |session| {
-            session.new_game(convert::seed_from_godot(seed), &mode.to_string())
+            session.new_game(
+                convert::seed_from_godot(seed),
+                &mode.to_string(),
+                &name.to_string(),
+            )
         });
         report("new_game", result).is_some()
     }

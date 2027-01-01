@@ -832,6 +832,11 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.22 | Rattrapage hors ligne : mesure en instructions (`tools/bench_instructions.sh`), au plus 0fe0ff7 + 5 %, temps médian à 80 % du budget PC au plus, mêmes résultats | R.21 | done (153 millions d'instructions, − 15 % ; environ 15 ms, 75 %) |
 | R.23 | Carte des quêtes lisible : étiquettes sans chevauchement, icônes plus grandes, défilement, cibles de 48 px ; test en fr et en | R.22 | done |
 | R.24 | Contrôle visuel des nouveautés de R.17 à R.21 en fr et en, textes normaux et très grands ; débordements corrigés | R.23 | done |
+| R.25 | Parité : nom de l'abri (P-116), saisi à la nouvelle partie, montré et modifiable depuis le menu ; `save_version` 7 | R.24 | done |
+| R.26 | Parité : apparence des résidents (P-115) dans l'état, salon de coiffure, écran avec aperçu | R.25 | todo |
+| R.27 | Quêtes hebdomadaires (Q-211, option 2), au moins 6 dans le pack, écran des quêtes et carte | R.26 | todo |
+| R.28 | Très grands textes : cartes de l'inventaire et panneau du jardin hydroponique | R.27 | todo |
+| R.29 | Mortalité en `sessions` : au plus 15 morts de médiane au jour 30, aucune graine au-delà de 40, par les données du pack | R.28 | todo |
 
 ---
 

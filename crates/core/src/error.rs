@@ -85,6 +85,12 @@ pub enum DataErrorKind {
         /// Message of the JSON reader, with line and column.
         message: String,
     },
+    /// A name of shelter, of a pack or given to a new game, is not valid (§ 14.1).
+    #[error("`{name}` is not a valid name of shelter")]
+    InvalidShelterName {
+        /// The name that was read.
+        name: String,
+    },
     /// A directory of the packs directory has no `pack.json`.
     #[error("no pack.json manifest")]
     MissingManifest,
@@ -962,6 +968,10 @@ pub enum CommandError {
     /// A name is empty, too long or holds a control character (GAME_RULES § 9.9).
     #[error("invalid name")]
     InvalidName,
+    /// The name of the shelter is empty, too long or holds a control character
+    /// (GAME_RULES § 14.1).
+    #[error("invalid shelter name")]
+    InvalidShelterName,
     /// The resource is not defined by any loaded pack (test-only command).
     #[cfg(any(test, feature = "test-support"))]
     #[error("unknown resource `{resource}`")]
@@ -1291,6 +1301,7 @@ impl CommandError {
             Self::PopulationLimit => "population_limit",
             Self::CannotEvict { .. } => "cannot_evict",
             Self::InvalidName => "invalid_name",
+            Self::InvalidShelterName => "invalid_shelter_name",
             Self::NotRushable { .. } => "not_rushable",
             Self::NotProducing { .. } => "not_producing",
             Self::IncidentInProgress { .. } => "incident_in_progress",

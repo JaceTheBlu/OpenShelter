@@ -334,6 +334,26 @@ pub fn expedition_journal(state: &GameState, resident: ResidentId) -> Option<&Jo
     state.expedition(resident).map(Expedition::journal)
 }
 
+/// True if `name` can be the name of a shelter (GAME_RULES § 14.1).
+#[must_use]
+pub fn is_valid_shelter_name(name: &str) -> bool {
+    crate::commands::rename_resident::is_valid(name)
+}
+
+/// The name proposed for a new game of seed `seed`: one of the names of the packs, without
+/// consuming the random generator of the game; empty if the packs have none.
+#[must_use]
+pub fn default_shelter_name(registry: &Registry, seed: u64) -> &str {
+    let names = &registry.names().shelters;
+    let Ok(count) = u64::try_from(names.len()) else {
+        return "";
+    };
+    let index = seed
+        .checked_rem(count)
+        .and_then(|i| usize::try_from(i).ok());
+    index.and_then(|i| names.get(i)).map_or("", String::as_str)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

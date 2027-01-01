@@ -196,7 +196,7 @@ func _visited() -> Main:
 	var bridge: SimulationBridge = SimulationBridge.new()
 	var errors: Array = bridge.load_packs(ProjectSettings.globalize_path(BASE_PACKS))
 	assert_eq(errors.size(), 0)
-	bridge.new_game(1, "")
+	bridge.new_game(1, "", "")
 	var saved: String = bridge.save()
 	var visitor: String = '"visitor":{"room":%d,"leaves_at":100000}' % ENTRANCE
 	assert_string_contains(saved, '"visitor":null')
