@@ -182,3 +182,14 @@ Résultats inchangés : les hashes d'état et de générateur et les rapports de
 4. choix d'un ennemi ou d'un événement sans tableau intermédiaire ; identifiants des ressources partagés avec le registre (`Registry::share_ids`).
 
 Toute valeur gardée dans `Steady` doit être oubliée par `Steady::observe` quand elle change. La marge est de 22 % ; le budget mobile de 100 ms reste à vérifier sur l'appareil de référence.
+
+**R.02 — requêtes par image et ouverture des listes** (abri de référence, Godot 4.8 sans affichage, pont en release, appel d'ouverture ; machine de développement, chiffres bruités) :
+
+| Mesure | Avant | Après |
+|---|---|---|
+| « Qui prend ? » (tenue), premiers appels | 16 à 24 ms | 10 à 13 ms (un appel isolé à 19 ms) |
+| Image qui suit cette ouverture | 45 à 59 ms | 24 à 38 ms |
+| Inventaire, ouverture | 7 à 13 ms | 6 à 15 ms |
+
+- Objectifs : l'instantané n'envoie `objectives` que si les emplacements, leurs compteurs ou le mode ont changé ; les écrans Objectifs et Robots ne redemandent plus rien à chaque image (changement, sinon une fois par seconde de jeu).
+- `CardList` : une carte coûte surtout à son entrée dans l'arbre (mise en forme du texte). La liste est donc ouverte avant d'être remplie, et après la première carte d'une image les suivantes ne sont construites que tant que 4 ms ne sont pas dépensées.

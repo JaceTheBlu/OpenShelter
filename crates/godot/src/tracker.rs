@@ -12,9 +12,10 @@ use openshelter_core::GameState;
 use openshelter_core::data::Registry;
 use openshelter_core::ids::{ContentId, ElevatorId, ItemId, ResidentId, RobotId, RoomId, TeamId};
 use openshelter_core::model::{
-    Elevator, EquipSlot, Expedition, ExpeditionPhase, Fallen, Incident, LootBag, QuestTeam,
-    Resident, Robot, Room,
+    Elevator, EquipSlot, Expedition, ExpeditionPhase, Fallen, Incident, LootBag, ObjectiveSlot,
+    QuestTeam, Resident, Robot, Room,
 };
+use openshelter_core::queries;
 use openshelter_core::units::Ms;
 use serde_json::{Map, Value};
 
@@ -170,6 +171,35 @@ pub struct Tracker {
     expeditions: BTreeMap<ResidentId, ExpeditionSeen>,
     teams: BTreeMap<TeamId, QuestTeam>,
     robots: BTreeMap<RobotId, Robot>,
+    objectives: Option<ObjectivesSeen>,
+}
+
+/// What the daily objectives are built from: the slots, the counter each one reads and the
+/// mode (it scales the rewards).
+#[derive(Debug, PartialEq, Eq)]
+struct ObjectivesSeen {
+    slots: Vec<ObjectiveSlot>,
+    counters: Vec<u64>,
+    mode: Option<ContentId>,
+}
+
+impl ObjectivesSeen {
+    fn of(state: &GameState, registry: &Registry) -> Self {
+        let counters = state
+            .objectives()
+            .iter()
+            .map(|slot| {
+                slot.objective()
+                    .and_then(|id| registry.objective(id))
+                    .map_or(0, |def| state.stat(def.stat.as_str()))
+            })
+            .collect();
+        Self {
+            slots: state.objectives().to_vec(),
+            counters,
+            mode: queries::current_mode(state, registry).cloned(),
+        }
+    }
 }
 
 /// Identifiers of the entities of one kind that changed (or appeared), and of those that
@@ -213,7 +243,13 @@ impl Tracker {
             teams,
             robots,
         } = self.compare(state, registry, &owners);
-        let mut out = snapshot::header(state, registry);
+        let mut out = snapshot::base_header(state, registry);
+        let objectives = Some(ObjectivesSeen::of(state, registry));
+        if self.objectives != objectives {
+            self.objectives = objectives;
+            let json = extras::objectives(state, registry);
+            out.insert("objectives".to_owned(), json);
+        }
         let room_json = |id: &RoomId| {
             state
                 .room(*id)

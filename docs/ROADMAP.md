@@ -809,7 +809,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | ID | Tâche | Dépend de | Statut |
 |---|---|---|---|
 | R.01 | Marge du rattrapage hors ligne : `offline_24h` à 80 % du budget PC au plus, mêmes résultats | T5.20 | done (15,6 ms, 78 %) |
-| R.02 | Requêtes par image : objectifs et robots recalculés sur changement ; « Qui prend ? » et première ouverture de l'inventaire sous 16 ms | T5.17, T5.18 | todo |
+| R.02 | Requêtes par image : objectifs et robots recalculés sur changement ; « Qui prend ? » et première ouverture de l'inventaire sous 16 ms | T5.17, T5.18 | done |
 | R.03 | Format des nombres selon la langue (virgule décimale en français) | T5.18 | todo |
 | R.04 | Cibles tactiles de 48 px au moins à l'échelle de référence | T1.56, T5.18 | todo |
 | R.05 | Tutoriel d'accueil, sautable, avançant sur les événements de la simulation | R.03, R.04 | todo |

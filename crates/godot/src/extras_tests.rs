@@ -113,3 +113,16 @@ fn definitions_list_the_phase_five_content() {
     assert_eq!(definitions["crates"].as_array().unwrap().len(), 2);
     assert_eq!(definitions["objectives"].as_array().unwrap().len(), 3);
 }
+
+#[test]
+fn the_objectives_are_sent_only_when_they_change() {
+    let mut sim = fixture_sim("test_minimal");
+    // The slots of the rules appear at the first step.
+    sim.advance(Ms::from_millis(100));
+    let mut tracker = Tracker::default();
+    let first = tracker.changes(sim.state(), sim.registry());
+    assert!(first["objectives"].is_array());
+    sim.advance(Ms::from_millis(100));
+    let next = tracker.changes(sim.state(), sim.registry());
+    assert!(next.get("objectives").is_none(), "unchanged: {next}");
+}

@@ -10,9 +10,16 @@ const SCREEN_MARGIN: float = 16.0
 const MIN_LIST: float = 120.0
 ## Distance from the end of the list at which the next cards are built.
 const GROW_MARGIN: float = 300.0
+## Game time after which a screen that shows countdowns or counters asks the core again, without
+## a change of what it watches.
+const SLOW_PERIOD_MS: int = 1000
 
 var _game: Main
 var _screens: ScreenManager
+## Game time of the last refresh asked by the opening or by changes.
+var _refreshed_ms: int = 0
+## Refreshes asked so far (for the tests).
+var _refreshes: int = 0
 var _panel: PanelContainer = UiStyle.panel()
 var _title: Label = ItemFormat.text_label("", UiStyle.TITLE)
 var _top: VBoxContainer = VBoxContainer.new()
@@ -71,6 +78,7 @@ func shown_text() -> String:
 ## The buttons of the list whose translated text is `text`, in order (for the tests).
 func buttons(text: String) -> Array[Button]:
 	var found: Array[Button] = []
+	_list.flush()
 	for node: Node in _list.find_children("*", "Button", true, false):
 		var button: Button = node
 		if button.atr(button.text) == text:
@@ -87,8 +95,30 @@ func card_list() -> CardList:
 func _open(game: Main, screens: ScreenManager) -> void:
 	_game = game
 	_screens = screens
-	_refresh()
+	# Open first: a card costs when it enters the tree, and the time budget of `CardList`
+	# must see that cost.
 	screens.open(self)
+	_update()
+
+
+## How many times the opening or the changes have refreshed the screen (for the tests).
+func refresh_count() -> int:
+	return _refreshes
+
+
+func _update() -> void:
+	_refreshed_ms = _now_ms()
+	_refreshes += 1
+	_refresh()
+
+
+## `true` once `SLOW_PERIOD_MS` of game time has passed since the last update.
+func _is_stale() -> bool:
+	return absi(_now_ms() - _refreshed_ms) >= SLOW_PERIOD_MS
+
+
+func _now_ms() -> int:
+	return _game.store.header.get("time_ms", 0)
 
 
 ## Shows the last values; each screen fills `_list` here.
@@ -103,7 +133,7 @@ func _concerns(_changes: Dictionary) -> bool:
 
 func _on_changes_received(changes: Dictionary) -> void:
 	if _game != null and _concerns(changes):
-		_refresh()
+		_update()
 
 
 ## Builds the next cards when the end of the list comes into view.

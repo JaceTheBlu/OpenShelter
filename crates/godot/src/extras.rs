@@ -28,7 +28,6 @@ pub fn extend_header(state: &GameState, registry: &Registry, header: &mut Map<St
         .map(|(id, count)| (id.as_str().to_owned(), Value::from(*count)))
         .collect();
     header.insert("crates".to_owned(), Value::Object(crates));
-    header.insert("objectives".to_owned(), objectives(state, registry));
     header.insert("achievements".to_owned(), ids(state.achievements().iter()));
     header.insert(
         "visitor".to_owned(),

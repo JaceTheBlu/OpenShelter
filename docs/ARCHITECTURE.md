@@ -511,7 +511,8 @@ Conventions des valeurs : quantités (stocks, coûts, santé, radiation, dégât
   "mode": String | null,                                   mode de la partie (queries::current_mode)
   "crates": {"<caisse>": int},                             caisses possédées
   "objectives": [{"slot", "objective": String | null, "progress", "target", "complete",
-                  "reward": {"<ressource>": float}}],        récompense dans ce mode
+                  "reward": {"<ressource>": float}}],        récompense dans ce mode ;
+                                                           absent si rien n'a changé
   "achievements": [String],                                succès obtenus
   "visitor": {"room": int, "leaves_ms": int} | null,
   "calendar": {"year", "month", "day"} | null,             dernière date envoyée

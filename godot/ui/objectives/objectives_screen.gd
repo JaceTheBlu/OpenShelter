@@ -176,5 +176,7 @@ func _slot_buttons(slot: int, complete: bool) -> Array:
 	return buttons
 
 
-func _concerns(_changes: Dictionary) -> bool:
-	return true
+## The objectives are only sent when they change; the counters of the achievements and the
+## delay of a new draw are read at a low frequency.
+func _concerns(changes: Dictionary) -> bool:
+	return changes.has("objectives") or _is_stale()

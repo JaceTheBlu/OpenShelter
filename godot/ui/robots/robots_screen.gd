@@ -127,6 +127,11 @@ func _action_button(type: String, id: int) -> Button:
 	return button
 
 
+## A robot that changed is shown at once; the countdowns and what the stocks allow are asked
+## at a low frequency.
 func _concerns(changes: Dictionary) -> bool:
+	var changed: Array = changes.get("robots", [])
 	var removed: Array = changes.get("removed_robots", [])
-	return not _game.store.robots.is_empty() or not removed.is_empty()
+	if not changed.is_empty() or not removed.is_empty():
+		return true
+	return not _game.store.robots.is_empty() and _is_stale()

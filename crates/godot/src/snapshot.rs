@@ -29,10 +29,21 @@ pub const fn room_state_name(state: RoomState) -> &'static str {
     }
 }
 
-/// Values of the snapshot that are sent whole every time: time, stocks, capacities and
-/// population.
+/// The header of a full snapshot: [`base_header`] and the daily objectives.
+#[cfg(test)]
 #[must_use]
 pub fn header(state: &GameState, registry: &Registry) -> Map<String, Value> {
+    let mut header = base_header(state, registry);
+    let objectives = crate::extras::objectives(state, registry);
+    header.insert("objectives".to_owned(), objectives);
+    header
+}
+
+/// Values of the snapshot that are sent whole every time: time, stocks, capacities and
+/// population. The daily objectives are costly to build and seldom change: the tracker adds
+/// them only when they did.
+#[must_use]
+pub fn base_header(state: &GameState, registry: &Registry) -> Map<String, Value> {
     let stocks: Map<String, Value> = state
         .stocks()
         .map(|(resource, stock)| (resource.as_str().to_owned(), units_to_json(stock)))

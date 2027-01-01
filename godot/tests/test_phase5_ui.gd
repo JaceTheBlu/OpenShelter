@@ -105,6 +105,19 @@ func test_another_objective_waits_for_its_delay() -> void:
 	assert_string_contains(last.text, "Change in")
 
 
+func test_the_objectives_are_not_asked_again_at_every_frame() -> void:
+	var main: Main = _loaded()
+	main.set_process(false)
+	var screen: ObjectivesScreen = _open_objectives(main)
+	var count: int = screen.refresh_count()
+	for frame: int in 30:
+		main._process(1.0 / 60.0)
+	assert_eq(screen.refresh_count(), count, "half a second without any change")
+	for frame: int in 60:
+		main._process(1.0 / 60.0)
+	assert_eq(screen.refresh_count(), count + 1, "then once a second")
+
+
 func test_the_achievements_show_their_progress() -> void:
 	var main: Main = _loaded()
 	var screen: ObjectivesScreen = _open_objectives(main)

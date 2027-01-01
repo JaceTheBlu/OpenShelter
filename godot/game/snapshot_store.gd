@@ -36,6 +36,7 @@ var progress: Dictionary = {}
 
 ## Replaces everything with the full snapshot `snapshot`.
 func reset(snapshot: Dictionary) -> void:
+	header.clear()
 	rooms.clear()
 	elevators.clear()
 	residents.clear()
@@ -63,7 +64,6 @@ func apply(changes: Dictionary) -> void:
 		"quests_done",
 		"mode",
 		"crates",
-		"objectives",
 		"achievements",
 		"visitor",
 		"calendar",
@@ -71,6 +71,9 @@ func apply(changes: Dictionary) -> void:
 		"decor",
 	]:
 		header[key] = changes.get(key)
+	# Sent only when they change (and in the full snapshot).
+	if changes.has("objectives"):
+		header["objectives"] = changes["objectives"]
 	_merge(rooms, changes, "rooms", "id")
 	_merge(elevators, changes, "elevators", "id")
 	_merge(residents, changes, "residents", "id")

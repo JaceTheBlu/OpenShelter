@@ -8,6 +8,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ### Préparation de la sortie
 - Rattrapage de 24 h : de 20,3 ms à 15,6 ms (78 % du budget), mêmes résultats (R.01).
+- Interface : les objectifs ne sont plus recalculés ni renvoyés à chaque image, les écrans Objectifs et Robots ne se mettent à jour que sur changement (ou une fois par seconde pour les décomptes), et l'inventaire comme « Qui prend ? » construisent leurs cartes dans un budget de temps par image.
 
 ### Phase 5
 - Interface des objectifs et succès, visiteur à toucher, décorations des saisons, santé de la porte dans le panneau du sas, choix du mode à la nouvelle partie, date locale envoyée au core (T5.18).

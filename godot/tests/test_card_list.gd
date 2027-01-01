@@ -46,6 +46,18 @@ func test_the_children_of_another_screen_are_left_alone() -> void:
 	assert_eq(_list.get_child_count(), 1)
 
 
+func test_slow_cards_are_spread_over_more_frames() -> void:
+	_list.show_cards(range(10), _signature, _slow_card)
+	assert_eq(_list.built_count(), 1, "one card at least")
+	_list.flush()
+	assert_eq(_list.built_count(), 10)
+
+
+func _slow_card(key: int) -> Control:
+	OS.delay_usec(CardList.FRAME_USEC)
+	return _card(key)
+
+
 func _show(keys: Array) -> void:
 	_list.show_cards(keys, _signature, _card)
 

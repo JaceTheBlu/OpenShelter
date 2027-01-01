@@ -3,13 +3,16 @@ extends VBoxContainer
 ## A list of cards identified by a key (docs/ROADMAP.md T1.50). A card is built again only when
 ## its signature changes, and at most `PAGE` cards are built at first: `grow` builds the next
 ## ones when the player reaches the end of the list, so a long list costs no more than a short
-## one to open (docs/PERFORMANCE.md § 6). No more than `BATCH` cards are built in one frame: the
-## others follow in the next frames, so no frame is long.
+## one to open (docs/PERFORMANCE.md § 6). No more than `BATCH` cards are built in one frame, and
+## past the first one only while `FRAME_USEC` is not spent: the others follow in the next frames,
+## so no frame is long.
 
 ## Cards built at once, and added by each `grow`.
 const PAGE: int = 50
 ## Cards built in one frame (more than a screen shows).
 const BATCH: int = 6
+## Time given to the cards of one frame, in microseconds (a frame is 16 ms).
+const FRAME_USEC: int = 4000
 
 var _keys: Array = []
 ## Per key, the card shown and the signature it was built with.
@@ -21,6 +24,8 @@ var _limit: int = PAGE
 var _built: int = 0
 ## Cards left to build in this frame.
 var _budget: int = BATCH
+## Time spent building cards in this frame, in microseconds.
+var _spent: int = 0
 ## Process frame that the budget was given for.
 var _frame: int = -1
 ## Cards wait for a next frame. The other users of the list add their own children: nothing is
@@ -95,6 +100,7 @@ func _sync() -> void:
 	if frame != _frame:
 		_frame = frame
 		_budget = BATCH
+		_spent = 0
 	var wanted: Array = shown_keys()
 	var kept: Dictionary = {}
 	for key: Variant in wanted:
@@ -112,9 +118,11 @@ func _sync() -> void:
 	for key: Variant in wanted:
 		var signature: String = _sign.call(key)
 		if _signatures.get(key) != signature:
-			if _budget > 0:
+			if _budget > 0 and (_budget == BATCH or _spent < FRAME_USEC):
 				_budget -= 1
+				var start: int = Time.get_ticks_usec()
 				_make(key, signature)
+				_spent += Time.get_ticks_usec() - start
 			else:
 				# Built in a next frame; a changed card stays as it was until then.
 				pending = true
