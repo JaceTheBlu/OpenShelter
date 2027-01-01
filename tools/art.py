@@ -209,6 +209,48 @@ def raider(c):
         c.rect(x - 2, 46, 4, 11, (196, 186, 170))
 
 
+def gleaners(c):
+    # A raider hauling a sack of food away.
+    c.circle(22, 20, 13, (58, 40, 36))
+    c.rect(14, 30, 18, 30, (58, 40, 36), radius=6)
+    c.rect(10, 14, 24, 8, (170, 44, 40), radius=4)
+    for x in (17, 27):
+        c.circle(x, 25, 3, (255, 214, 80))
+    c.ellipse(45, 43, 18, 19, (86, 60, 30))
+    c.ellipse(45, 43, 15, 16, (196, 156, 96))
+    c.line(39, 24, 51, 24, 6, (86, 60, 30))
+    c.circle(45, 44, 7, (228, 70, 62))
+    c.line(45, 37, 48, 32, 3, (96, 190, 76))
+
+
+def borers(c):
+    # A beetle with large jaws coming out of a hole.
+    ink = (22, 34, 20)
+    c.ellipse(32, 52, 28, 10, DARK)
+    for y in (28, 40, 50):
+        for side in (-1, 1):
+            c.line(32 + side * 14, y, 32 + side * 29, y - 6, 4, ink)
+    c.ellipse(32, 38, 19, 21, ink)
+    c.ellipse(32, 38, 16, 18, (92, 150, 70))
+    c.line(32, 24, 32, 56, 3, ink)
+    c.circle(32, 18, 10, ink)
+    for side in (-1, 1):
+        c.polygon([(32 + side * 4, 12), (32 + side * 18, 2), (32 + side * 11, 18)], (214, 190, 150))
+        c.circle(32 + side * 5, 17, 2.5, (255, 90, 70))
+
+
+def leeches(c):
+    # Three leeches under drips of water.
+    for x, y, length in ((14, 22, 18), (32, 30, 24), (50, 20, 16)):
+        c.ellipse(x, y + length / 2, 9, length / 2 + 6, (30, 14, 30))
+        c.ellipse(x, y + length / 2, 7, length / 2 + 4, (150, 70, 140))
+        for ring in range(2, int(length), 6):
+            c.line(x - 5, y + ring, x + 5, y + ring, 2, (100, 40, 96))
+        c.circle(x, y + length + 1, 3, (255, 150, 150))
+    for x in (14, 32, 50):
+        c.circle(x, 7, 4, (80, 160, 210))
+
+
 def medkit(c):
     c.rect(22, 8, 20, 14, METAL_DARK, radius=5)
     c.rect(4, 16, 56, 42, (34, 84, 56), radius=8)
@@ -859,6 +901,9 @@ ICONS = {
     "fire": flame,
     "rats": rat,
     "raiders": raider,
+    "gleaners": gleaners,
+    "borers": borers,
+    "leeches": leeches,
     **pet_icons(),
     "service_bot": service_bot,
     "supply_crate": supply_crate,

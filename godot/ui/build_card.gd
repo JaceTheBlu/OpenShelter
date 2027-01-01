@@ -42,10 +42,27 @@ func _init(type_id: String, texture: Texture2D) -> void:
 func show_entry(type_name: String, info: String, locked: bool) -> void:
 	_name.text = type_name
 	_info.text = info
+	_fit_width()
 	_locked = locked
 	_thumb.modulate = LOCKED_TINT if locked else Color.WHITE
 	_name.modulate = Color(1, 1, 1, 0.6) if locked else Color.WHITE
 	_restyle()
+
+
+## A card is as wide as its longest word needs (large text sizes): no word is cut in two.
+func _fit_width() -> void:
+	var width: float = WIDTH - 12.0
+	for label: Label in [_name, _info]:
+		var font: Font = label.get_theme_font("font")
+		var font_size: int = label.get_theme_font_size("font_size")
+		for word: String in label.text.split(" ", false):
+			var size_of_word: Vector2 = font.get_string_size(
+				word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size
+			)
+			width = maxf(width, ceilf(size_of_word.x))
+	for label: Label in [_name, _info]:
+		label.custom_minimum_size.x = width
+	custom_minimum_size.x = width + 12.0
 
 
 ## Frames the card of the selected entry.

@@ -15,6 +15,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Format : `save_version` 6 (date des réussites de quêtes ; résidents légendaires).
 
 ### Préparation de la sortie
+- Contrôle visuel des nouveautés : les trois nouvelles menaces ont leur dessin (au lieu d'un rectangle portant leur nom en anglais), et une carte du menu de construction s'élargit au lieu de couper un mot en grand texte (R.24).
 - Carte des quêtes lisible : noms des lieux sans chevauchement, icônes plus grandes (dessins pour les cinq lieux qui n'en avaient pas), carte plus large, qui défile quand les lieux ne tiennent pas (R.23).
 - Rattrapage de 24 h : 153 millions d'instructions contre 179, mêmes résultats ; `tools/bench_instructions.sh` pour les compter (R.22).
 - Les résidents ne se téléportent plus : ils marchent d'une salle à l'autre et prennent le monte-charge, dont la cabine monte et descend ; ils entrent et sortent par la porte du sas. Option « Animations réduites » (R.16).

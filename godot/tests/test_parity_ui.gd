@@ -30,3 +30,14 @@ func test_a_room_of_two_resources_shows_two_gauges_and_two_badges() -> void:
 	view.show_room(room, content, Vector2(64, 128))
 	assert_true(view.is_ready_shown())
 	assert_eq(view.ready_badges(), 2)
+
+
+func test_a_card_of_the_build_menu_cuts_no_word_at_the_largest_text_size() -> void:
+	var card: BuildCard = BuildCard.new("base:hydroponics", null)
+	add_child_autofree(card)
+	var name: String = "Extraordinarilylongroomnameword"
+	card.show_entry(name, "480 cells", false)
+	await wait_process_frames(2)
+	var label: Label = card.find_children("*", "Label", true, false)[0]
+	assert_eq(label.get_line_count(), 1)
+	assert_gt(card.size.x, BuildCard.WIDTH)
