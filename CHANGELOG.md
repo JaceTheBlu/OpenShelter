@@ -7,6 +7,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Phase 5
+- Visiteur rare : arrivée en jeu seulement, départ à l'échéance, commande `catch_visitor`, monnaie selon la fortune, le mode et la saison, caisse possible (T5.10).
 - Modes de jeu : choix à la nouvelle partie, modificateurs (mort définitive, chances et dégâts, consommation, accélération, accélérateur, récompenses) (T5.09).
 - Succès : obtenus une fois, avec leur récompense, y compris pendant le rattrapage hors ligne (T5.08).
 - Compteurs lus des événements, objectifs quotidiens (tirage, récompense, nouveau tirage avec délai) ; événement `exploration_round_played` (T5.07).

@@ -22,6 +22,7 @@ mod resident;
 mod robot;
 mod room;
 mod stat;
+mod visitor;
 
 pub use craft::Craft;
 pub use crates::CrateSource;
@@ -43,3 +44,4 @@ pub use resident::{AptitudeValues, ArrivalSource, Resident, Sex};
 pub use robot::{Robot, RobotPhase, RobotPlace};
 pub use room::{MAX_MODULES, MODULE_COLUMNS, Room, RoomState};
 pub use stat::{StatKey, StatKind};
+pub use visitor::Visitor;

@@ -15,7 +15,7 @@ use crate::ids::{ContentId, ElevatorId, ItemId, ResidentId, RobotId, RoomId, Tea
 use crate::model::{
     Cell, Courtship, Craft, Elevator, EquipSlot, Expedition, ExpeditionPhase, Fallen, FallenPlace,
     Gear, Grid, Incident, Item, ObjectiveSlot, Occupant, QuestRecord, QuestTeam, Resident, Robot,
-    Room, StatKey,
+    Room, StatKey, Visitor,
 };
 use crate::units::{Milli, Ms};
 
@@ -97,6 +97,9 @@ pub struct GameState {
     /// Mode of the game (§ 12.5); `None`: the default mode. Never changes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) mode: Option<ContentId>,
+    /// The rare visitor (§ 12.6).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) visitor: Option<Visitor>,
     /// Seasons of the current date (§ 12.8).
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub(crate) active_seasons: BTreeSet<ContentId>,
@@ -155,6 +158,7 @@ impl GameState {
             objective_reroll_ready_at: Ms::ZERO,
             achievements: BTreeSet::new(),
             mode: None,
+            visitor: None,
             active_seasons: BTreeSet::new(),
             cache: Cache::default(),
         };
@@ -454,6 +458,12 @@ impl GameState {
     #[must_use]
     pub const fn mode(&self) -> Option<&ContentId> {
         self.mode.as_ref()
+    }
+
+    /// The rare visitor, if one is there.
+    #[must_use]
+    pub const fn visitor(&self) -> Option<Visitor> {
+        self.visitor
     }
 
     /// Every team on a quest, by identifier.

@@ -362,6 +362,21 @@ pub enum SimEvent {
         /// The achievement.
         achievement: crate::ids::ContentId,
     },
+    /// A rare visitor came into `room` (GAME_RULES § 12.6).
+    VisitorAppeared {
+        /// The room.
+        room: crate::ids::RoomId,
+    },
+    /// The visitor was caught.
+    VisitorCaught {
+        /// Currency added to the stock.
+        cells: crate::units::Milli,
+        /// Type of the crate won, if one was.
+        #[serde(rename = "crate")]
+        supply: Option<crate::ids::ContentId>,
+    },
+    /// The visitor left.
+    VisitorLeft,
     /// A robot left to explore (§ 12.2).
     RobotSent {
         /// The robot.

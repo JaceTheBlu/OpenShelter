@@ -11,6 +11,7 @@ use crate::model::{Cell, Occupant};
 use crate::queries;
 use crate::state::GameState;
 use crate::systems::TickContext;
+use crate::systems::visitor;
 
 /// Checks, in this order: the room exists, its type can be destroyed, no incident is in
 /// progress in it, no craft, it holds no resident, and every other room and elevator stays linked to
@@ -57,6 +58,7 @@ pub(crate) fn execute(ctx: &mut TickContext<'_>, room: RoomId) {
     }
     ctx.state.rebuild_cache(ctx.registry);
     ctx.events.push(SimEvent::RoomDestroyed { room, refund });
+    visitor::room_gone(ctx, room, None);
 }
 
 /// True if, once `removed` is gone, every room and elevator is still reachable from the

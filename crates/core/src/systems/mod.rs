@@ -50,6 +50,7 @@ mod storage;
 mod time;
 pub(crate) mod training;
 pub(crate) mod unlocks;
+pub(crate) mod visitor;
 
 /// What a system or a command can read and change during one step.
 pub(crate) struct TickContext<'a> {
@@ -115,6 +116,7 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     );
     objectives::tick(ctx);
     objectives::achievements(ctx);
+    visitor::tick(ctx);
 }
 
 /// Share of `rate_per_hour` that falls in the `period` ending at the game time `now`:

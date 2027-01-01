@@ -698,7 +698,7 @@ Objectif : toutes les mécaniques restantes de la parité. Règles : `docs/GAME_
 | T5.07 | Compteurs et objectifs quotidiens | T5.02, T5.06 | done |
 | T5.08 | Succès | T5.07 | done |
 | T5.09 | Modes de jeu et mode Survie | T5.02 | done |
-| T5.10 | Visiteur rare | T5.02, T5.06 | todo |
+| T5.10 | Visiteur rare | T5.02, T5.06 | done |
 | T5.11 | Améliorations de la porte | T5.01 | todo |
 | T5.12 | Calendrier et saisons | T5.07 | todo |
 | T5.13 | Prévision des notifications (core) | T5.05 | todo |

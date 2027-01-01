@@ -446,3 +446,5 @@ error.unknown_slot,This objective slot does not exist.,Cet emplacement d'objecti
 error.objective_not_complete,This objective is not reached yet.,Cet objectif n'est pas encore atteint.
 error.reroll_not_ready,A new objective is not available yet.,Un nouvel objectif n'est pas encore disponible.
 error.revive_disabled,This game mode does not allow revivals.,Ce mode de jeu ne permet pas de réanimer.
+error.no_visitor,No visitor is there.,Aucun visiteur n'est présent.
+error.wrong_room,The visitor is not in this room.,Le visiteur n'est pas dans cette salle.

@@ -106,6 +106,7 @@ impl Counter<'_> {
                 self.one(StatKind::QuestsCompleted, Some(quest));
             }
             SimEvent::CrateOpened { .. } => self.one(StatKind::CratesOpened, None),
+            SimEvent::VisitorCaught { .. } => self.one(StatKind::VisitorsCaught, None),
             _ => {}
         }
     }

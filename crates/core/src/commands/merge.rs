@@ -9,6 +9,7 @@ use crate::model::FallenPlace;
 use crate::model::{Cell, MAX_MODULES, Occupant};
 use crate::state::GameState;
 use crate::systems::TickContext;
+use crate::systems::visitor;
 
 /// Merges `room` with the room on its left, then with the room on its right, when they
 /// can merge (same type, same level, mergeable type, 3 modules at most together).
@@ -86,6 +87,7 @@ fn merge(ctx: &mut TickContext<'_>, a: RoomId, b: RoomId) -> RoomId {
         }
     }
     ctx.state.rebuild_cache(ctx.registry);
+    visitor::room_gone(ctx, absorbed, Some(kept));
     ctx.events.push(SimEvent::RoomMerged {
         room: kept,
         absorbed,

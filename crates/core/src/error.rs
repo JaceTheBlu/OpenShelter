@@ -1131,6 +1131,15 @@ pub enum CommandError {
     /// The mode of the game forbids revivals (GAME_RULES § 12.5).
     #[error("the mode of the game forbids revivals")]
     ReviveDisabled,
+    /// No rare visitor is there (GAME_RULES § 12.6).
+    #[error("no visitor")]
+    NoVisitor,
+    /// The visitor is not in this room.
+    #[error("the visitor is not in room {room:?}")]
+    WrongRoom {
+        /// Room asked.
+        room: crate::ids::RoomId,
+    },
     /// Only a broken robot is repaired.
     #[error("robot {robot:?} is not broken")]
     NotBroken {
@@ -1177,6 +1186,8 @@ impl CommandError {
             Self::UnknownSlot { .. } => "unknown_slot",
             Self::ObjectiveNotComplete { .. } => "objective_not_complete",
             Self::RerollNotReady { .. } => "reroll_not_ready",
+            Self::NoVisitor => "no_visitor",
+            Self::WrongRoom { .. } => "wrong_room",
             Self::NotBroken { .. } => "not_broken",
             Self::ResidentIsChild { .. } => "resident_is_child",
             Self::ResidentPregnant { .. } => "resident_pregnant",

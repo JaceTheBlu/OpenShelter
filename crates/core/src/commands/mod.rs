@@ -18,6 +18,7 @@ pub(crate) mod assign_resident;
 pub(crate) mod build_elevator;
 pub(crate) mod build_room;
 mod cancel_craft;
+mod catch_visitor;
 pub(crate) mod claim_objective;
 mod clear_expedition_report;
 pub(crate) mod collect;
@@ -294,6 +295,11 @@ pub enum Command {
         /// The robot.
         robot: RobotId,
     },
+    /// The rare visitor of `room` is caught (§ 12.6).
+    CatchVisitor {
+        /// The room where it is.
+        room: RoomId,
+    },
     /// The reward of a reached objective is taken (§ 12.4).
     ClaimObjective {
         /// Slot, from 0.
@@ -408,6 +414,7 @@ pub(crate) fn validate(
         Command::RepairRobot { robot } => repair_robot::validate(state, registry, robot),
         Command::SendRobot { robot } => send_robot::validate(state, registry, robot),
         Command::OpenCrate { ref supply } => open_crate::validate(state, registry, supply),
+        Command::CatchVisitor { room } => catch_visitor::validate(state, room),
         Command::ClaimObjective { slot } => claim_objective::validate(state, registry, slot),
         Command::RerollObjective { slot } => reroll_objective::validate(state, registry, slot),
         #[cfg(any(test, feature = "test-support"))]
@@ -491,6 +498,7 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::RepairRobot { robot } => repair_robot::execute(ctx, robot),
         Command::SendRobot { robot } => send_robot::execute(ctx, robot),
         Command::OpenCrate { supply } => open_crate::execute(ctx, &supply),
+        Command::CatchVisitor { .. } => catch_visitor::execute(ctx),
         Command::ClaimObjective { slot } => claim_objective::execute(ctx, slot),
         Command::RerollObjective { slot } => reroll_objective::execute(ctx, slot),
         #[cfg(any(test, feature = "test-support"))]

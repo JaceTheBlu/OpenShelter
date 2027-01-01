@@ -218,6 +218,7 @@ mod tests {
             Command::PlaceRobot { .. } => "place_robot",
             Command::RepairRobot { .. } => "repair_robot",
             Command::ClaimObjective { .. } => "claim_objective",
+            Command::CatchVisitor { .. } => "catch_visitor",
             Command::RerollObjective { .. } => "reroll_objective",
             Command::OpenCrate { .. } => "open_crate",
             Command::TestGiveCrate { .. } => "test_give_crate",
@@ -374,6 +375,10 @@ mod tests {
                     robot: RobotId(7),
                     floor: Some(2),
                 },
+            ),
+            (
+                json!({"type": "catch_visitor", "room": 9}),
+                Command::CatchVisitor { room: RoomId(9) },
             ),
             (
                 json!({"type": "claim_objective", "slot": 1}),
@@ -972,6 +977,18 @@ mod tests {
                 json!({"type": "achievement_unlocked", "achievement": "test:builder"}),
             ),
             (
+                SimEvent::VisitorAppeared { room: RoomId(9) },
+                json!({"type": "visitor_appeared", "room": 9}),
+            ),
+            (
+                SimEvent::VisitorCaught {
+                    cells: Milli::from_millis(60_000),
+                    supply: Some(id("test:box")),
+                },
+                json!({"type": "visitor_caught", "cells": 60_000, "crate": "test:box"}),
+            ),
+            (SimEvent::VisitorLeft, json!({"type": "visitor_left"})),
+            (
                 SimEvent::ObjectiveCompleted { slot: 1 },
                 json!({"type": "objective_completed", "slot": 1}),
             ),
@@ -1138,7 +1155,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 72;
+    const EVENT_TYPES: usize = 75;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -1176,6 +1193,9 @@ mod tests {
             SimEvent::CrateReceived { .. } => "crate_received",
             SimEvent::CrateOpened { .. } => "crate_opened",
             SimEvent::ObjectiveCompleted { .. } => "objective_completed",
+            SimEvent::VisitorAppeared { .. } => "visitor_appeared",
+            SimEvent::VisitorCaught { .. } => "visitor_caught",
+            SimEvent::VisitorLeft => "visitor_left",
             SimEvent::ObjectiveClaimed { .. } => "objective_claimed",
             SimEvent::AchievementUnlocked { .. } => "achievement_unlocked",
             SimEvent::ExplorationRoundPlayed { .. } => "exploration_round_played",
@@ -1282,6 +1302,8 @@ mod tests {
             CommandError::UnknownCrate { .. } => "unknown_crate",
             CommandError::NoCrate { .. } => "no_crate",
             CommandError::UnknownSlot { .. } => "unknown_slot",
+            CommandError::NoVisitor => "no_visitor",
+            CommandError::WrongRoom { .. } => "wrong_room",
             CommandError::ReviveDisabled => "revive_disabled",
             CommandError::AcceleratorDisabled => "accelerator_disabled",
             CommandError::ObjectiveNotComplete { .. } => "objective_not_complete",
@@ -1469,6 +1491,8 @@ mod tests {
             CommandError::FloorTaken { floor: 2 },
             CommandError::NotBroken { robot: RobotId(7) },
             CommandError::UnknownSlot { slot: 1 },
+            CommandError::NoVisitor,
+            CommandError::WrongRoom { room: RoomId(9) },
             CommandError::ReviveDisabled,
             CommandError::ObjectiveNotComplete { slot: 1 },
             CommandError::RerollNotReady {
