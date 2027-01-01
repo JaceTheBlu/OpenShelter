@@ -1,13 +1,14 @@
-//! Daily objectives (GAME_RULES § 12.4), slot 12 of the step.
+//! Daily objectives and achievements (GAME_RULES § 12.4), slot 12 of the step.
 
+use crate::commands::claim_objective;
 use crate::data::Registry;
 use crate::data::defs::{ObjectiveDef, ObjectiveKind};
 use crate::events::SimEvent;
 use crate::ids::ContentId;
-use crate::model::ObjectiveSlot;
+use crate::model::{CrateSource, ObjectiveSlot};
 use crate::rng::SimRng;
 use crate::state::GameState;
-use crate::systems::TickContext;
+use crate::systems::{TickContext, stats};
 
 /// Progress of a slot: what its counter gained since the draw.
 pub(crate) fn progress(state: &GameState, registry: &Registry, slot: &ObjectiveSlot) -> u64 {
@@ -120,6 +121,32 @@ pub(crate) fn tick(ctx: &mut TickContext<'_>) {
             ctx.events.push(SimEvent::ObjectiveCompleted { slot });
         }
     }
+}
+
+/// Obtains every achievement whose counter reached its target, once, with its reward. What
+/// the rewards bring is counted too.
+pub(crate) fn achievements(ctx: &mut TickContext<'_>) {
+    let registry = ctx.registry;
+    let first = ctx.events.len();
+    let reached: Vec<&ObjectiveDef> = registry
+        .objectives()
+        .filter(|def| match def.kind {
+            ObjectiveKind::Achievement { target } => {
+                !ctx.state.achievements.contains(&def.id)
+                    && ctx.state.stat(def.stat.as_str()) >= u64::from(target)
+            }
+            ObjectiveKind::Daily { .. } => false,
+        })
+        .collect();
+    for def in reached {
+        ctx.state.achievements.insert(def.id.clone());
+        ctx.events.push(SimEvent::AchievementUnlocked {
+            achievement: def.id.clone(),
+        });
+        claim_objective::give(ctx, &def.reward, CrateSource::Achievement);
+    }
+    let events = ctx.events.get(first..).unwrap_or_default();
+    stats::count(ctx.state, registry, events);
 }
 
 /// Identifier of the objective of the slot `index`.

@@ -91,6 +91,9 @@ pub struct GameState {
     /// Game time from which a new draw can be asked.
     #[serde(default, skip_serializing_if = "is_start")]
     pub(crate) objective_reroll_ready_at: Ms,
+    /// Achievements obtained.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub(crate) achievements: BTreeSet<ContentId>,
     /// Seasons of the current date (§ 12.8).
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub(crate) active_seasons: BTreeSet<ContentId>,
@@ -147,6 +150,7 @@ impl GameState {
             stats: BTreeMap::new(),
             objectives: Vec::new(),
             objective_reroll_ready_at: Ms::ZERO,
+            achievements: BTreeSet::new(),
             active_seasons: BTreeSet::new(),
             cache: Cache::default(),
         };
@@ -434,6 +438,12 @@ impl GameState {
     #[must_use]
     pub const fn objective_reroll_ready_at(&self) -> Ms {
         self.objective_reroll_ready_at
+    }
+
+    /// Achievements obtained (GAME_RULES § 12.4).
+    #[must_use]
+    pub const fn achievements(&self) -> &BTreeSet<ContentId> {
+        &self.achievements
     }
 
     /// Every team on a quest, by identifier.

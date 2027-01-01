@@ -113,6 +113,7 @@ impl Simulation {
         }
         // The levels of the experience given now count too.
         systems::stats::count(&mut self.state, &self.registry, &self.events);
+        systems::objectives::achievements(&mut self.context());
         self.accumulator += remaining;
         self.events = pending;
         report.finish(&self.state, &gains, &self.registry.rules().currency)

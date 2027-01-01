@@ -18,7 +18,7 @@ pub(crate) mod assign_resident;
 pub(crate) mod build_elevator;
 pub(crate) mod build_room;
 mod cancel_craft;
-mod claim_objective;
+pub(crate) mod claim_objective;
 mod clear_expedition_report;
 pub(crate) mod collect;
 mod destroy_room;

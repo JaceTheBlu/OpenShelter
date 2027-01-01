@@ -376,3 +376,43 @@ fn objectives_wait_for_their_population_and_season() {
     );
     assert_eq!(registry.objectives().count(), 3);
 }
+
+#[test]
+fn an_achievement_is_obtained_once_with_its_reward() {
+    let mut sim = sim();
+    let supply = id("test:box");
+    // `builder` asks for 30 rooms; 28 are supposed built before, the generator included.
+    let key = crate::model::StatKey::from_text("rooms_built");
+    sim.state_mut().stats.insert(key, 28);
+    for column in [7, 10] {
+        sim.apply(Command::BuildRoom {
+            def: id("test:kitchen"),
+            floor: 0,
+            column,
+        })
+        .unwrap();
+    }
+    assert_eq!(sim.state().stat("rooms_built"), 30);
+    assert!(sim.state().achievements().is_empty());
+    sim.drain_events();
+    sim.advance(Ms::from_millis(100));
+    let unlocked = SimEvent::AchievementUnlocked {
+        achievement: id("test:builder"),
+    };
+    assert!(sim.drain_events().contains(&unlocked));
+    assert_eq!(sim.state().crate_count(&supply), 1);
+    sim.advance(Ms::from_seconds(1));
+    assert!(!sim.drain_events().contains(&unlocked));
+    assert_eq!(sim.state().crate_count(&supply), 1);
+    assert_eq!(sim.state().achievements().len(), 1);
+}
+
+#[test]
+fn an_achievement_reached_offline_is_obtained_during_the_catch_up() {
+    let mut sim = sim();
+    let key = crate::model::StatKey::from_text("rooms_built");
+    sim.state_mut().stats.insert(key, 30);
+    sim.catch_up(Ms::from_seconds(60));
+    assert!(sim.state().achievements().contains(&id("test:builder")));
+    assert_eq!(sim.state().crate_count(&id("test:box")), 1);
+}

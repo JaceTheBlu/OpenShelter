@@ -5,6 +5,15 @@ Quand une règle de jeu, un format ou un comportement n'est pas spécifié, **on
 Format :
 
 ```
+## Q-153 — Compteurs d'objectifs : quand ils avancent
+
+- Statut : open
+- Posée par : T5.07 (2027-01-01)
+- Contexte : § 12.4 dit que les compteurs mesurent les objectifs ; rien pour un contenu sans objectif, ni pour les récompenses des succès.
+- Options envisagées et choix appliqués : (a) les compteurs ne sont tenus que si un pack définit un objectif ; (b) ce qu'une récompense de succès apporte (habitants, recyclage) est compté dans le même pas ; (c) un emplacement sans objectif possible reste vide et est retiré au pas suivant.
+- Réponse : provisoirement les choix ci-dessus.
+- Reporté dans : `crates/core/src/systems/{stats,objectives}.rs`
+
 ## Q-152 — Robots : points que la règle ne précise pas
 
 - Statut : open

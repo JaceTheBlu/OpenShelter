@@ -966,6 +966,12 @@ mod tests {
                     "cards": [[{"type": "item", "item": "test:wire"}]]}),
             ),
             (
+                SimEvent::AchievementUnlocked {
+                    achievement: id("test:builder"),
+                },
+                json!({"type": "achievement_unlocked", "achievement": "test:builder"}),
+            ),
+            (
                 SimEvent::ObjectiveCompleted { slot: 1 },
                 json!({"type": "objective_completed", "slot": 1}),
             ),
@@ -1132,7 +1138,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 71;
+    const EVENT_TYPES: usize = 72;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -1171,6 +1177,7 @@ mod tests {
             SimEvent::CrateOpened { .. } => "crate_opened",
             SimEvent::ObjectiveCompleted { .. } => "objective_completed",
             SimEvent::ObjectiveClaimed { .. } => "objective_claimed",
+            SimEvent::AchievementUnlocked { .. } => "achievement_unlocked",
             SimEvent::ExplorationRoundPlayed { .. } => "exploration_round_played",
             SimEvent::RobotSent { .. } => "robot_sent",
             SimEvent::RobotRecalled { .. } => "robot_recalled",

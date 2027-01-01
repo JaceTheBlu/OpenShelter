@@ -357,6 +357,11 @@ pub enum SimEvent {
         /// The objective.
         objective: crate::ids::ContentId,
     },
+    /// An achievement was obtained (GAME_RULES § 12.4).
+    AchievementUnlocked {
+        /// The achievement.
+        achievement: crate::ids::ContentId,
+    },
     /// A robot left to explore (§ 12.2).
     RobotSent {
         /// The robot.

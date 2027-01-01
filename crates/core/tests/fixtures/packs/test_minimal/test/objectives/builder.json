@@ -3,7 +3,7 @@
   "kind": "achievement",
   "text_key": "objective.builder.text",
   "stat": "rooms_built",
-  "target": 3,
+  "target": 30,
   "reward": {
     "crates": {
       "box": 1

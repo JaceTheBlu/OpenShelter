@@ -277,7 +277,7 @@ fn objectives_modes_and_seasons_are_converted() {
     );
     assert_eq!(gather.reward.resources[&id("test:cells")], units(40));
     let builder = registry.objective(&id("test:builder")).unwrap();
-    assert_eq!(builder.kind, ObjectiveKind::Achievement { target: 3 });
+    assert_eq!(builder.kind, ObjectiveKind::Achievement { target: 30 });
     assert_eq!(registry.modifiers(None), Modifiers::NEUTRAL);
     let hard = registry.modifiers(Some(&id("test:hard")));
     assert!(!hard.revive_allowed && hard.accelerator_allowed);

@@ -7,6 +7,8 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Phase 5
+- Succès : obtenus une fois, avec leur récompense, y compris pendant le rattrapage hors ligne (T5.08).
+- Succès : obtenus une fois, avec leur récompense, y compris pendant le rattrapage hors ligne (T5.08).
 - Compteurs lus des événements, objectifs quotidiens (tirage, récompense, nouveau tirage avec délai) ; événement `exploration_round_played` (T5.07).
 - Compteurs lus des événements, objectifs quotidiens (tirage, récompense, nouveau tirage avec délai) ; événement `exploration_round_played` (T5.07).
 - Caisses : réception, ouverture avec garantie de rang, entrées de butin résident, robot et caisse, récompenses de quête `crates` (T5.06).

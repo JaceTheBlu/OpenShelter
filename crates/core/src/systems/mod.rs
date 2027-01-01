@@ -113,6 +113,7 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
         ctx.events.get(first..).unwrap_or_default(),
     );
     objectives::tick(ctx);
+    objectives::achievements(ctx);
 }
 
 /// Share of `rate_per_hour` that falls in the `period` ending at the game time `now`:
