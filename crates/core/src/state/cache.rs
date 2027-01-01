@@ -16,7 +16,7 @@ pub(crate) struct Cache {
     /// Occupant of each cell.
     pub grid: Grid,
     /// Population capacity (GAME_RULES § 3.3 and § 5): `starting_population_capacity` plus
-    /// `population_bonus(level) × modules` of each housing room.
+    /// `population_bonus(level) × modules` of each housing room, at most `max_population`.
     pub population_capacity: u32,
     /// Storage capacity of each limited resource (GAME_RULES § 2.2): `base_capacity` plus
     /// `storage_bonus` amount of its level `× modules` of each room that stores it. A resource
@@ -59,7 +59,8 @@ impl GameState {
                         .saturating_mul(u32::from(room.modules)),
                 )
             })
-            .fold(rules.starting_population_capacity, u32::saturating_add);
+            .fold(rules.starting_population_capacity, u32::saturating_add)
+            .min(rules.max_population.unwrap_or(u32::MAX));
         let storage_capacity = self.compute_storage_capacity(registry);
         let generator_distance = self.compute_generator_distance(registry, &grid);
         self.refresh_all_gear(registry);

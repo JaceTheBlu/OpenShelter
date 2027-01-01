@@ -3,7 +3,7 @@
   "name_key": "room.warden_office.name",
   "description_key": "room.warden_office.description",
   "category": "special",
-  "unlock_population": 12,
+  "unlock_population": 16,
   "mergeable": false,
   "max_count": 1,
   "residents_per_module": 0,
@@ -11,8 +11,8 @@
   "build_cost_step": 0,
   "upgrade_cost": [
     0,
-    1000,
-    3000
+    5000,
+    15000
   ],
   "power_per_hour": [
     4,

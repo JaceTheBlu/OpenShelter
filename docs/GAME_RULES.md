@@ -125,6 +125,7 @@ Sept aptitudes, valeur de base 1 à 10, bonus d'équipement jusqu'à +5 (valeur 
 - Un résident est affecté à au plus une salle.
 - Capacité d'une salle : `residents_per_module × modules`.
 - Un résident non affecté se trouve dans le sas et ne produit rien.
+- **Plafond de population** (`rules.max_population`, facultatif ; pack `base` : 200, R.12) : les places (`starting_population_capacity` plus les dortoirs) ne le dépassent jamais. Au plafond, comme dans un abri plein : la radio reste prête, aucun errant ne frappe, aucun couple ne commence de grossesse, une naissance attend, un résident tiré d'une caisse ou d'une table de butin devient des piles (§ 12.3). La réanimation est refusée avec `population_limit` au lieu de `population_full` : construire un dortoir n'y change rien. Une sauvegarde qui dépasse le plafond garde ses résidents.
 - **Échange** (commande `SwapResident`, glisser-déposer sur une salle pleine) : un résident R envoyé dans une salle S pleine prend la place du résident E de S le moins compatible, et E prend la place d'origine de R.
   - S est pleine quand elle n'a pas de place libre pour R et pas d'incident en cours (pendant un incident, l'affectation au-delà de la capacité suffit, § 6.2).
   - E est le résident de S qui a la plus faible valeur effective de l'aptitude principale de S ; à égalité, ou si S n'a pas d'aptitude principale, le plus petit identifiant (l'ordre d'affectation n'est pas gardé dans l'état : voir Q-050).
@@ -210,12 +211,12 @@ Valeurs de départ, à équilibrer par playtest. Coûts en piles.
 |---|---|---|---|---|---|---|---|
 | `base:entrance` | Sas, défense | — | départ | — | — | — | 2 |
 | `base:dormitory` | Logement : +capacité de population | charm | 0 | 100 / 25 | pop +6 / +8 / +10 | — | 2 par module |
-| `base:generator` | Énergie | vigor | 0 | 100 / 25 | 10 / 13 / 16 | 30 / 28 / 26 | 2 par module |
-| `base:water_plant` | Eau | acuity | 0 | 100 / 25 | 9 / 12 / 15 | 32 / 30 / 28 | 2 par module |
-| `base:kitchen` | Nourriture | dexterity | 0 | 100 / 25 | 9 / 12 / 15 | 32 / 30 / 28 | 2 par module |
-| `base:storage` | +capacité de stockage | — | 10 | 250 / 50 | stock +50 / +75 / +100 par ressource | — | 2 par module |
+| `base:generator` | Énergie | vigor | 0 | 100 / 25 | 10 / 13 / 16 | 300 / 280 / 260 | 2 par module |
+| `base:water_plant` | Eau | acuity | 0 | 100 / 25 | 9 / 12 / 15 | 320 / 300 / 280 | 2 par module |
+| `base:kitchen` | Nourriture | dexterity | 0 | 100 / 25 | 9 / 12 / 15 | 320 / 300 / 280 | 2 par module |
+| `base:storage` | +capacité de stockage | — | 9 | 250 / 50 | stock +50 / +75 / +100 par ressource | — | 2 par module |
 
-Coûts d'amélioration (par module) : niveau 2 = 400, niveau 3 = 1 200, pour toutes les salles ci-dessus.
+Coûts d'amélioration (par module) : niveau 2 = 2 000, niveau 3 = 6 000, pour les salles ci-dessus (le sas : 2 500 / 7 500, § 12.7).
 Énergie consommée par heure et par module : 3 / 4 / 5 pour les salles de production, 2 / 2 / 3 pour les autres, 0 pour le sas.
 `aptitude_weight` = 10 pour les salles de production.
 
@@ -237,6 +238,7 @@ Paramètres généraux du pack `base` (`pack.json` → `rules`) :
 | `elevator_cost` | 50 |
 | `refund_percent` | 50 |
 | `max_offline_hours` | 24 |
+| `max_population` | 200 |
 | `xp_per_collect` | 10 |
 | `xp_per_rush` | 25 |
 | `rush_success_cells` | 20 |
@@ -248,7 +250,7 @@ Les salles des phases suivantes (infirmerie, laboratoire, radio, entraînement, 
 ### 5.x Compléments du pack `base` (réponse à Q-006)
 - **Incidents aléatoires** (poids) : générateur, station d'eau et cuisine : incendie 2, rats 2 (générateur : incendie 3, rats 1) ; dortoir et entrepôt : rats 3, incendie 1 ; sas : aucun (il ne reçoit que les pillards).
 - **Incidents d'accélération** (poids) : générateur : incendie 1 ; station d'eau et cuisine : incendie 1, rats 1. Les salles sans production ne s'accélèrent pas.
-- **Piles bonus à la collecte** (`bonus_cells`) : `[5, 8, 12]` pour les trois salles de production.
+- **Piles bonus à la collecte** (`bonus_cells`) : `[2, 3, 5]` pour les trois salles de production de base.
 - **Expérience** (`xp_reward`) : incendie 20, rats 15, pillards 30.
 - **Sas** : non améliorable en phase 1 (les améliorations de la porte arrivent en phase 5). `UpgradeRoom` sur une salle de catégorie `entrance` est refusé avec `not_upgradable` ; son `upgrade_cost` est ignoré.
 - **Vol des pillards** : la valeur qui fait foi est `steal_per_second` de l'incident. `rules.raid_steal_per_second` est supprimé du format (à faire en T1.13).
@@ -509,24 +511,24 @@ Salles ajoutées (2 résidents par module, fusionnables, coûts en piles, améli
 
 | Identifiant | Nom provisoire | Catégorie | Aptitude | Déblocage | Coût base / pas | Amélioration | Énergie/h/module | Effet par niveau |
 |---|---|---|---|---|---|---|---|---|
-| `base:infirmary` | Infirmerie | production | knowledge | 14 | 300 / 50 | 600 / 1 800 | 4 / 5 / 6 | trousse : 1 / 1 / 1 par module, cycle 180 / 160 / 140 s, poids 10 ; stockage trousse + 5 / + 8 / + 10 par module |
-| `base:laboratory` | Laboratoire | production | knowledge | 16 | 300 / 50 | 600 / 1 800 | 4 / 5 / 6 | anti-rad : mêmes valeurs que l'infirmerie |
-| `base:radio` | Radio | special | charm | 20 | 400 / 75 | 800 / 2 400 | 4 / 5 / 6 | recrutement : cycle 600 / 540 / 480 s, poids 10 ; moral + 2 / + 3 / + 4 par module |
-| `base:weight_room` | Salle de musculation | training | vigor | 18 | 400 / 75 | 800 / 2 400 | 3 / 4 / 5 | `seconds_per_point` 600 / 520 / 450 |
-| `base:lookout` | Poste d'observation | training | acuity | 20 | idem | idem | idem | idem |
-| `base:cardio_room` | Salle de cardio | training | stamina | 22 | idem | idem | idem | idem |
-| `base:library` | Bibliothèque | training | knowledge | 24 | idem | idem | idem | idem |
-| `base:games_room` | Salle d'adresse | training | dexterity | 26 | idem | idem | idem | idem |
-| `base:lounge` | Salon | training | charm | 28 | idem | idem | idem | idem |
-| `base:card_room` | Salle de jeux | training | fortune | 30 | idem | idem | idem | idem |
+| `base:infirmary` | Infirmerie | production | knowledge | 13 | 300 / 50 | 3 000 / 9 000 | 4 / 5 / 6 | trousse : 1 / 1 / 1 par module, cycle 180 / 160 / 140 s, poids 10 ; stockage trousse + 5 / + 8 / + 10 par module |
+| `base:laboratory` | Laboratoire | production | knowledge | 22 | 300 / 50 | 3 000 / 9 000 | 4 / 5 / 6 | anti-rad : mêmes valeurs que l'infirmerie |
+| `base:radio` | Radio | special | charm | 19 | 400 / 75 | 4 000 / 12 000 | 4 / 5 / 6 | recrutement : cycle 600 / 540 / 480 s, poids 10 ; moral + 2 / + 3 / + 4 par module |
+| `base:weight_room` | Salle de musculation | training | vigor | 26 | 400 / 75 | 4 000 / 12 000 | 3 / 4 / 5 | `seconds_per_point` 600 / 520 / 450 |
+| `base:lookout` | Poste d'observation | training | acuity | 34 | idem | idem | idem | idem |
+| `base:cardio_room` | Salle de cardio | training | stamina | 43 | idem | idem | idem | idem |
+| `base:library` | Bibliothèque | training | knowledge | 53 | idem | idem | idem | idem |
+| `base:games_room` | Salle d'adresse | training | dexterity | 58 | idem | idem | idem | idem |
+| `base:lounge` | Salon | training | charm | 69 | idem | idem | idem | idem |
+| `base:card_room` | Salle de jeux | training | fortune | 84 | idem | idem | idem | idem |
 
 Salles de production avancées (P-113, mêmes règles que § 4 et § 5, 2 résidents par module, fusionnables, catégorie `production`) :
 
 | Identifiant | Nom provisoire | Ressource | Aptitude | Déblocage | Coût base / pas | Amélioration | Énergie/h/module | Production par niveau (× module) | Cycle (s) par niveau | `bonus_cells` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `base:power_station` | Centrale | énergie | vigor | 40 | 1 200 / 150 | 2 400 / 7 200 | 0 / 0 / 0 | 24 / 30 / 36 | 40 / 38 / 36 | 15 / 22 / 30 |
-| `base:purifier` | Purificateur | eau | acuity | 45 | 1 200 / 150 | 2 400 / 7 200 | 5 / 6 / 7 | 22 / 28 / 34 | 42 / 40 / 38 | 15 / 22 / 30 |
-| `base:greenhouse` | Serre | nourriture | dexterity | 50 | 1 200 / 150 | 2 400 / 7 200 | 5 / 6 / 7 | 22 / 28 / 34 | 42 / 40 / 38 | 15 / 22 / 30 |
+| `base:power_station` | Centrale | énergie | vigor | 48 | 1 200 / 150 | 12 000 / 36 000 | 0 / 0 / 0 | 24 / 30 / 36 | 400 / 380 / 360 | 15 / 22 / 30 |
+| `base:purifier` | Purificateur | eau | acuity | 63 | 1 200 / 150 | 12 000 / 36 000 | 5 / 6 / 7 | 22 / 28 / 34 | 420 / 400 / 380 | 15 / 22 / 30 |
+| `base:greenhouse` | Serre | nourriture | dexterity | 76 | 1 200 / 150 | 12 000 / 36 000 | 5 / 6 / 7 | 22 / 28 / 34 | 420 / 400 / 380 | 15 / 22 / 30 |
 
 Incidents aléatoires de ces salles (poids) : infirmerie, laboratoire et salles avancées : incendie 2, rats 2 ; radio et salles d'entraînement : incendie 1, rats 3. Accélération : infirmerie, laboratoire et salles avancées : incendie 1, rats 1 ; `bonus_cells` de l'infirmerie et du laboratoire `[8, 12, 18]`. Les deux nouvelles ressources entrent dans `storage_bonus` de l'entrepôt (`+ 5 / + 8 / + 10` par module).
 
@@ -636,13 +638,13 @@ Nouveaux champs (défaut de la migration 2 → 3) : `GameState::items: BTreeMap<
 
 `rules.equipment` : `scrap_resource` `scrap`, `inventory_base_capacity` 12, `xp_per_craft` 40, `plan_duplicate_scrap` 15. Ressource `base:scrap` : `base_capacity` 200, ajoutée à `storage_bonus` de l'entrepôt. Entrepôt : `inventory_bonus` `[10, 14, 18]` par module.
 
-Ateliers (2 résidents par module, fusionnables, catégorie `crafting`, coût 600 / 100, amélioration 1 200 / 3 600, énergie 5 / 6 / 7, `max_rank` `[0, 1, 2]`, `aptitude_weight` 10 ; incidents aléatoires : incendie 2, rats 2 ; pas d'accélération) :
+Ateliers (2 résidents par module, fusionnables, catégorie `crafting`, coût 600 / 100, amélioration 6 000 / 18 000, énergie 5 / 6 / 7, `max_rank` `[0, 1, 2]`, `aptitude_weight` 10 ; incidents aléatoires : incendie 2, rats 2 ; pas d'accélération) :
 
 | Identifiant | Nom provisoire | Aptitude | Déblocage | Genres |
 |---|---|---|---|---|
-| `base:weapon_workshop` | Atelier d'armes | dexterity | 21 | `weapon` |
-| `base:outfit_workshop` | Atelier de couture | acuity | 33 | `outfit` |
-| `base:theme_workshop` | Atelier de décoration | charm | 45 | `theme` |
+| `base:weapon_workshop` | Atelier d'armes | dexterity | 30 | `weapon` |
+| `base:outfit_workshop` | Atelier de couture | acuity | 38 | `outfit` |
+| `base:theme_workshop` | Atelier de décoration | charm | 95 | `theme` |
 
 Armes (rareté, dégâts, ferraille) :
 
@@ -861,7 +863,7 @@ Exemple : endurance 5, `0,8 × 100 / 140 = 571` milli-points de radiation par to
 
 `rules.accelerator` : `resource` `accelerator`, `seconds_per_unit` 1 800. Ressource `base:accelerator` : `base_capacity` 50.
 
-Bureau : `base:warden_office`, Bureau du responsable, catégorie `special`, déblocage 12, coût 500 / 0, `max_count` 1, non fusionnable, 0 résident, amélioration 1 000 / 3 000, énergie 4 / 5 / 6, `quest_office.slots` `[1, 2, 3]`, incidents aléatoires : incendie 1, rats 1.
+Bureau : `base:warden_office`, Bureau du responsable, catégorie `special`, déblocage 16, coût 500 / 0, `max_count` 1, non fusionnable, 0 résident, amélioration 5 000 / 15 000, énergie 4 / 5 / 6, `quest_office.slots` `[1, 2, 3]`, incidents aléatoires : incendie 1, rats 1.
 
 Ennemis (exploration : poids et heures minimales) :
 
@@ -1003,7 +1005,7 @@ Les événements d'un pas sont lus par la sous-étape `stats` (emplacement 12), 
 ### 12.7 Améliorations de la porte (P-407)
 
 - Le sas peut avoir le champ `door: { health: [n1, n2, n3] }`. S'il l'a, `UpgradeRoom` sur le sas est permis (coût `upgrade_cost × 1`, § 1.4) au lieu de `not_upgradable` (§ 5.x), mais refusé pendant un raid (`incident_in_progress`). La santé de la porte au début d'un raid est `door.health[niveau]` (au lieu de `rules.door_health`).
-- Pack `base` : santé 300 / 600 / 1 000, amélioration 500 / 1 500.
+- Pack `base` : santé 300 / 600 / 1 000, amélioration 2 500 / 7 500.
 
 ### 12.8 Saisons (P-408)
 
@@ -1091,11 +1093,11 @@ Objectifs (`rules.objectives` : `slots` 3, `reroll_cooldown_seconds` 86 400). Qu
 | `base:daily_incidents` | `incidents_resolved` | 2 – 5 | 1 accélérateur | 6 | 0 |
 | `base:daily_rush` | `rushes_succeeded` | 3 – 8 | 200 piles | 6 | 0 |
 | `base:daily_level_ups` | `level_ups` | 3 – 10 | 250 piles | 6 | 0 |
-| `base:daily_train` | `aptitude_points` | 2 – 6 | 1 caisse de ravitaillement | 4 | 18 |
-| `base:daily_craft` | `items_crafted` | 1 – 2 | 300 piles | 4 | 21 |
+| `base:daily_train` | `aptitude_points` | 2 – 6 | 1 caisse de ravitaillement | 4 | 26 |
+| `base:daily_craft` | `items_crafted` | 1 – 2 | 300 piles | 4 | 30 |
 | `base:daily_explore` | `explore_rounds` | 120 – 360 (pas 60) | 1 caisse de ravitaillement | 5 | 0 |
 | `base:daily_enemies` | `enemies_defeated` | 5 – 20 (pas 5) | 2 accélérateurs | 5 | 0 |
-| `base:daily_quest` | `quests_completed` | 1 – 1 | 1 caisse de ravitaillement | 3 | 12 |
+| `base:daily_quest` | `quests_completed` | 1 – 1 | 1 caisse de ravitaillement | 3 | 16 |
 | `base:daily_visitor` | `visitors_caught` | 1 – 1 | 1 caisse d'animal | 2 | 0 |
 | `base:season_harvest` | `collected:base:food` | 500 – 1 000 (pas 100) | 1 caisse de ravitaillement | 8 | 0 (saison `harvest_festival`) |
 | `base:season_night` | `incidents_resolved` | 5 – 10 | 1 caisse d'animal | 8 | 0 (saison `longest_night`) |

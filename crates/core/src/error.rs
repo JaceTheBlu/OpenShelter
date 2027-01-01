@@ -158,6 +158,14 @@ pub enum DataErrorKind {
         /// Largest accepted value.
         max: u64,
     },
+    /// The population limit is below the capacity or the population of a new game.
+    #[error("max_population {value} is below the starting shelter ({min})")]
+    MaxPopulationTooSmall {
+        /// Value read.
+        value: u32,
+        /// Smallest accepted value.
+        min: u32,
+    },
     /// The file name is not `<id>.json`.
     #[error("file name `{file_name}` does not match the identifier `{id}`")]
     FileNameMismatch {
@@ -927,6 +935,9 @@ pub enum CommandError {
     /// The shelter has no free place.
     #[error("the shelter is full")]
     PopulationFull,
+    /// The population is at the limit of the rules: no housing room can add a place.
+    #[error("the shelter is at its population limit")]
+    PopulationLimit,
     /// A child or a pregnant woman cannot be evicted (GAME_RULES § 9.9).
     #[error("resident {resident:?} cannot be evicted")]
     CannotEvict {
@@ -1255,6 +1266,7 @@ impl CommandError {
             Self::HealingUnavailable => "unknown_resource",
             Self::NotFallen { .. } => "not_fallen",
             Self::PopulationFull => "population_full",
+            Self::PopulationLimit => "population_limit",
             Self::CannotEvict { .. } => "cannot_evict",
             Self::InvalidName => "invalid_name",
             Self::NotRushable { .. } => "not_rushable",

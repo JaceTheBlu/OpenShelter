@@ -897,6 +897,16 @@
           "format": "uint32",
           "minimum": 0
         },
+        "max_population": {
+          "description": "Highest population capacity, whatever the housing rooms (GAME_RULES § 3.3).\nAbsent: only the grid limits the population.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "default": null,
+          "minimum": 0
+        },
         "objectives": {
           "description": "Daily objectives and achievements (§ 12.4). Needed with an objective.",
           "anyOf": [

@@ -36,6 +36,7 @@
     "starting_cells": 1000,
     "starting_population": 6,
     "starting_population_capacity": 8,
+    "max_population": 200,
     "starting_stock": {
       "power": 50,
       "water": 50,

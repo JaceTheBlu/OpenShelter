@@ -3,14 +3,14 @@
   "name_key": "room.library.name",
   "description_key": "room.library.description",
   "category": "training",
-  "unlock_population": 24,
+  "unlock_population": 53,
   "residents_per_module": 2,
   "build_cost_base": 400,
   "build_cost_step": 75,
   "upgrade_cost": [
     0,
-    800,
-    2400
+    4000,
+    12000
   ],
   "power_per_hour": [
     3,

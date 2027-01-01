@@ -3,14 +3,14 @@
   "name_key": "room.laboratory.name",
   "description_key": "room.laboratory.description",
   "category": "production",
-  "unlock_population": 16,
+  "unlock_population": 22,
   "residents_per_module": 2,
   "build_cost_base": 300,
   "build_cost_step": 50,
   "upgrade_cost": [
     0,
-    600,
-    1800
+    3000,
+    9000
   ],
   "power_per_hour": [
     4,

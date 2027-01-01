@@ -19,8 +19,8 @@ use openshelter_core::{Command, Simulation};
 
 /// Production wanted for each unit consumed, in percent, before a producer stops being built.
 const WANTED_SUPPLY_PERCENT: i64 = 160;
-/// Population capacity after which the player stops building dormitories: the size of the
-/// reference shelter (docs/PERFORMANCE.md § 2). The game itself has no such limit.
+/// Population capacity after which the player stops building dormitories when the rules set
+/// no limit: the size of the reference shelter (docs/PERFORMANCE.md § 2).
 const TARGET_CAPACITY: u32 = 200;
 /// Currency kept aside when the player upgrades a room, in milli-units.
 const UPGRADE_RESERVE: Milli = Milli::from_millis(600_000);

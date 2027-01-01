@@ -17,11 +17,12 @@
 //! measured day; the quests are hurried to their first fight with the accelerator.
 //!
 //! The shelter starts with the residents of a copy of the `base` pack whose
-//! `starting_population` and `starting_population_capacity` alone are changed (180 and 182).
+//! `starting_population` and `starting_population_capacity` are changed (180 and 182) and
+//! `max_population` is removed, so that the couples and the births still happen at 200.
 //! The pack keeps its identifier and version, so the save loads with the real `base` pack.
 //! Two and a half hours away then bring couples, births, radio arrivals and pregnancies, all
 //! from the simulation itself; the arrivals beyond 200 residents are evicted. With the real
-//! `base` pack the dormitories (7 merged rooms of level 3) give a capacity of 218.
+//! `base` pack the dormitories (7 merged rooms of level 3) give 218 places, capped at 200.
 //!
 //! The test fails if the fixture is not what the generator gives today (after a change of
 //! the rules, of `GameState` or of the `base` pack). Regenerate it with:
@@ -205,6 +206,8 @@ fn populous_base() -> Arc<Registry> {
         serde_json::from_str(&fs::read_to_string(&manifest).unwrap()).unwrap();
     value["rules"]["starting_population"] = STARTING_RESIDENTS.into();
     value["rules"]["starting_population_capacity"] = STARTING_CAPACITY.into();
+    // Without the population limit: the births and the pregnancies still happen at 200.
+    value["rules"]["max_population"] = serde_json::Value::Null;
     fs::write(&manifest, serde_json::to_string_pretty(&value).unwrap()).unwrap();
     load(&root)
 }

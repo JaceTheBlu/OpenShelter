@@ -9,8 +9,8 @@
   "build_cost_step": 25,
   "upgrade_cost": [
     0,
-    400,
-    1200
+    2000,
+    6000
   ],
   "power_per_hour": [
     3,
@@ -26,15 +26,15 @@
       15
     ],
     "base_cycle_seconds": [
-      32,
-      30,
-      28
+      320,
+      300,
+      280
     ],
     "aptitude_weight": 10,
     "bonus_cells": [
-      5,
-      8,
-      12
+      2,
+      3,
+      5
     ]
   },
   "sprites": {

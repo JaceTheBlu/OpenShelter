@@ -9,8 +9,8 @@
   "build_cost_step": 25,
   "upgrade_cost": [
     0,
-    400,
-    1200
+    2000,
+    6000
   ],
   "power_per_hour": [
     3,
@@ -26,15 +26,15 @@
       16
     ],
     "base_cycle_seconds": [
-      30,
-      28,
-      26
+      300,
+      280,
+      260
     ],
     "aptitude_weight": 10,
     "bonus_cells": [
-      5,
-      8,
-      12
+      2,
+      3,
+      5
     ]
   },
   "random_incidents": [

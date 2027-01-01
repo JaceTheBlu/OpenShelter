@@ -19,6 +19,8 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Équilibrage : joueur automatique (`openshelter-cli simulate --player`, `tools/balance.sh`) et rapport `docs/BALANCE.md` (R.10).
 - Corrigé : une pénurie d'énergie pouvait désactiver les générateurs pour toujours ; les salles d'énergie ne sont plus désactivées (R.10, Q-180).
 - Mentions et licences des composants tiers : `THIRD_PARTY_NOTICES.md` et écran Crédits (R.11).
+- Équilibrage du pack `base` : cycles des salles d'énergie, d'eau et de nourriture × 10, coûts d'amélioration × 5, piles bonus `[2, 3, 5]`, plafond de 200 habitants, déblocages étalés jusqu'à 95 habitants (R.12).
+- Format : `rules.max_population`, facultatif ; erreur de commande `population_limit` ; `schema_version` et `save_version` inchangés (R.12).
 
 ### Phase 5
 - Interface des objectifs et succès, visiteur à toucher, décorations des saisons, santé de la porte dans le panneau du sas, choix du mode à la nouvelle partie, date locale envoyée au core (T5.18).

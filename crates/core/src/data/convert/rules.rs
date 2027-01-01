@@ -60,6 +60,7 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         starting_cells: units(raw.starting_cells),
         starting_population: raw.starting_population,
         starting_population_capacity: raw.starting_population_capacity,
+        max_population: raw.max_population,
         starting_stock: resources.starting_stock,
         currency: resources.currency,
         food_resource: resources.food,

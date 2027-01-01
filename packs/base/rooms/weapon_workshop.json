@@ -3,14 +3,14 @@
   "name_key": "room.weapon_workshop.name",
   "description_key": "room.weapon_workshop.description",
   "category": "crafting",
-  "unlock_population": 21,
+  "unlock_population": 30,
   "residents_per_module": 2,
   "build_cost_base": 600,
   "build_cost_step": 100,
   "upgrade_cost": [
     0,
-    1200,
-    3600
+    6000,
+    18000
   ],
   "power_per_hour": [
     5,

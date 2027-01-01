@@ -9,7 +9,7 @@
   ],
   "target_step": 1,
   "weight": 4,
-  "min_population": 18,
+  "min_population": 26,
   "reward": {
     "crates": {
       "supply_crate": 1

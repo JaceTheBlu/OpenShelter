@@ -22,6 +22,10 @@ pub struct RawRules {
     pub starting_population: u32,
     /// Population capacity without any housing room.
     pub starting_population_capacity: u32,
+    /// Highest population capacity, whatever the housing rooms (GAME_RULES § 3.3).
+    /// Absent: only the grid limits the population.
+    #[serde(default)]
+    pub max_population: Option<u32>,
     /// Stock of each resource at the start of a game.
     #[serde(default)]
     pub starting_stock: BTreeMap<String, u32>,

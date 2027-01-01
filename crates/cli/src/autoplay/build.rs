@@ -63,6 +63,14 @@ fn demand_per_hour(sim: &Simulation, resource: &ContentId) -> i64 {
     }
 }
 
+/// Places after which no dormitory is built: the limit of the rules, if any.
+fn target_capacity(sim: &Simulation) -> u32 {
+    sim.registry()
+        .rules()
+        .max_population
+        .unwrap_or(TARGET_CAPACITY)
+}
+
 /// Room types to build, the most wanted first.
 fn wanted_rooms(sim: &Simulation) -> Vec<ContentId> {
     let state = sim.state();
@@ -86,7 +94,7 @@ fn wanted_rooms(sim: &Simulation) -> Vec<ContentId> {
         }
     }
     let capacity = state.population_capacity();
-    if state.population() + 1 >= capacity && capacity < TARGET_CAPACITY {
+    if state.population() + 1 >= capacity && capacity < target_capacity(sim) {
         wanted.extend(
             of_category(RoomCategory::Housing)
                 .map(|def| def.id.clone())
@@ -181,7 +189,7 @@ fn build_one(sim: &mut Simulation, def: &ContentId) -> Result<(), &'static str> 
 fn upgrade(sim: &mut Simulation) {
     let currency = sim.registry().rules().currency.clone();
     let cells = sim.state().stock(&currency);
-    let full = sim.state().population_capacity() >= TARGET_CAPACITY;
+    let full = sim.state().population_capacity() >= target_capacity(sim);
     let cheapest = sim
         .state()
         .rooms()

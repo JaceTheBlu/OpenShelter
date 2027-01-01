@@ -3,14 +3,14 @@
   "name_key": "room.power_station.name",
   "description_key": "room.power_station.description",
   "category": "production",
-  "unlock_population": 40,
+  "unlock_population": 48,
   "residents_per_module": 2,
   "build_cost_base": 1200,
   "build_cost_step": 150,
   "upgrade_cost": [
     0,
-    2400,
-    7200
+    12000,
+    36000
   ],
   "power_per_hour": [
     0,
@@ -26,9 +26,9 @@
       36
     ],
     "base_cycle_seconds": [
-      40,
-      38,
-      36
+      400,
+      380,
+      360
     ],
     "aptitude_weight": 10,
     "bonus_cells": [

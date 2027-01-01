@@ -326,6 +326,16 @@ fn value_too_large_for_its_type_is_an_error() {
 }
 
 #[test]
+fn population_limit_below_the_starting_shelter_is_an_error() {
+    let errors = load_invalid("invalid_max_population");
+    let kind = DataErrorKind::MaxPopulationTooSmall { value: 3, min: 4 };
+    assert_has(
+        &errors,
+        &error("test/pack.json", "rules.max_population", kind),
+    );
+}
+
+#[test]
 fn grid_too_small_for_the_entrance_and_the_first_elevator_is_an_error() {
     let errors = load_invalid("invalid_grid_too_small");
     // Entrance (3 columns) + elevator (1 column) on floor 0: at least 4 × 1.

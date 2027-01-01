@@ -617,45 +617,54 @@ Format :
 
 ## Q-181 — Production très supérieure à la consommation
 
-- Statut : open
+- Statut : answered
 - Posée par : R.10 (2027-01-01)
 - Contexte : un module de production nourrit plus de 300 habitants ; les stocks restent au plafond (`docs/BALANCE.md`, constat 2).
 - Options envisagées : (1) cycles de base ×10 (générateur 300/280/260 s, cuisine et eau 320/300/280 s) ; (2) consommation ×10 ; (3) laisser, le jeu étant voulu détendu.
-- Réponse : aucune réponse : proposition (1), non appliquée.
-- Reporté dans : rien
+- Réponse : (1) : cycles de base des six salles d'énergie, d'eau et de nourriture × 10 (décision de conception, R.12).
+- Reporté dans : `packs/base/rooms/`, `GAME_RULES.md` § 5 et § 9.12, `docs/BALANCE.md`
 
 ## Q-182 — Plafond de population
 
-- Statut : open
+- Statut : answered
 - Posée par : R.10 (2027-01-01)
 - Contexte : rien ne limite la population sinon la grille : plus de 600 habitants en 30 jours, au-delà de l'abri de référence des performances (200).
 - Options envisagées : (1) plafond de 200 dans `pack.json` ; (2) coût des dortoirs qui monte plus vite ; (3) pas de plafond.
-- Réponse : aucune réponse : proposition (1), non appliquée.
-- Reporté dans : rien
+- Réponse : (1) : `rules.max_population` 200 dans le pack `base`, absent par défaut (décision de conception, R.12).
+- Reporté dans : `GAME_RULES.md` § 3.3, `DATA_FORMAT.md`, `packs/base/pack.json`, `crates/core/src/state/cache.rs`
 
 ## Q-183 — Piles sans emploi
 
-- Statut : open
+- Statut : answered
 - Posée par : R.10 (2027-01-01)
 - Contexte : après le jour 7 les piles s'accumulent (environ 20 000 par jour en présence continue).
 - Options envisagées : (1) coûts d'amélioration ×5 et piles bonus `[2, 3, 5]` ; (2) nouvelles dépenses (contenu) ; (3) laisser.
-- Réponse : aucune réponse : proposition (1), non appliquée.
-- Reporté dans : rien
+- Réponse : (1) : coûts d'amélioration × 5 et piles bonus `[2, 3, 5]` (décision de conception, R.12).
+- Reporté dans : `packs/base/rooms/`, `GAME_RULES.md` § 5 et § 9.12
 
 ## Q-184 — Moments morts après le premier abri complet
 
-- Statut : open
+- Statut : answered
 - Posée par : R.10 (2027-01-01)
 - Contexte : plus de 70 % de temps sans nouveauté au jour 30 ; le déblocage de salle le plus haut est à 50 habitants.
 - Options envisagées : (1) étaler les déblocages jusqu'à 200 habitants ; (2) objectifs et quêtes supplémentaires ; (3) les deux.
-- Réponse : aucune réponse : proposition (1), non appliquée.
-- Reporté dans : rien
+- Réponse : (1) : déblocages étalés jusqu'à environ 100 habitants, valeurs originales (décision de conception, R.12).
+- Reporté dans : `packs/base/rooms/`, `packs/base/objectives/`, `GAME_RULES.md`
 
 ## Q-185 — Radiation permanente
 
-- Statut : open
+- Statut : answered
 - Posée par : R.10 (2027-01-01)
 - Contexte : seul un anti-rad la retire ; les explorateurs en gardent à vie sans laboratoire. Un tombé ne peut pas être réanimé quand l'abri est plein.
 - Options envisagées : (1) la radiation baisse de 1 par heure sans pénurie d'eau ; (2) laisser ; (3) réanimation permise au-delà de la capacité.
-- Réponse : aucune réponse : proposition (1), non appliquée.
-- Reporté dans : rien
+- Réponse : (2) : on laisse, pour la parité ; la réanimation au-delà de la capacité reste refusée (décision de conception, R.12).
+- Reporté dans : aucun changement
+
+## Q-190 — Piles bonus des salles de production avancées
+
+- Statut : open
+- Posée par : R.12 (2027-01-01)
+- Contexte : Q-183 ramène les piles bonus à `[2, 3, 5]` à la place de `[5, 8, 12]`, valeurs des trois salles de base. La centrale, le purificateur et la serre ont `[15, 22, 30]`, l'infirmerie et le laboratoire `[8, 12, 18]`.
+- Options envisagées : (1) les laisser : la décision ne les nomme pas, et leurs récoltes sont déjà dix fois plus rares pour les trois premières ; (2) les réduire dans le même rapport.
+- Réponse : provisoirement (1). À revoir si les piles s'accumulent avec ces salles en playtest (T5.21).
+- Reporté dans : `docs/BALANCE.md`

@@ -3,14 +3,14 @@
   "name_key": "room.infirmary.name",
   "description_key": "room.infirmary.description",
   "category": "production",
-  "unlock_population": 14,
+  "unlock_population": 13,
   "residents_per_module": 2,
   "build_cost_base": 300,
   "build_cost_step": 50,
   "upgrade_cost": [
     0,
-    600,
-    1800
+    3000,
+    9000
   ],
   "power_per_hour": [
     4,

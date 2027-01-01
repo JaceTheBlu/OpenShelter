@@ -109,7 +109,7 @@ packs/base/
 | `files` | object, *obligatoire* | Chemins relatifs des fichiers et dossiers du pack. Chaque entrée (`resources`, `aptitudes`, `rooms`, `incidents`, `names`, `localization`, et celles des phases suivantes, § 10) est facultative : absente, le pack ne fournit pas ce contenu |
 | `rules` | object | Paramètres globaux (voir `docs/GAME_RULES.md`). Un seul pack chargé peut définir `rules` en phase 1 |
 
-Dans `rules`, `fortune_aptitude` (string, facultatif, défaut `null`) est l'aptitude des règles de chance : piles bonus à la collecte (`GAME_RULES.md` § 4.3) et risque d'accélération (§ 4.4). Absente, aucun résident n'a de fortune (voir `docs/QUESTIONS.md` Q-011). Les autres champs de `rules` sont décrits dans `docs/GAME_RULES.md` § 5.
+Dans `rules`, `fortune_aptitude` (string, facultatif, défaut `null`) est l'aptitude des règles de chance : piles bonus à la collecte (`GAME_RULES.md` § 4.3) et risque d'accélération (§ 4.4). Absente, aucun résident n'a de fortune (voir `docs/QUESTIONS.md` Q-011). `max_population` (int, facultatif, défaut : absent) est le plus grand nombre de places de l'abri, quels que soient les dortoirs (`GAME_RULES.md` § 3.3) ; il vaut au moins `starting_population` et `starting_population_capacity`. Les autres champs de `rules` sont décrits dans `docs/GAME_RULES.md` § 5.
 
 ---
 
@@ -349,7 +349,7 @@ Une entrée de `files` absente veut dire que le pack ne fournit pas ce contenu. 
 - **Fichiers** : les dossiers `rooms/`, `incidents/` et `localization/` sont lus dans l'ordre alphabétique, seuls les fichiers `.json` comptent. Un fichier de `rooms/` ou d'`incidents/` porte le nom de son identifiant (`rooms/generator.json` contient `"id": "generator"`). La langue d'un fichier de `localization/` est son nom sans extension.
 - **Identifiants** : `thing_id` au format `[a-z][a-z0-9_]*` (voir `docs/QUESTIONS.md` Q-003) ; un même identifiant complet défini deux fois (ressource, aptitude, salle ou incident) est une erreur.
 - **Nombres** : un entier trop grand pour sa grandeur est une erreur (`grid_columns` et `grid_floors` : 255 au plus) ; `damage_per_second` ne peut pas être négatif.
-- **`rules`** : exactement un pack chargé définit `rules` (aucun est aussi une erreur) ; `currency`, `food_resource`, `water_resource`, `power_resource` et les clés de `starting_stock` sont des ressources existantes ; `fortune_aptitude`, si présent, est une aptitude existante ; la grille contient au moins 4 colonnes et 1 étage (le sas et le premier monte-charge, côte à côte à l'étage 0).
+- **`rules`** : exactement un pack chargé définit `rules` (aucun est aussi une erreur) ; `currency`, `food_resource`, `water_resource`, `power_resource` et les clés de `starting_stock` sont des ressources existantes ; `fortune_aptitude`, si présent, est une aptitude existante ; la grille contient au moins 4 colonnes et 1 étage (le sas et le premier monte-charge, côte à côte à l'étage 0) ; `max_population`, si présent, n'est pas inférieur à la population ni à la capacité de départ.
 - **Aptitudes** : `base_min` ≤ `base_max` ; si plusieurs packs ont un fichier d'aptitudes, leurs bornes (`base_min`, `base_max`, `bonus_max`) sont identiques (voir Q-005).
 - **Localisation** : une clé est requise si une définition la nomme (`name_key`, `description_key`, `short_key`) ou si une langue la définit. Absente en `en` : erreur ; absente dans une autre langue : avertissement (le texte `en` est utilisé). Une même clé définie par deux packs dans la même langue est une erreur (voir Q-005).
 

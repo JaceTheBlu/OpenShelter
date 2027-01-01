@@ -223,6 +223,26 @@ fn check_rules(
         check_ref(&known.aptitudes, "aptitude", aptitude, file, field, errors);
     }
     check_grid(def, file, errors);
+    check_max_population(def, file, errors);
+}
+
+/// A population limit leaves room for the residents of a new game (GAME_RULES § 3.3).
+fn check_max_population(
+    def: &crate::data::defs::RulesDef,
+    file: &str,
+    errors: &mut Vec<DataError>,
+) {
+    let min = def
+        .starting_population
+        .max(def.starting_population_capacity);
+    let Some(value) = def.max_population.filter(|&value| value < min) else {
+        return;
+    };
+    errors.push(DataError {
+        file: file.to_owned(),
+        field: "rules.max_population".to_owned(),
+        kind: DataErrorKind::MaxPopulationTooSmall { value, min },
+    });
 }
 
 /// The grid holds the entrance (one module) and the first elevator side by side on floor 0

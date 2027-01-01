@@ -965,6 +965,21 @@ mod tests {
     }
 
     #[test]
+    fn the_population_limit_of_the_rules_bounds_the_places() {
+        use crate::Command;
+        let mut sim = crate::test_support::fixture_sim("test_minimal");
+        sim.rules_mut().max_population = Some(12);
+        sim.apply(Command::BuildRoom {
+            def: id("test:dormitory"),
+            floor: 0,
+            column: 4,
+        })
+        .unwrap();
+        // 8 + 6 = 14, brought down to 12.
+        assert_eq!(sim.state().population_capacity(), 12);
+    }
+
+    #[test]
     fn storage_capacity_grows_with_the_storage_rooms() {
         use crate::Command;
         let mut sim = crate::test_support::fixture_sim("test_minimal");

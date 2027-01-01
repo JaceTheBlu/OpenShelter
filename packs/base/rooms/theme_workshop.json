@@ -3,14 +3,14 @@
   "name_key": "room.theme_workshop.name",
   "description_key": "room.theme_workshop.description",
   "category": "crafting",
-  "unlock_population": 45,
+  "unlock_population": 95,
   "residents_per_module": 2,
   "build_cost_base": 600,
   "build_cost_step": 100,
   "upgrade_cost": [
     0,
-    1200,
-    3600
+    6000,
+    18000
   ],
   "power_per_hour": [
     5,

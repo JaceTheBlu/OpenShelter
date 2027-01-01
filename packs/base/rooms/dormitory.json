@@ -9,8 +9,8 @@
   "build_cost_step": 25,
   "upgrade_cost": [
     0,
-    400,
-    1200
+    2000,
+    6000
   ],
   "power_per_hour": [
     2,

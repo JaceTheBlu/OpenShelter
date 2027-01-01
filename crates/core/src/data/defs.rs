@@ -137,6 +137,8 @@ pub struct RulesDef {
     pub starting_population: u32,
     /// Population capacity without any housing room.
     pub starting_population_capacity: u32,
+    /// Highest population capacity; `None`: no limit.
+    pub max_population: Option<u32>,
     /// Stock of each resource at the start of a game.
     pub starting_stock: BTreeMap<ContentId, Milli>,
     /// Resource used as currency.

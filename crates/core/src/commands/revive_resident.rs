@@ -12,7 +12,8 @@ use crate::systems::{TickContext, exploration, modes, quests};
 use crate::units::{Milli, Ms};
 
 /// Checks, in this order: the mode allows it (`revive_disabled`), the resident is fallen, there is a free place
-/// (`population_full`), the player has the price (`not_enough_currency`).
+/// (`population_limit` at the limit of the rules, else
+/// `population_full`), the player has the price (`not_enough_currency`).
 pub(crate) fn validate(
     state: &GameState,
     registry: &Registry,
@@ -27,7 +28,14 @@ pub(crate) fn validate(
         return Err(CommandError::NotFallen { resident });
     };
     if state.population() >= state.population_capacity() {
-        return Err(CommandError::PopulationFull);
+        let limit = registry.rules().max_population;
+        return Err(
+            if limit.is_some_and(|max| state.population_capacity() >= max) {
+                CommandError::PopulationLimit
+            } else {
+                CommandError::PopulationFull
+            },
+        );
     }
     queries::check_currency(state, registry, cost_of(revive, fallen))
 }
@@ -184,6 +192,12 @@ mod tests {
         let error = revive(&mut sim).unwrap_err();
         assert_eq!(error, CommandError::PopulationFull);
         assert_eq!(error.code(), "population_full");
+        // The same full shelter at the limit of the rules: another reason.
+        sim.rules_mut().max_population = Some(8);
+        let error = revive(&mut sim).unwrap_err();
+        assert_eq!(error, CommandError::PopulationLimit);
+        assert_eq!(error.code(), "population_limit");
+        sim.rules_mut().max_population = None;
         sim.state_mut().remove_resident(ResidentId(8));
         let before = sim.state().hash();
         let error = revive(&mut sim).unwrap_err();

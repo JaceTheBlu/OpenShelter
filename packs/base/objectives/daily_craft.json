@@ -9,7 +9,7 @@
   ],
   "target_step": 1,
   "weight": 4,
-  "min_population": 21,
+  "min_population": 30,
   "reward": {
     "resources": {
       "cells": 300

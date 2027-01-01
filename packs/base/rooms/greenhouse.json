@@ -3,14 +3,14 @@
   "name_key": "room.greenhouse.name",
   "description_key": "room.greenhouse.description",
   "category": "production",
-  "unlock_population": 50,
+  "unlock_population": 76,
   "residents_per_module": 2,
   "build_cost_base": 1200,
   "build_cost_step": 150,
   "upgrade_cost": [
     0,
-    2400,
-    7200
+    12000,
+    36000
   ],
   "power_per_hour": [
     5,
@@ -26,9 +26,9 @@
       34
     ],
     "base_cycle_seconds": [
-      42,
-      40,
-      38
+      420,
+      400,
+      380
     ],
     "aptitude_weight": 10,
     "bonus_cells": [

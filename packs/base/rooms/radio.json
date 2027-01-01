@@ -3,14 +3,14 @@
   "name_key": "room.radio.name",
   "description_key": "room.radio.description",
   "category": "special",
-  "unlock_population": 20,
+  "unlock_population": 19,
   "residents_per_module": 2,
   "build_cost_base": 400,
   "build_cost_step": 75,
   "upgrade_cost": [
     0,
-    800,
-    2400
+    4000,
+    12000
   ],
   "power_per_hour": [
     4,

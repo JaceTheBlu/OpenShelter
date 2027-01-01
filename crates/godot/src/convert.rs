@@ -1304,6 +1304,7 @@ mod tests {
             }
             CommandError::NotFallen { .. } => "not_fallen",
             CommandError::PopulationFull => "population_full",
+            CommandError::PopulationLimit => "population_limit",
             CommandError::CannotEvict { .. } => "cannot_evict",
             CommandError::InvalidName => "invalid_name",
             CommandError::NotRushable { .. } => "not_rushable",
@@ -1421,6 +1422,7 @@ mod tests {
             CommandError::HealingUnavailable,
             CommandError::NotFallen { resident },
             CommandError::PopulationFull,
+            CommandError::PopulationLimit,
             CommandError::CannotEvict { resident },
             CommandError::InvalidName,
             CommandError::UnknownResource {

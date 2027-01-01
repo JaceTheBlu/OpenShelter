@@ -160,6 +160,7 @@ error.not_enough_resource,There is no dose left in stock.,Il n'y a plus de dose 
 error.unknown_resource,This care is not available.,Ce soin n'est pas disponible.
 error.not_fallen,This resident has not fallen.,Ce résident n'est pas tombé.
 error.population_full,The shelter is full: build a dormitory first.,L'abri est plein : construisez d'abord un dortoir.
+error.population_limit,The shelter has reached its population limit.,L'abri a atteint son nombre maximal d'habitants.
 error.cannot_evict,A child or an expectant mother cannot be sent away.,Impossible de faire partir un enfant ou une femme enceinte.
 error.invalid_name,Each name needs 1 to 24 characters.,Chaque nom doit faire de 1 à 24 caractères.
 error.unknown_item,This item no longer exists.,Cet objet n'existe plus.
@@ -539,7 +540,7 @@ ui.tutorial.skip,Skip,Passer
 ui.tutorial.quit,End the tutorial,Quitter le tutoriel
 ui.tutorial.step_build,"Build a production room: tap Build, choose a room, then a place.","Construisez une salle de production : touchez Construire, choisissez une salle, puis un emplacement."
 ui.tutorial.step_assign,Put someone to work: drag a resident from the airlock into a room.,Mettez quelqu'un au travail : faites glisser un résident du sas vers une salle.
-ui.tutorial.step_collect,"When a marker shows on a room, tap the room to collect.","Quand un repère apparaît sur une salle, touchez la salle pour récolter."
+ui.tutorial.step_collect,"After a few minutes a marker shows on a room: tap the room to collect.","Au bout de quelques minutes, un repère apparaît sur une salle : touchez la salle pour récolter."
 ui.tutorial.step_objectives,Tap Objectives: rewards are waiting there.,Touchez Objectifs : des récompenses vous y attendent.
 ui.tutorial.step_arrival,People sometimes knock at the airlock. Welcome the next one; a radio room brings them sooner.,Des gens frappent parfois à la porte du sas. Accueillez la prochaine personne ; une radio les fait venir plus vite.
 ui.title.backup_offer,"The save is damaged. Load the backup copy? It is a little older.","La sauvegarde est abîmée. Charger la copie de secours ? Elle est un peu plus ancienne."

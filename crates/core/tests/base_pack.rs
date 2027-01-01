@@ -106,26 +106,26 @@ fn the_rules_of_phase_two() {
 fn the_rooms_of_phase_two() {
     let registry = registry();
     for (name, aptitude, unlock) in [
-        ("weight_room", "vigor", 18),
-        ("lookout", "acuity", 20),
-        ("cardio_room", "stamina", 22),
-        ("library", "knowledge", 24),
-        ("games_room", "dexterity", 26),
-        ("lounge", "charm", 28),
-        ("card_room", "fortune", 30),
+        ("weight_room", "vigor", 26),
+        ("lookout", "acuity", 34),
+        ("cardio_room", "stamina", 43),
+        ("library", "knowledge", 53),
+        ("games_room", "dexterity", 58),
+        ("lounge", "charm", 69),
+        ("card_room", "fortune", 84),
     ] {
         let def = room(&registry, name);
         assert_eq!(def.category, RoomCategory::Training);
         assert_eq!(def.aptitude, Some(id(&format!("base:{aptitude}"))));
-        check_costs(def, [400, 75], [800, 2_400], [3, 4, 5], unlock);
+        check_costs(def, [400, 75], [4_000, 12_000], [3, 4, 5], unlock);
         let time = &def.training.as_ref().unwrap().time_per_point;
         for (level, seconds) in [(1, 600), (2, 520), (3, 450)] {
             assert_eq!(time.get(level), Some(&Ms::from_seconds(seconds)));
         }
     }
-    for (name, resource, unlock) in [("infirmary", "medkit", 14), ("laboratory", "antirad", 16)] {
+    for (name, resource, unlock) in [("infirmary", "medkit", 13), ("laboratory", "antirad", 22)] {
         let def = room(&registry, name);
-        check_costs(def, [300, 50], [600, 1_800], [4, 5, 6], unlock);
+        check_costs(def, [300, 50], [3_000, 9_000], [4, 5, 6], unlock);
         assert_eq!(def.aptitude, Some(id("base:knowledge")));
         let production = def.production.as_ref().unwrap();
         assert_eq!(production.resource, id(&format!("base:{resource}")));
@@ -143,7 +143,7 @@ fn the_rooms_of_phase_two() {
     }
     let radio = room(&registry, "radio");
     assert_eq!(radio.category, RoomCategory::Special);
-    check_costs(radio, [400, 75], [800, 2_400], [4, 5, 6], 20);
+    check_costs(radio, [400, 75], [4_000, 12_000], [4, 5, 6], 19);
     let recruitment = radio.recruitment.as_ref().unwrap();
     assert_eq!(recruitment.aptitude_weight, 10);
     for (level, cycle, morale) in [(1, 600, 2), (2, 540, 3), (3, 480, 4)] {
@@ -157,30 +157,30 @@ fn the_rooms_of_phase_two() {
         (
             "power_station",
             "power",
-            40,
+            48,
             [0, 0, 0],
             [24, 30, 36],
-            [40, 38, 36],
+            [400, 380, 360],
         ),
         (
             "purifier",
             "water",
-            45,
+            63,
             [5, 6, 7],
             [22, 28, 34],
-            [42, 40, 38],
+            [420, 400, 380],
         ),
         (
             "greenhouse",
             "food",
-            50,
+            76,
             [5, 6, 7],
             [22, 28, 34],
-            [42, 40, 38],
+            [420, 400, 380],
         ),
     ] {
         let def = room(&registry, name);
-        check_costs(def, [1_200, 150], [2_400, 7_200], power, unlock);
+        check_costs(def, [1_200, 150], [12_000, 36_000], power, unlock);
         let production = def.production.as_ref().unwrap();
         assert_eq!(production.resource, id(&format!("base:{resource}")));
         for (index, level) in (1..=3).enumerate() {
@@ -206,7 +206,7 @@ fn game_with_population(population: u32) -> Simulation {
 
 #[test]
 fn medkits_and_antirad_are_stored_in_their_rooms_and_in_the_storage_room() {
-    let mut sim = game_with_population(16);
+    let mut sim = game_with_population(22);
     sim.apply(Command::TestAdjustStock {
         resource: id("base:cells"),
         amount: units(10_000),
@@ -257,12 +257,12 @@ fn the_rules_and_the_storage_of_phase_three() {
 fn the_workshops() {
     let registry = registry();
     for (name, aptitude, unlock, kind) in [
-        ("weapon_workshop", "dexterity", 21, CraftKind::Weapon),
-        ("outfit_workshop", "acuity", 33, CraftKind::Outfit),
-        ("theme_workshop", "charm", 45, CraftKind::Theme),
+        ("weapon_workshop", "dexterity", 30, CraftKind::Weapon),
+        ("outfit_workshop", "acuity", 38, CraftKind::Outfit),
+        ("theme_workshop", "charm", 95, CraftKind::Theme),
     ] {
         let def = room(&registry, name);
-        check_costs(def, [600, 100], [1_200, 3_600], [5, 6, 7], unlock);
+        check_costs(def, [600, 100], [6_000, 18_000], [5, 6, 7], unlock);
         assert_eq!(def.category, RoomCategory::Crafting, "{name}");
         assert_eq!(
             def.aptitude,
@@ -491,4 +491,33 @@ fn the_objectives_modes_and_seasons_of_phase_five() {
     let night = registry.season(&id("base:longest_night")).unwrap();
     assert_eq!(night.themes, [id("base:lanterns")]);
     assert_eq!(night.gift[&id("base:supply_crate")], 2);
+}
+
+/// The settings of docs/ROADMAP.md R.12: a population limit, and unlocks spread up to about
+/// 100 residents.
+#[test]
+fn the_balance_of_the_long_game() {
+    let registry = registry();
+    assert_eq!(registry.rules().max_population, Some(200));
+    let basic = [("generator", [300, 280, 260]), ("kitchen", [320, 300, 280])];
+    for (name, cycles) in basic.into_iter().chain([("water_plant", [320, 300, 280])]) {
+        let production = room(&registry, name).production.as_ref().unwrap();
+        for (level, (seconds, bonus)) in (1..).zip(cycles.into_iter().zip([2, 3, 5])) {
+            let time = Ms::from_seconds(seconds);
+            assert_eq!(production.base_cycle.get(level), Some(&time), "{name}");
+            assert_eq!(production.bonus_cells.get(level), Some(&units(bonus)));
+        }
+    }
+    let mut unlocks: Vec<u32> = registry
+        .rooms()
+        .map(|def| def.unlock_population)
+        .filter(|&unlock| unlock > 0)
+        .collect();
+    unlocks.sort_unstable();
+    assert!(
+        unlocks
+            .last()
+            .is_some_and(|&last| (90..=100).contains(&last))
+    );
+    assert!(unlocks.windows(2).all(|w| w[0] < w[1] && w[1] - w[0] <= 11));
 }

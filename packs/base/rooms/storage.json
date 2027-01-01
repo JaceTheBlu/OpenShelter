@@ -3,14 +3,14 @@
   "name_key": "room.storage.name",
   "description_key": "room.storage.description",
   "category": "storage",
-  "unlock_population": 10,
+  "unlock_population": 9,
   "residents_per_module": 2,
   "build_cost_base": 250,
   "build_cost_step": 50,
   "upgrade_cost": [
     0,
-    400,
-    1200
+    2000,
+    6000
   ],
   "power_per_hour": [
     2,
