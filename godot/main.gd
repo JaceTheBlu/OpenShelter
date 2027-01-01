@@ -118,7 +118,8 @@ func _ready() -> void:
 	announcer.setup(self)
 	_feed.setup(self)
 	tutorial = Tutorial.new()
-	$Hud.add_child(tutorial)
+	# Above the screens: its step "build" frames the button of the carousel (R.15).
+	$Screens.add_child(tutorial)
 	tutorial.setup(self)
 	_effects.setup(self, _shelter)
 	GameEvents.room_selected.connect(_open_room_panel)
@@ -563,6 +564,9 @@ func _on_resident_tapped(world_point: Vector2) -> void:
 
 
 func _on_room_clicked(room_id: int) -> void:
+	# The carousel of the build mode leaves the shelter visible, not its rooms.
+	if _build_menu.is_open():
+		return
 	var room: Dictionary = store.rooms.get(room_id, {})
 	var def_id: String = room.get("def", "")
 	var craft: Variant = room.get("craft")

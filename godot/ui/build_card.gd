@@ -1,0 +1,103 @@
+class_name BuildCard
+extends PanelContainer
+## Card of the build carousel (docs/ROADMAP.md R.15): the room drawn as in the shelter, its name
+## and its cost, or the population that unlocks it (the card is then greyed). It takes no input
+## itself: the carousel finds the card under a tap.
+
+const WIDTH: float = 176.0
+## Thumbnail of a one-module room (192 × 128 sprites).
+const THUMB: Vector2 = Vector2(96, 64)
+const LOCKED_TINT: Color = Color(0.38, 0.4, 0.46)
+const SELECTED_BACK: Color = Color(0.25, 0.3, 0.4)
+
+## Identifier of the room type (`"elevator"` for the elevator).
+var id: String = ""
+
+var _thumb: Control
+var _name: Label = _label("")
+var _info: Label = _label(UiStyle.MUTED)
+var _selected: bool = false
+var _locked: bool = false
+
+
+func _init(type_id: String, texture: Texture2D) -> void:
+	id = type_id
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size.x = WIDTH
+	var column: VBoxContainer = VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 2)
+	_thumb = _elevator_thumb() if type_id == BuildScreen.ELEVATOR else _room_thumb(texture)
+	_thumb.custom_minimum_size = THUMB
+	_thumb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_thumb)
+	column.add_child(_name)
+	column.add_child(_info)
+	add_child(column)
+	_restyle()
+
+
+## Writes the name and the cost or unlocking; a locked card is greyed.
+func show_entry(type_name: String, info: String, locked: bool) -> void:
+	_name.text = type_name
+	_info.text = info
+	_locked = locked
+	_thumb.modulate = LOCKED_TINT if locked else Color.WHITE
+	_name.modulate = Color(1, 1, 1, 0.6) if locked else Color.WHITE
+	_restyle()
+
+
+## Frames the card of the selected entry.
+func set_selected(selected: bool) -> void:
+	if selected != _selected:
+		_selected = selected
+		_restyle()
+
+
+## `true` if the card is greyed (for the tests).
+func is_locked() -> bool:
+	return _locked
+
+
+## Name and cost or unlocking, one per line (for the tests).
+func text() -> String:
+	return "%s\n%s" % [_name.text, _info.text]
+
+
+func _restyle() -> void:
+	var back: Color = SELECTED_BACK if _selected else UiStyle.SURFACE
+	var style: StyleBoxFlat = UiStyle.flat(back, 10)
+	style.border_color = UiStyle.ACCENT if _selected else UiStyle.PANEL_BORDER
+	style.set_border_width_all(3 if _selected else 1)
+	style.set_content_margin_all(6)
+	add_theme_stylebox_override("panel", style)
+
+
+static func _label(variation: StringName) -> Label:
+	var label: Label = UiStyle.label("", variation)
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.custom_minimum_size.x = WIDTH - 12.0
+	return label
+
+
+static func _room_thumb(texture: Texture2D) -> TextureRect:
+	var thumb: TextureRect = TextureRect.new()
+	thumb.texture = texture
+	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	return thumb
+
+
+## The elevator has no sprite: it is drawn by its view of the shelter.
+static func _elevator_thumb() -> Control:
+	var thumb: Control = Control.new()
+	var view: ElevatorView = ElevatorView.new()
+	view.show_elevator({}, ShelterView.CELL)
+	var factor: float = THUMB.y / ShelterView.CELL.y
+	view.scale = Vector2.ONE * factor
+	view.position = Vector2((THUMB.x - ShelterView.CELL.x * factor) / 2.0, 0)
+	thumb.add_child(view)
+	return thumb

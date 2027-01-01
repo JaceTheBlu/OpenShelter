@@ -11,6 +11,10 @@ const WIDTH: float = 460.0
 ## Top right, under the button of the objectives: a new shelter is on the left, and the places
 ## of a first room must stay free.
 const TOP: float = 192.0
+## Higher and wider while the carousel of the build mode is open, with a shorter text, so that
+## the bubble stays above the panel of the carousel, even with the largest texts.
+const BUILD_TOP: float = 80.0
+const BUILD_WIDTH: float = 760.0
 const SIDE: float = 8.0
 const FRAME_WIDTH: float = 4.0
 const FRAME_MARGIN: float = 4.0
@@ -18,6 +22,7 @@ const FRAME_MARGIN: float = 4.0
 const PULSE: float = 1.5
 
 var _game: Main
+var _column: VBoxContainer = VBoxContainer.new()
 var _panel: PanelContainer = UiStyle.panel()
 var _count: Label = UiStyle.label("", UiStyle.MUTED)
 var _text: Label = UiStyle.label("")
@@ -33,20 +38,19 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
-	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
-	column.custom_minimum_size.x = WIDTH
+	_column.add_theme_constant_override("separation", 8)
+	_column.custom_minimum_size.x = WIDTH
 	_count.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	column.add_child(_count)
+	_column.add_child(_count)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(_text)
+	_column.add_child(_text)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.add_theme_constant_override("separation", 12)
 	row.add_child(_quit)
 	row.add_child(_skip)
-	column.add_child(row)
-	_panel.add_child(column)
+	_column.add_child(row)
+	_panel.add_child(_column)
 	_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_panel.offset_right = -SIDE
@@ -112,6 +116,9 @@ func bubble_rect() -> Rect2:
 func target_rect() -> Rect2:
 	match step():
 		"build":
+			var screen: BuildScreen = _game.screens().find(BuildScreen)
+			if screen != null:
+				return screen.build_button().get_global_rect()
 			return _hud_rect("Hud/Buttons/BuildButton")
 		"assign", "arrival":
 			return _room_rect("entrance")
@@ -128,11 +135,24 @@ func _process(delta: float) -> void:
 	if step() == "objectives" and _game.screens().find(ObjectivesScreen) != null:
 		_complete("objectives")
 		return
-	# A screen over the game hides the bubble: it must not cover what the player reads.
-	visible = _game.screens().count() == 0
+	_place()
 	if visible:
 		_clock += delta
 		queue_redraw()
+
+
+## A screen over the game hides the bubble, which must not cover what the player reads; the
+## carousel is what the step "build" talks about.
+func _place() -> void:
+	var building: bool = step() == "build" and _game.screens().top() is BuildScreen
+	visible = _game.screens().count() == 0 or building
+	var top: float = BUILD_TOP if building else TOP
+	var text: String = "ui.tutorial.step_build_pick" if building else "ui.tutorial.step_" + step()
+	if not is_equal_approx(_panel.offset_top, top) or _text.text != text:
+		_text.text = text
+		_column.custom_minimum_size.x = BUILD_WIDTH if building else WIDTH
+		_panel.offset_top = top
+		_panel.reset_size()
 
 
 func _draw() -> void:
@@ -178,8 +198,7 @@ func _show_step() -> void:
 	var id: String = step()
 	var number: int = STEPS.find(id) + 1
 	_count.text = tr("ui.tutorial.count") % [number, STEPS.size()]
-	_text.text = "ui.tutorial.step_" + id
-	visible = _game.screens().count() == 0
+	_place()
 	# The bubble shrinks back to the new text.
 	_panel.reset_size()
 	queue_redraw()

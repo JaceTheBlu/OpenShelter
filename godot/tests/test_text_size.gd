@@ -22,6 +22,8 @@ const SCREENS: Array[String] = [
 	"offline",
 	"options",
 	"credits",
+	"build",
+	"dormitory",
 ]
 
 var _main: Main
@@ -70,6 +72,18 @@ func test_no_text_leaves_its_container_in_english() -> void:
 	await _check_every_screen("en")
 
 
+func test_the_carousel_covers_a_third_of_the_screen_at_most() -> void:
+	for language: String in ["fr", "en"]:
+		_start(language)
+		_open("build")
+		await wait_seconds(Motion.SCREEN * 2.0)
+		var screen: BuildScreen = _main.screens().find(BuildScreen)
+		var band: Control = screen.carousel().get_parent().get_parent()
+		assert_lte(band.size.y, VIEW.y / 3.0, "%s: %s" % [language, band.size])
+		_main.build_menu().cancel()
+		_main.screens().close_top()
+
+
 func test_the_messages_stay_below_the_top_of_the_screen() -> void:
 	_start("fr")
 	for index: int in 6:
@@ -88,9 +102,18 @@ func _check_every_screen(language: String) -> void:
 		await wait_seconds(Motion.SCREEN * 2.0)
 		var problems: PackedStringArray = _problems()
 		assert_eq("\n".join(problems), "", "%s in %s" % [screen, language])
+		_main.build_menu().cancel()
 		while _main.screens().count() > 0:
 			_main.screens().close_top()
 		await wait_seconds(Motion.SCREEN * 2.0)
+
+
+func _room(def: String) -> int:
+	for room: Dictionary in _main.store.rooms.values():
+		if room.get("def") == def:
+			return room.get("id", -1)
+	fail_test("no " + def)
+	return -1
 
 
 func _start(language: String) -> void:
@@ -140,6 +163,10 @@ func _open(screen: String) -> void:
 			_main._open_options()
 		"credits":
 			_main._open_credits()
+		"build":
+			_main.build_menu().open()
+		"dormitory":
+			GameEvents.room_selected.emit(_room("base:dormitory"))
 
 
 func _resident(child: bool) -> int:
@@ -170,7 +197,12 @@ func _check_box(control: Control, problems: PackedStringArray) -> void:
 	var parent: Node = control.get_parent()
 	while parent != null and not parent is ScrollContainer:
 		parent = parent.get_parent()
-	if parent != null:
+	# A carousel is wider than the screen: its cards only have to fit its height.
+	if parent is BuildCarousel:
+		var shown: Rect2 = (parent as ScrollContainer).get_global_rect()
+		if rect.position.y < shown.position.y - SLACK or rect.end.y > shown.end.y + SLACK:
+			problems.append("taller than its carousel: %s %s" % [_name(control), rect])
+	elif parent != null:
 		var area: Rect2 = (parent as ScrollContainer).get_global_rect()
 		if rect.position.x < area.position.x - SLACK or rect.end.x > area.end.x + SLACK:
 			problems.append("wider than its list: %s %s" % [_name(control), rect])

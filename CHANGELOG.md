@@ -7,6 +7,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Préparation de la sortie
+- Menu de construction : bandeau en bas de l'écran qu'on fait glisser (ou molette, flèches), avec le visuel de chaque salle, les salles débloquées d'abord ; au-dessus, son explication et le bouton « Construire ». Annuler le placement ramène au carrousel (R.15).
 - Femmes et hommes se distinguent : silhouettes différentes dans l'abri, symbole dans la fiche, la liste des résidents (avec un filtre), « Qui prend ? », l'affectation, la carte d'arrivée et la salle (R.14).
 - Dortoir : le panneau montre le rapprochement et son avancement, les couples, les naissances attendues, et dit pourquoi rien ne se passe ; les deux résidents se rejoignent, des cœurs montent, sons du couple, de la grossesse et de la naissance (R.14).
 - Rattrapage de 24 h : de 20,3 ms à 15,6 ms (78 % du budget), mêmes résultats (R.01).

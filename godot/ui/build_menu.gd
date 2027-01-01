@@ -1,10 +1,10 @@
 class_name BuildMenu
 extends Control
-## Build mode (docs/ROADMAP.md T1.22, separate screen since T1.33): `open` shows `BuildScreen`, the
-## room types by category with their cost, unlocking and aptitude, and the elevator; choosing
-## one closes it and shows the valid places of the type (`room_build_options` or
-## `elevator_build_options` of the bridge) with `PlacementBar`; a click on a place builds it.
-## "Back" (`ui_cancel`) closes the screen or the bar, which ends the mode.
+## Build mode (docs/ROADMAP.md T1.22, carousel since R.15): `open` shows `BuildScreen`, the
+## carousel of the room types and the elevator; "Build" closes it and shows the valid places of the
+## type (`room_build_options` or `elevator_build_options` of the bridge) with `PlacementBar`; a
+## click on a place builds it. Cancelling the placement (or "back", `ui_cancel`) returns to the
+## carousel; "back" on the carousel ends the mode.
 ##
 ## Costs, unlocking and valid places come from the bridge: nothing is computed here. A refused
 ## build is reported by `Main.send_command` (`GameEvents.command_failed`).
@@ -21,6 +21,8 @@ var _screens: ScreenManager
 ## Room type being placed (`ELEVATOR` for an elevator); empty when nothing is placed.
 var _pending: String = ""
 var _bar: PlacementBar
+## Entry selected in the carousel, selected again when it comes back.
+var _selected: String = ""
 
 
 ## Binds the menu to `game` and to the view where the places are shown.
@@ -39,7 +41,8 @@ func open() -> void:
 	cancel()
 	var screen: BuildScreen = BuildScreen.new()
 	screen.chosen.connect(choose)
-	screen.show_for(_game, _screens)
+	screen.selected.connect(func(id: String) -> void: _selected = id)
+	screen.show_for(_game, _screens, _selected)
 	mode_changed.emit(true)
 
 
@@ -72,12 +75,12 @@ func choose(id: String) -> void:
 	if screen != null:
 		_screens.close(screen)
 	cancel()
+	_selected = id
 	_pending = id
 	var width: int = 1 if id == ELEVATOR else _game.content.rules.get("module_columns", 1)
 	var cells: Array = details.get("cells", [])
 	_shelter.show_placements(cells, width)
 	_bar = PlacementBar.new()
-	_bar.other_pressed.connect(open)
 	_bar.show_for(_screens, BuildScreen.entry_name(_game, id))
 	mode_changed.emit(true)
 
@@ -96,7 +99,7 @@ func is_entry_enabled(id: String) -> bool:
 	return screen != null and screen.is_entry_enabled(id)
 
 
-## Text of the entry `id` of the open build screen (for the tests).
+## Text of the card `id` of the open build screen (for the tests).
 func entry_text(id: String) -> String:
 	var screen: BuildScreen = _screens.find(BuildScreen)
 	return screen.entry_text(id) if screen != null else ""
@@ -109,10 +112,18 @@ func _end_placement() -> void:
 
 
 func _on_screen_closed(screen: Control) -> void:
+	# The bar closed by the player (`cancel` forgets it first): back to the carousel.
 	if screen == _bar:
 		_end_placement()
+		_reopen.call_deferred()
 	if screen is PlacementBar or screen is BuildScreen:
 		_emit_mode.call_deferred()
+
+
+## Opens the carousel again, unless the player left the game or opened something else.
+func _reopen() -> void:
+	if is_inside_tree() and _screens.count() == 0 and not is_placing():
+		open()
 
 
 ## Reports the mode once the screens have settled (a choice closes the screen, then opens the bar).

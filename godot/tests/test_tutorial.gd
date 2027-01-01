@@ -77,6 +77,26 @@ func test_each_step_ends_on_the_event_of_the_game() -> void:
 	assert_false(tutorial.visible)
 
 
+func test_the_build_step_points_at_the_button_of_the_carousel() -> void:
+	_new_game()
+	_main.build_menu().open()
+	await wait_seconds(Motion.SCREEN * 2.0)
+	var tutorial: Tutorial = _main.tutorial
+	tutorial._process(0.0)
+	assert_true(tutorial.visible)
+	var screen: BuildScreen = _main.screens().find(BuildScreen)
+	assert_eq(tutorial.target_rect(), screen.build_button().get_global_rect())
+	assert_true(tutorial.target_rect().has_area())
+	var bubble: Rect2 = tutorial.bubble_rect()
+	var panel: Control = screen.build_button().get_parent().get_parent().get_parent()
+	assert_false(bubble.intersects(panel.get_global_rect()), "the bubble leaves the panel read")
+	Options.set_value("text_size", 2)
+	await wait_seconds(Motion.SCREEN * 2.0)
+	bubble = tutorial.bubble_rect()
+	assert_false(bubble.intersects(panel.get_global_rect()), "%s %s" % [bubble, panel])
+	Options.set_value("text_size", 0)
+
+
 func test_a_step_done_early_is_not_asked_again() -> void:
 	_new_game()
 	var tutorial: Tutorial = _main.tutorial

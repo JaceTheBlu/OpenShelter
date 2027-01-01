@@ -6,8 +6,6 @@ ui.room.residents_count,%d/%d,%d/%d
 ui.hud.population,Residents: %d/%d,Résidents : %d/%d
 ui.hud.stock_of,%s/%s,%s/%s
 ui.build.open,Build,Construire
-ui.build.title,Build,Construire
-ui.build.entry,%s — %s cells,%s — %s piles
 ui.build.locked,Unlocked at %d residents,Débloqué à %d résidents
 ui.build.too_expensive,Not enough cells,Pas assez de piles
 ui.build.elevator,Elevator,Monte-charge
@@ -107,16 +105,8 @@ ui.swap.entrance,entrance,sas
 ui.assign.swap,Swap with %s,Échanger avec %s
 error.same_room,The resident is already in this room.,Le résident est déjà dans cette salle.
 error.room_not_full,This room has a free place: no swap needed.,Cette salle a une place libre : pas besoin d'échange.
-ui.build.other,Other room,Autre salle
 ui.build.choose_place_of,Choose a place: %s,Choisissez un emplacement : %s
 ui.build.aptitude,Aptitude: %s,Aptitude : %s
-ui.build.category.production,Production,Production
-ui.build.category.housing,Housing,Logement
-ui.build.category.storage,Storage,Stockage
-ui.build.category.training,Training,Entraînement
-ui.build.category.crafting,Crafting,Fabrication
-ui.build.category.special,Special,Spéciales
-ui.build.category.circulation,Circulation,Circulation
 ui.pause.title_screen,Title screen,Écran titre
 ui.title.tagline,Build and run your underground shelter,Bâtissez et faites vivre votre abri souterrain
 ui.title.continue,Continue,Continuer
@@ -538,7 +528,7 @@ ui.options.tutorial_replay,Play it again,Revoir le tutoriel
 ui.tutorial.count,Step %d / %d,Étape %d / %d
 ui.tutorial.skip,Skip,Passer
 ui.tutorial.quit,End the tutorial,Quitter le tutoriel
-ui.tutorial.step_build,"Build a production room: tap Build, choose a room, then a place.","Construisez une salle de production : touchez Construire, choisissez une salle, puis un emplacement."
+ui.tutorial.step_build,"Build a production room: tap Build, then choose the room.","Construisez une salle de production : touchez Construire, puis choisissez la salle."
 ui.tutorial.step_assign,Put someone to work: drag a resident from the airlock into a room.,Mettez quelqu'un au travail : faites glisser un résident du sas vers une salle.
 ui.tutorial.step_collect,"After a few minutes a marker shows on a room: tap the room to collect.","Au bout de quelques minutes, un repère apparaît sur une salle : touchez la salle pour récolter."
 ui.tutorial.step_objectives,Tap Objectives: rewards are waiting there.,Touchez Objectifs : des récompenses vous y attendent.
@@ -564,3 +554,13 @@ ui.couple.blocker_taken,No one is free: couples and pregnancies take their time.
 ui.couple.blocker_related,"Close relatives do not form a couple.",Des proches parents ne forment pas de couple.
 ui.couple.shelter_full,The shelter is full: no new pregnancy. Build or upgrade a dormitory.,L'abri est plein : pas de nouvelle grossesse. Construisez ou améliorez un dortoir.
 ui.couple.population_limit,The population is at its ceiling: no new pregnancy.,La population est au plafond : pas de nouvelle grossesse.
+ui.build.confirm,Build,Construire
+ui.build.card_cost,%s cells,%s piles
+ui.build.card_locked,%d residents,%d résidents
+ui.build.fact_cost,Cost: %s cells,Coût : %s piles
+ui.build.fact_produces,Produces: %s,Produit : %s
+ui.build.fact_population,+%d residents,+%d résidents
+ui.build.fact_size,Width: %d cells,Largeur : %d cases
+ui.build.fact_places,Places: %d,Places : %d
+ui.build.elevator_description,Links the floors: rooms beside it can be built and residents move between floors.,Relie les étages : on peut construire à côté et les résidents changent d'étage.
+ui.tutorial.step_build_pick,"Pick a production room, then tap Build.","Choisissez une salle de production, puis Construire."
