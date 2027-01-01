@@ -8,6 +8,8 @@ const ICON_SIZE: Vector2 = Vector2(48, 48)
 ## Width that a wrapped label of a card starts with: without one, its text is first wrapped
 ## letter by letter when the card enters the tree, which costs (R.07).
 const WRAP_WIDTH: float = 240.0
+## Widest column a card of `flow_card` asks for its texts before they wrap.
+const WIDE_WIDTH: float = 520.0
 
 
 ## Effect of the item type `def`: its damage, its aptitude bonuses, or the bonus of an animal
@@ -114,6 +116,44 @@ static func card(icon: Control, lines: Array, buttons: Array) -> PanelContainer:
 		row.add_child(button)
 	frame.add_child(row)
 	return frame
+
+
+## Like `card`, for a card with several actions (R.28): its texts keep their own width, and the
+## buttons go on a line of their own when they do not fit beside them, as with very large texts.
+static func flow_card(icon: Control, lines: Array, buttons: Array) -> PanelContainer:
+	var frame: PanelContainer = card(icon, lines, [])
+	var body: HBoxContainer = frame.get_child(0)
+	frame.remove_child(body)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var flow: HFlowContainer = HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 12)
+	flow.add_theme_constant_override("v_separation", 8)
+	flow.add_child(body)
+	var actions: HBoxContainer = HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 12)
+	actions.alignment = BoxContainer.ALIGNMENT_END
+	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for button: Button in buttons:
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		actions.add_child(button)
+	flow.add_child(actions)
+	frame.add_child(flow)
+	var first: Control = lines[0]
+	var column: Control = first.get_parent()
+	column.ready.connect(_keep_text_width.bind(column))
+	return frame
+
+
+## Asks for the width of the longest text of `column`, once its theme is known.
+static func _keep_text_width(column: Control) -> void:
+	var widest: float = WRAP_WIDTH
+	for label: Label in column.get_children():
+		var font: Font = label.get_theme_font("font")
+		var size: int = label.get_theme_font_size("font_size")
+		var text: String = label.atr(label.text)
+		var length: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		widest = maxf(widest, ceilf(length) + 2.0)
+	column.custom_minimum_size.x = minf(widest, WIDE_WIDTH)
 
 
 ## Removes and frees the children of `node`.

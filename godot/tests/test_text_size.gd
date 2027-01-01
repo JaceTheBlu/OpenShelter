@@ -110,6 +110,60 @@ func _check_every_screen(language: String) -> void:
 		await wait_seconds(Motion.SCREEN * 2.0)
 
 
+func test_the_lines_of_the_inventory_cards_stay_whole_with_very_large_texts() -> void:
+	for language: String in ["fr", "en"]:
+		_start(language)
+		_open("inventory")
+		var screen: InventoryScreen = _main.screens().find(InventoryScreen)
+		screen.card_list().flush()
+		await wait_seconds(Motion.SCREEN * 2.0)
+		var broken: PackedStringArray = []
+		for card: Node in screen.card_list().get_children():
+			for node: Node in card.find_children("*", "Label", true, false):
+				var label: Label = node
+				if label.get_line_count() > 1:
+					broken.append(label.text)
+		assert_eq("\n".join(broken), "", language)
+		_main.screens().close_top()
+
+
+func test_a_room_of_two_resources_shows_its_residents_without_scrolling() -> void:
+	for language: String in ["fr", "en"]:
+		_start(language)
+		var garden: int = _build_garden()
+		GameEvents.room_selected.emit(garden)
+		await wait_seconds(Motion.SCREEN * 2.0)
+		var panel: RoomPanel = _main.screens().find(RoomPanel)
+		assert_eq(panel.resident_lines().size(), 2, language)
+		var scroll: ScrollContainer = panel.find_children("*", "ScrollContainer", true, false)[0]
+		var content: Control = scroll.get_child(0)
+		assert_lte(content.size.y, scroll.size.y + SLACK, language)
+		_main.screens().close_top()
+
+
+## Builds a hydroponic garden with two residents.
+func _build_garden() -> int:
+	var cells: Dictionary = {"type": "test_adjust_stock", "resource": "base:cells"}
+	cells["amount"] = 100000.0
+	_main.send_command(cells)
+	var options: Dictionary = _main.ask("room_build_options", {"def": "base:hydroponics"})
+	var free: Dictionary = options["cells"][0]
+	var build: Dictionary = {"type": "build_room", "def": "base:hydroponics"}
+	build.merge({"floor": free["floor"], "column": free["column"]})
+	assert_true(_main.send_command(build))
+	_main._process(0.0)
+	var garden: int = _room("base:hydroponics")
+	var left: int = 2
+	for resident: Dictionary in _main.store.residents.values():
+		if left > 0 and resident.get("away") == null and resident.get("stage") != "child":
+			var id: int = resident["id"]
+			var move: Dictionary = {"type": "assign_resident", "resident": id, "room": garden}
+			if _main.send_command(move):
+				left -= 1
+	_main._process(0.0)
+	return garden
+
+
 func _room(def: String) -> int:
 	for room: Dictionary in _main.store.rooms.values():
 		if room.get("def") == def:

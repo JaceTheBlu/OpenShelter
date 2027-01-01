@@ -1,12 +1,10 @@
 class_name CollectGauges
-extends VBoxContainer
+extends GridContainer
 ## The two gauges of a room of two resources (R.21): for each one, its icon, the quantity of the
 ## next collection and how far the common cycle is. Hidden for a room of one resource.
 
 const ICON_SIZE: Vector2 = Vector2(28, 28)
 const GAUGE_HEIGHT: float = 12.0
-## Width kept for the quantity and name, so that the two gauges are aligned.
-const TEXT_WIDTH: float = 150.0
 
 var _bars: Array[ProgressBar] = []
 var _shown: String = ""
@@ -14,6 +12,9 @@ var _shown: String = ""
 
 ## Builds the rows from `preview` (the `collect` of the detail of a room, or `null`).
 func show_preview(content: Content, preview: Variant) -> void:
+	# Side by side, so that the residents stay in sight with very large texts (R.28).
+	columns = 2
+	add_theme_constant_override("h_separation", 16)
 	var outputs: Array = []
 	if preview is Dictionary:
 		var details: Dictionary = preview
@@ -60,7 +61,6 @@ func _row(content: Content, output: Dictionary) -> HBoxContainer:
 	var label: Label = UiStyle.label("")
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.text = "%s %s" % [made, content.display_name(def)]
-	label.custom_minimum_size.x = TEXT_WIDTH
 	row.add_child(label)
 	var bar: ProgressBar = ProgressBar.new()
 	bar.show_percentage = false
@@ -70,5 +70,6 @@ func _row(content: Content, output: Dictionary) -> HBoxContainer:
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(bar)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_bars.append(bar)
 	return row

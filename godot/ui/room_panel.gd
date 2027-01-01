@@ -188,7 +188,7 @@ func _build_content() -> ScrollContainer:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var column: VBoxContainer = VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 10)
+	column.add_theme_constant_override("separation", 8)
 	# The fallen and the training come before the lists, to stay above the fold.
 	var nodes: Array[Control] = [_aptitude, _status, _door, _craft, _progress, _incident, _life]
 	nodes.append_array([_production, _gauges])
@@ -226,7 +226,9 @@ func _build_buttons() -> GridContainer:
 
 func _show_status() -> void:
 	var status: Variant = _detail.get("cycle_status")
-	_status.visible = status != null
+	# The gauges of a room of two resources already show a cycle under way.
+	var shown_by_gauges: bool = status == "running" and _has_two_resources()
+	_status.visible = status != null and not shown_by_gauges
 	_progress.visible = status != null
 	if status != null:
 		var def_id: String = _detail.get("def", "")
@@ -237,6 +239,15 @@ func _show_status() -> void:
 			key = "ui.radio.calling"
 		_status.text = tr(key)
 	_show_progress()
+
+
+func _has_two_resources() -> bool:
+	var collect: Variant = _detail.get("collect")
+	if not collect is Dictionary:
+		return false
+	var preview: Dictionary = collect
+	var extra: Array = preview.get("extra", [])
+	return not extra.is_empty()
 
 
 func _show_progress() -> void:
@@ -263,17 +274,16 @@ func _show_production() -> void:
 	var bonus: float = preview.get("bonus", 0.0)
 	var chance: int = preview.get("bonus_chance", 0)
 	var made: String = NumberFormat.integer(floori(amount))
-	var lines: PackedStringArray = [tr("ui.room.production") % [made, resource]]
-	for output: Dictionary in preview.get("extra", []):
-		var def: Dictionary = _game.content.resource_def(str(output.get("resource", "")))
-		var more: float = output.get("amount", 0.0)
-		var units: String = NumberFormat.integer(floori(more))
-		lines.append(tr("ui.room.production") % [units, _game.content.display_name(def)])
-	_production.text = "\n".join(lines)
+	var lines: PackedStringArray = []
+	# The gauges of a room of two resources give the quantities: they are not written twice.
+	if not _has_two_resources():
+		lines.append(tr("ui.room.production") % [made, resource])
 	if bonus > 0.0:
 		var extra: String = NumberFormat.integer(floori(bonus))
 		var odds: String = NumberFormat.decimal(chance / 100.0, 0)
-		_production.text += "\n" + tr("ui.room.bonus") % [extra, odds]
+		lines.append(tr("ui.room.bonus") % [extra, odds])
+	_production.text = "\n".join(lines)
+	_production.visible = not lines.is_empty()
 
 
 ## The text `key` with the amount `value` of the detail (`null`: 0) in cells.
@@ -341,11 +351,14 @@ func _show_residents(_def: Dictionary) -> void:
 	var places: bool = not (capacity is int and capacity == 0)
 	_residents_title.visible = places
 	_residents.visible = places
+	# The places taken are written beside the title, which saves a line (R.28).
+	var taken: Array = _detail.get("residents", [])
+	var title: String = "ui.room.residents"
+	if capacity != null and places:
+		title = tr("ui.room.residents_places") % [taken.size(), capacity]
+	_residents_title.text = title
 	if _residents.get_child_count() == 0:
 		_residents.add_child(UiStyle.label("ui.room.no_resident"))
-	if capacity != null:
-		var count: Array = _detail.get("residents", [])
-		_residents.add_child(UiStyle.label(tr("ui.room.capacity") % [count.size(), capacity]))
 
 
 ## A resident of the room: its name, then the aptitude of the room and its value, coloured.

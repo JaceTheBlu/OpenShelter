@@ -50,7 +50,7 @@ ui.room.destroy,Destroy (+%s cells),Détruire (+%s piles)
 ui.room.destroy_confirm,Destroy this room? You get %s cells back.,Détruire cette salle ? Vous récupérez %s piles.
 ui.room.residents,Residents,Résidents
 ui.room.no_resident,Nobody works here.,Personne ne travaille ici.
-ui.room.capacity,Places: %d/%d,Places : %d/%d
+ui.room.residents_places,Residents: %d/%d places,Résidents : %d/%d places
 ui.room.production,Produces %s %s per cycle,Produit %s %s par cycle
 ui.room.bonus,Bonus: %s cells (%s %% chance),Bonus : %s piles (%s %% de chance)
 ui.room.incident,%s: %d/%d,%s : %d/%d

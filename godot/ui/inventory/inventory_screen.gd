@@ -9,6 +9,8 @@ extends ListScreen
 ## equipped first, the weakest one is released first.
 
 const KINDS: Array[String] = ["", "weapon", "outfit", "pet", "junk"]
+## Width of the screen, so that a card has room for its texts and its actions (R.28).
+const CARDS_WIDTH: float = 1040.0
 
 var _kind: String = ""
 var _rarity: String = ""
@@ -22,6 +24,7 @@ var _stacks: Dictionary = {}
 func _init() -> void:
 	super()
 	_spread = true
+	_top.custom_minimum_size.x = CARDS_WIDTH
 	_title.text = "ui.inventory.title"
 	_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
 	var row: HBoxContainer = HBoxContainer.new()
@@ -253,7 +256,7 @@ func _card(type: String) -> PanelContainer:
 	if not stored.is_empty() and def.get("kind", "") != "junk":
 		var one: int = stored[0]
 		icon = ItemDragHandle.new(_game.item_drag, self, one, icon)
-	var card: PanelContainer = ItemFormat.card(icon, lines, _actions(type, def, stored, worn))
+	var card: PanelContainer = ItemFormat.flow_card(icon, lines, _actions(type, def, stored, worn))
 	card.set_meta("item_type", type)
 	return card
 
