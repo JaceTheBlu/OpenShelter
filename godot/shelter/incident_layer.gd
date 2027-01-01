@@ -5,7 +5,13 @@ extends Node2D
 
 ## Sound loop of each effect style.
 const LOOPS: Dictionary = {
-	"fire": "fire_loop", "smoke": "fire_loop", "swarm": "swarm_loop", "combat": "combat_loop"
+	"fire": "fire_loop",
+	"smoke": "fire_loop",
+	"swarm": "swarm_loop",
+	"combat": "combat_loop",
+	"plunder": "plunder_loop",
+	"burrow": "burrow_loop",
+	"ooze": "ooze_loop",
 }
 
 var _game: Main

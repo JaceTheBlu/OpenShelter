@@ -1,0 +1,15 @@
+{
+  "id": "gleaners",
+  "name_key": "incident.gleaners.name",
+  "kind": "invader",
+  "health": 220,
+  "damage_per_second": 2,
+  "resolve_aptitude": "vigor",
+  "move_after_seconds": 20,
+  "min_population": 30,
+  "steal_per_second": 1,
+  "steal_resource": "food",
+  "xp_reward": 40,
+  "blocks_production": true,
+  "effect": "assets/incidents/gleaners.png"
+}

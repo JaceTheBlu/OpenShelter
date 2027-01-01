@@ -340,5 +340,8 @@
   "quest.smugglers.name": "Smugglers of the pass",
   "quest.smugglers.description": "Smugglers cross the border post at night. Their cargo is worth a fight.",
   "quest.clear_sky.name": "A clear night",
-  "quest.clear_sky.description": "The clouds are lifting. The observatory dome must be opened while it lasts."
+  "quest.clear_sky.description": "The clouds are lifting. The observatory dome must be opened while it lasts.",
+  "incident.gleaners.name": "Food gleaners",
+  "incident.borers.name": "Boring beetles",
+  "incident.leeches.name": "Leeches from below"
 }

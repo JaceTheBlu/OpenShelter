@@ -841,6 +841,14 @@ mod tests {
                 json!({"type": "currency_stolen", "room": 9, "amount": 2_000}),
             ),
             (
+                SimEvent::ResourceStolen {
+                    room: RoomId(9),
+                    resource: id("test:food"),
+                    amount: Milli::from_units(1),
+                },
+                json!({"type": "resource_stolen", "room": 9, "resource": "test:food", "amount": 1_000}),
+            ),
+            (
                 SimEvent::RoomUnlocked {
                     def: id("test:storage"),
                 },
@@ -1198,7 +1206,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 78;
+    const EVENT_TYPES: usize = 79;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -1220,6 +1228,7 @@ mod tests {
             SimEvent::DoorDestroyed { .. } => "door_destroyed",
             SimEvent::RaidersMoved { .. } => "raiders_moved",
             SimEvent::CurrencyStolen { .. } => "currency_stolen",
+            SimEvent::ResourceStolen { .. } => "resource_stolen",
             SimEvent::RoomUnlocked { .. } => "room_unlocked",
             SimEvent::ResidentArrived { .. } => "resident_arrived",
             SimEvent::AptitudeTrained { .. } => "aptitude_trained",

@@ -40,7 +40,9 @@ pub use quests::{
     RawOutside, RawQuest, RawQuestEffect, RawQuestEffectType, RawQuestOffice, RawQuestRoom,
     RawQuests, RawRequires, RawRewards,
 };
-pub use rules::{RawFamily, RawHealing, RawProgression, RawRecruitmentRules, RawRevive, RawRules};
+pub use rules::{
+    RawFamily, RawHealing, RawInfestation, RawProgression, RawRecruitmentRules, RawRevive, RawRules,
+};
 
 /// A decimal number kept as its JSON text (`0.15`), never read through a float.
 ///
@@ -431,15 +433,42 @@ pub struct RawIncident {
     /// Experience gained by each resident present at the resolution.
     #[serde(default)]
     pub xp_reward: u32,
-    /// Currency stolen per second (`invader`).
+    /// Quantity stolen per second (`invader`).
     #[serde(default)]
     pub steal_per_second: u32,
+    /// Resource stolen (`invader`); absent or `null`: the currency.
+    #[serde(default)]
+    pub steal_resource: Option<String>,
+    /// Vermin that appear by position (`room`; GAME_RULES § 13.3).
+    #[serde(default)]
+    pub spawn: Option<RawSpawn>,
     /// Visual effect asset.
     #[serde(default)]
     pub effect: Option<String>,
     /// Sound asset.
     #[serde(default)]
     pub sound: Option<String>,
+}
+
+/// `spawn` of an incident (`docs/DATA_FORMAT.md` § 16.3).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawSpawn {
+    /// Rooms preferred.
+    #[serde(rename = "where")]
+    pub place: RawSpawnPlace,
+    /// Weight of a preferred room, against 1 for the others.
+    pub weight: u32,
+}
+
+/// Rooms preferred by vermin.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum RawSpawnPlace {
+    /// The outermost rooms of a floor.
+    Edge,
+    /// The rooms of the deepest floor.
+    Deep,
 }
 
 /// `names.json` (`docs/DATA_FORMAT.md` § 7).

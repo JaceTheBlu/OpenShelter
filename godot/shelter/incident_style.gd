@@ -12,6 +12,12 @@ const FIRE: String = "fire"
 const SWARM: String = "swarm"
 ## Impacts of a fight.
 const COMBAT: String = "combat"
+## Raiders hauling sacks away (R.19).
+const PLUNDER: String = "plunder"
+## Beetles coming out of holes in the walls (R.19).
+const BURROW: String = "burrow"
+## Slow creatures hanging from drips (R.19).
+const OOZE: String = "ooze"
 ## Smoke only: room incidents of an unknown type.
 const SMOKE: String = "smoke"
 

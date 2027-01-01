@@ -9,6 +9,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ### Parité
 - Vente d'objets contre des piles, selon la rareté : bouton « Vendre » (et « Tout vendre ») dans l'inventaire et sur la fiche d'un objet, confirmation pour les objets rares et plus (R.17).
 - Quêtes du jour : chaque jour, le bureau en propose trois parmi celles débloquées ; vingt quêtes de plus et cinq lieux de plus (R.18).
+- Menaces : les rafleurs de vivres attaquent la porte et volent de la nourriture ; les scarabées foreurs apparaissent plutôt au bord de l'abri, les sangsues dans les salles les plus profondes (R.19).
 - Format : `save_version` 6 (date des réussites de quêtes ; résidents légendaires).
 
 ### Préparation de la sortie

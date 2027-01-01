@@ -377,6 +377,11 @@ impl Registry {
     }
 
     #[cfg(test)]
+    pub(crate) fn incident_mut(&mut self, id: &ContentId) -> &mut IncidentDef {
+        self.incidents.get_mut(id).expect("incident")
+    }
+
+    #[cfg(test)]
     pub(crate) fn loot_table_mut(&mut self, id: &ContentId) -> Option<&mut LootTableDef> {
         self.loot_tables.get_mut(id)
     }

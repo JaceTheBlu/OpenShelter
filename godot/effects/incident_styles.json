@@ -1,5 +1,8 @@
 {
 	"base:fire": "fire",
 	"base:rats": "swarm",
-	"base:raiders": "combat"
+	"base:raiders": "combat",
+	"base:gleaners": "plunder",
+	"base:borers": "burrow",
+	"base:leeches": "ooze"
 }

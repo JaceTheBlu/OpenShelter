@@ -340,5 +340,8 @@
   "quest.smugglers.name": "Les passeurs du col",
   "quest.smugglers.description": "Des passeurs franchissent la frontière la nuit. Leur chargement vaut une bagarre.",
   "quest.clear_sky.name": "Nuit dégagée",
-  "quest.clear_sky.description": "Les nuages se dissipent. Il faut ouvrir la coupole tant que ça dure."
+  "quest.clear_sky.description": "Les nuages se dissipent. Il faut ouvrir la coupole tant que ça dure.",
+  "incident.gleaners.name": "Rafleurs de vivres",
+  "incident.borers.name": "Scarabées foreurs",
+  "incident.leeches.name": "Sangsues des profondeurs"
 }

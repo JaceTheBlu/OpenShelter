@@ -10,13 +10,14 @@ use crate::ids::{ContentId, RoomId};
 use crate::model::{Incident, IncidentOrigin, Occupant};
 use crate::state::GameState;
 use crate::systems::modes;
-use crate::systems::{TickContext, raids};
+use crate::systems::{TickContext, infestation, raids};
 use crate::units::Milli;
 
 /// Runs the random and raid checks when they are due, then spreads the incidents whose
 /// delay is over and moves the raiders.
 pub(crate) fn tick(ctx: &mut TickContext<'_>) {
     random_check(ctx);
+    infestation::check(ctx);
     raids::check(ctx);
     spread(ctx);
     raids::advance(ctx);

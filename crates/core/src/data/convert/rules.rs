@@ -44,6 +44,7 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         .equipment
         .as_ref()
         .map(|e| equipment::equipment_rules(ctx, e));
+    let infestation = raw.infestation.as_ref().map(|i| life::infestation(ctx, i));
     let resources = resources?;
     let outside = raw.outside.as_ref().map(|o| quests::outside(ctx, o));
     let quest_rules = raw.quests.as_ref().map(|q| quests::quests(ctx, q));
@@ -91,6 +92,7 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         incident_chance: incident_chance?,
         incident_grace: seconds(raw.incident_grace_seconds),
         raid_check_interval: seconds(raw.raid_check_interval_seconds),
+        infestation: infestation.map_or(Some(None), |i| i.map(Some))?,
         raid_chance: raid_chance?,
         raid_min_population: raw.raid_min_population,
         door_health: units(raw.door_health),

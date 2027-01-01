@@ -143,6 +143,16 @@ pub enum SimEvent {
         /// Currency taken.
         amount: crate::units::Milli,
     },
+    /// Raiders in the production `room` took `amount` of `resource`, which is not the
+    /// currency (GAME_RULES § 13.3).
+    ResourceStolen {
+        /// The room.
+        room: crate::ids::RoomId,
+        /// Resource taken.
+        resource: crate::ids::ContentId,
+        /// Quantity taken.
+        amount: crate::units::Milli,
+    },
     /// The room type `def` is unlocked: the highest population reached its
     /// `unlock_population` (GAME_RULES § 7).
     RoomUnlocked {

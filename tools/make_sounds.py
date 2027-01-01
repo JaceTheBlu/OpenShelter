@@ -118,6 +118,34 @@ def combat_loop(rng):
     return out
 
 
+def plunder_loop(rng):
+    out = loop_noise(rng, 2.6, 0.02, 0.18)
+    for _ in range(9):  # crates dragged and cans knocking together
+        add_wrapped(out, rng.uniform(0, 2.6), noise(rng, 0.25, 0.06, 0.5, decay=0.1))
+        clink = tone(rng.uniform(600, 900), 0.09, 0.16, decay=0.03, harmonics=((2.7, 0.5),))
+        add_wrapped(out, rng.uniform(0, 2.6), clink)
+    return out
+
+
+def burrow_loop(rng):
+    out = loop_noise(rng, 2.5, 0.05, 0.22)
+    for burst in range(6):  # runs of dry clicks
+        start = burst * 2.5 / 6 + rng.uniform(0, 0.1)
+        for click in range(9):
+            add_wrapped(out, start + click * 0.028, noise(rng, 0.008, 0.9, 0.3, decay=0.002))
+    return out
+
+
+def ooze_loop(rng):
+    out = loop_noise(rng, 3.2, 0.015, 0.3)
+    for _ in range(16):  # wet drops and squelches
+        low = rng.uniform(140, 320)
+        drop = tone(low, 0.14, 0.28, end_freq=low * rng.uniform(2.0, 2.8), decay=0.05)
+        add_wrapped(out, rng.uniform(0, 3.2), drop)
+        add_wrapped(out, rng.uniform(0, 3.2), noise(rng, 0.09, 0.1, 0.25, decay=0.03))
+    return out
+
+
 def effects(rng):
     """Name to samples of every short sound and loop."""
     return {
@@ -175,6 +203,10 @@ def effects(rng):
             (0, notes([988, 1319, 1976], 0.035, 0.2, 0.3)),
         ),
         "homecoming": notes([392, 523, 659, 784, 659, 1047], 0.09, 0.4, 0.24),
+        # Added last: the noise of the sounds above stays the same.
+        "plunder_loop": plunder_loop(rng),
+        "burrow_loop": burrow_loop(rng),
+        "ooze_loop": ooze_loop(rng),
     }
 
 

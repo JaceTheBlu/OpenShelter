@@ -57,6 +57,10 @@ pub(crate) fn validate(
                 "resolve_aptitude",
                 errors,
             );
+            if let Some(resource) = &incident.value.steal_resource {
+                let field = "steal_resource";
+                check_ref(&known.resources, "resource", resource, file, field, errors);
+            }
         }
         if let Some(rules) = &content.rules {
             check_rules(rules, &known, errors);

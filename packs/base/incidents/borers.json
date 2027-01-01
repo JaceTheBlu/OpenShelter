@@ -1,0 +1,17 @@
+{
+  "id": "borers",
+  "name_key": "incident.borers.name",
+  "kind": "room",
+  "health": 100,
+  "damage_per_second": 2,
+  "resolve_aptitude": "stamina",
+  "spread_after_seconds": 30,
+  "min_population": 15,
+  "xp_reward": 25,
+  "spawn": {
+    "where": "edge",
+    "weight": 4
+  },
+  "blocks_production": true,
+  "effect": "assets/incidents/borers.png"
+}

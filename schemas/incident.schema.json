@@ -68,6 +68,17 @@
       ],
       "default": null
     },
+    "spawn": {
+      "description": "Vermin that appear by position (`room`; GAME_RULES § 13.3).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RawSpawn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "spread_after_seconds": {
       "description": "Delay in seconds before spreading (`room`); `null` means no spreading.",
       "type": [
@@ -79,11 +90,19 @@
       "minimum": 0
     },
     "steal_per_second": {
-      "description": "Currency stolen per second (`invader`).",
+      "description": "Quantity stolen per second (`invader`).",
       "type": "integer",
       "format": "uint32",
       "default": 0,
       "minimum": 0
+    },
+    "steal_resource": {
+      "description": "Resource stolen (`invader`); absent or `null`: the currency.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
     },
     "xp_reward": {
       "description": "Experience gained by each resident present at the resolution.",
@@ -119,6 +138,42 @@
           "description": "Enters through the entrance and moves.",
           "type": "string",
           "const": "invader"
+        }
+      ]
+    },
+    "RawSpawn": {
+      "description": "`spawn` of an incident (`docs/DATA_FORMAT.md` § 16.3).",
+      "type": "object",
+      "properties": {
+        "weight": {
+          "description": "Weight of a preferred room, against 1 for the others.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "where": {
+          "description": "Rooms preferred.",
+          "$ref": "#/$defs/RawSpawnPlace"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "where",
+        "weight"
+      ]
+    },
+    "RawSpawnPlace": {
+      "description": "Rooms preferred by vermin.",
+      "oneOf": [
+        {
+          "description": "The outermost rooms of a floor.",
+          "type": "string",
+          "const": "edge"
+        },
+        {
+          "description": "The rooms of the deepest floor.",
+          "type": "string",
+          "const": "deep"
         }
       ]
     }

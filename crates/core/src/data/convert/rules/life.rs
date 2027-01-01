@@ -1,8 +1,12 @@
 //! Converts the phase 2 objects of `rules` (`docs/DATA_FORMAT.md` § 12.3).
 
 use crate::data::convert::{Ctx, rarities, seconds, units};
-use crate::data::defs::{FamilyDef, HealingDef, ProgressionDef, RecruitmentRulesDef, ReviveDef};
-use crate::data::raw::{RawFamily, RawHealing, RawProgression, RawRecruitmentRules, RawRevive};
+use crate::data::defs::{
+    FamilyDef, HealingDef, InfestationRules, ProgressionDef, RecruitmentRulesDef, ReviveDef,
+};
+use crate::data::raw::{
+    RawFamily, RawHealing, RawInfestation, RawProgression, RawRecruitmentRules, RawRevive,
+};
 use crate::error::DataErrorKind;
 use crate::units::Bp;
 
@@ -131,4 +135,17 @@ pub(super) fn revive(raw: &RawRevive) -> ReviveDef {
         cost_base: units(raw.revive_cost_base),
         cost_per_level: units(raw.revive_cost_per_level),
     }
+}
+
+/// Converts `rules.infestation`.
+pub(super) fn infestation(ctx: &mut Ctx<'_>, raw: &RawInfestation) -> Option<InfestationRules> {
+    if raw.check_interval_seconds == 0 {
+        let field = "rules.infestation.check_interval_seconds";
+        ctx.error(field, DataErrorKind::ZeroValue);
+    }
+    let chance = ctx.fraction("rules.infestation.chance", &raw.chance)?;
+    Some(InfestationRules {
+        check_interval: seconds(raw.check_interval_seconds),
+        chance,
+    })
 }

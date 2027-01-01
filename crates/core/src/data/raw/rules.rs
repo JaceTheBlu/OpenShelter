@@ -87,6 +87,9 @@ pub struct RawRules {
     pub raid_min_population: u32,
     /// Health of the entrance door.
     pub door_health: u32,
+    /// Vermin appearing by position (§ 13.3). Absent: none.
+    #[serde(default)]
+    pub infestation: Option<RawInfestation>,
     /// Number of columns of the grid.
     pub grid_columns: u32,
     /// Number of floors of the grid.
@@ -130,6 +133,16 @@ pub struct RawRules {
     /// Rare visitor (§ 12.6). Absent: none.
     #[serde(default)]
     pub visitor: Option<RawVisitor>,
+}
+
+/// `rules.infestation`: the check of the vermin (GAME_RULES § 13.3).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawInfestation {
+    /// Interval, in seconds, between two checks, at least 1.
+    pub check_interval_seconds: u32,
+    /// Chance of vermin at each check.
+    pub chance: RawDecimal,
 }
 
 /// `rules.progression`: experience, levels and health per level (GAME_RULES § 9.1).

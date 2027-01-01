@@ -1126,6 +1126,12 @@ Comble les manques de parité de priorité 1 et 2 de `docs/PARITY.md`. Règles c
 - **Une fois par jour proposé** : la réussite d'une quête note la date du moment (`QuestRecord::day`) ; une quête du jour réussie à la date courante ou à une date postérieure (horloge reculée) n'est pas proposée. Un échec ou un abandon ne note rien.
 - Pack `base` : `daily_slots` 3 ; 10 quêtes du jour et 10 quêtes uniques de plus (liste dans `packs/base/quests/`, récompenses de 90 à 5 000 piles selon la progression), 5 lieux de plus (aire d'autoroute, école du village, métro noyé, poste frontière, observatoire).
 
+### 13.3 Menaces variées (P-019, P-026, P-027)
+
+- **Rafleurs de vivres** (`base:gleaners`) : second type de pillards. Mêmes règles que les pillards (porte, progression de salle en salle, contrôle de raid qui tire le type parmi ceux que la population permet), mais ils prennent une autre ressource : `steal_resource` de l'incident (la monnaie si absent), `steal_per_second` unités par seconde dans une salle de production (événement `ResourceStolen`, sinon `CurrencyStolen`). Pack `base` : santé 220, dégâts 2, `vigor`, déplacement 20 s, population 30, nourriture 1 par seconde, 40 XP.
+- **Nuisibles par position** : un type d'incident `room` avec `spawn` n'apparaît pas au hasard ordinaire mais par le **contrôle d'infestation** : à chaque multiple de `rules.infestation.check_interval_seconds` après le délai de grâce, jamais hors ligne, si aucun incident aléatoire n'est actif, un tirage `chance` (× `incident_chance` du mode) ; le type est tiré parmi ceux que la population permet, puis la salle parmi les salles **occupées**, sans incident, autres que le sas. Une salle préférée pèse `spawn.weight`, les autres 1. `edge` : aucune salle de son étage plus à gauche, ou aucune plus à droite. `deep` : à l'étage le plus profond qui a une salle. Ensuite : un incident ordinaire (origine aléatoire, combat, extension aux voisines).
+- Pack `base` : `infestation` toutes les 1 500 s, chance 0,12. `base:borers` (scarabées foreurs, `edge`, poids 4, santé 100, dégâts 2, `stamina`, extension 30 s, population 15, 25 XP) ; `base:leeches` (sangsues des profondeurs, `deep`, poids 4, santé 70, dégâts 1,5, `acuity`, extension 20 s, population 25, 25 XP).
+
 ### 13.6 Sauvegarde (`save_version` 6)
 
 Nouveaux champs (défaut de la migration 5 → 6) : `QuestRecord::day` (`null`).

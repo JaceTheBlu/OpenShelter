@@ -10,7 +10,16 @@ const TINTS: Dictionary = {
 	"smoke": Color(0.6, 0.6, 0.65),
 	"swarm": Color(0.55, 0.42, 0.2),
 	"combat": Color(1.0, 0.12, 0.1),
+	"plunder": Color(0.95, 0.65, 0.1),
+	"burrow": Color(0.35, 0.5, 0.15),
+	"ooze": Color(0.45, 0.2, 0.6),
 }
+const SACK: Color = Color(0.62, 0.5, 0.3)
+const SHELL: Color = Color(0.16, 0.3, 0.2)
+const SHEEN: Color = Color(0.5, 0.8, 0.4)
+const HOLE: Color = Color(0.05, 0.04, 0.03)
+const SLIME: Color = Color(0.3, 0.12, 0.38)
+const DRIP: Color = Color(0.72, 0.45, 0.9, 0.8)
 const FLOOR_OFFSET: float = 14.0
 const CRITTERS_PER_MODULE: int = 6
 const PULSE_SPEED: float = 4.0
@@ -45,7 +54,7 @@ func show_style(new_style: String, size: Vector2) -> void:
 			_add(Particles.flames(size.x), floor_center)
 		IncidentStyle.SMOKE:
 			_add(Particles.smoke(size.x), floor_center)
-		IncidentStyle.COMBAT:
+		IncidentStyle.COMBAT, IncidentStyle.PLUNDER:
 			_add(Particles.impacts(size.x), Vector2(size.x / 2.0, size.y * 0.6))
 	queue_redraw()
 
@@ -77,8 +86,61 @@ func _draw() -> void:
 	var tint: Color = TINTS.get(style, TINTS["smoke"])
 	var pulse: float = 0.0 if Motion.reduced else 0.07 * sin(_time * PULSE_SPEED)
 	draw_rect(Rect2(Vector2.ZERO, _size), Color(tint, 0.2 + pulse))
-	if style == IncidentStyle.SWARM:
-		_draw_swarm()
+	match style:
+		IncidentStyle.SWARM:
+			_draw_swarm()
+		IncidentStyle.PLUNDER:
+			_draw_sacks()
+		IncidentStyle.BURROW:
+			_draw_beetles()
+		IncidentStyle.OOZE:
+			_draw_leeches()
+
+
+## Sacks carried across the room towards the way out, on the left.
+func _draw_sacks() -> void:
+	for index: int in maxi(int(_size.x / 192.0), 1) * 2:
+		var travel: float = _time * 30.0 + index * 97.0
+		var at: Vector2 = Vector2(
+			_size.x - 14.0 - fposmod(travel, _size.x - 28.0),
+			_size.y - FLOOR_OFFSET - 22.0 - 3.0 * absf(sin(travel * 0.15))
+		)
+		draw_circle(at, 9.0, SACK)
+		draw_line(at + Vector2(0, -8), at + Vector2(3, -14), SACK, 4.0)
+
+
+## Holes in both side walls and beetles creeping out of them, up and down the walls.
+func _draw_beetles() -> void:
+	var count: int = maxi(int(_size.x / 192.0), 1) * CRITTERS_PER_MODULE
+	var reach: float = _size.x * 0.4
+	for side: int in 2:
+		draw_circle(Vector2(side * _size.x, _size.y * 0.55), 14.0, HOLE)
+	for index: int in count:
+		var from_left: bool = index % 2 == 0
+		var out: float = fposmod(_time * (16.0 + 5.0 * (index % 3)) + index * 37.0, reach)
+		var at: Vector2 = Vector2(
+			out if from_left else _size.x - out,
+			_size.y * 0.55 + sin(out * 0.07 + index) * _size.y * 0.22
+		)
+		draw_circle(at, 6.0, SHELL)
+		draw_circle(at + Vector2(6 if from_left else -6, 0), 3.5, SHELL)
+		draw_line(at + Vector2(-4, -2), at + Vector2(4, -2), SHEEN, 1.5)
+
+
+## Drips from the ceiling and leeches inching over the floor.
+func _draw_leeches() -> void:
+	var count: int = maxi(int(_size.x / 192.0), 1) * 4
+	for index: int in count:
+		var x: float = _size.x * (index + 0.5) / count
+		var fall: float = fposmod(_time * 45.0 + index * 53.0, _size.y - FLOOR_OFFSET)
+		draw_circle(Vector2(x, fall), 2.5, DRIP)
+		var stretch: float = 5.0 + 3.0 * sin(_time * 3.0 + index)
+		var at: Vector2 = Vector2(
+			12.0 + fposmod(_time * 7.0 + index * 61.0, _size.x - 24.0),
+			_size.y - FLOOR_OFFSET - 2.0 - 7.0 * (index % 2)
+		)
+		draw_line(at - Vector2(stretch, 0), at + Vector2(stretch, 0), SLIME, 6.0)
+		draw_circle(at + Vector2(stretch, 0), 3.0, SLIME)
 
 
 ## Creatures running back and forth; their paths are a fixed function of their number.

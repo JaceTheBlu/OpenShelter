@@ -245,6 +245,27 @@
         "antirad_remove"
       ]
     },
+    "RawInfestation": {
+      "description": "`rules.infestation`: the check of the vermin (GAME_RULES § 13.3).",
+      "type": "object",
+      "properties": {
+        "chance": {
+          "description": "Chance of vermin at each check.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "check_interval_seconds": {
+          "description": "Interval, in seconds, between two checks, at least 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "check_interval_seconds",
+        "chance"
+      ]
+    },
     "RawObjectivesRules": {
       "description": "`rules.objectives` (GAME_RULES § 12.4).",
       "type": "object",
@@ -897,6 +918,17 @@
           "type": "integer",
           "format": "uint32",
           "minimum": 0
+        },
+        "infestation": {
+          "description": "Vermin appearing by position (§ 13.3). Absent: none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawInfestation"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "max_offline_hours": {
           "description": "Cap of the offline progression, in hours.",

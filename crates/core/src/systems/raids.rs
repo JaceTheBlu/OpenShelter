@@ -110,7 +110,8 @@ pub(crate) fn hit_door(ctx: &mut TickContext<'_>, room: RoomId, damage: Milli) {
 }
 
 /// One combat period (one second, `COMBAT_PERIOD`) of raiders inside `room`: in a production room, they take `steal_per_second`
-/// of the currency, at most the stock (`CurrencyStolen`).
+/// of their resource, at most the stock (`CurrencyStolen` for the currency, else
+/// `ResourceStolen`).
 pub(crate) fn steal(ctx: &mut TickContext<'_>, room: RoomId, def: &IncidentDef) {
     let registry = ctx.registry;
     let is_production = ctx
@@ -123,14 +124,26 @@ pub(crate) fn steal(ctx: &mut TickContext<'_>, room: RoomId, def: &IncidentDef) 
         return;
     }
     // COMBAT_PERIOD is one second: the theft of one period is `steal_per_second`.
-    let wanted = def.steal_per_second;
     let currency = &registry.rules().currency;
-    let amount = wanted.min(ctx.state.stock(currency)).max(Milli::ZERO);
+    let resource = def.steal_resource.as_ref().unwrap_or(currency);
+    let amount = def
+        .steal_per_second
+        .min(ctx.state.stock(resource))
+        .max(Milli::ZERO);
     if amount == Milli::ZERO {
         return;
     }
-    ctx.state.pay(registry, amount);
-    ctx.events.push(SimEvent::CurrencyStolen { room, amount });
+    ctx.state.take(resource, amount);
+    ctx.events.push(if resource == currency {
+        SimEvent::CurrencyStolen { room, amount }
+    } else {
+        let resource = resource.clone();
+        SimEvent::ResourceStolen {
+            room,
+            resource,
+            amount,
+        }
+    });
 }
 
 /// Moves the raiders inside that have spent `move_after_seconds` in a room left without
@@ -290,6 +303,28 @@ mod tests {
         // entrance (no production): 1 000 − 100 − 100 = 800 cells (each type's first room costs 100).
         assert_eq!(health_of(&sim, 3), units(46));
         assert_eq!(sim.state().resident(ResidentId(6)).unwrap().xp(), 30);
+        assert_eq!(cells(&sim), units(800));
+    }
+
+    #[test]
+    fn raiders_of_a_resource_take_it_and_leave_the_currency() {
+        let mut sim = raid(&[]);
+        std::sync::Arc::make_mut(sim.registry_mut())
+            .incident_mut(&id("test:raiders"))
+            .steal_resource = Some(id("test:food"));
+        // In the generator from 115 s (see below).
+        sim.advance(Ms::from_seconds(120));
+        let events = sim.drain_events();
+        assert!(events.contains(&SimEvent::ResourceStolen {
+            room: RoomId(9),
+            resource: id("test:food"),
+            amount: units(2)
+        }));
+        assert!(
+            !events
+                .iter()
+                .any(|event| matches!(event, SimEvent::CurrencyStolen { .. }))
+        );
         assert_eq!(cells(&sim), units(800));
     }
 

@@ -33,15 +33,15 @@ La liste a été établie à partir de la connaissance générale du jeu de réf
 | P-016 | Santé et radiation | Health, Radiation | Santé, radiation | T1.10 | fait | `crates/core/src/systems/health.rs` ; la radiation ne part qu'avec un anti-rad (Q-185, parité) |
 | P-017 | Accélérer la production avec risque | Rush | Accélération | T1.11 | fait | `crates/core/src/commands/rush.rs` |
 | P-018 | Incendie | Fire | Incendie | T1.12 | fait | `crates/core/src/systems/incidents.rs`, `godot/tests/test_incidents_display.gd` |
-| P-019 | Nuisibles | Radroaches, Mole rats | Rats | T1.12 | partiel | `packs/base/incidents/rats.json`, `crates/core/src/systems/incidents.rs` ; un seul type de nuisibles, sans celui qui sort de la terre (P-027) |
+| P-019 | Nuisibles | Radroaches, Mole rats | Rats, scarabées foreurs, sangsues | R.19 | fait | `packs/base/incidents/`, `crates/core/src/systems/infestation.rs` |
 | P-020 | Pillards qui attaquent la porte | Raiders | Pillards | T1.13 | fait | `crates/core/src/systems/raids.rs` |
 | P-021 | Porte de l'abri | Vault Door | Porte du sas | T1.13 | fait | `crates/core/src/systems/raids.rs`, `packs/base/rooms/entrance.json` |
 | P-022 | Déblocage des salles par population | Unlock by dwellers | Déblocage par population maximale | T1.14 | fait | `crates/core/src/systems/unlocks.rs`, `crates/core/tests/base_pack.rs` ; seuils propres au jeu, jusqu'à 95 (R.12) |
 | P-023 | Logement et limite de population | Living Quarters | Dortoir | T1.05 | fait | `crates/core/src/state/cache.rs` ; plafond de 200 habitants (R.12, `rules.max_population`) |
 | P-024 | Sauvegarde | Save | Sauvegarde JSON | T1.15 | fait | `crates/core/src/save/codec.rs`, `crates/core/tests/save_roundtrip.rs`, `godot/platform/save_storage.gd`, `godot/tests/test_save_recovery.gd` (T1.15, R.06) |
 | P-025 | Progression hors ligne | Offline | Rattrapage plafonné | T1.16 | fait | `crates/core/src/offline.rs`, `godot/ui/offline_report_screen.gd` |
-| P-026 | Autres attaques de la porte | Deathclaws, Feral ghouls | Aucun : seuls les pillards | — | absent | `packs/base/incidents/` |
-| P-027 | Nuisibles sortant de la terre à côté d'une salle | Mole rats | Aucun | — | absent | `packs/base/incidents/`, `crates/core/src/systems/incidents.rs` |
+| P-026 | Autres attaques de la porte | Deathclaws, Feral ghouls | Rafleurs de vivres, second type de pillards | R.19 | fait | `packs/base/incidents/gleaners.json`, `crates/core/src/systems/raids.rs` ; des pillards, pas de créatures |
+| P-027 | Nuisibles sortant de la terre à côté d'une salle | Mole rats | Apparition selon la position (bord, étage le plus profond) | R.19 | fait | `crates/core/src/systems/infestation.rs` et `infestation_tests.rs` |
 
 ## Phase 2 — La vie de l'abri
 

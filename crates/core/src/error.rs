@@ -299,6 +299,9 @@ pub enum DataErrorKind {
     /// A daily quest also has a delay before it can be done again.
     #[error("a daily quest has no repeat_after_hours")]
     DailyWithDelay,
+    /// Raiders have a `spawn` by position.
+    #[error("only an incident of kind room may have a spawn")]
+    InvaderWithSpawn,
     /// A room without production has a `rush_incidents` table.
     #[error("rush_incidents needs a production")]
     RushWithoutProduction,

@@ -1,0 +1,17 @@
+{
+  "id": "leeches",
+  "name_key": "incident.leeches.name",
+  "kind": "room",
+  "health": 70,
+  "damage_per_second": 1.5,
+  "resolve_aptitude": "acuity",
+  "spread_after_seconds": 20,
+  "min_population": 25,
+  "xp_reward": 25,
+  "spawn": {
+    "where": "deep",
+    "weight": 4
+  },
+  "blocks_production": true,
+  "effect": "assets/incidents/leeches.png"
+}

@@ -191,6 +191,8 @@ pub struct RulesDef {
     pub incident_grace: Ms,
     /// Interval between two raid checks.
     pub raid_check_interval: Ms,
+    /// Vermin appearing by position; `None`: none.
+    pub infestation: Option<InfestationRules>,
     /// Chance of a raid at each check.
     pub raid_chance: Bp,
     /// Population needed for raids.
@@ -530,12 +532,43 @@ pub struct IncidentDef {
     pub min_population: u32,
     /// Experience gained by each resident present at the resolution.
     pub xp_reward: u32,
-    /// Currency stolen per second.
+    /// Quantity stolen per second.
     pub steal_per_second: Milli,
+    /// Resource stolen; `None`: the currency.
+    pub steal_resource: Option<ContentId>,
+    /// Vermin: the rooms preferred (§ 13.3).
+    pub spawn: Option<SpawnDef>,
     /// Visual effect asset, relative to its pack.
     pub effect: Option<String>,
     /// Sound asset, relative to its pack.
     pub sound: Option<String>,
+}
+
+/// Where vermin prefer to appear (GAME_RULES § 13.3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SpawnDef {
+    /// Rooms preferred.
+    pub place: SpawnPlace,
+    /// Weight of a preferred room, against 1 for the others.
+    pub weight: u32,
+}
+
+/// Rooms preferred by vermin.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SpawnPlace {
+    /// The outermost rooms of a floor.
+    Edge,
+    /// The rooms of the deepest floor.
+    Deep,
+}
+
+/// The check of the vermin (GAME_RULES § 13.3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct InfestationRules {
+    /// Time between two checks.
+    pub check_interval: Ms,
+    /// Chance of vermin at each check.
+    pub chance: Bp,
 }
 
 /// Names of the residents, from every loaded pack in load order.

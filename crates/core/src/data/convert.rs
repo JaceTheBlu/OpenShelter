@@ -7,12 +7,12 @@ use crate::data::defs::{
     AptitudeBounds, AptitudeDef, ByLevel, CrateDef, EnemyDef, ExplorationDef, IncidentDef,
     IncidentKind, ItemDef, ItemKind, JournalDef, LEVEL_COUNT, LocationDef, LootTableDef, ModesDef,
     NamePool, ObjectiveDef, PackDef, PackDependency, PackVersion, QuestDef, RarityDef, RecipeDef,
-    ResourceDef, RobotDef, RoomCategory, RoomDef, SeasonDef, ThemeDef,
+    ResourceDef, RobotDef, RoomCategory, RoomDef, SeasonDef, SpawnDef, SpawnPlace, ThemeDef,
 };
 use crate::data::loader::{PackSource, Sourced, file_stem};
 use crate::data::raw::{
     RawDecimal, RawIncident, RawIncidentKind, RawItemKind, RawLocalization, RawPack,
-    RawRoomCategory,
+    RawRoomCategory, RawSpawn, RawSpawnPlace,
 };
 use crate::error::{DataError, DataErrorKind, DecimalError};
 use crate::ids::{ContentId, is_valid_pack_id};
@@ -479,9 +479,31 @@ fn convert_incident(ctx: &mut Ctx<'_>, raw: &RawIncident) -> Option<IncidentDef>
         min_population: raw.min_population,
         xp_reward: raw.xp_reward,
         steal_per_second: units(raw.steal_per_second),
+        steal_resource: match &raw.steal_resource {
+            Some(resource) => Some(ctx.id("steal_resource", resource)?),
+            None => None,
+        },
+        spawn: raw.spawn.as_ref().map(|spawn| spawn_def(ctx, raw, spawn)),
         effect: raw.effect.clone(),
         sound: raw.sound.clone(),
     })
+}
+
+/// Converts the `spawn` of an incident, only for one of kind `room`.
+fn spawn_def(ctx: &mut Ctx<'_>, incident: &RawIncident, raw: &RawSpawn) -> SpawnDef {
+    if incident.kind == RawIncidentKind::Invader {
+        ctx.error("spawn", DataErrorKind::InvaderWithSpawn);
+    }
+    if raw.weight == 0 {
+        ctx.error("spawn.weight", DataErrorKind::ZeroValue);
+    }
+    SpawnDef {
+        place: match raw.place {
+            RawSpawnPlace::Edge => SpawnPlace::Edge,
+            RawSpawnPlace::Deep => SpawnPlace::Deep,
+        },
+        weight: raw.weight,
+    }
 }
 
 /// Category of the definitions from the raw category.

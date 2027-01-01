@@ -1101,3 +1101,12 @@ Chaque rareté accepte `sell_value` (int, défaut `0`) : piles gagnées par la v
 ### 16.2 Quêtes du jour
 
 `quests/<id>.json` : `daily` (bool, défaut `false`) : la quête suit la rotation quotidienne (§ 13.2) ; `repeat_after_hours` doit alors être `null` ou absent (erreur sinon). `rules.quests.daily_slots` (int, défaut `3`) : quêtes du jour proposées en même temps.
+
+### 16.3 Menaces
+
+`incidents/<id>.json` :
+
+- `steal_resource` (identifiant de ressource, facultatif) : ressource prise par un `invader` ; absent ou `null`, la monnaie.
+- `spawn` (facultatif, `kind: "room"` seulement) : `{ "where": "edge" | "deep", "weight": n }` avec `n ≥ 1` (§ 13.3 des règles).
+
+`rules.infestation` (facultatif) : `{ "check_interval_seconds": n ≥ 1, "chance": fraction }` ; absent, les incidents avec `spawn` n'apparaissent jamais.
