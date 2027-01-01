@@ -252,3 +252,4 @@ Vocabulaire du projet : terme français utilisé dans la documentation et le jeu
 | Recette | `recipe` | |
 | Plan | `plan` | Permet une recette qui le demande |
 | Thème de salle | `theme` | Décor, sans effet sur les règles |
+| Avertissement de risque | `risk` (`rules.risk`, `expedition_risk`, `quest_risk`) | Avant un départ ; n'interdit rien |

@@ -786,6 +786,111 @@
         "revive_cost_per_level"
       ]
     },
+    "RawRisk": {
+      "description": "`rules.risk`: what the departure of an explorer or of a team needs not to be risky\n(`GAME_RULES.md` § 11.13).",
+      "type": "object",
+      "properties": {
+        "high_score": {
+          "description": "Score from which the risk is high, at least 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "min_antirads": {
+          "description": "Anti-rad an explorer needs.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "min_health": {
+          "description": "Share of the maximum health a resident needs, 0 to 1.",
+          "$ref": "#/$defs/Decimal"
+        },
+        "min_level": {
+          "description": "Level an explorer needs; a quest states its own.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "min_medkits": {
+          "description": "Medkits an explorer needs.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "quest_min_medkits": {
+          "description": "Medkits a quest team needs.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "weights": {
+          "description": "Score of each reason.",
+          "$ref": "#/$defs/RawRiskWeights"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min_level",
+        "min_health",
+        "min_medkits",
+        "min_antirads",
+        "quest_min_medkits",
+        "weights",
+        "high_score"
+      ]
+    },
+    "RawRiskWeights": {
+      "description": "Score of each reason of a risk; 0 leaves the reason out.",
+      "type": "object",
+      "properties": {
+        "few_antirads": {
+          "description": "Fewer anti-rad than needed.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "few_medkits": {
+          "description": "Fewer medkits than needed.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "low_health": {
+          "description": "A member below the health needed.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "low_level": {
+          "description": "A member below the level needed.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "short_team": {
+          "description": "A team smaller than the quest allows.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "unarmed": {
+          "description": "A member without weapon.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "low_level",
+        "low_health",
+        "few_medkits",
+        "few_antirads",
+        "unarmed",
+        "short_team"
+      ]
+    },
     "RawRobotsRules": {
       "description": "`rules.robots` (GAME_RULES § 12.2).",
       "type": "object",
@@ -1061,6 +1166,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/RawRevive"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "risk": {
+          "description": "Warning before a risky departure (§ 11.13). Absent: none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawRisk"
             },
             {
               "type": "null"

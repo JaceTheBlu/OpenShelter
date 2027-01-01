@@ -8,12 +8,12 @@ use crate::data::convert::{Ctx, hours, seconds, units};
 use crate::data::defs::{
     AcceleratorDef, CheckDef, DialogueDef, DialogueOption, EnemyCount, LocationDef,
     OutsideRulesDef, QuestDef, QuestEffect, QuestOfficeDef, QuestRequires, QuestRoomDef,
-    QuestRulesDef, Rewards,
+    QuestRulesDef, Rewards, RiskRulesDef,
 };
 use crate::data::raw::{
     RawAccelerator, RawDecimal, RawDialogue, RawDialogueOption, RawEnemyCount, RawLocation,
     RawOutside, RawQuest, RawQuestEffect, RawQuestEffectType, RawQuestOffice, RawQuestRoom,
-    RawQuests, RawRewards,
+    RawQuests, RawRewards, RawRisk,
 };
 use crate::error::DataErrorKind;
 use crate::ids::ContentId;
@@ -290,6 +290,26 @@ fn share(ctx: &mut Ctx<'_>, field: &str, value: &RawDecimal) -> Option<Bp> {
     let bp = ctx.fraction(field, value)?;
     at_most(ctx, field, bp.as_bp(), Bp::ONE.as_bp());
     Some(bp)
+}
+
+/// Converts `rules.risk`.
+pub(super) fn risk(ctx: &mut Ctx<'_>, raw: &RawRisk) -> Option<RiskRulesDef> {
+    above_zero(ctx, "rules.risk.high_score", raw.high_score);
+    let min_health = share(ctx, "rules.risk.min_health", &raw.min_health);
+    Some(RiskRulesDef {
+        min_level: raw.min_level,
+        min_health: min_health?,
+        min_medkits: raw.min_medkits,
+        min_antirads: raw.min_antirads,
+        quest_min_medkits: raw.quest_min_medkits,
+        low_level_weight: raw.weights.low_level,
+        low_health_weight: raw.weights.low_health,
+        few_medkits_weight: raw.weights.few_medkits,
+        few_antirads_weight: raw.weights.few_antirads,
+        unarmed_weight: raw.weights.unarmed,
+        short_team_weight: raw.weights.short_team,
+        high_score: raw.high_score,
+    })
 }
 
 /// Converts `rules.outside`.

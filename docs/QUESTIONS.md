@@ -740,3 +740,16 @@ Format :
 - Options envisagées : (1) joueur automatique plus prudent (niveau 10, 15 trousses et anti-rad) ; (2) adoucir l'exploration dans le pack (dégâts, radiation), ce qui change le jeu aussi en présence ; (3) rappel automatique hors ligne, une nouvelle règle.
 - Réponse : provisoirement (1). Le pack est inchangé ; le risque pour une personne qui joue est à juger au playtest (T5.21).
 - Reporté dans : `docs/BALANCE.md`
+
+## Q-230 — Seuils de l'avertissement de risque (R.33)
+
+- Contexte : la première cause de mort mesurée est le départ d'un résident trop faible ou mal équipé (Q-223).
+- Options envisagées : (1) seuils du joueur automatique de R.29 (niveau 10, 10 trousses, 5 anti-rad), score pondéré par raison ; (2) simulation du trajet pour estimer une probabilité de mort, coûteuse et dépendante de la durée d'absence, inconnue au départ.
+- Réponse : (1), dans `rules.risk` du pack. Confirmation à partir d'un score de 4 ; un avertissement seul en dessous. La tenue et l'animal ne comptent pas, seulement l'arme. Seuils à juger au playtest (T5.21).
+- Reporté dans : `docs/GAME_RULES.md` § 11.13, `docs/DATA_FORMAT.md`
+
+## Q-231 — Niveau demandé pour une quête (R.33)
+
+- Contexte : un seuil unique ne convient pas à des quêtes de difficultés différentes.
+- Réponse : la quête fait foi (`recommended_level`) ; la quête sans niveau conseillé ne signale jamais `low_level`. La quête du tutoriel donne un avertissement, sans confirmation.
+- Reporté dans : `docs/GAME_RULES.md` § 11.13

@@ -2,7 +2,8 @@ class_name SendDialog
 extends CenterContainer
 ## Dialog that sends a resident to explore (docs/ROADMAP.md T4.15): the medkits and anti-rads
 ## it carries, then `start_exploration`. The limits shown are the ones of the rules and of the
-## stock; the command is the judge, and a refusal keeps the dialog open.
+## stock; the command is the judge, and a refusal keeps the dialog open. A risky departure is
+## warned about (`expedition_risk`), and confirmed when the risk is high; nothing forbids it.
 
 const WIDTH: float = 520.0
 
@@ -14,6 +15,7 @@ var _title: Label = ItemFormat.text_label("", UiStyle.TITLE)
 var _condition: Label = ItemFormat.text_label("", UiStyle.MUTED)
 var _medkits: CareStepper = CareStepper.new()
 var _antirads: CareStepper = CareStepper.new()
+var _risk: Label = ItemFormat.text_label("")
 var _go: Button = UiStyle.button("ui.explore.go", UiStyle.PRIMARY)
 
 
@@ -31,6 +33,9 @@ func _init() -> void:
 	column.add_child(hint)
 	column.add_child(_medkits)
 	column.add_child(_antirads)
+	column.add_child(_risk)
+	for care: CareStepper in [_medkits, _antirads]:
+		care.changed.connect(func(_value: int) -> void: _show_risk())
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.add_theme_constant_override("separation", 12)
@@ -57,6 +62,7 @@ func show_for(game: Main, screens: ScreenManager, id: int) -> void:
 	_condition.text = tr("ui.explore.condition") % [level, ceili(health), ceili(max_health)]
 	_setup_care(_medkits, "medkit_resource", "ui.explore.medkits")
 	_setup_care(_antirads, "antirad_resource", "ui.explore.antirads")
+	_show_risk()
 	screens.open(self)
 
 
@@ -70,8 +76,21 @@ func stepper(kind: String) -> CareStepper:
 	return _medkits if kind == "medkit" else _antirads
 
 
-## Sends the resident.
+## Sends the resident; a high risk is confirmed first.
 func submit() -> void:
+	var risk: Variant = _ask_risk()
+	if RiskFormat.is_high(risk):
+		RiskFormat.confirm(_screens, RiskFormat.warning(_game, risk, false), _send)
+	else:
+		_send()
+
+
+## Text of the warning shown, `""` when there is none (for the tests).
+func risk_text() -> String:
+	return _risk.text if _risk.visible else ""
+
+
+func _send() -> void:
 	var sent: bool = (
 		_game
 		. send_command(
@@ -85,6 +104,17 @@ func submit() -> void:
 	)
 	if sent:
 		_close()
+
+
+func _ask_risk() -> Variant:
+	var args: Dictionary = {
+		"resident": resident_id, "medkits": _medkits.value, "antirads": _antirads.value
+	}
+	return _game.ask("expedition_risk", args)
+
+
+func _show_risk() -> void:
+	RiskFormat.show_in(_game, _risk, _ask_risk(), false)
 
 
 func _setup_care(care: CareStepper, rule: String, key: String) -> void:

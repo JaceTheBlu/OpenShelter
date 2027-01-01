@@ -600,3 +600,13 @@ error.appearance_unchanged,The resident already looks like this.,Le résident a 
 ui.quest.weekly,Quest of the week · %s,Quête de la semaine · %s
 ui.quest.weekly_later,Comes back another week,Revient une autre semaine
 ui.quest.week_badge,Week,Semaine
+ui.risk.warning,Risky: %s.,Risqué : %s.
+ui.risk.high,High risk: %s.,Risque élevé : %s.
+ui.risk.low_level,low level: %s (advised: %d),niveau bas : %s (conseillé : %d)
+ui.risk.low_health,low health: %s (advised: %d %%),santé basse : %s (conseillé : %d %%)
+ui.risk.unarmed,no weapon: %s,sans arme : %s
+ui.risk.unarmed_alone,no weapon,sans arme
+ui.risk.few_medkits,medkits: %d (advised: %d),trousses de soins : %d (conseillé : %d)
+ui.risk.few_antirads,anti-rad: %d (advised: %d),anti-rad : %d (conseillé : %d)
+ui.risk.short_team,team: %d of %d,équipe : %d sur %d
+ui.risk.send_anyway,Leave anyway?,Partir quand même ?

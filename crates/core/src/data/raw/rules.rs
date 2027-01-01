@@ -133,6 +133,48 @@ pub struct RawRules {
     /// Rare visitor (§ 12.6). Absent: none.
     #[serde(default)]
     pub visitor: Option<RawVisitor>,
+    /// Warning before a risky departure (§ 11.13). Absent: none.
+    #[serde(default)]
+    pub risk: Option<RawRisk>,
+}
+
+/// `rules.risk`: what the departure of an explorer or of a team needs not to be risky
+/// (`GAME_RULES.md` § 11.13).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawRisk {
+    /// Level an explorer needs; a quest states its own.
+    pub min_level: u32,
+    /// Share of the maximum health a resident needs, 0 to 1.
+    pub min_health: RawDecimal,
+    /// Medkits an explorer needs.
+    pub min_medkits: u32,
+    /// Anti-rad an explorer needs.
+    pub min_antirads: u32,
+    /// Medkits a quest team needs.
+    pub quest_min_medkits: u32,
+    /// Score of each reason.
+    pub weights: RawRiskWeights,
+    /// Score from which the risk is high, at least 1.
+    pub high_score: u32,
+}
+
+/// Score of each reason of a risk; 0 leaves the reason out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawRiskWeights {
+    /// A member below the level needed.
+    pub low_level: u32,
+    /// A member below the health needed.
+    pub low_health: u32,
+    /// Fewer medkits than needed.
+    pub few_medkits: u32,
+    /// Fewer anti-rad than needed.
+    pub few_antirads: u32,
+    /// A member without weapon.
+    pub unarmed: u32,
+    /// A team smaller than the quest allows.
+    pub short_team: u32,
 }
 
 /// `rules.infestation`: the check of the vermin (GAME_RULES § 13.3).

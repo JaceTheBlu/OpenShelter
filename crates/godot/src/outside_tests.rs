@@ -151,6 +151,23 @@ fn departures_and_recall_are_answered_by_the_core() {
 }
 
 #[test]
+fn the_risk_of_a_departure_is_answered_by_the_core() {
+    let sim = fixture_sim("test_minimal");
+    let args = json!({"resident": 3, "medkits": 0, "antirads": 0});
+    let risk = query(&sim, "expedition_risk", &args);
+    assert_eq!(risk["level"], json!("high"));
+    assert_eq!(
+        risk["factors"][0],
+        json!({"reason": "low_level", "resident": 3, "value": 1, "needed": 10})
+    );
+    let args = json!({"quest": "test:first", "team": [3], "medkits": 0});
+    let risk = query(&sim, "quest_risk", &args);
+    assert_eq!(risk["factors"].as_array().unwrap()[0]["resident"], json!(3));
+    let nobody = json!({"quest": "test:first", "team": [], "medkits": 0});
+    assert_eq!(query(&sim, "quest_risk", &nobody), json!(null));
+}
+
+#[test]
 fn definitions_describe_enemies_places_and_quests() {
     let definitions = definitions_to_json(&fixture_registry("test_minimal"));
     assert_eq!(definitions["enemies"].as_array().unwrap().len(), 2);

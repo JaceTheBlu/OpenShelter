@@ -57,6 +57,7 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         .visitor
         .as_ref()
         .map(|v| progress::visitor_rules(ctx, v));
+    let risk = raw.risk.as_ref().map(|r| quests::risk(ctx, r));
     Some(RulesDef {
         starting_cells: units(raw.starting_cells),
         starting_population: raw.starting_population,
@@ -112,6 +113,7 @@ pub(super) fn convert(ctx: &mut Ctx<'_>, raw: &RawRules) -> Option<RulesDef> {
         objectives: objective_rules,
         visitor: visitor_rules.map_or(Some(None), |v| v.map(Some))?,
         crates: raw.crates.map(extras::crate_rules),
+        risk: risk.map_or(Some(None), |r| r.map(Some))?,
     })
 }
 

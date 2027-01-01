@@ -33,7 +33,7 @@ pub use progress::{
 pub use quests::{
     AcceleratorDef, CheckDef, DialogueDef, DialogueOption, EnemyCount, LocationDef,
     OutsideRulesDef, QuestDef, QuestEffect, QuestOfficeDef, QuestRequires, QuestRoomDef,
-    QuestRulesDef, Rewards,
+    QuestRulesDef, Rewards, RiskRulesDef,
 };
 
 /// Number of levels of a room (GAME_RULES § 1.5).
@@ -229,6 +229,8 @@ pub struct RulesDef {
     pub objectives: Option<ObjectiveRulesDef>,
     /// Rare visitor (§ 12.6); `None`: none.
     pub visitor: Option<VisitorRulesDef>,
+    /// Warning before a departure (§ 11.13); `None`: none.
+    pub risk: Option<RiskRulesDef>,
 }
 
 /// `rules.progression` (GAME_RULES § 9.1).

@@ -323,6 +323,15 @@ func test_the_outside_is_followed_through_the_snapshot_and_the_queries() -> void
 	var journal: Dictionary = _bridge.query("expedition_journal", {"resident": 3}).get("value")
 	var entries: Array = journal.get("entries")
 	assert_eq(entries.size(), 1)
+	var alone: Dictionary = {"resident": 4, "medkits": 0, "antirads": 0}
+	var risk: Dictionary = _bridge.query("expedition_risk", alone).get("value")
+	var level: String = risk.get("level")
+	assert_eq(level, "high")
+	var team: Array[int] = [4]
+	var asked: Dictionary = {"quest": "test:first", "team": team, "medkits": 0}
+	var quest_risk: Dictionary = _bridge.query("quest_risk", asked).get("value")
+	var factors: Array = quest_risk.get("factors")
+	assert_false(factors.is_empty())
 	var check: Dictionary = _bridge.query("departure_check", {"resident": 3}).get("value")
 	var refusal: String = check.get("explore")
 	assert_eq(refusal, "resident_away")

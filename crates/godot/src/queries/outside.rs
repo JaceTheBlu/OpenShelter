@@ -4,9 +4,9 @@
 use openshelter_core::data::Registry;
 use openshelter_core::error::CommandError;
 use openshelter_core::ids::{ResidentId, TeamId};
-use openshelter_core::queries;
+use openshelter_core::queries::{self, Risk};
 use openshelter_core::{AcceleratorTarget, GameState};
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 
 use super::{expect, id_arg, int_arg, invalid};
 use crate::convert::ms_to_godot;
@@ -15,6 +15,7 @@ use crate::session::BridgeError;
 use crate::snapshot::optional;
 
 /// Answers one of the queries of the outside; `name` is one of them.
+#[expect(clippy::too_many_lines, reason = "one arm per query")]
 pub(super) fn run(
     name: &str,
     args: &Map<String, Value>,
@@ -111,8 +112,57 @@ pub(super) fn run(
             let duration = queries::recall_duration(state, registry, resident);
             Ok(optional(duration.map(ms_to_godot)))
         }
+        "expedition_risk" => {
+            expect(args, &["resident", "medkits", "antirads"])?;
+            let resident = ResidentId(int_arg(args, "resident")?);
+            let medkits = int_arg(args, "medkits")?;
+            let antirads = int_arg(args, "antirads")?;
+            let risk = queries::expedition_risk(state, registry, resident, medkits, antirads);
+            Ok(risk_to_json(risk))
+        }
+        "quest_risk" => {
+            expect(args, &["quest", "team", "medkits"])?;
+            let quest = id_arg(args, "quest")?;
+            let team = team_arg(args)?;
+            let medkits = int_arg(args, "medkits")?;
+            let risk = queries::quest_risk(state, registry, &quest, &team, medkits);
+            Ok(risk_to_json(risk))
+        }
         _ => Err(BridgeError::UnknownQuery {
             name: name.to_owned(),
         }),
     }
+}
+
+fn team_arg(args: &Map<String, Value>) -> Result<Vec<ResidentId>, BridgeError> {
+    let team: Option<Vec<ResidentId>> =
+        args.get("team").and_then(Value::as_array).and_then(|ids| {
+            ids.iter()
+                .map(|id| {
+                    id.as_u64()
+                        .and_then(|id| u32::try_from(id).ok())
+                        .map(ResidentId)
+                })
+                .collect()
+        });
+    team.ok_or_else(|| invalid("`team` is not a list of identifiers"))
+}
+
+fn risk_to_json(risk: Option<Risk>) -> Value {
+    let Some(risk) = risk else {
+        return Value::Null;
+    };
+    let factors: Vec<Value> = risk
+        .factors
+        .iter()
+        .map(|factor| {
+            json!({
+                "reason": factor.reason.name(),
+                "resident": factor.resident.map(|id| id.0),
+                "value": factor.value,
+                "needed": factor.needed,
+            })
+        })
+        .collect();
+    json!({"level": risk.level.name(), "factors": factors})
 }

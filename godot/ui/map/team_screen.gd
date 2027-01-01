@@ -1,7 +1,8 @@
 class_name TeamScreen
 extends ListScreen
 ## The team of a quest (docs/ROADMAP.md T4.16): who leaves (`departure_check`), with how many
-## medkits, then `start_quest`. A refusal keeps the screen open.
+## medkits, then `start_quest`. A refusal keeps the screen open. A risky team is warned about
+## (`quest_risk`), and confirmed when the risk is high.
 
 var quest_id: String = ""
 
@@ -11,6 +12,7 @@ var _size: int = 1
 var _summary: Label = ItemFormat.text_label("", UiStyle.MUTED)
 var _count: Label = ItemFormat.text_label("")
 var _medkits: CareStepper = CareStepper.new()
+var _risk: Label = ItemFormat.text_label("")
 var _go: Button = UiStyle.button("ui.quest.start", UiStyle.PRIMARY)
 
 
@@ -24,6 +26,8 @@ func _init() -> void:
 	_go.pressed.connect(submit)
 	row.add_child(_go)
 	_top.add_child(row)
+	_top.add_child(_risk)
+	_medkits.changed.connect(func(_value: int) -> void: _show_risk())
 
 
 ## Opens the choice for quest `id` in `screens`.
@@ -80,8 +84,21 @@ func medkits() -> CareStepper:
 	return _medkits
 
 
-## Sends the team, then shows the quest.
+## Sends the team, then shows the quest; a high risk is confirmed first.
 func submit() -> void:
+	var risk: Variant = _ask_risk()
+	if RiskFormat.is_high(risk):
+		RiskFormat.confirm(_screens, RiskFormat.warning(_game, risk, true), _send)
+	else:
+		_send()
+
+
+## Text of the warning shown, `""` when there is none (for the tests).
+func risk_text() -> String:
+	return _risk.text if _risk.visible else ""
+
+
+func _send() -> void:
 	var sent: bool = _game.send_command(
 		{"type": "start_quest", "quest": quest_id, "team": _team, "medkits": _medkits.value}
 	)
@@ -89,11 +106,21 @@ func submit() -> void:
 		_close()
 
 
+func _ask_risk() -> Variant:
+	var args: Dictionary = {"quest": quest_id, "team": _team, "medkits": _medkits.value}
+	return _game.ask("quest_risk", args)
+
+
+func _show_risk() -> void:
+	RiskFormat.show_in(_game, _risk, _ask_risk(), true)
+
+
 func _refresh() -> void:
 	_count.text = tr("ui.quest.team") % [_team.size(), _size]
 	_go.disabled = _team.is_empty()
 	if _ids.is_empty():
 		_count.text = tr("ui.explore.nobody")
+	_show_risk()
 	_list.show_cards(_ids, func(id: int) -> String: return str(_team.find(id)), _card)
 
 

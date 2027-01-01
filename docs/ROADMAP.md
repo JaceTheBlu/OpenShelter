@@ -840,7 +840,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.30 | Panneau du salon de coiffure : ce que fait la salle, prix d'un changement, résidents concernés ; test | R.29 | done |
 | R.31 | Carte des quêtes : badge « Semaine » sans chevauchement avec les lieux et les noms ; test | R.30 | done |
 | R.32 | Très grands textes : revue de chaque écran à cartes ou listes (fr et en), textes coupés, chevauchements et boutons de moins de 48 px corrigés | R.31 | done |
-| R.33 | Avertir avant une expédition ou une quête risquée : requête du core, seuils dans les données du pack, confirmation quand le risque est élevé | R.32 | todo |
+| R.33 | Avertir avant une expédition ou une quête risquée : requête du core, seuils dans les données du pack, confirmation quand le risque est élevé | R.32 | done |
 
 ---
 

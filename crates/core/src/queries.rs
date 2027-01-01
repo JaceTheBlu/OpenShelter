@@ -18,6 +18,7 @@ mod family;
 mod notifications;
 mod outside;
 mod quests;
+mod risk;
 
 pub use display::{
     AptitudeFit, AssignmentOption, BuildOptions, CollectPreview, CycleStatus, SwapPreview,
@@ -40,6 +41,7 @@ pub use quests::{
     CriticalWindow, accelerator_cost, available_quests, critical_window, is_quest_available,
     quest_record, quest_slots,
 };
+pub use risk::{Risk, RiskFactor, RiskLevel, RiskReason, expedition_risk, quest_risk};
 
 /// Cost of the next room of type `def` (GAME_RULES § 1.4):
 /// `build_cost_base + build_cost_step × modules of this type already built`.

@@ -177,6 +177,35 @@ pub struct OutsideRulesDef {
     pub loot_fortune_weight: u32,
 }
 
+/// `rules.risk` (§ 11.13): the thresholds of the warning before a departure.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RiskRulesDef {
+    /// Level an explorer needs; a quest states its own.
+    pub min_level: u32,
+    /// Share of the maximum health a resident needs.
+    pub min_health: Bp,
+    /// Medkits an explorer needs.
+    pub min_medkits: u32,
+    /// Anti-rad an explorer needs.
+    pub min_antirads: u32,
+    /// Medkits a quest team needs.
+    pub quest_min_medkits: u32,
+    /// Score of a member below the level needed.
+    pub low_level_weight: u32,
+    /// Score of a member below the health needed.
+    pub low_health_weight: u32,
+    /// Score of too few medkits.
+    pub few_medkits_weight: u32,
+    /// Score of too few anti-rad.
+    pub few_antirads_weight: u32,
+    /// Score of a member without weapon.
+    pub unarmed_weight: u32,
+    /// Score of a team smaller than the quest allows.
+    pub short_team_weight: u32,
+    /// Score from which the risk is high.
+    pub high_score: u32,
+}
+
 /// `rules.quests` (§ 11.7 and § 11.8).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QuestRulesDef {

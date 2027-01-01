@@ -41,7 +41,8 @@ pub use quests::{
     RawQuests, RawRequires, RawRewards,
 };
 pub use rules::{
-    RawFamily, RawHealing, RawInfestation, RawProgression, RawRecruitmentRules, RawRevive, RawRules,
+    RawFamily, RawHealing, RawInfestation, RawProgression, RawRecruitmentRules, RawRevive, RawRisk,
+    RawRiskWeights, RawRules,
 };
 
 /// A decimal number kept as its JSON text (`0.15`), never read through a float.

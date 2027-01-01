@@ -23,7 +23,7 @@ mod life;
 mod outside;
 
 /// Names of the queries, in the order of docs/ARCHITECTURE.md § 6.
-pub const QUERY_NAMES: [&str; 56] = [
+pub const QUERY_NAMES: [&str; 58] = [
     "build_cost",
     "is_room_unlocked",
     "elevator_cost",
@@ -72,6 +72,8 @@ pub const QUERY_NAMES: [&str; 56] = [
     "accelerator_cost",
     "departure_check",
     "recall_duration",
+    "expedition_risk",
+    "quest_risk",
     "objectives",
     "objective_reroll_delay",
     "achievements",
@@ -146,6 +148,7 @@ pub fn run(
 }
 
 /// The queries that need a running game.
+#[expect(clippy::too_many_lines, reason = "one arm per query")]
 fn game_query(
     name: &str,
     args: &Map<String, Value>,
@@ -243,7 +246,9 @@ fn game_query(
         }
         "available_quests" | "is_quest_available" | "quest_slots" | "quest_record"
         | "expedition_journal" | "critical_window" | "accelerator_cost" | "departure_check"
-        | "recall_duration" => outside::run(name, args, registry, state),
+        | "recall_duration" | "expedition_risk" | "quest_risk" => {
+            outside::run(name, args, registry, state)
+        }
         "objectives"
         | "objective_reroll_delay"
         | "achievements"
@@ -859,6 +864,8 @@ mod tests {
                 | "expedition_journal"
                 | "departure_check"
                 | "recall_duration" => json!({"resident": 3}),
+                "expedition_risk" => json!({"resident": 3, "medkits": 0, "antirads": 0}),
+                "quest_risk" => json!({"quest": "test:first", "team": [3], "medkits": 0}),
                 "cycle_preview" | "aptitude_fit" | "swap_preview" => {
                     json!({"room": 9, "resident": 3})
                 }

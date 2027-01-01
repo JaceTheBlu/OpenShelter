@@ -899,6 +899,21 @@ Quêtes :
 | `base:rail_yard` | Les wagons oubliés | gare | 3 | bureau 2, population 30 | 2 maraudeurs ; 3 rampeurs ; 1 rôdeur ; 2 maraudeurs | 1 200 piles, 300 XP, plan `carbine` | non |
 | `base:dam_gates` | Les vannes du barrage | barrage | 3 | bureau 3, population 40, `sealed_depot`, `rail_yard` | 2 rôdeurs ; 3 maraudeurs ; dialogue (vigueur 10 : dégâts 10 sinon) ; 2 rôdeurs ; 1 chef de bande + 2 maraudeurs | 3 000 piles, 800 XP, plan `storm_lance`, 3 accélérateurs | non |
 
+### 11.13 Avertissement avant un départ (R.33)
+
+`rules.risk` donne les seuils d'un avertissement affiché avant une expédition ou une quête. Il n'interdit rien et ne change rien à la simulation.
+
+| Raison | Expédition | Quête |
+|---|---|---|
+| `low_level` | niveau sous `min_level` | niveau sous le niveau conseillé de la quête |
+| `low_health` | santé sous la part `min_health` du maximum | idem |
+| `few_medkits` | moins de `min_medkits` trousses emportées | moins de `quest_min_medkits` pour l'équipe |
+| `few_antirads` | moins de `min_antirads` anti-rad | sans objet |
+| `unarmed` | pas d'arme équipée (si le pack a des objets) | idem |
+| `short_team` | sans objet | moins de membres que `team_size` |
+
+Chaque raison présente compte une fois son poids (`weights`), quel que soit le nombre de membres concernés ; un poids nul la retire. Aucune raison : départ sûr. Score au moins égal à `high_score` : risque élevé, que l'interface fait confirmer. Sinon : simple avertissement. Sans règles de soins, les trousses et anti-rad ne comptent pas.
+
 ## 12. Phase 5 — Compléments — SPÉCIFIÉ
 
 Animaux, robots de service, caisses, objectifs et succès, mode Survie, visiteur rare, améliorations de la porte, saisons, notifications. **Rien ne s'achète** : tout ce qui se gagne ici vient du jeu (objectifs, quêtes, butin, saisons, visiteur). Règles communes : § 9.0. Format : `docs/DATA_FORMAT.md` § 15.

@@ -23,7 +23,15 @@ func _send(id: int) -> void:
 	var dialog: SendDialog = SendDialog.new()
 	dialog.show_for(_main, _main.screens(), id)
 	dialog.submit()
+	_confirm_risk()
 	_main._process(0.0)
+
+
+## A new explorer without care runs a high risk, which the player confirms.
+func _confirm_risk() -> void:
+	var confirm: ConfirmDialog = _main.screens().top() as ConfirmDialog
+	assert_not_null(confirm)
+	confirm.press_confirm()
 
 
 func _screen() -> ExplorersScreen:
@@ -44,6 +52,7 @@ func test_the_dialog_carries_what_is_chosen_within_the_stock() -> void:
 	medkits.step(-99)
 	assert_eq(medkits.value, 0)
 	dialog.submit()
+	_confirm_risk()
 	_main._process(0.0)
 	assert_null(_main.screens().find(SendDialog))
 	var expeditions: Array = _main.store.expeditions.keys()

@@ -904,6 +904,22 @@ Autres contraintes : salle `max_count` ≥ 1 ; `return_ratio`, `auto_heal_thresh
 
 `rules.outside` est obligatoire si `exploration.json` ou une quête existe ; `rules.quests` si une quête existe ; `crit_min_multiplier ≤ crit_max_multiplier` ; `crit_perfect_seconds ≤ crit_cycle_seconds / 2`.
 
+`rules.risk` (facultatif, R.33) donne les seuils de l'avertissement avant un départ (`GAME_RULES.md` § 11.13) :
+
+```json
+"risk": {
+  "min_level": 10,
+  "min_health": 0.8,
+  "min_medkits": 10,
+  "min_antirads": 5,
+  "quest_min_medkits": 3,
+  "weights": { "low_level": 2, "low_health": 2, "few_medkits": 2, "few_antirads": 1, "unarmed": 1, "short_team": 2 },
+  "high_score": 4
+}
+```
+
+Tous les champs sont obligatoires ; `min_health` est une fraction de 1, `high_score` vaut au moins 1.
+
 ### 14.7 Pack `base`
 
 `files` : `enemies`, `loot_tables`, `exploration`, `journal`, `locations`, `quests` ; 7 ennemis, 7 tables, 5 événements, 5 lieux, 6 quêtes, le bureau, la ressource `accelerator`, objets de `rules` (`GAME_RULES.md` § 11.12) ; textes `fr` et `en` (au moins 3 variantes originales par genre de journal et par événement) ; placeholders `assets/enemies/`, `assets/map/`.

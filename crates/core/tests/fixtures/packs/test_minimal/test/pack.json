@@ -130,6 +130,22 @@
       "journal_max_entries": 100,
       "loot_fortune_weight": 3
     },
+    "risk": {
+      "min_level": 10,
+      "min_health": 0.8,
+      "min_medkits": 10,
+      "min_antirads": 5,
+      "quest_min_medkits": 3,
+      "weights": {
+        "low_level": 2,
+        "low_health": 2,
+        "few_medkits": 2,
+        "few_antirads": 1,
+        "unarmed": 1,
+        "short_team": 2
+      },
+      "high_score": 4
+    },
     "quests": {
       "room_walk_seconds": 15,
       "dialogue_timeout_seconds": 30,
