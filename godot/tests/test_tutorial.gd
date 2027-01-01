@@ -130,6 +130,9 @@ func _room(def: String) -> int:
 
 
 func _forget_files() -> void:
-	for path: String in [SAVE_PATH, OPTIONS_PATH]:
+	var paths: Array[String] = [OPTIONS_PATH]
+	for suffix: String in ["", ".tmp", ".bak", ".corrupt"]:
+		paths.append(SAVE_PATH + suffix)
+	for path: String in paths:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
