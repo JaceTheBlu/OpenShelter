@@ -8,7 +8,8 @@ use crate::ids::ContentId;
 use crate::units::Milli;
 
 /// One result of a draw of a loot table.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
 pub enum Loot {
     /// A quantity of a resource.
     Resource {
@@ -18,9 +19,33 @@ pub enum Loot {
         amount: Milli,
     },
     /// One item of a type.
-    Item(ContentId),
+    Item {
+        /// Item type.
+        item: ContentId,
+    },
     /// The plan of a recipe.
-    Plan(ContentId),
+    Plan {
+        /// Recipe.
+        recipe: ContentId,
+    },
+    /// A new resident (§ 12.3).
+    Resident {
+        /// Rarity.
+        rarity: ContentId,
+    },
+    /// A service robot.
+    Robot {
+        /// Robot type.
+        robot: ContentId,
+    },
+    /// Crates.
+    Crate {
+        /// Crate type.
+        #[serde(rename = "crate")]
+        supply: ContentId,
+        /// How many.
+        count: u32,
+    },
 }
 
 /// Everything found and not yet in the shelter.
@@ -33,6 +58,15 @@ pub struct LootBag {
     pub(crate) items: Vec<ContentId>,
     /// Recipes whose plan was found, in the order found.
     pub(crate) plans: Vec<ContentId>,
+    /// Rarities of the new residents found, in the order found.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) residents: Vec<ContentId>,
+    /// Robot types found, in the order found.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) robots: Vec<ContentId>,
+    /// Crates found: type to number.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) crates: BTreeMap<ContentId, u32>,
 }
 
 impl LootBag {
@@ -40,8 +74,14 @@ impl LootBag {
     pub(crate) fn add(&mut self, loot: Loot) {
         match loot {
             Loot::Resource { resource, amount } => self.add_resource(resource, amount),
-            Loot::Item(item) => self.items.push(item),
-            Loot::Plan(recipe) => self.plans.push(recipe),
+            Loot::Item { item } => self.items.push(item),
+            Loot::Plan { recipe } => self.plans.push(recipe),
+            Loot::Resident { rarity } => self.residents.push(rarity),
+            Loot::Robot { robot } => self.robots.push(robot),
+            Loot::Crate { supply, count } => {
+                let held = self.crates.entry(supply).or_insert(0);
+                *held = held.saturating_add(count);
+            }
         }
     }
 
@@ -73,6 +113,11 @@ impl LootBag {
     /// True if nothing is carried.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.resources.is_empty() && self.items.is_empty() && self.plans.is_empty()
+        self.resources.is_empty()
+            && self.items.is_empty()
+            && self.plans.is_empty()
+            && self.residents.is_empty()
+            && self.robots.is_empty()
+            && self.crates.is_empty()
     }
 }

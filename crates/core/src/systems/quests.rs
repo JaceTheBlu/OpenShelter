@@ -11,13 +11,14 @@ use crate::data::defs::PetBonus;
 use crate::data::defs::{CheckDef, DialogueDef, EnemyCount, QuestDef, QuestEffect, QuestRulesDef};
 use crate::events::SimEvent;
 use crate::ids::{ContentId, ResidentId, TeamId};
+use crate::model::CrateSource;
 use crate::model::{
     Away, Expedition, ExpeditionPhase, FallenPlace, Foe, ItemSource, Journal, LootBag, QuestCombat,
     QuestOutcome, QuestPhase, QuestRecord,
 };
 use crate::state::GameState;
-use crate::systems::pets;
 use crate::systems::{TickContext, loot, progression, quest_combat};
+use crate::systems::{crates, pets};
 use crate::units::{Bp, Milli, Ms};
 
 /// Chance of a check when the aptitude equals the difficulty.
@@ -463,6 +464,7 @@ fn arrive(ctx: &mut TickContext<'_>, id: TeamId, quest: &QuestDef, outcome: Ques
             resources: rewards.resources.clone(),
             items: rewards.items.clone(),
             plans: rewards.plans.clone(),
+            ..LootBag::default()
         };
         for &member in &members {
             let events = &mut *ctx.events;
@@ -475,6 +477,17 @@ fn arrive(ctx: &mut TickContext<'_>, id: TeamId, quest: &QuestDef, outcome: Ques
                 bag.add(found);
             }
             deliver(ctx, &bag, ItemSource::Quest);
+        }
+        for (supply, &count) in &rewards.crates {
+            let events = &mut *ctx.events;
+            crates::receive(
+                ctx.state,
+                registry,
+                events,
+                supply,
+                count,
+                CrateSource::Quest,
+            );
         }
     }
     deliver(ctx, &team.loot, ItemSource::Loot);

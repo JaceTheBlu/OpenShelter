@@ -1098,6 +1098,18 @@ pub enum CommandError {
         /// The robot.
         robot: crate::ids::RobotId,
     },
+    /// No loaded pack defines this crate type (GAME_RULES § 12.3).
+    #[error("unknown crate `{supply}`")]
+    UnknownCrate {
+        /// Crate type.
+        supply: crate::ids::ContentId,
+    },
+    /// The shelter has no crate of this type.
+    #[error("no crate `{supply}`")]
+    NoCrate {
+        /// Crate type.
+        supply: crate::ids::ContentId,
+    },
     /// Only a broken robot is repaired.
     #[error("robot {robot:?} is not broken")]
     NotBroken {
@@ -1139,6 +1151,8 @@ impl CommandError {
             Self::RobotBroken { .. } => "robot_broken",
             Self::RobotAway { .. } => "robot_away",
             Self::FloorTaken { .. } => "floor_taken",
+            Self::UnknownCrate { .. } => "unknown_crate",
+            Self::NoCrate { .. } => "no_crate",
             Self::NotBroken { .. } => "not_broken",
             Self::ResidentIsChild { .. } => "resident_is_child",
             Self::ResidentPregnant { .. } => "resident_pregnant",

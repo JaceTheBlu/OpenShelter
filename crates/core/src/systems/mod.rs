@@ -20,6 +20,7 @@ mod consumption;
 pub(crate) mod crafting;
 #[cfg(test)]
 mod crafting_tests;
+pub(crate) mod crates;
 #[cfg(test)]
 mod equipment_tests;
 pub(crate) mod exploration;

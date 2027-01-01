@@ -5,6 +5,7 @@
 //! the values of its definition.
 
 mod craft;
+mod crates;
 mod elevator;
 mod expedition;
 mod fallen;
@@ -22,6 +23,7 @@ mod room;
 mod stat;
 
 pub use craft::Craft;
+pub use crates::CrateSource;
 pub use elevator::Elevator;
 pub use expedition::{Away, Expedition, ExpeditionPhase};
 pub use fallen::{Fallen, FallenPlace};

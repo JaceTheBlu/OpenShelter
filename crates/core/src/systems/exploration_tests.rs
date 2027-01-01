@@ -434,7 +434,9 @@ fn an_explorer_comes_home_with_its_loot_and_care() {
     expedition.loot.add_resource(id("test:cells"), units(40));
     // The inventory holds 4: the fifth item becomes scrap.
     for _ in 0..5 {
-        expedition.loot.add(Loot::Item(id("test:wire")));
+        expedition.loot.add(Loot::Item {
+            item: id("test:wire"),
+        });
     }
     sim.advance(Ms::from_seconds(20));
     recall(&mut sim).unwrap();

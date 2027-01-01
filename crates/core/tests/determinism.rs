@@ -479,3 +479,22 @@ fn pets_are_deterministic() {
     assert_eq!(a.state(), b.state());
     assert_eq!(a.rng(), b.rng());
 }
+
+/// Crates (phase 5) received and opened, kennels included.
+#[test]
+fn crates_are_deterministic() {
+    let supply = || id("test:box");
+    let commands: Vec<TimedCommand> = (1..8)
+        .flat_map(|second| {
+            let at = Ms::from_seconds(second);
+            let give = Command::TestGiveCrate { supply: supply() };
+            [(at, give), (at, Command::OpenCrate { supply: supply() })]
+        })
+        .collect();
+    let a = run_on("test_minimal", 42, &commands, Ms::from_millis(16));
+    let b = run_on("test_minimal", 42, &commands, Ms::from_millis(100));
+    assert_eq!(a.state().crate_count(&supply()), 0);
+    assert_eq!(a.state().hash(), b.state().hash());
+    assert_eq!(a.state(), b.state());
+    assert_eq!(a.rng(), b.rng());
+}

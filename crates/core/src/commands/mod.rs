@@ -25,6 +25,7 @@ mod dismiss_fallen;
 mod equip_item;
 mod evict_resident;
 mod merge;
+mod open_crate;
 mod place_robot;
 mod quest_choose;
 pub(crate) mod quest_critical;
@@ -45,6 +46,8 @@ mod start_quest;
 pub(crate) mod swap_resident;
 #[cfg(any(test, feature = "test-support"))]
 mod test_adjust_stock;
+#[cfg(any(test, feature = "test-support"))]
+mod test_give_crate;
 #[cfg(any(test, feature = "test-support"))]
 mod test_give_item;
 #[cfg(any(test, feature = "test-support"))]
@@ -289,6 +292,19 @@ pub enum Command {
         /// The robot.
         robot: RobotId,
     },
+    /// One crate of a type is opened (§ 12.3).
+    OpenCrate {
+        /// Crate type.
+        #[serde(rename = "crate")]
+        supply: ContentId,
+    },
+    /// Test only: the shelter receives a crate (§ 12.3).
+    #[cfg(any(test, feature = "test-support"))]
+    TestGiveCrate {
+        /// Crate type.
+        #[serde(rename = "crate")]
+        supply: ContentId,
+    },
     /// Test only: the shelter receives a robot of type `def` (§ 12.2).
     #[cfg(any(test, feature = "test-support"))]
     TestGiveRobot {
@@ -379,6 +395,9 @@ pub(crate) fn validate(
         Command::PlaceRobot { robot, floor } => place_robot::validate(state, robot, floor),
         Command::RepairRobot { robot } => repair_robot::validate(state, registry, robot),
         Command::SendRobot { robot } => send_robot::validate(state, registry, robot),
+        Command::OpenCrate { ref supply } => open_crate::validate(state, registry, supply),
+        #[cfg(any(test, feature = "test-support"))]
+        Command::TestGiveCrate { ref supply } => test_give_crate::validate(registry, supply),
         Command::RecallRobot { robot } => recall_robot::validate(state, robot),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGiveRobot { ref def } => test_give_robot::validate(registry, def),
@@ -457,6 +476,9 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::PlaceRobot { robot, floor } => place_robot::execute(ctx, robot, floor),
         Command::RepairRobot { robot } => repair_robot::execute(ctx, robot),
         Command::SendRobot { robot } => send_robot::execute(ctx, robot),
+        Command::OpenCrate { supply } => open_crate::execute(ctx, &supply),
+        #[cfg(any(test, feature = "test-support"))]
+        Command::TestGiveCrate { supply } => test_give_crate::execute(ctx, &supply),
         Command::RecallRobot { robot } => recall_robot::execute(ctx, robot),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGiveRobot { def } => test_give_robot::execute(ctx, &def),

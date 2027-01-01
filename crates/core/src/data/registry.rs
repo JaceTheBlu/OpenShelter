@@ -350,6 +350,16 @@ impl Registry {
         self.seasons.values()
     }
 
+    #[cfg(test)]
+    pub(crate) fn loot_table_mut(&mut self, id: &ContentId) -> Option<&mut LootTableDef> {
+        self.loot_tables.get_mut(id)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn crate_mut(&mut self, id: &ContentId) -> Option<&mut CrateDef> {
+        self.crates.get_mut(id)
+    }
+
     /// Loaded packs, in load order (dependencies first).
     #[must_use]
     pub fn packs(&self) -> &[PackDef] {

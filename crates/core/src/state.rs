@@ -78,6 +78,9 @@ pub struct GameState {
     /// Service robots (§ 12.2).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) robots: BTreeMap<RobotId, Robot>,
+    /// Crates held, by type (§ 12.3).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) crates: BTreeMap<ContentId, u32>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
@@ -121,6 +124,7 @@ impl GameState {
             quests_done: BTreeMap::new(),
             quest_teams: BTreeMap::new(),
             robots: BTreeMap::new(),
+            crates: BTreeMap::new(),
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());
@@ -377,6 +381,18 @@ impl GameState {
     #[must_use]
     pub fn robot(&self, id: RobotId) -> Option<&Robot> {
         self.robots.get(&id)
+    }
+
+    /// Crates of type `supply` held.
+    #[must_use]
+    pub fn crate_count(&self, supply: &ContentId) -> u32 {
+        self.crates.get(supply).copied().unwrap_or(0)
+    }
+
+    /// Crates held, by type.
+    #[must_use]
+    pub const fn crates(&self) -> &BTreeMap<ContentId, u32> {
+        &self.crates
     }
 
     /// Every team on a quest, by identifier.

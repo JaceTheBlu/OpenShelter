@@ -91,6 +91,15 @@ fn robot_command() -> impl Strategy<Value = Command> {
     ]
 }
 
+/// Commands of the crates (phase 5).
+fn crate_command() -> impl Strategy<Value = Command> {
+    let supply = || prop_oneof![Just(id("test:box")), Just(id("test:kennel"))];
+    prop_oneof![
+        supply().prop_map(|supply| Command::TestGiveCrate { supply }),
+        supply().prop_map(|supply| Command::OpenCrate { supply }),
+    ]
+}
+
 /// Commands of the equipment (phase 3).
 fn equipment_command() -> impl Strategy<Value = Command> {
     let room = 1..40_u32;
@@ -112,6 +121,7 @@ fn equipment_command() -> impl Strategy<Value = Command> {
         }),
         (1..60_u32).prop_map(|item| Command::ScrapItem { item: ItemId(item) }),
         robot_command(),
+        crate_command(),
         (room.clone(), 0..RECIPES.len()).prop_map(|(room, recipe)| Command::StartCraft {
             room: RoomId(room),
             recipe: id(RECIPES[recipe]),

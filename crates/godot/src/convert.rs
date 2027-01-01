@@ -186,6 +186,7 @@ mod tests {
         ContentId, ElevatorId, ItemId, ResidentId, RobotId, RoomId, TeamId,
     };
     use openshelter_core::model::{ArrivalSource, EquipSlot, ItemSource, ScrapReason};
+    use openshelter_core::model::{CrateSource, Loot};
     use openshelter_core::units::Bp;
     use serde_json::json;
 
@@ -216,6 +217,8 @@ mod tests {
             Command::TestGiveItem { .. } => "test_give_item",
             Command::PlaceRobot { .. } => "place_robot",
             Command::RepairRobot { .. } => "repair_robot",
+            Command::OpenCrate { .. } => "open_crate",
+            Command::TestGiveCrate { .. } => "test_give_crate",
             Command::SendRobot { .. } => "send_robot",
             Command::RecallRobot { .. } => "recall_robot",
             Command::TestGiveRobot { .. } => "test_give_robot",
@@ -368,6 +371,18 @@ mod tests {
                 Command::PlaceRobot {
                     robot: RobotId(7),
                     floor: Some(2),
+                },
+            ),
+            (
+                json!({"type": "open_crate", "crate": "test:box"}),
+                Command::OpenCrate {
+                    supply: id("test:box"),
+                },
+            ),
+            (
+                json!({"type": "test_give_crate", "crate": "test:box"}),
+                Command::TestGiveCrate {
+                    supply: id("test:box"),
                 },
             ),
             (
@@ -916,6 +931,25 @@ mod tests {
                 json!({"type": "robot_repaired", "robot": 7}),
             ),
             (
+                SimEvent::CrateReceived {
+                    supply: id("test:box"),
+                    count: 2,
+                    source: CrateSource::Quest,
+                },
+                json!({"type": "crate_received", "crate": "test:box", "count": 2,
+                    "source": "quest"}),
+            ),
+            (
+                SimEvent::CrateOpened {
+                    supply: id("test:box"),
+                    cards: vec![vec![Loot::Item {
+                        item: id("test:wire"),
+                    }]],
+                },
+                json!({"type": "crate_opened", "crate": "test:box",
+                    "cards": [[{"type": "item", "item": "test:wire"}]]}),
+            ),
+            (
                 SimEvent::RobotSent { robot: RobotId(7) },
                 json!({"type": "robot_sent", "robot": 7}),
             ),
@@ -1063,7 +1097,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 66;
+    const EVENT_TYPES: usize = 68;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -1098,6 +1132,8 @@ mod tests {
             SimEvent::RobotPlaced { .. } => "robot_placed",
             SimEvent::RobotRepaired { .. } => "robot_repaired",
             SimEvent::RobotBroken { .. } => "robot_broken",
+            SimEvent::CrateReceived { .. } => "crate_received",
+            SimEvent::CrateOpened { .. } => "crate_opened",
             SimEvent::RobotSent { .. } => "robot_sent",
             SimEvent::RobotRecalled { .. } => "robot_recalled",
             SimEvent::RobotReturned { .. } => "robot_returned",
@@ -1198,6 +1234,8 @@ mod tests {
             CommandError::RobotBroken { .. } => "robot_broken",
             CommandError::RobotAway { .. } => "robot_away",
             CommandError::FloorTaken { .. } => "floor_taken",
+            CommandError::UnknownCrate { .. } => "unknown_crate",
+            CommandError::NoCrate { .. } => "no_crate",
             CommandError::NotBroken { .. } => "not_broken",
             CommandError::UnknownIncident { .. } => "unknown_incident",
             CommandError::UnknownLootTable { .. } => "unknown_loot_table",
@@ -1381,6 +1419,12 @@ mod tests {
             CommandError::RobotAway { robot: RobotId(7) },
             CommandError::FloorTaken { floor: 2 },
             CommandError::NotBroken { robot: RobotId(7) },
+            CommandError::UnknownCrate {
+                supply: id("test:box"),
+            },
+            CommandError::NoCrate {
+                supply: id("test:box"),
+            },
             CommandError::RobotNotExploring { robot: RobotId(7) },
             CommandError::RobotAlreadyReturning { robot: RobotId(7) },
             CommandError::UnknownRobotType {

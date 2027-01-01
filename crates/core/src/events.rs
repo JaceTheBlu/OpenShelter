@@ -320,6 +320,24 @@ pub enum SimEvent {
         /// Its floor; `None`: stored.
         floor: Option<u8>,
     },
+    /// The shelter received crates (GAME_RULES § 12.3).
+    CrateReceived {
+        /// Crate type.
+        #[serde(rename = "crate")]
+        supply: crate::ids::ContentId,
+        /// How many.
+        count: u32,
+        /// Where they come from.
+        source: crate::model::CrateSource,
+    },
+    /// A crate was opened; its results are given in the order of its cards (§ 12.3).
+    CrateOpened {
+        /// Crate type.
+        #[serde(rename = "crate")]
+        supply: crate::ids::ContentId,
+        /// The results of each card.
+        cards: Vec<Vec<crate::model::Loot>>,
+    },
     /// A robot left to explore (§ 12.2).
     RobotSent {
         /// The robot.

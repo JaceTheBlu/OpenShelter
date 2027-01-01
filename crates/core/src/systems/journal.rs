@@ -91,17 +91,19 @@ pub(crate) fn found(ctx: &mut TickContext<'_>, resident: ResidentId, loot: &Loot
             params.amount = Some(*amount);
             JournalKind::FoundResource
         }
-        Loot::Item(item) => {
+        Loot::Item { item } => {
             params.item = item_name(item);
             JournalKind::FoundItem
         }
-        Loot::Plan(recipe) => {
+        Loot::Plan { recipe } => {
             params.item = registry.recipe(recipe).and_then(|recipe| {
                 let theme = || registry.theme(&recipe.result).map(|t| t.name_key.clone());
                 item_name(&recipe.result).or_else(theme)
             });
             JournalKind::FoundPlan
         }
+        // The journal has no line for the finds of phase 5.
+        Loot::Resident { .. } | Loot::Robot { .. } | Loot::Crate { .. } => return,
     };
     write(ctx, resident, EntryKind::Model(kind), params);
 }
@@ -158,8 +160,12 @@ mod tests {
                 resource: id("test:cells"),
                 amount: units(3),
             },
-            Loot::Item(id("test:wire")),
-            Loot::Plan(id("test:blade")),
+            Loot::Item {
+                item: id("test:wire"),
+            },
+            Loot::Plan {
+                recipe: id("test:blade"),
+            },
         ];
         sim.run_system(|ctx| {
             for kind in JournalKind::ALL {
@@ -170,16 +176,31 @@ mod tests {
         });
         for find in &finds {
             sim.run_system(match find {
+                Loot::Resident { .. } | Loot::Robot { .. } | Loot::Crate { .. } => {
+                    unreachable!()
+                }
                 Loot::Resource { .. } => |ctx: &mut TickContext<'_>| {
                     let resource = id("test:cells");
                     let amount = units(3);
                     found(ctx, EXPLORER, &Loot::Resource { resource, amount });
                 },
-                Loot::Item(_) => |ctx: &mut TickContext<'_>| {
-                    found(ctx, EXPLORER, &Loot::Item(id("test:wire")));
+                Loot::Item { .. } => |ctx: &mut TickContext<'_>| {
+                    found(
+                        ctx,
+                        EXPLORER,
+                        &Loot::Item {
+                            item: id("test:wire"),
+                        },
+                    );
                 },
-                Loot::Plan(_) => |ctx: &mut TickContext<'_>| {
-                    found(ctx, EXPLORER, &Loot::Plan(id("test:blade")));
+                Loot::Plan { .. } => |ctx: &mut TickContext<'_>| {
+                    found(
+                        ctx,
+                        EXPLORER,
+                        &Loot::Plan {
+                            recipe: id("test:blade"),
+                        },
+                    );
                 },
             });
         }

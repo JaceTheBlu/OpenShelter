@@ -8,10 +8,10 @@ use crate::data::Registry;
 use crate::data::defs::{ItemKind, LootKind, LootTableDef};
 use crate::events::SimEvent;
 use crate::ids::ContentId;
-use crate::model::{ItemSource, Loot, LootBag};
+use crate::model::{ArrivalSource, CrateSource, ItemSource, Loot, LootBag};
 use crate::rng::SimRng;
 use crate::state::GameState;
-use crate::systems::{crafting, inventory};
+use crate::systems::{crafting, crates, inventory, resident_factory, robots};
 use crate::units::Milli;
 
 /// Base of the percentages of the weights.
@@ -55,25 +55,41 @@ fn roll_into(
             continue;
         };
         match &entry.result {
-            // The phase 5 results arrive with the crates (T5.06).
-            LootKind::Nothing
-            | LootKind::Resident { .. }
-            | LootKind::Robot { .. }
-            | LootKind::Crate { .. } => {}
+            LootKind::Nothing => {}
+            LootKind::Resident { rarity } => {
+                let rarity = rarity.clone();
+                found.push(Loot::Resident { rarity });
+            }
+            LootKind::Robot { robot } => {
+                let robot = robot.clone();
+                found.push(Loot::Robot { robot });
+            }
+            LootKind::Crate { supply, count } => {
+                let supply = supply.clone();
+                let count = *count;
+                found.push(Loot::Crate { supply, count });
+            }
             LootKind::Resource { resource, min, max } => {
                 let units = rng.range(i64::from(*min), i64::from(*max).saturating_add(1));
                 let resource = resource.clone();
                 let amount = Milli::from_units(units);
                 found.push(Loot::Resource { resource, amount });
             }
-            LootKind::Item { item } => found.push(Loot::Item(item.clone())),
+            LootKind::Item { item } => {
+                let item = item.clone();
+                found.push(Loot::Item { item });
+            }
             LootKind::ItemRarity { kind, rarity } => {
                 let items = items_of(registry, *kind, rarity);
                 if let Some(item) = rng.pick(&items) {
-                    found.push(Loot::Item((*item).clone()));
+                    let item = (*item).clone();
+                    found.push(Loot::Item { item });
                 }
             }
-            LootKind::Plan { recipe } => found.push(Loot::Plan(recipe.clone())),
+            LootKind::Plan { recipe } => {
+                let recipe = recipe.clone();
+                found.push(Loot::Plan { recipe });
+            }
             LootKind::Table { table } => {
                 if let Some(table) = registry.loot_table(table) {
                     roll_into(registry, rng, table, fortune, found);
@@ -130,6 +146,53 @@ pub(crate) fn rank_of(registry: &Registry, result: &LootKind) -> u32 {
         .map_or(0, |rarity| rarity.rank)
 }
 
+/// [`rank_of`] of a result already drawn; a crate and a resource are of rank 0.
+pub(crate) fn rank_of_found(registry: &Registry, found: &Loot) -> u32 {
+    let result = match found {
+        Loot::Resource { .. } | Loot::Crate { .. } => return 0,
+        Loot::Item { item } => LootKind::Item { item: item.clone() },
+        Loot::Plan { recipe } => LootKind::Plan {
+            recipe: recipe.clone(),
+        },
+        Loot::Resident { rarity } => LootKind::Resident {
+            rarity: rarity.clone(),
+        },
+        Loot::Robot { robot } => LootKind::Robot {
+            robot: robot.clone(),
+        },
+    };
+    rank_of(registry, &result)
+}
+
+/// The residents of `bag` arrive, or count for currency without place; then its robots and
+/// its crates. Returns the currency given.
+fn deliver_others(
+    state: &mut GameState,
+    registry: &Registry,
+    rng: &mut SimRng,
+    events: &mut Vec<SimEvent>,
+    bag: &LootBag,
+) -> Milli {
+    let mut fallback = Milli::ZERO;
+    for rarity in &bag.residents {
+        let rarity = Some(rarity.clone());
+        let source = ArrivalSource::Crate;
+        let arrived = resident_factory::arrive(state, registry, rng, events, source, rarity, None);
+        if arrived.is_none() {
+            let cells = registry.rules().crates.map(|rules| rules.resident_fallback);
+            fallback += cells.unwrap_or(Milli::ZERO);
+        }
+    }
+    state.earn(registry, fallback);
+    for robot in &bag.robots {
+        robots::receive(state, registry, robot);
+    }
+    for (supply, &count) in &bag.crates {
+        crates::receive(state, registry, events, supply, count, CrateSource::Loot);
+    }
+    fallback
+}
+
 /// Brings `bag` into the shelter: resources up to the capacity, items (scrap when the
 /// inventory is full), then plans (scrap when already known). Returns the quantity of each
 /// resource stored (the scrap of the items and plans included).
@@ -151,6 +214,11 @@ pub(crate) fn deliver(
     }
     for recipe in &bag.plans {
         crafting::grant_plan(state, registry, events, recipe);
+    }
+    let fallback = deliver_others(state, registry, rng, events, bag);
+    if fallback > Milli::ZERO {
+        let currency = registry.rules().currency.clone();
+        *stored.entry(currency).or_default() += fallback;
     }
     if let Some(rules) = &registry.rules().equipment {
         for event in events.iter().skip(first) {
@@ -232,13 +300,20 @@ mod tests {
         assert_eq!(format!("{:?}", draws("test:late", 30)), FROZEN);
     }
 
-    const FROZEN: &str = "[Item(ContentId(\"test:wire\")), Item(ContentId(\"test:gear\")), Item(ContentId(\"test:wire\")), Item(ContentId(\"test:gear\")), Item(ContentId(\"test:gear\")), Item(ContentId(\"test:wire\")), Item(ContentId(\"test:wire\")), Item(ContentId(\"test:wire\")), Item(ContentId(\"test:blade\")), Item(ContentId(\"test:gear\")), Item(ContentId(\"test:gear\")), Item(ContentId(\"test:wire\")), Item(ContentId(\"test:gear\"))]";
+    const FROZEN: &str = "[Item { item: ContentId(\"test:wire\") }, Item { item: ContentId(\"test:gear\") }, Item { item: ContentId(\"test:wire\") }, Item { item: ContentId(\"test:gear\") }, Item { item: ContentId(\"test:gear\") }, Item { item: ContentId(\"test:wire\") }, Item { item: ContentId(\"test:wire\") }, Item { item: ContentId(\"test:wire\") }, Item { item: ContentId(\"test:blade\") }, Item { item: ContentId(\"test:gear\") }, Item { item: ContentId(\"test:gear\") }, Item { item: ContentId(\"test:wire\") }, Item { item: ContentId(\"test:gear\") }]";
 
     #[test]
     fn the_same_seed_gives_the_same_draws_and_nested_tables_are_followed() {
         assert_eq!(draws("test:early", 50), draws("test:early", 50));
         // 30 of 89 go to the junk table: wires and gears come out of `early`.
-        let junk = [Loot::Item(id("test:wire")), Loot::Item(id("test:gear"))];
+        let junk = [
+            Loot::Item {
+                item: id("test:wire"),
+            },
+            Loot::Item {
+                item: id("test:gear"),
+            },
+        ];
         assert!(draws("test:early", 50).iter().any(|l| junk.contains(l)));
         assert_eq!(draws("test:nothing_here", 3), []);
     }
@@ -264,9 +339,13 @@ mod tests {
         });
         // Four places: the fifth item becomes scrap, already full.
         for _ in 0..5 {
-            bag.add(Loot::Item(id("test:wire")));
+            bag.add(Loot::Item {
+                item: id("test:wire"),
+            });
         }
-        bag.add(Loot::Plan(id("test:blade")));
+        bag.add(Loot::Plan {
+            recipe: id("test:blade"),
+        });
         let mut events = Vec::new();
         let stored = deliver(
             sim.state_mut(),

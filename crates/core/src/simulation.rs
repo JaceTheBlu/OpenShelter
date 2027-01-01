@@ -210,6 +210,11 @@ impl Simulation {
         &self.registry
     }
 
+    #[cfg(test)]
+    pub(crate) fn registry_mut(&mut self) -> &mut Arc<Registry> {
+        &mut self.registry
+    }
+
     /// Random generator, read-only (its position is part of a saved game).
     #[must_use]
     pub const fn rng(&self) -> &SimRng {

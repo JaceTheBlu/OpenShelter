@@ -440,3 +440,5 @@ error.robot_broken,This robot is broken.,Ce robot est cassé.
 error.robot_away,This robot is outside.,Ce robot est dehors.
 error.floor_taken,This floor already has a robot.,Cet étage a déjà un robot.
 error.not_broken,This robot is not broken.,Ce robot n'est pas cassé.
+error.unknown_crate,This crate does not exist.,Cette caisse n'existe pas.
+error.no_crate,The shelter has no such crate.,L'abri n'a pas cette caisse.
