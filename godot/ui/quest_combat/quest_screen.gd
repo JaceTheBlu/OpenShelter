@@ -7,6 +7,7 @@ extends CenterContainer
 const WIDTH: float = 880.0
 const SCREEN_MARGIN: float = 16.0
 const LUNGE_ROOM: int = 10
+const CARD_GAP: int = 12
 
 var team_id: int = -1
 
@@ -18,7 +19,7 @@ var _status: Label = ItemFormat.text_label("")
 var _accelerate: Button = UiStyle.button("", UiStyle.PRIMARY)
 var _outcome: Label = ItemFormat.text_label("", UiStyle.MUTED)
 var _scroll: ScrollContainer = TouchScroll.new()
-var _body: VBoxContainer = VBoxContainer.new()
+var _body: BoxContainer = BoxContainer.new()
 var _margin: MarginContainer = MarginContainer.new()
 var _foes: HFlowContainer = HFlowContainer.new()
 var _dialogue: VBoxContainer = VBoxContainer.new()
@@ -54,11 +55,12 @@ func _init() -> void:
 	column.add_child(line)
 	column.add_child(_outcome)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_body.vertical = true
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 10)
 	for flow: HFlowContainer in [_foes, _members]:
 		flow.alignment = FlowContainer.ALIGNMENT_CENTER
-		flow.add_theme_constant_override("h_separation", 12)
+		flow.add_theme_constant_override("h_separation", CARD_GAP)
 		flow.add_theme_constant_override("v_separation", 8)
 	_dialogue.add_theme_constant_override("separation", 8)
 	_body.add_child(_foes)
@@ -141,6 +143,7 @@ func refresh() -> void:
 	var abandon: Button = _panel.find_child("Abandon", true, false)
 	abandon.visible = team.get("phase") != "returning"
 	_hint.text = "" if fight.is_empty() else tr("ui.quest.hint")
+	_outcome.visible = not _outcome.text.is_empty()
 
 
 ## Aims the team at the enemy `index`.
@@ -309,10 +312,42 @@ func _show_members(team: Dictionary, fight: Dictionary, now: int) -> void:
 func _fit_height() -> void:
 	var chrome: float = _panel.get_combined_minimum_size().y - _scroll.get_combined_minimum_size().y
 	var room: float = get_viewport_rect().size.y - chrome - SCREEN_MARGIN
+	_arrange(room)
 	var needed: float = _margin.get_combined_minimum_size().y
 	var height: float = maxf(minf(needed, room), 0.0)
 	if not is_equal_approx(height, _scroll.custom_minimum_size.y):
 		_scroll.custom_minimum_size.y = height
+
+
+## The enemies above the team; side by side when they are too tall for `room` that way and
+## narrow enough for it, so that the actions of the team stay in view (R.32).
+func _arrange(room: float) -> void:
+	var foes: float = _row_width(_foes)
+	var members: float = _row_width(_members)
+	var tall: float = (
+		_foes.get_combined_minimum_size().y
+		+ _members.get_combined_minimum_size().y
+		+ LUNGE_ROOM * 2
+	)
+	var beside: bool = (
+		_foes.visible
+		and not _dialogue.visible
+		and tall > room
+		and foes + members + LUNGE_ROOM * 3 <= WIDTH
+	)
+	_body.vertical = not beside
+	_body.alignment = BoxContainer.ALIGNMENT_CENTER
+	_foes.custom_minimum_size.x = foes if beside else 0.0
+	_members.custom_minimum_size.x = members if beside else 0.0
+
+
+## Width of the cards of `flow` in one row.
+func _row_width(flow: HFlowContainer) -> float:
+	var width: float = 0.0
+	for child: Node in flow.get_children():
+		var card: Control = child
+		width += card.get_combined_minimum_size().x + CARD_GAP
+	return maxf(width - CARD_GAP, 0.0)
 
 
 func _on_changes_received(_changes: Dictionary) -> void:
@@ -336,6 +371,7 @@ func _on_sim_event(event: Dictionary) -> void:
 			_outcome.text = tr(key) % NumberFormat.decimal(multiplier / 10000.0, 2)
 		"combat_ended":
 			_outcome.text = tr("ui.quest.won" if event.get("victory", false) else "ui.quest.lost")
+	_outcome.visible = not _outcome.text.is_empty()
 
 
 func _close() -> void:

@@ -82,6 +82,7 @@ func update(team: Dictionary, fighter: Dictionary, now: int) -> void:
 		_state.text = tr("ui.quest.down")
 	if fighter.is_empty() or down:
 		_crit.hide()
+		_state.visible = not _state.text.is_empty()
 		show_next_attack(-1, now)
 		return
 	var next: int = fighter.get("next_ms", -1)
@@ -96,6 +97,7 @@ func update(team: Dictionary, fighter: Dictionary, now: int) -> void:
 		if window is Dictionary:
 			_window = window
 	_crit.visible = not _window.is_empty()
+	_state.visible = not _state.text.is_empty()
 	advance(now)
 
 

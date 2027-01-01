@@ -141,6 +141,51 @@ func test_a_room_of_two_resources_shows_its_residents_without_scrolling() -> voi
 		_main.screens().close_top()
 
 
+func test_a_fight_shows_its_actions_and_whole_names_with_very_large_texts() -> void:
+	for language: String in ["fr", "en"]:
+		_start(language)
+		var teams: Array = _main.store.teams.keys()
+		assert_gt(teams.size(), 0)
+		for team: int in teams:
+			QuestScreen.open_for(_main, team)
+			await wait_seconds(Motion.SCREEN * 2.0)
+			var screen: QuestScreen = _main.screens().find(QuestScreen)
+			var scroll: ScrollContainer = (
+				screen.find_children("*", "ScrollContainer", true, false)[0]
+			)
+			var shown: Rect2 = scroll.get_global_rect()
+			for member: int in _main.store.teams[team]["members"]:
+				var button: Button = screen.fighter_card(member).button("medkit")
+				var where: String = "%s, team %d" % [language, team]
+				assert_true(shown.grow(SLACK).encloses(button.get_global_rect()), where)
+			for card: FoeCard in screen.foe_cards():
+				for node: Node in card.find_children("*", "Label", true, false):
+					var label: Label = node
+					var words: int = label.text.split(" ").size()
+					assert_lte(label.get_line_count(), words, "%s: %s" % [language, label.text])
+			_main.screens().close_top()
+			await wait_seconds(Motion.SCREEN * 2.0)
+
+
+func test_the_messages_stay_below_the_bubble_of_the_tutorial() -> void:
+	for language: String in ["fr", "en"]:
+		_start(language)
+		_main.tutorial.start()
+		for index: int in 4:
+			_main.tutorial.skip()
+		assert_eq(_main.tutorial.step(), "arrival")
+		await wait_process_frames(3)
+		for count: int in 3:
+			_main.feed().push(tr("ui.notify.crate_received") % [tr("ui.crates.title"), count])
+		await wait_process_frames(5)
+		var bubble: Rect2 = _main.tutorial.bubble_rect()
+		assert_gt(_main.feed().shown_count(), 0, language)
+		for node: Node in _main.feed().get_children():
+			var message: Control = node
+			assert_false(bubble.intersects(message.get_global_rect()), language)
+		_main.tutorial.stop()
+
+
 ## Builds a hydroponic garden with two residents.
 func _build_garden() -> int:
 	var cells: Dictionary = {"type": "test_adjust_stock", "resource": "base:cells"}

@@ -10,6 +10,7 @@ const PICTURE: Vector2 = Vector2(64, 64)
 const TAP_DISTANCE: float = 16.0
 
 var _pressed_at: Vector2 = Vector2.INF
+var _name: Label
 
 
 ## Builds the card of the enemy type `def` of `game`.
@@ -24,10 +25,20 @@ func setup(game: Main, def: Dictionary) -> void:
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	build(picture, ItemFormat.text_label(game.content.display_name(def)))
+	_name = ItemFormat.text_label(game.content.display_name(def))
+	build(picture, _name)
 	_ignore_mouse(self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	gui_input.connect(_on_gui_input)
+
+
+## The card is as wide as the longest word of the name, which is then never split (R.32).
+func _ready() -> void:
+	var font: Font = _name.get_theme_font("font")
+	var font_size: int = _name.get_theme_font_size("font_size")
+	for word: String in _name.text.split(" "):
+		var size_of: Vector2 = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+		_name.custom_minimum_size.x = maxf(_name.custom_minimum_size.x, ceilf(size_of.x))
 
 
 ## A dead enemy fades and cannot be aimed at.

@@ -8,6 +8,8 @@ extends VBoxContainer
 const DURATION: float = 4.0
 const FADE: float = 0.6
 const MAX_SHOWN: int = 5
+## Room between the bubble of the tutorial and the first message.
+const BUBBLE_GAP: float = 8.0
 ## Events shown, and whether each one is an alert.
 const SHOWN_EVENTS: Dictionary = {
 	"incident_started": true,
@@ -110,9 +112,18 @@ func push(text: String, alert: bool = false) -> void:
 	tween.tween_callback(panel.queue_free)
 
 
-## Removes the oldest messages while all of them are higher than the room of the feed.
+func _process(_delta: float) -> void:
+	if get_child_count() > 1 and _game != null and _game.tutorial.visible:
+		_keep_room()
+
+
+## Removes the oldest messages while all of them are higher than the room of the feed: its own
+## height, or what the bubble of the tutorial leaves below itself (R.32).
 func _keep_room() -> void:
 	var room: float = offset_bottom - offset_top
+	if _game != null and _game.tutorial.visible:
+		var bubble: Rect2 = _game.tutorial.bubble_rect()
+		room = minf(room, get_global_rect().end.y - bubble.end.y - BUBBLE_GAP)
 	while get_child_count() > 1 and get_combined_minimum_size().y > room:
 		var oldest: Node = get_child(0)
 		remove_child(oldest)
