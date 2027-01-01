@@ -7,6 +7,9 @@ extends Node2D
 ## rooms listed in an incremental snapshot are touched. A resident without a room is shown in the
 ## entrance.
 ##
+## A resident who changes room walks there, by the elevators (`Journeys`, R.16); one who arrives
+## comes in by the door of the entrance and one who leaves goes out by it.
+##
 ## While a resident is dragged (T1.30), `card` follows it with its name and, over a room, the
 ## aptitude used by the room and the value of the resident; the room under it is framed with the
 ## same badge.
@@ -17,12 +20,19 @@ const WALL_MARGIN: float = 18.0
 const FLOOR_OFFSET: float = 14.0
 ## Distance of each partner of a courtship from the middle of the room, in pixels.
 const MEETING_GAP: float = 13.0
+## Distance of the door from the left wall of the entrance, in pixels.
+const DOOR_X: float = 8.0
 
 ## Card that follows the dragged resident; `null`: none (set by `Main`).
 var card: DragCard
 
 var _game: Main
 var _shelter: ShelterView
+var _journeys: Journeys
+## Residents walking out of the shelter.
+var _leaving: Dictionary = {}
+## Where the dragged resident was taken.
+var _origin: Vector2
 var _active: Dictionary = {}
 var _pool: Array[ResidentView] = []
 var _created: int = 0
@@ -39,6 +49,8 @@ var _over_surface: bool = false
 func setup(game: Main, shelter: ShelterView) -> void:
 	_game = game
 	_shelter = shelter
+	_journeys = shelter.get_node("Journeys")
+	_journeys.setup(game)
 	shelter.rooms_updated.connect(_on_rooms_updated)
 
 
@@ -52,6 +64,16 @@ func created_count() -> int:
 	return _created
 
 
+## The journeys of the residents on their way.
+func journeys() -> Journeys:
+	return _journeys
+
+
+## Ends every journey at once (for the tests).
+func finish_journeys() -> void:
+	_journeys.finish_all()
+
+
 ## Number of residents shown.
 func shown_count() -> int:
 	return _active.size()
@@ -60,7 +82,7 @@ func shown_count() -> int:
 ## Resident under `point` (local coordinates), or `-1`.
 func resident_at(point: Vector2) -> int:
 	for view: ResidentView in _active.values():
-		if view.is_under(point):
+		if view.is_under(point) and not _leaving.has(view.resident_id):
 			return view.resident_id
 	return -1
 
@@ -73,7 +95,7 @@ func resident_near(point: Vector2, radius: float) -> int:
 		return found
 	for view: ResidentView in _active.values():
 		var distance: float = view.distance_to_body(point)
-		if view.visible and distance <= best:
+		if view.visible and distance <= best and not _leaving.has(view.resident_id):
 			best = distance
 			found = view.resident_id
 	return found
@@ -87,6 +109,8 @@ func begin_drag(point: Vector2, radius: float = 0.0) -> bool:
 		return false
 	_held = id
 	var view: ResidentView = _active[id]
+	_journeys.cancel(id)
+	_origin = view.position
 	view.held = true
 	view.queue_redraw()
 	return true
@@ -128,6 +152,8 @@ func end_drag(point: Vector2) -> void:
 		return
 	view.held = false
 	view.queue_redraw()
+	# It starts its way from where it was taken (R.16).
+	view.position = _origin
 	_set_hover(-1, view)
 	if card != null:
 		card.hide()
@@ -147,11 +173,18 @@ func end_drag(point: Vector2) -> void:
 		SendDialog.open_for(_game, id)
 
 
-## Puts the view of `resident_id` back in its room (after a refused drag, T1.24).
+## Sends the view of `resident_id` back to its room (after a refused drag, T1.24).
 func replace(resident_id: int) -> void:
 	var view: ResidentView = _active.get(resident_id)
-	if view != null:
+	if view == null:
+		return
+	var room: RoomView = _shelter.room_view(view.room_id if view.room_id >= 0 else _entrance_id())
+	if room == null:
+		return
+	if Rect2(room.position, room.size).has_point(view.position):
 		_place(view, view.room_id)
+	else:
+		_place(view, view.room_id, true)
 
 
 ## The dragged resident `view` is over room `room_id` (`-1`: none): frames that room with the
@@ -179,32 +212,84 @@ func _set_hover(room_id: int, view: ResidentView) -> void:
 
 func _on_rooms_updated(changes: Dictionary, full: bool) -> void:
 	if full:
+		_journeys.clear()
 		for id: int in _active.keys():
 			_release(id)
+	var rooms: Array = changes.get("rooms", [])
+	var layout: bool = full or not rooms.is_empty()
+	for key: String in ["removed_rooms", "elevators", "removed_elevators"]:
+		var entries: Array = changes.get(key, [])
+		layout = layout or not entries.is_empty()
+	if layout:
+		_journeys.layout_changed()
 	for id: int in changes.get("removed_residents", []):
 		_release(id)
 	for resident: Dictionary in changes.get("residents", []):
-		var id: int = resident.get("id", 0)
-		# A resident outside is not drawn in the shelter.
-		if resident.get("away") != null:
-			_release(id)
-			continue
-		var room: Variant = resident.get("room")
-		var room_id: int = -1
-		if room != null:
-			room_id = room
-		var view: ResidentView = _take(id)
-		if room_id != view.room_id or not view.visible:
-			view.bind(resident)
-			_place(view, room_id)
-		view.show_state(resident)
-		view.show_pet(PetFormat.sprite_of(_game, resident))
-	var rooms: Array = changes.get("rooms", [])
+		_show_resident(resident, full)
 	if not rooms.is_empty():
 		for view: ResidentView in _active.values():
-			_place(view, view.room_id)
+			if not _leaving.has(view.resident_id):
+				_place(view, view.room_id)
 	_show_work()
 	_show_meetings()
+
+
+func _show_resident(resident: Dictionary, full: bool) -> void:
+	var id: int = resident.get("id", 0)
+	# A resident outside is not drawn in the shelter.
+	if resident.get("away") != null:
+		_leave(id, full)
+		return
+	var room: Variant = resident.get("room")
+	var room_id: int = -1
+	if room != null:
+		room_id = room
+	var back: bool = _leaving.erase(id)
+	var view: ResidentView = _take(id)
+	var new: bool = view.room_id == -2
+	if back or room_id != view.room_id or not view.visible:
+		if new or not view.visible:
+			view.bind(resident)
+		view.show_state(resident)
+		if new and not full and resident.get("stage", "") != "child":
+			_enter(view, room_id)
+		else:
+			_place(view, room_id, not new)
+	view.show_state(resident)
+	view.show_pet(PetFormat.sprite_of(_game, resident))
+
+
+## A resident who arrives, or comes back, walks in by the door.
+func _enter(view: ResidentView, room_id: int) -> void:
+	var door: Variant = _door()
+	if door == null:
+		_place(view, room_id)
+		return
+	view.position = door
+	view.show()
+	_place(view, room_id, true)
+
+
+## A resident sent outside walks to the door and leaves.
+func _leave(id: int, at_once: bool) -> void:
+	var view: ResidentView = _active.get(id)
+	if view == null or _leaving.has(id):
+		return
+	var door: Variant = _door()
+	if at_once or door == null or Motion.reduced or not view.visible:
+		_release(id)
+		return
+	_leaving[id] = true
+	var way_out: Vector2 = door
+	_journeys.travel(view, way_out, _release.bind(id))
+
+
+## Feet position at the door of the entrance, `null` without one.
+func _door() -> Variant:
+	var entrance: RoomView = _shelter.room_view(_entrance_id())
+	if entrance == null:
+		return null
+	return entrance.position + Vector2(DOOR_X, entrance.size.y - FLOOR_OFFSET)
 
 
 ## The two residents of a courtship meet in the middle of their room and face each other (R.14);
@@ -242,14 +327,21 @@ func _show_work() -> void:
 		view.working = room.get("state", "") == "producing" or crafting
 
 
-func _place(view: ResidentView, room_id: int) -> void:
+## Puts `view` in room `room_id`: at once, or on its way there if `walk` and it is shown.
+func _place(view: ResidentView, room_id: int, walk: bool = false) -> void:
 	var room: RoomView = _shelter.room_view(room_id if room_id >= 0 else _entrance_id())
 	if room == null:
+		_journeys.cancel(view.resident_id)
 		view.hide()
 		return
 	var left: float = room.position.x + WALL_MARGIN
 	var right: float = room.position.x + room.size.x - WALL_MARGIN
-	view.place(room_id, left, right, room.position.y + room.size.y - FLOOR_OFFSET)
+	var floor_y: float = room.position.y + room.size.y - FLOOR_OFFSET
+	if walk and view.visible:
+		view.set_home(room_id, left, right)
+		_journeys.travel(view, view.spot(floor_y))
+	else:
+		view.place(room_id, left, right, floor_y)
 
 
 func _entrance_id() -> int:
@@ -281,7 +373,10 @@ func _release(id: int) -> void:
 	var view: ResidentView = _active.get(id)
 	if view == null:
 		return
+	_journeys.cancel(id)
+	_leaving.erase(id)
 	_active.erase(id)
+	view.reset_fade()
 	view.hide()
 	view.held = false
 	view.targeted = false

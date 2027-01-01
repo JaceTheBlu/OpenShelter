@@ -133,6 +133,7 @@ func _assign(resident: int) -> void:
 	}
 	assert_true(_main.send_command(command))
 	_main._process(0.0)
+	_main.residents().finish_journeys()
 
 
 func _open_dormitory() -> RoomPanel:

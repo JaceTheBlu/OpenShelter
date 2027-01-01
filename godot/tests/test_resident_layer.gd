@@ -30,6 +30,7 @@ func test_assigned_resident_moves_to_its_room_and_walks_inside() -> void:
 	_main.send_command({"type": "build_room", "def": "test:generator", "floor": 0, "column": 4})
 	_main.send_command({"type": "assign_resident", "resident": 3, "room": 9})
 	_main._process(0.0)
+	_main.residents().finish_journeys()
 	var view: ResidentView = _main.residents().resident_view(3)
 	var room: RoomView = _main.shelter().room_view(9)
 	assert_eq(view.room_id, 9)

@@ -141,6 +141,7 @@ ui.options.text_large,Large,Grande
 ui.options.text_huge,Very large,Très grande
 ui.options.vibration,Vibrate on touch,Vibrer au toucher
 ui.options.power_saving,"Energy saving (30 frames per second, fewer effects)","Économie d'énergie (30 images/s, moins d'effets)"
+ui.options.reduced_motion,Reduced animations,Animations réduites
 ui.options.fullscreen,Full screen,Plein écran
 error.resident_is_child,A child cannot do this.,Un enfant ne peut pas faire cela.
 error.not_collectable,The radio calls residents by itself: nothing to collect.,La radio appelle des résidents toute seule : rien à collecter.

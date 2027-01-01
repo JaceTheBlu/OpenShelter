@@ -134,6 +134,11 @@ func test_a_resident_outside_leaves_the_shelter_and_keeps_its_sheet() -> void:
 	assert_not_null(layer.resident_view(id))
 	_send(id)
 	await wait_process_frames(1)
+	# It walks to the door first (R.16), and cannot be taken there any more.
+	var way_out: ResidentView = layer.resident_view(id)
+	if way_out != null:
+		assert_ne(layer.resident_at(way_out.position + Vector2(0, -10)), id)
+	layer.finish_journeys()
 	assert_null(layer.resident_view(id))
 	var sheet: ResidentSheet = ResidentSheet.new()
 	sheet.show_for(_main, _main.screens(), id)

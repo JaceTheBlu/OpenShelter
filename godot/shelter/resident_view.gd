@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 class_name ResidentView
 extends Node2D
 ## One resident of the cross-section view, walking from one end of its room to the other.
@@ -7,6 +8,10 @@ extends Node2D
 ## `ResidentLayer` (object pool, docs/PERFORMANCE.md § 6), redraws only when its pose changes and
 ## stops animating off screen.
 
+## On the way to another room (R.16): walking, waiting for a cabin or riding it.
+enum Travel { NONE, WALK, WAIT, RIDE }
+
+const FADE: float = 0.25
 const BODY_SIZE: Vector2 = Vector2(16, 30)
 const HEAD_RADIUS: float = 7.0
 const SKIN: Color = Color(0.93, 0.78, 0.62)
@@ -65,6 +70,8 @@ var held: bool = false
 var targeted: bool = false
 ## The room of the resident is producing: it works between two walks (T1.42).
 var working: bool = false
+## What the resident does on its way (`Journeys` moves it then).
+var travel: Travel = Travel.NONE
 
 var _female: bool = false
 var _pregnant: bool = false
@@ -85,6 +92,7 @@ var _pose: int = -1
 var _facing: float = 1.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _notifier: VisibleOnScreenNotifier2D = VisibleOnScreenNotifier2D.new()
+var _fade: Tween
 
 
 func _init() -> void:
@@ -173,19 +181,64 @@ func shown_pet() -> Texture2D:
 
 
 ## Puts the resident in the walk range `left`…`right` on the floor line `floor_y`; it is placed
-## at a random point of it if it comes from another room.
+## at a random point of it if it comes from another room. A resident on its way only takes the
+## new range.
 func place(new_room: int, left: float, right: float, floor_y: float) -> void:
 	var moved: bool = new_room != room_id or not visible
-	room_id = new_room
-	walk_left = left
-	walk_right = maxf(left, right)
+	set_home(new_room, left, right)
+	if travel != Travel.NONE:
+		return
 	if moved:
-		position = Vector2(_rng.randf_range(walk_left, walk_right), floor_y)
+		position = spot(floor_y)
 		_pause = 0.0
 	else:
 		position = Vector2(clampf(position.x, walk_left, walk_right), floor_y)
 	_target = _rng.randf_range(walk_left, walk_right)
 	show()
+
+
+## Takes room `new_room` and its walk range, without moving.
+func set_home(new_room: int, left: float, right: float) -> void:
+	room_id = new_room
+	walk_left = left
+	walk_right = maxf(left, right)
+
+
+## A random point of the walk range on the floor line `floor_y`.
+func spot(floor_y: float) -> Vector2:
+	return Vector2(_rng.randf_range(walk_left, walk_right), floor_y)
+
+
+## Starts or ends a way to another room.
+func set_travel(mode: Travel) -> void:
+	if mode == travel:
+		return
+	travel = mode
+	if mode == Travel.NONE:
+		_pause = 0.0
+		_target = clampf(position.x, walk_left, walk_right)
+	queue_redraw()
+
+
+## Looks towards `x`.
+func head_to(x: float) -> void:
+	if not is_equal_approx(x, position.x):
+		_facing = signf(x - position.x)
+
+
+## Appears softly (a move without a way, R.16).
+func fade_in() -> void:
+	reset_fade()
+	modulate.a = 0.0
+	_fade = create_tween()
+	_fade.tween_property(self, "modulate:a", 1.0, FADE)
+
+
+func reset_fade() -> void:
+	if _fade != null:
+		_fade.kill()
+		_fade = null
+	modulate.a = 1.0
 
 
 ## `true` if `point` (coordinates of the parent) is on the resident.
@@ -211,7 +264,7 @@ func is_reacting() -> bool:
 
 ## Moves the resident towards its target, then waits and chooses another spot.
 func walk(delta: float) -> void:
-	if held or targeted:
+	if held or targeted or travel != Travel.NONE:
 		return
 	if not is_nan(_meet_x):
 		_walk_to_meeting(delta)
@@ -259,6 +312,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var walking: bool = _pause <= 0.0 and not held and not targeted and not is_meeting()
+	if travel != Travel.NONE and not held:
+		walking = travel == Travel.WALK
 	var lift: float = 0.0
 	if _react > 0.0:
 		lift = sin(PI * _react / REACT_TIME) * REACT_HEIGHT
@@ -278,13 +333,17 @@ func _draw() -> void:
 	if _pregnant:
 		_draw_belly()
 	_draw_arms(walking)
-	if _armed and not held and not (working and not walking):
+	if _armed and not held and not _is_working(walking):
 		_draw_weapon(walking)
 	_draw_head()
 	if _pregnant:
 		_draw_pregnancy_badge()
 	if _react > 0.0:
 		_draw_sparks()
+
+
+func _is_working(walking: bool) -> bool:
+	return working and not walking and travel == Travel.NONE
 
 
 ## The animal follows behind, on the floor.
@@ -384,7 +443,7 @@ func _draw_arms(walking: bool) -> void:
 		draw_line(shoulder + Vector2(-7, 0), shoulder + Vector2(-13, -10), sleeve, 4.0)
 		draw_line(shoulder + Vector2(7, 0), shoulder + Vector2(13, -10), sleeve, 4.0)
 		return
-	if working and not walking:
+	if _is_working(walking):
 		# Hammering: the arm in front goes up and down with a tool.
 		var hand: Vector2 = shoulder + Vector2(14 * _facing, -6 + 6 * absi(_pose - 2))
 		draw_line(shoulder + Vector2(5 * _facing, 0), hand, sleeve, 4.0)

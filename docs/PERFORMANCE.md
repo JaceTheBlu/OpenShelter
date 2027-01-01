@@ -211,3 +211,13 @@ Les 24 à 38 ms relevées en R.02 pour « Qui prend ? » n'ont pas été retrouv
 3. les textes à la ligne d'une carte partent d'une largeur minimale (`ItemFormat.WRAP_WIDTH`) : à largeur nulle, ils étaient d'abord découpés lettre par lettre (environ un tiers du coût d'une carte).
 
 Pas de réserve de cartes ni de préchauffage : inutiles sous la cible. À vérifier sur un appareil et avec affichage (le rendu n'est pas compté ici).
+
+**Déplacements des résidents (R.16).** Affichage seul, abri de référence (174 résidents à l'écran, 61 salles, un seul puits), mesure sans rendu sur la machine de développement. Calcul du chemin : environ 0,2 ms par résident, une fois au départ. Coût d'une image (`Journeys.advance`) :
+
+| Résidents en route | Moyenne | Pire image |
+|---|---|---|
+| 10 | 10 µs | 40 µs |
+| 50 | 37 µs | 116 µs |
+| 174 (tous à la fois) | 92 µs | 545 µs |
+
+Les nœuds des résidents sont réutilisés ; seuls ceux qui sont en route sont touchés ; au-delà de 4, tout le monde accélère. À vérifier sur un appareil (le rendu n'est pas compté ici).

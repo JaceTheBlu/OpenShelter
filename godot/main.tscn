@@ -1,9 +1,10 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://shelter/fallen_layer.gd" id="fallen_layer"]
 [ext_resource type="Script" path="res://shelter/robot_layer.gd" id="robot_layer"]
 [ext_resource type="Script" path="res://shelter/visitor_layer.gd" id="visitor_layer"]
 [ext_resource type="Script" path="res://shelter/season_decor.gd" id="season_decor"]
+[ext_resource type="Script" path="res://shelter/journeys.gd" id="journeys"]
 [ext_resource type="Script" path="res://main.gd" id="1_script"]
 [ext_resource type="Script" path="res://shelter/shelter_view.gd" id="2_shelter"]
 [ext_resource type="Script" path="res://shelter/shelter_camera.gd" id="3_camera"]
@@ -31,6 +32,9 @@ script = ExtResource("season_decor")
 [node name="Rooms" type="Node2D" parent="World/Shelter"]
 
 [node name="Elevators" type="Node2D" parent="World/Shelter"]
+
+[node name="Journeys" type="Node2D" parent="World/Shelter"]
+script = ExtResource("journeys")
 
 [node name="Incidents" type="Node2D" parent="World/Shelter"]
 script = ExtResource("10_incidents")

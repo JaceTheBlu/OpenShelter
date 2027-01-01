@@ -55,6 +55,7 @@ func test_drop_on_a_full_room_swaps_with_the_least_fit_resident() -> void:
 	for id: int in [3, 4]:
 		_main.send_command({"type": "assign_resident", "resident": id, "room": 9})
 	_main._process(0.0)
+	layer.finish_journeys()
 	var swap: Dictionary = SwapFormat.preview(_main, 5, 9)
 	var evicted: int = swap.get("evicted", -1)
 	assert_true(evicted in [3, 4])

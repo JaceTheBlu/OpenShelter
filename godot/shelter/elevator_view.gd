@@ -11,6 +11,9 @@ const RAIL: Color = Color(0.55, 0.58, 0.62)
 const BORDER: Color = Color(0.05, 0.06, 0.07)
 const RAIL_INSET: float = 10.0
 
+## Draws a still cabin (the thumbnail of the build carousel); in the shelter, `Journeys` draws
+## the moving cabin of the shaft.
+var with_cabin: bool = true
 ## Identifier of the elevator shown.
 var elevator_id: int = 0
 ## Size in pixels (one cell).
@@ -34,9 +37,14 @@ func _draw() -> void:
 		for step: int in 8:
 			var y: float = 8.0 + step * size.y / 8.0
 			draw_line(Vector2(x - 4, y), Vector2(x + 4, y), RAIL, 2.0)
+	if with_cabin:
+		_draw_cabin()
+	draw_rect(Rect2(Vector2.ZERO, size), BORDER, false, 2.0)
+
+
+func _draw_cabin() -> void:
 	draw_line(Vector2(size.x / 2.0, 0), Vector2(size.x / 2.0, size.y - 62), CABLE, 2.0)
 	var cabin: Rect2 = Rect2(RAIL_INSET + 4, size.y - 62, size.x - 2 * RAIL_INSET - 8, 52)
 	draw_rect(cabin, CABIN)
 	draw_rect(cabin, BORDER, false, 2.0)
 	draw_rect(Rect2(cabin.position + Vector2(6, 8), Vector2(cabin.size.x - 12, 18)), WINDOW)
-	draw_rect(Rect2(Vector2.ZERO, size), BORDER, false, 2.0)

@@ -241,6 +241,7 @@ func _room_view_for(id: int) -> RoomView:
 func _elevator_view_for(id: int) -> ElevatorView:
 	if not _elevators.has(id):
 		var view: ElevatorView = ElevatorView.new()
+		view.with_cabin = false
 		view.name = "Elevator%d" % id
 		_elevator_layer.add_child(view)
 		_elevators[id] = view

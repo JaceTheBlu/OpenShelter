@@ -668,3 +668,22 @@ Format :
 - Options envisagées : (1) les laisser : la décision ne les nomme pas, et leurs récoltes sont déjà dix fois plus rares pour les trois premières ; (2) les réduire dans le même rapport.
 - Réponse : provisoirement (1). À revoir si les piles s'accumulent avec ces salles en playtest (T5.21).
 - Reporté dans : `docs/BALANCE.md`
+
+## Q-200 — Raison « un enfant » dans le dortoir
+
+- Statut : open
+- Posée par : R.14 (2027-01-01)
+- Contexte : le panneau du dortoir dit pourquoi aucun couple ne se forme. La demande citait le cas d'un enfant, mais le core refuse d'affecter un enfant à une salle (`resident_is_child`) : il n'est jamais dans un dortoir.
+- Options envisagées : (1) pas de message propre à l'enfant : un adulte seul voit « un seul adulte » ; (2) autoriser les enfants au dortoir (règle de jeu).
+- Réponse : provisoirement (1), aucune règle changée.
+- Reporté dans : `docs/ROADMAP.md` R.14
+
+## Q-201 — Animations réduites et dépôt d'un résident
+
+- Statut : open
+- Posée par : R.16 (2027-01-01)
+- Contexte : « Animations réduites » n'existait qu'à travers « Économie d'énergie », qui limite aussi les images par seconde. Après un glisser-déposer, la vue du résident est au point de dépôt.
+- Options envisagées : (1) une option « Animations réduites » à part, l'économie d'énergie l'impliquant toujours ; le résident déposé repart de l'endroit où il a été pris ; (2) pas de nouvelle option ; trajet depuis le point de dépôt.
+- Réponse : provisoirement (1).
+- Reporté dans : `docs/ARCHITECTURE.md` § 7
+

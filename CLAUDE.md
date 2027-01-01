@@ -161,6 +161,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 - **Dernières tâches terminées :** fusion de la simulation de la phase 3 avec le pont et l'interface de la phase 2, T2.17b, T3.10, T3.11, T3.12
 - **Préparation de la sortie :** R.01 à R.06 faites (marge du rattrapage, requêtes par image, format des nombres, cibles de 48 px, tutoriel, sauvegardes abîmées) ; Q-170 à Q-173 ouvertes
 - **Préparation de la sortie, suite :** R.07 à R.11 faites (ouverture des écrans d'objets, grandes tailles de texte, export bureau `tools/export_desktop.sh`, équilibrage `docs/BALANCE.md`, mentions tierces) ; seule règle de jeu changée : les salles d'énergie ne sont jamais désactivées ; Q-180 à Q-185 ouvertes
+- **Préparation de la sortie, retours de playtest :** R.14 (sexes visibles, couples du dortoir), R.15 (construction en carrousel) et R.16 (trajets des résidents par les monte-charges) faites ; Q-200 et Q-201 ouvertes
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a, Android 14 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
 - **Prochaine tâche :** T3.14 — Playtest et équilibrage de la phase 3 ; T2.18 (playtest)
 - **Points d'attention :**
