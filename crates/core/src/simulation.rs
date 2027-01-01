@@ -111,6 +111,8 @@ impl Simulation {
                 xp,
             );
         }
+        // The levels of the experience given now count too.
+        systems::stats::count(&mut self.state, &self.registry, &self.events);
         self.accumulator += remaining;
         self.events = pending;
         report.finish(&self.state, &gains, &self.registry.rules().currency)
@@ -188,8 +190,11 @@ impl Simulation {
     /// Returns the [`CommandError`] that explains why the command is refused.
     pub fn apply(&mut self, command: Command) -> Result<(), CommandError> {
         commands::validate(&command, &self.state, &self.registry)?;
+        let first = self.events.len();
         let mut ctx = self.context();
         commands::execute(command, &mut ctx);
+        let events = self.events.get(first..).unwrap_or_default();
+        systems::stats::count(&mut self.state, &self.registry, events);
         Ok(())
     }
 

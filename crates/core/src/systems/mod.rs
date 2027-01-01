@@ -31,6 +31,7 @@ pub(crate) mod inventory;
 pub(crate) mod journal;
 pub(crate) mod loot;
 pub(crate) mod morale;
+pub(crate) mod objectives;
 pub(crate) mod pets;
 #[cfg(test)]
 pub(crate) mod pets_tests;
@@ -42,6 +43,7 @@ pub(crate) mod raids;
 mod recruitment;
 pub(crate) mod resident_factory;
 pub(crate) mod robots;
+pub(crate) mod stats;
 pub(crate) mod steady;
 mod storage;
 mod time;
@@ -82,6 +84,8 @@ pub(crate) struct TickContext<'a> {
 /// During the offline progression the incidents (raids included) and the fights are not
 /// run: the incidents in progress are frozen (GAME_RULES § 8).
 pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
+    // The events of this step, for the counters.
+    let first = ctx.events.len();
     time::tick(ctx);
     production::tick(ctx);
     crafting::tick(ctx);
@@ -103,6 +107,12 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
     robots::explore(ctx);
     quests::tick(ctx);
     unlocks::tick(ctx);
+    stats::count(
+        ctx.state,
+        ctx.registry,
+        ctx.events.get(first..).unwrap_or_default(),
+    );
+    objectives::tick(ctx);
 }
 
 /// Share of `rate_per_hour` that falls in the `period` ending at the game time `now`:

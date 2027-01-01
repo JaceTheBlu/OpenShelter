@@ -219,6 +219,13 @@ pub enum SimEvent {
         /// The explorer.
         resident: crate::ids::ResidentId,
     },
+    /// A round of an exploration was played (§ 11.3).
+    ExplorationRoundPlayed {
+        /// The explorer.
+        resident: crate::ids::ResidentId,
+        /// True if a fight of the round was won.
+        victory: bool,
+    },
     /// The explorer `resident` was called back and arrives at `arrives_at` (§ 11.4).
     ExplorerRecalled {
         /// The explorer.
@@ -337,6 +344,18 @@ pub enum SimEvent {
         supply: crate::ids::ContentId,
         /// The results of each card.
         cards: Vec<Vec<crate::model::Loot>>,
+    },
+    /// The objective of `slot` reached its target (GAME_RULES § 12.4).
+    ObjectiveCompleted {
+        /// The slot, from 0.
+        slot: u32,
+    },
+    /// The reward of the objective of `slot` was taken.
+    ObjectiveClaimed {
+        /// The slot.
+        slot: u32,
+        /// The objective.
+        objective: crate::ids::ContentId,
     },
     /// A robot left to explore (§ 12.2).
     RobotSent {

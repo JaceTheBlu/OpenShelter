@@ -1110,6 +1110,24 @@ pub enum CommandError {
         /// Crate type.
         supply: crate::ids::ContentId,
     },
+    /// No such slot of daily objective (GAME_RULES § 12.4).
+    #[error("no objective slot {slot}")]
+    UnknownSlot {
+        /// Slot asked.
+        slot: u32,
+    },
+    /// The objective of the slot has not reached its target.
+    #[error("objective of slot {slot} not reached")]
+    ObjectiveNotComplete {
+        /// The slot.
+        slot: u32,
+    },
+    /// A new objective cannot be asked yet.
+    #[error("new objective only from {ready_at:?}")]
+    RerollNotReady {
+        /// Game time from which it can.
+        ready_at: crate::units::Ms,
+    },
     /// Only a broken robot is repaired.
     #[error("robot {robot:?} is not broken")]
     NotBroken {
@@ -1153,6 +1171,9 @@ impl CommandError {
             Self::FloorTaken { .. } => "floor_taken",
             Self::UnknownCrate { .. } => "unknown_crate",
             Self::NoCrate { .. } => "no_crate",
+            Self::UnknownSlot { .. } => "unknown_slot",
+            Self::ObjectiveNotComplete { .. } => "objective_not_complete",
+            Self::RerollNotReady { .. } => "reroll_not_ready",
             Self::NotBroken { .. } => "not_broken",
             Self::ResidentIsChild { .. } => "resident_is_child",
             Self::ResidentPregnant { .. } => "resident_pregnant",

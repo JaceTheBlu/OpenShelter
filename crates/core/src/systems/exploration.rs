@@ -110,6 +110,8 @@ struct Explorer {
     stamina: u32,
     acuity: u32,
     luck: u32,
+    /// True once a fight of this round was won.
+    won: bool,
     /// Pet of the explorer, unchanged outside.
     pet: Option<(PetBonus, Bp)>,
 }
@@ -155,9 +157,14 @@ fn play_due_round(
         stamina: value(&def.rad_aptitude),
         acuity: value(&def.find_aptitude),
         luck: value(&def.cells_aptitude),
+        won: false,
         pet: person.gear.pet,
     };
     let alive = round(ctx, def, rules, &mut explorer);
+    ctx.events.push(SimEvent::ExplorationRoundPlayed {
+        resident,
+        victory: explorer.won,
+    });
     if let Some(expedition) = ctx.state.expeditions.get_mut(&resident) {
         expedition.medkits = explorer.medkits;
         expedition.antirads = explorer.antirads;
@@ -562,6 +569,7 @@ fn combat(
         journal::about_enemy(ctx, explorer.resident, kind, &enemy.name_key);
         return;
     }
+    explorer.won = true;
     let events = &mut *ctx.events;
     progression::grant_xp(
         ctx.state,

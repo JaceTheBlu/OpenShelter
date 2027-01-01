@@ -97,6 +97,8 @@ fn crate_command() -> impl Strategy<Value = Command> {
     prop_oneof![
         supply().prop_map(|supply| Command::TestGiveCrate { supply }),
         supply().prop_map(|supply| Command::OpenCrate { supply }),
+        (0..3_u32).prop_map(|slot| Command::ClaimObjective { slot }),
+        (0..3_u32).prop_map(|slot| Command::RerollObjective { slot }),
     ]
 }
 

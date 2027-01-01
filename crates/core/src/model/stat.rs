@@ -111,9 +111,20 @@ impl StatKey {
         })
     }
 
+    /// The key of this text, taken as it is (the counters build them in a buffer).
+    pub(crate) fn from_text(text: &str) -> Self {
+        Self(text.to_owned())
+    }
+
     /// Text of the key.
     #[must_use]
     pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::borrow::Borrow<str> for StatKey {
+    fn borrow(&self) -> &str {
         &self.0
     }
 }

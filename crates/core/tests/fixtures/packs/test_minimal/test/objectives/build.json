@@ -8,6 +8,7 @@
     1
   ],
   "target_step": 1,
+  "min_population": 100,
   "reward": {
     "crates": {
       "box": 1

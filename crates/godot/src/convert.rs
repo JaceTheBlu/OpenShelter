@@ -217,6 +217,8 @@ mod tests {
             Command::TestGiveItem { .. } => "test_give_item",
             Command::PlaceRobot { .. } => "place_robot",
             Command::RepairRobot { .. } => "repair_robot",
+            Command::ClaimObjective { .. } => "claim_objective",
+            Command::RerollObjective { .. } => "reroll_objective",
             Command::OpenCrate { .. } => "open_crate",
             Command::TestGiveCrate { .. } => "test_give_crate",
             Command::SendRobot { .. } => "send_robot",
@@ -364,7 +366,7 @@ mod tests {
     }
 
     /// Commands of the equipment (phase 3) with their JSON form.
-    fn equipment_command_cases() -> Vec<(Value, Command)> {
+    fn phase_five_command_cases() -> Vec<(Value, Command)> {
         vec![
             (
                 json!({"type": "place_robot", "robot": 7, "floor": 2}),
@@ -372,6 +374,14 @@ mod tests {
                     robot: RobotId(7),
                     floor: Some(2),
                 },
+            ),
+            (
+                json!({"type": "claim_objective", "slot": 1}),
+                Command::ClaimObjective { slot: 1 },
+            ),
+            (
+                json!({"type": "reroll_objective", "slot": 1}),
+                Command::RerollObjective { slot: 1 },
             ),
             (
                 json!({"type": "open_crate", "crate": "test:box"}),
@@ -403,6 +413,11 @@ mod tests {
                     def: id("test:bot"),
                 },
             ),
+        ]
+    }
+
+    fn equipment_command_cases() -> Vec<(Value, Command)> {
+        vec![
             (
                 json!({"type": "set_room_theme", "room": 9, "theme": null}),
                 Command::SetRoomTheme {
@@ -543,6 +558,7 @@ mod tests {
             .chain(life_command_cases())
             .chain(equipment_command_cases())
             .chain(outside_command_cases())
+            .chain(phase_five_command_cases())
         {
             assert_eq!(value["type"], json!(command_type(&expected)));
             assert_eq!(
@@ -950,6 +966,25 @@ mod tests {
                     "cards": [[{"type": "item", "item": "test:wire"}]]}),
             ),
             (
+                SimEvent::ObjectiveCompleted { slot: 1 },
+                json!({"type": "objective_completed", "slot": 1}),
+            ),
+            (
+                SimEvent::ObjectiveClaimed {
+                    slot: 1,
+                    objective: id("test:gather"),
+                },
+                json!({"type": "objective_claimed", "slot": 1,
+                    "objective": "test:gather"}),
+            ),
+            (
+                SimEvent::ExplorationRoundPlayed {
+                    resident: ResidentId(3),
+                    victory: true,
+                },
+                json!({"type": "exploration_round_played", "resident": 3, "victory": true}),
+            ),
+            (
                 SimEvent::RobotSent { robot: RobotId(7) },
                 json!({"type": "robot_sent", "robot": 7}),
             ),
@@ -1097,7 +1132,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 68;
+    const EVENT_TYPES: usize = 71;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -1134,6 +1169,9 @@ mod tests {
             SimEvent::RobotBroken { .. } => "robot_broken",
             SimEvent::CrateReceived { .. } => "crate_received",
             SimEvent::CrateOpened { .. } => "crate_opened",
+            SimEvent::ObjectiveCompleted { .. } => "objective_completed",
+            SimEvent::ObjectiveClaimed { .. } => "objective_claimed",
+            SimEvent::ExplorationRoundPlayed { .. } => "exploration_round_played",
             SimEvent::RobotSent { .. } => "robot_sent",
             SimEvent::RobotRecalled { .. } => "robot_recalled",
             SimEvent::RobotReturned { .. } => "robot_returned",
@@ -1236,6 +1274,9 @@ mod tests {
             CommandError::FloorTaken { .. } => "floor_taken",
             CommandError::UnknownCrate { .. } => "unknown_crate",
             CommandError::NoCrate { .. } => "no_crate",
+            CommandError::UnknownSlot { .. } => "unknown_slot",
+            CommandError::ObjectiveNotComplete { .. } => "objective_not_complete",
+            CommandError::RerollNotReady { .. } => "reroll_not_ready",
             CommandError::NotBroken { .. } => "not_broken",
             CommandError::UnknownIncident { .. } => "unknown_incident",
             CommandError::UnknownLootTable { .. } => "unknown_loot_table",
@@ -1419,6 +1460,11 @@ mod tests {
             CommandError::RobotAway { robot: RobotId(7) },
             CommandError::FloorTaken { floor: 2 },
             CommandError::NotBroken { robot: RobotId(7) },
+            CommandError::UnknownSlot { slot: 1 },
+            CommandError::ObjectiveNotComplete { slot: 1 },
+            CommandError::RerollNotReady {
+                ready_at: Ms::from_millis(100),
+            },
             CommandError::UnknownCrate {
                 supply: id("test:box"),
             },

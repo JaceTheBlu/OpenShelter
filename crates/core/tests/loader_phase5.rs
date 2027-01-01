@@ -271,7 +271,7 @@ fn objectives_modes_and_seasons_are_converted() {
             target_max: 30,
             step: 10,
             weight: 2,
-            min_population: 0,
+            min_population: 100,
             season: None,
         }
     );

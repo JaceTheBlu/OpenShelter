@@ -14,7 +14,8 @@ use crate::error::{DataError, DataErrorKind};
 use crate::ids::{ContentId, ElevatorId, ItemId, ResidentId, RobotId, RoomId, TeamId};
 use crate::model::{
     Cell, Courtship, Craft, Elevator, EquipSlot, Expedition, ExpeditionPhase, Fallen, FallenPlace,
-    Gear, Grid, Incident, Item, Occupant, QuestRecord, QuestTeam, Resident, Robot, Room,
+    Gear, Grid, Incident, Item, ObjectiveSlot, Occupant, QuestRecord, QuestTeam, Resident, Robot,
+    Room, StatKey,
 };
 use crate::units::{Milli, Ms};
 
@@ -81,9 +82,27 @@ pub struct GameState {
     /// Crates held, by type (§ 12.3).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) crates: BTreeMap<ContentId, u32>,
+    /// Counters of what the objectives measure (§ 12.4).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) stats: BTreeMap<StatKey, u64>,
+    /// Slots of the daily objectives.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) objectives: Vec<ObjectiveSlot>,
+    /// Game time from which a new draw can be asked.
+    #[serde(default, skip_serializing_if = "is_start")]
+    pub(crate) objective_reroll_ready_at: Ms,
+    /// Seasons of the current date (§ 12.8).
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub(crate) active_seasons: BTreeSet<ContentId>,
     /// Values derived from the rest of the state, never saved (docs/PERFORMANCE.md § 4).
     #[serde(skip)]
     pub(crate) cache: Cache,
+}
+
+/// True for the start of the game, a date that is not saved.
+#[allow(clippy::trivially_copy_pass_by_ref)] // the signature serde asks for
+fn is_start(time: &Ms) -> bool {
+    *time == Ms::ZERO
 }
 
 impl GameState {
@@ -125,6 +144,10 @@ impl GameState {
             quest_teams: BTreeMap::new(),
             robots: BTreeMap::new(),
             crates: BTreeMap::new(),
+            stats: BTreeMap::new(),
+            objectives: Vec::new(),
+            objective_reroll_ready_at: Ms::ZERO,
+            active_seasons: BTreeSet::new(),
             cache: Cache::default(),
         };
         let room = RoomId(state.next_id());
@@ -393,6 +416,24 @@ impl GameState {
     #[must_use]
     pub const fn crates(&self) -> &BTreeMap<ContentId, u32> {
         &self.crates
+    }
+
+    /// Value of the counter `key` (GAME_RULES § 12.4).
+    #[must_use]
+    pub fn stat(&self, key: &str) -> u64 {
+        self.stats.get(key).copied().unwrap_or(0)
+    }
+
+    /// Slots of the daily objectives.
+    #[must_use]
+    pub fn objectives(&self) -> &[ObjectiveSlot] {
+        &self.objectives
+    }
+
+    /// Game time from which a new objective can be asked.
+    #[must_use]
+    pub const fn objective_reroll_ready_at(&self) -> Ms {
+        self.objective_reroll_ready_at
     }
 
     /// Every team on a quest, by identifier.

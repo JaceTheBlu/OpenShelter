@@ -86,6 +86,19 @@ pub enum ArrivalSource {
     Crate,
 }
 
+impl ArrivalSource {
+    /// Name of the source, as in the counters (`arrivals:<source>`).
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Birth => "birth",
+            Self::Radio => "radio",
+            Self::Wanderer => "wanderer",
+            Self::Crate => "crate",
+        }
+    }
+}
+
 /// Base value of each aptitude of a resident, sorted by identifier, at most one per
 /// aptitude. Saved as a JSON object, exactly like a `BTreeMap`; held in a sorted `Vec`
 /// because the systems read it at each step and a pack has few aptitudes

@@ -159,6 +159,7 @@ fn a_round_irradiates_by_the_stamina() {
             stamina: 5,
             acuity: 0,
             luck: 0,
+            won: false,
             pet: None,
         };
         irradiate(ctx, &def, &explorer);
@@ -215,6 +216,7 @@ fn care_is_used_at_the_thresholds() {
                 stamina: 0,
                 acuity: 0,
                 luck: 0,
+                won: false,
                 pet: None,
             };
             care(ctx, &rules, &mut current);
@@ -535,6 +537,7 @@ fn with_pet(bonus: PetBonus, value: u32) -> Explorer {
         stamina: 5,
         acuity: 0,
         luck: 0,
+        won: false,
         pet: Some((bonus, Bp::from_bp(value))),
     }
 }

@@ -18,6 +18,7 @@ pub(crate) mod assign_resident;
 pub(crate) mod build_elevator;
 pub(crate) mod build_room;
 mod cancel_craft;
+mod claim_objective;
 mod clear_expedition_report;
 pub(crate) mod collect;
 mod destroy_room;
@@ -35,6 +36,7 @@ pub(crate) mod recall_explorer;
 mod recall_robot;
 mod rename_resident;
 mod repair_robot;
+mod reroll_objective;
 pub(crate) mod revive_resident;
 mod rush;
 mod scrap_item;
@@ -292,6 +294,16 @@ pub enum Command {
         /// The robot.
         robot: RobotId,
     },
+    /// The reward of a reached objective is taken (§ 12.4).
+    ClaimObjective {
+        /// Slot, from 0.
+        slot: u32,
+    },
+    /// Another objective is drawn in a slot.
+    RerollObjective {
+        /// Slot, from 0.
+        slot: u32,
+    },
     /// One crate of a type is opened (§ 12.3).
     OpenCrate {
         /// Crate type.
@@ -396,6 +408,8 @@ pub(crate) fn validate(
         Command::RepairRobot { robot } => repair_robot::validate(state, registry, robot),
         Command::SendRobot { robot } => send_robot::validate(state, registry, robot),
         Command::OpenCrate { ref supply } => open_crate::validate(state, registry, supply),
+        Command::ClaimObjective { slot } => claim_objective::validate(state, registry, slot),
+        Command::RerollObjective { slot } => reroll_objective::validate(state, registry, slot),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGiveCrate { ref supply } => test_give_crate::validate(registry, supply),
         Command::RecallRobot { robot } => recall_robot::validate(state, robot),
@@ -477,6 +491,8 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         Command::RepairRobot { robot } => repair_robot::execute(ctx, robot),
         Command::SendRobot { robot } => send_robot::execute(ctx, robot),
         Command::OpenCrate { supply } => open_crate::execute(ctx, &supply),
+        Command::ClaimObjective { slot } => claim_objective::execute(ctx, slot),
+        Command::RerollObjective { slot } => reroll_objective::execute(ctx, slot),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGiveCrate { supply } => test_give_crate::execute(ctx, &supply),
         Command::RecallRobot { robot } => recall_robot::execute(ctx, robot),

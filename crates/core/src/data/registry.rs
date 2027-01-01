@@ -319,6 +319,11 @@ impl Registry {
         self.objectives.values()
     }
 
+    /// True if a pack defines an objective: the counters are only kept then.
+    pub(crate) fn has_objectives(&self) -> bool {
+        !self.objectives.is_empty()
+    }
+
     /// The game modes, if a pack defines them.
     #[must_use]
     pub const fn modes(&self) -> Option<&ModesDef> {
@@ -353,6 +358,11 @@ impl Registry {
     #[cfg(test)]
     pub(crate) fn loot_table_mut(&mut self, id: &ContentId) -> Option<&mut LootTableDef> {
         self.loot_tables.get_mut(id)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn objective_mut(&mut self, id: &ContentId) -> Option<&mut ObjectiveDef> {
+        self.objectives.get_mut(id)
     }
 
     #[cfg(test)]
