@@ -1,48 +1,58 @@
 class_name MapView
-extends Control
-## The places of the map (docs/ROADMAP.md T4.16): one button per location at its position of the
-## packs (`map`, from 0 to 100). Choosing a place keeps its quests only; choosing it again
-## shows them all.
+extends TouchScroll
+## The places of the map (docs/ROADMAP.md T4.16 and R.23): one button per location at its
+## position of the packs (`map`, from 0 to 100) with its name beside it (`MapLayout`); the map
+## scrolls when it is larger than its view. Choosing a place keeps its quests only; choosing it
+## again shows them all.
 
 ## The chosen place changed (`""`: every place).
 signal place_chosen(location: String)
 
-const MARKER: Vector2 = Vector2(56, 56)
+const MARKER: Vector2 = Vector2(76, 76)
+## Room between the edge of a marker and its icon.
+const ICON_MARGIN: int = 4
 const GROUND: Color = Color(0.17, 0.14, 0.11)
 const GRID: Color = Color(1.0, 0.92, 0.75, 0.07)
 const GRID_STEP: float = 48.0
-const NAME_SIZE: int = 15
 
 var chosen: String = ""
 
+var _canvas: Control = Control.new()
 var _buttons: Dictionary = {}
+var _labels: Dictionary = {}
 var _positions: Dictionary = {}
-var _names: Dictionary = {}
 
 
 func _init() -> void:
-	clip_contents = true
+	super()
+	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_canvas.mouse_filter = Control.MOUSE_FILTER_PASS
+	_canvas.draw.connect(_draw_ground)
+	add_child(_canvas)
+	resized.connect(_place_markers)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED and is_inside_tree():
+		_place_markers.call_deferred()
 
 
 ## One marker per location of `game`.
 func show_places(game: Main) -> void:
 	for def: Dictionary in game.content.outside.places():
 		var id: String = def.get("id", "")
-		var button: Button = UiStyle.button("")
-		button.custom_minimum_size = MARKER
-		button.size = MARKER
-		button.icon = game.content.icon(def)
-		button.expand_icon = true
-		button.toggle_mode = true
+		var button: Button = _marker_button(game.content.icon(def))
 		button.pressed.connect(choose.bind(id))
-		add_child(button)
+		_canvas.add_child(button)
 		_buttons[id] = button
+		var label: Label = UiStyle.label(game.content.display_name(def), UiStyle.MUTED)
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_canvas.add_child(label)
+		_labels[id] = label
 		var at: Array = def.get("map", [50, 50])
 		var across: float = at[0]
 		var down: float = at[1]
 		_positions[id] = Vector2(across, down) / 100.0
-		_names[id] = game.content.display_name(def)
-	resized.connect(_place_markers)
 	_place_markers()
 
 
@@ -52,7 +62,10 @@ func choose(location: String) -> void:
 	for id: String in _buttons:
 		var button: Button = _buttons[id]
 		button.set_pressed_no_signal(id == chosen)
-	queue_redraw()
+		var label: Label = _labels[id]
+		label.add_theme_color_override(
+			"font_color", UiStyle.ACCENT if id == chosen else UiStyle.TEXT_MUTED
+		)
 	place_chosen.emit(chosen)
 
 
@@ -61,31 +74,67 @@ func marker(location: String) -> Button:
 	return _buttons.get(location)
 
 
+## Name of `location`, or `null` (for the tests).
+func name_label(location: String) -> Label:
+	return _labels.get(location)
+
+
+## The drawing the markers and the names are on (for the tests).
+func canvas() -> Control:
+	return _canvas
+
+
+func _marker_button(icon: Texture2D) -> Button:
+	var button: Button = UiStyle.button("")
+	button.custom_minimum_size = MARKER
+	button.icon = icon
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.toggle_mode = true
+	# The margins of the theme would leave the icon a third of the marker.
+	var colors: Dictionary = {
+		"normal": UiStyle.SURFACE,
+		"hover": UiStyle.SURFACE.lightened(0.12),
+		"pressed": UiStyle.ACCENT,
+		"hover_pressed": UiStyle.ACCENT,
+	}
+	for state: String in colors:
+		var color: Color = colors[state]
+		var style: StyleBoxFlat = UiStyle.flat(color, UiTheme.RADIUS)
+		style.set_content_margin_all(ICON_MARGIN)
+		button.add_theme_stylebox_override(state, style)
+	return button
+
+
 func _place_markers() -> void:
-	# The names are written under the markers, inside the map.
-	var room: Vector2 = size - MARKER - Vector2(72, NAME_SIZE + 10)
+	if _buttons.is_empty() or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var name_sizes: Dictionary = {}
+	for id: String in _labels:
+		var label: Label = _labels[id]
+		name_sizes[id] = label.get_combined_minimum_size()
+	var layout: MapLayout = MapLayout.of(size, _positions, name_sizes, MARKER)
+	_canvas.custom_minimum_size = layout.size
 	for id: String in _buttons:
 		var button: Button = _buttons[id]
-		var at: Vector2 = _positions[id]
-		button.position = Vector2(36, 4) + at * room.max(Vector2.ZERO)
-	queue_redraw()
+		var at: Rect2 = layout.markers[id]
+		button.position = at.position
+		button.size = at.size
+		var label: Label = _labels[id]
+		var box: Rect2 = layout.names[id]
+		label.position = box.position
+		label.size = box.size
+	_canvas.queue_redraw()
 
 
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), GROUND)
+func _draw_ground() -> void:
+	var area: Vector2 = _canvas.size
+	_canvas.draw_rect(Rect2(Vector2.ZERO, area), GROUND)
 	var x: float = GRID_STEP
-	while x < size.x:
-		draw_line(Vector2(x, 0), Vector2(x, size.y), GRID)
+	while x < area.x:
+		_canvas.draw_line(Vector2(x, 0), Vector2(x, area.y), GRID)
 		x += GRID_STEP
 	var y: float = GRID_STEP
-	while y < size.y:
-		draw_line(Vector2(0, y), Vector2(size.x, y), GRID)
+	while y < area.y:
+		_canvas.draw_line(Vector2(0, y), Vector2(area.x, y), GRID)
 		y += GRID_STEP
-	var font: Font = get_theme_default_font()
-	for id: String in _buttons:
-		var button: Button = _buttons[id]
-		var text: String = _names[id]
-		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x
-		var at: Vector2 = button.position + Vector2((MARKER.x - width) / 2.0, MARKER.y + NAME_SIZE)
-		var color: Color = UiStyle.ACCENT if id == chosen else UiStyle.TEXT_MUTED
-		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, color)

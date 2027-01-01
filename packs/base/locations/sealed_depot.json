@@ -3,7 +3,7 @@
   "name_key": "location.sealed_depot.name",
   "map": [
     70,
-    60
+    70
   ],
   "travel_seconds": 2100,
   "icon": "assets/map/sealed_depot.png"

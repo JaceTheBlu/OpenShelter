@@ -24,6 +24,7 @@ const SCREENS: Array[String] = [
 	"credits",
 	"build",
 	"dormitory",
+	"quests",
 ]
 
 var _main: Main
@@ -165,6 +166,8 @@ func _open(screen: String) -> void:
 			_main._open_credits()
 		"build":
 			_main.build_menu().open()
+		"quests":
+			QuestMapScreen.open_for(_main)
 		"dormitory":
 			GameEvents.room_selected.emit(_room("base:dormitory"))
 
@@ -198,6 +201,9 @@ func _check_box(control: Control, problems: PackedStringArray) -> void:
 	while parent != null and not parent is ScrollContainer:
 		parent = parent.get_parent()
 	# A carousel is wider than the screen: its cards only have to fit its height.
+	# The map scrolls both ways; test_quest_map.gd checks what is on it.
+	if parent is MapView:
+		return
 	if parent is BuildCarousel:
 		var shown: Rect2 = (parent as ScrollContainer).get_global_rect()
 		if rect.position.y < shown.position.y - SLACK or rect.end.y > shown.end.y + SLACK:

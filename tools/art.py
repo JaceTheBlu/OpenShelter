@@ -628,9 +628,60 @@ def dam(c):
         c.rect(x - 3, 34, 6, 18, (80, 160, 210))
 
 
+def metro_station(c):
+    ground(c, (64, 86, 120))
+    c.circle(32, 30, 18, METAL_DARK)
+    c.rect(14, 30, 36, 20, METAL_DARK)
+    c.rect(20, 22, 24, 24, DARK, radius=5)
+    c.rect(23, 26, 18, 9, (150, 210, 240))
+    for x in (26, 38):
+        c.circle(x, 40, 2.5, YELLOW)
+    c.rect(10, 46, 44, 9, (80, 160, 210))
+
+
+def motorway_stop(c):
+    ground(c, (120, 112, 100))
+    c.polygon([(12, 58), (26, 14), (38, 14), (52, 58)], DARK)
+    for y in (18, 30, 44):
+        c.rect(30, y, 4, 8, (236, 236, 232))
+    c.rect(44, 12, 4, 26, METAL)
+    c.rect(36, 10, 20, 14, (60, 110, 190), radius=3)
+
+
+def observatory(c):
+    ground(c, (70, 62, 110))
+    c.circle(32, 34, 18, (214, 220, 228))
+    c.rect(12, 34, 40, 20, (112, 108, 100))
+    c.line(32, 30, 48, 12, 7, DARK)
+    for x, y in ((14, 18), (22, 10), (52, 28)):
+        c.circle(x, y, 2, YELLOW)
+
+
+def village_school(c):
+    ground(c, (132, 154, 96))
+    c.polygon([(8, 30), (32, 12), (56, 30)], (146, 58, 44))
+    c.rect(13, 30, 38, 24, (226, 204, 170))
+    c.rect(27, 40, 10, 14, WOOD)
+    for x in (17, 41):
+        c.rect(x, 35, 7, 7, (80, 160, 210))
+    c.circle(32, 24, 4, YELLOW)
+
+
+def border_post(c):
+    ground(c, (168, 120, 70))
+    c.rect(10, 22, 16, 32, METAL)
+    c.rect(13, 27, 10, 9, DARK)
+    c.polygon([(7, 22), (18, 12), (29, 22)], METAL_DARK)
+    c.rect(24, 36, 34, 8, (236, 236, 232))
+    for x in (28, 40, 52):
+        c.rect(x, 36, 6, 8, (200, 60, 50))
+    c.rect(50, 44, 5, 12, DARK)
+
+
 OUTSIDE = (
     feral_dog, scavenger, burrower, rust_crawler, marauder, ash_stalker, warlord, dry_well,
-    radio_mast, sealed_depot, rail_yard, dam,
+    radio_mast, sealed_depot, rail_yard, dam, metro_station, motorway_stop, observatory,
+    village_school, border_post,
 )
 
 # Pets (icon: head; `_walk`: side view), the service robot and the crates (64 × 64).

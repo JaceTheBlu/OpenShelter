@@ -2,8 +2,8 @@
   "id": "rail_yard",
   "name_key": "location.rail_yard.name",
   "map": [
-    30,
-    15
+    18,
+    4
   ],
   "travel_seconds": 2700,
   "icon": "assets/map/rail_yard.png"

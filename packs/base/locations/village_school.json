@@ -2,8 +2,8 @@
   "id": "village_school",
   "name_key": "location.village_school.name",
   "map": [
-    62,
-    85
+    50,
+    84
   ],
   "travel_seconds": 1800,
   "icon": "assets/map/village_school.png"

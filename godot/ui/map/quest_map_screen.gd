@@ -5,7 +5,8 @@ extends ListScreen
 
 ## Time between two refreshes of the times, in seconds.
 const REFRESH_PERIOD: float = 0.5
-const MAP_HEIGHT: float = 220.0
+## Size of the view of the map: wider than the other lists, so that the places have room.
+const MAP_SIZE: Vector2 = Vector2(1040, 320)
 
 var _map: MapView = MapView.new()
 var _slots: Label = ItemFormat.text_label("", UiStyle.MUTED)
@@ -15,7 +16,7 @@ var _since_refresh: float = 0.0
 func _init() -> void:
 	super()
 	_title.text = tr("ui.quest.map")
-	_map.custom_minimum_size.y = MAP_HEIGHT
+	_map.custom_minimum_size = MAP_SIZE
 	_top.add_child(_map)
 	_top.add_child(_slots)
 	_map.place_chosen.connect(func(_location: String) -> void: _refresh())

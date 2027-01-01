@@ -2,8 +2,8 @@
   "id": "radio_mast",
   "name_key": "location.radio_mast.name",
   "map": [
-    45,
-    30
+    36,
+    36
   ],
   "travel_seconds": 1500,
   "icon": "assets/map/radio_mast.png"
