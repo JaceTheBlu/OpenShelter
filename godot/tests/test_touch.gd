@@ -1,11 +1,11 @@
 extends GutTest
-## Touch and small screens (T1.56): targets of 44 px at least, lists scrolled with the finger,
+## Touch and small screens (T1.56): targets of 48 px at least, lists scrolled with the finger,
 ## nothing that only a hover shows, and 30 frames per second after 30 s without input.
 
 const MAIN_SCENE: PackedScene = preload("res://main.tscn")
 const SAVE: String = "res://../crates/core/benches/fixtures/reference_save.json"
 const SAVE_PATH: String = "user://test_touch.json"
-const MIN_TARGET: float = 44.0
+const MIN_TARGET: float = 48.0
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 720)]
 
 var _main: Main
@@ -44,7 +44,7 @@ func after_all() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 
 
-func test_every_target_of_every_screen_is_44_px_at_least() -> void:
+func test_every_target_of_every_screen_is_48_px_at_least() -> void:
 	for name: String in _openers():
 		await _open(name)
 		for node: Node in _main.find_children("*", "Control", true, false):
@@ -78,7 +78,7 @@ func test_a_finger_catches_a_resident_on_a_small_view() -> void:
 	var layer: ResidentLayer = _main.residents()
 	var view: ResidentView = layer.resident_view(_inside())
 	var beside: Vector2 = view.position + Vector2(40, -ResidentView.BODY_SIZE.y / 2.0)
-	# 22 px on the screen are 60 units of the shelter at the smallest zoom.
+	# 24 px on the screen are 65 units of the shelter at the smallest zoom.
 	var radius: float = MIN_TARGET / 2.0 / ShelterCamera.MIN_ZOOM
 	assert_gt(layer.resident_near(beside, radius), 0)
 
@@ -137,6 +137,22 @@ func test_screens_stay_inside_a_small_and_a_wide_screen() -> void:
 						"%s %s: %s %s" % [size, name, _text(button), button.get_global_rect()]
 					)
 			_close_all()
+
+
+func test_a_long_offline_report_stays_on_the_screen() -> void:
+	var report: Dictionary = {"duration_ms": 3600000, "deaths": []}
+	var quests: Array = []
+	for index: int in 40:
+		quests.append({"quest": "base:first_steps", "result": "completed"})
+	report["quests"] = quests
+	var screen: OfflineReportScreen = OfflineReportScreen.new()
+	screen.show_report(_main, _main.screens(), report)
+	_main.screens().open(screen)
+	await wait_seconds(Motion.SCREEN * 2.0)
+	var view: Rect2 = screen.get_viewport_rect()
+	var buttons: Array[Node] = screen.find_children("*", "Button", true, false)
+	var close: Button = buttons[-1]
+	assert_true(view.encloses(close.get_global_rect()), str(close.get_global_rect()))
 
 
 func test_thirty_frames_per_second_after_thirty_seconds_without_input() -> void:

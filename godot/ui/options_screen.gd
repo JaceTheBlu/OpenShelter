@@ -4,7 +4,7 @@ extends PanelContainer
 ## saving, full screen (desktop). Every change goes to `Options` at once.
 
 const WIDTH: float = 720.0
-const SLIDER_SIZE: Vector2 = Vector2(280, 44)
+const SLIDER_SIZE: Vector2 = Vector2(280, 48)
 const TEXT_SIZES: Array[String] = [
 	"ui.options.text_normal", "ui.options.text_large", "ui.options.text_huge"
 ]

@@ -6,12 +6,18 @@ extends CenterContainer
 ## (`{"duration_ms", "produced", "consumed", "arrivals", "deaths",
 ## "crafts_ready"}`).
 
+const WIDTH: float = 460.0
+## Height of the screen that the title, the button and the margins of the panel take.
+const CHROME: float = 190.0
+
 ## Lines of the report (for the tests).
 var lines: Array[String] = []
 
 var _game: Main
 var _screens: ScreenManager
 var _column: VBoxContainer = VBoxContainer.new()
+var _list: VBoxContainer = VBoxContainer.new()
+var _scroll: ScrollContainer = TouchScroll.new()
 
 
 func _init() -> void:
@@ -19,16 +25,36 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel: PanelContainer = UiStyle.panel()
 	_column.add_theme_constant_override("separation", 8)
-	_column.custom_minimum_size.x = 460
+	_column.custom_minimum_size.x = WIDTH
+	_column.add_child(UiStyle.label("ui.offline.title", UiStyle.TITLE))
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override("separation", 8)
+	_scroll.add_child(_list)
+	_column.add_child(_scroll)
 	panel.add_child(_column)
 	add_child(panel)
+	# The height of a wrapped line is only known once it has its width.
+	_list.minimum_size_changed.connect(_fit_height)
+
+
+func _ready() -> void:
+	get_viewport().size_changed.connect(_fit_height)
+	_fit_height()
+
+
+## The report scrolls when it is longer than the screen.
+func _fit_height() -> void:
+	if not is_inside_tree():
+		return
+	var room: float = get_viewport_rect().size.y - CHROME
+	_scroll.custom_minimum_size.y = minf(_list.get_combined_minimum_size().y, room)
 
 
 ## Shows `report`; the screen is opened in `screens` by the caller.
 func show_report(game: Main, screens: ScreenManager, report: Dictionary) -> void:
 	_game = game
 	_screens = screens
-	_column.add_child(UiStyle.label("ui.offline.title", UiStyle.TITLE))
 	var duration: int = report.get("duration_ms", 0)
 	_add_line(tr("ui.offline.duration") % _duration_text(duration))
 	var produced: Dictionary = report.get("produced", {})
@@ -121,7 +147,7 @@ func _add_line(text: String, alert: bool = false) -> void:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if alert:
 		label.add_theme_color_override("font_color", UiStyle.ALERT)
-	_column.add_child(label)
+	_list.add_child(label)
 
 
 func _duration_text(duration_ms: int) -> String:

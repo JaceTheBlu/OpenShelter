@@ -35,7 +35,7 @@ func _init() -> void:
 		button.pressed.connect(filter_kind.bind(kind))
 		_kind_buttons[kind] = button
 		row.add_child(button)
-	_rarities.custom_minimum_size = Vector2(180, 44)
+	_rarities.custom_minimum_size = Vector2(180, UiStyle.MIN_BUTTON.y)
 	_rarities.item_selected.connect(_on_rarity_selected)
 	row.add_child(_rarities)
 	_top.add_child(row)

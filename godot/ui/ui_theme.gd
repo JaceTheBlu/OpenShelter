@@ -1,7 +1,7 @@
 class_name UiTheme
 extends RefCounted
 ## The single theme of the interface (docs/ROADMAP.md T1.41): font sizes, colours, rounded
-## panels and buttons with shadows, touch targets of 44 px at least.
+## panels and buttons with shadows, touch targets of 48 px at least.
 ##
 ## `apply` merges it into the default theme of the engine, so that it reaches every control, also
 ## below a `CanvasLayer` or a `Node2D`, where a theme set on the window would not.

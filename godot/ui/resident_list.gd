@@ -16,7 +16,7 @@ const FIRST_APTITUDE: int = 3
 const REBUILD_PERIOD: float = 0.5
 ## Background of the aptitude used by the room of the resident (the text takes `FitFormat`).
 const HIGHLIGHT_BACK: Color = Color(1.0, 1.0, 1.0, 0.12)
-## Space between two rows, so that a row is 44 px high at least.
+## Space between two rows, so that a row is 48 px high at least.
 const ROW_SEPARATION: int = 20
 ## Distance a finger moves before a press on a row is a scroll, in pixels.
 const TAP_DISTANCE: float = 12.0

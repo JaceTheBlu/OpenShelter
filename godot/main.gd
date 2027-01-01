@@ -536,7 +536,7 @@ func _on_room_clicked(room_id: int) -> void:
 		_focus_room(room_id)
 
 
-## Half a touch target of 44 px, in the coordinates of the shelter.
+## Half a touch target (`UiStyle.MIN_BUTTON`), in the coordinates of the shelter.
 func _touch_radius() -> float:
 	return UiStyle.MIN_BUTTON.x / 2.0 / _camera.zoom.x
 

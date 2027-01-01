@@ -2,7 +2,7 @@ class_name UiStyle
 extends RefCounted
 ## Palette, sizes and widget factories of the interface. The look itself is the single theme of
 ## `UiTheme` (docs/ROADMAP.md T1.41): the widgets only name a theme type variation (docs/QUALITY.md
-## § 5: buttons of 44 px at least, contrast of 4.5:1 at least).
+## § 5: buttons of 48 px at least, contrast of 4.5:1 at least).
 
 const PANEL_COLOR: Color = Color(0.082, 0.102, 0.137, 0.97)
 const PANEL_BORDER: Color = Color(0.29, 0.35, 0.45)
@@ -14,7 +14,7 @@ const TEXT_MUTED: Color = Color(0.72, 0.77, 0.84)
 const ALERT: Color = Color(1.0, 0.45, 0.4)
 const GOOD: Color = Color(0.43, 0.87, 0.55)
 const GAUGE_BACK: Color = Color(0.04, 0.05, 0.07, 0.9)
-const MIN_BUTTON: Vector2 = Vector2(44, 44)
+const MIN_BUTTON: Vector2 = Vector2(48, 48)
 const MARGIN: int = 14
 
 ## Theme type variations (`UiTheme`).
@@ -39,7 +39,7 @@ static func panel() -> PanelContainer:
 	return PanelContainer.new()
 
 
-## A button of at least 44 × 44 px showing the translation of `key`.
+## A button of at least 48 × 48 px showing the translation of `key`.
 static func button(key: String, variation: StringName = &"") -> Button:
 	var result: Button = Button.new()
 	result.text = key

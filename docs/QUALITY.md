@@ -101,7 +101,7 @@ Un relecteur qui trouve une règle de jeu ambiguë ouvre une entrée dans `docs/
 - [ ] Lisible en 1280×720 et en 2400×1080 (téléphone paysage).
 - [ ] Tous les textes passent par `tr()` ; essai en `fr` et en `en`.
 - [ ] Aucun texte coupé dans les deux langues.
-- [ ] Les boutons font au moins 44 px de côté à l'échelle 1.
+- [ ] Les boutons font au moins 48 px de côté à l'échelle 1.
 - [ ] Contraste du texte d'au moins 4,5:1.
 - [ ] Pas de chute sous 60 images/s sur l'abri de référence (200 résidents).
 - [ ] Une erreur de commande affiche le texte `error.<code>` traduit, jamais un code brut.
