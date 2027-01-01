@@ -98,6 +98,16 @@ func test_the_sheet_and_the_salon_panel_open_the_dialog() -> void:
 	assert_eq(dialog.resident_id, first)
 
 
+func test_the_salon_panel_tells_what_it_does_and_its_price() -> void:
+	GameEvents.room_selected.emit(_build_salon())
+	var panel: RoomPanel = _main.screens().find(RoomPanel)
+	var text: String = panel.about_text()
+	assert_string_contains(text, "Changes the looks.")
+	assert_string_contains(text, "costs 40 cells")
+	assert_string_contains(text, "At the next level")
+	assert_string_contains(text, str(AppearanceDialog.clients(_main).size()))
+
+
 func _client_id() -> int:
 	return AppearanceDialog.clients(_main)[0]
 

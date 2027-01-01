@@ -588,6 +588,9 @@ ui.salon.style,Haircut,Coiffure
 ui.salon.hair,Hair colour,Couleur des cheveux
 ui.salon.outfit,Clothes,Tenue
 ui.salon.beard,Beard,Barbe
+ui.salon.room_price,A change of looks costs %s cells.,Un changement d'apparence coûte %s piles.
+ui.salon.room_next,At the next level: %s cells.,Au niveau suivant : %s piles.
+ui.salon.room_clients,Residents who can come in: %d,Résidents qui peuvent en profiter : %d
 ui.salon.price,Price: %s cells,Prix : %s piles
 ui.salon.closed,No hair salon has power.,Aucun salon de coiffure n'a de courant.
 ui.salon.confirm,Pay and change,Payer et changer

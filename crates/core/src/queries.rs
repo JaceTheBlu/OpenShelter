@@ -347,6 +347,23 @@ pub fn salon_cost(state: &GameState, registry: &Registry) -> Option<Milli> {
         .min()
 }
 
+/// Price of a change of appearance at the hair salon `room`: now, and after its next upgrade
+/// (`None` at the last level); `None` for a room that is not a salon.
+#[must_use]
+pub fn salon_prices(
+    state: &GameState,
+    registry: &Registry,
+    room: RoomId,
+) -> Option<(Milli, Option<Milli>)> {
+    let room = state.room(room)?;
+    let salon = registry.room(room.def())?.salon.as_ref()?;
+    let next = room.level().checked_add(1);
+    Some((
+        salon.cost.get(room.level()).copied()?,
+        next.and_then(|level| salon.cost.get(level).copied()),
+    ))
+}
+
 /// True if `name` can be the name of a shelter (GAME_RULES § 14.1).
 #[must_use]
 pub fn is_valid_shelter_name(name: &str) -> bool {

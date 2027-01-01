@@ -235,7 +235,8 @@ fn door_to_json(state: &GameState, registry: &Registry) -> Value {
 /// Detail of a room for its panel: the fields of [`room_to_json`], plus `"elapsed_ms"`,
 /// `"cycle_ms"`, `"upgrade_cost"`, `"destroy_refund"`, `"rush_heat"`,
 /// `"rush_fail_percent"`, `"generator_distance"`, `"incident_detail"`, `"collect"`
-/// (next collection, `null` without production), `"door"` (entrance with a door) and
+/// (next collection, `null` without production), `"door"` (entrance with a door), `"salon"`
+/// (prices of a hair salon) and
 /// `"trainees"` (the residents in
 /// training, `[{"resident", "aptitude", "value", "elapsed_ms", "remaining_ms"}]`).
 /// `None` for an unknown room.
@@ -302,7 +303,19 @@ pub fn room_detail(state: &GameState, registry: &Registry, id: RoomId) -> Option
         "door".to_owned(),
         door.map_or(Value::Null, |_| door_to_json(state, registry)),
     );
+    entry.insert("salon".to_owned(), salon_to_json(state, registry, id));
     Some(Value::Object(entry))
+}
+
+/// The prices of a hair salon: `{"cost", "next"}` (`next` is `null` at the last level);
+/// `null` for another room.
+fn salon_to_json(state: &GameState, registry: &Registry, id: RoomId) -> Value {
+    queries::salon_prices(state, registry, id).map_or(Value::Null, |(cost, next)| {
+        let mut entry = Map::new();
+        entry.insert("cost".to_owned(), units_to_json(cost));
+        entry.insert("next".to_owned(), optional_units(next));
+        Value::Object(entry)
+    })
 }
 
 /// The couples of a dormitory: `{"courtship": {"female", "male", "percent", "remaining_ms"}

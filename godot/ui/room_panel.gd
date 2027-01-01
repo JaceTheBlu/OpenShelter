@@ -36,6 +36,8 @@ var _destroy: Button = UiStyle.button("", UiStyle.DANGER)
 var _craft: Label = UiStyle.label("")
 ## Health of the door, at the entrance (T5.18).
 var _door: Label = UiStyle.label("")
+## What a hair salon does, its price and whom it can serve (R.30).
+var _about: Label = UiStyle.label("")
 var _workshop: Button = UiStyle.button("ui.workshop.open", UiStyle.PRIMARY)
 var _theme: Button = UiStyle.button("ui.theme.open")
 var _quests: Button = UiStyle.button("ui.quest.open_map", UiStyle.PRIMARY)
@@ -59,7 +61,9 @@ func _init() -> void:
 	close.pressed.connect(_close)
 	header.add_child(close)
 	column.add_child(header)
-	for label: Label in [_title, _aptitude, _status, _craft, _door, _production, _incident]:
+	var labels: Array[Label] = [_title, _aptitude, _status, _craft, _door, _about]
+	labels.append_array([_production, _incident])
+	for label: Label in labels:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_aptitude.add_theme_color_override("font_color", FitFormat.OTHER)
@@ -95,6 +99,7 @@ func refresh() -> void:
 	_show_production()
 	_show_craft()
 	_show_door()
+	_show_salon(def)
 	_show_incident()
 	_show_residents(def)
 	_life.show_room(_game, _screens, _detail)
@@ -176,6 +181,11 @@ func gauges() -> CollectGauges:
 	return _gauges
 
 
+## Text about the hair salon, `""` for another room (for the tests).
+func about_text() -> String:
+	return _about.text if _about.visible else ""
+
+
 ## Text of the state of the cycle (for the tests).
 func status_text() -> String:
 	return _status.text
@@ -190,7 +200,9 @@ func _build_content() -> ScrollContainer:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 8)
 	# The fallen and the training come before the lists, to stay above the fold.
-	var nodes: Array[Control] = [_aptitude, _status, _door, _craft, _progress, _incident, _life]
+	var nodes: Array[Control] = [
+		_aptitude, _status, _about, _door, _craft, _progress, _incident, _life
+	]
 	nodes.append_array([_production, _gauges])
 	for node: Control in nodes:
 		column.add_child(node)
@@ -305,6 +317,25 @@ func _show_door() -> void:
 	if next != null:
 		var after: float = next
 		_door.text += "\n" + tr("ui.room.door_next") % NumberFormat.integer(ceili(after))
+
+
+## A hair salon has no worker and no production: it tells what it does and for how much.
+func _show_salon(def: Dictionary) -> void:
+	var salon: Variant = _detail.get("salon")
+	_about.visible = salon is Dictionary
+	if not salon is Dictionary:
+		return
+	var prices: Dictionary = salon
+	var lines: PackedStringArray = []
+	lines.append(_price("ui.salon.room_price", prices.get("cost")))
+	if prices.get("next") != null:
+		lines.append(_price("ui.salon.room_next", prices.get("next")))
+	if _game.ask("salon_cost") == null:
+		lines.append(tr("ui.salon.closed"))
+	else:
+		lines.append(tr("ui.salon.room_clients") % AppearanceDialog.clients(_game).size())
+	var description: String = tr(str(def.get("description_key", "")))
+	_about.text = description + "\n\n" + "\n".join(lines)
 
 
 ## Text of the door, `""` without one (for the tests).

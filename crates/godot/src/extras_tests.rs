@@ -94,6 +94,14 @@ fn robot_objective_and_achievement_queries_answer() {
 }
 
 #[test]
+fn only_a_hair_salon_gives_prices() {
+    let sim = fixture_sim("test_minimal");
+    let room = openshelter_core::ids::RoomId(1);
+    let detail = room_detail(sim.state(), sim.registry(), room).unwrap();
+    assert_eq!(detail["salon"], serde_json::Value::Null);
+}
+
+#[test]
 fn entrance_detail_gives_the_door() {
     let mut sim = fixture_sim("test_minimal");
     sim.advance(Ms::from_millis(100));

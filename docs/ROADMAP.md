@@ -837,6 +837,10 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.27 | Quêtes hebdomadaires (Q-211, option 2), au moins 6 dans le pack, écran des quêtes et carte | R.26 | done |
 | R.28 | Très grands textes : cartes de l'inventaire et panneau du jardin hydroponique | R.27 | done |
 | R.29 | Mortalité en `sessions` : au plus 15 morts de médiane au jour 30, aucune graine au-delà de 40, par les données du pack ou le joueur automatique | R.28 | done (10 de médiane, 7 à 19) |
+| R.30 | Panneau du salon de coiffure : ce que fait la salle, prix d'un changement, résidents concernés ; test | R.29 | done |
+| R.31 | Carte des quêtes : badge « Semaine » sans chevauchement avec les lieux et les noms ; test | R.30 | todo |
+| R.32 | Très grands textes : revue de chaque écran à cartes ou listes (fr et en), textes coupés, chevauchements et boutons de moins de 48 px corrigés | R.31 | todo |
+| R.33 | Avertir avant une expédition ou une quête risquée : requête du core, seuils dans les données du pack, confirmation quand le risque est élevé | R.32 | todo |
 
 ---
 
