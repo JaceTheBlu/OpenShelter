@@ -15,6 +15,8 @@ extends Node2D
 const WALL_MARGIN: float = 18.0
 ## Height of the floor line above the bottom of the room, in pixels.
 const FLOOR_OFFSET: float = 14.0
+## Distance of each partner of a courtship from the middle of the room, in pixels.
+const MEETING_GAP: float = 13.0
 
 ## Card that follows the dragged resident; `null`: none (set by `Main`).
 var card: DragCard
@@ -202,6 +204,33 @@ func _on_rooms_updated(changes: Dictionary, full: bool) -> void:
 		for view: ResidentView in _active.values():
 			_place(view, view.room_id)
 	_show_work()
+	_show_meetings()
+
+
+## The two residents of a courtship meet in the middle of their room and face each other (R.14);
+## the others walk on their own.
+func _show_meetings() -> void:
+	var met: Dictionary = {}
+	for room: Dictionary in _game.store.rooms.values():
+		var courtship: Variant = room.get("courtship")
+		var id: int = room.get("id", 0)
+		var view: RoomView = _shelter.room_view(id)
+		if not courtship is Dictionary or view == null:
+			continue
+		var pair: Dictionary = courtship
+		var middle: float = view.position.x + view.size.x / 2.0
+		var sides: Array = [[pair.get("female", 0), -1.0], [pair.get("male", 0), 1.0]]
+		for side: Array in sides:
+			var resident: int = side[0]
+			var partner: ResidentView = _active.get(resident)
+			if partner != null:
+				var offset: float = side[1]
+				partner.meet(middle + offset * MEETING_GAP, -offset)
+				met[resident] = true
+	for resident: int in _active:
+		if not met.has(resident):
+			var other: ResidentView = _active[resident]
+			other.part()
 
 
 ## A resident works while its room produces (T1.42).
@@ -257,5 +286,6 @@ func _release(id: int) -> void:
 	view.held = false
 	view.targeted = false
 	view.working = false
+	view.part()
 	view.resident_id = -1
 	_pool.append(view)

@@ -11,6 +11,7 @@ const AMOUNT: Color = Color(0.62, 1.0, 0.66)
 const BONUS: Color = Color(1.0, 0.84, 0.35)
 const FONT_SIZE: int = 26
 const GLITTER_POOL: int = 4
+const COUPLE_LIFT: float = 36.0
 
 var _game: Main
 var _shelter: ShelterView
@@ -18,6 +19,7 @@ var _pool: Array[Label] = []
 var _shown: Array[String] = []
 var _glitter: Array[CPUParticles2D] = []
 var _next_glitter: int = 0
+var _hearts: CPUParticles2D
 
 
 ## Binds the layer to `game` and to the view of the rooms.
@@ -53,6 +55,11 @@ func sparkle(at: Vector2) -> void:
 	_next_glitter = (_next_glitter + 1) % GLITTER_POOL
 	emitter.position = at
 	emitter.restart()
+
+
+## Number of hearts bursts played (for the tests).
+func heart_bursts() -> int:
+	return 0 if _hearts == null else _hearts.get_meta("bursts", 0)
 
 
 ## Floats `text` in `color` up from `at` (coordinates of the shelter).
@@ -99,6 +106,8 @@ func _give_back(label: Label) -> void:
 
 
 func _on_sim_event(event: Dictionary) -> void:
+	if event.get("type", "") == "couple_formed":
+		_celebrate(event)
 	if event.get("type", "") != "production_collected":
 		_show_resident_event(event)
 		return
@@ -125,6 +134,25 @@ func _on_sim_event(event: Dictionary) -> void:
 		float_text(text, center + Vector2(0, 30), BONUS)
 
 
+## The new couple hops, in a burst of hearts (R.14).
+func _celebrate(event: Dictionary) -> void:
+	var room_id: int = event.get("room", -1)
+	var room: RoomView = _shelter.room_view(room_id)
+	if room == null or not is_on_screen(room.position + room.size / 2.0):
+		return
+	for key: String in ["female", "male"]:
+		var resident: int = event.get(key, -1)
+		var view: ResidentView = _game.residents().resident_view(resident)
+		if view != null and view.visible:
+			view.react()
+	if _hearts == null:
+		_hearts = Particles.hearts()
+		add_child(_hearts)
+	_hearts.position = room.position + Vector2(room.size.x / 2.0, room.size.y - 50.0)
+	_hearts.set_meta("bursts", heart_bursts() + 1)
+	_hearts.restart()
+
+
 ## Floats the text of an event of a resident (`EventText`) over it, or over its room.
 func _show_resident_event(event: Dictionary) -> void:
 	var text: String = EventText.floating(_game.content, event)
@@ -134,6 +162,9 @@ func _show_resident_event(event: Dictionary) -> void:
 	if at == Vector2.INF or not is_on_screen(at):
 		return
 	sparkle(at)
+	# The couple and the pregnancy come at once: the couple is written higher.
+	if event.get("type", "") == "couple_formed":
+		at.y -= COUPLE_LIFT
 	float_text(text, at, BONUS)
 
 

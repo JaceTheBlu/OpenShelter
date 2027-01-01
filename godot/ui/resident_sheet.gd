@@ -18,6 +18,8 @@ var _game: Main
 var _screens: ScreenManager
 var _since_refresh: float = 0.0
 var _name: Label = _plain_label(UiStyle.TITLE)
+var _sex_icon: TextureRect = SexIcon.rect("female")
+var _sex: Label = _plain_label(UiStyle.MUTED)
 var _rarity: Label = _plain_label()
 var _level: Label = _plain_label()
 var _xp_bar: ProgressBar = _gauge()
@@ -176,6 +178,8 @@ func _build_header() -> HBoxContainer:
 	var header: HBoxContainer = HBoxContainer.new()
 	header.add_theme_constant_override("separation", 16)
 	header.add_child(_name)
+	header.add_child(_sex_icon)
+	header.add_child(_sex)
 	_rarity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_rarity)
 	var close: Button = UiStyle.button("ui.common.close")
@@ -239,6 +243,9 @@ func _show_identity(resident: Dictionary) -> void:
 	_name.add_theme_color_override("font_color", _game.content.rarity_color(rarity))
 	_rarity.text = _game.content.display_name(_game.content.rarity_def(rarity))
 	_rarity.add_theme_color_override("font_color", _game.content.rarity_color(rarity))
+	var sex: String = resident.get("sex", "")
+	_sex_icon.texture = SexIcon.texture(sex)
+	_sex.text = SexIcon.word(sex)
 	_level.text = tr("ui.sheet.level") % resident.get("level", 0)
 	var xp: int = resident.get("xp", 0)
 	var current: int = resident.get("xp_current", 0)

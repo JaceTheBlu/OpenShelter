@@ -1,15 +1,24 @@
 class_name RoomLifeSection
 extends VBoxContainer
-## Part of the room panel about the life of the room (T2.16): residents in training, couple in
-## the making, radio, and the fallen lying there with their revival (for its price) or removal.
-## Every value comes from the detail of the room, the snapshots and the definitions. Rows are
-## kept while their resident stays, so that a button is not replaced under a finger.
+## Part of the room panel about the life of the room (T2.16): residents in training, couples of
+## a dormitory and why none is formed (R.14), radio, and the fallen lying there with their revival
+## (for its price) or removal. Every value comes from the detail of the room, the snapshots and the
+## definitions. Rows are kept while their resident stays, so that a button is not replaced under a
+## finger.
 
 var _game: Main
 var _screens: ScreenManager
 var _training_title: Label = UiStyle.label("ui.training.title", UiStyle.MUTED)
 var _trainees: VBoxContainer = VBoxContainer.new()
-var _couple: Label = _plain_label()
+var _couples: VBoxContainer = VBoxContainer.new()
+var _couples_title: Label = UiStyle.label("ui.couple.title", UiStyle.MUTED)
+var _courting: Label = _plain_label()
+var _courting_bar: ProgressBar = ProgressBar.new()
+var _courting_left: Label = _plain_label(UiStyle.MUTED)
+var _bonds: Label = _plain_label()
+var _births: Label = _plain_label()
+var _why: Label = _plain_label(UiStyle.MUTED)
+var _places: Label = _plain_label()
 var _radio: Label = _plain_label()
 var _fallen_title: Label = UiStyle.label("ui.fallen.title", UiStyle.MUTED)
 var _fallen: VBoxContainer = VBoxContainer.new()
@@ -21,7 +30,14 @@ var _changing: bool = false
 
 func _init() -> void:
 	add_theme_constant_override("separation", 8)
-	for node: Control in [_fallen_title, _fallen, _training_title, _trainees, _couple, _radio]:
+	_courting_bar.show_percentage = false
+	_courting_bar.custom_minimum_size.y = 8
+	_places.add_theme_color_override("font_color", UiStyle.ACCENT)
+	var parts: Array[Control] = [_couples_title, _courting, _courting_bar, _courting_left]
+	parts.append_array([_bonds, _births, _why, _places])
+	for node: Control in parts:
+		_couples.add_child(node)
+	for node: Control in [_fallen_title, _fallen, _training_title, _trainees, _couples, _radio]:
 		add_child(node)
 
 
@@ -31,10 +47,10 @@ func show_room(game: Main, screens: ScreenManager, detail: Dictionary) -> void:
 	_screens = screens
 	var trainees: Array = detail.get("trainees", [])
 	_show_trainees(trainees)
-	_show_couple(detail.get("courtship"))
+	_show_couples(detail.get("couples"))
 	_show_radio(detail)
 	_show_fallen(detail)
-	_changing = not trainees.is_empty() or _radio.visible
+	_changing = not trainees.is_empty() or _radio.visible or _couples.visible
 
 
 ## `true` if the values shown change with time.
@@ -133,16 +149,66 @@ func _fill_trainee(row: Dictionary, trainee: Dictionary) -> void:
 	left.text = tr("ui.training.remaining") % TimeFormat.duration(rest)
 
 
-func _show_couple(courtship: Variant) -> void:
-	_couple.visible = courtship is Dictionary
-	if not courtship is Dictionary:
+## The couples of a dormitory: courtship, bonds, births to come, and why nothing happens.
+func _show_couples(couples: Variant) -> void:
+	_couples.visible = couples is Dictionary
+	if not couples is Dictionary:
+		return
+	var status: Dictionary = couples
+	_show_courting(status.get("courtship"))
+	var bonds: PackedStringArray = []
+	for bond: Dictionary in status.get("bonds", []):
+		var left: int = bond.get("remaining_ms", 0)
+		var names: Array = [_name_of(bond, "female"), _name_of(bond, "male")]
+		bonds.append(tr("ui.couple.bond") % [names[0], names[1], TimeFormat.duration(left)])
+	_set_lines(_bonds, bonds)
+	var births: PackedStringArray = []
+	for pregnancy: Dictionary in status.get("pregnancies", []):
+		var left: int = pregnancy.get("remaining_ms", 0)
+		var mother: String = _name_of(pregnancy, "mother")
+		if left > 0:
+			births.append(tr("ui.couple.birth") % [mother, TimeFormat.duration(left)])
+		else:
+			births.append(tr("ui.couple.birth_waits") % mother)
+	_set_lines(_births, births)
+	var blocker: Variant = status.get("blocker")
+	_why.visible = blocker != null
+	if blocker != null:
+		_why.text = tr("ui.couple.blocker_%s" % blocker)
+	var limit: Variant = status.get("place_limit")
+	_places.visible = limit != null
+	if limit != null:
+		_places.text = tr("ui.couple.%s" % limit)
+
+
+func _show_courting(courtship: Variant) -> void:
+	var shown: bool = courtship is Dictionary
+	for node: Control in [_courting, _courting_bar, _courting_left]:
+		node.visible = shown
+	if not shown:
 		return
 	var pair: Dictionary = courtship
-	var female: int = pair.get("female", 0)
-	var male: int = pair.get("male", 0)
-	var first: Dictionary = _game.store.residents.get(female, {})
-	var second: Dictionary = _game.store.residents.get(male, {})
-	_couple.text = tr("ui.couple.courting") % [_resident_name(first), _resident_name(second)]
+	_courting.text = (tr("ui.couple.courting") % [_name_of(pair, "female"), _name_of(pair, "male")])
+	var percent: int = pair.get("percent", 0)
+	_courting_bar.value = percent
+	var left: Variant = pair.get("remaining_ms")
+	if left == null:
+		_courting_left.text = tr("ui.couple.paused") % percent
+		return
+	var rest: int = left
+	_courting_left.text = tr("ui.couple.progress") % [percent, TimeFormat.duration(rest)]
+
+
+## Name of the resident `entry[key]` of the shelter.
+func _name_of(entry: Dictionary, key: String) -> String:
+	var id: int = entry.get(key, 0)
+	var resident: Dictionary = _game.store.residents.get(id, {})
+	return _resident_name(resident)
+
+
+static func _set_lines(label: Label, lines: PackedStringArray) -> void:
+	label.visible = not lines.is_empty()
+	label.text = "\n".join(lines)
 
 
 ## Time before the next call and morale bonus of a radio.

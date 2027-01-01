@@ -14,6 +14,7 @@ use crate::units::{Bp, Milli, Ms};
 
 mod display;
 mod extras;
+mod family;
 mod notifications;
 mod outside;
 mod quests;
@@ -30,6 +31,10 @@ pub use extras::{
     door_next_health, objective_statuses, reroll_delay, reward_resources, robot_status,
 };
 pub use notifications::{Forecast, ForecastKind, ForecastSubject, notification_forecast};
+pub use family::{
+    CoupleBond, CoupleStatus, CourtshipBlocker, CourtshipProgress, PlaceLimit, PregnancyStatus,
+    couple_status,
+};
 pub use outside::{DepartureCheck, departure_check, recall_duration};
 pub use quests::{
     CriticalWindow, accelerator_cost, available_quests, critical_window, is_quest_available,

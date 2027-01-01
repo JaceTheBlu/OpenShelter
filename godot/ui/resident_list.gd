@@ -26,6 +26,9 @@ const NARROW_WIDTH: int = 52
 const CELL_PADDING: float = 14.0
 
 var _game: Main
+## Sex shown in the list (`""`: everybody).
+var _sex_filter: String = ""
+var _filter: Button = UiStyle.button("ui.residents.filter_all")
 var _screens: ScreenManager
 var _tree: Tree = Tree.new()
 var _aptitudes: Array[String] = []
@@ -53,6 +56,8 @@ func _init() -> void:
 	var title: Label = UiStyle.label("ui.residents.title", UiStyle.TITLE)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	_filter.pressed.connect(_cycle_filter)
+	header.add_child(_filter)
 	var close: Button = UiStyle.button("ui.common.close")
 	close.pressed.connect(_close)
 	header.add_child(close)
@@ -108,6 +113,30 @@ func show_list(game: Main, screens: ScreenManager) -> void:
 	rebuild()
 
 
+## Shows only the residents of `sex` (`"female"` or `"male"`), or everybody with `""`.
+func filter_sex(sex: String) -> void:
+	_sex_filter = sex
+	_filter.text = "ui.residents.filter_" + (sex if not sex.is_empty() else "all")
+	rebuild()
+
+
+func _cycle_filter() -> void:
+	var order: Array[String] = ["", "female", "male"]
+	filter_sex(order[(order.find(_sex_filter) + 1) % order.size()])
+
+
+func _is_listed(resident: Dictionary) -> bool:
+	return _sex_filter.is_empty() or resident.get("sex", "") == _sex_filter
+
+
+## Sex of the icon in the row of resident `resident_id` (for the tests).
+func shown_sex(resident_id: int) -> Texture2D:
+	var row: int = shown_ids().find(resident_id)
+	if row < 0:
+		return null
+	return _tree.get_root().get_child(row).get_icon(COLUMN_NAME)
+
+
 ## Sorts by `column` (ascending, or reversed if it is already the sort column).
 func sort_by(column: int) -> void:
 	_ascending = not _ascending if column == _sort_column else true
@@ -121,7 +150,7 @@ func rebuild() -> void:
 	_since_rebuild = 0.0
 	_tree.clear()
 	var root: TreeItem = _tree.create_item()
-	var residents: Array = _game.store.residents.values()
+	var residents: Array = _game.store.residents.values().filter(_is_listed)
 	_fits.clear()
 	for resident: Dictionary in residents:
 		if resident.get("room") != null:
@@ -133,6 +162,7 @@ func rebuild() -> void:
 		var item: TreeItem = _tree.create_item(root)
 		for column: int in _tree.columns:
 			item.set_text(column, str(_cell(resident, column)))
+		item.set_icon(COLUMN_NAME, SexIcon.texture(str(resident.get("sex", ""))))
 		_highlight(item, resident)
 	_widen_columns()
 
@@ -156,7 +186,8 @@ func _widen_columns() -> void:
 				)
 				_widths[text] = drawn.x
 			var needed: float = _widths[text]
-			widest = maxf(widest, needed + CELL_PADDING)
+			var icon: float = SexIcon.SIZE + CELL_PADDING if column == COLUMN_NAME else 0.0
+			widest = maxf(widest, needed + icon + CELL_PADDING)
 		_tree.set_column_custom_minimum_width(column, ceili(widest))
 
 

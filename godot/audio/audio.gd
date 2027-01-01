@@ -16,6 +16,8 @@ const VOICES: int = 8
 const REPEAT_MS: int = 60
 const PATH: String = "res://audio/%s.wav"
 const MUSIC: String = "music"
+## Sound of an arrival by birth, in place of the one of the other arrivals.
+const BIRTH_SOUND: String = "birth"
 ## Sound of each simulation event that has one.
 const EVENT_SOUNDS: Dictionary = {
 	"room_built": "build",
@@ -39,8 +41,8 @@ const EVENT_SOUNDS: Dictionary = {
 	"resident_arrived": "arrival",
 	"resident_leveled_up": "level_up",
 	"aptitude_trained": "level_up",
-	"couple_formed": "family",
-	"pregnancy_started": "family",
+	"couple_formed": "couple",
+	"pregnancy_started": "pregnancy",
 	"resident_grew_up": "family",
 	"medkit_used": "heal",
 	"antirad_used": "heal",
@@ -196,7 +198,9 @@ func _add_bus(bus: StringName) -> void:
 
 func _on_sim_event(event: Dictionary) -> void:
 	var type: String = event.get("type", "")
-	if EVENT_SOUNDS.has(type):
+	if type == "resident_arrived" and event.get("source", "") == "birth":
+		play(BIRTH_SOUND)
+	elif EVENT_SOUNDS.has(type):
 		var name: String = EVENT_SOUNDS[type]
 		play(name)
 

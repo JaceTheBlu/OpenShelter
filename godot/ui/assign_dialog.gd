@@ -15,6 +15,7 @@ var resident_id: int = -1
 var _game: Main
 var _screens: ScreenManager
 var _title: Label = UiStyle.label("", UiStyle.TITLE)
+var _sex_icon: TextureRect = SexIcon.rect("female")
 var _rooms: VBoxContainer = VBoxContainer.new()
 var _unassign: Button = UiStyle.button("ui.assign.unassign")
 ## Per room identifier, its button (for the tests).
@@ -28,7 +29,11 @@ func _init() -> void:
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	column.add_child(_title)
+	var heading: HBoxContainer = HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 10)
+	heading.add_child(_title)
+	heading.add_child(_sex_icon)
+	column.add_child(heading)
 	column.add_child(UiStyle.label("ui.assign.choose"))
 	var scroll: ScrollContainer = TouchScroll.new()
 	scroll.custom_minimum_size = Vector2(560, LIST_HEIGHT)
@@ -57,6 +62,7 @@ func show_for(game: Main, screens: ScreenManager, id: int) -> void:
 	resident_id = id
 	var resident: Dictionary = game.store.residents.get(id, {})
 	_title.text = "%s %s" % [resident.get("first_name", ""), resident.get("last_name", "")]
+	_sex_icon.texture = SexIcon.texture(str(resident.get("sex", "")))
 	_unassign.visible = resident.get("room") != null
 	var options: Variant = game.ask("assignment_options", {"resident": id})
 	if options is Array:

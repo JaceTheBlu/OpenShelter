@@ -19,7 +19,7 @@ use crate::units::Bp;
 use crate::units::Ms;
 
 /// Progress of a finished courtship: 100 % in basis points × milliseconds.
-const COURTSHIP_GOAL: u64 = 10_000 * 1_000;
+pub(crate) const COURTSHIP_GOAL: u64 = 10_000 * 1_000;
 
 /// Ends the expired bonds, brings the due children, grows the children up, then advances the courtship of every housing room.
 pub(crate) fn tick(ctx: &mut TickContext<'_>) {
@@ -221,7 +221,7 @@ fn grow_up(ctx: &mut TickContext<'_>) {
 }
 
 /// True for a resident who can court (GAME_RULES § 9.4).
-fn is_candidate(resident: &Resident) -> bool {
+pub(crate) fn is_candidate(resident: &Resident) -> bool {
     resident.is_adult() && resident.bond.is_none() && resident.pregnancy.is_none()
 }
 
@@ -288,7 +288,7 @@ fn choose(state: &GameState, room: RoomId) -> Option<(ResidentId, ResidentId)> {
 }
 
 /// Speed of a courtship in basis points per second (GAME_RULES § 9.4).
-fn speed(registry: &Registry, family: &FamilyDef, couple: [&Resident; 2]) -> u64 {
+pub(crate) fn speed(registry: &Registry, family: &FamilyDef, couple: [&Resident; 2]) -> u64 {
     let charm: u64 = couple
         .iter()
         .map(|resident| {

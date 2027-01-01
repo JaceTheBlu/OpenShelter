@@ -194,7 +194,8 @@ func _card(id: int) -> PanelContainer:
 	var lines: Array = [name, ItemFormat.text_label(_worn(resident, slot), UiStyle.MUTED)]
 	var after: Dictionary = _candidates[id]["after"]
 	_add_comparison(lines, resident, after)
-	return ItemFormat.card(null, lines, [_equip_button(id, _item)])
+	var sex: TextureRect = SexIcon.rect(str(resident.get("sex", "")))
+	return ItemFormat.card(sex, lines, [_equip_button(id, _item)])
 
 
 ## What `resident` has in `slot` now.

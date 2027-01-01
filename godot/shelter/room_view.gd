@@ -144,7 +144,7 @@ func show_room(room: Dictionary, content: Content, cell: Vector2) -> void:
 	var ready_to_collect: bool = (state == "ready" and not content.is_radio(def_id)) or crafted
 	_ready_marker.visible = ready_to_collect
 	var waiting: bool = state == "ready" and content.is_radio(def_id)
-	_marks.show_marks(size.x, room.get("courtship") != null, waiting)
+	_marks.show_marks(size, room.get("courtship") != null, waiting)
 	_unpowered.visible = not powered
 	_ambience.show_state(size, powered)
 	_show_pulse(ready_to_collect)

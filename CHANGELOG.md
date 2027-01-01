@@ -7,6 +7,8 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Préparation de la sortie
+- Femmes et hommes se distinguent : silhouettes différentes dans l'abri, symbole dans la fiche, la liste des résidents (avec un filtre), « Qui prend ? », l'affectation, la carte d'arrivée et la salle (R.14).
+- Dortoir : le panneau montre le rapprochement et son avancement, les couples, les naissances attendues, et dit pourquoi rien ne se passe ; les deux résidents se rejoignent, des cœurs montent, sons du couple, de la grossesse et de la naissance (R.14).
 - Rattrapage de 24 h : de 20,3 ms à 15,6 ms (78 % du budget), mêmes résultats (R.01).
 - Interface : les objectifs ne sont plus recalculés ni renvoyés à chaque image, les écrans Objectifs et Robots ne se mettent à jour que sur changement (ou une fois par seconde pour les décomptes), et l'inventaire comme « Qui prend ? » construisent leurs cartes dans un budget de temps par image.
 - Nombres écrits selon la langue : virgule décimale et milliers groupés en français (espace insécable), point et virgules en anglais (R.03).

@@ -292,12 +292,67 @@ pub fn room_detail(state: &GameState, registry: &Registry, id: RoomId) -> Option
         }),
     );
     entry.insert("trainees".to_owned(), trainees(state, registry, room));
+    entry.insert(
+        "couples".to_owned(),
+        queries::couple_status(state, registry, id).map_or(Value::Null, couples_to_json),
+    );
     let door = registry.room(room.def()).and_then(|def| def.door.as_ref());
     entry.insert(
         "door".to_owned(),
         door.map_or(Value::Null, |_| door_to_json(state, registry)),
     );
     Some(Value::Object(entry))
+}
+
+/// The couples of a dormitory: `{"courtship": {"female", "male", "percent", "remaining_ms"}
+/// | null, "bonds": [{"female", "male", "remaining_ms"}], "pregnancies": [{"mother",
+/// "remaining_ms"}], "blocker": String | null, "place_limit": String | null}`.
+fn couples_to_json(status: queries::CoupleStatus) -> Value {
+    let pair = |female: ResidentId, male: ResidentId| {
+        let mut entry = Map::new();
+        entry.insert("female".to_owned(), Value::from(female.0));
+        entry.insert("male".to_owned(), Value::from(male.0));
+        entry
+    };
+    let courtship = status.courtship.map_or(Value::Null, |courtship| {
+        let mut entry = pair(courtship.female, courtship.male);
+        entry.insert("percent".to_owned(), Value::from(courtship.percent));
+        entry.insert(
+            "remaining_ms".to_owned(),
+            optional(courtship.remaining.map(ms_to_godot)),
+        );
+        Value::Object(entry)
+    });
+    let bonds = status.bonds.into_iter().map(|bond| {
+        let mut entry = pair(bond.female, bond.male);
+        entry.insert(
+            "remaining_ms".to_owned(),
+            Value::from(ms_to_godot(bond.remaining)),
+        );
+        Value::Object(entry)
+    });
+    let pregnancies = status.pregnancies.into_iter().map(|pregnancy| {
+        let mut entry = Map::new();
+        entry.insert("mother".to_owned(), Value::from(pregnancy.mother.0));
+        entry.insert(
+            "remaining_ms".to_owned(),
+            Value::from(ms_to_godot(pregnancy.remaining)),
+        );
+        Value::Object(entry)
+    });
+    let mut entry = Map::new();
+    entry.insert("courtship".to_owned(), courtship);
+    entry.insert("bonds".to_owned(), bonds.collect());
+    entry.insert("pregnancies".to_owned(), pregnancies.collect());
+    entry.insert(
+        "blocker".to_owned(),
+        optional(status.blocker.map(queries::CourtshipBlocker::code)),
+    );
+    entry.insert(
+        "place_limit".to_owned(),
+        optional(status.place_limit.map(queries::PlaceLimit::code)),
+    );
+    Value::Object(entry)
 }
 
 /// The training of each resident of `room` (empty outside a training room).
@@ -589,6 +644,14 @@ mod tests {
             room_detail(state, sim.registry(), RoomId(11)).unwrap()["trainees"],
             json!([])
         );
+        let couples = room_detail(state, sim.registry(), RoomId(11)).unwrap()["couples"].clone();
+        assert_eq!(couples["courtship"]["female"], json!(8));
+        assert_eq!(couples["courtship"]["male"], json!(6));
+        assert!(couples["courtship"]["remaining_ms"].as_u64().unwrap() > 0);
+        assert_eq!(couples["blocker"], json!(null));
+        // A room that is not a dormitory has none.
+        let generator = room_detail(state, sim.registry(), RoomId(9)).unwrap();
+        assert_eq!(generator["couples"], json!(null));
 
         let mut sim = fixture_sim("test_minimal");
         sim.apply(Command::BuildRoom {

@@ -337,6 +337,7 @@ func _resident_row(id: int, resident: Dictionary) -> HBoxContainer:
 	name_label.add_theme_color_override("font_color", _game.content.rarity_color(rarity))
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.clip_text = true
+	row.add_child(SexIcon.rect(str(resident.get("sex", ""))))
 	row.add_child(name_label)
 	var fit: Dictionary = _game.aptitude_fit(id, room_id)
 	var fit_text: String = FitFormat.text(_game.content, fit)

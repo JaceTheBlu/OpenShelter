@@ -13,6 +13,7 @@ const REDUCED_RATIO: float = 0.34
 const DOT_SIZE: int = 16
 
 static var _dot: Texture2D
+static var _heart: Texture2D
 
 
 ## Soft round dot shared by every emitter.
@@ -26,6 +27,38 @@ static func dot() -> Texture2D:
 				image.set_pixel(x, y, Color(1, 1, 1, clampf(1.5 - 1.5 * distance, 0.0, 1.0)))
 		_dot = ImageTexture.create_from_image(image)
 	return _dot
+
+
+## Small heart shared by the emitters of a new couple.
+static func heart() -> Texture2D:
+	if _heart == null:
+		var image: Image = Image.create_empty(DOT_SIZE, DOT_SIZE, false, Image.FORMAT_RGBA8)
+		for y: int in DOT_SIZE:
+			for x: int in DOT_SIZE:
+				# The curve (x² + y² - 1)³ - x² y³ <= 0.
+				var u: float = (x - (DOT_SIZE - 1) / 2.0) / (DOT_SIZE * 0.4)
+				var v: float = ((DOT_SIZE - 1) / 2.0 - y) / (DOT_SIZE * 0.4)
+				var inside: bool = pow(u * u + v * v - 1.0, 3.0) - u * u * pow(v, 3.0) <= 0.0
+				image.set_pixel(x, y, Color(1, 1, 1, 1.0 if inside else 0.0))
+		_heart = ImageTexture.create_from_image(image)
+	return _heart
+
+
+## One burst of hearts (a couple is formed); it emits once per `restart`.
+static func hearts() -> CPUParticles2D:
+	var emitter: CPUParticles2D = _emitter(14, 1.6, true)
+	emitter.texture = heart()
+	emitter.explosiveness = 0.9
+	emitter.direction = Vector2.UP
+	emitter.spread = 60.0
+	emitter.initial_velocity_min = 30.0
+	emitter.initial_velocity_max = 80.0
+	emitter.gravity = Vector2(0, 25)
+	emitter.scale_amount_min = 0.7
+	emitter.scale_amount_max = 1.5
+	emitter.color_ramp = _ramp([Color(1, 0.5, 0.65), Color(1, 0.3, 0.5), Color(1, 0.3, 0.5, 0)])
+	emitter.emitting = false
+	return emitter
 
 
 ## Flames along a floor `width` wide.

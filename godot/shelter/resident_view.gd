@@ -41,7 +41,12 @@ const POSES: int = 4
 const REACT_TIME: float = 0.55
 const REACT_HEIGHT: float = 14.0
 ## Size of a child.
-const CHILD_SCALE: float = 0.7
+const CHILD_SCALE: float = 0.65
+## Lowest point of the tunic of a woman, above the floor.
+const TUNIC_HEM: float = -7.0
+## Badge of a pregnancy, above the head.
+const BADGE_BACK: Color = Color(1.0, 0.94, 0.96)
+const HEART: Color = Color(0.95, 0.3, 0.5)
 const PET_SIZE: float = 22.0
 const PET_DISTANCE: float = 17.0
 ## Radius of the area that grabs the resident (T1.24).
@@ -61,7 +66,11 @@ var targeted: bool = false
 ## The room of the resident is producing: it works between two walks (T1.42).
 var working: bool = false
 
+var _female: bool = false
 var _pregnant: bool = false
+## Where the resident goes to meet its partner (`NAN`: nowhere) and where it then looks.
+var _meet_x: float = NAN
+var _meet_facing: float = 1.0
 ## The resident holds a weapon (T3.11).
 var _armed: bool = false
 ## Sprite of the animal of the resident (T5.17), drawn behind its feet.
@@ -90,6 +99,8 @@ func bind(resident: Dictionary) -> void:
 	resident_id = resident.get("id", 0)
 	_color = PALETTE[resident_id % PALETTE.size()]
 	_hair = HAIR[(resident_id * 3) % HAIR.size()]
+	_female = resident.get("sex", "") == "female"
+	_meet_x = NAN
 	_rng.seed = resident_id
 	_time = _rng.randf()
 	_react = 0.0
@@ -102,7 +113,9 @@ func show_state(resident: Dictionary) -> void:
 	var pregnant: bool = resident.get("pregnancy") != null
 	var size_scale: Vector2 = Vector2.ONE * (CHILD_SCALE if child else 1.0)
 	var armed: bool = resident.get("weapon") != null
-	if pregnant != _pregnant or size_scale != scale or armed != _armed:
+	var female: bool = resident.get("sex", "") == "female"
+	if pregnant != _pregnant or size_scale != scale or armed != _armed or female != _female:
+		_female = female
 		_pregnant = pregnant
 		_armed = armed
 		scale = size_scale
@@ -112,6 +125,34 @@ func show_state(resident: Dictionary) -> void:
 ## `true` if a weapon is drawn in the hand of the resident (for the tests).
 func shows_weapon() -> bool:
 	return _armed
+
+
+## `true` if the resident is drawn as a woman (for the tests).
+func shows_female() -> bool:
+	return _female
+
+
+## The resident walks to `x` and stays there, looking to `facing` (1: right, -1: left).
+func meet(x: float, facing: float) -> void:
+	_meet_x = clampf(x, walk_left, walk_right)
+	_meet_facing = facing
+
+
+## The resident goes back to its own walk.
+func part() -> void:
+	if not is_nan(_meet_x):
+		_meet_x = NAN
+		_pause = 0.0
+
+
+## `true` if the resident has reached its partner.
+func is_meeting() -> bool:
+	return not is_nan(_meet_x) and is_equal_approx(position.x, _meet_x)
+
+
+## Where the resident looks: 1 to the right, -1 to the left (for the tests).
+func facing() -> float:
+	return _facing
 
 
 ## `true` if the pregnancy of the resident is drawn (for the tests).
@@ -172,6 +213,9 @@ func is_reacting() -> bool:
 func walk(delta: float) -> void:
 	if held or targeted:
 		return
+	if not is_nan(_meet_x):
+		_walk_to_meeting(delta)
+		return
 	if _pause > 0.0:
 		_pause -= delta
 		return
@@ -184,6 +228,17 @@ func walk(delta: float) -> void:
 			_pause = _rng.randf_range(0.0, MAX_PAUSE)
 		var middle: float = (walk_left + walk_right) / 2.0
 		_target = walk_left if _target > middle else walk_right
+
+
+func _walk_to_meeting(delta: float) -> void:
+	if is_equal_approx(position.x, _meet_x):
+		_facing = _meet_facing
+		return
+	_facing = 1.0 if _meet_x >= position.x else -1.0
+	position.x = move_toward(position.x, _meet_x, SPEED * delta)
+	if is_equal_approx(position.x, _meet_x):
+		_facing = _meet_facing
+		queue_redraw()
 
 
 ## Advances the pose; the view is redrawn only when it changes.
@@ -203,7 +258,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var walking: bool = _pause <= 0.0 and not held and not targeted
+	var walking: bool = _pause <= 0.0 and not held and not targeted and not is_meeting()
 	var lift: float = 0.0
 	if _react > 0.0:
 		lift = sin(PI * _react / REACT_TIME) * REACT_HEIGHT
@@ -216,6 +271,8 @@ func _draw() -> void:
 	draw_set_transform(Vector2(0, -lift))
 	if held or targeted:
 		draw_circle(Vector2(0, -BODY_SIZE.y / 2.0), GRAB_RADIUS, HIGHLIGHT)
+	if _female:
+		_draw_long_hair()
 	_draw_legs(walking)
 	_draw_body()
 	if _pregnant:
@@ -224,6 +281,8 @@ func _draw() -> void:
 	if _armed and not held and not (working and not walking):
 		_draw_weapon(walking)
 	_draw_head()
+	if _pregnant:
+		_draw_pregnancy_badge()
 	if _react > 0.0:
 		_draw_sparks()
 
@@ -242,21 +301,80 @@ func _draw_legs(walking: bool) -> void:
 	if held:
 		swing = 3.0 if _pose % 2 == 0 else -3.0
 	var trousers: Color = _color.darkened(0.55)
-	draw_line(Vector2(-3, -12), Vector2(-4 - swing, -1), trousers, 5.0)
-	draw_line(Vector2(3, -12), Vector2(4 + swing, -1), trousers, 5.0)
+	var width: float = 3.5 if _female else 5.5
+	draw_line(Vector2(-3, -12), Vector2(-4 - swing, -1), trousers, width)
+	draw_line(Vector2(3, -12), Vector2(4 + swing, -1), trousers, width)
 
 
+## Broad shoulders and a narrow waist for a man; narrow shoulders and a flared tunic for a
+## woman: the silhouettes differ, not only their colours.
 func _draw_body() -> void:
-	var torso: Rect2 = Rect2(-BODY_SIZE.x / 2.0, -BODY_SIZE.y, BODY_SIZE.x, BODY_SIZE.y - 11)
-	draw_rect(torso.grow(1.5), OUTLINE)
-	draw_rect(torso, _color)
-	draw_rect(Rect2(torso.position.x, torso.end.y - 4, torso.size.x, 3), _color.darkened(0.35))
+	var top: float = -BODY_SIZE.y
+	var shoulder: float = 6.0 if _female else BODY_SIZE.x / 2.0 + 2.0
+	var hem: float = TUNIC_HEM if _female else -11.0
+	var low: float = 10.5 if _female else 6.0
+	var outline: PackedVector2Array = [
+		Vector2(-shoulder - 1.5, top - 1.5),
+		Vector2(shoulder + 1.5, top - 1.5),
+		Vector2(low + 1.5, hem + 1.5),
+		Vector2(-low - 1.5, hem + 1.5),
+	]
+	draw_colored_polygon(outline, OUTLINE)
+	var torso: PackedVector2Array = [
+		Vector2(-shoulder, top),
+		Vector2(shoulder, top),
+		Vector2(low, hem),
+		Vector2(-low, hem),
+	]
+	draw_colored_polygon(torso, _color)
+	if _female:
+		draw_line(Vector2(-6.5, -18), Vector2(6.5, -18), _color.darkened(0.35), 2.0)
+	else:
+		draw_rect(Rect2(-low, hem - 3.0, 2.0 * low, 3.0), _color.darkened(0.45))
+
+
+## The long hair of a woman falls behind her shoulders; one in two wears a ponytail.
+func _draw_long_hair() -> void:
+	var head: Vector2 = Vector2(0, -BODY_SIZE.y - HEAD_RADIUS + 1)
+	if resident_id % 2 == 0:
+		var back: float = -_facing
+		var tail: Vector2 = head + Vector2(back * 8.0, -1.0)
+		draw_line(tail, tail + Vector2(back * 5.0, 12.0), OUTLINE, 7.5)
+		draw_line(tail, tail + Vector2(back * 5.0, 12.0), _hair, 5.0)
+		return
+	var fall: PackedVector2Array = [
+		head + Vector2(-8.0, -3.0),
+		head + Vector2(8.0, -3.0),
+		head + Vector2(11.0, 13.0),
+		head + Vector2(-11.0, 13.0),
+	]
+	draw_colored_polygon(fall, OUTLINE)
+	var hair: PackedVector2Array = [
+		head + Vector2(-7.0, -2.0),
+		head + Vector2(7.0, -2.0),
+		head + Vector2(9.5, 12.0),
+		head + Vector2(-9.5, 12.0),
+	]
+	draw_colored_polygon(hair, _hair)
 
 
 func _draw_belly() -> void:
-	var at: Vector2 = Vector2(5.0 * _facing, -17)
+	var at: Vector2 = Vector2(6.0 * _facing, -16)
+	draw_circle(at, 8.0, OUTLINE)
+	draw_circle(at, 6.5, _color.lightened(0.12))
+
+
+## A small heart in a light disc above the head of a pregnant woman.
+func _draw_pregnancy_badge() -> void:
+	var at: Vector2 = Vector2(0, -BODY_SIZE.y - 2.0 * HEAD_RADIUS - 8.0)
 	draw_circle(at, 7.5, OUTLINE)
-	draw_circle(at, 6.0, _color)
+	draw_circle(at, 6.0, BADGE_BACK)
+	draw_circle(at + Vector2(-1.8, -1.0), 2.2, HEART)
+	draw_circle(at + Vector2(1.8, -1.0), 2.2, HEART)
+	var tip: PackedVector2Array = [
+		at + Vector2(-3.9, -0.2), at + Vector2(3.9, -0.2), at + Vector2(0, 4.2)
+	]
+	draw_colored_polygon(tip, HEART)
 
 
 func _draw_arms(walking: bool) -> void:
@@ -292,8 +410,16 @@ func _draw_head() -> void:
 	var head: Vector2 = Vector2(0, -BODY_SIZE.y - HEAD_RADIUS + 1)
 	draw_circle(head, HEAD_RADIUS + 1.5, OUTLINE)
 	draw_circle(head, HEAD_RADIUS, SKIN)
-	draw_circle(head + Vector2(0, -3), HEAD_RADIUS - 1.0, _hair)
-	draw_rect(Rect2(head + Vector2(-6, -3), Vector2(12, 3)), _hair)
+	if _female:
+		draw_circle(head + Vector2(0, -3), HEAD_RADIUS - 0.5, _hair)
+		draw_rect(Rect2(head + Vector2(-7, -3), Vector2(14, 3)), _hair)
+		draw_line(head + Vector2(-6.5, -2), head + Vector2(-6.5, 5), _hair, 2.5)
+		draw_line(head + Vector2(6.5, -2), head + Vector2(6.5, 5), _hair, 2.5)
+	else:
+		# Cropped hair: a flat top, and a beard shadow for one man in three.
+		draw_rect(Rect2(head + Vector2(-6, -7), Vector2(12, 4)), _hair)
+		if resident_id % 3 == 0:
+			draw_rect(Rect2(head + Vector2(-4.5, 3), Vector2(9, 3)), _hair.darkened(0.2))
 	draw_circle(head + Vector2(3 * _facing - 2, 1), 1.0, OUTLINE)
 	draw_circle(head + Vector2(3 * _facing + 2, 1), 1.0, OUTLINE)
 

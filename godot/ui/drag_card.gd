@@ -8,6 +8,7 @@ extends PanelContainer
 const BOTTOM_MARGIN: float = 96.0
 
 var _name: Label = UiStyle.label("")
+var _sex: TextureRect = SexIcon.rect("female")
 var _room: Label = UiStyle.label("")
 var _fit: Label = UiStyle.label("")
 var _extra: Label = UiStyle.label("")
@@ -17,9 +18,15 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column: VBoxContainer = VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var heading: HBoxContainer = HBoxContainer.new()
+	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.add_child(_name)
+	heading.add_child(_sex)
+	column.add_child(heading)
 	for label: Label in [_name, _room, _fit, _extra]:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		column.add_child(label)
+		if label != _name:
+			column.add_child(label)
 	_room.theme_type_variation = UiStyle.MUTED
 	_extra.theme_type_variation = UiStyle.MUTED
 	add_child(column)
@@ -31,6 +38,7 @@ func _init() -> void:
 func show_for(game: Main, resident_id: int, room_id: int, extra: String = "") -> void:
 	var resident: Dictionary = game.store.residents.get(resident_id, {})
 	_name.text = "%s %s" % [resident.get("first_name", ""), resident.get("last_name", "")]
+	_sex.texture = SexIcon.texture(str(resident.get("sex", "")))
 	var rarity: String = resident.get("rarity", "")
 	_name.add_theme_color_override("font_color", game.content.rarity_color(rarity))
 	var room: Dictionary = game.store.rooms.get(room_id, {})

@@ -53,7 +53,15 @@ func add_arrival(id: int, source: String) -> void:
 	var full_name: String = (
 		"%s %s" % [resident.get("first_name", ""), resident.get("last_name", "")]
 	)
-	var title: Label = _add_line(box, "%s · %s" % [full_name, rarity_name])
+	var sex: String = resident.get("sex", "")
+	var heading: HBoxContainer = HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 8)
+	heading.add_child(SexIcon.rect(sex))
+	box.add_child(heading)
+	var title: Label = _add_line(
+		heading, "%s · %s · %s" % [full_name, SexIcon.word(sex), rarity_name]
+	)
+	title.custom_minimum_size.x = LINE_WIDTH - SexIcon.SIZE - 8.0
 	title.add_theme_color_override("font_color", _game.content.rarity_color(rarity))
 	_add_line(box, tr("ui.arrival." + source), UiStyle.MUTED)
 	_add_line(box, _aptitudes_text(resident))
@@ -82,7 +90,7 @@ func _aptitudes_text(resident: Dictionary) -> String:
 	return "  ".join(parts)
 
 
-func _add_line(box: VBoxContainer, text: String, variation: StringName = &"") -> Label:
+func _add_line(box: BoxContainer, text: String, variation: StringName = &"") -> Label:
 	var label: Label = UiStyle.label(text, variation)
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

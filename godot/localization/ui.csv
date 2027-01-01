@@ -544,3 +544,23 @@ ui.tutorial.step_collect,"After a few minutes a marker shows on a room: tap the 
 ui.tutorial.step_objectives,Tap Objectives: rewards are waiting there.,Touchez Objectifs : des récompenses vous y attendent.
 ui.tutorial.step_arrival,People sometimes knock at the airlock. Welcome the next one; a radio room brings them sooner.,Des gens frappent parfois à la porte du sas. Accueillez la prochaine personne ; une radio les fait venir plus vite.
 ui.title.backup_offer,"The save is damaged. Load the backup copy? It is a little older.","La sauvegarde est abîmée. Charger la copie de secours ? Elle est un peu plus ancienne."
+ui.sex.female,Woman,Femme
+ui.sex.male,Man,Homme
+ui.residents.filter_all,Everyone,Tout le monde
+ui.residents.filter_female,Women,Femmes
+ui.residents.filter_male,Men,Hommes
+ui.couple.title,Couples,Couples
+ui.couple.progress,%d%% · %s left,%d %% · encore %s
+ui.couple.paused,%d%% · paused,%d %% · en pause
+ui.couple.bond,%s and %s are a couple (%s left),%s et %s sont en couple (encore %s)
+ui.couple.birth,%s is expecting: birth in %s,%s attend un enfant : naissance dans %s
+ui.couple.birth_waits,%s is expecting: the birth waits for a free place,%s attend un enfant : la naissance attend une place libre
+ui.couple.blocker_unpowered,No power: nothing happens in this dormitory.,Sans énergie : rien ne se passe dans ce dortoir.
+ui.couple.blocker_incident,An incident stops everything here.,Un incident bloque tout ici.
+ui.couple.blocker_empty,"Nobody here. Put a woman and a man in this dormitory.",Personne ici. Placez une femme et un homme dans ce dortoir.
+ui.couple.blocker_alone,Only one adult here. A couple needs a woman and a man.,Un seul adulte ici. Un couple demande une femme et un homme.
+ui.couple.blocker_same_sex,Only residents of the same sex here. A couple needs a woman and a man.,Que des résidents du même sexe ici. Un couple demande une femme et un homme.
+ui.couple.blocker_taken,No one is free: couples and pregnancies take their time.,Personne n'est libre : couples et grossesses suivent leur cours.
+ui.couple.blocker_related,"Close relatives do not form a couple.",Des proches parents ne forment pas de couple.
+ui.couple.shelter_full,The shelter is full: no new pregnancy. Build or upgrade a dormitory.,L'abri est plein : pas de nouvelle grossesse. Construisez ou améliorez un dortoir.
+ui.couple.population_limit,The population is at its ceiling: no new pregnancy.,La population est au plafond : pas de nouvelle grossesse.
