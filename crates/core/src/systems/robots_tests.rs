@@ -5,7 +5,7 @@ use crate::Command;
 use crate::error::CommandError;
 use crate::events::SimEvent;
 use crate::ids::{ResidentId, RobotId, RoomId};
-use crate::model::{RobotPlace, RoomState};
+use crate::model::{RobotPhase, RobotPlace, RoomState};
 use crate::simulation::Simulation;
 use crate::test_support::{fixture_sim, id, units};
 use crate::units::{Milli, Ms};
@@ -189,4 +189,79 @@ fn a_broken_robot_is_repaired_for_its_cost() {
     sim.apply(repair).unwrap();
     assert_eq!(robot_state(&sim, robot), (units(100), RobotPlace::Idle));
     assert_eq!(sim.state().stock(&id("test:cells")), units(1));
+}
+
+fn cells(sim: &Simulation) -> Milli {
+    sim.state().stock(&id("test:cells"))
+}
+
+fn exploring(sim: &Simulation, robot: RobotId) -> (u32, Milli, RobotPhase) {
+    match robot_state(sim, robot).1 {
+        RobotPlace::Exploring {
+            rounds,
+            cells,
+            phase,
+            ..
+        } => (rounds, cells, phase),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn a_sent_robot_picks_up_currency_each_round_and_is_recalled() {
+    let (mut sim, robot) = sim();
+    let recall = Command::RecallRobot { robot };
+    assert_eq!(code(sim.apply(recall.clone())), "not_exploring");
+    place(&mut sim, robot, Some(0)).unwrap();
+    sim.apply(Command::SendRobot { robot }).unwrap();
+    assert_eq!(code(place(&mut sim, robot, None)), "robot_away");
+    let again = sim.apply(Command::SendRobot { robot });
+    assert_eq!(code(again), "robot_away");
+    // A round a minute, 3 to 8 each.
+    sim.advance(Ms::from_seconds(600));
+    let (rounds, found, phase) = exploring(&sim, robot);
+    assert_eq!((rounds, phase), (10, RobotPhase::Outbound));
+    assert!(units(30) <= found && found <= units(80), "{found:?}");
+    let before = cells(&sim);
+    sim.drain_events();
+    sim.apply(recall.clone()).unwrap();
+    // 600 s out, half of it back.
+    let arrives_at = Ms::from_seconds(900);
+    let recalled = SimEvent::RobotRecalled { robot, arrives_at };
+    assert_eq!(sim.drain_events(), [recalled]);
+    assert_eq!(code(sim.apply(recall)), "already_returning");
+    sim.advance(Ms::from_seconds(299));
+    assert_eq!(exploring(&sim, robot).0, 10);
+    sim.advance(Ms::from_seconds(1));
+    assert_eq!(robot_state(&sim, robot).1, RobotPlace::Idle);
+    assert_eq!(cells(&sim), before + found);
+    let returned = SimEvent::RobotReturned {
+        robot,
+        cells: found,
+    };
+    assert!(sim.drain_events().contains(&returned));
+}
+
+#[test]
+fn a_robot_comes_back_by_itself_after_its_longest_time() {
+    let (mut sim, robot) = sim();
+    sim.apply(Command::SendRobot { robot }).unwrap();
+    // 12 hours of rounds, then 6 hours back.
+    sim.catch_up(Ms::from_seconds(12 * 3_600));
+    let (rounds, _, phase) = exploring(&sim, robot);
+    let arrives_at = Ms::from_seconds(18 * 3_600);
+    assert_eq!((rounds, phase), (720, RobotPhase::Returning { arrives_at }));
+    sim.catch_up(Ms::from_seconds(6 * 3_600));
+    assert_eq!(robot_state(&sim, robot).1, RobotPlace::Idle);
+}
+
+#[test]
+fn offline_robots_are_deterministic() {
+    let play = || {
+        let (mut sim, robot) = sim();
+        sim.apply(Command::SendRobot { robot }).unwrap();
+        sim.catch_up(Ms::from_seconds(20 * 3_600));
+        sim.state().hash()
+    };
+    assert_eq!(play(), play());
 }

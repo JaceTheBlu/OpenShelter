@@ -693,7 +693,7 @@ Objectif : toutes les mécaniques restantes de la parité. Règles : `docs/GAME_
 | T5.02 | Format : objectifs, modes, saisons, visiteur | T5.01 | done |
 | T5.03 | Animaux | T5.01 | done |
 | T5.04 | Robots : placement, collecte, incidents, réparation | T5.01 | done |
-| T5.05 | Robots : exploration | T5.04 | todo |
+| T5.05 | Robots : exploration | T5.04 | done |
 | T5.06 | Caisses | T5.01 | todo |
 | T5.07 | Compteurs et objectifs quotidiens | T5.02, T5.06 | todo |
 | T5.08 | Succès | T5.07 | todo |

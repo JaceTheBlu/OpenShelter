@@ -320,6 +320,25 @@ pub enum SimEvent {
         /// Its floor; `None`: stored.
         floor: Option<u8>,
     },
+    /// A robot left to explore (§ 12.2).
+    RobotSent {
+        /// The robot.
+        robot: crate::ids::RobotId,
+    },
+    /// An exploring robot was called back.
+    RobotRecalled {
+        /// The robot.
+        robot: crate::ids::RobotId,
+        /// Game time of its arrival.
+        arrives_at: crate::units::Ms,
+    },
+    /// An exploring robot came home with its currency.
+    RobotReturned {
+        /// The robot.
+        robot: crate::ids::RobotId,
+        /// Currency brought.
+        cells: crate::units::Milli,
+    },
     /// A broken robot was repaired (§ 12.2).
     RobotRepaired {
         /// The robot.

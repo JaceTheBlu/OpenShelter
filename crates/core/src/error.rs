@@ -1086,6 +1086,18 @@ pub enum CommandError {
         /// Floor asked.
         floor: u8,
     },
+    /// Only an exploring robot is recalled.
+    #[error("robot {robot:?} is not exploring")]
+    RobotNotExploring {
+        /// The robot.
+        robot: crate::ids::RobotId,
+    },
+    /// The robot is already on its way back.
+    #[error("robot {robot:?} is already coming back")]
+    RobotAlreadyReturning {
+        /// The robot.
+        robot: crate::ids::RobotId,
+    },
     /// Only a broken robot is repaired.
     #[error("robot {robot:?} is not broken")]
     NotBroken {
@@ -1148,8 +1160,10 @@ impl CommandError {
             Self::UnknownTarget => "unknown_target",
             Self::AcceleratorDisabled => "accelerator_disabled",
             Self::NothingToAccelerate => "nothing_to_accelerate",
-            Self::NotExploring { .. } => "not_exploring",
-            Self::AlreadyReturning { .. } => "already_returning",
+            Self::NotExploring { .. } | Self::RobotNotExploring { .. } => "not_exploring",
+            Self::AlreadyReturning { .. } | Self::RobotAlreadyReturning { .. } => {
+                "already_returning"
+            }
             Self::NoReport { .. } => "no_report",
             Self::ExplorationDisabled => "exploration_disabled",
             Self::ExplorationLimit { .. } => "exploration_limit",

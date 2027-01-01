@@ -216,6 +216,8 @@ mod tests {
             Command::TestGiveItem { .. } => "test_give_item",
             Command::PlaceRobot { .. } => "place_robot",
             Command::RepairRobot { .. } => "repair_robot",
+            Command::SendRobot { .. } => "send_robot",
+            Command::RecallRobot { .. } => "recall_robot",
             Command::TestGiveRobot { .. } => "test_give_robot",
             Command::EquipItem { .. } => "equip_item",
             Command::UnequipItem { .. } => "unequip_item",
@@ -367,6 +369,14 @@ mod tests {
                     robot: RobotId(7),
                     floor: Some(2),
                 },
+            ),
+            (
+                json!({"type": "send_robot", "robot": 7}),
+                Command::SendRobot { robot: RobotId(7) },
+            ),
+            (
+                json!({"type": "recall_robot", "robot": 7}),
+                Command::RecallRobot { robot: RobotId(7) },
             ),
             (
                 json!({"type": "repair_robot", "robot": 7}),
@@ -906,6 +916,24 @@ mod tests {
                 json!({"type": "robot_repaired", "robot": 7}),
             ),
             (
+                SimEvent::RobotSent { robot: RobotId(7) },
+                json!({"type": "robot_sent", "robot": 7}),
+            ),
+            (
+                SimEvent::RobotRecalled {
+                    robot: RobotId(7),
+                    arrives_at: Ms::from_millis(100),
+                },
+                json!({"type": "robot_recalled", "robot": 7, "arrives_at": 100}),
+            ),
+            (
+                SimEvent::RobotReturned {
+                    robot: RobotId(7),
+                    cells: Milli::from_millis(5_000),
+                },
+                json!({"type": "robot_returned", "robot": 7, "cells": 5000}),
+            ),
+            (
                 SimEvent::RobotBroken { robot: RobotId(7) },
                 json!({"type": "robot_broken", "robot": 7}),
             ),
@@ -1035,7 +1063,7 @@ mod tests {
     }
 
     /// Number of variants of `SimEvent` (with `test-support`).
-    const EVENT_TYPES: usize = 63;
+    const EVENT_TYPES: usize = 66;
 
     const fn event_type(event: &SimEvent) -> &'static str {
         match *event {
@@ -1070,6 +1098,9 @@ mod tests {
             SimEvent::RobotPlaced { .. } => "robot_placed",
             SimEvent::RobotRepaired { .. } => "robot_repaired",
             SimEvent::RobotBroken { .. } => "robot_broken",
+            SimEvent::RobotSent { .. } => "robot_sent",
+            SimEvent::RobotRecalled { .. } => "robot_recalled",
+            SimEvent::RobotReturned { .. } => "robot_returned",
             SimEvent::ExplorationStarted { .. } => "exploration_started",
             SimEvent::ExplorerFell { .. } => "explorer_fell",
             SimEvent::ExplorerRecalled { .. } => "explorer_recalled",
@@ -1190,8 +1221,12 @@ mod tests {
             CommandError::NotInCombat { .. } => "not_in_combat",
             CommandError::UnknownEnemy { .. } => "unknown_enemy",
             CommandError::CriticalNotReady { .. } => "critical_not_ready",
-            CommandError::NotExploring { .. } => "not_exploring",
-            CommandError::AlreadyReturning { .. } => "already_returning",
+            CommandError::NotExploring { .. } | CommandError::RobotNotExploring { .. } => {
+                "not_exploring"
+            }
+            CommandError::AlreadyReturning { .. } | CommandError::RobotAlreadyReturning { .. } => {
+                "already_returning"
+            }
             CommandError::NoReport { .. } => "no_report",
             CommandError::ExplorationLimit { .. } => "exploration_limit",
             CommandError::CarryLimit { .. } => "carry_limit",
@@ -1346,6 +1381,8 @@ mod tests {
             CommandError::RobotAway { robot: RobotId(7) },
             CommandError::FloorTaken { floor: 2 },
             CommandError::NotBroken { robot: RobotId(7) },
+            CommandError::RobotNotExploring { robot: RobotId(7) },
+            CommandError::RobotAlreadyReturning { robot: RobotId(7) },
             CommandError::UnknownRobotType {
                 def: id("test:bot"),
             },

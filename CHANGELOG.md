@@ -7,6 +7,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Phase 5
+- Robots : exploration (un ramassage par tour, retour à la durée maximale ou au rappel, hors ligne compris) (T5.05).
+- Robots : exploration (un ramassage par tour, retour à la durée maximale ou au rappel, hors ligne compris) (T5.05).
+- Robots : exploration (un ramassage par tour, retour à la durée maximale ou au rappel, hors ligne compris) (T5.05).
 - Robots de service : placement (un par étage), collecte périodique, combat contre les incidents, panne et réparation, limite convertie en monnaie (T5.04).
 - Robots de service : placement (un par étage), collecte périodique, combat contre les incidents, panne et réparation, limite convertie en monnaie (T5.04).
 - Animaux : emplacement `pet`, valeur tirée à la réception, douze bonus appliqués à l'expérience, la santé, la production, les chantiers, l'entraînement, les combats, l'exploration, la radiation et la rareté des enfants (T5.03).

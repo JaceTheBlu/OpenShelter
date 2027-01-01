@@ -1,13 +1,13 @@
 //! Service robots (GAME_RULES § 12.2): slot 3 of the step (collection), slot 9 (fight, after
-//! the residents).
+//! the residents), slot 10 (exploration, offline included).
 
 use crate::data::Registry;
 use crate::events::SimEvent;
 use crate::ids::{ContentId, RobotId, RoomId};
-use crate::model::{Robot, RobotPlace, RoomState};
+use crate::model::{Robot, RobotPhase, RobotPlace, RoomState};
 use crate::state::GameState;
-use crate::systems::{TickContext, periods_crossed, progression};
-use crate::units::Milli;
+use crate::systems::{TickContext, exploration, periods_crossed, progression};
+use crate::units::{Bp, Milli, Ms};
 
 /// Receives a new robot of type `def`: kept, or turned into currency above
 /// `rules.robots.max_count`. Does nothing for an unknown robot type.
@@ -131,6 +131,119 @@ fn fight_one(ctx: &mut TickContext<'_>, id: RobotId) {
             robot.place = RobotPlace::Broken;
             ctx.events.push(SimEvent::RobotBroken { robot: id });
         }
+    }
+}
+
+/// What an exploring robot does next.
+enum Next {
+    /// Plays a round.
+    Round,
+    /// Turns back, having been out for its longest time.
+    Return(Ms),
+    /// Comes home.
+    Arrive(Milli),
+    Nothing,
+}
+
+/// The rounds, returns and arrivals due of every exploring robot, by identifier.
+pub(crate) fn explore(ctx: &mut TickContext<'_>) {
+    let registry = ctx.registry;
+    let (Some(def), Some(rules)) = (registry.exploration(), &registry.rules().outside) else {
+        return;
+    };
+    let exploring: Vec<RobotId> = ctx
+        .state
+        .robots
+        .values()
+        .filter(|robot| matches!(robot.place, RobotPlace::Exploring { .. }))
+        .map(Robot::id)
+        .collect();
+    for id in exploring {
+        loop {
+            match next(ctx.state, registry, id, def.round, rules.return_ratio) {
+                Next::Round => play_round(ctx, id),
+                Next::Return(arrives_at) => turn_back(ctx.state, id, arrives_at),
+                Next::Arrive(cells) => {
+                    arrive(ctx, id, cells);
+                    break;
+                }
+                Next::Nothing => break,
+            }
+        }
+    }
+}
+
+fn next(state: &GameState, registry: &Registry, id: RobotId, round: Ms, ratio: Bp) -> Next {
+    let Some(robot) = state.robot(id) else {
+        return Next::Nothing;
+    };
+    let RobotPlace::Exploring {
+        started,
+        rounds,
+        cells,
+        phase,
+    } = robot.place
+    else {
+        return Next::Nothing;
+    };
+    let now = state.time;
+    if let RobotPhase::Returning { arrives_at } = phase {
+        return if arrives_at <= now {
+            Next::Arrive(cells)
+        } else {
+            Next::Nothing
+        };
+    }
+    let Some(explore) = registry.robot(&robot.def).and_then(|def| def.explore) else {
+        return Next::Nothing;
+    };
+    let end = started + explore.max_time;
+    let due = started + round * u64::from(rounds.saturating_add(1));
+    if due <= now && due <= end {
+        Next::Round
+    } else if end <= now {
+        Next::Return(end + exploration::return_duration(explore.max_time, ratio))
+    } else {
+        Next::Nothing
+    }
+}
+
+/// One round: currency only, no encounter and no radiation.
+fn play_round(ctx: &mut TickContext<'_>, id: RobotId) {
+    let registry = ctx.registry;
+    let Some(robot) = ctx.state.robots.get_mut(&id) else {
+        return;
+    };
+    let Some(explore) = registry.robot(&robot.def).and_then(|def| def.explore) else {
+        return;
+    };
+    let max = i64::from(explore.cells_max).saturating_add(1);
+    let found = ctx.rng.range(i64::from(explore.cells_min), max);
+    if let RobotPlace::Exploring { rounds, cells, .. } = &mut robot.place {
+        *rounds = rounds.saturating_add(1);
+        *cells += Milli::from_units(found);
+    }
+}
+
+fn turn_back(state: &mut GameState, id: RobotId, arrives_at: Ms) {
+    if let Some(robot) = state.robots.get_mut(&id)
+        && let RobotPlace::Exploring { phase, .. } = &mut robot.place
+    {
+        *phase = RobotPhase::Returning { arrives_at };
+    }
+}
+
+/// The currency goes to the stock and the robot is stored.
+fn arrive(ctx: &mut TickContext<'_>, robot: RobotId, cells: Milli) {
+    let registry = ctx.registry;
+    ctx.state.earn(registry, cells);
+    if let Some(gains) = ctx.offline_gains.as_deref_mut() {
+        let currency = registry.rules().currency.clone();
+        *gains.entry(currency).or_default() += cells;
+    }
+    if let Some(instance) = ctx.state.robots.get_mut(&robot) {
+        instance.place = RobotPlace::Idle;
+        ctx.events.push(SimEvent::RobotReturned { robot, cells });
     }
 }
 

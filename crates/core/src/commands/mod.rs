@@ -31,11 +31,13 @@ pub(crate) mod quest_critical;
 mod quest_target;
 mod quest_use_medkit;
 pub(crate) mod recall_explorer;
+mod recall_robot;
 mod rename_resident;
 mod repair_robot;
 pub(crate) mod revive_resident;
 mod rush;
 mod scrap_item;
+mod send_robot;
 mod set_room_theme;
 pub(crate) mod start_craft;
 pub(crate) mod start_exploration;
@@ -272,6 +274,16 @@ pub enum Command {
         /// Floor to serve.
         floor: Option<u8>,
     },
+    /// A robot leaves to gather currency (§ 12.2).
+    SendRobot {
+        /// The robot.
+        robot: RobotId,
+    },
+    /// An exploring robot turns back.
+    RecallRobot {
+        /// The robot.
+        robot: RobotId,
+    },
     /// A broken robot is repaired (§ 12.2).
     RepairRobot {
         /// The robot.
@@ -366,6 +378,8 @@ pub(crate) fn validate(
         }
         Command::PlaceRobot { robot, floor } => place_robot::validate(state, robot, floor),
         Command::RepairRobot { robot } => repair_robot::validate(state, registry, robot),
+        Command::SendRobot { robot } => send_robot::validate(state, registry, robot),
+        Command::RecallRobot { robot } => recall_robot::validate(state, robot),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGiveRobot { ref def } => test_give_robot::validate(registry, def),
         #[cfg(any(test, feature = "test-support"))]
@@ -442,6 +456,8 @@ pub(crate) fn execute(command: Command, ctx: &mut TickContext<'_>) {
         }
         Command::PlaceRobot { robot, floor } => place_robot::execute(ctx, robot, floor),
         Command::RepairRobot { robot } => repair_robot::execute(ctx, robot),
+        Command::SendRobot { robot } => send_robot::execute(ctx, robot),
+        Command::RecallRobot { robot } => recall_robot::execute(ctx, robot),
         #[cfg(any(test, feature = "test-support"))]
         Command::TestGiveRobot { def } => test_give_robot::execute(ctx, &def),
         #[cfg(any(test, feature = "test-support"))]

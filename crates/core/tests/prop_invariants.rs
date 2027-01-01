@@ -67,6 +67,30 @@ fn command() -> impl Strategy<Value = Command> {
     prop_oneof![3 => shelter_command(), 2 => equipment_command()]
 }
 
+/// Commands of the service robots (phase 5).
+fn robot_command() -> impl Strategy<Value = Command> {
+    prop_oneof![
+        Just(Command::TestGiveRobot {
+            def: id("test:bot")
+        }),
+        (1..60_u32, proptest::option::of(0..4_u8)).prop_map(|(robot, floor)| {
+            Command::PlaceRobot {
+                robot: RobotId(robot),
+                floor,
+            }
+        }),
+        (1..60_u32).prop_map(|robot| Command::SendRobot {
+            robot: RobotId(robot)
+        }),
+        (1..60_u32).prop_map(|robot| Command::RecallRobot {
+            robot: RobotId(robot)
+        }),
+        (1..60_u32).prop_map(|robot| Command::RepairRobot {
+            robot: RobotId(robot)
+        }),
+    ]
+}
+
 /// Commands of the equipment (phase 3).
 fn equipment_command() -> impl Strategy<Value = Command> {
     let room = 1..40_u32;
@@ -87,18 +111,7 @@ fn equipment_command() -> impl Strategy<Value = Command> {
             },
         }),
         (1..60_u32).prop_map(|item| Command::ScrapItem { item: ItemId(item) }),
-        Just(Command::TestGiveRobot {
-            def: id("test:bot")
-        }),
-        (1..60_u32, proptest::option::of(0..4_u8)).prop_map(|(robot, floor)| {
-            Command::PlaceRobot {
-                robot: RobotId(robot),
-                floor,
-            }
-        }),
-        (1..60_u32).prop_map(|robot| Command::RepairRobot {
-            robot: RobotId(robot)
-        }),
+        robot_command(),
         (room.clone(), 0..RECIPES.len()).prop_map(|(room, recipe)| Command::StartCraft {
             room: RoomId(room),
             recipe: id(RECIPES[recipe]),

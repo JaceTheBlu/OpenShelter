@@ -99,6 +99,7 @@ pub(crate) fn run_step(ctx: &mut TickContext<'_>) {
         combat::tick(ctx);
     }
     exploration::tick(ctx);
+    robots::explore(ctx);
     quests::tick(ctx);
     unlocks::tick(ctx);
 }
