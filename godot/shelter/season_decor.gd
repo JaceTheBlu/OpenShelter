@@ -66,7 +66,8 @@ func _draw() -> void:
 	for key: String in _keys:
 		var count: int = floori(area.size.x / PROP_STEP)
 		for index: int in count:
-			_draw_prop(key, Vector2(area.position.x + (index + 0.5) * PROP_STEP, ground))
+			var x: float = area.position.x + (index + 0.5) * PROP_STEP
+			_draw_prop(key, Vector2(x, _shelter.ground_at(x)))
 		_draw_falling(key, area, ground)
 
 

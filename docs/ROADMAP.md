@@ -848,7 +848,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.38 | Tutoriel, étape 5 : un résident se présente tout de suite à la porte (commande du core, une fois par partie) | R.37 | done |
 | R.39 | Défauts connus : messages en mode construction, raison du choix d'explorateur, liste des résidents en très grand texte, panneau du bureau | R.38 | done |
 | R.40 | Contrôle final de R.37 à R.39 : captures fr et en, tailles normale et très grande ; `CHANGELOG.md` et état de `CLAUDE.md` | R.39 | done |
-| R.41 | Le sas débouche physiquement dehors (affichage seulement) ; départs, retours, visiteurs, arrivants et pillards passent par la sortie | R.40 | todo |
+| R.41 | Le sas débouche physiquement dehors (affichage seulement) ; départs, retours, visiteurs, arrivants et pillards passent par la sortie | R.40 | done |
 
 ---
 

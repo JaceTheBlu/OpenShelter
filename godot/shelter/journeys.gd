@@ -48,7 +48,11 @@ func setup(game: Main) -> void:
 ## The rooms or elevators changed: the grid is read again and the cabins follow the shafts.
 func layout_changed() -> void:
 	var elevators: Array = _game.store.elevators.values()
-	_paths = ShelterPaths.new(_game.store.rooms.values(), elevators, _cell)
+	# The open ground in front of the airlock is walked like a room on its left (R.41).
+	var outside: Dictionary = {
+		"column": -ShelterView.OUTSIDE_COLUMNS, "floor": 0, "width": ShelterView.OUTSIDE_COLUMNS
+	}
+	_paths = ShelterPaths.new(_game.store.rooms.values() + [outside], elevators, _cell)
 	var cars: Dictionary = {}
 	for elevator: Dictionary in elevators:
 		var column: int = elevator.get("column", 0)

@@ -29,6 +29,13 @@ const SURFACE: Color = Color(0.36, 0.5, 0.24)
 const SKY_HEIGHT: float = 256.0
 const SURFACE_HEIGHT: float = 16.0
 const MARGIN: float = 128.0
+## The airlock opens in a cliff on the left of the grid (R.41): the ground outside is level with
+## the floor of the entrance, this far below the top of the grid.
+const OUTSIDE_GROUND: float = 114.0
+## Cells of open ground that can be walked in front of the airlock.
+const OUTSIDE_COLUMNS: int = 3
+## Part of the outside that the camera may show, on the left of the grid, in pixels.
+const OUTSIDE_WIDTH: float = 320.0
 
 var _game: Main
 var _rooms: Dictionary = {}
@@ -60,14 +67,21 @@ func grid_rect() -> Rect2:
 	return Rect2(Vector2.ZERO, Vector2(_grid_size) * CELL)
 
 
-## Rectangle that the camera may show: the grid, the sky above it and a margin.
+## Rectangle that the camera may show: the grid, the sky above it, the outside of the airlock
+## and a margin.
 func view_bounds() -> Rect2:
-	return grid_rect().grow_individual(MARGIN, SKY_HEIGHT, MARGIN, MARGIN)
+	return grid_rect().grow_individual(OUTSIDE_WIDTH, SKY_HEIGHT, MARGIN, MARGIN)
 
 
-## Top-left corner of the first view: a strip of sky above the entrance.
+## Top-left corner of the first view: a strip of sky above the entrance and the way out on its
+## left.
 func start_corner() -> Vector2:
-	return Vector2(-CELL.x, -CELL.y * 0.75)
+	return Vector2(-CELL.x * 2.5, -CELL.y * 0.75)
+
+
+## Height of the ground at `x`: the top of the shelter, or the lower ground outside the airlock.
+func ground_at(x: float) -> float:
+	return OUTSIDE_GROUND if x < 0.0 else -SURFACE_HEIGHT
 
 
 ## View of room `room_id`, or `null`.
@@ -134,14 +148,23 @@ func _draw() -> void:
 	_draw_ground(grid, left, right)
 
 
-## Evening sky with far hills above the surface.
+## Evening sky with far hills above the surface; on the left of the grid it goes down to the
+## ground outside.
 func _draw_sky(left: float, right: float) -> void:
 	var top: float = -SKY_HEIGHT * 3.0
+	var low: float = OUTSIDE_GROUND
 	var corners: PackedVector2Array = [
-		Vector2(left, top), Vector2(right, top), Vector2(right, 0), Vector2(left, 0)
+		Vector2(left, top),
+		Vector2(right, top),
+		Vector2(right, 0),
+		Vector2(0, 0),
+		Vector2(0, low),
+		Vector2(left, low),
 	]
-	draw_polygon(corners, PackedColorArray([SKY, SKY, SKY_LOW, SKY_LOW]))
-	var hills: PackedVector2Array = [Vector2(left, 0)]
+	draw_polygon(
+		corners, PackedColorArray([SKY, SKY, SKY_LOW, SKY_LOW, SKY_LOW, SKY_LOW.darkened(0.15)])
+	)
+	var hills: PackedVector2Array = [Vector2(left, low)]
 	var x: float = left
 	var index: int = 0
 	while x < right:
@@ -150,18 +173,32 @@ func _draw_sky(left: float, right: float) -> void:
 		index += 1
 	hills.append(Vector2(right, -40.0))
 	hills.append(Vector2(right, 0))
+	hills.append(Vector2(0, 0))
+	hills.append(Vector2(0, low))
 	draw_colored_polygon(hills, HILLS)
 
 
 ## The rock below the surface, darker with depth, with pebbles (fixed pattern).
 func _draw_ground(grid: Rect2, left: float, right: float) -> void:
 	var bottom: float = grid.end.y + MARGIN * 4.0
+	var low: float = OUTSIDE_GROUND
 	var corners: PackedVector2Array = [
-		Vector2(left, 0), Vector2(right, 0), Vector2(right, bottom), Vector2(left, bottom)
+		Vector2(left, low),
+		Vector2(0, low),
+		Vector2(0, 0),
+		Vector2(right, 0),
+		Vector2(right, bottom),
+		Vector2(left, bottom),
 	]
-	draw_polygon(corners, PackedColorArray([GROUND, GROUND, GROUND_DEEP, GROUND_DEEP]))
-	draw_rect(Rect2(left, -SURFACE_HEIGHT, right - left, SURFACE_HEIGHT), SURFACE)
-	draw_rect(Rect2(left, -SURFACE_HEIGHT, right - left, 3.0), SURFACE.lightened(0.25))
+	var color_low: Color = GROUND.lerp(GROUND_DEEP, low / bottom)
+	draw_polygon(
+		corners, PackedColorArray([color_low, color_low, GROUND, GROUND, GROUND_DEEP, GROUND_DEEP])
+	)
+	for band: Rect2 in [
+		Rect2(0, -SURFACE_HEIGHT, right, SURFACE_HEIGHT), Rect2(left, low, -left, SURFACE_HEIGHT)
+	]:
+		draw_rect(band, SURFACE)
+		draw_rect(Rect2(band.position, Vector2(band.size.x, 3.0)), SURFACE.lightened(0.25))
 	for floor_index: int in range(1, _grid_size.y + 1):
 		var y: float = floor_index * CELL.y
 		draw_line(Vector2(grid.position.x, y), Vector2(grid.end.x, y), GROUND_LINE, 2.0)
@@ -169,7 +206,9 @@ func _draw_ground(grid: Rect2, left: float, right: float) -> void:
 	random.seed = 1
 	for index: int in 500:
 		var at: Vector2 = Vector2(random.randf_range(left, right), random.randf_range(8.0, bottom))
-		draw_circle(at, random.randf_range(2.0, 6.0), PEBBLE)
+		var radius: float = random.randf_range(2.0, 6.0)
+		if at.x >= 0.0 or at.y > low + SURFACE_HEIGHT + 8.0:
+			draw_circle(at, radius, PEBBLE)
 
 
 func _on_snapshot_received(snapshot: Dictionary) -> void:

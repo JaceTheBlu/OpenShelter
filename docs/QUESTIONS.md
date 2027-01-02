@@ -788,3 +788,11 @@ Format :
 - Choix appliqués : une seule fois par partie (`tutorial_arrival`) ; le tutoriel fini ou quitté ferme l'arrivée de la partie (`end_tutorial`) ; une partie d'avant `save_version` 8 garde son arrivée (le tutoriel relancé depuis les options la donne) ; un raid en cours ne l'empêche pas, contrairement aux errants ; abri plein, la bulle le dit et « Passer » termine le tutoriel. `save_version` monte hors de la règle « une fois par phase ».
 - Reporté dans : `docs/GAME_RULES.md` § 14.5
 
+## Q-261 — Sortie du sas
+
+- Statut : open
+- Posée par : R.41
+- Contexte : le sas doit déboucher physiquement dehors, sans changer de règle ni déplacer la grille.
+- Choix appliqués : la falaise (et non le puits vers la surface) : le sas est toujours en colonne 0 de l'étage 0, le terrain à gauche de la grille devient le dehors, au niveau du sol du sas. Les arrivants, les explorateurs et les équipes y marchent ; les pillards s'y tiennent tant que la porte tient. Le visiteur rare n'entre par la porte que si sa salle est à l'étage du sas : plus bas, il apparaît sur place, car il ne reste que quelques secondes. Un résident lâché sur ce terrain est proposé pour l'exploration, comme à la surface.
+- Reporté dans : `docs/ARCHITECTURE.md` § 7
+

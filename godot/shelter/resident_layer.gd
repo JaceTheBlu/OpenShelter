@@ -8,7 +8,7 @@ extends Node2D
 ## entrance.
 ##
 ## A resident who changes room walks there, by the elevators (`Journeys`, R.16); one who arrives
-## comes in by the door of the entrance and one who leaves goes out by it.
+## walks in from outside by the door of the airlock and one who leaves goes out by it (R.41).
 ##
 ## While a resident is dragged (T1.30), `card` follows it with its name and, over a room, the
 ## aptitude used by the room and the value of the resident; the room under it is framed with the
@@ -20,8 +20,8 @@ const WALL_MARGIN: float = 18.0
 const FLOOR_OFFSET: float = 14.0
 ## Distance of each partner of a courtship from the middle of the room, in pixels.
 const MEETING_GAP: float = 13.0
-## Distance of the door from the left wall of the entrance, in pixels.
-const DOOR_X: float = 8.0
+## Where a resident comes from and goes to, on the open ground in front of the airlock (R.41).
+const OUTSIDE_X: float = -140.0
 
 ## Card that follows the dragged resident; `null`: none (set by `Main`).
 var card: DragCard
@@ -123,7 +123,7 @@ func drag_to(point: Vector2) -> void:
 		return
 	view.position = point + Vector2(0, ResidentView.BODY_SIZE.y / 2.0)
 	var room_id: int = _shelter.room_at(point)
-	var surface: bool = room_id < 0 and point.y < 0.0 and _game.content.outside.enabled()
+	var surface: bool = room_id < 0 and _is_outside(point) and _game.content.outside.enabled()
 	if room_id != _hover or surface != _over_surface or card != null and not card.visible:
 		_over_surface = surface
 		_set_hover(room_id, view)
@@ -158,7 +158,7 @@ func end_drag(point: Vector2) -> void:
 	if card != null:
 		card.hide()
 	var room_id: int = _shelter.room_at(point)
-	var leaving: bool = room_id < 0 and point.y < 0.0 and _game.content.outside.enabled()
+	var leaving: bool = room_id < 0 and _is_outside(point) and _game.content.outside.enabled()
 	_over_surface = false
 	var assigned: bool = false
 	if room_id >= 0 and room_id != view.room_id:
@@ -185,6 +185,11 @@ func replace(resident_id: int) -> void:
 		_place(view, view.room_id)
 	else:
 		_place(view, view.room_id, true)
+
+
+## Above the ground, or on the open ground in front of the airlock.
+func _is_outside(point: Vector2) -> bool:
+	return point.y < 0.0 or point.x < 0.0 and point.y < ShelterView.OUTSIDE_GROUND
 
 
 ## The dragged resident `view` is over room `room_id` (`-1`: none): frames that room with the
@@ -259,37 +264,37 @@ func _show_resident(resident: Dictionary, full: bool) -> void:
 	view.show_pet(PetFormat.sprite_of(_game, resident))
 
 
-## A resident who arrives, or comes back, walks in by the door.
+## A resident who arrives, or comes back, walks in from outside by the airlock.
 func _enter(view: ResidentView, room_id: int) -> void:
-	var door: Variant = _door()
-	if door == null:
+	var start: Variant = _way_out()
+	if start == null or Motion.reduced:
 		_place(view, room_id)
 		return
-	view.position = door
+	view.position = start
 	view.show()
+	view.fade_in()
 	_place(view, room_id, true)
 
 
-## A resident sent outside walks to the door and leaves.
+## A resident sent outside walks out by the airlock and leaves.
 func _leave(id: int, at_once: bool) -> void:
 	var view: ResidentView = _active.get(id)
 	if view == null or _leaving.has(id):
 		return
-	var door: Variant = _door()
-	if at_once or door == null or Motion.reduced or not view.visible:
+	var end: Variant = _way_out()
+	if at_once or end == null or Motion.reduced or not view.visible:
 		_release(id)
 		return
 	_leaving[id] = true
-	var way_out: Vector2 = door
+	var way_out: Vector2 = end
 	_journeys.travel(view, way_out, _release.bind(id))
 
 
-## Feet position at the door of the entrance, `null` without one.
-func _door() -> Variant:
-	var entrance: RoomView = _shelter.room_view(_entrance_id())
-	if entrance == null:
+## Feet position outside, in front of the airlock; `null` without an entrance.
+func _way_out() -> Variant:
+	if _shelter.room_view(_entrance_id()) == null:
 		return null
-	return entrance.position + Vector2(DOOR_X, entrance.size.y - FLOOR_OFFSET)
+	return Vector2(OUTSIDE_X, ShelterView.OUTSIDE_GROUND)
 
 
 ## The two residents of a courtship meet in the middle of their room and face each other (R.14);

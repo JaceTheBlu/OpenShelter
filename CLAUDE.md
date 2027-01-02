@@ -170,7 +170,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 - **Finitions :** R.30 (panneau du salon de coiffure), R.31 (badge de la semaine), R.32 (très grands textes, revue écran par écran) et R.33 (avertissement avant un départ risqué, `rules.risk`) faites ; Q-230 et Q-231 ouvertes
 - **Licence :** R.34 faite (ADR-005 `accepted`, Q-001 répondue) ; Q-240 ouverte
 - **Notifications :** R.35 (T5.19) faite, ADR-013 `accepted` ; greffon dans `godot/android/plugins/notifications/` ; jamais essayé sur un appareil ; Q-241 ouverte
-- **Retours de playtest (v16) :** R.37 (temps de jeu masqué par défaut), R.38 (arrivée du tutoriel, `save_version` 8), R.39 (défauts connus) et R.40 (contrôle final) faites ; Q-260 ouverte
+- **Retours de playtest (v16) :** R.37 (temps de jeu masqué par défaut), R.38 (arrivée du tutoriel, `save_version` 8), R.39 (défauts connus), R.40 (contrôle final) et R.41 (le sas débouche dehors) faites ; Q-260 et Q-261 ouvertes
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a et x86_64, Android 9 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
 - **Prochaine tâche :** T3.14 — Playtest et équilibrage de la phase 3 ; T2.18 (playtest)
 - **Points d'attention :**

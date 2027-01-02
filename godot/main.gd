@@ -110,6 +110,7 @@ func _ready() -> void:
 	_robots.setup(self, _shelter)
 	_visitor.setup(self, _shelter)
 	_decor.setup(self, _shelter)
+	($World/Shelter/Airlock as AirlockExit).setup(self, _shelter)
 	_extras = ExtrasHud.new()
 	add_child(_extras)
 	_extras.setup(self, _buttons, $Hud)

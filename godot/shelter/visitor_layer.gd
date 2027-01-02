@@ -12,11 +12,15 @@ const CLOAK_DARK: Color = Color(0.11, 0.31, 0.36)
 const FACE: Color = Color(0.06, 0.07, 0.1)
 const GLOW: Color = Color(1.0, 0.8, 0.35)
 const PULSE_RATE: float = 4.0
+## Time the visitor takes to slip in by the airlock, in seconds (R.41).
+const ENTER_TIME: float = 1.5
 
 var _game: Main
 var _shelter: ShelterView
 var _room: int = -1
 var _time: float = 0.0
+var _walk: Tween
+var _goal: Vector2
 
 
 ## Binds the layer to `game` and to the view of the rooms, which it follows.
@@ -46,20 +50,38 @@ func try_catch(point: Vector2, radius: float) -> bool:
 	return true
 
 
-func _on_rooms_updated(_changes: Dictionary, _full: bool) -> void:
+func _on_rooms_updated(_changes: Dictionary, full: bool) -> void:
 	var visitor: Variant = _game.store.header.get("visitor")
 	var room: int = -1
 	if visitor is Dictionary:
 		var values: Dictionary = visitor
 		room = values.get("room", -1)
 	var view: RoomView = _shelter.room_view(room) if room >= 0 else null
+	var appears: bool = _room < 0 and view != null and not full
 	_room = room if view != null else -1
 	visible = view != null
 	set_process(view != null and not Motion.reduced)
 	if view != null:
-		var x: float = view.position.x + view.size.x * 0.68
-		position = Vector2(x, view.position.y + view.size.y - FLOOR_OFFSET)
+		_show_at(view, appears)
 		queue_redraw()
+
+
+## Puts the visitor in `view`. Appearing on the floor of the entrance, it slips in from outside;
+## deeper, it is simply there (its stay is short).
+func _show_at(view: RoomView, appears: bool) -> void:
+	var at: Vector2 = Vector2(
+		view.position.x + view.size.x * 0.68, view.position.y + view.size.y - FLOOR_OFFSET
+	)
+	if _walk != null and _walk.is_valid():
+		if at == _goal:
+			return
+		_walk.kill()
+	_goal = at
+	position = at
+	if appears and view.position.y == 0.0 and not Motion.reduced:
+		position.x = ResidentLayer.OUTSIDE_X
+		_walk = create_tween()
+		_walk.tween_property(self, "position", at, ENTER_TIME)
 
 
 func _process(delta: float) -> void:

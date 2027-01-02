@@ -10,6 +10,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 - Le temps de jeu est masqué par défaut ; option « Afficher le temps de jeu ». Le cadre du tutoriel va sur une salle que l'affichage et les messages laissent libre (R.37).
 - Tutoriel, étape 5 : une personne se présente tout de suite à la porte ; abri plein ou arrivée déjà faite, la bulle le dit (R.38). Format : `save_version` 8.
 - Mode construction : les messages passent au-dessus du carrousel et de la barre de placement. Le choix d'un explorateur donne la vraie raison quand personne ne peut partir. La liste des résidents tient en largeur en très grand texte. Le panneau du bureau dit à quoi il sert, les équipes dehors et les quêtes proposées (R.39).
+- Le sas débouche dehors : une falaise à gauche de la grille, avec sa porte et un terrain à ciel ouvert par lequel les explorateurs sortent et les arrivants entrent ; les pillards se tiennent devant la porte tant qu'elle tient ; la caméra défile jusque-là (R.41). Affichage seulement.
 
 ### Android
 - L'APK s'installe dès Android 9 et sur les émulateurs x86_64 comme BlueStacks (`arm64-v8a` et `x86_64`) ; les notifications suivent la version d'Android (R.36, Q-250).

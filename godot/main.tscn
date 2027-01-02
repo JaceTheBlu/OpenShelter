@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://shelter/robot_layer.gd" id="robot_layer"]
 [ext_resource type="Script" path="res://shelter/visitor_layer.gd" id="visitor_layer"]
 [ext_resource type="Script" path="res://shelter/season_decor.gd" id="season_decor"]
+[ext_resource type="Script" path="res://shelter/airlock_exit.gd" id="airlock_exit"]
 [ext_resource type="Script" path="res://shelter/journeys.gd" id="journeys"]
 [ext_resource type="Script" path="res://main.gd" id="1_script"]
 [ext_resource type="Script" path="res://shelter/shelter_view.gd" id="2_shelter"]
@@ -32,6 +33,9 @@ script = ExtResource("season_decor")
 [node name="Rooms" type="Node2D" parent="World/Shelter"]
 
 [node name="Elevators" type="Node2D" parent="World/Shelter"]
+
+[node name="Airlock" type="Node2D" parent="World/Shelter"]
+script = ExtResource("airlock_exit")
 
 [node name="Journeys" type="Node2D" parent="World/Shelter"]
 script = ExtResource("journeys")
