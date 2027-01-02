@@ -1,7 +1,8 @@
 class_name TitleScreen
 extends Control
-## Title screen (docs/ROADMAP.md T1.45): Continue (if there is a save), New game, Options,
-## Credits, and Quit on desktop, over a drawing of the surface and of rooms of the loaded packs.
+## Title screen (docs/ROADMAP.md T1.45, R.60): Continue (if there is a save), New game,
+## Options, Credits, and Quit on desktop, beside the stencil wordmark, over the living picture
+## of `TitleBackdrop`, with the version in a corner.
 ## It emits what was chosen; `Main` does it. "Back" does not close it.
 
 signal continue_chosen
@@ -10,19 +11,16 @@ signal options_chosen
 signal credits_chosen
 signal quit_chosen
 
-const SKY_TOP: Color = Color(0.09, 0.12, 0.24)
-const SKY_LOW: Color = Color(0.86, 0.52, 0.4)
-const HILLS: Color = Color(0.17, 0.16, 0.26)
-const SURFACE: Color = Color(0.25, 0.36, 0.2)
-const GROUND: Color = Color(0.17, 0.12, 0.11)
-const GROUND_DEEP: Color = Color(0.07, 0.05, 0.07)
 const BUTTON_SIZE: Vector2 = Vector2(300, 54)
-const ROOM_SCALE: float = 1.25
-## Room types drawn, among those of the packs in identifier order.
-const PICKS: Array[int] = [2, 5, 3, 0]
+## Distance of the menu from the left edge.
+const MENU_LEFT: int = 48
+const WORDMARK: Texture2D = preload("res://icons/wordmark.png")
+## Colour of the boot splash, from which the title and a new game come out.
+const CURTAIN: Color = Color(0.055, 0.067, 0.118)
+const CURTAIN_TIME: float = 0.6
 
-var _content: Content
 var _buttons: Dictionary = {}
+var _backdrop: TitleBackdrop = TitleBackdrop.new()
 var _column: VBoxContainer = VBoxContainer.new()
 var _message: Label = UiStyle.label("", UiStyle.MUTED)
 
@@ -31,24 +29,76 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_meta(ScreenManager.STICKY, true)
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_backdrop)
+	add_child(_shade())
+	var margin: MarginContainer = MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", MENU_LEFT)
+	margin.add_theme_constant_override("margin_top", 28)
+	margin.add_theme_constant_override("margin_bottom", 12)
 	_column.add_theme_constant_override("separation", 10)
-	var title: Label = UiStyle.label("OpenShelter", UiStyle.HERO)
-	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var title: TextureRect = TextureRect.new()
+	title.texture = WORDMARK
+	title.stretch_mode = TextureRect.STRETCH_KEEP
+	title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_column.add_child(title)
 	var tagline: Label = UiStyle.label("ui.title.tagline")
-	for label: Label in [title, tagline, _message]:
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for label: Label in [tagline, _message]:
+		label.add_theme_color_override("font_outline_color", UiStyle.DARK_TEXT)
+		label.add_theme_constant_override("outline_size", 6)
 		_column.add_child(label)
 	_message.add_theme_color_override("font_color", UiStyle.ALERT)
-	center.add_child(_column)
-	add_child(center)
+	margin.add_child(_column)
+	add_child(margin)
+	var version: Label = UiStyle.label(version_text(), UiStyle.MUTED)
+	version.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	version.set_anchors_and_offsets_preset(
+		Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 12
+	)
+	version.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(version)
+
+
+## The version of the game, as shown in the corner.
+static func version_text() -> String:
+	var version: String = ProjectSettings.get_setting("application/config/version", "")
+	return "v" + version
+
+
+## Fades out of the colour of the boot splash, over what `parent` shows (not when calm).
+static func reveal(parent: Node) -> void:
+	if Motion.calm():
+		return
+	var curtain: ColorRect = ColorRect.new()
+	curtain.color = CURTAIN
+	curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
+	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(curtain)
+	var tween: Tween = curtain.create_tween()
+	tween.tween_property(curtain, "modulate:a", 0.0, CURTAIN_TIME).set_ease(Tween.EASE_IN)
+	tween.tween_callback(curtain.queue_free)
+
+
+## Darkens the left of the picture, behind the menu.
+static func _shade() -> TextureRect:
+	var gradient: Gradient = Gradient.new()
+	gradient.set_color(0, Color(CURTAIN, 0.78))
+	gradient.set_color(1, Color(CURTAIN, 0.0))
+	var texture: GradientTexture2D = GradientTexture2D.new()
+	texture.gradient = gradient
+	var shade: TextureRect = TextureRect.new()
+	shade.texture = texture
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	shade.offset_right = 520
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return shade
 
 
 ## Shows the menu for the loaded `content`; `has_save` offers to continue, `error` (translated)
 ## says why the last attempt to do so failed.
 func show_menu(content: Content, has_save: bool, error: String = "") -> void:
-	_content = content
+	_backdrop.show_rooms(content)
 	_message.text = error
 	_message.visible = not error.is_empty()
 	if has_save:
@@ -58,7 +108,6 @@ func show_menu(content: Content, has_save: bool, error: String = "") -> void:
 	_add_button("credits", credits_chosen)
 	if not OS.has_feature("mobile"):
 		_add_button("quit", quit_chosen)
-	queue_redraw()
 
 
 ## Actions offered, from top to bottom (for the tests).
@@ -76,63 +125,7 @@ func press(action: String) -> void:
 func _add_button(action: String, chosen: Signal, variation: StringName = &"") -> void:
 	var button: Button = UiStyle.button("ui.title." + action, variation)
 	button.custom_minimum_size = BUTTON_SIZE
-	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	button.pressed.connect(chosen.emit)
 	_column.add_child(button)
 	_buttons[action] = button
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED:
-		queue_redraw()
-
-
-func _draw() -> void:
-	var horizon: float = size.y * 0.56
-	_draw_band(0.0, horizon, SKY_TOP, SKY_LOW)
-	var random: RandomNumberGenerator = RandomNumberGenerator.new()
-	random.seed = 7
-	for index: int in 70:
-		var star: Vector2 = Vector2(random.randf() * size.x, random.randf() * horizon * 0.55)
-		draw_circle(star, random.randf_range(0.6, 1.8), Color(1, 1, 1, random.randf() * 0.7))
-	var hills: PackedVector2Array = [Vector2(0, horizon)]
-	for index: int in 12:
-		var x: float = size.x * index / 11.0
-		hills.append(Vector2(x, horizon - 36.0 - 48.0 * absf(sin(index * 2.3))))
-	hills.append(Vector2(size.x, horizon))
-	draw_colored_polygon(hills, HILLS)
-	_draw_band(horizon, size.y, GROUND, GROUND_DEEP)
-	draw_rect(Rect2(0, horizon - 8, size.x, 12), SURFACE)
-	_draw_rooms(horizon)
-
-
-func _draw_band(top: float, bottom: float, from: Color, to: Color) -> void:
-	var corners: PackedVector2Array = [
-		Vector2(0, top), Vector2(size.x, top), Vector2(size.x, bottom), Vector2(0, bottom)
-	]
-	draw_polygon(corners, PackedColorArray([from, from, to, to]))
-
-
-## Lit rooms of the packs on both sides, below the surface, dimmed behind the menu.
-func _draw_rooms(horizon: float) -> void:
-	if _content == null:
-		return
-	var textures: Array[Texture2D] = []
-	for def: Dictionary in _content.room_defs():
-		var id: String = def.get("id", "")
-		var texture: Texture2D = _content.room_texture(id, 1, 1)
-		if texture != null:
-			textures.append(texture)
-	if textures.is_empty():
-		return
-	var room: Vector2 = Vector2(192, 128) * ROOM_SCALE
-	for index: int in 4:
-		var row: int = index % 2
-		var x: float = 32.0 + row * 48.0 if index < 2 else size.x - room.x - 32.0 - row * 48.0
-		var at: Vector2 = Vector2(x, horizon + 24.0 + row * (room.y + 8.0))
-		draw_texture_rect(
-			textures[(index * 2 + 1) % textures.size()],
-			Rect2(at, room),
-			false,
-			Color(0.8, 0.8, 0.85)
-		)

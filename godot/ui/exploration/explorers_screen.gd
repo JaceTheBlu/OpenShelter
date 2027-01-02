@@ -87,6 +87,8 @@ func _refresh() -> void:
 		var shown: ExpeditionCard = card(id)
 		if shown != null:
 			shown.update()
+	if ids.is_empty():
+		_list.add_child(EmptyState.new("", tr("ui.empty.explorers_hint")))
 
 
 func _is_outside(id: int) -> bool:

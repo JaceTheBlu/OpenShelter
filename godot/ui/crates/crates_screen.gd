@@ -35,7 +35,7 @@ func _refresh() -> void:
 	keys.sort()
 	_list.show_cards(keys, _signature, _card)
 	if keys.is_empty():
-		_list.add_child(ItemFormat.text_label(tr("ui.crates.empty"), UiStyle.MUTED))
+		_list.add_child(EmptyState.new(tr("ui.crates.empty"), tr("ui.empty.crates_hint")))
 
 
 func _crates() -> Dictionary:

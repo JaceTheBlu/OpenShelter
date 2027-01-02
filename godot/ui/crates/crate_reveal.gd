@@ -71,6 +71,7 @@ func reveal_next() -> void:
 	var label: Label = card.get_child(0)
 	label.text = "\n".join(lines)
 	label.theme_type_variation = &""
+	_add_icon(card, results)
 	_revealed += 1
 	_update()
 	_flip(card)
@@ -92,6 +93,18 @@ func card_texts() -> Array:
 	return _grid.get_children().map(
 		func(card: Node) -> String: return (card.get_child(0) as Label).text
 	)
+
+
+## The picture of the first resource of a card, at its top.
+func _add_icon(card: PanelContainer, results: Array) -> void:
+	for loot: Dictionary in results:
+		if loot.get("type", "") == "resource":
+			var id: String = loot.get("resource", "")
+			var picture: TextureRect = ResourceIcon.rect(ResourceIcon.of(_content, id), 36)
+			picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			picture.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			card.add_child(picture)
+			return
 
 
 func _card_back() -> PanelContainer:

@@ -870,6 +870,45 @@ Format :
 - Choix appliqué (affichage seulement) : les salles de catégorie `housing` passent en veilleuse, les autres restent allumées (`night` de `godot/effects/room_lights.json`). La nuit suivie est celle du ciel (`SurfaceSky`).
 - Reporté dans : `docs/ARCHITECTURE.md` § 7
 
+## Q-340 — Combien de menaces montrer pour un incident
+
+- Statut : open
+- Posée par : R.58
+- Contexte : le core n'a qu'une santé par incident et par salle ; il ne connaît ni nombre d'ennemis ni positions.
+- Choix appliqué (affichage seulement) : la santé est montrée comme un groupe de menaces (3 humains ; 2 à 10 autres selon le genre et la largeur) qui tombent une à une à mesure qu'elle baisse, avec une seule barre de vie. Les coups et les chiffres de dégâts sont déduits des baisses de santé de l'instantané.
+- Reporté dans : `docs/ARCHITECTURE.md` § 7
+
+## Q-341 — Où se tiennent les camps d'un combat
+
+- Statut : open
+- Posée par : R.58
+- Contexte : aucune règle ne place les combattants dans la salle.
+- Choix appliqué (affichage seulement) : les menaces tiennent la droite, ou la gauche quand elles arrivent de là (toujours dans le sas, côté porte) ; dans une salle large, les deux camps se rejoignent au milieu. Les résidents protégés par le core (enfants, grossesses) et ceux sans salle, montrés dans le sas, restent accroupis au fond.
+- Reporté dans : `docs/ARCHITECTURE.md` § 7
+
+## Q-350 — Numéro de version de la première publication
+
+- Statut : open
+- Posée par : R.60
+- Contexte : le projet et les exports disaient `0.0.1` (code 1) ; aucune règle ne fixe la numérotation.
+- Choix appliqué : version `0.1.0` (celle du pack `base`), code Android 1, dans `godot/project.godot` et `godot/export_presets.cfg`. Le code devra augmenter à chaque envoi sur un magasin.
+
+## Q-351 — Quand la musique de combat se joue
+
+- Statut : open
+- Posée par : R.61
+- Contexte : aucune règle ne dit quelle musique accompagne quel moment ; les morceaux n'ont été vérifiés que par leurs mesures (crête, niveau moyen), personne ne les a écoutés.
+- Choix appliqué (affichage seulement) : combat tant qu'un incident ou un raid fait tourner sa boucle, ou qu'une quête est suivie à l'écran (même en trajet ou en dialogue) ; à confirmer à l'écoute.
+
+## Q-352 — Publication sur un magasin
+
+- Statut : open
+- Posée par : R.62
+- Contexte : un envoi sur Google Play demande des éléments que seul le porteur du projet peut fournir ou décider.
+- À fournir : politique de confidentialité à une adresse publique (le jeu n'envoie rien, les sauvegardes restent sur l'appareil) ; adresse de contact ; réponses au questionnaire de classification (combats, morts, grossesses à l'écran) ; catégorie (proposée : Simulation) ; export en AAB signé (`gradle_build/export_format` vaut 0, APK).
+- Choix appliqué : descriptions, images et notes en brouillon dans `store/` ; ni signature ni format d'export changés.
+- Réponse du porteur du projet : aucune donnée collectée, tout reste local (politique dans `store/privacy_fr.md` et `store/privacy_en.md`) ; contact : contact@ggestin.com ; classification : proposition dans `store/content_rating.md` ; signature : plus tard, à la fin du projet. Restent : adresse publique de la politique, questionnaire dans la console, AAB signé.
+
 ## Q-370 — `rules.infestation` absent du pack `base`
 
 - Statut : open

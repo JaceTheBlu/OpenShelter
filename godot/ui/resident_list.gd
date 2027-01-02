@@ -190,6 +190,9 @@ func _fit_columns() -> void:
 	var room: float = _room()
 	if _sum(widths) > room:
 		compact = true
+		widths = _column_widths(size, true)
+	# Two lines only when one line does not fit even without the fixed widths.
+	if _sum(widths) > room:
 		_break_lines(true)
 		widths = _column_widths(size, true)
 	while _sum(widths) > room and size > UiTheme.FONT_SIZE:

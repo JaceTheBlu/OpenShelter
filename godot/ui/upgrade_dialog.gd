@@ -8,10 +8,22 @@ extends CenterContainer
 ## The player confirmed the upgrade.
 signal confirmed
 
+## Width of the dialog at least; wider rooms widen it, up to `MAX_WIDTH`.
 const WIDTH: float = 780.0
-## Height of the pictures of the room, and the width both share at most.
-const ART_HEIGHT: float = 96.0
-const ART_WIDTH: float = 640.0
+const MAX_WIDTH: float = 1236.0
+## Height of each picture of the room, as far as the screen allows (R.63).
+const ART_HEIGHT: float = 240.0
+## Under this height side by side, the pictures are stacked beside the figures.
+const ART_STACK_UNDER: float = 170.0
+## Height the pictures keep when the figures of a large text need room.
+const ART_MIN_HEIGHT: float = 120.0
+## Width of the arrow and of the gaps between two pictures side by side.
+const ART_GAPS: float = 96.0
+## Widest stacked pictures, beside the figures.
+const STACK_ART_WIDTH: float = 765.0
+const STACK_ROWS_WIDTH: float = 420.0
+## Width of the names of the figures beside stacked pictures.
+const STACK_NAME_WIDTH: float = 148.0
 ## Free height kept above and below the dialog.
 const EDGE: float = 16.0
 ## Room for the scroll bar beside the figures.
@@ -26,20 +38,25 @@ var _shown: Dictionary = {}
 var _since: float = 0.0
 var _title: Label = UiStyle.label("", UiStyle.TITLE)
 var _scroll: TouchScroll = TouchScroll.new()
-var _content: VBoxContainer = VBoxContainer.new()
+var _content: BoxContainer = BoxContainer.new()
+var _figures: VBoxContainer = VBoxContainer.new()
+var _column: VBoxContainer = VBoxContainer.new()
 var _panel: PanelContainer = UiStyle.panel()
-var _art: HBoxContainer = HBoxContainer.new()
+var _art: BoxContainer = BoxContainer.new()
 var _rows: GridContainer = GridContainer.new()
 var _merge: Label = UiStyle.label("ui.upgrade.merges", UiStyle.MUTED)
 var _reason: Label = UiStyle.label("")
 var _confirm: Button = UiStyle.button("", UiStyle.PRIMARY)
 var _cancel: Button = UiStyle.button("ui.common.cancel")
+var _pictures: Array[TextureRect] = []
+## Height of the pictures before the screen takes some of it back.
+var _art_height: float = ART_HEIGHT
 
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var column: VBoxContainer = VBoxContainer.new()
+	var column: VBoxContainer = _column
 	column.add_theme_constant_override("separation", 10)
 	column.custom_minimum_size.x = WIDTH
 	for label: Label in [_title, _merge, _reason]:
@@ -54,9 +71,15 @@ func _init() -> void:
 	_rows.columns = 4
 	_rows.add_theme_constant_override("h_separation", 16)
 	_rows.add_theme_constant_override("v_separation", 6)
+	_content.vertical = true
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_content.add_theme_constant_override("separation", 12)
-	for node: Control in [_art, _merge, _rows]:
+	_figures.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_figures.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_figures.add_theme_constant_override("separation", 12)
+	for node: Control in [_merge, _rows]:
+		_figures.add_child(node)
+	for node: Control in [_art, _figures]:
 		_content.add_child(node)
 	_content.minimum_size_changed.connect(_fit_height)
 	var margin: MarginContainer = MarginContainer.new()
@@ -161,6 +184,7 @@ func _show(preview: Dictionary) -> void:
 	var cost: float = preview.get("cost", 0.0)
 	_confirm.text = tr("ui.upgrade.confirm") % NumberFormat.integer(floori(cost))
 	_confirm.disabled = error != null
+	ResourceIcon.on_button(_confirm, ResourceIcon.currency(_game.content))
 	_fit_height.call_deferred()
 
 
@@ -178,28 +202,78 @@ func _show_art(def_id: String, detail: Dictionary, preview: Dictionary) -> void:
 		textures.append(texture)
 		if texture != null:
 			aspects += texture.get_size().aspect()
-	var height: float = ART_HEIGHT if aspects == 0.0 else minf(ART_HEIGHT, ART_WIDTH / aspects)
+	_arrange_art(textures)
 	var level_now: int = preview.get("level", 1)
 	var level_next: int = preview.get("next_level", 1)
-	_art.add_child(_picture(textures[0], height, tr("ui.upgrade.now") % level_now))
-	var arrow: Label = UiStyle.label("→", UiStyle.TITLE)
+	_pictures.clear()
+	var now_caption: String = tr("ui.upgrade.now") % level_now
+	_art.add_child(_picture(textures[0], now_caption, UiStyle.PANEL_BORDER))
+	var arrow: Label = UiStyle.label("↓" if _art.vertical else "→", UiStyle.TITLE)
+	arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_art.add_child(arrow)
-	_art.add_child(_picture(textures[1], height, tr("ui.upgrade.after") % level_next))
+	var next_caption: String = tr("ui.upgrade.after") % level_next
+	_art.add_child(_picture(textures[1], next_caption, UiStyle.ACCENT))
+	_size_pictures(_art_height)
 
 
-func _picture(texture: Texture2D, height: float, caption: String) -> VBoxContainer:
+## The pictures side by side as large as the dialog allows; too low that way (rooms of several
+## modules), stacked, with the figures beside them.
+func _arrange_art(textures: Array[Texture2D]) -> void:
+	var sum: float = 0.0
+	var widest: float = 0.0
+	for texture: Texture2D in textures:
+		var aspect: float = _aspect(texture)
+		sum += aspect
+		widest = maxf(widest, aspect)
+	var side: float = minf(ART_HEIGHT, (MAX_WIDTH - ART_GAPS) / sum)
+	var stacked: bool = side < ART_STACK_UNDER
+	_art.vertical = stacked
+	_art.add_theme_constant_override("separation", 2 if stacked else 16)
+	_content.vertical = not stacked
+	_rows.add_theme_constant_override("v_separation", 2 if stacked else 6)
+	_figures.custom_minimum_size.x = STACK_ROWS_WIDTH if stacked else 0.0
+	_rows.add_theme_constant_override("h_separation", 8 if stacked else 16)
+	_art_height = minf(ART_HEIGHT, STACK_ART_WIDTH / widest) if stacked else side
+	var needed: float = (
+		_art_height * widest + STACK_ROWS_WIDTH if stacked else _art_height * sum + ART_GAPS
+	)
+	_column.custom_minimum_size.x = clampf(needed, WIDTH, MAX_WIDTH)
+
+
+func _size_pictures(height: float) -> void:
+	for picture: TextureRect in _pictures:
+		var size_wanted: Vector2 = Vector2(height * _aspect(picture.texture), height)
+		if picture.custom_minimum_size != size_wanted:
+			picture.custom_minimum_size = size_wanted
+
+
+static func _aspect(texture: Texture2D) -> float:
+	return 1.5 if texture == null else texture.get_size().aspect()
+
+
+## A picture of the room in a frame of `edge`, its caption below.
+func _picture(texture: Texture2D, caption: String, edge: Color) -> VBoxContainer:
 	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
 	var picture: TextureRect = TextureRect.new()
 	picture.texture = texture
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var aspect: float = 1.5 if texture == null else texture.get_size().aspect()
-	picture.custom_minimum_size = Vector2(height * aspect, height)
-	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(picture)
-	var label: Label = _cell(caption, UiStyle.TEXT_MUTED)
+	_pictures.append(picture)
+	var frame: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = UiStyle.flat(UiStyle.GAUGE_BACK, 6)
+	style.border_color = edge
+	style.set_border_width_all(2)
+	style.set_content_margin_all(4)
+	frame.add_theme_stylebox_override("panel", style)
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	frame.add_child(picture)
+	column.add_child(frame)
+	var color: Color = UiStyle.TEXT_MUTED if edge == UiStyle.PANEL_BORDER else UiStyle.ACCENT
+	var label: Label = _cell(caption, color)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(label)
 	return column
@@ -215,6 +289,9 @@ func _add_row(stat: Dictionary) -> void:
 	var name_cell: Label = _cell(_stat_name(stat), UiStyle.TEXT)
 	name_cell.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Beside stacked pictures the columns are narrow: the difference goes under the value.
+	if _art.vertical:
+		name_cell.custom_minimum_size.x = STACK_NAME_WIDTH
 	_rows.add_child(name_cell)
 	var now: Label = _cell(_value(stat, stat.get("now")), UiStyle.TEXT)
 	now.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -223,7 +300,7 @@ func _add_row(stat: Dictionary) -> void:
 	var after: String = _value(stat, stat.get("next"))
 	var gain: String = _difference(stat)
 	if not gain.is_empty():
-		after = "%s (%s)" % [after, gain]
+		after = ("%s\n(%s)" if _art.vertical else "%s (%s)") % [after, gain]
 	_rows.add_child(_cell(after, color))
 
 
@@ -288,6 +365,17 @@ func _fit_height() -> void:
 		return
 	var chrome: float = _panel.get_combined_minimum_size().y - _scroll.get_combined_minimum_size().y
 	var room: float = get_viewport_rect().size.y - chrome - 2.0 * EDGE
+	# Large texts take some height back from the pictures before anything scrolls; it is given
+	# back once the lines are laid out.
+	if not _pictures.is_empty():
+		var shown: float = _pictures[0].custom_minimum_size.y
+		var over: float = _content.get_combined_minimum_size().y - room
+		var tall: bool = (
+			_art.get_combined_minimum_size().y >= _figures.get_combined_minimum_size().y
+		)
+		if _content.vertical or tall:
+			var share: float = over / 2.0 if _art.vertical else over
+			_size_pictures(clampf(shown - share, ART_MIN_HEIGHT, _art_height))
 	_scroll.custom_minimum_size.y = minf(_content.get_combined_minimum_size().y, room)
 
 

@@ -6,6 +6,25 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Combats
+- Pendant un incident ou un raid, les résidents font face et frappent avec leur arme ou à mains nues (seau d'eau contre le feu) ; pillards, rats, insectes, sangsues, feu et fumée ont leurs poses ; coups avec éclat et recul, chiffres de dégâts, barres de vie ; les pillards cognent la porte, qui montre sa santé, puis entrent et passent de salle en salle ; un résident tombé s'allonge et se relève à la réanimation ; la victoire est fêtée. « Réduire les effets » retire éclats et chiffres. Affichage seulement (R.58, R.59).
+
+### Préparation du magasin
+- Dossier `store/` : icône, images de présentation, captures fr et en prises dans le jeu (`tools/store_shots.gd`), descriptions et brouillon des notes de version (R.62).
+
+### Musique et ambiance
+- Thème du titre, ambiance de l'abri (secteur, ventilation, gouttes) et musique de combat (incidents, raids, quêtes suivies), originaux et générés par `tools/make_music.py` ; fondus enchaînés de l'un à l'autre, réglés par le volume de la musique (R.61).
+
+### Démarrage et écran titre
+- Image de démarrage au nom du jeu à la place de celle du moteur ; écran titre animé : ruines de 1987 au crépuscule, coupe d'un petit abri où des résidents travaillent et marchent, poussière, mot-symbole au pochoir, numéro de version (0.1.0) ; fondu vers la partie (R.60).
+- Nouvelle icône de l'application (un abri éclairé sous les ruines), avec couche monochrome pour les icônes à thème (R.60).
+
+### Panneaux et fenêtres
+- L'aperçu d'une amélioration montre les salles avant et après en grandes images (R.63).
+- Les messages restent visibles au-dessus des écrans, à côté du panneau ouvert ou en bandeau, sans couvrir un bouton (R.63).
+- Vignettes du menu de construction plus grandes (R.63).
+- Les listes vides le disent avec un dessin et un conseil ; les montants de piles, d'accélérateurs et de récompenses portent leur icône ; le compte rendu d'absence sépare le produit (vert) du consommé (rouge) ; la liste des résidents ne coupe les noms sur deux lignes que si la place manque (R.63, R.64).
+
 ### Modding
 - Guide du modding (`docs/MODDING.md`, traduction `docs/MODDING.en.md`) : empilement des packs, tutoriel, erreurs de `validate`, installation, équilibrage, images, limites, référence des fichiers (R.65).
 - Packs d'exemple `examples/mods/brasserie/` et `examples/mods/dusk_colors/`, validés par les tests (R.66).

@@ -29,6 +29,21 @@ func test_the_project_boots_on_the_title_screen() -> void:
 	main.screens().back_on_empty.emit()
 
 
+func test_the_title_shows_the_version_and_a_picture_that_stops_when_calm() -> void:
+	var main: Main = _new_main()
+	var title: TitleScreen = _title(main)
+	assert_eq(TitleScreen.version_text(), "v0.1.0")
+	var picture: TitleBackdrop = title.get_child(0)
+	Motion.reduced = true
+	picture._process(1.0)
+	assert_eq(picture.time, 0.0)
+	Motion.reduced = false
+	picture._process(1.0)
+	assert_eq(picture.time, 1.0)
+	var splash: String = ProjectSettings.get_setting("application/boot_splash/image")
+	assert_true(ResourceLoader.exists(splash))
+
+
 func test_new_game_without_a_save_asks_the_mode_then_starts() -> void:
 	var main: Main = _new_main()
 	_title(main).press("new")

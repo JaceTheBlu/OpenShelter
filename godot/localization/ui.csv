@@ -663,3 +663,9 @@ ui.upgrade.stat_salon_price,Price of a change (cells),Prix d'un changement (pile
 ui.upgrade.stat_craft_rarity,Items up to,Objets jusqu'à
 ui.upgrade.stat_power_need,Power used per hour,Énergie consommée par heure
 ui.options.reduce_effects,"Reduce effects and screen shake","Réduire les effets et les secousses"
+ui.empty.inventory_hint,"Items found outside, crafted or taken from crates land here.","Les objets trouvés dehors, fabriqués ou sortis des caisses arrivent ici."
+ui.empty.crates_hint,"Objectives, quests, seasons and visitors bring crates.","Objectifs, quêtes, saisons et visiteurs apportent des caisses."
+ui.empty.robots_hint,A crate may hold a service robot.,Une caisse peut contenir un robot de service.
+ui.empty.equip_hint,"Craft some in a workshop, or send someone outside.","Fabriquez-en à l'atelier, ou envoyez quelqu'un dehors."
+ui.empty.explorers_hint,"Send a resident outside to bring back cells, items and plans.","Envoyez un résident dehors pour rapporter piles, objets et plans."
+ui.empty.journal,Nothing written yet.,Rien d'écrit pour l'instant.

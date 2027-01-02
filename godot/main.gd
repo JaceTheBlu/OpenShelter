@@ -71,7 +71,7 @@ var _background_since: float = -1.0
 @onready var _game_time_label: Label = $Hud/GameTimeLabel
 @onready var _resource_bar: ResourceBar = $Hud/ResourceBar
 @onready var _build_menu: BuildMenu = $Hud/BuildMenu
-@onready var _feed: NotificationFeed = $Hud/NotificationFeed
+@onready var _feed: NotificationFeed = $Toasts/NotificationFeed
 @onready var _screens: ScreenManager = $Screens/ScreenManager
 @onready var _buttons: HBoxContainer = $Hud/Buttons
 @onready var _build_button: Button = $Hud/Buttons/BuildButton
@@ -81,6 +81,7 @@ var _background_since: float = -1.0
 @onready var _quest_button: Button = $Hud/Buttons/QuestButton
 @onready var _incidents: IncidentLayer = $World/Shelter/Incidents
 @onready var _effects: EffectsLayer = $World/Shelter/Effects
+@onready var _combat: CombatLayer = $World/Shelter/Combat
 @onready var _fallen: FallenLayer = $World/Shelter/Fallen
 @onready var _robots: RobotLayer = $World/Shelter/Robots
 @onready var _visitor: VisitorLayer = $World/Shelter/Visitor
@@ -106,6 +107,7 @@ func _ready() -> void:
 	_resource_bar.setup(self)
 	_build_menu.setup(self, _shelter)
 	_incidents.setup(self, _shelter)
+	_combat.setup(self, _shelter, _residents)
 	_fallen.setup(self, _shelter)
 	_robots.setup(self, _shelter)
 	_visitor.setup(self, _shelter)
@@ -424,6 +426,7 @@ func _start_new_game(mode: String = "", shelter_name: String = "", seed_value: i
 func _open_title(error: String = "") -> void:
 	_has_game = false
 	_set_hud_visible(false)
+	Audio.set_mood(Audio.TITLE)
 	var title: TitleScreen = TitleScreen.new()
 	title.continue_chosen.connect(_continue_game.bind(title))
 	title.new_chosen.connect(_ask_new_game.bind(title))
@@ -432,6 +435,7 @@ func _open_title(error: String = "") -> void:
 	title.quit_chosen.connect(quit)
 	_screens.open(title, false)
 	title.show_menu(content, _has_save(), error)
+	TitleScreen.reveal($Screens)
 
 
 func _has_save() -> bool:
@@ -441,6 +445,7 @@ func _has_save() -> bool:
 func _continue_game(title: TitleScreen) -> void:
 	_screens.close(title)
 	_set_hud_visible(true)
+	TitleScreen.reveal($Screens)
 	if not _load_saved_game():
 		_open_title(tr("error.invalid_save"))
 		_offer_backup()
@@ -490,6 +495,7 @@ func _play_new_game(
 ) -> void:
 	_screens.close(title)
 	_set_hud_visible(true)
+	TitleScreen.reveal($Screens)
 	_start_new_game(mode, shelter_name, seed_value)
 	save_now()
 	if not Options.value("tutorial_done"):
