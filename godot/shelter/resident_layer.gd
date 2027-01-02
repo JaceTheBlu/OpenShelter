@@ -330,7 +330,7 @@ func _show_meetings() -> void:
 ## night those of a dormitory go to their beds, side by side.
 func _show_work() -> void:
 	var at_night: bool = ResidentActions.is_night()
-	var sleepers: Dictionary = {}
+	var busy_in: Dictionary = {}
 	for view: ResidentView in _active.values():
 		var room: Dictionary = _game.store.rooms.get(view.room_id, {})
 		var def_id: String = room.get("def", "")
@@ -341,14 +341,22 @@ func _show_work() -> void:
 		view.working = room.get("state", "") == "producing" or crafting or busy
 		view.activity = _activity_of(def_id, def)
 		view.night = at_night
-		if view.activity == ResidentActions.Act.SLEEP and at_night:
-			var beds: Array = sleepers.get_or_add(view.room_id, [])
-			beds.append(view)
-	for beds: Array in sleepers.values():
-		for index: int in beds.size():
-			var view: ResidentView = beds[index]
-			var share: float = (index + 0.5) / beds.size()
-			view.bed_x = lerpf(view.walk_left, view.walk_right, share)
+		var sleeps: bool = view.activity == ResidentActions.Act.SLEEP and at_night
+		if sleeps or view.working:
+			var there: Array = busy_in.get_or_add(view.room_id, [])
+			there.append(view)
+	_spread(busy_in)
+
+
+## Gives those who sleep or work in a room a bed or a station each, side by side.
+func _spread(busy_in: Dictionary) -> void:
+	for views: Array in busy_in.values():
+		for index: int in views.size():
+			var view: ResidentView = views[index]
+			var share: float = (index + 0.5) / views.size()
+			var at: float = lerpf(view.walk_left, view.walk_right, share)
+			view.bed_x = at
+			view.station_x = at
 
 
 func _activity_of(def_id: String, def: Dictionary) -> ResidentActions.Act:

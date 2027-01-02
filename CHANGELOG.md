@@ -6,6 +6,10 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Personnages et animations
+- Les résidents ont des silhouettes nettes (tête, torse, bras, jambes, bottes, contour), des coiffures et des barbes lisibles, des yeux qui clignent, un visage selon leur moral et une ombre ; de loin, la figure est simplifiée (R.46).
+- La marche suit la distance parcourue, avec demi-tour ; à l'arrêt on regarde autour, on s'étire, on bâille, on discute ; chaque genre de salle a son geste (manivelle, vanne, marteau, marmite, micro, haltères…) ; la nuit le dortoir dort ; un résident porté pend puis atterrit ; en cabine il attend face au joueur. Affichage seulement (R.47, R.48).
+
 ### Barre des ressources
 - Les ressources du haut de l'écran sont rangées par type : abri, crédits (mis en avant), réserves, matériaux, puis la population ; toucher un cadre le nomme. Seules les ressources de l'abri clignotent à 0 (la ferraille vide n'est plus une pénurie). La barre se resserre si elle ne tient pas, et ne cache plus le sas (R.42, R.43).
 - Données : `hud_groups` et, par ressource, `hud_group` et `hud_order` dans `resources.json` (facultatifs, `schema_version` inchangé).

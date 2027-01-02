@@ -855,6 +855,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.45 | Contrôle visuel de R.44 : captures fr et en, tailles normale et très grande (production, dortoir, entrepôt) ; défauts corrigés | R.44 | done |
 | R.46 | Personnages : silhouettes (tête, torse, bras, jambes, chaussures, contour), coiffures et barbe lisibles, yeux qui clignent, visage selon le moral, ombre au sol, figure simplifiée de loin ; test | R.41 | done |
 | R.47 | Animations : marche réglée sur la distance, demi-tour, attentes variées (regarder, s'étirer, bâiller, discuter), un geste par genre de salle, sommeil au dortoir la nuit, cabine, porté et reposé ; test et mesure à 200 résidents | R.46 | done |
+| R.48 | Contrôle visuel de R.46 et R.47 : planches de contact de chaque animation (zooms normal et éloigné), captures fr en tailles normale et très grande ; défauts corrigés ; `CHANGELOG.md` et état de `CLAUDE.md` | R.47 | done |
 
 ---
 

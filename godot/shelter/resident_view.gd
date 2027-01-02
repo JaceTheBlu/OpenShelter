@@ -43,6 +43,8 @@ const IDLES: Dictionary = {
 ## Shortest and longest idle variation, and how close a neighbour must be to chat, in pixels.
 const IDLE_TIME: Vector2 = Vector2(1.8, 4.0)
 const CHAT_REACH: float = 40.0
+## Distance of the short walk of a resident at work, away from its station, in pixels.
+const STEP_ASIDE: float = 20.0
 const BLANKET: Color = Color(0.34, 0.4, 0.5)
 const PILLOW: Color = Color(0.9, 0.88, 0.8)
 ## Duration and height of the hop of `react`.
@@ -84,6 +86,8 @@ var activity: ResidentActions.Act = ResidentActions.Act.STAND
 var night: bool = false
 ## Where its bed is.
 var bed_x: float = 0.0
+## Where it works, apart from the others of the room (`NAN`: no place of its own).
+var station_x: float = NAN
 
 var _female: bool = false
 var _pregnant: bool = false
@@ -151,6 +155,7 @@ func bind(resident: Dictionary) -> void:
 	_turning = 0.0
 	activity = ResidentActions.Act.STAND
 	night = false
+	station_x = NAN
 	_blinking = 0.0
 	_painter.female = _female
 	queue_redraw()
@@ -408,8 +413,23 @@ func walk(delta: float) -> void:
 			_pause = _rng.randf_range(WORK_PAUSE.x, WORK_PAUSE.y)
 		else:
 			_start_idle()
-		var middle: float = (walk_left + walk_right) / 2.0
-		_target = walk_left if _target > middle else walk_right
+		_target = _next_target()
+
+
+## Somewhere in the other half of the room, so that the residents do not all stop at the same
+## two places; at work, a step away from its station and back to it.
+func _next_target() -> float:
+	if working and not is_nan(station_x):
+		var away: float = -STEP_ASIDE if is_equal_approx(_target, _station()) else 0.0
+		return clampf(_station() + away, walk_left, walk_right)
+	var middle: float = (walk_left + walk_right) / 2.0
+	if _target > middle:
+		return _rng.randf_range(walk_left, middle)
+	return _rng.randf_range(middle, walk_right)
+
+
+func _station() -> float:
+	return clampf(station_x, walk_left, walk_right)
 
 
 ## Chooses what the resident does while it waits; a chat needs a neighbour, who answers.

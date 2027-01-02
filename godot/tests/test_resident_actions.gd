@@ -75,6 +75,20 @@ func test_at_work_it_makes_the_gesture_of_its_room_and_a_child_does_not() -> voi
 	assert_eq(_view.current_act(), ACT.STAND)
 
 
+func test_at_work_it_stays_around_its_station() -> void:
+	_view.working = true
+	_view.station_x = 60.0
+	var seen: Array[float] = []
+	for step: int in 600:
+		_view.walk(0.1)
+		if step > 100:
+			seen.append(_view.position.x)
+	var nearest: float = seen.min()
+	var farthest: float = seen.max()
+	assert_between(nearest, 60.0 - ResidentView.STEP_ASIDE, 60.0)
+	assert_eq(farthest, 60.0)
+
+
 func test_the_legs_move_with_the_distance_walked() -> void:
 	assert_eq(_view.current_act(), ACT.WALK)
 	_view.animate(0.1)
