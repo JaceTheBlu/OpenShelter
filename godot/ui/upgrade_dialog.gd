@@ -8,12 +8,14 @@ extends CenterContainer
 ## The player confirmed the upgrade.
 signal confirmed
 
-const WIDTH: float = 760.0
+const WIDTH: float = 780.0
 ## Height of the pictures of the room, and the width both share at most.
 const ART_HEIGHT: float = 96.0
 const ART_WIDTH: float = 640.0
-## Height of the screen kept for what does not scroll: title, reason, buttons and margins.
-const CHROME_HEIGHT: float = 230.0
+## Free height kept above and below the dialog.
+const EDGE: float = 16.0
+## Room for the scroll bar beside the figures.
+const BAR_GAP: int = 16
 ## Time between two readings of the preview, in seconds.
 const PERIOD: float = 0.5
 
@@ -25,6 +27,7 @@ var _since: float = 0.0
 var _title: Label = UiStyle.label("", UiStyle.TITLE)
 var _scroll: TouchScroll = TouchScroll.new()
 var _content: VBoxContainer = VBoxContainer.new()
+var _panel: PanelContainer = UiStyle.panel()
 var _art: HBoxContainer = HBoxContainer.new()
 var _rows: GridContainer = GridContainer.new()
 var _merge: Label = UiStyle.label("ui.upgrade.merges", UiStyle.MUTED)
@@ -36,7 +39,6 @@ var _cancel: Button = UiStyle.button("ui.common.cancel")
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var panel: PanelContainer = UiStyle.panel()
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	column.custom_minimum_size.x = WIDTH
@@ -57,7 +59,11 @@ func _init() -> void:
 	for node: Control in [_art, _merge, _rows]:
 		_content.add_child(node)
 	_content.minimum_size_changed.connect(_fit_height)
-	_scroll.add_child(_content)
+	var margin: MarginContainer = MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_theme_constant_override("margin_right", BAR_GAP)
+	margin.add_child(_content)
+	_scroll.add_child(margin)
 	column.add_child(_scroll)
 	column.add_child(_reason)
 	var buttons: HBoxContainer = HBoxContainer.new()
@@ -69,8 +75,8 @@ func _init() -> void:
 	_confirm.pressed.connect(_on_confirm_pressed)
 	buttons.add_child(_confirm)
 	column.add_child(buttons)
-	panel.add_child(column)
-	add_child(panel)
+	_panel.add_child(column)
+	add_child(_panel)
 
 
 ## Opens the preview of room `room_id` of `game` in `screens`; `false` (and nothing opened) for
@@ -85,7 +91,6 @@ func show_upgrade(game: Main, screens: ScreenManager, room_id: int) -> bool:
 	var found: Dictionary = preview
 	_show(found)
 	screens.open(self)
-	_fit_height.call_deferred()
 	return true
 
 
@@ -156,6 +161,7 @@ func _show(preview: Dictionary) -> void:
 	var cost: float = preview.get("cost", 0.0)
 	_confirm.text = tr("ui.upgrade.confirm") % NumberFormat.integer(floori(cost))
 	_confirm.disabled = error != null
+	_fit_height.call_deferred()
 
 
 ## The room as the shelter draws it, now and at its next level.
@@ -257,7 +263,9 @@ func _difference(stat: Dictionary) -> String:
 	var sign_text: String = "+" if after > before else "−"
 	var gap: float = absf(after - before)
 	if str(stat.get("stat", "")) in ["cycle", "training_time"]:
-		return sign_text + TimeFormat.duration(int(gap))
+		# "−9 s" rather than "−0 min 09 s".
+		var seconds: int = ceili(gap / 1000.0)
+		return sign_text + ("%d s" % seconds if seconds < 60 else TimeFormat.duration(int(gap)))
 	return sign_text + NumberFormat.integer(floori(gap))
 
 
@@ -278,7 +286,8 @@ static func _clear(container: Container) -> void:
 func _fit_height() -> void:
 	if not is_inside_tree():
 		return
-	var room: float = get_viewport_rect().size.y - CHROME_HEIGHT
+	var chrome: float = _panel.get_combined_minimum_size().y - _scroll.get_combined_minimum_size().y
+	var room: float = get_viewport_rect().size.y - chrome - 2.0 * EDGE
 	_scroll.custom_minimum_size.y = minf(_content.get_combined_minimum_size().y, room)
 
 

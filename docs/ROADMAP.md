@@ -850,6 +850,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.40 | Contrôle final de R.37 à R.39 : captures fr et en, tailles normale et très grande ; `CHANGELOG.md` et état de `CLAUDE.md` | R.39 | done |
 | R.41 | Le sas débouche physiquement dehors (affichage seulement) ; départs, retours, visiteurs, arrivants et pillards passent par la sortie | R.40 | done |
 | R.44 | Aperçu d'une amélioration avant de payer : requête du core `upgrade_preview`, dialogue « maintenant → après » avec l'art du niveau suivant, confirmation | R.41 | done |
+| R.45 | Contrôle visuel de R.44 : captures fr et en, tailles normale et très grande (production, dortoir, entrepôt) ; défauts corrigés | R.44 | done |
 
 ---
 
