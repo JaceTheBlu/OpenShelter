@@ -30,9 +30,10 @@ func _ready() -> void:
 
 
 ## Sends `count` icons `texture` of `resource` from `from` to `to`; beyond `CAPACITY` flying
-## icons, the rest is dropped.
-func launch(resource: String, texture: Texture2D, from: Vector2, to: Vector2, count: int) -> void:
-	for index: int in mini(count, CAPACITY - _flying.size()):
+## icons, the rest is dropped. Returns the number of icons sent.
+func launch(resource: String, texture: Texture2D, from: Vector2, to: Vector2, count: int) -> int:
+	var sent: int = maxi(mini(count, CAPACITY - _flying.size()), 0)
+	for index: int in sent:
 		var aside: Vector2 = Vector2(
 			_noise.randf_range(-SCATTER, SCATTER), _noise.randf_range(-SCATTER, SCATTER * 0.4)
 		)
@@ -47,6 +48,7 @@ func launch(resource: String, texture: Texture2D, from: Vector2, to: Vector2, co
 		_flying.append(icon)
 	set_process(not _flying.is_empty())
 	queue_redraw()
+	return sent
 
 
 ## Number of icons in flight (for the tests).

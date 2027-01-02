@@ -207,6 +207,12 @@ def effects(rng):
         "plunder_loop": plunder_loop(rng),
         "burrow_loop": burrow_loop(rng),
         "ooze_loop": ooze_loop(rng),
+        # Buttons (R.54), tones only.
+        "confirm": mix(
+            (0, tone(587, 0.07, 0.35, decay=0.03, harmonics=((2, 0.2),))),
+            (0.055, tone(880, 0.16, 0.35, decay=0.05, harmonics=((2, 0.2),))),
+        ),
+        "cancel": tone(520, 0.13, 0.4, end_freq=300, decay=0.05, harmonics=((2, 0.15),)),
     }
 
 

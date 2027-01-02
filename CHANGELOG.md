@@ -6,6 +6,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Interface
+- Le compteur de la barre du haut monte quand les icônes d'une collecte arrivent, et non avant ; les fenêtres s'ouvrent et se ferment en fondu (les panneaux latéraux glissent) ; les boutons s'enfoncent et ont un son de confirmation ou d'annulation ; les messages glissent et s'empilent sans saut ; les jauges et les chiffres des fiches bougent en douceur. Avec « Réduire les effets » ou « Animations réduites », tout est immédiat (R.54).
+
 ### Personnages et animations
 - Les résidents ont des silhouettes nettes (tête, torse, bras, jambes, bottes, contour), des coiffures et des barbes lisibles, des yeux qui clignent, un visage selon leur moral et une ombre ; de loin, la figure est simplifiée (R.46).
 - La marche suit la distance parcourue, avec demi-tour ; à l'arrêt on regarde autour, on s'étire, on bâille, on discute ; chaque genre de salle a son geste (manivelle, vanne, marteau, marmite, micro, haltères…) ; la nuit le dortoir dort ; un résident porté pend puis atterrit ; en cabine il attend face au joueur. Affichage seulement (R.47, R.48).

@@ -8,6 +8,9 @@ extends VBoxContainer
 const DURATION: float = 4.0
 const FADE: float = 0.6
 const MAX_SHOWN: int = 5
+## Duration of the slide of a message, in seconds, and the distance it comes from.
+const SLIDE_TIME: float = 0.2
+const SLIDE: float = 56.0
 ## Room between the bubble of the tutorial and the first message, and between a message and what
 ## the build mode shows.
 const BUBBLE_GAP: float = 8.0
@@ -72,6 +75,8 @@ var _arrivals: Array[Dictionary] = []
 ## Top and bottom of the feed outside the build mode.
 var _rest_top: float
 var _rest_bottom: float
+## Per message, its position before the feed sorts its messages again.
+var _before: Dictionary = {}
 
 
 func _ready() -> void:
@@ -79,6 +84,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rest_top = offset_top
 	_rest_bottom = offset_bottom
+	pre_sort_children.connect(_remember)
+	sort_children.connect(_glide)
 	GameEvents.command_failed.connect(_on_command_failed)
 	GameEvents.sim_event_received.connect(_on_sim_event)
 	GameEvents.changes_received.connect(_on_changes_received)
@@ -113,9 +120,40 @@ func push(text: String, alert: bool = false) -> void:
 	# The messages stay below the buttons at the top right, whatever the text size (R.08).
 	_keep_room.call_deferred()
 	var tween: Tween = panel.create_tween()
+	if not Motion.calm():
+		panel.modulate.a = 0.0
+		tween.tween_property(panel, "modulate:a", 1.0, SLIDE_TIME)
 	tween.tween_interval(DURATION)
 	tween.tween_property(panel, "modulate:a", 0.0, FADE)
 	tween.tween_callback(panel.queue_free)
+
+
+func _remember() -> void:
+	_before.clear()
+	for child: Control in get_children():
+		if child.has_meta(&"placed"):
+			_before[child] = child.position
+
+
+## The messages just placed by the feed slide there: a new one from the right, the others from
+## where they were.
+func _glide() -> void:
+	for child: Control in get_children():
+		var to: Vector2 = child.position
+		var from: Vector2 = _before.get(child, to + Vector2(SLIDE, 0))
+		child.set_meta(&"placed", true)
+		if Motion.calm() or from.is_equal_approx(to):
+			continue
+		var old: Variant = child.get_meta(&"glide") if child.has_meta(&"glide") else null
+		if old is Tween:
+			var running: Tween = old
+			running.kill()
+		child.position = from
+		var tween: Tween = child.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(
+			Tween.EASE_OUT
+		)
+		tween.tween_property(child, "position", to, SLIDE_TIME)
+		child.set_meta(&"glide", tween)
 
 
 func _process(_delta: float) -> void:

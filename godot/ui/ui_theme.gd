@@ -93,13 +93,14 @@ static func _button_type(
 		"normal": color,
 		"hover": color.lightened(0.12),
 		"pressed": color.darkened(0.25),
+		"hover_pressed": color.darkened(0.18),
 		"disabled": Color(color.darkened(0.45), 0.85),
 	}
 	for state: String in states:
 		var fill: Color = states[state]
 		var edge: Color = border if state != "disabled" else border.darkened(0.5)
 		var style: StyleBoxFlat = _box(fill, edge)
-		if state != "pressed" and state != "disabled":
+		if state == "normal" or state == "hover":
 			_shadow(style, 3)
 		theme.set_stylebox(state, type, style)
 	var focus: StyleBoxFlat = _box(Color(0, 0, 0, 0), UiStyle.ACCENT)
@@ -114,6 +115,7 @@ static func _button_type(
 	]:
 		theme.set_color(item, type, text)
 	theme.set_color("font_disabled_color", type, Color(0.62, 0.66, 0.72))
+	theme.set_color("icon_disabled_color", type, Color(1.0, 1.0, 1.0, 0.4))
 
 
 static func _buttons(theme: Theme) -> void:

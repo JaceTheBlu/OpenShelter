@@ -27,6 +27,10 @@ const GROUP_MARGIN: float = 3.0
 const PROMINENT_ICON: int = 6
 ## Scale of the pop of a resource that is gained.
 const POP_SCALE: float = 1.15
+## Duration of the step of a count-up made by a flying icon that lands, in seconds.
+const LAND: float = 0.2
+## Longest wait for flying icons before a held gain counts up anyway, in seconds.
+const HOLD_LIMIT: float = 2.5
 
 var _game: Main
 ## Per resource identifier: `{"label", "gauge", "icon", "item", "frame", "alerts", "prominent"}`.
@@ -42,6 +46,8 @@ var _blinks: Dictionary = {}
 ## Per resource identifier, the stock shown (it counts up to a gain, T1.42) and its tween.
 var _values: Dictionary = {}
 var _counts: Dictionary = {}
+## Per resource identifier whose gain waits for its flying icons: `{"icons", "limit"}`.
+var _held: Dictionary = {}
 
 
 func _ready() -> void:
@@ -52,7 +58,7 @@ func _ready() -> void:
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_row.minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
 	get_viewport().size_changed.connect(_fit)
-	GameEvents.snapshot_received.connect(_on_changes)
+	GameEvents.snapshot_received.connect(_on_snapshot)
 	GameEvents.changes_received.connect(_on_changes)
 
 
@@ -282,6 +288,17 @@ func item_frame(resource: String) -> Control:
 	return item.get("frame")
 
 
+## A full snapshot is shown as it is: nothing waits for an icon any more.
+func _on_snapshot(snapshot: Dictionary) -> void:
+	for id: String in _held.keys():
+		_drop_hold(id)
+	for count: Tween in _counts.values():
+		count.kill()
+	_counts.clear()
+	_values.clear()
+	_on_changes(snapshot)
+
+
 func _on_changes(_changes: Dictionary) -> void:
 	if _game == null:
 		return
@@ -306,24 +323,95 @@ func _show_resource(id: String, item: Dictionary, stock: float, capacity: float)
 	_set_alert(id, item, alerts and limited and stock <= 0.0)
 
 
-## A gain of at least one unit counts up with a pop; a spending is shown at once.
-func _count_to(id: String, stock: float) -> void:
-	var target: float = _values.get(id, [stock, stock])[1]
-	var shown: float = _values.get(id, [stock, stock])[0]
-	var count: Tween = _counts.get(id)
-	if is_equal_approx(stock, target) and count != null and count.is_running():
+## `icons` flying icons of `resource` are on their way: its next gain is shown as they land.
+func hold(resource: String, icons: int) -> void:
+	if icons <= 0 or not _values.has(resource):
 		return
-	var gain: bool = _values.has(id) and floori(stock) > floori(target) and not Motion.reduced
+	var held: Dictionary = _held.get_or_add(resource, {"icons": 0, "limit": null})
+	held["icons"] += icons
+	var old: Tween = held["limit"]
+	if old != null:
+		old.kill()
+	var limit: Tween = create_tween()
+	limit.tween_interval(HOLD_LIMIT)
+	limit.tween_callback(_release.bind(resource))
+	held["limit"] = limit
+
+
+## A flying icon of `resource` landed: the item pops and counts up its share of the gain.
+func land(resource: String) -> void:
+	pop(resource)
+	if not _held.has(resource):
+		return
+	var held: Dictionary = _held[resource]
+	var icons: int = held["icons"]
+	if icons <= 1:
+		_release(resource)
+		return
+	held["icons"] = icons - 1
+	_run_count(resource, 1.0 / icons, LAND)
+
+
+## A gain of at least one unit counts up with a pop (once its icons landed, if they fly); a
+## spending is shown at once.
+func _count_to(id: String, stock: float) -> void:
+	var first: bool = not _values.has(id)
+	var shown: float = stock if first else _values[id][0]
+	var target: float = stock if first else _values[id][1]
+	var count: Tween = _counts.get(id)
+	var running: bool = count != null and count.is_running()
 	_values[id] = [shown, stock]
+	if _held.has(id):
+		if stock >= shown:
+			# The capacity may have changed.
+			if not running:
+				_show_value(shown, id)
+			return
+		_drop_hold(id)
+	var gain: bool = not first and floori(stock) > floori(target) and not Motion.reduced
+	# A running count follows its target while the stock stays above what is shown.
+	if running and not gain and stock >= shown:
+		return
 	if count != null:
 		count.kill()
 	if not gain:
 		_show_value(stock, id)
 		return
-	count = create_tween()
-	count.tween_method(_show_value.bind(id), shown, stock, Motion.COUNT)
-	_counts[id] = count
+	_run_count(id, 1.0, Motion.COUNT)
 	pop(id)
+
+
+## Counts from the value shown to `share` of the way to the stock, in `duration` seconds.
+func _run_count(id: String, share: float, duration: float) -> void:
+	var old: Tween = _counts.get(id)
+	if old != null:
+		old.kill()
+	var from: float = _values[id][0]
+	var count: Tween = create_tween()
+	count.tween_method(_show_step.bind(id, from, share), 0.0, 1.0, duration)
+	_counts[id] = count
+
+
+func _show_step(weight: float, id: String, from: float, share: float) -> void:
+	var stock: float = _values[id][1]
+	_show_value(lerpf(from, lerpf(from, stock, share), weight), id)
+
+
+## The last icon landed (or never will): the count goes up to the stock.
+func _release(resource: String) -> void:
+	_drop_hold(resource)
+	var shown: float = _values[resource][0]
+	var stock: float = _values[resource][1]
+	if not is_equal_approx(shown, stock):
+		_run_count(resource, 1.0, LAND)
+
+
+func _drop_hold(resource: String) -> void:
+	var held: Dictionary = _held[resource]
+	var limit: Tween = held["limit"]
+	if limit != null:
+		limit.kill()
+	_held.erase(resource)
 
 
 ## Screen position of the icon of `resource`, or `Vector2.INF` if the bar does not show it.

@@ -11,6 +11,8 @@ extends PanelContainer
 ## second while the room has trainees or a radio.
 
 const WIDTH: float = 440.0
+## Distance the panel slides in from the right.
+const SLIDE_IN: float = 56.0
 ## Time between two readings of the trainees and of the radio, in seconds.
 const LIFE_PERIOD: float = 0.5
 
@@ -52,6 +54,7 @@ func _init() -> void:
 	offset_right = -8
 	offset_top = 80
 	offset_bottom = -88
+	set_meta(ScreenManager.SLIDE, Vector2(SLIDE_IN, 0))
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
@@ -94,7 +97,7 @@ func refresh() -> void:
 	var def_id: String = _detail.get("def", "")
 	var def: Dictionary = _game.content.room_def(def_id)
 	var level: int = _detail.get("level", 1)
-	_title.text = tr("ui.room.name_level") % [_game.content.display_name(def), level]
+	Motion.write(_title, tr("ui.room.name_level") % [_game.content.display_name(def), level])
 	_show_aptitude(def_id)
 	_show_status()
 	_show_production()

@@ -265,7 +265,7 @@ func _show_identity(resident: Dictionary) -> void:
 	var sex: String = resident.get("sex", "")
 	_sex_icon.texture = SexIcon.texture(sex)
 	_sex.text = SexIcon.word(sex)
-	_level.text = tr("ui.sheet.level") % resident.get("level", 0)
+	Motion.write(_level, tr("ui.sheet.level") % resident.get("level", 0))
 	var xp: int = resident.get("xp", 0)
 	var current: int = resident.get("xp_current", 0)
 	var next: Variant = resident.get("xp_next")
@@ -277,7 +277,7 @@ func _show_identity(resident: Dictionary) -> void:
 	var done: String = NumberFormat.integer(xp)
 	_xp.text = tr("ui.sheet.xp") % [done, NumberFormat.integer(goal)]
 	_xp_bar.max_value = maxi(goal - current, 1)
-	_xp_bar.value = xp - current
+	Motion.gauge_to(_xp_bar, xp - current)
 
 
 func _show_legend(resident: Dictionary) -> void:
@@ -305,7 +305,8 @@ func _show_aptitudes(resident: Dictionary) -> void:
 		var effective: int = values.get(id, 0)
 		var base_value: int = base.get(id, effective)
 		var bonus: int = effective - base_value
-		value.text = str(effective) if bonus <= 0 else "%d (+%d)" % [effective, bonus]
+		var written: String = str(effective) if bonus <= 0 else "%d (+%d)" % [effective, bonus]
+		Motion.write(value, written)
 		if bonus > 0:
 			value.add_theme_color_override("font_color", UiStyle.GOOD)
 		else:
@@ -318,11 +319,11 @@ func _show_condition(resident: Dictionary) -> void:
 	_health.text = tr("ui.sheet.health") % [ceili(health), ceili(max_health)]
 	var full_health: float = resident.get("full_health", max_health)
 	_health_bar.max_value = maxf(full_health, 1.0)
-	_health_bar.value = health
+	Motion.gauge_to(_health_bar, health)
 	var radiation: float = resident.get("radiation", 0.0)
 	_radiation.text = tr("ui.sheet.radiation") % ceili(radiation)
 	var morale: int = resident.get("morale", 0)
-	_morale.text = tr("ui.sheet.morale") % morale
+	Motion.write(_morale, tr("ui.sheet.morale") % morale)
 	_room.text = tr("ui.sheet.room") % _room_name(resident.get("room"))
 	_show_family(resident)
 

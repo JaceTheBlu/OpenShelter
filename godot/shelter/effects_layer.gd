@@ -62,7 +62,7 @@ func setup(game: Main, shelter: ShelterView) -> void:
 	add_child(above)
 	_burst = CollectBurst.new()
 	above.add_child(_burst)
-	_burst.arrived.connect(func(resource: String) -> void: game.resource_bar().pop(resource))
+	_burst.arrived.connect(func(resource: String) -> void: game.resource_bar().land(resource))
 
 
 ## Texts of the numbers floating at the moment (for the tests).
@@ -194,7 +194,8 @@ func _fly(resource: String, at: Vector2, units: int) -> void:
 		texture = Particles.dot()
 	var from: Vector2 = _shelter.get_global_transform_with_canvas() * at
 	var count: int = clampi(ICONS.x + units / UNITS_PER_ICON, ICONS.x, ICONS.y)
-	_burst.launch(resource, texture, from, to, count)
+	# The event comes before the snapshot: the counter of the bar waits for the icons.
+	_game.resource_bar().hold(resource, _burst.launch(resource, texture, from, to, count))
 
 
 ## Shake, dust and smoke of the events that hit the shelter.
