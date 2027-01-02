@@ -640,3 +640,23 @@ ui.notifications.birth,A child is born.,Un enfant est né.
 ui.notifications.child_grown,A child has grown up.,Un enfant a grandi.
 ui.notifications.objective_reroll_ready,A new objective can be asked.,Un nouvel objectif peut être demandé.
 ui.notifications.robot_returned,A robot is back home.,Un robot est rentré.
+ui.upgrade.title,%s: level %d → %d,%s : niveau %d → %d
+ui.upgrade.now,Now (L%d),Actuel (N%d)
+ui.upgrade.after,After (L%d),Après (N%d)
+ui.upgrade.confirm,Confirm (%s cells),Confirmer (%s piles)
+ui.upgrade.merges,"This upgrade merges the room with its neighbor: the ""after"" figures are for the combined room.",Cette amélioration fusionne la salle avec sa voisine : les valeurs « après » sont celles de la salle réunie.
+ui.upgrade.stat_width,Width (modules),Largeur (modules)
+ui.upgrade.stat_places,Places in the room,Places dans la salle
+ui.upgrade.stat_output,%s per cycle,%s par cycle
+ui.upgrade.stat_bonus_cells,Possible bonus (cells),Bonus possible (piles)
+ui.upgrade.stat_cycle,Cycle duration,Durée du cycle
+ui.upgrade.stat_population_places,Residents housed,Résidents logés
+ui.upgrade.stat_storage,Storage: %s,Stockage : %s
+ui.upgrade.stat_inventory_places,Inventory places,Places d'inventaire
+ui.upgrade.stat_training_time,Training time (base),Durée d'entraînement (base)
+ui.upgrade.stat_radio_morale,Morale bonus,Bonus de moral
+ui.upgrade.stat_quest_teams,Quest teams,Équipes de quête
+ui.upgrade.stat_door_health,Door health,Santé de la porte
+ui.upgrade.stat_salon_price,Price of a change (cells),Prix d'un changement (piles)
+ui.upgrade.stat_craft_rarity,Items up to,Objets jusqu'à
+ui.upgrade.stat_power_need,Power used per hour,Énergie consommée par heure

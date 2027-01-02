@@ -13,6 +13,7 @@ const SLACK: float = 1.5
 const SCREENS: Array[String] = [
 	"hud",
 	"room",
+	"upgrade",
 	"list",
 	"sheet",
 	"child",
@@ -246,6 +247,11 @@ func _open(screen: String) -> void:
 	match screen:
 		"room":
 			GameEvents.room_selected.emit(_main.store.rooms.keys()[0])
+		"upgrade":
+			for id: int in _main.store.rooms.keys():
+				if _main.ask("upgrade_preview", {"room": id}) != null:
+					UpgradeDialog.new().show_upgrade(_main, screens, id)
+					break
 		"list":
 			_main.open_resident_list()
 		"sheet", "child", "confirm":

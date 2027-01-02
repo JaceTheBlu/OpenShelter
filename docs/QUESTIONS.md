@@ -796,3 +796,10 @@ Format :
 - Choix appliqués : la falaise (et non le puits vers la surface) : le sas est toujours en colonne 0 de l'étage 0, le terrain à gauche de la grille devient le dehors, au niveau du sol du sas. Les arrivants, les explorateurs et les équipes y marchent ; les pillards s'y tiennent tant que la porte tient. Le visiteur rare n'entre par la porte que si sa salle est à l'étage du sas : plus bas, il apparaît sur place, car il ne reste que quelques secondes. Un résident lâché sur ce terrain est proposé pour l'exploration, comme à la surface.
 - Reporté dans : `docs/ARCHITECTURE.md` § 7
 
+## Q-280 — Contenu de l'aperçu d'une amélioration
+
+- Statut : open
+- Posée par : R.44
+- Contexte : aucune règle ne dit quels chiffres montrer avant d'améliorer une salle.
+- Choix appliqués : les chiffres propres à la salle qui dépendent de son niveau ou de sa largeur, avec les résidents présents ; « maintenant » est la salle seule, « après » la salle réunie quand l'amélioration la fusionne avec une voisine (une phrase le dit) ; la durée d'entraînement est la durée de base par point (celle de chaque résident dépend de sa valeur et de son moral) ; le risque d'accélération, le même à tous les niveaux, n'est pas montré ; le bouton « Améliorer » reste actif quand les piles manquent, pour voir l'aperçu.
+- Reporté dans : `docs/ARCHITECTURE.md` § 6

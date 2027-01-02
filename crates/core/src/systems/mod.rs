@@ -18,7 +18,7 @@ pub(crate) const HOUR: Ms = Ms::from_seconds(3_600);
 const HOUR_MILLIS: i64 = 3_600_000;
 
 mod combat;
-mod consumption;
+pub(crate) mod consumption;
 pub(crate) mod crafting;
 #[cfg(test)]
 mod crafting_tests;

@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use crate::data::Registry;
+use crate::data::defs::RoomDef;
 use crate::ids::{ContentId, RoomId};
 use crate::model::{Grid, Occupant, Room};
 use crate::state::GameState;
@@ -51,14 +52,7 @@ impl GameState {
         let population_capacity = self
             .rooms
             .values()
-            .filter_map(|room| {
-                let bonus = registry.room(&room.def)?.population_bonus.as_ref()?;
-                Some(
-                    bonus
-                        .get(room.level)?
-                        .saturating_mul(u32::from(room.modules)),
-                )
-            })
+            .filter_map(|room| population_share(registry.room(&room.def)?, room))
             .fold(rules.starting_population_capacity, u32::saturating_add)
             .min(rules.max_population.unwrap_or(u32::MAX));
         let storage_capacity = self.compute_storage_capacity(registry);
@@ -81,14 +75,7 @@ impl GameState {
         };
         self.rooms
             .values()
-            .filter_map(|room| {
-                let bonus = registry.room(&room.def)?.inventory_bonus.as_ref()?;
-                Some(
-                    bonus
-                        .get(room.level)?
-                        .saturating_mul(u32::from(room.modules)),
-                )
-            })
+            .filter_map(|room| inventory_share(registry.room(&room.def)?, room))
             .fold(rules.inventory_base_capacity, u32::saturating_add)
     }
 
@@ -127,26 +114,46 @@ impl GameState {
             .filter_map(|resource| Some((resource.id.clone(), resource.base_capacity?)))
             .collect();
         for room in self.rooms.values() {
-            let Some(bonus) = registry
-                .room(&room.def)
-                .and_then(|d| d.storage_bonus.as_ref())
-            else {
+            let Some(def) = registry.room(&room.def) else {
                 continue;
             };
-            let Some(amount) = bonus.amount.get(room.level) else {
-                continue;
-            };
-            let common = bonus.resources.iter().map(|resource| (resource, amount));
-            let own = bonus
-                .extra_amounts
-                .iter()
-                .filter_map(|(resource, amounts)| Some((resource, amounts.get(room.level)?)));
-            for (resource, amount) in common.chain(own) {
+            for (resource, amount) in storage_shares(def, room) {
                 if let Some(total) = capacity.get_mut(resource) {
-                    *total += *amount * i64::from(room.modules);
+                    *total += amount;
                 }
             }
         }
         capacity
     }
+}
+
+/// Residents `room`, of type `def`, adds to the population capacity; `None` if it houses none.
+pub(crate) fn population_share(def: &RoomDef, room: &Room) -> Option<u32> {
+    let bonus = def.population_bonus.as_ref()?.get(room.level)?;
+    Some(bonus.saturating_mul(u32::from(room.modules)))
+}
+
+/// Inventory places `room`, of type `def`, adds; `None` if it adds none.
+pub(crate) fn inventory_share(def: &RoomDef, room: &Room) -> Option<u32> {
+    let bonus = def.inventory_bonus.as_ref()?.get(room.level)?;
+    Some(bonus.saturating_mul(u32::from(room.modules)))
+}
+
+/// Storage capacity `room`, of type `def`, adds to each resource it stores.
+pub(crate) fn storage_shares<'a>(def: &'a RoomDef, room: &Room) -> Vec<(&'a ContentId, Milli)> {
+    let Some(bonus) = def.storage_bonus.as_ref() else {
+        return Vec::new();
+    };
+    let Some(amount) = bonus.amount.get(room.level) else {
+        return Vec::new();
+    };
+    let common = bonus.resources.iter().map(|resource| (resource, amount));
+    let own = bonus
+        .extra_amounts
+        .iter()
+        .filter_map(|(resource, amounts)| Some((resource, amounts.get(room.level)?)));
+    common
+        .chain(own)
+        .map(|(resource, amount)| (resource, *amount * i64::from(room.modules)))
+        .collect()
 }

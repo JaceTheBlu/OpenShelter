@@ -6,6 +6,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Aperçu des améliorations
+- « Améliorer » ouvre d'abord un aperçu : la salle maintenant et au niveau suivant, ses chiffres « maintenant → après » (gains en vert, coût en rouge), le prix. Rien n'est payé sans confirmation ; trop cher, la raison est donnée (R.44).
+
 ### Retours de playtest
 - Le temps de jeu est masqué par défaut ; option « Afficher le temps de jeu ». Le cadre du tutoriel va sur une salle que l'affichage et les messages laissent libre (R.37).
 - Tutoriel, étape 5 : une personne se présente tout de suite à la porte ; abri plein ou arrivée déjà faite, la bulle le dit (R.38). Format : `save_version` 8.

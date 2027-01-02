@@ -21,13 +21,15 @@ use crate::snapshot::{item_to_json, optional, optional_units};
 
 mod life;
 mod outside;
+mod upgrade;
 
 /// Names of the queries, in the order of docs/ARCHITECTURE.md § 6.
-pub const QUERY_NAMES: [&str; 59] = [
+pub const QUERY_NAMES: [&str; 60] = [
     "build_cost",
     "is_room_unlocked",
     "elevator_cost",
     "upgrade_cost",
+    "upgrade_preview",
     "destroy_refund",
     "room_capacity",
     "effective_aptitude",
@@ -392,6 +394,8 @@ fn room_query(
     let room = RoomId(int_arg(args, "room")?);
     Ok(match name {
         "upgrade_cost" => optional_units(queries::upgrade_cost(state, registry, room)),
+        "upgrade_preview" => queries::upgrade_preview(state, registry, room)
+            .map_or(Value::Null, |preview| upgrade::to_json(&preview)),
         "destroy_refund" => optional_units(queries::destroy_refund(state, registry, room)),
         "room_capacity" => optional(queries::room_capacity(state, registry, room)),
         "rush_heat" => Value::from(queries::rush_heat(state, registry, room)),
@@ -605,6 +609,11 @@ mod tests {
         // Level 2: 400 per module; refund 50 % of 125, rounded down; 2 residents per
         // module; no rush yet, risk 40 % (4 000 bp) without resident; it is a generator.
         assert_eq!(ask(&sim, "upgrade_cost", &room), json!(400.0));
+        let preview = ask(&sim, "upgrade_preview", &room);
+        assert_eq!(preview["next_level"], json!(2));
+        assert_eq!(preview["cost"], json!(400.0));
+        assert_eq!(preview["stats"][0]["stat"], json!("places"));
+        assert_eq!(preview["stats"][0]["change"], json!("same"));
         assert_eq!(ask(&sim, "destroy_refund", &room), json!(62.0));
         assert_eq!(ask(&sim, "room_capacity", &room), json!(2));
         assert_eq!(ask(&sim, "rush_heat", &room), json!(0));
@@ -617,6 +626,10 @@ mod tests {
             json!(null)
         );
         assert_eq!(ask(&sim, "upgrade_cost", &json!({"room": 99})), json!(null));
+        assert_eq!(
+            ask(&sim, "upgrade_preview", &json!({"room": 99})),
+            json!(null)
+        );
     }
 
     #[test]

@@ -184,6 +184,7 @@ func _openers() -> Array[String]:
 	return [
 		"hud",
 		"room",
+		"upgrade",
 		"list",
 		"sheet",
 		"assign",
@@ -225,6 +226,11 @@ func _open(name: String) -> void:
 	match name:
 		"room":
 			GameEvents.room_selected.emit(_room("base:dormitory"))
+		"upgrade":
+			for id: int in _main.store.rooms.keys():
+				if _main.ask("upgrade_preview", {"room": id}) != null:
+					UpgradeDialog.new().show_upgrade(_main, screens, id)
+					break
 		"list":
 			_main.open_resident_list()
 		"appearance":

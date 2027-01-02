@@ -19,7 +19,7 @@ use crate::model::{
 };
 use crate::units::{Milli, Ms};
 
-mod cache;
+pub(crate) mod cache;
 
 pub(crate) use cache::Cache;
 

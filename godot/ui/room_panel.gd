@@ -1,8 +1,8 @@
 class_name RoomPanel
 extends PanelContainer
 ## Panel of a room (docs/ROADMAP.md T1.23): name, level, state of the cycle, production, incident,
-## residents, and the buttons collect, upgrade (cost), rush (risk), destroy (refund, after a
-## confirmation).
+## residents, and the buttons collect, upgrade (cost, after a preview), rush (risk), destroy
+## (refund, after a confirmation).
 ##
 ## Every value comes from `Main.room_detail` (`get_room` of the bridge) or the snapshots; the
 ## panel is refreshed when its room appears in an incremental snapshot, and closed when the room
@@ -143,6 +143,16 @@ func open_themes() -> ThemeScreen:
 	return screen
 
 
+## Opens the preview of the next level (R.44); the upgrade is sent when it is confirmed.
+func open_upgrade() -> UpgradeDialog:
+	var dialog: UpgradeDialog = UpgradeDialog.new()
+	dialog.confirmed.connect(_send.bind("upgrade_room"))
+	if not dialog.show_upgrade(_game, _screens, room_id):
+		dialog.free()
+		return null
+	return dialog
+
+
 ## Section of the training, couple, radio and fallen (for the tests).
 func life() -> RoomLifeSection:
 	return _life
@@ -232,7 +242,7 @@ func _build_buttons() -> GridContainer:
 	_salon.pressed.connect(open_salon)
 	_quests.pressed.connect(func() -> void: QuestMapScreen.open_for(_game))
 	_collect.pressed.connect(_send.bind("collect"))
-	_upgrade.pressed.connect(_send.bind("upgrade_room"))
+	_upgrade.pressed.connect(open_upgrade)
 	_rush.pressed.connect(_send.bind("rush"))
 	_destroy.pressed.connect(_ask_destroy)
 	return grid

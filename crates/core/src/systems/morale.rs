@@ -6,7 +6,7 @@
 
 use crate::constants::MORALE_PERIOD;
 use crate::data::Registry;
-use crate::data::defs::{AptitudeBounds, RoomDef};
+use crate::data::defs::{AptitudeBounds, RoomDef, RoomRecruitmentDef};
 use crate::ids::ContentId;
 use crate::model::effective_value;
 use crate::model::{Resident, Room};
@@ -211,6 +211,11 @@ fn radio_share(state: &GameState, room: &Room, def: Option<&RoomDef>) -> u32 {
     if !room.is_powered() || room.residents().is_empty() || state.has_incident(room.id()) {
         return 0;
     }
+    room_morale_bonus(recruitment, room)
+}
+
+/// `morale_bonus(level) × modules` of a radio at work.
+pub(crate) fn room_morale_bonus(recruitment: &RoomRecruitmentDef, room: &Room) -> u32 {
     let bonus = recruitment.morale_bonus.get(room.level());
     bonus.map_or(0, |bonus| bonus.saturating_mul(u32::from(room.modules())))
 }

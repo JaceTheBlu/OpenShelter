@@ -68,7 +68,7 @@ mod test_roll_loot;
 mod test_start_incident;
 mod tutorial_arrival;
 mod unequip_item;
-mod upgrade_room;
+pub(crate) mod upgrade_room;
 mod use_accelerator;
 pub(crate) mod use_antirad;
 pub(crate) mod use_medkit;

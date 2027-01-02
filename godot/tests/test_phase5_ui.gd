@@ -154,7 +154,7 @@ func test_the_panel_of_the_entrance_shows_the_door() -> void:
 	var panel: RoomPanel = main.screens().find(RoomPanel)
 	assert_string_contains(panel.door_text(), "Door: 300 health")
 	assert_string_contains(panel.door_text(), "After upgrade: 600")
-	panel.press("upgrade")
+	panel.open_upgrade().press_confirm()
 	main._process(0.0)
 	panel.refresh()
 	assert_string_contains(panel.door_text(), "Door: 600 health")

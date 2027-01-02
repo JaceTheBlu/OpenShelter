@@ -3,6 +3,8 @@ extends GutTest
 
 const MAIN_SCENE: PackedScene = preload("res://main.tscn")
 const TEST_PACKS: String = "res://../crates/core/tests/fixtures/packs/test_minimal"
+const REFERENCE: String = "res://../crates/core/benches/fixtures/reference_save.json"
+const SAVE_PATH: String = "user://test_room_panel.json"
 
 var _main: Main
 
@@ -41,9 +43,63 @@ func test_panel_follows_the_room() -> void:
 	assert_eq(panel.status_text(), "Producing")
 
 
-func test_upgrade_button_sends_the_command() -> void:
+func test_upgrade_button_shows_a_preview_and_sends_nothing() -> void:
 	var panel: RoomPanel = _open(9)
 	panel.press("upgrade")
+	_main._process(0.0)
+	var dialog: UpgradeDialog = _main.screens().top()
+	assert_not_null(dialog)
+	assert_eq(_level(9), 1)
+	assert_eq(dialog.confirm_button().text, "Confirm (400 cells)")
+	assert_false(dialog.confirm_button().disabled)
+	assert_eq(dialog.reason(), "")
+	var shown: String = "\n".join(dialog.rows())
+	assert_string_contains(shown, "per cycle | 10 | 13 (+3)")
+	assert_string_contains(shown, "Cycle duration")
+
+
+func test_cancel_sends_no_upgrade() -> void:
+	var panel: RoomPanel = _open(9)
+	var dialog: UpgradeDialog = panel.open_upgrade()
+	dialog.press_cancel()
+	_main._process(0.0)
+	assert_eq(_level(9), 1)
+	assert_null(_main.screens().find(UpgradeDialog))
+
+
+func test_an_upgrade_too_expensive_is_previewed_but_not_confirmed() -> void:
+	var spend: Dictionary = {"type": "build_room", "def": "test:generator", "floor": 0}
+	var panel: RoomPanel = _open(9)
+	# Builds until the cells left cannot pay 400 for one module.
+	for column: int in [7, 10, 13, 16]:
+		spend["column"] = column
+		_main.send_command(spend)
+	_main._process(0.0)
+	var dialog: UpgradeDialog = panel.open_upgrade()
+	assert_gt(dialog.rows().size(), 0)
+	assert_true(dialog.confirm_button().disabled)
+	assert_eq(dialog.reason(), "Not enough cells.")
+
+
+func test_the_highest_level_has_no_upgrade() -> void:
+	var main: Main = _reference_shelter()
+	var id: int = -1
+	for room: Dictionary in main.store.rooms.values():
+		if room.get("def") == "base:dormitory" and room.get("level") == 3:
+			id = room.get("id", -1)
+	assert_gt(id, 0)
+	GameEvents.room_selected.emit(id)
+	var panel: RoomPanel = main.screens().find(RoomPanel)
+	assert_eq(panel.button_text("upgrade"), "Highest level")
+	var preview: Variant = main.ask("upgrade_preview", {"room": id})
+	assert_true(preview == null)
+	assert_null(panel.open_upgrade())
+	assert_null(main.screens().find(UpgradeDialog))
+
+
+func test_confirming_the_preview_sends_the_command() -> void:
+	var panel: RoomPanel = _open(9)
+	panel.open_upgrade().press_confirm()
 	_main._process(0.0)
 	var room: Dictionary = _main.store.rooms[9]
 	var level: int = room.get("level")
@@ -131,3 +187,30 @@ func _open(room_id: int) -> RoomPanel:
 	GameEvents.room_selected.emit(room_id)
 	var panel: RoomPanel = _main.screens().find(RoomPanel)
 	return panel
+
+
+func _level(room_id: int) -> int:
+	var room: Dictionary = _main.store.rooms[room_id]
+	return room.get("level")
+
+
+## The reference shelter of the benchmarks: it has rooms at the highest level.
+func _reference_shelter() -> Main:
+	var envelope: Dictionary = {
+		"envelope": 1,
+		"saved_at": Time.get_unix_time_from_system(),
+		"game": FileAccess.get_file_as_string(ProjectSettings.globalize_path(REFERENCE)),
+	}
+	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	file.store_string(JSON.stringify(envelope))
+	file.close()
+	var main: Main = MAIN_SCENE.instantiate()
+	main.save_path = SAVE_PATH
+	add_child_autofree(main)
+	main.save_path = ""
+	main.set_process(false)
+	main._process(0.0)
+	while main.screens().count() > 0:
+		main.screens().close_top()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	return main

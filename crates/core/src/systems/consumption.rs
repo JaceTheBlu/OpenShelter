@@ -148,7 +148,7 @@ pub(crate) fn power_production(state: &GameState, registry: &Registry) -> Milli 
 }
 
 /// Power needed per hour by `room` when enabled.
-fn power_need(registry: &Registry, room: &Room) -> Milli {
+pub(crate) fn power_need(registry: &Registry, room: &Room) -> Milli {
     let Some(def) = registry.room(room.def()) else {
         return Milli::ZERO;
     };
