@@ -31,6 +31,8 @@ var _shelter: ShelterView
 var _journeys: Journeys
 ## Residents walking out of the shelter.
 var _leaving: Dictionary = {}
+## Per room type, the gesture of those who work there.
+var _activities: Dictionary = {}
 ## Where the dragged resident was taken.
 var _origin: Vector2
 var _active: Dictionary = {}
@@ -218,6 +220,7 @@ func _set_hover(room_id: int, view: ResidentView) -> void:
 func _on_rooms_updated(changes: Dictionary, full: bool) -> void:
 	if full:
 		_journeys.clear()
+		_activities.clear()
 		for id: int in _active.keys():
 			_release(id)
 	var rooms: Array = changes.get("rooms", [])
@@ -323,13 +326,37 @@ func _show_meetings() -> void:
 			other.part()
 
 
-## A resident works while its room produces (T1.42).
+## A resident works while its room produces (T1.42), with the gesture of its room (R.47). At
+## night those of a dormitory go to their beds, side by side.
 func _show_work() -> void:
+	var at_night: bool = ResidentActions.is_night()
+	var sleepers: Dictionary = {}
 	for view: ResidentView in _active.values():
 		var room: Dictionary = _game.store.rooms.get(view.room_id, {})
+		var def_id: String = room.get("def", "")
+		var def: Dictionary = _game.content.room_def(def_id)
 		var craft: Variant = room.get("craft")
 		var crafting: bool = craft is Dictionary and not ItemFormat.is_craft_ready(craft)
-		view.working = room.get("state", "") == "producing" or crafting
+		var busy: bool = ResidentActions.is_always_busy(def) and room.get("powered", true)
+		view.working = room.get("state", "") == "producing" or crafting or busy
+		view.activity = _activity_of(def_id, def)
+		view.night = at_night
+		if view.activity == ResidentActions.Act.SLEEP and at_night:
+			var beds: Array = sleepers.get_or_add(view.room_id, [])
+			beds.append(view)
+	for beds: Array in sleepers.values():
+		for index: int in beds.size():
+			var view: ResidentView = beds[index]
+			var share: float = (index + 0.5) / beds.size()
+			view.bed_x = lerpf(view.walk_left, view.walk_right, share)
+
+
+func _activity_of(def_id: String, def: Dictionary) -> ResidentActions.Act:
+	if not _activities.has(def_id):
+		var rules: Dictionary = _game.content.rules
+		var rooms: Array = _game.content.room_defs()
+		_activities[def_id] = ResidentActions.of_room(def, rooms, rules)
+	return _activities[def_id]
 
 
 ## Puts `view` in room `room_id`: at once, or on its way there if `walk` and it is shown.
@@ -386,6 +413,8 @@ func _release(id: int) -> void:
 	view.held = false
 	view.targeted = false
 	view.working = false
+	view.activity = ResidentActions.Act.STAND
+	view.night = false
 	view.part()
 	view.resident_id = -1
 	_pool.append(view)

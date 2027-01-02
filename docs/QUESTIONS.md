@@ -818,3 +818,17 @@ Format :
 - Posée par : R.46
 - Contexte : les résidents montrent leur moral par le visage ; `docs/GAME_RULES.md` ne dit pas où sont les seuils.
 - Choix appliqué (affichage seulement, `shelter/resident_painter.gd`) : sourire à partir de 70, visage fermé sous 40, neutre entre les deux.
+
+## Q-291 — Heures de la nuit du dortoir
+
+- Statut : open
+- Posée par : R.47
+- Contexte : les résidents d'un dortoir dorment « la nuit » ; le jeu n'a pas d'heure du jour, seulement la date réelle (§ 12.8).
+- Choix appliqué (affichage seulement, `shelter/resident_actions.gd`) : l'heure locale de l'appareil, de 22 h à 7 h. Le sommeil ne change rien à la partie.
+
+## Q-292 — Geste de travail d'un type de salle
+
+- Statut : open
+- Posée par : R.47
+- Contexte : aucune donnée ne dit quel geste montrer dans une salle.
+- Choix appliqué : déduit de la définition (catégorie, ressource produite comparée à celles des règles, fabrication, radio, bureau, salon) et, pour l'entraînement, du métier de production qui utilise la même aptitude ; aucun identifiant de salle dans `godot/`. Limite : la serre et la culture hydroponique produisent de la nourriture, on y « remue » comme à la cuisine. Un champ facultatif de salle dans les packs réglerait ce cas.

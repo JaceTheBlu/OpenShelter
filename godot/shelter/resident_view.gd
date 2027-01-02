@@ -25,9 +25,26 @@ const SPEED: float = 40.0
 const MAX_PAUSE: float = 2.5
 ## Shortest and longest stay at a work spot, in seconds.
 const WORK_PAUSE: Vector2 = Vector2(2.5, 6.0)
-## Poses per second and poses of a cycle of walk or work.
-const POSE_RATE: float = 9.0
-const POSES: int = 4
+## Distance walked in a cycle of the legs, in pixels, and most cycles per second on the way.
+const STRIDE: float = 24.0
+const MAX_CADENCE: float = 3.0
+## Time a turn around is seen from the front, in seconds.
+const TURN_TIME: float = 0.14
+## Last part of the hop of `react`, spent crouching on landing.
+const LANDING: float = 0.35
+## Idle variations and their weights.
+const IDLES: Dictionary = {
+	ResidentActions.Act.STAND: 3,
+	ResidentActions.Act.LOOK: 2,
+	ResidentActions.Act.STRETCH: 1,
+	ResidentActions.Act.YAWN: 1,
+	ResidentActions.Act.CHAT: 3,
+}
+## Shortest and longest idle variation, and how close a neighbour must be to chat, in pixels.
+const IDLE_TIME: Vector2 = Vector2(1.8, 4.0)
+const CHAT_REACH: float = 40.0
+const BLANKET: Color = Color(0.34, 0.4, 0.5)
+const PILLOW: Color = Color(0.9, 0.88, 0.8)
 ## Duration and height of the hop of `react`.
 const REACT_TIME: float = 0.55
 const REACT_HEIGHT: float = 14.0
@@ -61,6 +78,12 @@ var targeted: bool = false
 var working: bool = false
 ## What the resident does on its way (`Journeys` moves it then).
 var travel: Travel = Travel.NONE
+## Gesture of the room of the resident (`ResidentActions.of_room`).
+var activity: ResidentActions.Act = ResidentActions.Act.STAND
+## It is night in the dormitory: where `activity` is to sleep, the resident goes to bed.
+var night: bool = false
+## Where its bed is.
+var bed_x: float = 0.0
 
 var _female: bool = false
 var _pregnant: bool = false
@@ -78,9 +101,18 @@ var _style: String = ""
 var _beard: bool = false
 var _target: float = 0.0
 var _pause: float = 0.0
-var _time: float = 0.0
 var _react: float = 0.0
+var _act: ResidentActions.Act = ResidentActions.Act.STAND
 var _frame: int = -1
+## Seconds since the start of the action shown.
+var _act_time: float = 0.0
+## Idle variation chosen for the current pause.
+var _idle: ResidentActions.Act = ResidentActions.Act.STAND
+## Cycle of the legs, 0 to 1, and abscissa at the last frame.
+var _stride: float = 0.0
+var _last_x: float = 0.0
+## Seconds left of a turn around.
+var _turning: float = 0.0
 var _pose: ResidentPose = ResidentPose.new()
 var _painter: ResidentPainter = ResidentPainter.new()
 ## Seconds before the next blink and seconds the eyes stay closed.
@@ -108,10 +140,18 @@ func bind(resident: Dictionary) -> void:
 	_female = resident.get("sex", "") == "female"
 	_meet_x = NAN
 	_rng.seed = resident_id
-	_time = _rng.randf()
 	_react = 0.0
+	_idle = ResidentActions.Act.STAND
+	_act = ResidentActions.Act.STAND
+	# A single draw: where the resident walks does not depend on how it is animated.
+	var start: float = _rng.randf()
+	_act_time = start
+	_stride = start
+	_next_blink = start * BLINK_EVERY.y
+	_turning = 0.0
+	activity = ResidentActions.Act.STAND
+	night = false
 	_blinking = 0.0
-	_next_blink = _rng.randf_range(0.0, BLINK_EVERY.y)
 	_painter.female = _female
 	queue_redraw()
 
@@ -238,6 +278,16 @@ func shows_far() -> bool:
 	return _painter.far
 
 
+## What the resident is seen doing (for the tests).
+func current_act() -> ResidentActions.Act:
+	return _current_act()
+
+
+## Frame of the action drawn (for the tests and the captures).
+func current_frame() -> int:
+	return _frame
+
+
 ## `true` if the pregnancy of the resident is drawn (for the tests).
 func shows_pregnancy() -> bool:
 	return _pregnant
@@ -289,6 +339,7 @@ func set_travel(mode: Travel) -> void:
 	if mode == travel:
 		return
 	travel = mode
+	_idle = ResidentActions.Act.STAND
 	if mode == Travel.NONE:
 		_pause = 0.0
 		_target = clampf(position.x, walk_left, walk_right)
@@ -344,6 +395,9 @@ func walk(delta: float) -> void:
 	if not is_nan(_meet_x):
 		_walk_to_meeting(delta)
 		return
+	if _is_bedtime():
+		_walk_to_bed(delta)
+		return
 	if _pause > 0.0:
 		_pause -= delta
 		return
@@ -353,9 +407,83 @@ func walk(delta: float) -> void:
 		if working:
 			_pause = _rng.randf_range(WORK_PAUSE.x, WORK_PAUSE.y)
 		else:
-			_pause = _rng.randf_range(0.0, MAX_PAUSE)
+			_start_idle()
 		var middle: float = (walk_left + walk_right) / 2.0
 		_target = walk_left if _target > middle else walk_right
+
+
+## Chooses what the resident does while it waits; a chat needs a neighbour, who answers.
+func _start_idle() -> void:
+	var total: int = 0
+	for weight: int in IDLES.values():
+		total += weight
+	var pick: int = _rng.randi_range(1, total)
+	for act: ResidentActions.Act in IDLES:
+		pick -= IDLES[act]
+		if pick <= 0:
+			_idle = act
+			break
+	_pause = _rng.randf_range(IDLE_TIME.x, IDLE_TIME.y)
+	_act_time = 0.0
+	if _idle != ResidentActions.Act.CHAT:
+		return
+	var other: ResidentView = _neighbour()
+	if other == null:
+		_idle = ResidentActions.Act.LOOK
+		return
+	_facing = 1.0 if other.position.x >= position.x else -1.0
+	other.answer(position.x, _pause)
+
+
+## Another resident of the room, close by and idle, or `null`.
+func _neighbour() -> ResidentView:
+	var parent: Node = get_parent()
+	if parent == null:
+		return null
+	for node: Node in parent.get_children():
+		var other: ResidentView = node as ResidentView
+		if other == null or other == self or not other.visible or other.room_id != room_id:
+			continue
+		var apart: float = absf(other.position.x - position.x)
+		if apart > 6.0 and apart <= CHAT_REACH and other.is_idle():
+			return other
+	return null
+
+
+## `true` while the resident waits with nothing to do.
+func is_idle() -> bool:
+	return _pause > 0.0 and not working and not held and travel == Travel.NONE
+
+
+## Turns to the resident at `x` and talks with it for `time` seconds.
+func answer(x: float, time: float) -> void:
+	_idle = ResidentActions.Act.CHAT
+	_pause = time
+	# The second speaker starts on the other beat.
+	_act_time = 0.2
+	_facing = 1.0 if x >= position.x else -1.0
+
+
+## `true` if the resident should be asleep or on its way to bed.
+func _is_bedtime() -> bool:
+	return night and activity == ResidentActions.Act.SLEEP
+
+
+func _walk_to_bed(delta: float) -> void:
+	var bed: float = clampf(bed_x, walk_left, walk_right)
+	if is_equal_approx(position.x, bed):
+		_pause = 0.01
+		return
+	_pause = 0.0
+	_facing = 1.0 if bed >= position.x else -1.0
+	position.x = move_toward(position.x, bed, SPEED * delta)
+	if is_equal_approx(position.x, bed):
+		_pause = 0.01
+
+
+## `true` while the resident lies in its bed.
+func is_sleeping() -> bool:
+	return _current_act() == ResidentActions.Act.SLEEP
 
 
 func _walk_to_meeting(delta: float) -> void:
@@ -369,16 +497,58 @@ func _walk_to_meeting(delta: float) -> void:
 		queue_redraw()
 
 
+## What the resident is doing now, from what happens to it.
+func _current_act() -> ResidentActions.Act:
+	var act: ResidentActions.Act = ResidentActions.Act.WALK
+	if held:
+		act = ResidentActions.Act.HELD
+	elif _react > 0.0:
+		var land: bool = _react < REACT_TIME * LANDING
+		act = ResidentActions.Act.LAND if land else ResidentActions.Act.HELD
+	elif travel != Travel.NONE:
+		if travel != Travel.WALK:
+			act = ResidentActions.Act.RIDE
+	elif targeted:
+		act = ResidentActions.Act.RIDE
+	elif is_meeting():
+		act = ResidentActions.Act.CHAT
+	elif is_nan(_meet_x) and _pause > 0.0:
+		act = _act_at_rest()
+	return act
+
+
+## What the resident does where it stands.
+func _act_at_rest() -> ResidentActions.Act:
+	if _is_bedtime():
+		return ResidentActions.Act.SLEEP
+	if not working:
+		return _idle
+	var busy: bool = not _painter.child and activity != ResidentActions.Act.SLEEP
+	return activity if busy else ResidentActions.Act.STAND
+
+
 ## Advances the pose; the view is redrawn only when it changes.
 func animate(delta: float) -> void:
-	_time += delta
 	var reacting: bool = _react > 0.0
 	_react = maxf(_react - delta, 0.0)
-	var changed: bool = _blink(delta)
-	var frame: int = int(_time * POSE_RATE) % POSES
-	if frame != _frame or _facing != _drawn_facing:
+	var changed: bool = _blink(delta) or _advance_turn(delta)
+	var moved: float = absf(position.x - _last_x)
+	_last_x = position.x
+	var act: ResidentActions.Act = _current_act()
+	if act != _act:
+		_act = act
+		_act_time = 0.0
+		changed = true
+	else:
+		_act_time += delta
+	var frame: int = 0
+	if act == ResidentActions.Act.WALK:
+		_stride = fposmod(_stride + minf(moved / STRIDE, MAX_CADENCE * delta), 1.0)
+		frame = int(_stride * ResidentActions.frame_count(act))
+	else:
+		frame = ResidentActions.frame_at(act, _act_time)
+	if frame != _frame:
 		_frame = frame
-		_drawn_facing = _facing
 		changed = true
 	var far: bool = _screen_zoom() < FAR_ZOOM
 	if far != _painter.far:
@@ -386,6 +556,18 @@ func animate(delta: float) -> void:
 		changed = true
 	if changed or reacting:
 		queue_redraw()
+
+
+## `true` when a turn around starts or ends.
+func _advance_turn(delta: float) -> bool:
+	if _facing != _drawn_facing:
+		_drawn_facing = _facing
+		_turning = TURN_TIME
+		return true
+	if _turning <= 0.0:
+		return false
+	_turning -= delta
+	return _turning <= 0.0
 
 
 ## `true` when the eyes close or open.
@@ -414,35 +596,84 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var walking: bool = _is_walking()
 	var lift: float = 0.0
-	if _react > 0.0:
-		lift = sin(PI * _react / REACT_TIME) * REACT_HEIGHT
-	_fill_pose(walking)
-	ResidentPainter.shadow(self, Vector2.ZERO, 11.0, 1.0 - lift / (2.0 * REACT_HEIGHT))
+	if _react > REACT_TIME * LANDING:
+		var air: float = (_react - REACT_TIME * LANDING) / (REACT_TIME * (1.0 - LANDING))
+		lift = sin(PI * air) * REACT_HEIGHT
+	var frame: int = maxi(_frame, 0)
+	_fill_pose(frame)
+	if _act == ResidentActions.Act.SLEEP:
+		_draw_asleep(frame)
+		return
+	var high: float = lift + (7.0 if held else 0.0)
+	ResidentPainter.shadow(self, Vector2.ZERO, 11.0, 1.0 - high / (2.0 * REACT_HEIGHT))
 	if _pet != null:
-		_draw_pet(walking)
-	draw_set_transform(Vector2(0, -lift))
+		_draw_pet()
+	# Dragged, the resident hangs and swings from its collar.
+	var swing: float = 0.0
+	if held:
+		swing = [0.12, 0.0, -0.12, 0.0][frame % 4]
+	var at: Vector2 = Vector2(0, -lift)
 	if held or targeted:
+		draw_set_transform(at)
 		draw_circle(Vector2(0, -BODY_SIZE.y / 2.0 - 4.0), GRAB_RADIUS + 2.0, HIGHLIGHT)
 	# The painter draws a resident who faces right: mirrored to look left.
-	draw_set_transform(Vector2(0, -lift), 0.0, Vector2(_side(), 1.0))
+	var side: Vector2 = Vector2(_side(), 1.0)
+	var top: Vector2 = Vector2(0, ResidentPose.SHOULDER)
+	draw_set_transform(at + top - (top * side).rotated(swing), swing, side)
+	ResidentProps.behind(self, _act, frame)
 	_painter.paint(self, _pose)
-	if _armed and not held and not _is_working(walking):
+	ResidentProps.front(self, _act, frame, _pose)
+	if _armed and _carries_weapon():
 		_draw_weapon()
-	draw_set_transform(Vector2(0, -lift))
+	draw_set_transform(at)
 	if _pregnant:
 		_draw_pregnancy_badge()
 	if _react > 0.0:
 		_draw_sparks()
 
 
-func _is_walking() -> bool:
-	if held:
-		return false
-	if travel != Travel.NONE:
-		return travel == Travel.WALK
-	return _pause <= 0.0 and not targeted and not is_meeting()
+## In bed: lying on its back, under a blanket, with its dreams above.
+func _draw_asleep(frame: int) -> void:
+	var side: float = _side()
+	ResidentPainter.shadow(self, Vector2.ZERO, 24.0, 1.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(side, 1.0))
+	draw_rect(Rect2(-26, -5, 52, 5), OUTLINE)
+	draw_rect(Rect2(-25, -4, 50, 3), WOOD)
+	draw_rect(Rect2(-25, -10, 13, 6), OUTLINE)
+	draw_rect(Rect2(-24, -9, 11, 4), PILLOW)
+	var lying: Transform2D = Transform2D(-PI / 2.0, Vector2(20, -11))
+	draw_set_transform_matrix(Transform2D(0.0, Vector2(side, 1.0), 0.0, Vector2.ZERO) * lying)
+	_painter.lying = true
+	_painter.paint(self, _pose)
+	_painter.lying = false
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(side, 1.0))
+	var rise: float = 1.0 if frame >= 2 else 0.0
+	var blanket: PackedVector2Array = [
+		Vector2(-9, -15 - rise),
+		Vector2(6, -17 - rise),
+		Vector2(20, -17),
+		Vector2(24, -14),
+		Vector2(24, -4),
+		Vector2(-9, -4)
+	]
+	draw_colored_polygon(blanket, BLANKET)
+	blanket.append(blanket[0])
+	draw_polyline(blanket, OUTLINE, 1.3)
+	draw_line(Vector2(-9, -12 - rise), Vector2(-9, -5), PILLOW, 2.6)
+	# Not mirrored: a letter reads the same way on both sides.
+	draw_set_transform(Vector2.ZERO)
+	for letter: int in 3:
+		var step: float = fposmod((frame + letter * 1.4) / 4.0, 1.0)
+		var size: float = 2.0 + 2.5 * step
+		var corner: Vector2 = Vector2(side * (-16.0 + 10.0 * step), -24.0 - 18.0 * step)
+		var line: PackedVector2Array = [
+			corner,
+			corner + Vector2(size, 0),
+			corner + Vector2(0, size),
+			corner + Vector2(size, size),
+		]
+		draw_polyline(line, Color(PILLOW, 1.0 - 0.7 * step), 1.3)
 
 
 ## 1 if the figure is drawn facing right, -1 if mirrored.
@@ -450,43 +681,34 @@ func _side() -> float:
 	return -1.0 if _facing < 0.0 else 1.0
 
 
-func _fill_pose(walking: bool) -> void:
-	var front: bool = held or targeted or travel == Travel.WAIT or travel == Travel.RIDE
-	_pose.reset(front)
-	if _blinking > 0.0:
+func _fill_pose(frame: int) -> void:
+	ResidentActions.pose(_pose, _act, mini(frame, ResidentActions.frame_count(_act) - 1))
+	# A turn around is seen from the front.
+	if _turning > 0.0 and _act in [ResidentActions.Act.WALK, ResidentActions.Act.STAND]:
+		_pose.reset(true)
+	if _blinking > 0.0 and _pose.eyes == ResidentPose.Eyes.OPEN:
 		_pose.eyes = ResidentPose.Eyes.CLOSED
-	var step: int = maxi(_frame, 0)
-	if held:
-		var kick: float = 3.0 if step % 2 == 0 else -3.0
-		_pose.hand_far = Vector2(-11, -42)
-		_pose.hand_near = Vector2(11, -42)
-		_pose.foot_far = Vector2(-4 - kick, -1)
-		_pose.foot_near = Vector2(4 - kick, -1)
-		_pose.eyes = ResidentPose.Eyes.WIDE
-		_pose.mouth = ResidentPose.Mouth.OPEN
-	elif walking:
-		var swing: float = [0.0, 5.0, 0.0, -5.0][step % 4]
-		_pose.drop = -1.5 if step % 2 == 1 else 0.0
-		_pose.foot_far = Vector2(-swing, 0)
-		_pose.foot_near = Vector2(swing, 0)
-		_pose.hand_far = Vector2(-1 + swing, -17)
-		_pose.hand_near = Vector2(1 - swing, -17)
-	elif _is_working(walking):
-		# Hammering: the arm in front goes up and down.
-		_pose.hand_near = Vector2(12, -34 + 6 * absi(step % 4 - 2))
+
+
+## A weapon stays in the hand unless the hands are busy.
+func _carries_weapon() -> bool:
+	var free: Array = [
+		ResidentActions.Act.STAND,
+		ResidentActions.Act.LOOK,
+		ResidentActions.Act.WALK,
+		ResidentActions.Act.RIDE,
+		ResidentActions.Act.LAND,
+	]
+	return _act in free
 
 
 ## The animal follows behind, on the floor.
-func _draw_pet(walking: bool) -> void:
-	var bob: float = 1.0 if walking and _frame % 2 == 1 else 0.0
+func _draw_pet() -> void:
+	var bob: float = 1.0 if _act == ResidentActions.Act.WALK and _frame % 2 == 1 else 0.0
 	var at: Vector2 = Vector2(-PET_DISTANCE * _side(), -bob)
 	# Drawn mirrored when the resident walks to the left.
 	draw_set_transform(at, 0.0, Vector2(_side(), 1.0))
 	draw_texture_rect(_pet, Rect2(-PET_SIZE / 2.0, -PET_SIZE, PET_SIZE, PET_SIZE), false)
-
-
-func _is_working(walking: bool) -> bool:
-	return working and not walking and travel == Travel.NONE
 
 
 ## A small heart in a light disc above the head of a pregnant woman.

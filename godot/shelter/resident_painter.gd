@@ -31,6 +31,8 @@ var pregnant: bool = false
 var mood: Mood = Mood.NEUTRAL
 ## Seen from far: fewer shapes.
 var far: bool = false
+## Lying in bed: the hair does not hang behind.
+var lying: bool = false
 
 var _canvas: CanvasItem
 var _pose: ResidentPose
@@ -276,7 +278,7 @@ func _beard(at: Vector2, radius: float) -> void:
 
 ## The hair of a woman that falls behind her shoulders, according to her haircut.
 func _back_hair(at: Vector2) -> void:
-	if not female:
+	if not female or lying:
 		return
 	match style:
 		"ponytail":
