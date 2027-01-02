@@ -432,6 +432,7 @@ func _open_title(error: String = "") -> void:
 	title.quit_chosen.connect(quit)
 	_screens.open(title, false)
 	title.show_menu(content, _has_save(), error)
+	TitleScreen.reveal($Screens)
 
 
 func _has_save() -> bool:
@@ -441,6 +442,7 @@ func _has_save() -> bool:
 func _continue_game(title: TitleScreen) -> void:
 	_screens.close(title)
 	_set_hud_visible(true)
+	TitleScreen.reveal($Screens)
 	if not _load_saved_game():
 		_open_title(tr("error.invalid_save"))
 		_offer_backup()
@@ -490,6 +492,7 @@ func _play_new_game(
 ) -> void:
 	_screens.close(title)
 	_set_hud_visible(true)
+	TitleScreen.reveal($Screens)
 	_start_new_game(mode, shelter_name, seed_value)
 	save_now()
 	if not Options.value("tutorial_done"):

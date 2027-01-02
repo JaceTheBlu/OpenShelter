@@ -6,6 +6,10 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Démarrage et écran titre
+- Image de démarrage au nom du jeu à la place de celle du moteur ; écran titre animé : ruines de 1987 au crépuscule, coupe d'un petit abri où des résidents travaillent et marchent, poussière, mot-symbole au pochoir, numéro de version (0.1.0) ; fondu vers la partie (R.60).
+- Nouvelle icône de l'application (un abri éclairé sous les ruines), avec couche monochrome pour les icônes à thème (R.60).
+
 ### Résidents : retours de revue
 - L'arme ne se voit qu'à la sortie et au retour, pendant un incident ou un raid et sur les portraits ; le reste du temps les mains sont libres ou tiennent l'outil de la salle (R.52).
 - Les dormeurs montent se coucher sur les lits superposés du dortoir ; le dortoir suit la même horloge d'affichage que le ciel, plus celle de l'appareil (R.52).

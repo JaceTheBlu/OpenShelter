@@ -869,3 +869,10 @@ Format :
 - Contexte : la nuit de la surface est une horloge d'affichage (Q-300) ; aucune règle ne dit quelles salles baissent leurs lampes. Les résidents, eux, dorment selon l'heure de l'appareil (Q-291) : les deux nuits peuvent ne pas coïncider.
 - Choix appliqué (affichage seulement) : les salles de catégorie `housing` passent en veilleuse, les autres restent allumées (`night` de `godot/effects/room_lights.json`). La nuit suivie est celle du ciel (`SurfaceSky`).
 - Reporté dans : `docs/ARCHITECTURE.md` § 7
+
+## Q-350 — Numéro de version de la première publication
+
+- Statut : open
+- Posée par : R.60
+- Contexte : le projet et les exports disaient `0.0.1` (code 1) ; aucune règle ne fixe la numérotation.
+- Choix appliqué : version `0.1.0` (celle du pack `base`), code Android 1, dans `godot/project.godot` et `godot/export_presets.cfg`. Le code devra augmenter à chaque envoi sur un magasin.
