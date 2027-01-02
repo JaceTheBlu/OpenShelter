@@ -225,3 +225,4 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
   - `Simulation::from_save`, `to_save` et `catch_up` arrivent en T1.15 et T1.16 ;
   - `GameState` change à chaque tâche de la phase 1 (salles, monte-charges…) sans migration : aucune sauvegarde n'existe avant T1.15, `save_version` restera 1 jusque-là. `GameState::cache` (grille…) n'est pas sauvegardé et doit être reconstruit au chargement (`rebuild_cache`) ;
   - les fixtures de packs (`crates/core/tests/fixtures/packs/`) sont des dossiers de packs : chacun contient un ou plusieurs packs (`valid_single/test/pack.json`).
+- **Combats à l'écran :** R.58 et R.59 faites (`shelter/combat_layer.gd`, `foe_squad.gd`, `foe_painter.gd`) ; Q-340 et Q-341 ouvertes

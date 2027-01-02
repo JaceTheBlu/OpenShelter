@@ -6,6 +6,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Combats
+- Pendant un incident ou un raid, les résidents font face et frappent avec leur arme ou à mains nues (seau d'eau contre le feu) ; pillards, rats, insectes, sangsues, feu et fumée ont leurs poses ; coups avec éclat et recul, chiffres de dégâts, barres de vie ; les pillards cognent la porte, qui montre sa santé, puis entrent et passent de salle en salle ; un résident tombé s'allonge et se relève à la réanimation ; la victoire est fêtée. « Réduire les effets » retire éclats et chiffres. Affichage seulement (R.58, R.59).
+
 ### Résidents : retours de revue
 - L'arme ne se voit qu'à la sortie et au retour, pendant un incident ou un raid et sur les portraits ; le reste du temps les mains sont libres ou tiennent l'outil de la salle (R.52).
 - Les dormeurs montent se coucher sur les lits superposés du dortoir ; le dortoir suit la même horloge d'affichage que le ciel, plus celle de l'appareil (R.52).
