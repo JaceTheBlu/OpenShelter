@@ -6,6 +6,12 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Panneaux et fenêtres
+- L'aperçu d'une amélioration montre les salles avant et après en grandes images (R.63).
+- Les messages restent visibles au-dessus des écrans, à côté du panneau ouvert ou en bandeau, sans couvrir un bouton (R.63).
+- Vignettes du menu de construction plus grandes (R.63).
+- Les listes vides le disent avec un dessin et un conseil ; les montants de piles, d'accélérateurs et de récompenses portent leur icône ; le compte rendu d'absence sépare le produit (vert) du consommé (rouge) ; la liste des résidents ne coupe les noms sur deux lignes que si la place manque (R.63, R.64).
+
 ### Résidents : retours de revue
 - L'arme ne se voit qu'à la sortie et au retour, pendant un incident ou un raid et sur les portraits ; le reste du temps les mains sont libres ou tiennent l'outil de la salle (R.52).
 - Les dormeurs montent se coucher sur les lits superposés du dortoir ; le dortoir suit la même horloge d'affichage que le ciel, plus celle de l'appareil (R.52).

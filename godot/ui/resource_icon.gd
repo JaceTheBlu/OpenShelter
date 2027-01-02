@@ -17,6 +17,15 @@ static func currency(content: Content) -> Texture2D:
 	return of(content, id)
 
 
+## Icon of the resource that ends a wait at once; `null` without one.
+static func accelerator(content: Content) -> Texture2D:
+	var rules: Variant = content.rules.get("accelerator")
+	if not rules is Dictionary:
+		return null
+	var found: Dictionary = rules
+	return of(content, str(found.get("resource", "")))
+
+
 ## Shows `icon` before the text of `button`, at the size of a line.
 static func on_button(button: Button, icon: Texture2D) -> void:
 	button.icon = icon

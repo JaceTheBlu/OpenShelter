@@ -54,6 +54,7 @@ func show_for_item(game: Main, screens: ScreenManager, item: int) -> void:
 	var one: Array[int] = [item]
 	var money: String = NumberFormat.integer(ItemSale.total(game, one))
 	_sell.text = tr("ui.inventory.sell_for") % money
+	ResourceIcon.on_button(_sell, ResourceIcon.currency(game.content))
 
 
 ## Sells the item of the sheet (R.17); the sheet closes with it.
@@ -108,7 +109,7 @@ func _show_items() -> void:
 			keys.append(id)
 	_list.show_cards(keys, _item_signature, _item_card)
 	if keys.is_empty():
-		_list.add_child(ItemFormat.text_label(tr("ui.equip.no_item"), UiStyle.MUTED))
+		_list.add_child(EmptyState.new(tr("ui.equip.no_item"), tr("ui.empty.equip_hint")))
 
 
 func _item_signature(id: int) -> String:

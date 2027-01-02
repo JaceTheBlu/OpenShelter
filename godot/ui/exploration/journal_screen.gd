@@ -39,6 +39,8 @@ func _refresh() -> void:
 	# A key is the place of the entry since the departure: an entry keeps it.
 	var keys: Array = range(_dropped + _entries.size() - 1, _dropped - 1, -1)
 	_list.show_cards(keys, func(key: int) -> String: return str(key), _card)
+	if keys.is_empty():
+		_list.add_child(EmptyState.new(tr("ui.empty.journal")))
 
 
 func _card(key: int) -> Control:

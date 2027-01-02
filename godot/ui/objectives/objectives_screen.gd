@@ -151,11 +151,16 @@ func _progress_lines(entry: Dictionary, id: String) -> Array:
 	bar.max_value = maxi(target, 1)
 	bar.value = progress
 	var resources: Dictionary = entry.get("reward", {})
-	return [
-		ItemFormat.text_label(_count_text(progress, target), UiStyle.MUTED),
-		bar,
-		ItemFormat.text_label(ObjectiveFormat.reward(_game.content, id, resources), UiStyle.MUTED),
-	]
+	var reward: Control = ItemFormat.text_label(
+		ObjectiveFormat.reward(_game.content, id, resources), UiStyle.MUTED
+	)
+	if not resources.is_empty():
+		var row: HBoxContainer = HBoxContainer.new()
+		var first: String = resources.keys()[0]
+		row.add_child(ResourceIcon.rect(ResourceIcon.of(_game.content, first)))
+		row.add_child(reward)
+		reward = row
+	return [ItemFormat.text_label(_count_text(progress, target), UiStyle.MUTED), bar, reward]
 
 
 func _count_text(progress: int, target: int) -> String:

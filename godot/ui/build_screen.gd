@@ -259,7 +259,8 @@ func _read(id: String) -> void:
 		info = tr("ui.build.card_cost") % _cost_text(details)
 	else:
 		info = tr("ui.build.card_locked") % _unlock_population(id)
-	entry.show_entry(entry_name(_game, id), info, not unlocked)
+	var coin: Texture2D = ResourceIcon.currency(_game.content) if unlocked else null
+	entry.show_entry(entry_name(_game, id), info, not unlocked, coin)
 
 
 func _cost_text(details: Dictionary) -> String:
