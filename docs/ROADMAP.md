@@ -859,6 +859,8 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.49 | Effets (affichage seulement) : icônes d'une collecte volant vers la barre du haut, braises, fumée après un incendie, poussière des travaux, lampe d'urgence, secousse de la caméra, halo d'une production prête ; nombres bornés ; option « Réduire les effets et les secousses » | R.45 | done |
 | R.50 | Lumière et ambiance : halos chauds ou froids par salle, salles sans énergie qui clignotent, jour et nuit en surface (horloge d'affichage tirée du temps de jeu, Q-300), lampadaires ; alerte de pénurie rétablie pour un pack sans groupe qui alerte | R.49 | done |
 | R.51 | Contrôle visuel de R.49 et R.50 : planches d'images, captures fr normale et très grande, mesure des images ; `CHANGELOG.md` | R.50 | done |
+| R.56 | Art des salles par niveau (bricolé, réparé, bien équipé), salles réunies dessinées comme une seule pièce avec une annexe au milieu ; dortoir en veilleuse la nuit ; test | R.51 | done |
+| R.57 | Contrôle visuel de R.56 : planches par salle (niveaux 1 à 3, une et trois largeurs), aperçu d'amélioration, captures fr de jour et de nuit ; mesure des images ; `CHANGELOG.md` | R.56 | todo |
 
 ---
 

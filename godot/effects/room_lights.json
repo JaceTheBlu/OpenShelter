@@ -9,6 +9,11 @@
 		"entrance": "#a9c8ff",
 		"special": "#9fe8d8"
 	},
+	"night": {
+		"categories": {
+			"housing": 1
+		}
+	},
 	"rooms": {
 		"base:water_plant": "#8fd0ff",
 		"base:purifier": "#8fd0ff",

@@ -2,7 +2,9 @@ class_name RoomAmbience
 extends Node2D
 ## Light and effects of the state of a room (T1.43, R.49, R.50): a warm or cool pool of light
 ## under its lamps, a golden glow while a production waits, and without power a dark room whose
-## lamps flicker, with sparks. It freezes off screen. Display only: local noise.
+## lamps flicker, with sparks. At night, the rooms named by `night` in the file of the lights dim
+## to a night light (R.56); the others keep their lamps. It freezes off screen. Display only:
+## local noise.
 
 const FILE: String = "res://effects/room_lights.json"
 const MODULE_WIDTH: float = 192.0
@@ -15,6 +17,10 @@ const READY_PULSE: float = 3.2
 const FLICKER_WAIT: Vector2 = Vector2(0.5, 2.6)
 const FLICKER_TIME: float = 0.36
 const BLINK: float = 0.06
+## Darkness laid over a sleeping room at night, and what is left of its lamps.
+const NIGHT_SHADE: Color = Color(0.02, 0.03, 0.12, 0.52)
+const NIGHT_LAMPS: float = 0.15
+const NIGHT_LIGHT: Color = Color(1.0, 0.66, 0.34, 0.6)
 
 static var _lights: Dictionary = {}
 
@@ -27,6 +33,10 @@ var _glow: Sprite2D
 var _shade: CanvasItem
 var _sparks: CPUParticles2D
 var _burst: CPUParticles2D
+## How far the room has dimmed for the night, from 0 to 1.
+var _night: float = 0.0
+var _dusk: ColorRect
+var _night_lights: Node2D
 var _enabler: VisibleOnScreenEnabler2D
 var _time: float = 0.0
 ## Seconds before the next flicker; negative while one is under way.
@@ -46,6 +56,29 @@ static func tint_of(def: Dictionary) -> Color:
 	var usual: String = categories.get(def.get("category", ""), _lights.get("default", "#ffffff"))
 	var code: String = rooms.get(def.get("id", ""), usual)
 	return Color.html(code)
+
+
+## How much a room of definition `def` dims at night, from 0 (it keeps its lamps) to 1
+## (`night` of `res://effects/room_lights.json`, by room then by category).
+static func dimming_of(def: Dictionary) -> float:
+	tint_of(def)
+	var night: Dictionary = _lights.get("night", {})
+	var rooms: Dictionary = night.get("rooms", {})
+	var categories: Dictionary = night.get("categories", {})
+	var usual: float = categories.get(def.get("category", ""), 0.0)
+	return rooms.get(def.get("id", ""), usual)
+
+
+## Dims the room for the night by `amount`, from 0 to 1 (call after `show_state`). Without
+## power, the failing lamps rule.
+func show_night(amount: float) -> void:
+	_night = amount
+	_apply_night()
+
+
+## `true` while the room is dimmed to its night light (for the tests).
+func is_night_light() -> bool:
+	return _dusk != null and _dusk.visible
 
 
 ## Shows the effects of a room of `size`, powered or not, lit in `tint`; `waiting` adds the glow
@@ -71,6 +104,7 @@ func show_state(
 	_lamps.modulate.a = 1.0
 	if _shade != null:
 		_shade.modulate.a = 1.0
+	_apply_night()
 	_show_glow()
 	_show_sparks()
 	if lost and _burst != null:
@@ -109,6 +143,45 @@ func _build() -> void:
 		var under: Vector2 = Vector2(x, _size.y * 0.48)
 		_lamps.add_child(Particles.light(Color(_tint, POOL_ALPHA), pool, under))
 		_lamps.add_child(Particles.light(Color(_tint, BULB_ALPHA), Vector2(54, 22), Vector2(x, 10)))
+
+
+func _apply_night() -> void:
+	var dimmed: float = _night if _powered else 0.0
+	if _lamps != null and _powered:
+		_lamps.modulate.a = lerpf(1.0, NIGHT_LAMPS, dimmed)
+	if dimmed <= 0.0:
+		if _dusk != null:
+			_dusk.visible = false
+			_night_lights.visible = false
+		return
+	if _dusk == null:
+		_dusk = ColorRect.new()
+		_dusk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_dusk)
+		# Under the lamps, over the picture of the room.
+		move_child(_dusk, 0)
+	if _night_lights == null or _night_lights.get_meta("size") != _size:
+		_build_night_lights()
+	_dusk.visible = true
+	_dusk.size = _size
+	_dusk.color = Color(NIGHT_SHADE, NIGHT_SHADE.a * dimmed)
+	_night_lights.visible = true
+	_night_lights.modulate.a = dimmed
+
+
+## One small warm light per module, low on the wall.
+func _build_night_lights() -> void:
+	if _night_lights != null:
+		_night_lights.queue_free()
+	_night_lights = Node2D.new()
+	_night_lights.set_meta("size", _size)
+	add_child(_night_lights)
+	var modules: int = maxi(roundi(_size.x / MODULE_WIDTH), 1)
+	var width: float = _size.x / modules
+	for index: int in modules:
+		var at: Vector2 = Vector2(width * (index + 0.68), _size.y - 36.0)
+		_night_lights.add_child(Particles.light(Color(NIGHT_LIGHT, 0.3), Vector2(96, 56), at))
+		_night_lights.add_child(Particles.light(NIGHT_LIGHT, Vector2(16, 12), at))
 
 
 func _show_glow() -> void:

@@ -61,6 +61,9 @@ var _ambience: RoomAmbience = RoomAmbience.new()
 var _marks: RoomMarks = RoomMarks.new()
 var _pulse: Tween
 var _off_screen: bool = false
+## How much this room dims at night, and how dark the night is.
+var _dimming: float = 0.0
+var _night: float = 0.0
 
 
 func _init() -> void:
@@ -146,12 +149,20 @@ func show_room(room: Dictionary, content: Content, cell: Vector2) -> void:
 	_marks.show_marks(size, room.get("courtship") != null, waiting)
 	_unpowered.visible = not powered
 	var tint: Color = RoomAmbience.tint_of(def)
+	_dimming = RoomAmbience.dimming_of(def)
 	_ambience.show_state(size, powered, tint, ready_to_collect, _unpowered)
+	_ambience.show_night(_night * _dimming)
 	_show_pulse(ready_to_collect)
 	var icons: Array[Texture2D] = _ready_icons(def, craft if crafted else null, content)
 	_ready_marker.show_icons(icons, size / 2.0)
 	if state != "producing" and not craft is Dictionary:
 		set_progress(-1.0)
+
+
+## Shows the night of the surface, from 0 (day) to 1: the rooms that sleep dim.
+func set_night(night: float) -> void:
+	_night = night
+	_ambience.show_night(night * _dimming)
 
 
 ## Icons of what waits: the craft, else every resource of the production.

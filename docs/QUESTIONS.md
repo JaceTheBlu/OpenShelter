@@ -840,3 +840,11 @@ Format :
 - Contexte : le jeu n'a pas d'heure de la journée ; aucune règle ne dit la durée d'un jour.
 - Choix appliqués : affichage seulement ; un jour dure 12 minutes du temps de jeu montré par le HUD et une partie commence en fin de matinée (`SurfaceSky.DAY_MS`, `SurfaceSky.START`). Rien du jeu n'en dépend. Les teintes des lampes sont des données d'affichage (`godot/effects/room_lights.json`).
 - Reporté dans : `docs/ARCHITECTURE.md` § 7
+
+## Q-330 — Salles qui s'assombrissent la nuit
+
+- Statut : open
+- Posée par : R.56
+- Contexte : la nuit de la surface est une horloge d'affichage (Q-300) ; aucune règle ne dit quelles salles baissent leurs lampes. Les résidents, eux, dorment selon l'heure de l'appareil (Q-291) : les deux nuits peuvent ne pas coïncider.
+- Choix appliqué (affichage seulement) : les salles de catégorie `housing` passent en veilleuse, les autres restent allumées (`night` de `godot/effects/room_lights.json`). La nuit suivie est celle du ciel (`SurfaceSky`).
+- Reporté dans : `docs/ARCHITECTURE.md` § 7
