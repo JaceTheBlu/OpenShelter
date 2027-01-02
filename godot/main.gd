@@ -424,6 +424,7 @@ func _start_new_game(mode: String = "", shelter_name: String = "", seed_value: i
 func _open_title(error: String = "") -> void:
 	_has_game = false
 	_set_hud_visible(false)
+	Audio.set_mood(Audio.TITLE)
 	var title: TitleScreen = TitleScreen.new()
 	title.continue_chosen.connect(_continue_game.bind(title))
 	title.new_chosen.connect(_ask_new_game.bind(title))

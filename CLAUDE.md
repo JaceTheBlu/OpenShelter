@@ -79,6 +79,7 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 | Régénérer les sprites placeholders | `python3 tools/make_placeholders.py [dossier_du_pack]` (défaut `packs/base`) |
 | Réécrire la place des lits (`godot/effects/room_beds.json`) après un changement des dortoirs | `python3 tools/room_art.py` (`--check` dans `check.sh`) |
 | Régénérer l'icône, le mot-symbole et l'image de démarrage | `python3 tools/make_brand.py` |
+| Régénérer le thème du titre, l'ambiance et la musique de combat | `python3 tools/make_music.py [dossier]` (défaut `godot/audio`) |
 | Régénérer les sons et la musique de l'interface | `python3 tools/make_sounds.py [dossier]` (défaut `godot/audio`) |
 | Compiler le pont pour Godot | `./tools/build.sh debug` |
 | Compiler le pont pour Android | `./tools/build.sh android release` (`cargo-ndk`, NDK via `ANDROID_NDK_HOME`, ABI via `ANDROID_ABIS`, défaut `arm64-v8a x86_64`, API via `ANDROID_API`, défaut 28) |
@@ -180,7 +181,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 - **Résidents, retours de revue :** R.52 et R.53 faites (`shelter/display_clock.gd`, `shelter/bed_spots.gd`, `effects/room_beds.json`, `work_gesture`) ; Q-310 et Q-311 ouvertes
 - **Interface vivante :** R.54 et R.55 faites (`ui/button_juice.gd`, transitions de `ScreenManager`, `ResourceBar.hold` et `land`, `Motion.gauge_to` et `write`) ; Q-320 ouverte ; sons et mouvement jamais essayés sur un appareil
 - **Art des salles :** R.56 et R.57 faites (`tools/room_art.py` : une composition et une annexe par salle, trois niveaux ; dortoir en veilleuse la nuit, `night` de `godot/effects/room_lights.json`) ; après un changement du dessin, relancer `python3 tools/make_placeholders.py` ; Q-330 ouverte
-- **Première impression :** R.60 faite (`ui/title_backdrop.gd`, `tools/make_brand.py`, image de démarrage) ; Q-350 ouverte
+- **Première impression :** R.60 faite (`ui/title_backdrop.gd`, `tools/make_brand.py`, image de démarrage) ; Q-350 ouverte ; R.61 faite (trois morceaux, fondus dans `audio/audio.gd`) ; musique jamais écoutée ; Q-351 ouverte
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a et x86_64, Android 9 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
 - **Prochaine tâche :** T3.14 — Playtest et équilibrage de la phase 3 ; T2.18 (playtest)
 - **Points d'attention :**

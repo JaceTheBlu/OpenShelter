@@ -876,3 +876,10 @@ Format :
 - Posée par : R.60
 - Contexte : le projet et les exports disaient `0.0.1` (code 1) ; aucune règle ne fixe la numérotation.
 - Choix appliqué : version `0.1.0` (celle du pack `base`), code Android 1, dans `godot/project.godot` et `godot/export_presets.cfg`. Le code devra augmenter à chaque envoi sur un magasin.
+
+## Q-351 — Quand la musique de combat se joue
+
+- Statut : open
+- Posée par : R.61
+- Contexte : aucune règle ne dit quelle musique accompagne quel moment ; les morceaux n'ont été vérifiés que par leurs mesures (crête, niveau moyen), personne ne les a écoutés.
+- Choix appliqué (affichage seulement) : combat tant qu'un incident ou un raid fait tourner sa boucle, ou qu'une quête est suivie à l'écran (même en trajet ou en dialogue) ; à confirmer à l'écoute.

@@ -19,6 +19,29 @@ func test_buses_exist_and_the_music_loops() -> void:
 	assert_between(stream.get_length(), 60.0, 120.0)
 
 
+func test_music_crossfades_between_title_shelter_and_combat() -> void:
+	Audio.set_mood(Audio.TITLE)
+	Audio.fade_music(1.0)
+	assert_eq(Audio.level("title"), 1.0)
+	assert_eq(Audio.level("music"), 0.0)
+	assert_false(Audio.music().playing)
+	GameEvents.game_started.emit()
+	Audio.fade_music(0.5)
+	assert_eq(Audio.level("title"), 0.5)
+	assert_eq(Audio.level("music"), 0.5)
+	Audio.fade_music(1.0)
+	assert_true(Audio.music().playing)
+	Audio.set_loops(["fire_loop"])
+	Audio.fade_music(1.0)
+	assert_eq(Audio.mood(), Audio.COMBAT)
+	assert_eq(Audio.level("combat"), 1.0)
+	assert_eq(Audio.level("music"), 0.0)
+	Audio.set_loops([])
+	Audio.fade_music(1.0)
+	assert_eq(Audio.mood(), Audio.SHELTER)
+	assert_eq(Audio.level("music"), 1.0)
+
+
 func test_every_event_sound_exists() -> void:
 	for name: String in Audio.EVENT_SOUNDS.values():
 		assert_true(ResourceLoader.exists(Audio.PATH % name), name)

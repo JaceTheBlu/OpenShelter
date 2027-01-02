@@ -6,6 +6,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Musique et ambiance
+- Thème du titre, ambiance de l'abri (secteur, ventilation, gouttes) et musique de combat (incidents, raids, quêtes suivies), originaux et générés par `tools/make_music.py` ; fondus enchaînés de l'un à l'autre, réglés par le volume de la musique (R.61).
+
 ### Démarrage et écran titre
 - Image de démarrage au nom du jeu à la place de celle du moteur ; écran titre animé : ruines de 1987 au crépuscule, coupe d'un petit abri où des résidents travaillent et marchent, poussière, mot-symbole au pochoir, numéro de version (0.1.0) ; fondu vers la partie (R.60).
 - Nouvelle icône de l'application (un abri éclairé sous les ruines), avec couche monochrome pour les icônes à thème (R.60).
