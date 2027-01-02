@@ -7,7 +7,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ## [Non publié]
 
 ### Barre des ressources
-- Les ressources du haut de l'écran sont rangées par type : abri, crédits (mis en avant), réserves, matériaux, puis la population ; toucher un cadre le nomme. Seules les ressources de l'abri clignotent à 0 (la ferraille vide n'est plus une pénurie). La barre se resserre si elle ne tient pas, et ne cache plus le sas (R.42).
+- Les ressources du haut de l'écran sont rangées par type : abri, crédits (mis en avant), réserves, matériaux, puis la population ; toucher un cadre le nomme. Seules les ressources de l'abri clignotent à 0 (la ferraille vide n'est plus une pénurie). La barre se resserre si elle ne tient pas, et ne cache plus le sas (R.42, R.43).
 - Données : `hud_groups` et, par ressource, `hud_group` et `hud_order` dans `resources.json` (facultatifs, `schema_version` inchangé).
 
 ### Retours de playtest
