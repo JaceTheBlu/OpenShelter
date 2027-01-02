@@ -22,9 +22,6 @@ const GROUND: Color = Color(0.21, 0.15, 0.12)
 const GROUND_DEEP: Color = Color(0.11, 0.08, 0.09)
 const GROUND_LINE: Color = Color(1.0, 0.9, 0.75, 0.07)
 const PEBBLE: Color = Color(1.0, 0.88, 0.7, 0.09)
-const SKY: Color = Color(0.24, 0.36, 0.56)
-const SKY_LOW: Color = Color(0.93, 0.66, 0.47)
-const HILLS: Color = Color(0.27, 0.25, 0.34)
 const SURFACE: Color = Color(0.36, 0.5, 0.24)
 const SKY_HEIGHT: float = 256.0
 const SURFACE_HEIGHT: float = 16.0
@@ -41,6 +38,8 @@ var _game: Main
 var _rooms: Dictionary = {}
 var _elevators: Dictionary = {}
 var _grid_size: Vector2i = Vector2i.ZERO
+var _sky: SurfaceSky
+var _lights: SurfaceLights
 
 @onready var _room_layer: Node2D = $Rooms
 @onready var _elevator_layer: Node2D = $Elevators
@@ -60,6 +59,17 @@ func setup(game: Main) -> void:
 	var floors: int = rules.get("grid_floors", 0)
 	_grid_size = Vector2i(columns, floors)
 	queue_redraw()
+	_add_surface(game)
+
+
+## Sky above the shelter (for the tests).
+func sky() -> SurfaceSky:
+	return _sky
+
+
+## Lamps of the surface (for the tests).
+func surface_lights() -> SurfaceLights:
+	return _lights
 
 
 ## Rectangle of the whole grid, in pixels.
@@ -144,38 +154,7 @@ func _draw() -> void:
 	var grid: Rect2 = grid_rect()
 	var left: float = grid.position.x - MARGIN * 4.0
 	var right: float = grid.end.x + MARGIN * 4.0
-	_draw_sky(left, right)
 	_draw_ground(grid, left, right)
-
-
-## Evening sky with far hills above the surface; on the left of the grid it goes down to the
-## ground outside.
-func _draw_sky(left: float, right: float) -> void:
-	var top: float = -SKY_HEIGHT * 3.0
-	var low: float = OUTSIDE_GROUND
-	var corners: PackedVector2Array = [
-		Vector2(left, top),
-		Vector2(right, top),
-		Vector2(right, 0),
-		Vector2(0, 0),
-		Vector2(0, low),
-		Vector2(left, low),
-	]
-	draw_polygon(
-		corners, PackedColorArray([SKY, SKY, SKY_LOW, SKY_LOW, SKY_LOW, SKY_LOW.darkened(0.15)])
-	)
-	var hills: PackedVector2Array = [Vector2(left, low)]
-	var x: float = left
-	var index: int = 0
-	while x < right:
-		hills.append(Vector2(x, -36.0 - 34.0 * absf(sin(index * 1.7))))
-		x += 140.0
-		index += 1
-	hills.append(Vector2(right, -40.0))
-	hills.append(Vector2(right, 0))
-	hills.append(Vector2(0, 0))
-	hills.append(Vector2(0, low))
-	draw_colored_polygon(hills, HILLS)
 
 
 ## The rock below the surface, darker with depth, with pebbles (fixed pattern).
@@ -209,6 +188,20 @@ func _draw_ground(grid: Rect2, left: float, right: float) -> void:
 		var radius: float = random.randf_range(2.0, 6.0)
 		if at.x >= 0.0 or at.y > low + SURFACE_HEIGHT + 8.0:
 			draw_circle(at, radius, PEBBLE)
+
+
+## The sky goes behind the ground, the lamps just above it, under everything else.
+func _add_surface(game: Main) -> void:
+	if _sky != null:
+		return
+	_sky = SurfaceSky.new()
+	add_child(_sky)
+	_sky.setup(game, self)
+	_lights = SurfaceLights.new()
+	add_child(_lights)
+	move_child(_lights, 0)
+	var outside: Array[CanvasItem] = [$Decor, $Airlock]
+	_lights.setup(game, self, outside)
 
 
 func _on_snapshot_received(snapshot: Dictionary) -> void:

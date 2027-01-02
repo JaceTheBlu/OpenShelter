@@ -90,3 +90,14 @@ func test_the_airlock_can_be_shown_under_the_bar_at_any_zoom() -> void:
 		var height: float = camera.get_viewport_rect().size.y
 		var screen_y: float = (AirlockExit.TOP - camera.position.y) * camera.zoom.x + height / 2.0
 		assert_gt(screen_y, bar.get_global_rect().end.y - 0.5, "zoom %s" % zoom)
+
+
+func test_packs_without_alerting_group_still_warn_of_shortages() -> void:
+	var bar: ResourceBar = ResourceBar.new()
+	_main.get_node("Hud").add_child(bar)
+	_main.content.definitions["hud_groups"] = []
+	bar.setup(_main)
+	_main._process(3.0 * 3600.0)
+	assert_true(bar.is_alert("test:water"))
+	assert_false(bar.is_alert("test:medkit"))
+	assert_false(bar.is_alert("test:cells"))

@@ -5,7 +5,9 @@ extends PanelContainer
 ## population at the right end (docs/ROADMAP.md T1.21).
 ##
 ## A limited resource at 0 of a group with `alert_on_empty` (a shortage, GAME_RULES § 2.4) is
-## shown in red and blinks. A `prominent` group (the currency) stands out and has no gauge.
+## shown in red and blinks. When no group of the packs has it (a third-party pack without
+## `hud_groups`), every limited resource alerts but the reserves.
+## A `prominent` group (the currency) stands out and has no gauge.
 ## Labels are rewritten only when their text changes (docs/PERFORMANCE.md § 6). When the bar is
 ## wider than the screen, it uses the next smaller layout of `LAYOUTS`.
 
@@ -33,6 +35,8 @@ var _items: Dictionary = {}
 var _groups: Dictionary = {}
 var _layout: int = 0
 var _population: Label
+## `true` when no group of the packs says which shortages alert.
+var _alerts_by_default: bool = false
 var _row: HBoxContainer = HBoxContainer.new()
 var _blinks: Dictionary = {}
 ## Per resource identifier, the stock shown (it counts up to a gain, T1.42) and its tween.
@@ -56,15 +60,20 @@ func _ready() -> void:
 ## population.
 func setup(game: Main) -> void:
 	_game = game
+	var groups: Array = game.content.definitions.get("hud_groups", [])
+	var known: Array = groups.map(func(group: Dictionary) -> String: return group.get("id", ""))
 	var shown: Dictionary = {}
 	for resource: Dictionary in game.content.resource_defs():
 		if resource.get("shown_in_hud", false):
 			var group: Variant = resource.get("hud_group")
-			var id: String = group if group is String else ""
+			var id: String = group if group is String and known.has(group) else ""
 			var members: Array = shown.get_or_add(id, [])
 			members.append(resource)
+	_alerts_by_default = not groups.any(
+		func(group: Dictionary) -> bool: return group.get("alert_on_empty", false)
+	)
 	# The groups of the definitions are already in the order of the bar.
-	for group: Dictionary in game.content.definitions.get("hud_groups", []):
+	for group: Dictionary in groups:
 		var grouped: Array = shown.get(group.get("id", ""), [])
 		_add_group(group, grouped)
 	var ungrouped: Array = shown.get("", [])
@@ -192,9 +201,23 @@ func _add_item(resource: Dictionary, group: Dictionary, row: HBoxContainer) -> v
 		"icon": icon,
 		"item": item,
 		"frame": frame,
-		"alerts": group.get("alert_on_empty", false),
+		"alerts": group.get("alert_on_empty", false) or _alerts_by_default and not _is_reserve(id),
 		"prominent": prominent,
 	}
+
+
+## A medkit, an anti-rad or an accelerator: an empty reserve is not a shortage.
+func _is_reserve(id: String) -> bool:
+	var accelerator: Variant = _game.content.rules.get("accelerator")
+	if accelerator is Dictionary:
+		var speeding: Dictionary = accelerator
+		if id == speeding.get("resource"):
+			return true
+	var healing: Variant = _game.content.rules.get("healing")
+	if not healing is Dictionary:
+		return false
+	var rules: Dictionary = healing
+	return id == rules.get("medkit_resource") or id == rules.get("antirad_resource")
 
 
 func _on_item_input(event: InputEvent, resource: Dictionary, group_key: String) -> void:

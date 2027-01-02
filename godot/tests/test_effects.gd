@@ -147,3 +147,22 @@ func test_room_lamps_go_out_without_power() -> void:
 	var usual: Color = RoomAmbience.tint_of({"id": "mod:room", "category": "production"})
 	var cool: Color = RoomAmbience.tint_of({"id": "base:water_plant", "category": "production"})
 	assert_ne(usual, cool)
+
+
+func test_the_day_follows_the_game_time() -> void:
+	var day: int = SurfaceSky.DAY_MS
+	var noon: int = roundi((0.5 - SurfaceSky.START) * day)
+	var midnight: int = noon + day / 2
+	assert_almost_eq(SurfaceSky.night_at(noon), 0.0, 0.01)
+	assert_almost_eq(SurfaceSky.night_at(midnight), 1.0, 0.01)
+	assert_almost_eq(SurfaceSky.night_at(midnight + day), 1.0, 0.01)
+	assert_gt(SurfaceSky.colours_at(noon)[0].v, SurfaceSky.colours_at(midnight)[0].v)
+	var lights: SurfaceLights = _main.shelter().surface_lights()
+	lights.show_time(noon)
+	assert_eq(lights.lit_count(), 0)
+	lights.show_time(midnight)
+	assert_eq(lights.lit_count(), lights.lamp_count())
+	var sky: SurfaceSky = _main.shelter().sky()
+	sky.show_time(midnight)
+	sky.show_time(midnight + 10)
+	assert_eq(sky.drawn_ms(), midnight)
