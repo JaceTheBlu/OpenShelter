@@ -1,6 +1,7 @@
 class_name NotificationFeed
 extends VBoxContainer
-## Short messages at the bottom right of the screen: refused commands (`error.<code>`, never the
+## Short messages at the bottom right of the screen, drawn above the screens (R.63): beside the
+## open panel or dialog, never over one of its buttons. Refused commands (`error.<code>`, never the
 ## raw code) and the notable events of the game (incident, death, unlocking, full storage…,
 ## T1.25). Each message fades out after `DURATION` seconds; at most `MAX_SHOWN` are kept, and a
 ## message already shown is not repeated.
@@ -14,6 +15,13 @@ const SLIDE: float = 56.0
 ## Room between the bubble of the tutorial and the first message, and between a message and what
 ## the build mode shows.
 const BUBBLE_GAP: float = 8.0
+## Width of a message, and the narrowest free margin beside a screen that still holds one.
+const WIDTH: float = 344.0
+const MIN_WIDTH: float = 240.0
+## Gap kept with the panel of a screen and with the edges of the display.
+const GAP: float = 8.0
+## Widest banner above a screen that leaves no margin.
+const BANNER_WIDTH: float = 600.0
 ## Events shown, and whether each one is an alert.
 const SHOWN_EVENTS: Dictionary = {
 	"incident_started": true,
@@ -75,6 +83,10 @@ var _arrivals: Array[Dictionary] = []
 ## Top and bottom of the feed outside the build mode.
 var _rest_top: float
 var _rest_bottom: float
+var _rest_left: float
+var _rest_right: float
+## Only the last message, at the top of a screen that fills the width.
+var _banner: bool = false
 ## Per message, its position before the feed sorts its messages again.
 var _before: Dictionary = {}
 
@@ -84,6 +96,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rest_top = offset_top
 	_rest_bottom = offset_bottom
+	_rest_left = offset_left
+	_rest_right = offset_right
 	pre_sort_children.connect(_remember)
 	sort_children.connect(_glide)
 	GameEvents.command_failed.connect(_on_command_failed)
@@ -106,10 +120,12 @@ func push(text: String, alert: bool = false) -> void:
 	var label: Label = UiStyle.label(text)
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = 320
+	label.custom_minimum_size.x = _text_width()
 	if alert:
 		label.add_theme_color_override("font_color", UiStyle.ALERT)
 	panel.add_child(label)
+	if alert:
+		panel.set_meta(&"alert", true)
 	add_child(panel)
 	_shown[text] = panel
 	panel.tree_exiting.connect(_forget.bind(text))
@@ -118,6 +134,8 @@ func push(text: String, alert: bool = false) -> void:
 		remove_child(oldest)
 		oldest.queue_free()
 	# The messages stay below the buttons at the top right, whatever the text size (R.08).
+	if _game != null:
+		_dock()
 	_keep_room.call_deferred()
 	var tween: Tween = panel.create_tween()
 	if not Motion.calm():
@@ -160,7 +178,7 @@ func _glide() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _game == null:
+	if _game == null or get_child_count() == 0:
 		return
 	var moved: bool = _dock()
 	if get_child_count() > 1 and (moved or _game.tutorial.visible):
@@ -168,22 +186,121 @@ func _process(_delta: float) -> void:
 
 
 ## In the build mode the messages stand above the panel of the carousel, or above the bar of a
-## placement, up to the button of the objectives (R.39). Returns `true` if the feed moved.
+## placement, up to the button of the objectives (R.39). With a screen open they stand beside
+## its panel, else in a banner between the buttons of its header (R.63). Returns `true` if the
+## feed moved.
 func _dock() -> bool:
+	var view: Vector2 = get_viewport_rect().size
+	var left: float = _rest_left
+	var right: float = _rest_right
 	var top: float = _rest_top
 	var bottom: float = _rest_bottom
+	var banner: bool = false
 	var covered: float = _build_mode_top()
 	if covered >= 0.0:
-		var height: float = get_viewport_rect().size.y
 		var objectives: Control = _game.get_node("Hud/ObjectivesButton")
 		var ceiling: float = objectives.get_global_rect().end.y + BUBBLE_GAP
-		bottom = minf(bottom, covered - BUBBLE_GAP - height)
-		top = minf(ceiling - height, bottom)
-	if is_equal_approx(top, offset_top) and is_equal_approx(bottom, offset_bottom):
-		return false
-	offset_top = top
-	offset_bottom = bottom
-	return true
+		bottom = minf(bottom, covered - BUBBLE_GAP - view.y)
+		top = minf(ceiling - view.y, bottom)
+	else:
+		var screen: Control = _game.screens().top()
+		var panel: Control = _panel_of(screen)
+		if panel != null:
+			var rect: Rect2 = panel.get_global_rect()
+			var margin: float = view.x - rect.end.x - 2.0 * GAP
+			if screen is RoomPanel:
+				right = rect.position.x - GAP - view.x
+				left = right - WIDTH
+			elif margin >= MIN_WIDTH:
+				right = -GAP
+				left = right - minf(margin, WIDTH)
+				bottom = -GAP
+			else:
+				banner = true
+				var height: float = _banner_height()
+				var gap: Vector2 = _header_gap(screen, view.x, GAP + height)
+				left = gap.x - view.x
+				right = gap.y - view.x
+				top = GAP - view.y
+				bottom = GAP + height - view.y
+	var moved: bool = not (
+		is_equal_approx(top, offset_top)
+		and is_equal_approx(bottom, offset_bottom)
+		and is_equal_approx(left, offset_left)
+		and is_equal_approx(right, offset_right)
+	)
+	if moved or banner != _banner:
+		_banner = banner
+		alignment = BoxContainer.ALIGNMENT_BEGIN if banner else BoxContainer.ALIGNMENT_END
+		grow_vertical = Control.GROW_DIRECTION_END if banner else Control.GROW_DIRECTION_BEGIN
+		offset_left = left
+		offset_right = right
+		offset_top = top
+		offset_bottom = bottom
+		for message: Node in get_children():
+			var label: Label = message.get_child(0)
+			label.custom_minimum_size.x = _text_width()
+			label.reset_size()
+		moved = true
+	_show_messages()
+	return moved
+
+
+## Height of a banner of one line. Not the height the message has now: a narrow banner wraps,
+## which would keep it narrow.
+func _banner_height() -> float:
+	var label: Label = get_child(_banner_index()).get_child(0)
+	return label.get_line_height() + 2.0 * UiStyle.MARGIN
+
+
+## Index of the last alert, else of the last message.
+func _banner_index() -> int:
+	var found: int = get_child_count() - 1
+	for index: int in get_child_count():
+		if get_child(index).has_meta(&"alert"):
+			found = index
+	return found
+
+
+## Every message, or in a banner the last alert (else the last message).
+func _show_messages() -> void:
+	var shown: int = _banner_index()
+	for index: int in get_child_count():
+		var message: Control = get_child(index)
+		message.visible = not _banner or index == shown
+
+
+func _text_width() -> float:
+	return clampf(offset_right - offset_left, MIN_WIDTH, BANNER_WIDTH) - 2.0 * UiStyle.MARGIN
+
+
+## The panel of `screen`: itself when it is docked, else its first panel; `null` without one.
+static func _panel_of(screen: Control) -> Control:
+	if screen == null or screen is PanelContainer:
+		return screen
+	var panels: Array[Node] = screen.find_children("*", "PanelContainer", true, false)
+	return null if panels.is_empty() else panels[0] as Control
+
+
+## The widest stretch of the top of the display, down to `height`, without a button of `screen`
+## (from `x` to `y`), at most `BANNER_WIDTH` wide and as centred as the buttons allow.
+func _header_gap(screen: Control, width: float, height: float) -> Vector2:
+	var taken: Array[Vector2] = [Vector2(width, width)]
+	for node: Node in screen.find_children("*", "BaseButton", true, false):
+		var button: Control = node
+		var rect: Rect2 = button.get_global_rect()
+		if button.is_visible_in_tree() and rect.position.y < height + GAP / 2.0:
+			taken.append(Vector2(rect.position.x, rect.end.x))
+	taken.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	var best: Vector2 = Vector2.ZERO
+	var from: float = 0.0
+	for span: Vector2 in taken:
+		if span.x - from > best.y - best.x:
+			best = Vector2(from, span.x)
+		from = maxf(from, span.y)
+	var wide: float = minf(best.y - best.x - 2.0 * GAP, BANNER_WIDTH)
+	var start: float = clampf((width - wide) / 2.0, best.x + GAP, best.y - GAP - wide)
+	return Vector2(start, start + wide)
 
 
 ## Top of the panel of the build mode at the bottom of the screen; `-1` outside it.
@@ -200,6 +317,9 @@ func _build_mode_top() -> float:
 ## Removes the oldest messages while all of them are higher than the room of the feed: its own
 ## height, or what the bubble of the tutorial leaves below itself (R.32).
 func _keep_room() -> void:
+	# A banner shows one message and hides the others: none has to go.
+	if _banner:
+		return
 	var room: float = offset_bottom - offset_top
 	if _game != null and _game.tutorial.visible:
 		var bubble: Rect2 = _game.tutorial.bubble_rect()

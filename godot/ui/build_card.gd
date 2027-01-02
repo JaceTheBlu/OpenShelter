@@ -5,8 +5,8 @@ extends PanelContainer
 ## itself: the carousel finds the card under a tap.
 
 const WIDTH: float = 176.0
-## Thumbnail of a one-module room (192 × 128 sprites).
-const THUMB: Vector2 = Vector2(96, 64)
+## Thumbnail of a one-module room (192 × 128 sprites), three quarters of its size.
+const THUMB: Vector2 = Vector2(144, 96)
 const LOCKED_TINT: Color = Color(0.38, 0.4, 0.46)
 const SELECTED_BACK: Color = Color(0.25, 0.3, 0.4)
 

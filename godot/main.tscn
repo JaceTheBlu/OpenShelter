@@ -140,7 +140,10 @@ custom_minimum_size = Vector2(136, 56)
 layout_mode = 2
 text = "ui.pause.open"
 
-[node name="NotificationFeed" type="VBoxContainer" parent="Hud"]
+[node name="Toasts" type="CanvasLayer" parent="."]
+layer = 11
+
+[node name="NotificationFeed" type="VBoxContainer" parent="Toasts"]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
