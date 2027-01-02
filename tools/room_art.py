@@ -9,11 +9,17 @@ the room, module 1 its annex, and a conduit runs along the whole wall from level
 
 Every module is 192 x 128 pixels; the floor line is at y = 114 and the name plate of the view
 covers y = 13 to 35. Standard library only; the images are CC0 (see CREDITS.md).
+
+The drawings say where their beds are (`_lie`): run this file to write them to
+`godot/effects/room_beds.json`, with `--check` to fail if that file no longer matches.
 """
 
+import json
 import math
+import pathlib
+import sys
 
-from art import DARK, METAL, METAL_DARK, STEEL, YELLOW, shade
+from art import DARK, METAL, METAL_DARK, STEEL, YELLOW, Canvas, shade
 
 FLOOR = 114
 INK = (18, 20, 28)
@@ -498,11 +504,18 @@ def kitchen_side(c, x, L):
         c.circle(x + 165, 61, 6, ORANGE)
 
 
+def _lie(c, pillow_x, mattress_top):
+    """Notes a bed for the residents (`BedSpots`): `pillow_x` is the middle of its pillow. A
+    sleeper lies with its place 21 pixels right of it, its back on the mattress."""
+    c.beds.append([pillow_x + 21, mattress_top + 4])
+
+
 def _bunk(c, x, y, cloth, curtain=False):
     box(c, x + 2, y + 5, 78, 5, METAL)
     box(c, x + 5, y - 3, 72, 8, WHITE, radius=3)
     box(c, x + 30, y - 5, 48, 10, cloth, radius=4)
     box(c, x + 8, y - 8, 20, 8, (246, 246, 240), radius=3)
+    _lie(c, x + 18, y - 3)
     if curtain:
         c.rect(x + 60, y - 22, 20, 18, shade(cloth, 1.2), 230)
         c.rect(x + 66, y - 22, 2, 18, shade(cloth, 0.8))
@@ -516,6 +529,7 @@ def dormitory(c, x, L):
             box(c, x + left - 2, 98, 74, 8, (150, 134, 112), radius=4)
             box(c, x + left + 22, 96, 48, 9, CLOTH[i * 2 + 1], radius=4)
             sack(c, x + left, 88, 20, 14, (190, 182, 160))
+            _lie(c, x + left + 10, 98)
             c.rect(x + left + 40, 98, 9, 6, CLOTH[3])
         crate(c, x + 158, 92, 20)
         c.rect(x + 166, 82, 4, 10, WHITE)
@@ -552,6 +566,8 @@ def dormitory_side(c, x, L):
     if L == 1:
         box(c, x + 40, 96, 84, 16, (124, 104, 88), radius=6)
         box(c, x + 52, 92, 56, 9, CLOTH[2], radius=4)
+        sack(c, x + 42, 86, 20, 14, (190, 182, 160))
+        _lie(c, x + 52, 96)
         barrel(c, x + 140, 86, 24, 26, RUST)
         c.rect(x + 145, 82, 14, 5, ORANGE)
         for dx, h in ((148, 12), (154, 16)):
@@ -1922,6 +1938,7 @@ ROOMS = {
 def draw_room(canvas, room, level, theme_wall=None, decorate=None):
     """Draws the room `room` of `level` over the whole width of `canvas`."""
     wall, main, annex = ROOMS[room]
+    canvas.beds = []
     shell(canvas, theme_wall or wall, level, theme_wall is not None)
     modules = canvas.width // 192
     for module in range(modules):
@@ -1931,3 +1948,44 @@ def draw_room(canvas, room, level, theme_wall=None, decorate=None):
         if decorate:
             decorate(canvas, left, level)
         (annex if module == 1 and annex is not _no_annex else main)(canvas, left, level)
+
+
+# Where the residents sleep.
+
+#: Rooms whose residents sleep in the painted beds.
+SLEEPING_ROOMS = ("dormitory",)
+BEDS_FILE = pathlib.Path(__file__).parent.parent / "godot/effects/room_beds.json"
+
+
+def bed_spots(room, level, modules):
+    """Places of the beds painted in `room`, the lowest ones first, then from the left."""
+    canvas = Canvas(modules * 192, 128)
+    draw_room(canvas, room, level)
+    return sorted(canvas.beds, key=lambda spot: (-spot[1], spot[0]))
+
+
+def beds_json():
+    """Content of `room_beds.json`: per room type, level and width, the places of the beds."""
+    rooms = []
+    for room in SLEEPING_ROOMS:
+        levels = []
+        for level in (1, 2, 3):
+            widths = ",\n".join(
+                f'\t\t\t\t"{modules}": {json.dumps(bed_spots(room, level, modules))}'
+                for modules in (1, 2, 3)
+            )
+            levels.append(f'\t\t\t"{level}": {{\n{widths}\n\t\t\t}}')
+        rooms.append(f'\t\t"base:{room}": {{\n' + ",\n".join(levels) + "\n\t\t}")
+    return '{\n\t"rooms": {\n' + ",\n".join(rooms) + "\n\t}\n}\n"
+
+
+def main():
+    text = beds_json()
+    if "--check" not in sys.argv[1:]:
+        BEDS_FILE.write_text(text, encoding="utf-8")
+    elif BEDS_FILE.read_text(encoding="utf-8") != text:
+        sys.exit(f"{BEDS_FILE} does not match the drawings: run python3 tools/room_art.py")
+
+
+if __name__ == "__main__":
+    main()

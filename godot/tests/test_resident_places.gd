@@ -41,31 +41,49 @@ func test_the_weapon_is_out_on_the_way_out_and_back_and_on_a_portrait() -> void:
 	assert_true(view.shows_weapon())
 
 
-func test_sleepers_take_the_painted_bunks_of_their_module() -> void:
-	var spots: Array[Vector2] = BedSpots.in_room("base:dormitory", 2)
+func test_sleepers_take_the_painted_beds_of_their_level_and_width() -> void:
+	var spots: Array[Vector2] = BedSpots.in_room("base:dormitory", 2, 2)
 	assert_eq(spots.size(), 4)
-	assert_eq(spots[1].x, spots[0].x + BedSpots.MODULE_WIDTH)
+	assert_eq(spots[0].y, spots[1].y)
 	assert_lt(spots[2].y, spots[0].y, "the upper bunks after the lower ones")
-	assert_eq(BedSpots.in_room("base:kitchen", 1).size(), 0)
+	assert_eq(BedSpots.in_room("base:dormitory", 1, 3).size(), 5, "one mattress in the annex")
+	var highest: Array[Vector2] = BedSpots.in_room("base:dormitory", 3, 1)
+	assert_true(BedSpots.in_room("base:dormitory", 9, 1) == highest, "the level below")
+	var single: Array[Vector2] = BedSpots.in_room("base:dormitory", 2, 1)
+	var wide: Array[Vector2] = BedSpots.in_room("base:dormitory", 2, 4)
+	assert_eq(wide.size(), single.size() * 4, "an unlisted width repeats one module")
+	assert_eq(wide[3].x, single[0].x + 3 * BedSpots.MODULE_WIDTH)
+	assert_eq(BedSpots.in_room("base:kitchen", 1, 1).size(), 0)
 
 
-## The places of `room_beds.json` are on a pillow of every drawing of the dormitory: a change of
-## the art that moves the beds fails here.
+## The places of `room_beds.json` are on a pillow of every drawing of the dormitory, at every
+## level and width: a change of the art that moves the beds fails here.
 func test_the_bunks_are_where_the_drawings_paint_them() -> void:
 	var main: Main = MAIN_SCENE.instantiate()
 	main.save_path = ""
 	add_child_autofree(main)
 	main.set_process(false)
+	var beds: Dictionary = {1: [2, 3, 5], 2: [2, 4, 6], 3: [2, 4, 6]}
+	var pillows: Dictionary = {1: Color8(190, 182, 160), 2: Color8(246, 246, 240)}
+	pillows[3] = pillows[2]
 	for level: int in [1, 2, 3]:
 		for modules: int in [1, 2, 3]:
 			var image: Image = (
 				main.content.room_texture("base:dormitory", level, modules, "").get_image()
 			)
-			for spot: Vector2 in BedSpots.in_room("base:dormitory", modules):
-				# The pillow is 20 pixels left of the place and just above the mattress.
-				var pixel: Color = image.get_pixel(int(spot.x) - 20, int(spot.y) - 10)
-				assert_gt(pixel.v, 0.9, "level %d, %d modules, %s" % [level, modules, spot])
-				assert_lt(pixel.s, 0.1)
+			var spots: Array[Vector2] = BedSpots.in_room("base:dormitory", level, modules)
+			var counts: Array = beds[level]
+			var count: int = counts[modules - 1]
+			assert_eq(spots.size(), count, "level %d, %d" % [level, modules])
+			for spot: Vector2 in spots:
+				# The middle of the pillow is 21 pixels left of the place, above the mattress.
+				var pixel: Color = image.get_pixel(int(spot.x) - 21, int(spot.y) - 5)
+				var pillow: Color = pillows[level]
+				var off: float = (
+					absf(pixel.r - pillow.r) + absf(pixel.g - pillow.g) + absf(pixel.b - pillow.b)
+				)
+				assert_lt(off, 0.05, "level %d, %d modules, %s" % [level, modules, spot])
+				assert_between(spot.x, ResidentLayer.WALL_MARGIN, image.get_width() - 18.0)
 
 
 func test_a_sleeper_climbs_into_its_bunk_and_is_grabbed_there() -> void:

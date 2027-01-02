@@ -55,6 +55,9 @@ step "tools/make_notices.py --check"
 require python3 "Python 3 is needed by the scripts of tools/."
 python3 tools/make_notices.py --check
 
+step "tools/room_art.py --check (beds of the dormitory drawings)"
+python3 tools/room_art.py --check
+
 step "cargo test --workspace"
 cargo test --workspace
 

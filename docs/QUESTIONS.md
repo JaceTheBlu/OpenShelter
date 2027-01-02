@@ -846,7 +846,7 @@ Format :
 - Statut : open
 - Posée par : R.52
 - Contexte : les dormeurs se couchent sur les lits peints ; les images des salles ne disent pas où ils sont.
-- Choix appliqué (affichage seulement) : un fichier d'affichage, `godot/effects/room_beds.json`, par type de salle (comme les teintes de `room_lights.json`) ; un test vérifie qu'un oreiller est peint à ces places dans les images du dortoir. Une salle sans entrée (mod, thème qui déplace les lits) garde le matelas au sol ; un champ facultatif des packs réglerait ce cas.
+- Choix appliqué (affichage seulement) : un fichier d'affichage, `godot/effects/room_beds.json`, par type de salle, niveau et largeur en modules (un niveau absent prend celui du dessous, une largeur absente répète les lits d'un module). `tools/room_art.py` l'écrit à partir de ses dessins (`--check` dans `check.sh` et la CI) et un test vérifie qu'un oreiller est peint à ces places dans les images du dortoir, à chaque niveau et largeur. Une salle sans entrée (mod, thème qui déplace les lits) garde le matelas au sol ; un champ facultatif des packs réglerait ce cas.
 
 ## Q-311 — Quand l'arme d'un résident se voit
 

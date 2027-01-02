@@ -375,8 +375,8 @@ func _show_work() -> void:
 	_crowd_rows()
 
 
-## Puts the sleepers of room `room_id` in the bunks painted in it, by identifier: the lower
-## ones of every module first. Those without a bunk lie on a mattress on the floor.
+## Puts the sleepers of room `room_id` in the beds painted in it, by identifier: the lowest
+## ones first, then from the left. Those without a bed lie on a mattress on the floor.
 func _give_beds(room_id: int, views: Array) -> void:
 	views.sort_custom(
 		func(a: ResidentView, b: ResidentView) -> bool: return a.resident_id < b.resident_id
@@ -386,7 +386,9 @@ func _give_beds(room_id: int, views: Array) -> void:
 	if room != null:
 		var data: Dictionary = _game.store.rooms.get(room_id, {})
 		var def_id: String = data.get("def", "")
-		spots = BedSpots.in_room(def_id, maxi(roundi(room.size.x / MODULE_WIDTH), 1))
+		var level: int = data.get("level", 1)
+		var modules: int = maxi(roundi(room.size.x / MODULE_WIDTH), 1)
+		spots = BedSpots.in_room(def_id, level, modules)
 	var floor_views: Array = []
 	for index: int in views.size():
 		var view: ResidentView = views[index]

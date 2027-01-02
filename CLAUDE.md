@@ -77,6 +77,7 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 | Chercher les termes interdits | `cargo run -p openshelter-cli -- forbidden` |
 | Simuler sans affichage | `cargo run -p openshelter-cli -- simulate --hours 2 --seed 42` (option `--packs <dossier>`, défaut `packs`) |
 | Régénérer les sprites placeholders | `python3 tools/make_placeholders.py [dossier_du_pack]` (défaut `packs/base`) |
+| Réécrire la place des lits (`godot/effects/room_beds.json`) après un changement des dortoirs | `python3 tools/room_art.py` (`--check` dans `check.sh`) |
 | Régénérer les sons et la musique de l'interface | `python3 tools/make_sounds.py [dossier]` (défaut `godot/audio`) |
 | Compiler le pont pour Godot | `./tools/build.sh debug` |
 | Compiler le pont pour Android | `./tools/build.sh android release` (`cargo-ndk`, NDK via `ANDROID_NDK_HOME`, ABI via `ANDROID_ABIS`, défaut `arm64-v8a x86_64`, API via `ANDROID_API`, défaut 28) |
@@ -95,7 +96,7 @@ Taille d'une PR : viser moins de 400 lignes modifiées hors données et tests. S
 | Instructions d'un rattrapage de 24 h (plus stable que le temps ; `valgrind`) | `./tools/bench_instructions.sh [SAUVEGARDE]` |
 | Régénérer l'abri de référence | `OPENSHELTER_BLESS=1 cargo test -p openshelter-core --test reference_save` |
 
-`tools/check.sh` = `cargo fmt --check` + clippy + tests Rust + `cargo deny check` + validation des packs + schémas à jour + termes interdits + build du pont + lint GDScript + tests Godot (qui échouent aussi sur un script de test qui ne se charge pas) + auto-test de ces tests. Si un de ces scripts n'existe pas encore, c'est que la tâche T0.x correspondante n'est pas faite : `check.sh` saute alors l'étape avec un message `--> skipped: …` qui nomme la tâche. Un outil manquant pour une étape qui existe (`cargo-deny`, `gdformat`, Godot…) est une erreur.
+`tools/check.sh` = `cargo fmt --check` + clippy + tests Rust + `cargo deny check` + validation des packs + schémas à jour + termes interdits + place des lits à jour + build du pont + lint GDScript + tests Godot (qui échouent aussi sur un script de test qui ne se charge pas) + auto-test de ces tests. Si un de ces scripts n'existe pas encore, c'est que la tâche T0.x correspondante n'est pas faite : `check.sh` saute alors l'étape avec un message `--> skipped: …` qui nomme la tâche. Un outil manquant pour une étape qui existe (`cargo-deny`, `gdformat`, Godot…) est une erreur.
 
 Les benchmarks (`./tools/bench.sh`, quelques minutes) ne font pas partie de `check.sh` : les lancer quand une tâche touche un système du pas ; la CI les lance (job `bench`, bloquant).
 
