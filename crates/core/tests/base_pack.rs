@@ -521,3 +521,32 @@ fn the_balance_of_the_long_game() {
     );
     assert!(unlocks.windows(2).all(|w| w[0] < w[1] && w[1] - w[0] <= 11));
 }
+
+#[test]
+fn hud_groups_sort_the_resources_of_the_top_bar() {
+    let registry = registry();
+    let groups: Vec<_> = registry
+        .hud_groups()
+        .iter()
+        .map(|group| {
+            let mut members: Vec<_> = registry
+                .resources()
+                .filter(|resource| resource.hud_group.as_ref() == Some(&group.id))
+                .collect();
+            members.sort_by_key(|resource| resource.hud_order);
+            let names: Vec<_> = members.iter().map(|r| r.id.thing().to_owned()).collect();
+            (group.id.thing().to_owned(), group.alert_on_empty, names)
+        })
+        .collect();
+    let expected = [
+        ("shelter", true, vec!["power", "water", "food"]),
+        ("credits", false, vec!["cells"]),
+        ("supplies", false, vec!["medkit", "antirad", "accelerator"]),
+        ("materials", false, vec!["scrap"]),
+    ]
+    .map(|(group, alert, names)| {
+        let names: Vec<_> = names.into_iter().map(str::to_owned).collect();
+        (group.to_owned(), alert, names)
+    });
+    assert_eq!(groups, expected);
+}

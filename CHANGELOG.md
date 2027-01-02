@@ -6,6 +6,10 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Barre des ressources
+- Les ressources du haut de l'écran sont rangées par type : abri, crédits (mis en avant), réserves, matériaux, puis la population ; toucher un cadre le nomme. Seules les ressources de l'abri clignotent à 0 (la ferraille vide n'est plus une pénurie). La barre se resserre si elle ne tient pas, et ne cache plus le sas (R.42, R.43).
+- Données : `hud_groups` et, par ressource, `hud_group` et `hud_order` dans `resources.json` (facultatifs, `schema_version` inchangé).
+
 ### Aperçu des améliorations
 - « Améliorer » ouvre d'abord un aperçu : la salle maintenant et au niveau suivant, ses chiffres « maintenant → après » (gains en vert, coût en rouge), le prix. Rien n'est payé sans confirmation ; trop cher, la raison est donnée (R.44).
 - L'aperçu tient en très grand texte sans défiler, et un écart de durée de moins d'une minute s'écrit en secondes (R.45).

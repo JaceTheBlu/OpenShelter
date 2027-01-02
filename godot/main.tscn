@@ -71,7 +71,7 @@ script = ExtResource("3_camera")
 [node name="ResourceBar" type="PanelContainer" parent="Hud"]
 offset_left = 8.0
 offset_top = 8.0
-offset_right = 908.0
+offset_right = 8.0
 offset_bottom = 64.0
 script = ExtResource("5_resources")
 

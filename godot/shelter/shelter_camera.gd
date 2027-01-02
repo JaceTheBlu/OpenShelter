@@ -28,6 +28,10 @@ const FOCUS_FILL: float = 0.7
 
 ## Area that the camera may show, in world coordinates.
 var bounds: Rect2 = Rect2()
+## Height of the top of the screen hidden by the HUD, in screen pixels.
+var top_inset: float = 0.0
+## Highest world point that the camera can always bring below `top_inset`: the airlock.
+var keep_top: float = 0.0
 ## `func(world_point: Vector2) -> bool`: `true` if the press starts a grab.
 var grab_started: Callable
 ## `func(world_point: Vector2) -> void`: the grabbed object follows the pointer.
@@ -51,6 +55,14 @@ func frame(new_bounds: Rect2, top_left: Vector2) -> void:
 	bounds = new_bounds
 	zoom = Vector2.ONE
 	position = top_left + _view_size() / 2.0
+	# The first view shows `keep_top` under the HUD.
+	position.y = minf(position.y, _highest_view() + _view_size().y / 2.0)
+	_clamp()
+
+
+## Sets the part of the screen hidden by the HUD at the top.
+func set_top_inset(height: float) -> void:
+	top_inset = height
 	_clamp()
 
 
@@ -208,6 +220,11 @@ func _touch_center() -> Vector2:
 	return (first + second) / 2.0
 
 
+## Top of the view that puts `keep_top` just under the HUD.
+func _highest_view() -> float:
+	return keep_top - top_inset / zoom.x
+
+
 func _view_size() -> Vector2:
 	return get_viewport_rect().size / zoom
 
@@ -225,6 +242,9 @@ func _clamped(at: Vector2, value: float) -> Vector2:
 	var result: Vector2 = at
 	for axis: int in [0, 1]:
 		var low: float = bounds.position[axis] + half[axis]
+		# The view may go above the bounds so that the HUD never hides the airlock.
+		if axis == 1:
+			low = minf(low, keep_top - top_inset / value + half.y)
 		var high: float = bounds.end[axis] - half[axis]
 		if low > high:
 			result[axis] = (bounds.position[axis] + bounds.end[axis]) / 2.0

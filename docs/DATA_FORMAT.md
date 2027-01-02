@@ -117,20 +117,27 @@ Dans `rules`, `fortune_aptitude` (string, facultatif, défaut `null`) est l'apti
 
 ```json
 {
+  "hud_groups": [
+    { "id": "shelter", "name_key": "hud_group.shelter.name", "order": 10, "alert_on_empty": true },
+    { "id": "credits", "name_key": "hud_group.credits.name", "order": 20, "prominent": true }
+  ],
   "resources": [
     {
       "id": "power",
       "name_key": "resource.power.name",
       "icon": "assets/ui/icon_power.png",
       "base_capacity": 100,
-      "shown_in_hud": true
+      "shown_in_hud": true,
+      "hud_group": "shelter",
+      "hud_order": 1
     },
     {
       "id": "cells",
       "name_key": "resource.cells.name",
       "icon": "assets/ui/icon_cells.png",
       "base_capacity": null,
-      "shown_in_hud": true
+      "shown_in_hud": true,
+      "hud_group": "credits"
     }
   ]
 }
@@ -143,6 +150,20 @@ Dans `rules`, `fortune_aptitude` (string, facultatif, défaut `null`) est l'apti
 | `icon` | string, *obligatoire* | | Chemin relatif au pack |
 | `base_capacity` | int ou null | `null` | Capacité sans entrepôt. `null` = illimitée |
 | `shown_in_hud` | bool | `true` | Affichée dans la barre du haut |
+| `hud_group` | string ou null | `null` | Groupe de la barre du haut (`hud_groups`, d'un pack chargé) |
+| `hud_order` | int | `0` | Place dans le groupe (croissant, puis identifiant) |
+
+`hud_groups` (facultatif) définit les groupes de la barre du haut ; tout pack peut en ajouter, et classer ses ressources dans ceux d'un autre pack (`base:shelter`). Affichage seulement : aucune règle de simulation ne les lit.
+
+| Champ | Type | Défaut | Description |
+|---|---|---|---|
+| `id` | string, *obligatoire* | | Identifiant, unique entre les packs |
+| `name_key` | string, *obligatoire* | | Clé de localisation (obligatoire en anglais) |
+| `order` | int | `0` | Place dans la barre, de gauche à droite (croissant, puis identifiant) |
+| `alert_on_empty` | bool | `false` | Une ressource limitée du groupe à 0 est montrée en pénurie |
+| `prominent` | bool | `false` | Groupe mis en avant, sans jauge (la monnaie) |
+
+Une ressource sans `hud_group`, ou qui nomme un groupe qu'aucun pack ne définit (avertissement de `validate`), va dans un dernier groupe « Divers », sans alerte ni mise en avant. Les groupes du pack `base` : `shelter` (10 : énergie, eau, nourriture ; alerte), `credits` (20 : piles ; mis en avant), `supplies` (30 : trousses, anti-rad, accélérateurs), `materials` (40 : ferraille).
 
 ---
 

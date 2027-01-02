@@ -205,6 +205,28 @@ pub struct RawPackFiles {
 pub struct RawResourcesFile {
     /// Resources defined by the pack.
     pub resources: Vec<RawResource>,
+    /// Groups of the top bar defined by the pack; any pack can add some.
+    #[serde(default)]
+    pub hud_groups: Vec<RawHudGroup>,
+}
+
+/// A group of resources of the top bar.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RawHudGroup {
+    /// Identifier.
+    pub id: String,
+    /// Localization key of the name.
+    pub name_key: String,
+    /// Place in the bar: groups are shown by increasing order, then identifier.
+    #[serde(default)]
+    pub order: u32,
+    /// An empty limited resource of the group is shown as a shortage.
+    #[serde(default)]
+    pub alert_on_empty: bool,
+    /// The group stands out (the currency).
+    #[serde(default)]
+    pub prominent: bool,
 }
 
 /// A resource.
@@ -223,6 +245,12 @@ pub struct RawResource {
     /// Shown in the top bar.
     #[serde(default = "default_true")]
     pub shown_in_hud: bool,
+    /// Group of the top bar (`hud_groups`); absent or unknown: the last, unnamed group.
+    #[serde(default)]
+    pub hud_group: Option<String>,
+    /// Place inside the group, by increasing order, then identifier.
+    #[serde(default)]
+    pub hud_order: u32,
 }
 
 /// `aptitudes.json` (`docs/DATA_FORMAT.md` § 4).
@@ -715,6 +743,9 @@ mod tests {
         let file: RawResourcesFile = serde_json::from_str(text).unwrap();
         assert_eq!(file.resources[0].base_capacity, None);
         assert!(file.resources[0].shown_in_hud);
+        assert_eq!(file.resources[0].hud_group, None);
+        assert_eq!(file.resources[0].hud_order, 0);
+        assert_eq!(file.hud_groups, Vec::new());
     }
 
     #[test]

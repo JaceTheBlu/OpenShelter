@@ -1,0 +1,40 @@
+{
+  "resources": [
+    {
+      "id": "power",
+      "name_key": "resource.power.name",
+      "icon": "assets/ui/icon_power.png",
+      "base_capacity": 100,
+      "hud_group": "shelter",
+      "hud_order": 2
+    },
+    {
+      "id": "water",
+      "name_key": "resource.water.name",
+      "icon": "assets/ui/icon_water.png",
+      "base_capacity": 100,
+      "hud_group": "mod:nothing"
+    },
+    {
+      "id": "food",
+      "name_key": "resource.food.name",
+      "icon": "assets/ui/icon_food.png",
+      "base_capacity": 100,
+      "hud_group": "shelter"
+    },
+    {
+      "id": "cells",
+      "name_key": "resource.cells.name",
+      "icon": "assets/ui/icon_cells.png",
+      "base_capacity": null
+    }
+  ],
+  "hud_groups": [
+    {
+      "id": "shelter",
+      "name_key": "hud_group.shelter.name",
+      "order": 10,
+      "alert_on_empty": true
+    }
+  ]
+}

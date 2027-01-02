@@ -149,6 +149,9 @@ func _ready() -> void:
 	$Screens.add_child(item_drag)
 	item_drag.setup(self, _screens)
 	_shelter.room_clicked.connect(_on_room_clicked)
+	_camera.keep_top = AirlockExit.TOP
+	_camera.top_inset = _hud_height()
+	_resource_bar.resized.connect(func() -> void: _camera.set_top_inset(_hud_height()))
 	_camera.frame(_shelter.view_bounds(), _shelter.start_corner())
 	_camera.clicked.connect(_on_world_clicked)
 	_camera.grab_tapped.connect(_on_resident_tapped)
@@ -587,6 +590,14 @@ func _on_room_clicked(room_id: int) -> void:
 	else:
 		GameEvents.room_selected.emit(room_id)
 		_focus_room(room_id)
+
+
+## Height of the screen hidden at the top by the resource bar, laid out or not yet.
+func _hud_height() -> float:
+	return (
+		_resource_bar.position.y
+		+ maxf(_resource_bar.size.y, _resource_bar.get_combined_minimum_size().y)
+	)
 
 
 ## Half a touch target (`UiStyle.MIN_BUTTON`), in the coordinates of the shelter.

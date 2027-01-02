@@ -1,6 +1,10 @@
 {
   "pack.base.name": "Base content",
   "pack.base.description": "Provisional neutral content of the shelter engine.",
+  "hud_group.shelter.name": "Shelter",
+  "hud_group.credits.name": "Credits",
+  "hud_group.supplies.name": "Supplies",
+  "hud_group.materials.name": "Materials",
   "resource.power.name": "Power",
   "resource.water.name": "Water",
   "resource.food.name": "Food",

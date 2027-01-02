@@ -565,3 +565,65 @@ fn text_defined_twice_in_a_language_is_an_error() {
     let file = "extra/localization/en.json";
     assert_errors(&errors, &[error(file, "room.generator.name", kind)]);
 }
+
+// --- Groups of the top bar ---------------------------------------------------------------
+
+#[test]
+fn hud_groups_are_ordered_and_a_mod_can_add_one() {
+    let loaded = load_valid("hud_groups");
+    let registry = loaded.registry;
+    let groups: Vec<_> = registry
+        .hud_groups()
+        .iter()
+        .map(|g| (g.id.to_string(), g.order, g.alert_on_empty, g.prominent))
+        .collect();
+    assert_eq!(
+        groups,
+        [
+            ("mod:ores".to_owned(), 5, false, true),
+            ("test:shelter".to_owned(), 10, true, false),
+        ]
+    );
+    let group = |name: &str| {
+        let resource = registry.resource(&id(name)).unwrap();
+        (resource.hud_group.clone(), resource.hud_order)
+    };
+    assert_eq!(group("test:power"), (Some(id("test:shelter")), 2));
+    assert_eq!(group("mod:gem"), (Some(id("test:shelter")), 1));
+    // No group: ungrouped.
+    assert_eq!(group("test:cells"), (None, 0));
+    // A group that no pack defines: ungrouped, with a warning.
+    assert_eq!(group("test:water"), (None, 0));
+    assert_eq!(
+        loaded.warnings.iter().map(|w| &w.kind).collect::<Vec<_>>(),
+        [&DataWarningKind::UnknownHudGroup {
+            id: "mod:nothing".to_owned()
+        }]
+    );
+    assert_eq!(loaded.warnings[0].field, "resources[1].hud_group");
+}
+
+#[test]
+fn a_hud_group_has_one_definition_and_an_english_name() {
+    let errors = load_invalid("invalid_hud_groups");
+    let file = "test/resources.json";
+    assert_errors(
+        &errors,
+        &[
+            error(
+                file,
+                "id",
+                DataErrorKind::DuplicateId {
+                    id: "test:shelter".to_owned(),
+                },
+            ),
+            error(
+                file,
+                "hud_groups[1].name_key",
+                DataErrorKind::MissingEnglishText {
+                    key: "hud_group.unnamed.name".to_owned(),
+                },
+            ),
+        ],
+    );
+}

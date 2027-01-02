@@ -345,6 +345,25 @@ pub struct ResourceDef {
     pub base_capacity: Option<Milli>,
     /// Shown in the top bar.
     pub shown_in_hud: bool,
+    /// Group of the top bar, always a defined one; `None`: ungrouped.
+    pub hud_group: Option<ContentId>,
+    /// Place inside the group.
+    pub hud_order: u32,
+}
+
+/// A group of resources of the top bar. Display data only: no system reads it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HudGroupDef {
+    /// Identifier.
+    pub id: ContentId,
+    /// Localization key of the name.
+    pub name_key: String,
+    /// Place in the bar.
+    pub order: u32,
+    /// An empty limited resource of the group is shown as a shortage.
+    pub alert_on_empty: bool,
+    /// The group stands out.
+    pub prominent: bool,
 }
 
 /// An aptitude.

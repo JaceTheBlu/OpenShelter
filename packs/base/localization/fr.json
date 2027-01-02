@@ -1,6 +1,10 @@
 {
   "pack.base.name": "Contenu de base",
   "pack.base.description": "Contenu provisoire et neutre du moteur d'abri.",
+  "hud_group.shelter.name": "Abri",
+  "hud_group.credits.name": "Crédits",
+  "hud_group.supplies.name": "Réserves",
+  "hud_group.materials.name": "Matériaux",
   "resource.power.name": "Énergie",
   "resource.water.name": "Eau",
   "resource.food.name": "Nourriture",

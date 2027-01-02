@@ -4,6 +4,13 @@
   "description": "`resources.json` (`docs/DATA_FORMAT.md` § 3).",
   "type": "object",
   "properties": {
+    "hud_groups": {
+      "description": "Groups of the top bar defined by the pack; any pack can add some.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawHudGroup"
+      }
+    },
     "resources": {
       "description": "Resources defined by the pack.",
       "type": "array",
@@ -17,6 +24,42 @@
     "resources"
   ],
   "$defs": {
+    "RawHudGroup": {
+      "description": "A group of resources of the top bar.",
+      "type": "object",
+      "properties": {
+        "alert_on_empty": {
+          "description": "An empty limited resource of the group is shown as a shortage.",
+          "type": "boolean",
+          "default": false
+        },
+        "id": {
+          "description": "Identifier.",
+          "type": "string"
+        },
+        "name_key": {
+          "description": "Localization key of the name.",
+          "type": "string"
+        },
+        "order": {
+          "description": "Place in the bar: groups are shown by increasing order, then identifier.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        },
+        "prominent": {
+          "description": "The group stands out (the currency).",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name_key"
+      ]
+    },
     "RawResource": {
       "description": "A resource.",
       "type": "object",
@@ -29,6 +72,21 @@
           ],
           "format": "uint32",
           "default": null,
+          "minimum": 0
+        },
+        "hud_group": {
+          "description": "Group of the top bar (`hud_groups`); absent or unknown: the last, unnamed group.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "hud_order": {
+          "description": "Place inside the group, by increasing order, then identifier.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
           "minimum": 0
         },
         "icon": {

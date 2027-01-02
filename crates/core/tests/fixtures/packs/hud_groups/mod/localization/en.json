@@ -1,0 +1,7 @@
+{
+  "pack.mod.name": "Mod",
+  "pack.mod.description": "A mod.",
+  "hud_group.ores.name": "Ores",
+  "resource.ore.name": "Ore",
+  "resource.gem.name": "Gem"
+}
