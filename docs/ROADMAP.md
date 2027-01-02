@@ -865,6 +865,8 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.55 | Contrôle visuel de R.54 : planches d'images (panneau, dialogue et fond assombri, bouton, messages, collecte), captures fr et en en tailles normale et très grande ; défaut corrigé (un message neuf croisait les précédents) ; `CHANGELOG.md` | R.54 | done |
 | R.56 | Art des salles par niveau (bricolé, réparé, bien équipé), salles réunies dessinées comme une seule pièce avec une annexe au milieu ; dortoir en veilleuse la nuit ; test | R.51 | done |
 | R.57 | Contrôle visuel de R.56 : planches par salle (niveaux 1 à 3, une et trois largeurs), aperçu d'amélioration, captures fr de jour et de nuit ; mesure des images ; `CHANGELOG.md` | R.56 | done |
+| R.65 | Guide du modding pour un non-développeur (`docs/MODDING.md` et sa traduction) : tutoriel, erreurs, installation, limites, référence des fichiers | R.57 | done |
+| R.66 | Packs d'exemple `examples/mods/` et tests qui les valident avec `base` et comparent le tutoriel à leurs fichiers | R.65 | done |
 
 ---
 

@@ -24,6 +24,10 @@ Il faut la version de Godot de `.godot-version` avec ses modèles d'export, et l
 
 Les exports ne sont pas signés.
 
+## Modding
+
+Ajouter une salle, une ressource, un objet ou une quête se fait avec des fichiers JSON et des images, sans toucher au code : voir le [guide du modding](docs/MODDING.md) ([in English](docs/MODDING.en.md)) et les exemples de `examples/mods/`.
+
 ## Documentation
 
 | Document | Contenu |
@@ -32,6 +36,7 @@ Les exports ne sont pas signés.
 | `docs/VISION.md` | Vision, périmètre, règles de propriété intellectuelle |
 | `docs/ARCHITECTURE.md` | Structure du code, séparation moteur/affichage, simulation |
 | `docs/CONVENTIONS.md` | Style de code, nommage, commits, branches |
+| `docs/MODDING.md` | Guide du modding (traduit dans `docs/MODDING.en.md`) |
 | `docs/DATA_FORMAT.md` | Format des packs JSON |
 | `docs/GAME_RULES.md` | Règles de jeu et formules (nos valeurs) |
 | `docs/ROADMAP.md` | Plan de développement découpé en tâches |

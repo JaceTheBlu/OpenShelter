@@ -6,6 +6,11 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Modding
+- Guide du modding (`docs/MODDING.md`, traduction `docs/MODDING.en.md`) : empilement des packs, tutoriel, erreurs de `validate`, installation, équilibrage, images, limites, référence des fichiers (R.65).
+- Packs d'exemple `examples/mods/brasserie/` et `examples/mods/dusk_colors/`, validés par les tests (R.66).
+- `docs/DATA_FORMAT.md` : correction de la liste des schémas et des règles sur les identifiants et les noms de fichiers.
+
 ### Résidents : retours de revue
 - L'arme ne se voit qu'à la sortie et au retour, pendant un incident ou un raid et sur les portraits ; le reste du temps les mains sont libres ou tiennent l'outil de la salle (R.52).
 - Les dormeurs montent se coucher sur les lits superposés du dortoir ; le dortoir suit la même horloge d'affichage que le ciel, plus celle de l'appareil (R.52).

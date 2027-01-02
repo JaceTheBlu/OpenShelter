@@ -869,3 +869,17 @@ Format :
 - Contexte : la nuit de la surface est une horloge d'affichage (Q-300) ; aucune règle ne dit quelles salles baissent leurs lampes. Les résidents, eux, dorment selon l'heure de l'appareil (Q-291) : les deux nuits peuvent ne pas coïncider.
 - Choix appliqué (affichage seulement) : les salles de catégorie `housing` passent en veilleuse, les autres restent allumées (`night` de `godot/effects/room_lights.json`). La nuit suivie est celle du ciel (`SurfaceSky`).
 - Reporté dans : `docs/ARCHITECTURE.md` § 7
+
+## Q-370 — `rules.infestation` absent du pack `base`
+
+- Statut : open
+- Posée par : R.65
+- Contexte : `GAME_RULES.md` § 13.3 dit que `base` a `infestation` (1 500 s, chance 0,12), mais `packs/base/pack.json` ne l'a pas : `base:borers` et `base:leeches`, et tout incident `spawn` d'un mod, n'apparaissent jamais.
+- Choix appliqué : rien de changé (hors tâche) ; le guide du modding signale le défaut.
+
+## Q-371 — Installer un mod dans un jeu exporté
+
+- Statut : open
+- Posée par : R.65
+- Contexte : sur ordinateur, un mod copié dans `user://packs` est effacé dès qu'une mise à jour change les packs (`PackInstaller` remplace le dossier) ; sur Android, aucun mod ne peut être ajouté ; retirer ou mettre à jour un mod rend la partie illisible (Q-017). Faut-il un dossier de mods séparé (`user://mods`), un import en jeu, une tolérance au chargement ?
+- Choix appliqué : rien de changé ; le guide décrit le comportement actuel.

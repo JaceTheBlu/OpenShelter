@@ -2,7 +2,7 @@
 
 Version du format : **`schema_version: 2`** (la version 1 avait `rules.raid_steal_per_second`, supprimé par T1.13 : le vol des pillards est `steal_per_second` de l'incident)
 
-Ce document décrit tous les fichiers d'un pack. Chaque type de fichier correspond à une structure `Raw*` de `crates/core/src/data/raw.rs`, dont le JSON Schema est **généré** dans `schemas/` par `openshelter-cli schema` : `pack.schema.json`, `resources.schema.json`, `aptitudes.schema.json`, `room.schema.json` (un fichier de `rooms/`), `incident.schema.json` (un fichier de `incidents/`), `names.schema.json`, `localization.schema.json` (un fichier de `localization/`). `openshelter-cli schema --check` échoue si un schéma versionné est absent, différent ou en trop. `openshelter-cli validate packs` vérifie tous les packs en CI. Toute modification d'un champ met à jour ce document, la structure `Raw*`, les schémas régénérés et, en cas de rupture, `schema_version`.
+Ce document décrit tous les fichiers d'un pack. Chaque type de fichier correspond à une structure `Raw*` de `crates/core/src/data/raw.rs`, dont le JSON Schema est **généré** dans `schemas/` par `openshelter-cli schema` : un schéma par type de fichier (`room.schema.json` décrit un fichier de `rooms/`, `localization.schema.json` un fichier de `localization/`, etc.). Pour écrire un mod, lire d'abord `docs/MODDING.md`. `openshelter-cli schema --check` échoue si un schéma versionné est absent, différent ou en trop. `openshelter-cli validate packs` vérifie tous les packs en CI. Toute modification d'un champ met à jour ce document, la structure `Raw*`, les schémas régénérés et, en cas de rupture, `schema_version`.
 
 Les nombres décimaux (fractions, quantités) sont lus à partir du texte, sans passer par un flottant : 3 décimales au plus pour une quantité, 4 pour une fraction (voir `docs/GAME_RULES.md` § 0). Les champs inconnus sont une erreur.
 
@@ -361,6 +361,7 @@ Les formats des phases 2 à 5 sont spécifiés aux sections suivantes, en ajouts
 | 3 | § 13 | `items`, `recipes`, `themes` (dossiers) | salles : `crafting`, `inventory_bonus` ; `rules` : `equipment` |
 | 4 | § 14 | `enemies`, `loot_tables`, `locations`, `quests` (dossiers), `exploration`, `journal` (fichiers) | salles : `max_count`, `quest_office` ; `rules` : `outside`, `quests`, `accelerator` |
 | 5 | § 15 | `robots`, `crates`, `objectives`, `seasons` (dossiers), `modes` (fichier) | objets : `pet` ; sas : `door` ; tables : entrées `resident`, `robot`, `crate` ; `rules` : `robots`, `crates`, `objectives`, `visitor` |
+| Compléments | § 16, § 17 | `residents` (dossier), `appearance` (fichier) | quêtes : `daily`, `weekly` ; incidents : `steal_resource`, `spawn` ; salles : `salon`, `production.extra_outputs` ; `rules` : `infestation` |
 
 Une entrée de `files` absente veut dire que le pack ne fournit pas ce contenu. Les dossiers de contenu se lisent comme `rooms/` (§ 11 : ordre alphabétique, fichiers `.json`, nom du fichier = identifiant).
 
@@ -371,12 +372,14 @@ Une entrée de `files` absente veut dire que le pack ne fournit pas ce contenu. 
 - **Dossier des packs** : un sous-dossier par pack, lus dans l'ordre alphabétique ; les fichiers posés directement dans le dossier sont ignorés. Un sous-dossier sans `pack.json` est une erreur.
 - **Manifeste** : `schema_version` égale à la version du moteur (sinon le pack n'est pas lu plus loin) ; `id` au format `[a-z][a-z0-9_]{2,31}` ; `version` et `depends_on[].version` au format `MAJOR.MINOR.PATCH` (chiffres seulement, sans suffixe) ; deux packs avec le même `id` sont une erreur.
 - **Dépendances** : un pack requis doit être chargé, dans une version supérieure ou égale à la version demandée ; un cycle est une erreur. Ordre de chargement : un pack vient après tous ceux dont il dépend, à égalité par ordre alphabétique d'identifiant.
-- **Fichiers** : les dossiers `rooms/`, `incidents/` et `localization/` sont lus dans l'ordre alphabétique, seuls les fichiers `.json` comptent. Un fichier de `rooms/` ou d'`incidents/` porte le nom de son identifiant (`rooms/generator.json` contient `"id": "generator"`). La langue d'un fichier de `localization/` est son nom sans extension.
-- **Identifiants** : `thing_id` au format `[a-z][a-z0-9_]*` (voir `docs/QUESTIONS.md` Q-003) ; un même identifiant complet défini deux fois (ressource, aptitude, salle ou incident) est une erreur.
+- **Fichiers** : les dossiers de contenu sont lus dans l'ordre alphabétique, seuls les fichiers `.json` comptent. Un fichier d'un dossier de contenu (hors `localization/`) porte le nom de son identifiant (`rooms/generator.json` contient `"id": "generator"`). La langue d'un fichier de `localization/` est son nom sans extension.
+- **Identifiants** : `thing_id` au format `[a-z][a-z0-9_]*` (voir `docs/QUESTIONS.md` Q-003) ; un même identifiant complet défini deux fois est une erreur, pour tout type de contenu (un pack ne peut donc pas redéfinir le contenu d'un autre).
 - **Nombres** : un entier trop grand pour sa grandeur est une erreur (`grid_columns` et `grid_floors` : 255 au plus) ; `damage_per_second` ne peut pas être négatif.
 - **`rules`** : exactement un pack chargé définit `rules` (aucun est aussi une erreur) ; `currency`, `food_resource`, `water_resource`, `power_resource` et les clés de `starting_stock` sont des ressources existantes ; `fortune_aptitude`, si présent, est une aptitude existante ; la grille contient au moins 4 colonnes et 1 étage (le sas et le premier monte-charge, côte à côte à l'étage 0) ; `max_population`, si présent, n'est pas inférieur à la population ni à la capacité de départ.
 - **Aptitudes** : `base_min` ≤ `base_max` ; si plusieurs packs ont un fichier d'aptitudes, leurs bornes (`base_min`, `base_max`, `bonus_max`) sont identiques (voir Q-005).
 - **Localisation** : une clé est requise si une définition la nomme (`name_key`, `description_key`, `short_key`) ou si une langue la définit. Absente en `en` : erreur ; absente dans une autre langue : avertissement (le texte `en` est utilisé). Une même clé définie par deux packs dans la même langue est une erreur (voir Q-005).
+
+- **Images et sons** : les chemins ne sont pas vérifiés au chargement ; une image absente donne un rectangle uni à l'affichage.
 
 Les avertissements n'empêchent pas le chargement ; `openshelter-cli validate` les affiche avec le préfixe `warning:`.
 
