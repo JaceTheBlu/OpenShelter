@@ -234,3 +234,5 @@ La vague de parité n'avait presque rien ajouté (la sauvegarde de 0fe0ff7 coût
 1. exploration : la monnaie des tours dus entre dans le sac en une fois, et un tour ne relit le résident que quand sa santé ou ses soins peuvent changer ;
 2. consommation hors ligne : besoin d'énergie et présence d'une salle désactivée gardés d'un pas à l'autre (`Steady::power`, oublié quand la consommation désactive ou réactive) ;
 3. production, moral, radios et salles d'entraînement hors ligne : seules les salles concernées sont cherchées.
+
+**Effets et lumières (R.49 à R.51).** Affichage, abri de référence, rendu logiciel (Xvfb, OpenGL, 4 cœurs, sans GPU : les temps ne disent rien du budget de 60 images/s, qui reste à vérifier sur l'appareil). Moyennes de 240 images, avant → après : temps d'une image environ 37 → 39 ms (dans le bruit de la machine), appels de dessin 1 175 → 1 213 au zoom 1 et 2 121 → 2 259 au zoom 0,35, nœuds 1 690 → 2 040 (deux halos par module de salle, une texture et un matériau partagés). Les particules restent bornées : émetteurs réutilisés (4 de paillettes, 4 de poussière, 4 de fumée), 32 icônes en vol au plus.

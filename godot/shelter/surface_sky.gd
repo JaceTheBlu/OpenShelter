@@ -138,7 +138,7 @@ func _draw_sun_and_moon(grid: Rect2) -> void:
 		var color: Color = body[0]
 		var radius: float = body[2]
 		var at: Vector2 = Vector2(
-			lerpf(-ShelterView.OUTSIDE_WIDTH, grid.end.x, across), 20.0 - 230.0 * sin(PI * across)
+			lerpf(-ShelterView.OUTSIDE_WIDTH, grid.end.x, across), 20.0 - 190.0 * sin(PI * across)
 		)
 		draw_circle(at, radius * 2.4, Color(color, 0.08))
 		draw_circle(at, radius * 1.5, Color(color, 0.16))

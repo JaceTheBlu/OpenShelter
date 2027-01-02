@@ -17,6 +17,7 @@ const GLOW_SIZE: int = 64
 static var _dot: Texture2D
 static var _heart: Texture2D
 static var _glow: Texture2D
+static var _tongue: Texture2D
 static var _additive: CanvasItemMaterial
 
 
@@ -66,6 +67,24 @@ static func light(color: Color, area: Vector2, at: Vector2) -> Sprite2D:
 	return sprite
 
 
+## Tongue of flame: a soft drop with its point upwards.
+static func tongue() -> Texture2D:
+	if _tongue == null:
+		var image: Image = Image.create_empty(DOT_SIZE, DOT_SIZE * 2, false, Image.FORMAT_RGBA8)
+		var center: float = (DOT_SIZE - 1) / 2.0
+		for y: int in DOT_SIZE * 2:
+			var down: float = y / (DOT_SIZE * 2.0 - 1.0)
+			# Wide near the bottom, pointed at the top, rounded underneath.
+			var half: float = center * pow(down / 0.72, 1.3)
+			if down > 0.72:
+				half = center * sqrt(maxf(1.0 - pow((down - 0.72) / 0.28, 2.0), 0.0))
+			for x: int in DOT_SIZE:
+				var alpha: float = clampf((half - absf(x - center)) / 2.5 + 0.2, 0.0, 1.0)
+				image.set_pixel(x, y, Color(1, 1, 1, alpha if half > 0.5 else 0.0))
+		_tongue = ImageTexture.create_from_image(image)
+	return _tongue
+
+
 ## Small heart shared by the emitters of a new couple.
 static func heart() -> Texture2D:
 	if _heart == null:
@@ -100,19 +119,21 @@ static func hearts() -> CPUParticles2D:
 
 ## Flames along a floor `width` wide.
 static func flames(width: float) -> CPUParticles2D:
-	var emitter: CPUParticles2D = _emitter(int(width / 3.5), 0.75, false)
+	var emitter: CPUParticles2D = _emitter(int(width / 5.0), 0.7, false)
+	emitter.texture = tongue()
 	emitter.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	emitter.emission_rect_extents = Vector2(width / 2.0 - 12.0, 3.0)
-	_rise(emitter, 40.0, 105.0, 10.0)
-	emitter.scale_amount_min = 0.8
-	emitter.scale_amount_max = 2.0
+	emitter.emission_rect_extents = Vector2(width / 2.0 - 14.0, 2.0)
+	emitter.lifetime_randomness = 0.35
+	_rise(emitter, 18.0, 62.0, 7.0)
+	emitter.scale_amount_min = 0.9
+	emitter.scale_amount_max = 1.8
 	emitter.scale_amount_curve = _shrink()
 	emitter.color_ramp = _ramp(
 		[
-			Color(1, 0.95, 0.55),
-			Color(1, 0.6, 0.12),
-			Color(0.9, 0.22, 0.04, 0.85),
-			Color(0.5, 0.05, 0.02, 0.0),
+			Color(1, 0.9, 0.35),
+			Color(1, 0.62, 0.08),
+			Color(0.93, 0.27, 0.03, 0.9),
+			Color(0.55, 0.05, 0.02, 0.0),
 		]
 	)
 	return emitter
@@ -138,11 +159,11 @@ static func smoke(width: float) -> CPUParticles2D:
 	var emitter: CPUParticles2D = _emitter(int(width / 7.0), 2.2, false)
 	emitter.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	emitter.emission_rect_extents = Vector2(width / 2.0 - 16.0, 8.0)
-	_rise(emitter, 16.0, 30.0, 24.0)
-	emitter.scale_amount_min = 1.6
-	emitter.scale_amount_max = 3.2
+	_rise(emitter, 16.0, 32.0, 24.0)
+	emitter.scale_amount_min = 1.8
+	emitter.scale_amount_max = 3.4
 	emitter.color_ramp = _ramp(
-		[Color(0.16, 0.14, 0.14, 0.15), Color(0.24, 0.22, 0.22, 0.65), Color(0.4, 0.38, 0.38, 0.0)]
+		[Color(0.1, 0.08, 0.08, 0.3), Color(0.15, 0.13, 0.13, 0.8), Color(0.3, 0.28, 0.28, 0.0)]
 	)
 	emitter.set_meta(ORNAMENT, true)
 	return emitter
@@ -151,14 +172,14 @@ static func smoke(width: float) -> CPUParticles2D:
 ## Thinning grey smoke left by a fire that is out, over a floor `width` wide. Set `emitting`
 ## to `false` to let it clear.
 static func aftermath(width: float) -> CPUParticles2D:
-	var emitter: CPUParticles2D = _emitter(18, 2.4, false)
+	var emitter: CPUParticles2D = _emitter(30, 2.4, false)
 	emitter.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	emitter.emission_rect_extents = Vector2(width / 2.0 - 24.0, 4.0)
-	_rise(emitter, 14.0, 28.0, 18.0)
-	emitter.scale_amount_min = 1.4
-	emitter.scale_amount_max = 2.8
+	_rise(emitter, 14.0, 30.0, 18.0)
+	emitter.scale_amount_min = 1.8
+	emitter.scale_amount_max = 3.4
 	emitter.color_ramp = _ramp(
-		[Color(0.55, 0.54, 0.52, 0.0), Color(0.6, 0.58, 0.56, 0.55), Color(0.7, 0.7, 0.7, 0.0)]
+		[Color(0.2, 0.19, 0.19, 0.1), Color(0.45, 0.43, 0.42, 0.8), Color(0.72, 0.71, 0.7, 0.0)]
 	)
 	return emitter
 

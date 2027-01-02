@@ -6,6 +6,12 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Effets et ambiance
+- Les ressources collectées volent jusqu'à la barre du haut ; un incendie a flammes, braises et fumée, et fume encore une fois éteint ; les travaux et démolitions soulèvent de la poussière ; un incident ou un raid secoue la caméra et allume une lampe d'urgence rouge ; une production prête luit (R.49).
+- Les salles ont des halos chauds ou froids ; sans énergie elles clignotent et crachent des étincelles. En surface, le jour et la nuit se suivent (étoiles, lune, ruines, lampadaires), d'après le temps de jeu affiché (R.50).
+- Option « Réduire les effets et les secousses » ; l'option « Animations réduites » et l'économie d'énergie les calment aussi.
+- Corrigé : un pack sans `hud_groups` qui alertent signale de nouveau ses ressources limitées à 0 (réserves exceptées).
+
 ### Barre des ressources
 - Les ressources du haut de l'écran sont rangées par type : abri, crédits (mis en avant), réserves, matériaux, puis la population ; toucher un cadre le nomme. Seules les ressources de l'abri clignotent à 0 (la ferraille vide n'est plus une pénurie). La barre se resserre si elle ne tient pas, et ne cache plus le sas (R.42, R.43).
 - Données : `hud_groups` et, par ressource, `hud_group` et `hud_order` dans `resources.json` (facultatifs, `schema_version` inchangé).

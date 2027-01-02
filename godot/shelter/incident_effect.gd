@@ -57,18 +57,18 @@ func show_style(new_style: String, size: Vector2) -> void:
 	var floor_center: Vector2 = Vector2(size.x / 2.0, size.y - FLOOR_OFFSET)
 	# The emergency lamp of the room turns red.
 	_alarm = Particles.light(
-		Color(ALARM, 0.5), Vector2(size.x, size.y * 0.8), Vector2(size.x / 2.0, size.y * 0.35)
+		Color(ALARM, 0.42), Vector2(size.x, size.y * 0.8), Vector2(size.x / 2.0, size.y * 0.35)
 	)
 	add_child(_alarm)
 	match style:
 		IncidentStyle.FIRE:
 			_add(Particles.smoke(size.x), floor_center + Vector2(0, -40))
 			_blaze = Particles.light(
-				Color(FIRE_LIGHT, 0.6), Vector2(size.x, size.y), floor_center - Vector2(0, 14)
+				Color(FIRE_LIGHT, 0.32), Vector2(size.x, size.y), floor_center - Vector2(0, 26)
 			)
 			add_child(_blaze)
-			_add(Particles.flames(size.x), floor_center)
-			_add(Particles.embers(size.x), floor_center - Vector2(0, 16))
+			_add(Particles.flames(size.x), floor_center - Vector2(0, 16))
+			_add(Particles.embers(size.x), floor_center - Vector2(0, 30))
 		IncidentStyle.SMOKE:
 			_add(Particles.smoke(size.x), floor_center)
 		IncidentStyle.COMBAT, IncidentStyle.PLUNDER:

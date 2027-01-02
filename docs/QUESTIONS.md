@@ -811,3 +811,11 @@ Format :
 - Contexte : aucune règle ne dit quels chiffres montrer avant d'améliorer une salle.
 - Choix appliqués : les chiffres propres à la salle qui dépendent de son niveau ou de sa largeur, avec les résidents présents ; « maintenant » est la salle seule, « après » la salle réunie quand l'amélioration la fusionne avec une voisine (une phrase le dit) ; la durée d'entraînement est la durée de base par point (celle de chaque résident dépend de sa valeur et de son moral) ; le risque d'accélération, le même à tous les niveaux, n'est pas montré ; le bouton « Améliorer » reste actif quand les piles manquent, pour voir l'aperçu.
 - Reporté dans : `docs/ARCHITECTURE.md` § 6
+
+## Q-300 — Jour et nuit à la surface
+
+- Statut : open
+- Posée par : R.50
+- Contexte : le jeu n'a pas d'heure de la journée ; aucune règle ne dit la durée d'un jour.
+- Choix appliqués : affichage seulement ; un jour dure 12 minutes du temps de jeu montré par le HUD et une partie commence en fin de matinée (`SurfaceSky.DAY_MS`, `SurfaceSky.START`). Rien du jeu n'en dépend. Les teintes des lampes sont des données d'affichage (`godot/effects/room_lights.json`).
+- Reporté dans : `docs/ARCHITECTURE.md` § 7
