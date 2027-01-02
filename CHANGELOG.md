@@ -6,6 +6,10 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Personnages et animations
+- Les résidents ont des silhouettes nettes (tête, torse, bras, jambes, bottes, contour), des coiffures et des barbes lisibles, des yeux qui clignent, un visage selon leur moral et une ombre ; de loin, la figure est simplifiée (R.46).
+- La marche suit la distance parcourue, avec demi-tour ; à l'arrêt on regarde autour, on s'étire, on bâille, on discute ; chaque genre de salle a son geste (manivelle, vanne, marteau, marmite, micro, haltères…) ; la nuit le dortoir dort ; un résident porté pend puis atterrit ; en cabine il attend face au joueur. Affichage seulement (R.47, R.48).
+
 ### Effets et ambiance
 - Les ressources collectées volent jusqu'à la barre du haut ; un incendie a flammes, braises et fumée, et fume encore une fois éteint ; les travaux et démolitions soulèvent de la poussière ; un incident ou un raid secoue la caméra et allume une lampe d'urgence rouge ; une production prête luit (R.49).
 - Les salles ont des halos chauds ou froids ; sans énergie elles clignotent et crachent des étincelles. En surface, le jour et la nuit se suivent (étoiles, lune, ruines, lampadaires), d'après le temps de jeu affiché (R.50).

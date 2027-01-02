@@ -13,11 +13,9 @@ enum Travel { NONE, WALK, WAIT, RIDE }
 
 const FADE: float = 0.25
 const BODY_SIZE: Vector2 = Vector2(16, 30)
-const HEAD_RADIUS: float = 7.0
-const SKIN: Color = Color(0.93, 0.78, 0.62)
+const HEAD_RADIUS: float = ResidentPainter.HEAD_RADIUS
 const OUTLINE: Color = Color(0.05, 0.05, 0.08)
 const HIGHLIGHT: Color = Color(1.0, 0.9, 0.3, 0.45)
-const SHADOW: Color = Color(0.0, 0.0, 0.0, 0.35)
 const TOOL: Color = Color(0.78, 0.82, 0.88)
 const WOOD: Color = Color(0.55, 0.34, 0.18)
 ## Colours of a resident whose pack gives no appearance.
@@ -27,16 +25,33 @@ const SPEED: float = 40.0
 const MAX_PAUSE: float = 2.5
 ## Shortest and longest stay at a work spot, in seconds.
 const WORK_PAUSE: Vector2 = Vector2(2.5, 6.0)
-## Poses per second and poses of a cycle of walk or work.
-const POSE_RATE: float = 9.0
-const POSES: int = 4
+## Distance walked in a cycle of the legs, in pixels, and most cycles per second on the way.
+const STRIDE: float = 24.0
+const MAX_CADENCE: float = 3.0
+## Time a turn around is seen from the front, in seconds.
+const TURN_TIME: float = 0.14
+## Last part of the hop of `react`, spent crouching on landing.
+const LANDING: float = 0.35
+## Idle variations and their weights.
+const IDLES: Dictionary = {
+	ResidentActions.Act.STAND: 3,
+	ResidentActions.Act.LOOK: 2,
+	ResidentActions.Act.STRETCH: 1,
+	ResidentActions.Act.YAWN: 1,
+	ResidentActions.Act.CHAT: 3,
+}
+## Shortest and longest idle variation, and how close a neighbour must be to chat, in pixels.
+const IDLE_TIME: Vector2 = Vector2(1.8, 4.0)
+const CHAT_REACH: float = 40.0
+## Distance of the short walk of a resident at work, away from its station, in pixels.
+const STEP_ASIDE: float = 20.0
+const BLANKET: Color = Color(0.34, 0.4, 0.5)
+const PILLOW: Color = Color(0.9, 0.88, 0.8)
 ## Duration and height of the hop of `react`.
 const REACT_TIME: float = 0.55
 const REACT_HEIGHT: float = 14.0
 ## Size of a child.
 const CHILD_SCALE: float = 0.65
-## Lowest point of the tunic of a woman, above the floor.
-const TUNIC_HEM: float = -7.0
 ## Badge of a pregnancy, above the head.
 const BADGE_BACK: Color = Color(1.0, 0.94, 0.96)
 const HEART: Color = Color(0.95, 0.3, 0.5)
@@ -44,6 +59,11 @@ const PET_SIZE: float = 22.0
 const PET_DISTANCE: float = 17.0
 ## Radius of the area that grabs the resident (T1.24).
 const GRAB_RADIUS: float = 22.0
+## On screen, under this scale the figure is drawn simpler.
+const FAR_ZOOM: float = 0.6
+## Shortest and longest time between two blinks, and time the eyes stay closed, in seconds.
+const BLINK_EVERY: Vector2 = Vector2(2.0, 5.5)
+const BLINK_TIME: float = 0.14
 
 ## Identifier of the resident shown; `-1` when the view is in the pool.
 var resident_id: int = -1
@@ -60,6 +80,14 @@ var targeted: bool = false
 var working: bool = false
 ## What the resident does on its way (`Journeys` moves it then).
 var travel: Travel = Travel.NONE
+## Gesture of the room of the resident (`ResidentActions.of_room`).
+var activity: ResidentActions.Act = ResidentActions.Act.STAND
+## It is night in the dormitory: where `activity` is to sleep, the resident goes to bed.
+var night: bool = false
+## Where its bed is.
+var bed_x: float = 0.0
+## Where it works, apart from the others of the room (`NAN`: no place of its own).
+var station_x: float = NAN
 
 var _female: bool = false
 var _pregnant: bool = false
@@ -77,9 +105,25 @@ var _style: String = ""
 var _beard: bool = false
 var _target: float = 0.0
 var _pause: float = 0.0
-var _time: float = 0.0
 var _react: float = 0.0
-var _pose: int = -1
+var _act: ResidentActions.Act = ResidentActions.Act.STAND
+var _frame: int = -1
+## Seconds since the start of the action shown.
+var _act_time: float = 0.0
+## Idle variation chosen for the current pause.
+var _idle: ResidentActions.Act = ResidentActions.Act.STAND
+## Cycle of the legs, 0 to 1, and abscissa at the last frame.
+var _stride: float = 0.0
+var _last_x: float = 0.0
+## Seconds left of a turn around.
+var _turning: float = 0.0
+var _pose: ResidentPose = ResidentPose.new()
+var _painter: ResidentPainter = ResidentPainter.new()
+## Seconds before the next blink and seconds the eyes stay closed.
+var _next_blink: float = 1.0
+var _blinking: float = 0.0
+## Side the figure was last drawn facing.
+var _drawn_facing: float = 1.0
 var _facing: float = 1.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _notifier: VisibleOnScreenNotifier2D = VisibleOnScreenNotifier2D.new()
@@ -100,8 +144,20 @@ func bind(resident: Dictionary) -> void:
 	_female = resident.get("sex", "") == "female"
 	_meet_x = NAN
 	_rng.seed = resident_id
-	_time = _rng.randf()
 	_react = 0.0
+	_idle = ResidentActions.Act.STAND
+	_act = ResidentActions.Act.STAND
+	# A single draw: where the resident walks does not depend on how it is animated.
+	var start: float = _rng.randf()
+	_act_time = start
+	_stride = start
+	_next_blink = start * BLINK_EVERY.y
+	_turning = 0.0
+	activity = ResidentActions.Act.STAND
+	night = false
+	station_x = NAN
+	_blinking = 0.0
+	_painter.female = _female
 	queue_redraw()
 
 
@@ -113,12 +169,24 @@ func show_state(resident: Dictionary) -> void:
 	var armed: bool = resident.get("weapon") != null
 	var female: bool = resident.get("sex", "") == "female"
 	_show_look(resident)
+	var mood: ResidentPainter.Mood = ResidentPainter.mood_of(_morale_of(resident))
+	if mood != _painter.mood or child != _painter.child:
+		_painter.mood = mood
+		_painter.child = child
+		queue_redraw()
 	if pregnant != _pregnant or size_scale != scale or armed != _armed or female != _female:
 		_female = female
 		_pregnant = pregnant
 		_armed = armed
 		scale = size_scale
+		_painter.female = female
+		_painter.pregnant = pregnant
 		queue_redraw()
+
+
+static func _morale_of(resident: Dictionary) -> float:
+	var morale: float = resident.get("morale", 50.0)
+	return morale
 
 
 ## Takes the haircut and the colours of `resident` (`look` of the snapshot).
@@ -133,6 +201,10 @@ func _show_look(resident: Dictionary) -> void:
 		_hair = hair
 		_style = style
 		_beard = beard
+		_painter.outfit = outfit
+		_painter.hair = hair
+		_painter.style = style
+		_painter.beard = beard
 		queue_redraw()
 
 
@@ -196,6 +268,31 @@ func facing() -> float:
 	return _facing
 
 
+## Face of the resident, from its morale (for the tests).
+func mood() -> ResidentPainter.Mood:
+	return _painter.mood
+
+
+## `true` while the eyes are closed (for the tests).
+func is_blinking() -> bool:
+	return _blinking > 0.0
+
+
+## `true` if the resident is drawn simpler, seen from far (for the tests).
+func shows_far() -> bool:
+	return _painter.far
+
+
+## What the resident is seen doing (for the tests).
+func current_act() -> ResidentActions.Act:
+	return _current_act()
+
+
+## Frame of the action drawn (for the tests and the captures).
+func current_frame() -> int:
+	return _frame
+
+
 ## `true` if the pregnancy of the resident is drawn (for the tests).
 func shows_pregnancy() -> bool:
 	return _pregnant
@@ -247,6 +344,7 @@ func set_travel(mode: Travel) -> void:
 	if mode == travel:
 		return
 	travel = mode
+	_idle = ResidentActions.Act.STAND
 	if mode == Travel.NONE:
 		_pause = 0.0
 		_target = clampf(position.x, walk_left, walk_right)
@@ -302,6 +400,9 @@ func walk(delta: float) -> void:
 	if not is_nan(_meet_x):
 		_walk_to_meeting(delta)
 		return
+	if _is_bedtime():
+		_walk_to_bed(delta)
+		return
 	if _pause > 0.0:
 		_pause -= delta
 		return
@@ -311,9 +412,98 @@ func walk(delta: float) -> void:
 		if working:
 			_pause = _rng.randf_range(WORK_PAUSE.x, WORK_PAUSE.y)
 		else:
-			_pause = _rng.randf_range(0.0, MAX_PAUSE)
-		var middle: float = (walk_left + walk_right) / 2.0
-		_target = walk_left if _target > middle else walk_right
+			_start_idle()
+		_target = _next_target()
+
+
+## Somewhere in the other half of the room, so that the residents do not all stop at the same
+## two places; at work, a step away from its station and back to it.
+func _next_target() -> float:
+	if working and not is_nan(station_x):
+		var away: float = -STEP_ASIDE if is_equal_approx(_target, _station()) else 0.0
+		return clampf(_station() + away, walk_left, walk_right)
+	var middle: float = (walk_left + walk_right) / 2.0
+	if _target > middle:
+		return _rng.randf_range(walk_left, middle)
+	return _rng.randf_range(middle, walk_right)
+
+
+func _station() -> float:
+	return clampf(station_x, walk_left, walk_right)
+
+
+## Chooses what the resident does while it waits; a chat needs a neighbour, who answers.
+func _start_idle() -> void:
+	var total: int = 0
+	for weight: int in IDLES.values():
+		total += weight
+	var pick: int = _rng.randi_range(1, total)
+	for act: ResidentActions.Act in IDLES:
+		pick -= IDLES[act]
+		if pick <= 0:
+			_idle = act
+			break
+	_pause = _rng.randf_range(IDLE_TIME.x, IDLE_TIME.y)
+	_act_time = 0.0
+	if _idle != ResidentActions.Act.CHAT:
+		return
+	var other: ResidentView = _neighbour()
+	if other == null:
+		_idle = ResidentActions.Act.LOOK
+		return
+	_facing = 1.0 if other.position.x >= position.x else -1.0
+	other.answer(position.x, _pause)
+
+
+## Another resident of the room, close by and idle, or `null`.
+func _neighbour() -> ResidentView:
+	var parent: Node = get_parent()
+	if parent == null:
+		return null
+	for node: Node in parent.get_children():
+		var other: ResidentView = node as ResidentView
+		if other == null or other == self or not other.visible or other.room_id != room_id:
+			continue
+		var apart: float = absf(other.position.x - position.x)
+		if apart > 6.0 and apart <= CHAT_REACH and other.is_idle():
+			return other
+	return null
+
+
+## `true` while the resident waits with nothing to do.
+func is_idle() -> bool:
+	return _pause > 0.0 and not working and not held and travel == Travel.NONE
+
+
+## Turns to the resident at `x` and talks with it for `time` seconds.
+func answer(x: float, time: float) -> void:
+	_idle = ResidentActions.Act.CHAT
+	_pause = time
+	# The second speaker starts on the other beat.
+	_act_time = 0.2
+	_facing = 1.0 if x >= position.x else -1.0
+
+
+## `true` if the resident should be asleep or on its way to bed.
+func _is_bedtime() -> bool:
+	return night and activity == ResidentActions.Act.SLEEP
+
+
+func _walk_to_bed(delta: float) -> void:
+	var bed: float = clampf(bed_x, walk_left, walk_right)
+	if is_equal_approx(position.x, bed):
+		_pause = 0.01
+		return
+	_pause = 0.0
+	_facing = 1.0 if bed >= position.x else -1.0
+	position.x = move_toward(position.x, bed, SPEED * delta)
+	if is_equal_approx(position.x, bed):
+		_pause = 0.01
+
+
+## `true` while the resident lies in its bed.
+func is_sleeping() -> bool:
+	return _current_act() == ResidentActions.Act.SLEEP
 
 
 func _walk_to_meeting(delta: float) -> void:
@@ -327,15 +517,97 @@ func _walk_to_meeting(delta: float) -> void:
 		queue_redraw()
 
 
+## What the resident is doing now, from what happens to it.
+func _current_act() -> ResidentActions.Act:
+	var act: ResidentActions.Act = ResidentActions.Act.WALK
+	if held:
+		act = ResidentActions.Act.HELD
+	elif _react > 0.0:
+		var land: bool = _react < REACT_TIME * LANDING
+		act = ResidentActions.Act.LAND if land else ResidentActions.Act.HELD
+	elif travel != Travel.NONE:
+		if travel != Travel.WALK:
+			act = ResidentActions.Act.RIDE
+	elif targeted:
+		act = ResidentActions.Act.RIDE
+	elif is_meeting():
+		act = ResidentActions.Act.CHAT
+	elif is_nan(_meet_x) and _pause > 0.0:
+		act = _act_at_rest()
+	return act
+
+
+## What the resident does where it stands.
+func _act_at_rest() -> ResidentActions.Act:
+	if _is_bedtime():
+		return ResidentActions.Act.SLEEP
+	if not working:
+		return _idle
+	var busy: bool = not _painter.child and activity != ResidentActions.Act.SLEEP
+	return activity if busy else ResidentActions.Act.STAND
+
+
 ## Advances the pose; the view is redrawn only when it changes.
 func animate(delta: float) -> void:
-	_time += delta
 	var reacting: bool = _react > 0.0
 	_react = maxf(_react - delta, 0.0)
-	var pose: int = int(_time * POSE_RATE) % POSES
-	if pose != _pose or reacting:
-		_pose = pose
+	var changed: bool = _blink(delta) or _advance_turn(delta)
+	var moved: float = absf(position.x - _last_x)
+	_last_x = position.x
+	var act: ResidentActions.Act = _current_act()
+	if act != _act:
+		_act = act
+		_act_time = 0.0
+		changed = true
+	else:
+		_act_time += delta
+	var frame: int = 0
+	if act == ResidentActions.Act.WALK:
+		_stride = fposmod(_stride + minf(moved / STRIDE, MAX_CADENCE * delta), 1.0)
+		frame = int(_stride * ResidentActions.frame_count(act))
+	else:
+		frame = ResidentActions.frame_at(act, _act_time)
+	if frame != _frame:
+		_frame = frame
+		changed = true
+	var far: bool = _screen_zoom() < FAR_ZOOM
+	if far != _painter.far:
+		_painter.far = far
+		changed = true
+	if changed or reacting:
 		queue_redraw()
+
+
+## `true` when a turn around starts or ends.
+func _advance_turn(delta: float) -> bool:
+	if _facing != _drawn_facing:
+		_drawn_facing = _facing
+		_turning = TURN_TIME
+		return true
+	if _turning <= 0.0:
+		return false
+	_turning -= delta
+	return _turning <= 0.0
+
+
+## `true` when the eyes close or open.
+func _blink(delta: float) -> bool:
+	if _blinking > 0.0:
+		_blinking -= delta
+		return _blinking <= 0.0
+	_next_blink -= delta
+	if _next_blink > 0.0:
+		return false
+	_next_blink = _rng.randf_range(BLINK_EVERY.x, BLINK_EVERY.y)
+	_blinking = BLINK_TIME
+	return true
+
+
+## Scale of the figure on the screen, without its own size (a child is not seen from farther).
+func _screen_zoom() -> float:
+	if not is_inside_tree():
+		return 1.0
+	return get_global_transform_with_canvas().get_scale().x / maxf(absf(scale.x), 0.01)
 
 
 func _process(delta: float) -> void:
@@ -344,133 +616,124 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var walking: bool = _pause <= 0.0 and not held and not targeted and not is_meeting()
-	if travel != Travel.NONE and not held:
-		walking = travel == Travel.WALK
 	var lift: float = 0.0
-	if _react > 0.0:
-		lift = sin(PI * _react / REACT_TIME) * REACT_HEIGHT
-	elif walking and _pose % 2 == 1:
-		lift = 2.0
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.3))
-	draw_circle(Vector2.ZERO, 11.0, SHADOW)
+	if _react > REACT_TIME * LANDING:
+		var air: float = (_react - REACT_TIME * LANDING) / (REACT_TIME * (1.0 - LANDING))
+		lift = sin(PI * air) * REACT_HEIGHT
+	var frame: int = maxi(_frame, 0)
+	_fill_pose(frame)
+	if _act == ResidentActions.Act.SLEEP:
+		_draw_asleep(frame)
+		return
+	var high: float = lift + (7.0 if held else 0.0)
+	ResidentPainter.shadow(self, Vector2.ZERO, 11.0, 1.0 - high / (2.0 * REACT_HEIGHT))
 	if _pet != null:
-		_draw_pet(walking)
-	draw_set_transform(Vector2(0, -lift))
+		_draw_pet()
+	# Dragged, the resident hangs and swings from its collar.
+	var swing: float = 0.0
+	if held:
+		swing = [0.12, 0.0, -0.12, 0.0][frame % 4]
+	var at: Vector2 = Vector2(0, -lift)
 	if held or targeted:
-		draw_circle(Vector2(0, -BODY_SIZE.y / 2.0), GRAB_RADIUS, HIGHLIGHT)
-	if _female:
-		_draw_long_hair()
-	_draw_legs(walking)
-	_draw_body()
-	if _pregnant:
-		_draw_belly()
-	_draw_arms(walking)
-	if _armed and not held and not _is_working(walking):
-		_draw_weapon(walking)
-	_draw_head()
+		draw_set_transform(at)
+		draw_circle(Vector2(0, -BODY_SIZE.y / 2.0 - 4.0), GRAB_RADIUS + 2.0, HIGHLIGHT)
+	# The painter draws a resident who faces right: mirrored to look left.
+	var side: Vector2 = Vector2(_side(), 1.0)
+	var top: Vector2 = Vector2(0, ResidentPose.SHOULDER)
+	draw_set_transform(at + top - (top * side).rotated(swing), swing, side)
+	ResidentProps.behind(self, _act, frame)
+	_painter.paint(self, _pose)
+	ResidentProps.front(self, _act, frame, _pose)
+	if _armed and _carries_weapon():
+		_draw_weapon()
+	draw_set_transform(at)
 	if _pregnant:
 		_draw_pregnancy_badge()
 	if _react > 0.0:
 		_draw_sparks()
 
 
-func _is_working(walking: bool) -> bool:
-	return working and not walking and travel == Travel.NONE
+## In bed: lying on its back, under a blanket, with its dreams above.
+func _draw_asleep(frame: int) -> void:
+	var side: float = _side()
+	ResidentPainter.shadow(self, Vector2.ZERO, 24.0, 1.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(side, 1.0))
+	draw_rect(Rect2(-26, -5, 52, 5), OUTLINE)
+	draw_rect(Rect2(-25, -4, 50, 3), WOOD)
+	draw_rect(Rect2(-25, -10, 13, 6), OUTLINE)
+	draw_rect(Rect2(-24, -9, 11, 4), PILLOW)
+	var lying: Transform2D = Transform2D(-PI / 2.0, Vector2(20, -11))
+	draw_set_transform_matrix(Transform2D(0.0, Vector2(side, 1.0), 0.0, Vector2.ZERO) * lying)
+	_painter.lying = true
+	_painter.paint(self, _pose)
+	_painter.lying = false
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(side, 1.0))
+	var rise: float = 1.0 if frame >= 2 else 0.0
+	var blanket: PackedVector2Array = [
+		Vector2(-9, -15 - rise),
+		Vector2(6, -17 - rise),
+		Vector2(20, -17),
+		Vector2(24, -14),
+		Vector2(24, -4),
+		Vector2(-9, -4)
+	]
+	draw_colored_polygon(blanket, BLANKET)
+	blanket.append(blanket[0])
+	draw_polyline(blanket, OUTLINE, 1.3)
+	draw_line(Vector2(-9, -12 - rise), Vector2(-9, -5), PILLOW, 2.6)
+	# Not mirrored: a letter reads the same way on both sides.
+	draw_set_transform(Vector2.ZERO)
+	for letter: int in 3:
+		var step: float = fposmod((frame + letter * 1.4) / 4.0, 1.0)
+		var size: float = 2.0 + 2.5 * step
+		var corner: Vector2 = Vector2(side * (-16.0 + 10.0 * step), -24.0 - 18.0 * step)
+		var line: PackedVector2Array = [
+			corner,
+			corner + Vector2(size, 0),
+			corner + Vector2(0, size),
+			corner + Vector2(size, size),
+		]
+		draw_polyline(line, Color(PILLOW, 1.0 - 0.7 * step), 1.3)
+
+
+## 1 if the figure is drawn facing right, -1 if mirrored.
+func _side() -> float:
+	return -1.0 if _facing < 0.0 else 1.0
+
+
+func _fill_pose(frame: int) -> void:
+	ResidentActions.pose(_pose, _act, mini(frame, ResidentActions.frame_count(_act) - 1))
+	# A turn around is seen from the front.
+	if _turning > 0.0 and _act in [ResidentActions.Act.WALK, ResidentActions.Act.STAND]:
+		_pose.reset(true)
+	if _blinking > 0.0 and _pose.eyes == ResidentPose.Eyes.OPEN:
+		_pose.eyes = ResidentPose.Eyes.CLOSED
+
+
+## A weapon stays in the hand unless the hands are busy.
+func _carries_weapon() -> bool:
+	var free: Array = [
+		ResidentActions.Act.STAND,
+		ResidentActions.Act.LOOK,
+		ResidentActions.Act.WALK,
+		ResidentActions.Act.RIDE,
+		ResidentActions.Act.LAND,
+	]
+	return _act in free
 
 
 ## The animal follows behind, on the floor.
-func _draw_pet(walking: bool) -> void:
-	var bob: float = 1.0 if walking and _pose % 2 == 1 else 0.0
-	var at: Vector2 = Vector2(-PET_DISTANCE * _facing, -bob)
+func _draw_pet() -> void:
+	var bob: float = 1.0 if _act == ResidentActions.Act.WALK and _frame % 2 == 1 else 0.0
+	var at: Vector2 = Vector2(-PET_DISTANCE * _side(), -bob)
 	# Drawn mirrored when the resident walks to the left.
-	draw_set_transform(at, 0.0, Vector2(_facing, 1.0))
+	draw_set_transform(at, 0.0, Vector2(_side(), 1.0))
 	draw_texture_rect(_pet, Rect2(-PET_SIZE / 2.0, -PET_SIZE, PET_SIZE, PET_SIZE), false)
-
-
-func _draw_legs(walking: bool) -> void:
-	var swing: float = [0.0, 5.0, 0.0, -5.0][maxi(_pose, 0)] if walking else 0.0
-	if held:
-		swing = 3.0 if _pose % 2 == 0 else -3.0
-	var trousers: Color = _color.darkened(0.55)
-	var width: float = 3.5 if _female else 5.5
-	draw_line(Vector2(-3, -12), Vector2(-4 - swing, -1), trousers, width)
-	draw_line(Vector2(3, -12), Vector2(4 + swing, -1), trousers, width)
-
-
-## Broad shoulders and a narrow waist for a man; narrow shoulders and a flared tunic for a
-## woman: the silhouettes differ, not only their colours.
-func _draw_body() -> void:
-	var top: float = -BODY_SIZE.y
-	var shoulder: float = 6.0 if _female else BODY_SIZE.x / 2.0 + 2.0
-	var hem: float = TUNIC_HEM if _female else -11.0
-	var low: float = 10.5 if _female else 6.0
-	var outline: PackedVector2Array = [
-		Vector2(-shoulder - 1.5, top - 1.5),
-		Vector2(shoulder + 1.5, top - 1.5),
-		Vector2(low + 1.5, hem + 1.5),
-		Vector2(-low - 1.5, hem + 1.5),
-	]
-	draw_colored_polygon(outline, OUTLINE)
-	var torso: PackedVector2Array = [
-		Vector2(-shoulder, top),
-		Vector2(shoulder, top),
-		Vector2(low, hem),
-		Vector2(-low, hem),
-	]
-	draw_colored_polygon(torso, _color)
-	if _female:
-		draw_line(Vector2(-6.5, -18), Vector2(6.5, -18), _color.darkened(0.35), 2.0)
-	else:
-		draw_rect(Rect2(-low, hem - 3.0, 2.0 * low, 3.0), _color.darkened(0.45))
-
-
-## The hair of a woman that falls behind her shoulders, according to her haircut.
-func _draw_long_hair() -> void:
-	var head: Vector2 = Vector2(0, -BODY_SIZE.y - HEAD_RADIUS + 1)
-	var back: float = -_facing
-	match _style:
-		"ponytail":
-			var tail: Vector2 = head + Vector2(back * 8.0, -1.0)
-			draw_line(tail, tail + Vector2(back * 5.0, 12.0), OUTLINE, 7.5)
-			draw_line(tail, tail + Vector2(back * 5.0, 12.0), _hair, 5.0)
-		"bun":
-			var bun: Vector2 = head + Vector2(back * 5.0, -7.0)
-			draw_circle(bun, 5.0, OUTLINE)
-			draw_circle(bun, 3.8, _hair)
-		"bob":
-			_draw_hair_fall(head, 10.5, 6.0)
-		_:
-			_draw_hair_fall(head, 11.0, 13.0)
-
-
-## Hair falling from the head down to `bottom`, `half` wide on each side at its end.
-func _draw_hair_fall(head: Vector2, half: float, bottom: float) -> void:
-	var fall: PackedVector2Array = [
-		head + Vector2(-8.0, -3.0),
-		head + Vector2(8.0, -3.0),
-		head + Vector2(half, bottom),
-		head + Vector2(-half, bottom),
-	]
-	draw_colored_polygon(fall, OUTLINE)
-	var hair: PackedVector2Array = [
-		head + Vector2(-7.0, -2.0),
-		head + Vector2(7.0, -2.0),
-		head + Vector2(half - 1.5, bottom - 1.0),
-		head + Vector2(1.5 - half, bottom - 1.0),
-	]
-	draw_colored_polygon(hair, _hair)
-
-
-func _draw_belly() -> void:
-	var at: Vector2 = Vector2(6.0 * _facing, -16)
-	draw_circle(at, 8.0, OUTLINE)
-	draw_circle(at, 6.5, _color.lightened(0.12))
 
 
 ## A small heart in a light disc above the head of a pregnant woman.
 func _draw_pregnancy_badge() -> void:
-	var at: Vector2 = Vector2(0, -BODY_SIZE.y - 2.0 * HEAD_RADIUS - 8.0)
+	var at: Vector2 = Vector2(0, ResidentPose.HEAD - 2.0 * ResidentPainter.HEAD_RADIUS - 2.0)
 	draw_circle(at, 7.5, OUTLINE)
 	draw_circle(at, 6.0, BADGE_BACK)
 	draw_circle(at + Vector2(-1.8, -1.0), 2.2, HEART)
@@ -481,83 +744,17 @@ func _draw_pregnancy_badge() -> void:
 	draw_colored_polygon(tip, HEART)
 
 
-func _draw_arms(walking: bool) -> void:
-	var shoulder: Vector2 = Vector2(0, -BODY_SIZE.y + 4)
-	var sleeve: Color = _color.lightened(0.18)
-	if held:
-		draw_line(shoulder + Vector2(-7, 0), shoulder + Vector2(-13, -10), sleeve, 4.0)
-		draw_line(shoulder + Vector2(7, 0), shoulder + Vector2(13, -10), sleeve, 4.0)
-		return
-	if _is_working(walking):
-		# Hammering: the arm in front goes up and down with a tool.
-		var hand: Vector2 = shoulder + Vector2(14 * _facing, -6 + 6 * absi(_pose - 2))
-		draw_line(shoulder + Vector2(5 * _facing, 0), hand, sleeve, 4.0)
-		draw_line(hand, hand + Vector2(3 * _facing, -7), TOOL, 3.0)
-		draw_circle(hand, 2.5, SKIN)
-		return
-	var swing: float = [0.0, 4.0, 0.0, -4.0][maxi(_pose, 0)] if walking else 0.0
-	draw_line(shoulder + Vector2(-9, 0), shoulder + Vector2(-9 + swing, 11), sleeve, 3.5)
-	draw_line(shoulder + Vector2(9, 0), shoulder + Vector2(9 - swing, 11), sleeve, 3.5)
-
-
-## A weapon held in the hand in front, following the swing of the arm.
-func _draw_weapon(walking: bool) -> void:
-	var swing: float = [0.0, 4.0, 0.0, -4.0][maxi(_pose, 0)] if walking else 0.0
-	var side: float = _facing
-	var hand: Vector2 = Vector2(9 * side - swing * side, -BODY_SIZE.y + 15)
-	draw_line(hand + Vector2(-3 * side, 3), hand + Vector2(9 * side, -3), OUTLINE, 5.5)
-	draw_line(hand + Vector2(-3 * side, 3), hand + Vector2(1 * side, 1), WOOD, 3.5)
-	draw_line(hand + Vector2(1 * side, 1), hand + Vector2(9 * side, -3), TOOL, 3.0)
-
-
-func _draw_head() -> void:
-	var head: Vector2 = Vector2(0, -BODY_SIZE.y - HEAD_RADIUS + 1)
-	draw_circle(head, HEAD_RADIUS + 1.5, OUTLINE)
-	draw_circle(head, HEAD_RADIUS, SKIN)
-	if _female:
-		_draw_woman_hair(head)
-	else:
-		_draw_man_hair(head)
-		if _beard:
-			draw_rect(Rect2(head + Vector2(-4.5, 3), Vector2(9, 3)), _hair.darkened(0.2))
-	draw_circle(head + Vector2(3 * _facing - 2, 1), 1.0, OUTLINE)
-	draw_circle(head + Vector2(3 * _facing + 2, 1), 1.0, OUTLINE)
-
-
-## The hair around the face of a woman.
-func _draw_woman_hair(head: Vector2) -> void:
-	draw_circle(head + Vector2(0, -3), HEAD_RADIUS - 0.5, _hair)
-	draw_rect(Rect2(head + Vector2(-7, -3), Vector2(14, 3)), _hair)
-	if _style == "bun":
-		return
-	var low: float = 7.0 if _style == "bob" else 5.0
-	draw_line(head + Vector2(-6.5, -2), head + Vector2(-6.5, low), _hair, 2.5)
-	draw_line(head + Vector2(6.5, -2), head + Vector2(6.5, low), _hair, 2.5)
-
-
-func _draw_man_hair(head: Vector2) -> void:
-	match _style:
-		"quiff":
-			draw_rect(Rect2(head + Vector2(-6, -7), Vector2(12, 4)), _hair)
-			var tuft: PackedVector2Array = [
-				head + Vector2(-4.0 * _facing, -7.0),
-				head + Vector2(6.0 * _facing, -12.0),
-				head + Vector2(7.0 * _facing, -5.0),
-			]
-			draw_colored_polygon(tuft, _hair)
-		"curly":
-			for at: Vector2 in [Vector2(-5, -4), Vector2(-2, -7), Vector2(2, -7), Vector2(5, -4)]:
-				draw_circle(head + at, 3.2, _hair)
-		"shaved":
-			draw_arc(head, HEAD_RADIUS - 1.0, PI * 1.15, PI * 1.85, 8, Color(_hair, 0.5), 2.0)
-		_:
-			# Cropped hair: a flat top.
-			draw_rect(Rect2(head + Vector2(-6, -7), Vector2(12, 4)), _hair)
+## A weapon held in the hand in front, following the arm.
+func _draw_weapon() -> void:
+	var hand: Vector2 = _pose.hand_near
+	draw_line(hand + Vector2(-3, 3), hand + Vector2(9, -3), OUTLINE, 5.5)
+	draw_line(hand + Vector2(-3, 3), hand + Vector2(1, 1), WOOD, 3.5)
+	draw_line(hand + Vector2(1, 1), hand + Vector2(9, -3), TOOL, 3.0)
 
 
 func _draw_sparks() -> void:
 	var spread: float = 1.0 - _react / REACT_TIME
 	for index: int in 5:
 		var angle: float = -PI * (0.15 + 0.175 * index)
-		var at: Vector2 = Vector2(0, -34) + Vector2.from_angle(angle) * (10.0 + 18.0 * spread)
+		var at: Vector2 = Vector2(0, -40) + Vector2.from_angle(angle) * (10.0 + 18.0 * spread)
 		draw_circle(at, 2.5 * (1.0 - spread), Color(1.0, 0.88, 0.4))
