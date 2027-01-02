@@ -185,6 +185,8 @@ Toute valeur gardée dans `Steady` doit être oubliée par `Steady::observe` qua
 
 **R.12 : naissance en attente.** Au plafond de population, une naissance attend de la place en permanence : le rattrapage relisait alors la famille à chaque pas (`offline_24h` : 16,6 ms, 83 %, contre 15,5 ms avant R.12). Il garde désormais qu'une naissance attend et ne relit qu'à la prochaine échéance ou dès qu'une place se libère : 13,8 ms (69 %). Résultats identiques (test d'équivalence de `systems/family.rs`).
 
+**R.57 — art des salles** (abri de référence, Godot 4.8 sous `xvfb`, rendu logiciel, 1280 × 720, salles de niveaux 1 à 3) : appels de dessin identiques de jour, avant et après (2 879 en vue normale, 3 729 éloigné) ; de nuit, la veilleuse des dortoirs en ajoute 35 à 49 (environ 1 %). Les sprites gardent leur taille (mémoire inchangée). Le temps par image du rendu logiciel (55 à 93 ms, avant comme après) est trop bruité pour comparer.
+
 **R.02 — requêtes par image et ouverture des listes** (abri de référence, Godot 4.8 sans affichage, pont en release, appel d'ouverture ; machine de développement, chiffres bruités) :
 
 | Mesure | Avant | Après |

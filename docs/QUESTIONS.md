@@ -847,3 +847,11 @@ Format :
 - Posée par : R.54
 - Contexte : les options ont « Volume de la musique » et « Volume des effets » ; les sons des boutons (clic, confirmation, annulation) passent par les effets.
 - Choix appliqué : pas de bus ni de réglage de plus ; baisser les effets les baisse aussi.
+
+## Q-330 — Salles qui s'assombrissent la nuit
+
+- Statut : open
+- Posée par : R.56
+- Contexte : la nuit de la surface est une horloge d'affichage (Q-300) ; aucune règle ne dit quelles salles baissent leurs lampes. Les résidents, eux, dorment selon l'heure de l'appareil (Q-291) : les deux nuits peuvent ne pas coïncider.
+- Choix appliqué (affichage seulement) : les salles de catégorie `housing` passent en veilleuse, les autres restent allumées (`night` de `godot/effects/room_lights.json`). La nuit suivie est celle du ciel (`SurfaceSky`).
+- Reporté dans : `docs/ARCHITECTURE.md` § 7

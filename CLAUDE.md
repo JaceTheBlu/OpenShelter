@@ -176,6 +176,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 - **Personnages :** R.46 à R.48 faites (`shelter/resident_painter.gd`, `resident_actions.gd`, `resident_props.gd`) ; Q-290 à Q-292 ouvertes ; jamais vues en mouvement sur un appareil
 - **Effets et ambiance :** R.49 à R.51 faites (affichage seulement ; `Motion.calm()` coupe secousse, clignotement et vols d'icônes) ; Q-300 ouverte
 - **Interface vivante :** R.54 et R.55 faites (`ui/button_juice.gd`, transitions de `ScreenManager`, `ResourceBar.hold` et `land`, `Motion.gauge_to` et `write`) ; Q-320 ouverte ; sons et mouvement jamais essayés sur un appareil
+- **Art des salles :** R.56 et R.57 faites (`tools/room_art.py` : une composition et une annexe par salle, trois niveaux ; dortoir en veilleuse la nuit, `night` de `godot/effects/room_lights.json`) ; après un changement du dessin, relancer `python3 tools/make_placeholders.py` ; Q-330 ouverte
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a et x86_64, Android 9 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
 - **Prochaine tâche :** T3.14 — Playtest et équilibrage de la phase 3 ; T2.18 (playtest)
 - **Points d'attention :**

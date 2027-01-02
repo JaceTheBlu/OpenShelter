@@ -265,6 +265,8 @@ Le pack `base` en définit exactement 7 : `vigor`, `acuity`, `stamina`, `charm`,
 | `aptitude_weight` | int, *obligatoire* | Poids de l'aptitude dans la formule du cycle |
 | `bonus_cells` | array de 3 int | Piles bonus possibles à la collecte, par niveau. Défaut `[0,0,0]` (voir `docs/QUESTIONS.md` Q-004) |
 
+Les sprites portent le niveau : un mod fournit ses propres images par niveau et par largeur, rien n'est dessiné par le moteur à leur place. Conseils de dessin (non validés) : 192 × 128 px par module ; sol à y = 114, les résidents y sont dessinés devant ; le nom de la salle couvre y = 13 à 35 ; chaque niveau se distingue de loin (murs, éclairage, équipement). Pack `base` : `tools/room_art.py`.
+
 Règles de validation supplémentaires (dans `crates/core/src/data/validate.rs`, exécutées au chargement et par `openshelter-cli validate`) :
 - les tableaux « par niveau » ont exactement 3 valeurs ;
 - toute référence (`aptitude`, `resource`, `incident`) existe dans un pack chargé ;

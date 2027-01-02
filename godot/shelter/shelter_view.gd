@@ -33,6 +33,8 @@ const OUTSIDE_GROUND: float = 114.0
 const OUTSIDE_COLUMNS: int = 3
 ## Part of the outside that the camera may show, on the left of the grid, in pixels.
 const OUTSIDE_WIDTH: float = 320.0
+## Steps in which the night falls on the rooms.
+const NIGHT_STEPS: float = 20.0
 
 var _game: Main
 var _rooms: Dictionary = {}
@@ -40,6 +42,8 @@ var _elevators: Dictionary = {}
 var _grid_size: Vector2i = Vector2i.ZERO
 var _sky: SurfaceSky
 var _lights: SurfaceLights
+## Darkness of the night shown by the rooms, in steps of `1 / NIGHT_STEPS`.
+var _night: float = 0.0
 
 @onready var _room_layer: Node2D = $Rooms
 @onready var _elevator_layer: Node2D = $Elevators
@@ -233,8 +237,25 @@ func _update(changes: Dictionary, full: bool) -> void:
 		_elevator_view_for(elevator_id).show_elevator(elevator, CELL)
 	for id: int in changes.get("removed_elevators", []):
 		_remove(_elevators, id)
+	_show_night(changes)
 	_show_progress()
 	rooms_updated.emit(changes, full)
+
+
+## The rooms follow the night of the sky above them (`SurfaceSky`, a display clock); they are
+## only touched when it changes by a step, or when a room is shown.
+func _show_night(changes: Dictionary) -> void:
+	var time_ms: int = _game.store.header.get("time_ms", 0)
+	var night: float = roundf(SurfaceSky.night_at(time_ms) * NIGHT_STEPS) / NIGHT_STEPS
+	if is_equal_approx(night, _night):
+		for room: Dictionary in changes.get("rooms", []):
+			var shown: RoomView = _rooms.get(room.get("id", 0))
+			if shown != null:
+				shown.set_night(_night)
+		return
+	_night = night
+	for view: RoomView in _rooms.values():
+		view.set_night(night)
 
 
 func _show_progress() -> void:
