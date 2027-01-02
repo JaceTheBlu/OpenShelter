@@ -891,3 +891,4 @@ Format :
 - Contexte : un envoi sur Google Play demande des éléments que seul le porteur du projet peut fournir ou décider.
 - À fournir : politique de confidentialité à une adresse publique (le jeu n'envoie rien, les sauvegardes restent sur l'appareil) ; adresse de contact ; réponses au questionnaire de classification (combats, morts, grossesses à l'écran) ; catégorie (proposée : Simulation) ; export en AAB signé (`gradle_build/export_format` vaut 0, APK).
 - Choix appliqué : descriptions, images et notes en brouillon dans `store/` ; ni signature ni format d'export changés.
+- Réponse du porteur du projet : aucune donnée collectée, tout reste local (politique dans `store/privacy_fr.md` et `store/privacy_en.md`) ; contact : contact@ggestin.com ; classification : proposition dans `store/content_rating.md` ; signature : plus tard, à la fin du projet. Restent : adresse publique de la politique, questionnaire dans la console, AAB signé.

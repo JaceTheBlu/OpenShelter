@@ -41,3 +41,9 @@ Code source : https://github.com/JaceTheBlu/OpenShelter
 ## Catégorie proposée
 
 Jeux > Simulation
+
+## Contact et confidentialité
+
+E-mail : contact@ggestin.com
+
+Politique de confidentialité : `store/privacy_fr.md` (à publier à une adresse publique). Le jeu ne collecte aucune donnée.
