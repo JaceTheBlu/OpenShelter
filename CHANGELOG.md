@@ -6,6 +6,13 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Résidents : retours de revue
+- L'arme ne se voit qu'à la sortie et au retour, pendant un incident ou un raid et sur les portraits ; le reste du temps les mains sont libres ou tiennent l'outil de la salle (R.52).
+- Les dormeurs montent se coucher sur les lits superposés du dortoir ; le dortoir suit la même horloge d'affichage que le ciel, plus celle de l'appareil (R.52).
+- Les résidents à l'arrêt s'écartent les uns des autres, une foule se range sur deux rangs et ceux qui attendent une cabine font la queue (R.52).
+- La serre et la culture hydroponique s'arrosent au lieu de se « remuer » ; les coiffures hautes ne sont plus coupées sur les portraits (R.52).
+- Données : champ facultatif `work_gesture` des salles (`schema_version` inchangé) (R.52).
+
 ### Personnages et animations
 - Les résidents ont des silhouettes nettes (tête, torse, bras, jambes, bottes, contour), des coiffures et des barbes lisibles, des yeux qui clignent, un visage selon leur moral et une ombre ; de loin, la figure est simplifiée (R.46).
 - La marche suit la distance parcourue, avec demi-tour ; à l'arrêt on regarde autour, on s'étire, on bâille, on discute ; chaque genre de salle a son geste (manivelle, vanne, marteau, marmite, micro, haltères…) ; la nuit le dortoir dort ; un résident porté pend puis atterrit ; en cabine il attend face au joueur. Affichage seulement (R.47, R.48).

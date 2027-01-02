@@ -859,6 +859,8 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.49 | Effets (affichage seulement) : icônes d'une collecte volant vers la barre du haut, braises, fumée après un incendie, poussière des travaux, lampe d'urgence, secousse de la caméra, halo d'une production prête ; nombres bornés ; option « Réduire les effets et les secousses » | R.45 | done |
 | R.50 | Lumière et ambiance : halos chauds ou froids par salle, salles sans énergie qui clignotent, jour et nuit en surface (horloge d'affichage tirée du temps de jeu, Q-300), lampadaires ; alerte de pénurie rétablie pour un pack sans groupe qui alerte | R.49 | done |
 | R.51 | Contrôle visuel de R.49 et R.50 : planches d'images, captures fr normale et très grande, mesure des images ; `CHANGELOG.md` | R.50 | done |
+| R.52 | Retours de revue sur les personnages : arme montrée seulement quand elle sert, une seule horloge d'affichage, dormeurs sur les lits peints, écart entre résidents et file d'attente, `work_gesture` des salles (serre, hydroponie), portraits non coupés ; tests | R.48, R.51 | done |
+| R.53 | Contrôle visuel de R.52 : planches du sommeil, de la sortie armée, de l'arrosage et de la foule du sas, captures fr normale et très grande ; `CHANGELOG.md` | R.52 | done |
 
 ---
 

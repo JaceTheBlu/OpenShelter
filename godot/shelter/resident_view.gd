@@ -45,7 +45,8 @@ const IDLE_TIME: Vector2 = Vector2(1.8, 4.0)
 const CHAT_REACH: float = 40.0
 ## Distance of the short walk of a resident at work, away from its station, in pixels.
 const STEP_ASIDE: float = 20.0
-const BLANKET: Color = Color(0.34, 0.4, 0.5)
+const BLANKET: Color = Color(0.4, 0.5, 0.62)
+const BLANKET_FOLD: Color = Color(0.56, 0.66, 0.76)
 const PILLOW: Color = Color(0.9, 0.88, 0.8)
 ## Duration and height of the hop of `react`.
 const REACT_TIME: float = 0.55
@@ -756,6 +757,9 @@ func _draw_asleep(frame: int) -> void:
 	blanket.append(blanket[0])
 	draw_polyline(blanket, OUTLINE, 1.3)
 	draw_line(Vector2(-9, -12 - rise), Vector2(-9, -5), PILLOW, 2.6)
+	# The folds of the cloth, so that it reads as a blanket and not as a box.
+	draw_line(Vector2(-6, -12.5 - rise), Vector2(22, -13), BLANKET_FOLD, 1.6)
+	draw_line(Vector2(5, -8), Vector2(12, -6), BLANKET_FOLD, 1.2)
 	# Not mirrored: a letter reads the same way on both sides.
 	draw_set_transform(at)
 	for letter: int in 3:
