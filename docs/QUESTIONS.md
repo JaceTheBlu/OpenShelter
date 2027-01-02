@@ -796,3 +796,10 @@ Format :
 - Choix appliqués : la falaise (et non le puits vers la surface) : le sas est toujours en colonne 0 de l'étage 0, le terrain à gauche de la grille devient le dehors, au niveau du sol du sas. Les arrivants, les explorateurs et les équipes y marchent ; les pillards s'y tiennent tant que la porte tient. Le visiteur rare n'entre par la porte que si sa salle est à l'étage du sas : plus bas, il apparaît sur place, car il ne reste que quelques secondes. Un résident lâché sur ce terrain est proposé pour l'exploration, comme à la surface.
 - Reporté dans : `docs/ARCHITECTURE.md` § 7
 
+## Q-270 — Groupes de la barre des ressources
+
+- Statut : answered
+- Posée par : R.42
+- Contexte : le joueur veut les ressources différenciées par type (abri, crédits…) ; un mod doit pouvoir ajouter un groupe.
+- Réponse (choix technique) : les groupes sont des données de pack (`hud_groups` de `resources.json`), pas une liste fixe du moteur. Ressource sans groupe ou de groupe inconnu : dernier groupe « Divers » (avertissement seulement pour un groupe inconnu, pour qu'un mod dont la dépendance change reste jouable). La règle d'alerte à 0 vient du groupe (`alert_on_empty`) et non d'identifiants dans `godot/` : un pack sans groupes n'a plus d'alerte de pénurie dans la barre.
+- Reporté dans : `docs/DATA_FORMAT.md` § 3, `docs/ARCHITECTURE.md` §§ 6 et 7

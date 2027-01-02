@@ -564,6 +564,12 @@ pub enum DataWarningKind {
     /// `rules.family` without any housing room: no couple can ever form.
     #[error("no room of category `housing`: no couple can form")]
     FamilyWithoutHousing,
+    /// A resource names a group of the top bar that no pack defines; it is shown ungrouped.
+    #[error("unknown hud group `{id}`: the resource is shown ungrouped")]
+    UnknownHudGroup {
+        /// Identifier of the group.
+        id: String,
+    },
     /// A localization key is missing in a language other than English; English is used.
     #[error("localization key `{key}` is missing in `{language}`")]
     MissingText {

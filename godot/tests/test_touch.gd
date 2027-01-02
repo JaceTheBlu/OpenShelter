@@ -112,7 +112,9 @@ func test_no_information_needs_a_hover() -> void:
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
 	food.gui_input.emit(press)
-	var expected: String = _main.content.display_name(_main.content.resource_def("base:food"))
+	# The tap names the resource and its group (R.42).
+	var named: String = _main.content.display_name(_main.content.resource_def("base:food"))
+	var expected: String = tr("ui.hud.resource_in_group") % [named, tr("hud_group.shelter.name")]
 	assert_eq(_main.feed().last_text, expected)
 	for name: String in _openers():
 		await _open(name)

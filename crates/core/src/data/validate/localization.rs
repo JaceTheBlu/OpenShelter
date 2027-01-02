@@ -115,6 +115,13 @@ fn referenced_keys(contents: &[PackContent]) -> BTreeMap<String, Origin> {
                 &format!("resources[{index}].name_key"),
             );
         }
+        for (index, g) in content.hud_groups.iter().enumerate() {
+            add(
+                &g.value.name_key,
+                &g.file,
+                &format!("hud_groups[{index}].name_key"),
+            );
+        }
         for (index, a) in content.aptitudes.iter().enumerate() {
             add(
                 &a.value.name_key,

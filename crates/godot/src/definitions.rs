@@ -7,8 +7,8 @@
 
 use openshelter_core::data::Registry;
 use openshelter_core::data::defs::{
-    AptitudeDef, ByLevel, HairStyleDef, IncidentDef, IncidentKind, LEVEL_COUNT, PackDef,
-    ResourceDef, RoomCategory, RoomDef, RulesDef, WeightedIncident,
+    AptitudeDef, ByLevel, HairStyleDef, HudGroupDef, IncidentDef, IncidentKind, LEVEL_COUNT,
+    PackDef, ResourceDef, RoomCategory, RoomDef, RulesDef, WeightedIncident,
 };
 use openshelter_core::ids::ContentId;
 use openshelter_core::model::{MAX_MODULES, MODULE_COLUMNS};
@@ -26,7 +26,7 @@ mod outside;
 
 /// Every definition the interface needs: `{"packs", "rules", "resources", "aptitudes",
 /// "aptitude_bounds", "items", "recipes", "themes", "enemies", "locations", "quests",
-/// "rarities", "appearance", "legends",
+/// "rarities", "hud_groups", "appearance", "legends",
 /// "default_rarity", "rooms", "incidents", "languages", "robots", "crates",
 /// "objectives", "modes", "default_mode", "seasons"}`.
 #[must_use]
@@ -40,6 +40,14 @@ pub fn definitions_to_json(registry: &Registry) -> Value {
     out.insert(
         "resources".to_owned(),
         registry.resources().map(resource_to_json).collect(),
+    );
+    out.insert(
+        "hud_groups".to_owned(),
+        registry
+            .hud_groups()
+            .into_iter()
+            .map(hud_group_to_json)
+            .collect(),
     );
     out.insert(
         "aptitudes".to_owned(),
@@ -140,6 +148,22 @@ fn resource_to_json(resource: &ResourceDef) -> Value {
             resource.base_capacity.map_or(Value::Null, units_to_json),
         ),
         ("shown_in_hud", Value::from(resource.shown_in_hud)),
+        (
+            "hud_group",
+            optional(resource.hud_group.as_ref().map(ContentId::as_str)),
+        ),
+        ("hud_order", Value::from(resource.hud_order)),
+    ])
+}
+
+fn hud_group_to_json(group: &HudGroupDef) -> Value {
+    object([
+        ("id", Value::from(group.id.as_str())),
+        ("pack", Value::from(group.id.pack())),
+        ("name_key", Value::from(group.name_key.clone())),
+        ("order", Value::from(group.order)),
+        ("alert_on_empty", Value::from(group.alert_on_empty)),
+        ("prominent", Value::from(group.prominent)),
     ])
 }
 

@@ -7,10 +7,10 @@ use std::collections::BTreeMap;
 
 use crate::data::convert::PackContent;
 use crate::data::defs::{
-    AppearanceDef, AptitudeBounds, AptitudeDef, CrateDef, EnemyDef, ExplorationDef, IncidentDef,
-    ItemData, ItemDef, JournalDef, LegendDef, LocationDef, LootTableDef, ModesDef, Modifiers,
-    NamePool, ObjectiveDef, PackDef, QuestDef, RarityDef, RecipeDef, ResourceDef, RobotDef,
-    RoomCategory, RoomDef, RulesDef, SeasonDef, ThemeDef,
+    AppearanceDef, AptitudeBounds, AptitudeDef, CrateDef, EnemyDef, ExplorationDef, HudGroupDef,
+    IncidentDef, ItemData, ItemDef, JournalDef, LegendDef, LocationDef, LootTableDef, ModesDef,
+    Modifiers, NamePool, ObjectiveDef, PackDef, QuestDef, RarityDef, RecipeDef, ResourceDef,
+    RobotDef, RoomCategory, RoomDef, RulesDef, SeasonDef, ThemeDef,
 };
 use crate::ids::ContentId;
 use crate::systems::loot;
@@ -21,6 +21,7 @@ pub struct Registry {
     packs: Vec<PackDef>,
     rules: RulesDef,
     resources: BTreeMap<ContentId, ResourceDef>,
+    hud_groups: BTreeMap<ContentId, HudGroupDef>,
     aptitudes: BTreeMap<ContentId, AptitudeDef>,
     aptitude_bounds: Option<AptitudeBounds>,
     rooms: BTreeMap<ContentId, RoomDef>,
@@ -56,6 +57,7 @@ impl Registry {
             packs: Vec::new(),
             rules,
             resources: BTreeMap::new(),
+            hud_groups: BTreeMap::new(),
             aptitudes: BTreeMap::new(),
             aptitude_bounds: None,
             rooms: BTreeMap::new(),
@@ -84,6 +86,7 @@ impl Registry {
         for content in contents {
             registry.add(content);
         }
+        registry.drop_unknown_hud_groups();
         registry.share_ids();
         registry.rank_loot();
         Some(registry)
@@ -173,11 +176,30 @@ impl Registry {
         shared(&mut self.rules.currency);
     }
 
+    /// A resource naming an undefined group is ungrouped (the loader warns about it).
+    fn drop_unknown_hud_groups(&mut self) {
+        let groups = &self.hud_groups;
+        for resource in self.resources.values_mut() {
+            resource.hud_group.take_if(|id| !groups.contains_key(id));
+        }
+    }
+
+    /// Groups of the top bar, by increasing order, then identifier.
+    #[must_use]
+    pub fn hud_groups(&self) -> Vec<&HudGroupDef> {
+        let mut groups: Vec<&HudGroupDef> = self.hud_groups.values().collect();
+        groups.sort_by_key(|group| group.order);
+        groups
+    }
+
     /// Adds the content of one pack.
     fn add(&mut self, content: PackContent) {
         self.packs.push(content.pack.value);
         for r in content.resources {
             self.resources.insert(r.value.id.clone(), r.value);
+        }
+        for g in content.hud_groups {
+            self.hud_groups.insert(g.value.id.clone(), g.value);
         }
         for a in content.aptitudes {
             self.aptitudes.insert(a.value.id.clone(), a.value);

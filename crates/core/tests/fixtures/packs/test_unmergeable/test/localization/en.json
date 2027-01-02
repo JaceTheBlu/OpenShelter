@@ -1,6 +1,10 @@
 {
   "pack.test.name": "Test pack",
   "pack.test.description": "Test pack with a room type that does not merge.",
+  "hud_group.shelter.name": "Shelter",
+  "hud_group.credits.name": "Credits",
+  "hud_group.supplies.name": "Supplies",
+  "hud_group.materials.name": "Materials",
   "resource.power.name": "Power",
   "resource.water.name": "Water",
   "resource.food.name": "Food",

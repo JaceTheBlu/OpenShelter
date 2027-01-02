@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use crate::data::convert::PackContent;
 use crate::data::defs::{LEVEL_COUNT, RoomCategory, RoomDef};
 use crate::data::loader::{Sourced, WHOLE_FILE};
-use crate::error::{DataError, DataErrorKind, DataWarning};
+use crate::error::{DataError, DataErrorKind, DataWarning, DataWarningKind};
 use crate::ids::ContentId;
 use crate::model::MODULE_COLUMNS;
 
@@ -33,6 +33,7 @@ pub(crate) const PACKS_DIR: &str = ".";
 #[derive(Debug, Default)]
 struct Known {
     resources: BTreeSet<ContentId>,
+    hud_groups: BTreeSet<ContentId>,
     aptitudes: BTreeSet<ContentId>,
     incidents: BTreeSet<ContentId>,
 }
@@ -69,6 +70,7 @@ pub(crate) fn validate(
             check_rules(rules, &known, errors);
         }
     }
+    check_hud_groups(contents, &known, warnings);
     check_entrance(contents, errors);
     check_single_rules(contents, errors);
     check_aptitude_bounds(contents, errors);
@@ -82,6 +84,22 @@ pub(crate) fn validate(
     localization::check(contents, errors, warnings);
 }
 
+/// A resource naming a group that no loaded pack defines is shown ungrouped.
+fn check_hud_groups(contents: &[PackContent], known: &Known, warnings: &mut Vec<DataWarning>) {
+    for content in contents {
+        for (index, resource) in content.resources.iter().enumerate() {
+            let group = resource.value.hud_group.as_ref();
+            if let Some(id) = group.filter(|id| !known.hud_groups.contains(id)) {
+                warnings.push(DataWarning {
+                    file: resource.file.clone(),
+                    field: format!("resources[{index}].hud_group"),
+                    kind: DataWarningKind::UnknownHudGroup { id: id.to_string() },
+                });
+            }
+        }
+    }
+}
+
 /// Collects the defined identifiers; a second definition of an identifier is reported.
 fn collect_known(contents: &[PackContent], errors: &mut Vec<DataError>) -> Known {
     let mut known = Known::default();
@@ -89,6 +107,9 @@ fn collect_known(contents: &[PackContent], errors: &mut Vec<DataError>) -> Known
     for content in contents {
         for r in &content.resources {
             insert_unique(&mut known.resources, &r.value.id, &r.file, errors);
+        }
+        for g in &content.hud_groups {
+            insert_unique(&mut known.hud_groups, &g.value.id, &g.file, errors);
         }
         for a in &content.aptitudes {
             insert_unique(&mut known.aptitudes, &a.value.id, &a.file, errors);

@@ -16,6 +16,8 @@ const DARK: Color = Color(0.07, 0.07, 0.09)
 const HAZARD: Color = Color(0.95, 0.74, 0.18)
 const LAMP: Color = Color(1.0, 0.82, 0.42)
 const RAIDER: Color = Color(0.36, 0.12, 0.12)
+## Highest point of the cliff, with its grass: the camera can show it under the HUD (R.42).
+const TOP: float = -ShelterView.SURFACE_HEIGHT - 8.0
 ## Top of the doorway.
 const LINTEL: float = 52.0
 ## The doorway, from the outer side of the cliff to the inside of the entrance.

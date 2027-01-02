@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "mod",
+  "version": "0.1.0",
+  "name_key": "pack.mod.name",
+  "description_key": "pack.mod.description",
+  "license": "CC0-1.0",
+  "depends_on": [
+    {
+      "id": "test",
+      "version": "0.1.0"
+    }
+  ],
+  "files": {
+    "resources": "resources.json",
+    "localization": "localization/"
+  }
+}

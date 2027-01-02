@@ -4,11 +4,11 @@
 //! identifiers are completed with the pack prefix. Problems are collected.
 
 use crate::data::defs::{
-    AptitudeBounds, AptitudeDef, ByLevel, CrateDef, EnemyDef, ExplorationDef, IncidentDef,
-    IncidentKind, ItemDef, ItemKind, JournalDef, LEVEL_COUNT, LegendDef, LocationDef, LootTableDef,
-    ModesDef, NamePool, ObjectiveDef, PackDef, PackDependency, PackVersion, QuestDef, RarityDef,
-    RecipeDef, ResourceDef, RobotDef, RoomCategory, RoomDef, SeasonDef, SpawnDef, SpawnPlace,
-    ThemeDef,
+    AptitudeBounds, AptitudeDef, ByLevel, CrateDef, EnemyDef, ExplorationDef, HudGroupDef,
+    IncidentDef, IncidentKind, ItemDef, ItemKind, JournalDef, LEVEL_COUNT, LegendDef, LocationDef,
+    LootTableDef, ModesDef, NamePool, ObjectiveDef, PackDef, PackDependency, PackVersion, QuestDef,
+    RarityDef, RecipeDef, ResourceDef, RobotDef, RoomCategory, RoomDef, SeasonDef, SpawnDef,
+    SpawnPlace, ThemeDef,
 };
 use crate::data::loader::{PackSource, Sourced, file_stem};
 use crate::data::raw::{
@@ -44,6 +44,8 @@ pub(crate) struct PackContent {
     pub rules: Option<Sourced<crate::data::defs::RulesDef>>,
     /// Resources.
     pub resources: Vec<Sourced<ResourceDef>>,
+    /// Groups of the top bar.
+    pub hud_groups: Vec<Sourced<HudGroupDef>>,
     /// Aptitudes.
     pub aptitudes: Vec<Sourced<AptitudeDef>>,
     /// Aptitude bounds, if the pack has an aptitudes file.
@@ -283,6 +285,7 @@ pub(crate) fn convert_content(
     PackContent {
         rules,
         resources: convert_resources(&id, source, errors),
+        hud_groups: convert_hud_groups(&id, source, errors),
         aptitudes,
         aptitude_bounds,
         rooms: rooms::convert_all(&id, &source.rooms, errors),
@@ -380,12 +383,18 @@ fn convert_resources(
         let Some(id) = ctx.id(&format!("resources[{index}].id"), &raw.id) else {
             continue;
         };
+        let hud_group = raw
+            .hud_group
+            .as_ref()
+            .and_then(|group| ctx.id(&format!("resources[{index}].hud_group"), group));
         let value = ResourceDef {
             id,
             name_key: raw.name_key.clone(),
             icon: raw.icon.clone(),
             base_capacity: raw.base_capacity.map(units),
             shown_in_hud: raw.shown_in_hud,
+            hud_group,
+            hud_order: raw.hud_order,
         };
         resources.push(Sourced {
             file: file.file.clone(),
@@ -393,6 +402,40 @@ fn convert_resources(
         });
     }
     resources
+}
+
+/// Converts the `hud_groups` of `resources.json`.
+fn convert_hud_groups(
+    pack: &str,
+    source: &PackSource,
+    errors: &mut Vec<DataError>,
+) -> Vec<Sourced<HudGroupDef>> {
+    let Some(file) = &source.resources else {
+        return Vec::new();
+    };
+    let mut ctx = Ctx {
+        pack,
+        file: &file.file,
+        errors,
+    };
+    let mut groups = Vec::new();
+    for (index, raw) in file.value.hud_groups.iter().enumerate() {
+        let Some(id) = ctx.id(&format!("hud_groups[{index}].id"), &raw.id) else {
+            continue;
+        };
+        let value = HudGroupDef {
+            id,
+            name_key: raw.name_key.clone(),
+            order: raw.order,
+            alert_on_empty: raw.alert_on_empty,
+            prominent: raw.prominent,
+        };
+        groups.push(Sourced {
+            file: file.file.clone(),
+            value,
+        });
+    }
+    groups
 }
 
 /// The names of shelter of a pack follow the rule of the names (GAME_RULES § 14.1).

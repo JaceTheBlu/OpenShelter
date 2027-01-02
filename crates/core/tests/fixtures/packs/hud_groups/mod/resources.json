@@ -1,0 +1,25 @@
+{
+  "hud_groups": [
+    {
+      "id": "ores",
+      "name_key": "hud_group.ores.name",
+      "order": 5,
+      "prominent": true
+    }
+  ],
+  "resources": [
+    {
+      "id": "ore",
+      "name_key": "resource.ore.name",
+      "icon": "assets/ui/icon_ore.png",
+      "hud_group": "ores"
+    },
+    {
+      "id": "gem",
+      "name_key": "resource.gem.name",
+      "icon": "assets/ui/icon_gem.png",
+      "hud_group": "test:shelter",
+      "hud_order": 1
+    }
+  ]
+}

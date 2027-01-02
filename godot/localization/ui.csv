@@ -640,3 +640,5 @@ ui.notifications.birth,A child is born.,Un enfant est né.
 ui.notifications.child_grown,A child has grown up.,Un enfant a grandi.
 ui.notifications.objective_reroll_ready,A new objective can be asked.,Un nouvel objectif peut être demandé.
 ui.notifications.robot_returned,A robot is back home.,Un robot est rentré.
+ui.hud.resource_in_group,%s (%s),%s (%s)
+ui.hud.group_other,Other,Divers
