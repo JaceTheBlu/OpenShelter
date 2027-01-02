@@ -44,7 +44,7 @@ func _refresh() -> void:
 		# The core says when it is the shelter, not the residents, that keeps them in.
 		var code: Variant = _game.ask("exploration_refusal")
 		var reason: String = tr("ui.explore.nobody") if code == null else tr("error.%s" % code)
-		_top.add_child(ItemFormat.text_label(reason, UiStyle.MUTED))
+		_top.add_child(EmptyState.new(reason))
 	_list.show_cards(_ids, func(id: int) -> String: return str(id), _card)
 
 

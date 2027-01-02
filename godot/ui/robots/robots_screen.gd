@@ -40,7 +40,7 @@ func _refresh() -> void:
 		_status[id] = status if status is Dictionary else {}
 	_list.show_cards(ids, _signature, _card)
 	if ids.is_empty():
-		_list.add_child(ItemFormat.text_label(tr("ui.robots.empty"), UiStyle.MUTED))
+		_list.add_child(EmptyState.new(tr("ui.robots.empty"), tr("ui.empty.robots_hint")))
 
 
 func _status_of(id: int) -> Dictionary:
@@ -120,6 +120,7 @@ func _action_button(type: String, id: int) -> Button:
 		var cost: float = _status_of(id).get("repair_cost", 0.0)
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		button.text = tr(key) % NumberFormat.integer(ceili(cost))
+		ResourceIcon.on_button(button, ResourceIcon.currency(_game.content))
 	if type == "place_robot":
 		button.pressed.connect(choose_floor.bind(id))
 	else:

@@ -154,7 +154,7 @@ func _refresh() -> void:
 	keys.sort_custom(_before)
 	_list.show_cards(keys, _signature, _card)
 	if keys.is_empty():
-		_list.add_child(ItemFormat.text_label(tr("ui.inventory.empty"), UiStyle.MUTED))
+		_list.add_child(EmptyState.new(tr("ui.inventory.empty"), tr("ui.empty.inventory_hint")))
 
 
 ## The items that pass the filters, by type.
@@ -313,6 +313,7 @@ func _sale_actions(stored: Array) -> Array:
 	var single: Button = UiStyle.button("")
 	single.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	single.text = tr("ui.inventory.sell_for") % NumberFormat.integer(ItemSale.total(_game, one))
+	ResourceIcon.on_button(single, ResourceIcon.currency(_game.content))
 	single.pressed.connect(sell.bind(one))
 	actions.append(single)
 	if ids.size() > 1:

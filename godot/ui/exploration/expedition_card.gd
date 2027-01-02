@@ -158,6 +158,7 @@ func _show_actions(expedition: Dictionary) -> void:
 		if cost is int:
 			var price: int = cost
 			accelerate.text = tr("ui.outside.accelerate") % NumberFormat.integer(price)
+			ResourceIcon.on_button(accelerate, ResourceIcon.accelerator(_game.content))
 	if _buttons.has("revive"):
 		var fallen: Dictionary = _game.store.fallen.get(resident_id, {})
 		var price: Variant = fallen.get("revive_cost")

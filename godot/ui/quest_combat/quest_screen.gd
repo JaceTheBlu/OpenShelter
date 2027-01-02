@@ -42,6 +42,7 @@ func _init() -> void:
 	var header: HBoxContainer = HBoxContainer.new()
 	header.add_child(_title)
 	var close: Button = UiStyle.button("ui.common.close")
+	close.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	close.pressed.connect(_close)
 	header.add_child(close)
 	column.add_child(header)
@@ -198,6 +199,7 @@ func _show_accelerator() -> void:
 	if cost is int:
 		var price: int = cost
 		_accelerate.text = tr("ui.outside.accelerate") % NumberFormat.integer(price)
+		ResourceIcon.on_button(_accelerate, ResourceIcon.accelerator(_game.content))
 
 
 func _show_foes(fight: Dictionary) -> void:

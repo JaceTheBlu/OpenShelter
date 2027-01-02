@@ -93,7 +93,11 @@ func _add_quests(quests: Array) -> void:
 		var id: String = ended.get("quest", "")
 		var result: String = ended.get("result", "")
 		var quest_name: String = QuestFormat.quest_name(_game.content, id)
-		_add_line(tr("ui.offline.quest_" + result) % quest_name, result == "failed")
+		var line: Label = _add_line(
+			tr("ui.offline.quest_" + result) % quest_name, result == "failed"
+		)
+		if result == "completed":
+			line.add_theme_color_override("font_color", UiStyle.GOOD)
 
 
 ## One line per explorer who came home, with what it brought.
@@ -130,17 +134,31 @@ func _add_crafts(rooms: Array) -> void:
 func _add_amounts(title_key: String, amounts: Dictionary, sign: String) -> void:
 	if amounts.is_empty():
 		return
-	_add_line(tr(title_key))
+	_add_line(tr(title_key)).add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	var color: Color = UiStyle.GOOD if sign == "+" else UiStyle.ALERT
 	var ids: Array = amounts.keys()
 	ids.sort()
 	for id: String in ids:
 		var amount: float = amounts[id]
 		var resource: String = _game.content.display_name(_game.content.resource_def(id))
 		var units: String = NumberFormat.integer(floori(amount))
-		_add_line("  %s%s %s" % [sign, units, resource])
+		_add_amount(ResourceIcon.of(_game.content, id), "%s%s %s" % [sign, units, resource], color)
 
 
-func _add_line(text: String, alert: bool = false) -> void:
+## A line of an amount: the icon of its resource, then the amount in the colour of its sense.
+func _add_amount(icon: Texture2D, text: String, color: Color) -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var label: Label = _add_line(text)
+	_list.remove_child(label)
+	label.add_theme_color_override("font_color", color)
+	row.add_child(ResourceIcon.rect(icon))
+	row.add_child(label)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_child(row)
+
+
+func _add_line(text: String, alert: bool = false) -> Label:
 	lines.append(text)
 	var label: Label = UiStyle.label(text)
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -148,6 +166,7 @@ func _add_line(text: String, alert: bool = false) -> void:
 	if alert:
 		label.add_theme_color_override("font_color", UiStyle.ALERT)
 	_list.add_child(label)
+	return label
 
 
 func _duration_text(duration_ms: int) -> String:

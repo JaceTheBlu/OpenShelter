@@ -5,8 +5,8 @@ extends PanelContainer
 ## itself: the carousel finds the card under a tap.
 
 const WIDTH: float = 176.0
-## Thumbnail of a one-module room (192 × 128 sprites).
-const THUMB: Vector2 = Vector2(96, 64)
+## Thumbnail of a one-module room (192 × 128 sprites), three quarters of its size.
+const THUMB: Vector2 = Vector2(144, 96)
 const LOCKED_TINT: Color = Color(0.38, 0.4, 0.46)
 const SELECTED_BACK: Color = Color(0.25, 0.3, 0.4)
 
@@ -16,6 +16,9 @@ var id: String = ""
 var _thumb: Control
 var _name: Label = _label("")
 var _info: Label = _label(UiStyle.MUTED)
+## The cost line: the picture of the currency beside the amount.
+var _cost: HBoxContainer = HBoxContainer.new()
+var _coin: TextureRect = ResourceIcon.rect(null, 20)
 var _selected: bool = false
 var _locked: bool = false
 
@@ -33,15 +36,25 @@ func _init(type_id: String, texture: Texture2D) -> void:
 	_thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_thumb)
 	column.add_child(_name)
-	column.add_child(_info)
+	_cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cost.alignment = BoxContainer.ALIGNMENT_CENTER
+	_cost.add_child(_coin)
+	_cost.add_child(_info)
+	column.add_child(_cost)
 	add_child(column)
 	_restyle()
 
 
 ## Writes the name and the cost or unlocking; a locked card is greyed.
-func show_entry(type_name: String, info: String, locked: bool) -> void:
+func show_entry(type_name: String, info: String, locked: bool, coin: Texture2D = null) -> void:
 	_name.text = type_name
 	_info.text = info
+	# An amount is short: it does not wrap, and stands beside its coin.
+	_coin.texture = coin
+	_coin.visible = coin != null
+	_info.autowrap_mode = (
+		TextServer.AUTOWRAP_OFF if coin != null else TextServer.AUTOWRAP_WORD_SMART
+	)
 	_fit_width()
 	_locked = locked
 	_thumb.modulate = LOCKED_TINT if locked else Color.WHITE
@@ -60,8 +73,8 @@ func _fit_width() -> void:
 				word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size
 			)
 			width = maxf(width, ceilf(size_of_word.x))
-	for label: Label in [_name, _info]:
-		label.custom_minimum_size.x = width
+	_name.custom_minimum_size.x = width
+	_info.custom_minimum_size.x = 0.0 if _coin.visible else width
 	custom_minimum_size.x = width + 12.0
 
 

@@ -62,6 +62,7 @@ func _init() -> void:
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title)
 	var close: Button = UiStyle.button("ui.common.close")
+	close.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	close.pressed.connect(_close)
 	header.add_child(close)
 	column.add_child(header)
@@ -468,6 +469,9 @@ func _show_buttons() -> void:
 	_collect.visible = risk != null or crafted
 	_collect.disabled = state != "ready" and not crafted
 	_show_workshop_buttons()
+	var money: Texture2D = ResourceIcon.currency(_game.content)
+	ResourceIcon.on_button(_upgrade, null if upgrade_cost == null else money)
+	ResourceIcon.on_button(_destroy, money)
 	if risk != null:
 		_rush.text = tr("ui.room.rush") % risk
 	var refund: Variant = _detail.get("destroy_refund")

@@ -183,6 +183,7 @@ Documentation du code : chaque élément `pub` a un commentaire `///` ; chaque m
 - **Interface vivante :** R.54 et R.55 faites (`ui/button_juice.gd`, transitions de `ScreenManager`, `ResourceBar.hold` et `land`, `Motion.gauge_to` et `write`) ; Q-320 ouverte ; sons et mouvement jamais essayés sur un appareil
 - **Art des salles :** R.56 et R.57 faites (`tools/room_art.py` : une composition et une annexe par salle, trois niveaux ; dortoir en veilleuse la nuit, `night` de `godot/effects/room_lights.json`) ; après un changement du dessin, relancer `python3 tools/make_placeholders.py` ; Q-330 ouverte
 - **Première impression :** R.60 faite (`ui/title_backdrop.gd`, `tools/make_brand.py`, image de démarrage) ; Q-350 ouverte ; R.61 faite (trois morceaux, fondus dans `audio/audio.gd`) ; musique jamais écoutée ; Q-351 ouverte ; R.62 faite (`store/`, `tools/store_shots.gd`) ; Q-352 ouverte
+- **Revue des panneaux :** R.63 et R.64 faites (grandes images de l'aperçu d'amélioration, messages au-dessus des écrans, états vides illustrés, icônes devant les montants)
 - **Tâche bloquée :** T1.28 — Build Android (APK arm64-v8a et x86_64, Android 9 minimum, produit et vérifié par son contenu ; reste à vérifier son démarrage sur un appareil ou un émulateur : pas de KVM dans l'environnement de l'agent ; voir `docs/ROADMAP.md`)
 - **Prochaine tâche :** T3.14 — Playtest et équilibrage de la phase 3 ; T2.18 (playtest)
 - **Points d'attention :**
