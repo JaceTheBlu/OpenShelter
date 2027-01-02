@@ -57,6 +57,10 @@ const BADGE_BACK: Color = Color(1.0, 0.94, 0.96)
 const HEART: Color = Color(0.95, 0.3, 0.5)
 const PET_SIZE: float = 22.0
 const PET_DISTANCE: float = 17.0
+## Time a sleeper takes to get up into its bunk, in seconds.
+const CLIMB_TIME: float = 0.45
+## How far the back row of a crowded room stands behind the front one, in pixels.
+const BACK_ROW: float = 10.0
 ## Radius of the area that grabs the resident (T1.24).
 const GRAB_RADIUS: float = 22.0
 ## On screen, under this scale the figure is drawn simpler.
@@ -84,8 +88,18 @@ var travel: Travel = Travel.NONE
 var activity: ResidentActions.Act = ResidentActions.Act.STAND
 ## It is night in the dormitory: where `activity` is to sleep, the resident goes to bed.
 var night: bool = false
-## Where its bed is.
+## Where its bed is, and how high above the floor: 0 for a mattress on the floor.
 var bed_x: float = 0.0
+var bed_lift: float = 0.0
+## An incident strikes the room of the resident: it keeps its weapon in hand (R.52).
+var fighting: bool = false
+## On its way out of the shelter, or back in from outside: armed too.
+var leaving: bool = false
+var returning: bool = false
+## A portrait of the sheet or of a fight, which always shows the weapon.
+var on_display: bool = false
+## In the back row of a crowded room: drawn a little higher, behind the others.
+var crowded: bool = false
 ## Where it works, apart from the others of the room (`NAN`: no place of its own).
 var station_x: float = NAN
 
@@ -235,9 +249,45 @@ func shows_beard() -> bool:
 	return _beard
 
 
-## `true` if a weapon is drawn in the hand of the resident (for the tests).
-func shows_weapon() -> bool:
+## `true` if the resident has a weapon (for the tests).
+func is_armed() -> bool:
 	return _armed
+
+
+## `true` if the weapon is out: on the way out or back, in an incident or a fight, or on a
+## portrait. The rest of the time the hands are free or hold the tool of the room.
+func shows_weapon() -> bool:
+	return _armed and (fighting or leaving or returning or on_display)
+
+
+## Takes or leaves the weapon, from what happens to the resident.
+func set_fighting(value: bool) -> void:
+	if value != fighting:
+		fighting = value
+		queue_redraw()
+
+
+## Goes to the back row of a crowd, or comes back.
+func set_crowded(value: bool) -> void:
+	if value == crowded:
+		return
+	crowded = value
+	if value:
+		_go_behind()
+	queue_redraw()
+
+
+## Drawn under the others of the layer.
+func _go_behind() -> void:
+	var parent: Node = get_parent()
+	if parent != null:
+		parent.move_child(self, 0)
+
+
+## `true` while the resident stands where it is, and may be nudged aside by a neighbour.
+func is_resting() -> bool:
+	var still: bool = travel == Travel.NONE and not held and is_nan(_meet_x)
+	return still and visible and (_pause > 0.0 or targeted) and not _is_bedtime()
 
 
 ## `true` if the resident is drawn as a woman (for the tests).
@@ -346,6 +396,7 @@ func set_travel(mode: Travel) -> void:
 	travel = mode
 	_idle = ResidentActions.Act.STAND
 	if mode == Travel.NONE:
+		returning = false
 		_pause = 0.0
 		_target = clampf(position.x, walk_left, walk_right)
 	queue_redraw()
@@ -379,7 +430,8 @@ func is_under(point: Vector2) -> bool:
 
 ## Distance from `point` (coordinates of the parent) to the middle of the body.
 func distance_to_body(point: Vector2) -> float:
-	return point.distance_to(position + Vector2(0, -BODY_SIZE.y / 2.0))
+	var up: float = bed_lift + 8.0 if is_sleeping() else BODY_SIZE.y / 2.0
+	return point.distance_to(position + Vector2(0, -up))
 
 
 ## A small hop with sparks, when the resident is dropped (T1.42).
@@ -541,6 +593,9 @@ func _current_act() -> ResidentActions.Act:
 func _act_at_rest() -> ResidentActions.Act:
 	if _is_bedtime():
 		return ResidentActions.Act.SLEEP
+	# No yawning while the room burns.
+	if fighting:
+		return ResidentActions.Act.STAND
 	if not working:
 		return _idle
 	var busy: bool = not _painter.child and activity != ResidentActions.Act.SLEEP
@@ -559,8 +614,11 @@ func animate(delta: float) -> void:
 		_act = act
 		_act_time = 0.0
 		changed = true
+		if act == ResidentActions.Act.SLEEP:
+			_go_behind()
 	else:
 		_act_time += delta
+		changed = changed or _is_climbing(delta)
 	var frame: int = 0
 	if act == ResidentActions.Act.WALK:
 		_stride = fposmod(_stride + minf(moved / STRIDE, MAX_CADENCE * delta), 1.0)
@@ -576,6 +634,12 @@ func animate(delta: float) -> void:
 		changed = true
 	if changed or reacting:
 		queue_redraw()
+
+
+## `true` while a sleeper gets up into its bunk.
+func _is_climbing(delta: float) -> bool:
+	var climbing: bool = _act == ResidentActions.Act.SLEEP and bed_lift > 0.0
+	return climbing and _act_time - delta < CLIMB_TIME
 
 
 ## `true` when a turn around starts or ends.
@@ -626,14 +690,18 @@ func _draw() -> void:
 		_draw_asleep(frame)
 		return
 	var high: float = lift + (7.0 if held else 0.0)
-	ResidentPainter.shadow(self, Vector2.ZERO, 11.0, 1.0 - high / (2.0 * REACT_HEIGHT))
+	var floor_at: Vector2 = Vector2.ZERO
+	if crowded and not held:
+		floor_at.y = -BACK_ROW / scale.y
+	ResidentPainter.shadow(self, floor_at, 11.0, 1.0 - high / (2.0 * REACT_HEIGHT))
 	if _pet != null:
 		_draw_pet()
 	# Dragged, the resident hangs and swings from its collar.
 	var swing: float = 0.0
 	if held:
 		swing = [0.12, 0.0, -0.12, 0.0][frame % 4]
-	var at: Vector2 = Vector2(0, -lift)
+	var row: float = BACK_ROW / scale.y if crowded and not held else 0.0
+	var at: Vector2 = Vector2(0, -lift - row)
 	if held or targeted:
 		draw_set_transform(at)
 		draw_circle(Vector2(0, -BODY_SIZE.y / 2.0 - 4.0), GRAB_RADIUS + 2.0, HIGHLIGHT)
@@ -644,7 +712,7 @@ func _draw() -> void:
 	ResidentProps.behind(self, _act, frame)
 	_painter.paint(self, _pose)
 	ResidentProps.front(self, _act, frame, _pose)
-	if _armed and _carries_weapon():
+	if shows_weapon() and _carries_weapon():
 		_draw_weapon()
 	draw_set_transform(at)
 	if _pregnant:
@@ -653,21 +721,28 @@ func _draw() -> void:
 		_draw_sparks()
 
 
-## In bed: lying on its back, under a blanket, with its dreams above.
+## In bed: lying on its back, under a blanket, with its dreams above. On a painted bunk the
+## head is on the painted pillow, to the left; on the floor, the resident has its own mattress.
 func _draw_asleep(frame: int) -> void:
-	var side: float = _side()
-	ResidentPainter.shadow(self, Vector2.ZERO, 24.0, 1.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(side, 1.0))
-	draw_rect(Rect2(-26, -5, 52, 5), OUTLINE)
-	draw_rect(Rect2(-25, -4, 50, 3), WOOD)
-	draw_rect(Rect2(-25, -10, 13, 6), OUTLINE)
-	draw_rect(Rect2(-24, -9, 11, 4), PILLOW)
+	var bunk: bool = bed_lift > 0.0
+	var side: float = 1.0 if bunk else _side()
+	var up: float = 0.0
+	if bunk:
+		up = bed_lift / scale.y * clampf(_act_time / CLIMB_TIME, 0.0, 1.0)
+	var at: Vector2 = Vector2(0, -up)
+	if not bunk:
+		ResidentPainter.shadow(self, Vector2.ZERO, 24.0, 1.0)
+		draw_set_transform(at, 0.0, Vector2(side, 1.0))
+		draw_rect(Rect2(-26, -5, 52, 5), OUTLINE)
+		draw_rect(Rect2(-25, -4, 50, 3), WOOD)
+		draw_rect(Rect2(-25, -10, 13, 6), OUTLINE)
+		draw_rect(Rect2(-24, -9, 11, 4), PILLOW)
 	var lying: Transform2D = Transform2D(-PI / 2.0, Vector2(20, -11))
-	draw_set_transform_matrix(Transform2D(0.0, Vector2(side, 1.0), 0.0, Vector2.ZERO) * lying)
+	draw_set_transform_matrix(Transform2D(0.0, Vector2(side, 1.0), 0.0, at) * lying)
 	_painter.lying = true
 	_painter.paint(self, _pose)
 	_painter.lying = false
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(side, 1.0))
+	draw_set_transform(at, 0.0, Vector2(side, 1.0))
 	var rise: float = 1.0 if frame >= 2 else 0.0
 	var blanket: PackedVector2Array = [
 		Vector2(-9, -15 - rise),
@@ -682,7 +757,7 @@ func _draw_asleep(frame: int) -> void:
 	draw_polyline(blanket, OUTLINE, 1.3)
 	draw_line(Vector2(-9, -12 - rise), Vector2(-9, -5), PILLOW, 2.6)
 	# Not mirrored: a letter reads the same way on both sides.
-	draw_set_transform(Vector2.ZERO)
+	draw_set_transform(at)
 	for letter: int in 3:
 		var step: float = fposmod((frame + letter * 1.4) / 4.0, 1.0)
 		var size: float = 2.0 + 2.5 * step

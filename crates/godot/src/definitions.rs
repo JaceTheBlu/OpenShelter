@@ -8,7 +8,7 @@
 use openshelter_core::data::Registry;
 use openshelter_core::data::defs::{
     AptitudeDef, ByLevel, HairStyleDef, HudGroupDef, IncidentDef, IncidentKind, LEVEL_COUNT,
-    PackDef, ResourceDef, RoomCategory, RoomDef, RulesDef, WeightedIncident,
+    PackDef, ResourceDef, RoomCategory, RoomDef, RulesDef, WeightedIncident, WorkGesture,
 };
 use openshelter_core::ids::ContentId;
 use openshelter_core::model::{MAX_MODULES, MODULE_COLUMNS};
@@ -203,6 +203,10 @@ fn room_to_json(registry: &Registry, room: &RoomDef) -> Value {
         ),
         ("unlock_population", Value::from(room.unlock_population)),
         ("mergeable", Value::from(room.mergeable)),
+        (
+            "work_gesture",
+            optional(room.work_gesture.map(WorkGesture::name)),
+        ),
         ("destructible", Value::from(room.destructible)),
         (
             "residents_per_module",

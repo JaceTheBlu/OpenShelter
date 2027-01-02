@@ -9,7 +9,7 @@ var _view: ResidentView
 
 
 func before_each() -> void:
-	ResidentActions.fixed_hour = 12
+	DisplayClock.fixed_hour = 12
 	_view = ResidentView.new()
 	add_child_autofree(_view)
 	_view.process_mode = Node.PROCESS_MODE_DISABLED
@@ -18,7 +18,7 @@ func before_each() -> void:
 
 
 func after_all() -> void:
-	ResidentActions.fixed_hour = 12
+	DisplayClock.fixed_hour = 12
 
 
 ## Every room of the base pack has the gesture of its trade, read from its definition.
@@ -33,6 +33,8 @@ func test_each_kind_of_room_has_its_gesture() -> void:
 		"water_plant": ACT.VALVE,
 		"purifier": ACT.VALVE,
 		"kitchen": ACT.STIR,
+		"greenhouse": ACT.TEND,
+		"hydroponics": ACT.TEND,
 		"infirmary": ACT.MIX,
 		"laboratory": ACT.MIX,
 		"weapon_workshop": ACT.HAMMER,
@@ -128,9 +130,9 @@ func test_at_night_it_goes_to_its_bed_and_sleeps_until_morning() -> void:
 func test_the_night_follows_the_hour() -> void:
 	var nights: Dictionary = {0: true, 6: true, 7: false, 12: false, 21: false, 22: true}
 	for hour: int in nights:
-		ResidentActions.fixed_hour = hour
+		DisplayClock.fixed_hour = hour
 		var wanted: bool = nights[hour]
-		assert_eq(ResidentActions.is_night(), wanted, "hour %d" % hour)
+		assert_eq(DisplayClock.is_night(0), wanted, "hour %d" % hour)
 
 
 func test_dragged_it_dangles_then_lands_and_in_a_cabin_it_stands_still() -> void:

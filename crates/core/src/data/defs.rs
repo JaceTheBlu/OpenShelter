@@ -409,6 +409,72 @@ pub enum RoomCategory {
     Special,
 }
 
+/// Gesture of those who work in a room, as shown on screen (display only, no rule reads it).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum WorkGesture {
+    /// Turns a crank.
+    Crank,
+    /// Turns a valve wheel.
+    Valve,
+    /// Hammers on an anvil.
+    Hammer,
+    /// Stirs a pot.
+    Stir,
+    /// Sews.
+    Sew,
+    /// Paints.
+    Paint,
+    /// Reads papers.
+    Read,
+    /// Speaks into a microphone.
+    Broadcast,
+    /// Mixes a flask.
+    Mix,
+    /// Cuts with scissors.
+    Snip,
+    /// Lifts weights.
+    Lift,
+    /// Watches with a spyglass.
+    Watch,
+    /// Throws darts.
+    Throw,
+    /// Plays cards.
+    Cards,
+    /// Talks.
+    Talk,
+    /// Runs on the spot.
+    Run,
+    /// Waters and tends plants.
+    Tend,
+}
+
+impl WorkGesture {
+    /// Name of the gesture, as written in the packs.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Crank => "crank",
+            Self::Valve => "valve",
+            Self::Hammer => "hammer",
+            Self::Stir => "stir",
+            Self::Sew => "sew",
+            Self::Paint => "paint",
+            Self::Read => "read",
+            Self::Broadcast => "broadcast",
+            Self::Mix => "mix",
+            Self::Snip => "snip",
+            Self::Lift => "lift",
+            Self::Watch => "watch",
+            Self::Throw => "throw",
+            Self::Cards => "cards",
+            Self::Talk => "talk",
+            Self::Run => "run",
+            Self::Tend => "tend",
+        }
+    }
+}
+
 /// A room type.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RoomDef {
@@ -424,6 +490,8 @@ pub struct RoomDef {
     pub unlock_population: u32,
     /// Can merge with an adjacent room of the same type and level.
     pub mergeable: bool,
+    /// Gesture shown by those who work there; `None` lets the display infer it.
+    pub work_gesture: Option<WorkGesture>,
     /// Can be destroyed.
     pub destructible: bool,
     /// Residents per module.

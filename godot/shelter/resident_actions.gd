@@ -31,6 +31,7 @@ enum Act {
 	CARDS,
 	TALK,
 	RUN,
+	TEND,
 }
 
 ## Per action, `[frames of a cycle, frames per second]`. The walk advances with the distance.
@@ -61,22 +62,10 @@ const FRAMES: Dictionary = {
 	Act.CARDS: [6, 5.0],
 	Act.TALK: [6, 5.0],
 	Act.RUN: [8, 13.0],
+	Act.TEND: [8, 5.0],
 }
 ## Actions done once and held, instead of repeated.
 const ONCE: Array[Act] = [Act.STRETCH, Act.YAWN]
-## Night of the dormitory, in local hours (display only, Q-291).
-const NIGHT_FROM: int = 22
-const NIGHT_UNTIL: int = 7
-
-## Hour used instead of the one of the system when not negative (tests and captures).
-static var fixed_hour: int = -1
-
-
-static func is_night() -> bool:
-	var hour: int = fixed_hour
-	if hour < 0:
-		hour = Time.get_time_dict_from_system()["hour"]
-	return hour >= NIGHT_FROM or hour < NIGHT_UNTIL
 
 
 ## `true` if the residents of a room of type `def` are busy as long as it has power, without a
@@ -90,8 +79,15 @@ static func is_always_busy(def: Dictionary) -> bool:
 
 ## What is done in a room of type `def` (`Act.STAND`: nothing of its own). `rooms` are all the
 ## types and `rules` the rules of the packs. A training room practises the gesture of the
-## trade that uses the same aptitude.
+## trade that uses the same aptitude. A room of a pack may name its gesture (`work_gesture`),
+## which wins over what is inferred.
 static func of_room(def: Dictionary, rooms: Array, rules: Dictionary) -> Act:
+	var named: Variant = def.get("work_gesture")
+	if named is String:
+		var wanted: String = named
+		var key: String = wanted.to_upper()
+		if Act.has(key):
+			return Act[key]
 	var act: Act = Act.STAND
 	if def.get("category", "") == "housing":
 		act = Act.SLEEP
@@ -261,6 +257,14 @@ static func _talk(into: ResidentPose, frame: int) -> void:
 static func _work(into: ResidentPose, act: Act, frame: int, phase: float) -> void:
 	var circle: Vector2 = Vector2.from_angle(phase)
 	match act:
+		Act.TEND:
+			# Stoops over the plants and tips the can.
+			var tip: float = [0.0, 0.0, 0.5, 1.0, 1.0, 1.0, 0.5, 0.0][frame]
+			into.lean = 1.5 + 1.5 * tip
+			into.drop = 1.5 * tip
+			into.head = Vector2(0.5, 1.2)
+			into.hand_near = Vector2(9.5, -23.0 + 3.0 * tip)
+			into.hand_far = Vector2(7, -18)
 		Act.CRANK:
 			into.lean = 2.0 + circle.x
 			into.drop = 1.0 + circle.y

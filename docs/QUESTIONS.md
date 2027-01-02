@@ -824,19 +824,33 @@ Format :
 - Statut : open
 - Posée par : R.47
 - Contexte : les résidents d'un dortoir dorment « la nuit » ; le jeu n'a pas d'heure du jour, seulement la date réelle (§ 12.8).
-- Choix appliqué (affichage seulement, `shelter/resident_actions.gd`) : l'heure locale de l'appareil, de 22 h à 7 h. Le sommeil ne change rien à la partie.
+- Choix appliqué (affichage seulement, `shelter/display_clock.gd`) : depuis R.52, l'heure de la journée d'affichage de Q-300 (la même que celle du ciel), de 22 h à 7 h, soit 4 min 30 s sur 12 min de temps de jeu ; avant, l'heure locale de l'appareil. Le sommeil ne change rien à la partie.
 
 ## Q-292 — Geste de travail d'un type de salle
 
 - Statut : open
 - Posée par : R.47
 - Contexte : aucune donnée ne dit quel geste montrer dans une salle.
-- Choix appliqué : déduit de la définition (catégorie, ressource produite comparée à celles des règles, fabrication, radio, bureau, salon) et, pour l'entraînement, du métier de production qui utilise la même aptitude ; aucun identifiant de salle dans `godot/`. Limite : la serre et la culture hydroponique produisent de la nourriture, on y « remue » comme à la cuisine. Un champ facultatif de salle dans les packs réglerait ce cas.
+- Choix appliqué : déduit de la définition (catégorie, ressource produite comparée à celles des règles, fabrication, radio, bureau, salon) et, pour l'entraînement, du métier de production qui utilise la même aptitude ; aucun identifiant de salle dans `godot/`. Depuis R.52, un type de salle peut nommer son geste (`work_gesture`, `docs/DATA_FORMAT.md` § 5) ; le pack `base` le fait pour la serre et la culture hydroponique (`tend`, arrosoir).
 
 ## Q-300 — Jour et nuit à la surface
 
 - Statut : open
 - Posée par : R.50
 - Contexte : le jeu n'a pas d'heure de la journée ; aucune règle ne dit la durée d'un jour.
-- Choix appliqués : affichage seulement ; un jour dure 12 minutes du temps de jeu montré par le HUD et une partie commence en fin de matinée (`SurfaceSky.DAY_MS`, `SurfaceSky.START`). Rien du jeu n'en dépend. Les teintes des lampes sont des données d'affichage (`godot/effects/room_lights.json`).
+- Choix appliqués : affichage seulement ; un jour dure 12 minutes du temps de jeu montré par le HUD et une partie commence en fin de matinée (`DisplayClock.DAY_MS`, `DisplayClock.START`, lues par le ciel et par le dortoir). Rien du jeu n'en dépend. Les teintes des lampes sont des données d'affichage (`godot/effects/room_lights.json`).
 - Reporté dans : `docs/ARCHITECTURE.md` § 7
+
+## Q-310 — Où sont les lits d'une salle
+
+- Statut : open
+- Posée par : R.52
+- Contexte : les dormeurs se couchent sur les lits peints ; les images des salles ne disent pas où ils sont.
+- Choix appliqué (affichage seulement) : un fichier d'affichage, `godot/effects/room_beds.json`, par type de salle (comme les teintes de `room_lights.json`) ; un test vérifie qu'un oreiller est peint à ces places dans les images du dortoir. Une salle sans entrée (mod, thème qui déplace les lits) garde le matelas au sol ; un champ facultatif des packs réglerait ce cas.
+
+## Q-311 — Quand l'arme d'un résident se voit
+
+- Statut : open
+- Posée par : R.52
+- Contexte : une arme portée en permanence, même au lit, gêne la lecture ; aucune règle ne dit quand la montrer.
+- Choix appliqué (affichage seulement) : à la sortie de l'abri et au retour, pendant un incident ou un raid dans sa salle, et sur les portraits (équipe de quête, coiffure). Le reste du temps les mains sont libres ou tiennent l'outil de la salle, y compris pour ceux qui gardent le sas.

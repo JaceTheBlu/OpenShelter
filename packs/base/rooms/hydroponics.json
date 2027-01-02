@@ -3,6 +3,7 @@
   "name_key": "room.hydroponics.name",
   "description_key": "room.hydroponics.description",
   "category": "production",
+  "work_gesture": "tend",
   "unlock_population": 32,
   "residents_per_module": 2,
   "build_cost_base": 400,

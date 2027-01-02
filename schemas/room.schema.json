@@ -240,6 +240,17 @@
         "format": "uint32",
         "minimum": 0
       }
+    },
+    "work_gesture": {
+      "description": "Gesture of those who work there, as shown on screen (R.52); inferred when absent.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WorkGesture"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "additionalProperties": false,
@@ -603,6 +614,96 @@
       "required": [
         "incident",
         "weight"
+      ]
+    },
+    "WorkGesture": {
+      "description": "Gesture of those who work in a room, as shown on screen (display only, no rule reads it).",
+      "oneOf": [
+        {
+          "description": "Turns a crank.",
+          "type": "string",
+          "const": "crank"
+        },
+        {
+          "description": "Turns a valve wheel.",
+          "type": "string",
+          "const": "valve"
+        },
+        {
+          "description": "Hammers on an anvil.",
+          "type": "string",
+          "const": "hammer"
+        },
+        {
+          "description": "Stirs a pot.",
+          "type": "string",
+          "const": "stir"
+        },
+        {
+          "description": "Sews.",
+          "type": "string",
+          "const": "sew"
+        },
+        {
+          "description": "Paints.",
+          "type": "string",
+          "const": "paint"
+        },
+        {
+          "description": "Reads papers.",
+          "type": "string",
+          "const": "read"
+        },
+        {
+          "description": "Speaks into a microphone.",
+          "type": "string",
+          "const": "broadcast"
+        },
+        {
+          "description": "Mixes a flask.",
+          "type": "string",
+          "const": "mix"
+        },
+        {
+          "description": "Cuts with scissors.",
+          "type": "string",
+          "const": "snip"
+        },
+        {
+          "description": "Lifts weights.",
+          "type": "string",
+          "const": "lift"
+        },
+        {
+          "description": "Watches with a spyglass.",
+          "type": "string",
+          "const": "watch"
+        },
+        {
+          "description": "Throws darts.",
+          "type": "string",
+          "const": "throw"
+        },
+        {
+          "description": "Plays cards.",
+          "type": "string",
+          "const": "cards"
+        },
+        {
+          "description": "Talks.",
+          "type": "string",
+          "const": "talk"
+        },
+        {
+          "description": "Runs on the spot.",
+          "type": "string",
+          "const": "run"
+        },
+        {
+          "description": "Waters and tends plants.",
+          "type": "string",
+          "const": "tend"
+        }
       ]
     }
   }

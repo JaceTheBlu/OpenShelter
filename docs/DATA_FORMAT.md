@@ -254,6 +254,7 @@ Le pack `base` en définit exactement 7 : `vigor`, `acuity`, `stamina`, `charm`,
 | `random_incidents` | array | `[]` | Table pondérée des incidents aléatoires |
 | `rush_incidents` | array | `[]` | Table pondérée des incidents en cas d'échec d'accélération. Vide = pas d'accélération possible |
 | `sprites` | object, *obligatoire* | | Par niveau (`"1"`,`"2"`,`"3"`), un sprite par largeur (1, 2, 3 modules) |
+| `work_gesture` | enum ou null | `null` | Geste montré par ceux qui travaillent dans la salle (affichage seulement, aucune règle ne le lit) : `crank`, `valve`, `hammer`, `stir`, `sew`, `paint`, `read`, `broadcast`, `mix`, `snip`, `lift`, `watch`, `throw`, `cards`, `talk`, `run`, `tend`. Absent, il est déduit de la définition (catégorie, ressource produite, fabrication…) |
 
 `production` :
 

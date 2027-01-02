@@ -20,6 +20,13 @@ const WALL_MARGIN: float = 18.0
 const FLOOR_OFFSET: float = 14.0
 ## Distance of each partner of a courtship from the middle of the room, in pixels.
 const MEETING_GAP: float = 13.0
+## Room left between two residents at rest, in pixels, and speed at which they move apart.
+const PERSONAL_SPACE: float = 20.0
+const SEPARATE_SPEED: float = 40.0
+## A room with less width than this for each of its residents stands them in two rows.
+const ROW_SPACE: float = 22.0
+## Width of a module of a room, in pixels.
+const MODULE_WIDTH: float = 192.0
 ## Where a resident comes from and goes to, on the open ground in front of the airlock (R.41).
 const OUTSIDE_X: float = -140.0
 
@@ -254,6 +261,7 @@ func _show_resident(resident: Dictionary, full: bool) -> void:
 		room_id = room
 	var back: bool = _leaving.erase(id)
 	var view: ResidentView = _take(id)
+	view.leaving = false
 	var new: bool = view.room_id == -2
 	if back or room_id != view.room_id or not view.visible:
 		if new or not view.visible:
@@ -274,9 +282,12 @@ func _enter(view: ResidentView, room_id: int) -> void:
 		_place(view, room_id)
 		return
 	view.position = start
+	view.returning = true
 	view.show()
 	view.fade_in()
 	_place(view, room_id, true)
+	if view.travel == ResidentView.Travel.NONE:
+		view.returning = false
 
 
 ## A resident sent outside walks out by the airlock and leaves.
@@ -289,6 +300,8 @@ func _leave(id: int, at_once: bool) -> void:
 		_release(id)
 		return
 	_leaving[id] = true
+	view.leaving = true
+	view.queue_redraw()
 	var way_out: Vector2 = end
 	_journeys.travel(view, way_out, _release.bind(id))
 
@@ -329,8 +342,11 @@ func _show_meetings() -> void:
 ## A resident works while its room produces (T1.42), with the gesture of its room (R.47). At
 ## night those of a dormitory go to their beds, side by side.
 func _show_work() -> void:
-	var at_night: bool = ResidentActions.is_night()
+	var time_ms: int = _game.store.header.get("time_ms", 0)
+	var at_night: bool = DisplayClock.is_night(time_ms)
+	var entrance: int = _entrance_id()
 	var busy_in: Dictionary = {}
+	var asleep_in: Dictionary = {}
 	for view: ResidentView in _active.values():
 		var room: Dictionary = _game.store.rooms.get(view.room_id, {})
 		var def_id: String = room.get("def", "")
@@ -341,11 +357,128 @@ func _show_work() -> void:
 		view.working = room.get("state", "") == "producing" or crafting or busy
 		view.activity = _activity_of(def_id, def)
 		view.night = at_night
+		var where: int = view.room_id if view.room_id >= 0 else entrance
+		view.set_fighting(_game.store.incidents.has(where))
 		var sleeps: bool = view.activity == ResidentActions.Act.SLEEP and at_night
-		if sleeps or view.working:
-			var there: Array = busy_in.get_or_add(view.room_id, [])
-			there.append(view)
+		if sleeps:
+			var bed_room: Array = asleep_in.get_or_add(view.room_id, [])
+			bed_room.append(view)
+		else:
+			view.bed_lift = 0.0
+			if view.working:
+				var there: Array = busy_in.get_or_add(view.room_id, [])
+				there.append(view)
 	_spread(busy_in)
+	for room_id: int in asleep_in:
+		var sleepers: Array = asleep_in[room_id]
+		_give_beds(room_id, sleepers)
+	_crowd_rows()
+
+
+## Puts the sleepers of room `room_id` in the bunks painted in it, by identifier: the lower
+## ones of every module first. Those without a bunk lie on a mattress on the floor.
+func _give_beds(room_id: int, views: Array) -> void:
+	views.sort_custom(
+		func(a: ResidentView, b: ResidentView) -> bool: return a.resident_id < b.resident_id
+	)
+	var room: RoomView = _shelter.room_view(room_id)
+	var spots: Array[Vector2] = []
+	if room != null:
+		var data: Dictionary = _game.store.rooms.get(room_id, {})
+		var def_id: String = data.get("def", "")
+		spots = BedSpots.in_room(def_id, maxi(roundi(room.size.x / MODULE_WIDTH), 1))
+	var floor_views: Array = []
+	for index: int in views.size():
+		var view: ResidentView = views[index]
+		if index < spots.size():
+			view.bed_x = room.position.x + spots[index].x
+			view.bed_lift = room.size.y - FLOOR_OFFSET - spots[index].y
+		else:
+			view.bed_lift = 0.0
+			floor_views.append(view)
+	_spread({room_id: floor_views})
+
+
+## In a room too narrow for its residents side by side, every other one stands behind.
+func _crowd_rows() -> void:
+	var entrance: int = _entrance_id() if _game != null else -1
+	var count: Dictionary = {}
+	for view: ResidentView in _active.values():
+		var at: int = view.room_id if view.room_id >= 0 else entrance
+		count[at] = count.get(at, 0) + 1
+	var odd: Dictionary = {}
+	var ids: Array = _active.keys()
+	ids.sort()
+	for id: int in ids:
+		var view: ResidentView = _active[id]
+		var where: int = view.room_id if view.room_id >= 0 else entrance
+		var there: int = count[where]
+		var tight: bool = (there - 1) * ROW_SPACE > view.walk_right - view.walk_left
+		var rank: int = odd.get(where, 0)
+		odd[where] = rank + 1
+		view.set_crowded(tight and rank % 2 == 1 and not view.is_sleeping())
+
+
+func _process(delta: float) -> void:
+	separate(delta)
+
+
+## Residents at rest too close to one another step aside, a little at each frame.
+func separate(delta: float) -> void:
+	# Those without a room stand in the entrance, with those who guard it.
+	var entrance: int = _entrance_id() if _game != null else -1
+	var rooms: Dictionary = {}
+	for view: ResidentView in _active.values():
+		if view.is_resting() and not _leaving.has(view.resident_id):
+			var where: int = view.room_id if view.room_id >= 0 else entrance
+			var there: Array = rooms.get_or_add(where, [])
+			there.append(view)
+	var step: float = SEPARATE_SPEED * delta
+	for views: Array in rooms.values():
+		if views.size() < 2:
+			continue
+		views.sort_custom(_left_of)
+		var first: ResidentView = views[0]
+		var gap: float = minf(
+			PERSONAL_SPACE, (first.walk_right - first.walk_left) / (views.size() - 1)
+		)
+		var wanted: Array[float] = _spaced(views, gap)
+		for index: int in views.size():
+			var view: ResidentView = views[index]
+			view.position.x = move_toward(view.position.x, wanted[index], step)
+
+
+## The places closest to where `views` (sorted from the left) stand that keep them `gap` apart
+## and inside their walk: neighbours too close are gathered in a block centred on them.
+static func _spaced(views: Array, gap: float) -> Array[float]:
+	# Per block: the sum of the abscissas less their rank in gaps, and the number of residents.
+	var sums: Array[float] = []
+	var counts: Array[int] = []
+	for index: int in views.size():
+		var view: ResidentView = views[index]
+		var total: float = view.position.x - index * gap
+		var count: int = 1
+		while not sums.is_empty() and sums[-1] / counts[-1] >= total / count:
+			total += sums.pop_back()
+			count += counts.pop_back()
+		sums.append(total)
+		counts.append(count)
+	var first: ResidentView = views[0]
+	var last: float = first.walk_right - gap * (views.size() - 1)
+	var wanted: Array[float] = []
+	for block: int in sums.size():
+		var at: float = clampf(
+			sums[block] / counts[block], first.walk_left, maxf(last, first.walk_left)
+		)
+		for member: int in counts[block]:
+			wanted.append(at + wanted.size() * gap)
+	return wanted
+
+
+static func _left_of(a: ResidentView, b: ResidentView) -> bool:
+	if a.position.x != b.position.x:
+		return a.position.x < b.position.x
+	return a.resident_id < b.resident_id
 
 
 ## Gives those who sleep or work in a room a bed or a station each, side by side.
@@ -423,6 +556,11 @@ func _release(id: int) -> void:
 	view.working = false
 	view.activity = ResidentActions.Act.STAND
 	view.night = false
+	view.bed_lift = 0.0
+	view.fighting = false
+	view.leaving = false
+	view.returning = false
+	view.crowded = false
 	view.part()
 	view.resident_id = -1
 	_pool.append(view)
