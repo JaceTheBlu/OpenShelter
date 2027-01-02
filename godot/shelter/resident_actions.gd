@@ -32,6 +32,12 @@ enum Act {
 	TALK,
 	RUN,
 	TEND,
+	GUARD,
+	SWING,
+	PUNCH,
+	DOUSE,
+	CHEER,
+	COWER,
 }
 
 ## Per action, `[frames of a cycle, frames per second]`. The walk advances with the distance.
@@ -63,9 +69,15 @@ const FRAMES: Dictionary = {
 	Act.TALK: [6, 5.0],
 	Act.RUN: [8, 13.0],
 	Act.TEND: [8, 5.0],
+	Act.GUARD: [2, 3.0],
+	Act.SWING: [6, 10.0],
+	Act.PUNCH: [6, 10.0],
+	Act.DOUSE: [6, 10.0],
+	Act.CHEER: [4, 6.0],
+	Act.COWER: [2, 5.0],
 }
 ## Actions done once and held, instead of repeated.
-const ONCE: Array[Act] = [Act.STRETCH, Act.YAWN]
+const ONCE: Array[Act] = [Act.STRETCH, Act.YAWN, Act.SWING, Act.PUNCH, Act.DOUSE]
 
 
 ## `true` if the residents of a room of type `def` are busy as long as it has power, without a
@@ -167,7 +179,9 @@ static func frame_at(act: Act, time: float) -> int:
 
 ## Puts `pose` in frame `frame` of `act`.
 static func pose(into: ResidentPose, act: Act, frame: int) -> void:
-	var front: bool = act in [Act.LOOK, Act.STRETCH, Act.RIDE, Act.HELD, Act.LAND, Act.LIFT]
+	var front: bool = (
+		act in [Act.LOOK, Act.STRETCH, Act.RIDE, Act.HELD, Act.LAND, Act.LIFT, Act.CHEER]
+	)
 	into.reset(front)
 	var turn: float = float(frame) / frame_count(act)
 	if act == Act.WALK or act == Act.RUN:
@@ -257,6 +271,8 @@ static func _talk(into: ResidentPose, frame: int) -> void:
 static func _work(into: ResidentPose, act: Act, frame: int, phase: float) -> void:
 	var circle: Vector2 = Vector2.from_angle(phase)
 	match act:
+		Act.GUARD, Act.SWING, Act.PUNCH, Act.DOUSE, Act.CHEER, Act.COWER:
+			_fight(into, act, frame)
 		Act.TEND:
 			# Stoops over the plants and tips the can.
 			var tip: float = [0.0, 0.0, 0.5, 1.0, 1.0, 1.0, 0.5, 0.0][frame]
@@ -370,3 +386,63 @@ static func _work(into: ResidentPose, act: Act, frame: int, phase: float) -> voi
 			][frame]
 		Act.TALK:
 			_talk(into, frame)
+
+
+## The gestures of a fight (R.58): on guard, a blow of a weapon, a punch, a bucket of water on
+## a fire, the cheer of a victory and the crouch of those who do not fight.
+static func _fight(into: ResidentPose, act: Act, frame: int) -> void:
+	# Feet apart, ready.
+	into.foot_far = Vector2(-6, 0)
+	into.foot_near = Vector2(5, 0)
+	match act:
+		Act.GUARD:
+			into.lean = 1.5
+			into.drop = 0.8 + 0.8 * frame
+			into.hand_near = Vector2(10, -24 + frame)
+			into.hand_far = Vector2(6, -23 + frame)
+		Act.SWING:
+			var hands: Array[Vector2] = [
+				Vector2(-2, -36),
+				Vector2(-4, -39),
+				Vector2(10, -38),
+				Vector2(15, -26),
+				Vector2(13, -19),
+				Vector2(11, -22)
+			]
+			into.hand_near = hands[frame]
+			into.hand_far = Vector2(7, -22)
+			into.lean = [-1.5, -2.5, 1.5, 4.0, 4.0, 2.0][frame]
+			into.drop = [0.0, 0.0, 0.5, 2.0, 2.0, 1.0][frame]
+			into.mouth = ResidentPose.Mouth.OPEN
+		Act.PUNCH:
+			var reach: float = [0.0, -0.4, 0.6, 1.0, 0.8, 0.3][frame]
+			into.hand_near = Vector2(9.0 + 9.0 * reach, -26)
+			into.hand_far = Vector2(6.0 - 2.0 * reach, -24)
+			into.lean = 1.0 + 3.0 * reach
+			into.mouth = ResidentPose.Mouth.OPEN
+		Act.DOUSE:
+			var hands: Array[Vector2] = [
+				Vector2(3, -17),
+				Vector2(-1, -19),
+				Vector2(8, -24),
+				Vector2(15, -29),
+				Vector2(13, -30),
+				Vector2(10, -24)
+			]
+			into.hand_near = hands[frame]
+			into.hand_far = hands[frame] + Vector2(-3, 2)
+			into.lean = [1.0, -1.0, 1.5, 3.5, 3.0, 2.0][frame]
+			into.drop = [2.0, 2.5, 1.0, 0.0, 0.0, 1.0][frame]
+		Act.CHEER:
+			var up: float = [0.4, 1.0, 0.8, 1.0][frame]
+			into.hand_near = Vector2(9, -22.0 - 20.0 * up)
+			into.hand_far = Vector2(-9, -22.0 - 20.0 * up)
+			into.drop = 2.0 * (1.0 - up) - 2.0 * up
+			into.mouth = ResidentPose.Mouth.OPEN
+			into.eyes = ResidentPose.Eyes.CLOSED if frame % 2 == 1 else ResidentPose.Eyes.OPEN
+		Act.COWER:
+			into.drop = 5.0
+			into.lean = -1.0
+			into.hand_near = Vector2(6, -31.0 + frame * 0.6)
+			into.hand_far = Vector2(-5, -31.0 + frame * 0.6)
+			into.eyes = ResidentPose.Eyes.WIDE

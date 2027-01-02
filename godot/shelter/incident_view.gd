@@ -1,19 +1,16 @@
 class_name IncidentView
 extends Node2D
 ## Incident in one room (docs/ROADMAP.md T1.25, T1.43): the animated effect of its type
-## (`IncidentEffect`), the effect sprite of its type as a badge, a health bar (`health` /
-## `max_health`) and, for raiders at the door, the health of the door (`raid.door` /
-## `raid.door_max`).
+## (`IncidentEffect`) and the effect sprite of its type as a badge. It reads its health
+## (`health` / `max_health`) and, for raiders at the door, that of the door (`raid.door` /
+## `raid.door_max`); the bars are drawn over the fighters (`CombatLayer`) and over the door
+## (`AirlockExit`).
 ##
 ## Sound hook: the `sound` asset of the incident type is played in a loop by `player` while
 ## the incident lasts. No pack has sounds yet: `sound_path` is then empty and nothing plays.
 
-const BAR_HEIGHT: float = 8.0
-const BAR_BACK: Color = Color(0.0, 0.0, 0.0, 0.6)
-const HEALTH_COLOR: Color = Color(1.0, 0.36, 0.3)
-const DOOR_COLOR: Color = Color(0.75, 0.75, 0.8)
 const PULSE: float = 0.6
-const BADGE_SCALE: float = 0.6
+const BADGE_SCALE: float = 0.3
 
 ## Room of the incident.
 var room_id: int = -1
@@ -56,7 +53,7 @@ func show_incident(incident: Dictionary, room: RoomView, content: Content) -> vo
 	if def != def_id:
 		def_id = def
 		_load_assets(content.def_of("incidents", def), content)
-	_effect.position = Vector2(_size.x / 2.0, _size.y * 0.3)
+	_effect.position = Vector2(_size.x / 2.0, _size.y * 0.22)
 	_animation.show_style(IncidentStyle.of(content.def_of("incidents", def)), _size)
 	var health: float = incident.get("health", 0.0)
 	var max_health: float = incident.get("max_health", 0.0)
@@ -69,7 +66,6 @@ func show_incident(incident: Dictionary, room: RoomView, content: Content) -> vo
 		var door: float = details.get("door", 0.0)
 		var door_max: float = details.get("door_max", 0.0)
 		_door = door / door_max if door_max > 0.0 else 0.0
-	queue_redraw()
 
 
 ## Stops the effects, the view going back to the pool of its layer.
@@ -110,13 +106,3 @@ func _load_assets(def: Dictionary, content: Content) -> void:
 	player.stream = content.sound(pack, sound_path)
 	if player.stream != null:
 		player.play()
-
-
-func _draw() -> void:
-	var bar: Rect2 = Rect2(Vector2(8, _size.y - 28), Vector2(_size.x - 16, BAR_HEIGHT))
-	draw_rect(bar, BAR_BACK)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * _health, bar.size.y)), HEALTH_COLOR)
-	if _door >= 0.0:
-		var door: Rect2 = Rect2(Vector2(8, 30), Vector2(_size.x - 16, BAR_HEIGHT))
-		draw_rect(door, BAR_BACK)
-		draw_rect(Rect2(door.position, Vector2(door.size.x * _door, door.size.y)), DOOR_COLOR)

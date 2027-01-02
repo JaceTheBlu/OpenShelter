@@ -6,6 +6,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Combats
+- Pendant un incident ou un raid, les résidents font face et frappent avec leur arme ou à mains nues (seau d'eau contre le feu) ; pillards, rats, insectes, sangsues, feu et fumée ont leurs poses ; coups avec éclat et recul, chiffres de dégâts, barres de vie ; les pillards cognent la porte, qui montre sa santé, puis entrent et passent de salle en salle ; un résident tombé s'allonge et se relève à la réanimation ; la victoire est fêtée. « Réduire les effets » retire éclats et chiffres. Affichage seulement (R.58, R.59).
+
 ### Préparation du magasin
 - Dossier `store/` : icône, images de présentation, captures fr et en prises dans le jeu (`tools/store_shots.gd`), descriptions et brouillon des notes de version (R.62).
 
