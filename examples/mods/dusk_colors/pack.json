@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "id": "dusk_colors",
+  "version": "1.0.0",
+  "name_key": "dusk_colors.pack.name",
+  "description_key": "dusk_colors.pack.description",
+  "authors": [
+    "OpenShelter contributors"
+  ],
+  "license": "CC0-1.0",
+  "depends_on": [
+    {
+      "id": "base",
+      "version": "0.1.0"
+    }
+  ],
+  "files": {
+    "appearance": "appearance.json",
+    "localization": "localization/"
+  }
+}

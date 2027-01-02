@@ -1,0 +1,10 @@
+{
+  "id": "malt_house",
+  "name_key": "brasserie.location.malt_house",
+  "map": [
+    34,
+    62
+  ],
+  "travel_seconds": 1200,
+  "icon": "assets/map/malt_house.png"
+}

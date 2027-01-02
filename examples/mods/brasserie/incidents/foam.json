@@ -1,0 +1,12 @@
+{
+  "id": "foam",
+  "name_key": "brasserie.incident.foam",
+  "kind": "room",
+  "health": 55,
+  "damage_per_second": 1.5,
+  "resolve_aptitude": "base:vigor",
+  "spread_after_seconds": 30,
+  "blocks_production": true,
+  "xp_reward": 15,
+  "effect": "assets/incidents/foam.png"
+}

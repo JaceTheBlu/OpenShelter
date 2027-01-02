@@ -1,0 +1,15 @@
+{
+  "brasserie.pack.name": "Brewery",
+  "brasserie.pack.description": "A cellar that brews ale, its incident, an outfit and a quest.",
+  "brasserie.hud_group.cellar": "Cellar",
+  "brasserie.resource.brew": "Ale",
+  "brasserie.room.brewery.name": "Brewery",
+  "brasserie.room.brewery.description": "Brews ale. Dexterous residents work faster here.",
+  "brasserie.incident.foam": "Foam overflow",
+  "brasserie.item.apron.name": "Brewer's apron",
+  "brasserie.item.apron.description": "Thick leather, pockets full of hops.",
+  "brasserie.location.malt_house": "Old malt house",
+  "brasserie.quest.cellar_run.name": "The forgotten cellar",
+  "brasserie.quest.cellar_run.description": "Casks still sleep under the malt house. So do beasts.",
+  "brasserie.objective.collect_brew": "Collect {target} ale"
+}

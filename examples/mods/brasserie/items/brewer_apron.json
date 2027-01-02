@@ -1,0 +1,15 @@
+{
+  "id": "brewer_apron",
+  "name_key": "brasserie.item.apron.name",
+  "description_key": "brasserie.item.apron.description",
+  "kind": "outfit",
+  "rarity": "base:common",
+  "scrap_value": 5,
+  "icon": "assets/items/brewer_apron.png",
+  "outfit": {
+    "aptitude_bonus": {
+      "base:dexterity": 2,
+      "base:charm": 1
+    }
+  }
+}

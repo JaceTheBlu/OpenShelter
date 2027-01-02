@@ -1,0 +1,15 @@
+{
+  "brasserie.pack.name": "Brasserie",
+  "brasserie.pack.description": "Une cave à brasser la cervoise, son incident, une tenue et une quête.",
+  "brasserie.hud_group.cellar": "Cave",
+  "brasserie.resource.brew": "Cervoise",
+  "brasserie.room.brewery.name": "Brasserie",
+  "brasserie.room.brewery.description": "Brasse la cervoise. Les résidents adroits y travaillent plus vite.",
+  "brasserie.incident.foam": "Débordement de mousse",
+  "brasserie.item.apron.name": "Tablier de brasseur",
+  "brasserie.item.apron.description": "Cuir épais, poches pleines de houblon.",
+  "brasserie.location.malt_house": "Vieille malterie",
+  "brasserie.quest.cellar_run.name": "La cave oubliée",
+  "brasserie.quest.cellar_run.description": "Des fûts dorment encore sous la malterie. Des bêtes aussi.",
+  "brasserie.objective.collect_brew": "Récolter {target} de cervoise"
+}

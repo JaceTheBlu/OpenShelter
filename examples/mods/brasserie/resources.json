@@ -1,0 +1,19 @@
+{
+  "hud_groups": [
+    {
+      "id": "cellar",
+      "name_key": "brasserie.hud_group.cellar",
+      "order": 35
+    }
+  ],
+  "resources": [
+    {
+      "id": "brew",
+      "name_key": "brasserie.resource.brew",
+      "icon": "assets/ui/icon_brew.png",
+      "base_capacity": 100,
+      "hud_group": "cellar",
+      "hud_order": 1
+    }
+  ]
+}

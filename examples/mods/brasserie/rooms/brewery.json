@@ -1,0 +1,78 @@
+{
+  "id": "brewery",
+  "name_key": "brasserie.room.brewery.name",
+  "description_key": "brasserie.room.brewery.description",
+  "category": "production",
+  "unlock_population": 0,
+  "residents_per_module": 2,
+  "build_cost_base": 150,
+  "build_cost_step": 30,
+  "upgrade_cost": [
+    0,
+    1500,
+    4000
+  ],
+  "power_per_hour": [
+    3,
+    4,
+    5
+  ],
+  "aptitude": "base:dexterity",
+  "work_gesture": "stir",
+  "production": {
+    "resource": "brew",
+    "output": [
+      8,
+      11,
+      14
+    ],
+    "base_cycle_seconds": [
+      300,
+      280,
+      260
+    ],
+    "aptitude_weight": 10,
+    "bonus_cells": [
+      2,
+      3,
+      4
+    ]
+  },
+  "random_incidents": [
+    {
+      "incident": "foam",
+      "weight": 2
+    },
+    {
+      "incident": "base:rats",
+      "weight": 1
+    }
+  ],
+  "rush_incidents": [
+    {
+      "incident": "foam",
+      "weight": 2
+    },
+    {
+      "incident": "base:fire",
+      "weight": 1
+    }
+  ],
+  "sprites": {
+    "1": [
+      "assets/rooms/brewery_l1_w1.png",
+      "assets/rooms/brewery_l1_w2.png",
+      "assets/rooms/brewery_l1_w3.png"
+    ],
+    "2": [
+      "assets/rooms/brewery_l2_w1.png",
+      "assets/rooms/brewery_l2_w2.png",
+      "assets/rooms/brewery_l2_w3.png"
+    ],
+    "3": [
+      "assets/rooms/brewery_l3_w1.png",
+      "assets/rooms/brewery_l3_w2.png",
+      "assets/rooms/brewery_l3_w3.png"
+    ]
+  }
+}

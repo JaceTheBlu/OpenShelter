@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "id": "brasserie",
+  "version": "1.0.0",
+  "name_key": "brasserie.pack.name",
+  "description_key": "brasserie.pack.description",
+  "authors": [
+    "OpenShelter contributors"
+  ],
+  "license": "CC0-1.0",
+  "depends_on": [
+    {
+      "id": "base",
+      "version": "0.1.0"
+    }
+  ],
+  "files": {
+    "resources": "resources.json",
+    "rooms": "rooms/",
+    "incidents": "incidents/",
+    "items": "items/",
+    "recipes": "recipes/",
+    "locations": "locations/",
+    "quests": "quests/",
+    "objectives": "objectives/",
+    "localization": "localization/"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "daily_collect_brew",
+  "kind": "daily",
+  "text_key": "brasserie.objective.collect_brew",
+  "stat": "collected:brew",
+  "target_range": [
+    40,
+    120
+  ],
+  "target_step": 20,
+  "weight": 8,
+  "reward": {
+    "resources": {
+      "base:cells": 150
+    }
+  }
+}

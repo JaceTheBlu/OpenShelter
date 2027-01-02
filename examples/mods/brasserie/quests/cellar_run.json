@@ -1,0 +1,40 @@
+{
+  "id": "cellar_run",
+  "name_key": "brasserie.quest.cellar_run.name",
+  "description_key": "brasserie.quest.cellar_run.description",
+  "location": "malt_house",
+  "team_size": 2,
+  "recommended_level": 3,
+  "requires": {
+    "office_level": 1
+  },
+  "repeat_after_hours": 24,
+  "rooms": [
+    {
+      "enemies": [
+        {
+          "enemy": "base:feral_dog",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "enemies": [
+        {
+          "enemy": "base:rust_crawler",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "resources": {
+      "brew": 40,
+      "base:cells": 150
+    },
+    "xp": 80,
+    "items": [
+      "brewer_apron"
+    ]
+  }
+}

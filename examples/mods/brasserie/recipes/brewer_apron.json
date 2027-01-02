@@ -1,0 +1,16 @@
+{
+  "id": "brewer_apron",
+  "kind": "outfit",
+  "result": "brewer_apron",
+  "cost": {
+    "base:cells": 120,
+    "brew": 40
+  },
+  "ingredients": [
+    {
+      "item": "base:fabric_roll",
+      "count": 1
+    }
+  ],
+  "base_seconds": 1800
+}
