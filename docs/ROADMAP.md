@@ -853,6 +853,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.43 | Captures fr et en, tailles normale et très grande, zoom éloigné ; `CHANGELOG.md` et état de `CLAUDE.md` | R.42 | done |
 | R.44 | Aperçu d'une amélioration avant de payer : requête du core `upgrade_preview`, dialogue « maintenant → après » avec l'art du niveau suivant, confirmation | R.41 | done |
 | R.45 | Contrôle visuel de R.44 : captures fr et en, tailles normale et très grande (production, dortoir, entrepôt) ; défauts corrigés | R.44 | done |
+| R.46 | Personnages : silhouettes (tête, torse, bras, jambes, chaussures, contour), coiffures et barbe lisibles, yeux qui clignent, visage selon le moral, ombre au sol, figure simplifiée de loin ; test | R.41 | done |
 
 ---
 
