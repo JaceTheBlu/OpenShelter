@@ -66,6 +66,13 @@ const BACK_ROW: float = 10.0
 const GRAB_RADIUS: float = 22.0
 ## On screen, under this scale the figure is drawn simpler.
 const FAR_ZOOM: float = 0.6
+## Length of a blow, of the flinch of a blow taken and of the rise of a revived resident.
+const STRIKE_TIME: float = 0.6
+const HURT_TIME: float = 0.35
+const RISE_TIME: float = 0.7
+## Speed at which a resident takes its place in a fight.
+const RUSH_SPEED: float = 90.0
+const HURT_TINT: Color = Color(2.4, 1.5, 1.5)
 ## Shortest and longest time between two blinks, and time the eyes stay closed, in seconds.
 const BLINK_EVERY: Vector2 = Vector2(2.0, 5.5)
 const BLINK_TIME: float = 0.14
@@ -103,8 +110,22 @@ var on_display: bool = false
 var crowded: bool = false
 ## Where it works, apart from the others of the room (`NAN`: no place of its own).
 var station_x: float = NAN
+## Where it stands in the fight of its room (`NAN`: no fight) and the side it faces (R.58).
+var battle_x: float = NAN
 
 var _female: bool = false
+var _battle_side: float = 1.0
+## It does not fight (child, pregnancy): it crouches at the back.
+var _cowers: bool = false
+## Threat fought (`FoePainter`), which chooses the blow.
+var _foe: String = ""
+var _strike: float = 0.0
+var _strike_wait: float = 0.0
+var _hurt: float = 0.0
+var _cheer: float = 0.0
+var _rise: float = 0.0
+## How far below its place the floor it lay on is, in the figure's units.
+var _rise_drop: float = 0.0
 var _pregnant: bool = false
 ## Where the resident goes to meet its partner (`NAN`: nowhere) and where it then looks.
 var _meet_x: float = NAN
@@ -258,7 +279,51 @@ func is_armed() -> bool:
 ## `true` if the weapon is out: on the way out or back, in an incident or a fight, or on a
 ## portrait. The rest of the time the hands are free or hold the tool of the room.
 func shows_weapon() -> bool:
-	return _armed and (fighting or leaving or returning or on_display)
+	return _armed and (fighting or leaving or returning or on_display or _cheer > 0.0)
+
+
+## Takes its place at `x` in the fight against `foe` (`FoePainter`, `""` while the threat is
+## outside), facing `side`; `cowers`: it does not fight.
+func join_battle(x: float, side: float, cowers: bool, foe: String) -> void:
+	battle_x = clampf(x, walk_left, walk_right)
+	_battle_side = side
+	_cowers = cowers
+	_foe = foe
+
+
+func leave_battle() -> void:
+	battle_x = NAN
+	_strike = 0.0
+	_strike_wait = 0.0
+	_pause = 0.0
+	set_crowded(false)
+
+
+## Strikes once, in `wait` seconds.
+func strike(wait: float) -> void:
+	if not is_nan(battle_x) and not _cowers:
+		_strike = STRIKE_TIME
+		_strike_wait = wait
+
+
+## Takes a blow: a flash and a step back.
+func hurt() -> void:
+	_hurt = HURT_TIME
+	queue_redraw()
+
+
+## Raises its arms for `time` seconds.
+func cheer(time: float) -> void:
+	_cheer = time
+	queue_redraw()
+
+
+## Gets up from the floor (a revived resident), in front of those who fight.
+func rise(drop: float = 0.0) -> void:
+	_rise = RISE_TIME
+	_rise_drop = drop
+	z_index = 1
+	queue_redraw()
 
 
 ## Takes or leaves the weapon, from what happens to the resident.
@@ -287,6 +352,8 @@ func _go_behind() -> void:
 
 ## `true` while the resident stands where it is, and may be nudged aside by a neighbour.
 func is_resting() -> bool:
+	if not is_nan(battle_x):
+		return false
 	var still: bool = travel == Travel.NONE and not held and is_nan(_meet_x)
 	return still and visible and (_pause > 0.0 or targeted) and not _is_bedtime()
 
@@ -448,7 +515,12 @@ func is_reacting() -> bool:
 
 ## Moves the resident towards its target, then waits and chooses another spot.
 func walk(delta: float) -> void:
-	if held or targeted or travel != Travel.NONE:
+	if held or targeted or travel != Travel.NONE or _rise > 0.0:
+		return
+	if not is_nan(battle_x):
+		_walk_to_battle(delta)
+		return
+	if _cheer > 0.0:
 		return
 	if not is_nan(_meet_x):
 		_walk_to_meeting(delta)
@@ -537,6 +609,15 @@ func answer(x: float, time: float) -> void:
 	_facing = 1.0 if x >= position.x else -1.0
 
 
+func _walk_to_battle(delta: float) -> void:
+	var at: float = clampf(battle_x, walk_left, walk_right)
+	if is_equal_approx(position.x, at):
+		_facing = _battle_side
+		return
+	_facing = 1.0 if at >= position.x else -1.0
+	position.x = move_toward(position.x, at, RUSH_SPEED * delta)
+
+
 ## `true` if the resident should be asleep or on its way to bed.
 func _is_bedtime() -> bool:
 	return night and activity == ResidentActions.Act.SLEEP
@@ -583,11 +664,28 @@ func _current_act() -> ResidentActions.Act:
 			act = ResidentActions.Act.RIDE
 	elif targeted:
 		act = ResidentActions.Act.RIDE
+	elif not is_nan(battle_x):
+		act = _act_in_battle()
+	elif _cheer > 0.0:
+		act = ResidentActions.Act.CHEER
 	elif is_meeting():
 		act = ResidentActions.Act.CHAT
 	elif is_nan(_meet_x) and _pause > 0.0:
 		act = _act_at_rest()
 	return act
+
+
+## On its way to its place, crouching, striking or on guard.
+func _act_in_battle() -> ResidentActions.Act:
+	if not is_equal_approx(position.x, clampf(battle_x, walk_left, walk_right)):
+		return ResidentActions.Act.WALK
+	if _cowers:
+		return ResidentActions.Act.COWER
+	if _strike <= 0.0 or _strike_wait > 0.0:
+		return ResidentActions.Act.GUARD
+	if _foe == FoePainter.FLAME or _foe == FoePainter.SMOKE:
+		return ResidentActions.Act.DOUSE
+	return ResidentActions.Act.SWING if _armed else ResidentActions.Act.PUNCH
 
 
 ## What the resident does where it stands.
@@ -605,8 +703,10 @@ func _act_at_rest() -> ResidentActions.Act:
 
 ## Advances the pose; the view is redrawn only when it changes.
 func animate(delta: float) -> void:
-	var reacting: bool = _react > 0.0
+	var reacting: bool = _react > 0.0 or _hurt > 0.0 or _rise > 0.0
+	reacting = reacting or _strike > 0.0
 	_react = maxf(_react - delta, 0.0)
+	_advance_battle(delta)
 	var changed: bool = _blink(delta) or _advance_turn(delta)
 	var moved: float = absf(position.x - _last_x)
 	_last_x = position.x
@@ -635,6 +735,20 @@ func animate(delta: float) -> void:
 		changed = true
 	if changed or reacting:
 		queue_redraw()
+
+
+## Runs down the blow, the flinch, the cheer and the rise.
+func _advance_battle(delta: float) -> void:
+	if _strike_wait > 0.0:
+		_strike_wait -= delta
+	else:
+		_strike = maxf(_strike - delta, 0.0)
+	_cheer = maxf(_cheer - delta, 0.0)
+	_rise = maxf(_rise - delta, 0.0)
+	z_index = 1 if _rise > 0.0 else 0
+	_hurt = maxf(_hurt - delta, 0.0)
+	var flash: float = 0.0 if Motion.calm() else _hurt / HURT_TIME
+	self_modulate = Color.WHITE.lerp(HURT_TINT, flash)
 
 
 ## `true` while a sleeper gets up into its bunk.
@@ -702,7 +816,11 @@ func _draw() -> void:
 	if held:
 		swing = [0.12, 0.0, -0.12, 0.0][frame % 4]
 	var row: float = BACK_ROW / scale.y if crowded and not held else 0.0
-	var at: Vector2 = Vector2(0, -lift - row)
+	var at: Vector2 = Vector2(_recoil(), -lift - row)
+	if _rise > 0.0:
+		# No hop while getting up, and from the floor to its row little by little.
+		_draw_rising(Vector2(at.x, -row * (1.0 - _rise / RISE_TIME)))
+		return
 	if held or targeted:
 		draw_set_transform(at)
 		draw_circle(Vector2(0, -BODY_SIZE.y / 2.0 - 4.0), GRAB_RADIUS + 2.0, HIGHLIGHT)
@@ -720,6 +838,28 @@ func _draw() -> void:
 		_draw_pregnancy_badge()
 	if _react > 0.0:
 		_draw_sparks()
+
+
+## The step forward of a blow, and back of a blow taken.
+func _recoil() -> float:
+	if Motion.calm():
+		return 0.0
+	var offset: float = -_battle_side * 6.0 * _hurt / HURT_TIME
+	if _act in [ResidentActions.Act.SWING, ResidentActions.Act.PUNCH]:
+		offset += _battle_side * 8.0 * sin(PI * clampf(1.0 - _strike / STRIKE_TIME, 0.0, 1.0))
+	return offset
+
+
+## From the floor back to its feet.
+func _draw_rising(at: Vector2) -> void:
+	var up: float = 1.0 - _rise / RISE_TIME
+	var angle: float = -PI / 2.0 * (1.0 - up)
+	var shift: Vector2 = Vector2(20, -11) * (1.0 - up)
+	at.y += _rise_drop * (1.0 - up)
+	draw_set_transform_matrix(
+		Transform2D(0.0, Vector2(_side(), 1.0), 0.0, at) * Transform2D(angle, shift)
+	)
+	_painter.paint(self, _pose)
 
 
 ## In bed: lying on its back, under a blanket, with its dreams above. On a painted bunk the
@@ -797,6 +937,9 @@ func _carries_weapon() -> bool:
 		ResidentActions.Act.WALK,
 		ResidentActions.Act.RIDE,
 		ResidentActions.Act.LAND,
+		ResidentActions.Act.GUARD,
+		ResidentActions.Act.SWING,
+		ResidentActions.Act.CHEER,
 	]
 	return _act in free
 
@@ -826,9 +969,22 @@ func _draw_pregnancy_badge() -> void:
 ## A weapon held in the hand in front, following the arm.
 func _draw_weapon() -> void:
 	var hand: Vector2 = _pose.hand_near
-	draw_line(hand + Vector2(-3, 3), hand + Vector2(9, -3), OUTLINE, 5.5)
-	draw_line(hand + Vector2(-3, 3), hand + Vector2(1, 1), WOOD, 3.5)
-	draw_line(hand + Vector2(1, 1), hand + Vector2(9, -3), TOOL, 3.0)
+	# Along the arm in a blow, forward and up otherwise.
+	var angle: float = -0.45
+	if _act == ResidentActions.Act.SWING:
+		angle = [-2.2, -2.6, -1.2, -0.1, 0.6, 0.2][mini(maxi(_frame, 0), 5)]
+	elif _act == ResidentActions.Act.CHEER:
+		angle = -1.35
+	elif _act == ResidentActions.Act.GUARD:
+		angle = -1.1
+	var along: Vector2 = Vector2.from_angle(angle)
+	var base: Vector2 = hand - along * 3.0
+	var tip: Vector2 = hand + along * 13.0
+	draw_line(base, tip, OUTLINE, 5.5)
+	draw_line(base, hand + along * 3.0, WOOD, 3.5)
+	draw_line(hand + along * 3.0, tip, TOOL, 3.0)
+	if _act == ResidentActions.Act.SWING and (_frame == 3 or _frame == 4):
+		draw_arc(Vector2(hand.x - 6.0, hand.y), 20.0, -1.3, 0.5, 10, Color(1, 1, 1, 0.75), 2.5)
 
 
 func _draw_sparks() -> void:

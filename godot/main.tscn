@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://shelter/fallen_layer.gd" id="fallen_layer"]
 [ext_resource type="Script" path="res://shelter/robot_layer.gd" id="robot_layer"]
@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://shelter/incident_layer.gd" id="10_incidents"]
 
 [ext_resource type="Script" path="res://shelter/effects_layer.gd" id="11_effects"]
+[ext_resource type="Script" path="res://shelter/combat_layer.gd" id="combat_layer"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
@@ -51,6 +52,9 @@ script = ExtResource("fallen_layer")
 
 [node name="Residents" type="Node2D" parent="World/Shelter"]
 script = ExtResource("4_residents")
+
+[node name="Combat" type="Node2D" parent="World/Shelter"]
+script = ExtResource("combat_layer")
 
 [node name="Visitor" type="Node2D" parent="World/Shelter"]
 visible = false

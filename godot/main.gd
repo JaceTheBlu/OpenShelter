@@ -81,6 +81,7 @@ var _background_since: float = -1.0
 @onready var _quest_button: Button = $Hud/Buttons/QuestButton
 @onready var _incidents: IncidentLayer = $World/Shelter/Incidents
 @onready var _effects: EffectsLayer = $World/Shelter/Effects
+@onready var _combat: CombatLayer = $World/Shelter/Combat
 @onready var _fallen: FallenLayer = $World/Shelter/Fallen
 @onready var _robots: RobotLayer = $World/Shelter/Robots
 @onready var _visitor: VisitorLayer = $World/Shelter/Visitor
@@ -106,6 +107,7 @@ func _ready() -> void:
 	_resource_bar.setup(self)
 	_build_menu.setup(self, _shelter)
 	_incidents.setup(self, _shelter)
+	_combat.setup(self, _shelter, _residents)
 	_fallen.setup(self, _shelter)
 	_robots.setup(self, _shelter)
 	_visitor.setup(self, _shelter)

@@ -869,3 +869,19 @@ Format :
 - Contexte : la nuit de la surface est une horloge d'affichage (Q-300) ; aucune règle ne dit quelles salles baissent leurs lampes. Les résidents, eux, dorment selon l'heure de l'appareil (Q-291) : les deux nuits peuvent ne pas coïncider.
 - Choix appliqué (affichage seulement) : les salles de catégorie `housing` passent en veilleuse, les autres restent allumées (`night` de `godot/effects/room_lights.json`). La nuit suivie est celle du ciel (`SurfaceSky`).
 - Reporté dans : `docs/ARCHITECTURE.md` § 7
+
+## Q-340 — Combien de menaces montrer pour un incident
+
+- Statut : open
+- Posée par : R.58
+- Contexte : le core n'a qu'une santé par incident et par salle ; il ne connaît ni nombre d'ennemis ni positions.
+- Choix appliqué (affichage seulement) : la santé est montrée comme un groupe de menaces (3 humains ; 2 à 10 autres selon le genre et la largeur) qui tombent une à une à mesure qu'elle baisse, avec une seule barre de vie. Les coups et les chiffres de dégâts sont déduits des baisses de santé de l'instantané.
+- Reporté dans : `docs/ARCHITECTURE.md` § 7
+
+## Q-341 — Où se tiennent les camps d'un combat
+
+- Statut : open
+- Posée par : R.58
+- Contexte : aucune règle ne place les combattants dans la salle.
+- Choix appliqué (affichage seulement) : les menaces tiennent la droite, ou la gauche quand elles arrivent de là (toujours dans le sas, côté porte) ; dans une salle large, les deux camps se rejoignent au milieu. Les résidents protégés par le core (enfants, grossesses) et ceux sans salle, montrés dans le sas, restent accroupis au fond.
+- Reporté dans : `docs/ARCHITECTURE.md` § 7

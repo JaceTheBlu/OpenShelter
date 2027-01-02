@@ -36,6 +36,8 @@ var card: DragCard
 var _game: Main
 var _shelter: ShelterView
 var _journeys: Journeys
+## Residents just revived, who get up where they fell.
+var _revived: Dictionary = {}
 ## Residents walking out of the shelter.
 var _leaving: Dictionary = {}
 ## Per room type, the gesture of those who work there.
@@ -61,6 +63,12 @@ func setup(game: Main, shelter: ShelterView) -> void:
 	_journeys = shelter.get_node("Journeys")
 	_journeys.setup(game)
 	shelter.rooms_updated.connect(_on_rooms_updated)
+	GameEvents.sim_event_received.connect(_on_sim_event)
+
+
+func _on_sim_event(event: Dictionary) -> void:
+	if event.get("type", "") == "resident_revived":
+		_revived[event.get("resident", -1)] = true
 
 
 ## View of resident `resident_id`, or `null`.
@@ -267,12 +275,27 @@ func _show_resident(resident: Dictionary, full: bool) -> void:
 		if new or not view.visible:
 			view.bind(resident)
 		view.show_state(resident)
-		if new and not full and resident.get("stage", "") != "child":
+		if new and not full and _revived.erase(id):
+			_place(view, room_id)
+			_get_up(view)
+		elif new and not full and resident.get("stage", "") != "child":
 			_enter(view, room_id)
 		else:
 			_place(view, room_id, not new)
 	view.show_state(resident)
 	view.show_pet(PetFormat.sprite_of(_game, resident))
+
+
+## A revived resident gets up where it lay.
+func _get_up(view: ResidentView) -> void:
+	var fallen: FallenLayer = _shelter.get_node_or_null("Fallen") as FallenLayer
+	var drop: float = 0.0
+	if fallen != null:
+		var body: Vector2 = fallen.body_position(view.resident_id)
+		if body != Vector2.INF:
+			view.position.x = clampf(body.x, view.walk_left, view.walk_right)
+			drop = (body.y - view.position.y) / view.scale.y
+	view.rise(drop)
 
 
 ## A resident who arrives, or comes back, walks in from outside by the airlock.
@@ -418,7 +441,8 @@ func _crowd_rows() -> void:
 		var tight: bool = (there - 1) * ROW_SPACE > view.walk_right - view.walk_left
 		var rank: int = odd.get(where, 0)
 		odd[where] = rank + 1
-		view.set_crowded(tight and rank % 2 == 1 and not view.is_sleeping())
+		if is_nan(view.battle_x):
+			view.set_crowded(tight and rank % 2 == 1 and not view.is_sleeping())
 
 
 func _process(delta: float) -> void:
@@ -563,6 +587,8 @@ func _release(id: int) -> void:
 	view.leaving = false
 	view.returning = false
 	view.crowded = false
+	view.leave_battle()
+	view.cheer(0.0)
 	view.part()
 	view.resident_id = -1
 	_pool.append(view)

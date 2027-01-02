@@ -60,6 +60,13 @@ static func front(
 ) -> void:
 	var hand: Vector2 = pose.hand_near
 	match act:
+		ResidentActions.Act.DOUSE:
+			_bucket(canvas, frame, hand)
+		ResidentActions.Act.PUNCH:
+			canvas.draw_circle(hand, 3.4, OUTLINE)
+			canvas.draw_circle(hand, 2.5, ResidentPainter.SKIN)
+			if frame == 3 or frame == 4:
+				_swoosh(canvas, hand + Vector2(-2, 0), 6.0)
 		ResidentActions.Act.CRANK:
 			canvas.draw_arc(CRANK_AT, 5.5, 0.0, TAU, 14, OUTLINE, 3.2)
 			canvas.draw_arc(CRANK_AT, 5.5, 0.0, TAU, 14, STEEL, 1.6)
@@ -231,3 +238,27 @@ static func _microphone(canvas: CanvasItem, frame: int, pose: ResidentPose) -> v
 	for wave: int in 2:
 		if (frame + wave) % 3 != 0:
 			canvas.draw_arc(Vector2(14.5, -32.5), 6.0 + 3.0 * wave, -0.7, 0.7, 6, SPARK, 1.2)
+
+
+## A bucket swung with both hands, and the water that flies from it.
+static func _bucket(canvas: CanvasItem, frame: int, hand: Vector2) -> void:
+	var tilt: float = [0.0, -0.4, 0.4, 1.4, 1.6, 0.6][frame]
+	var body: PackedVector2Array = []
+	for corner: Vector2 in [Vector2(-4, -4), Vector2(5, -4), Vector2(3.5, 5), Vector2(-2.5, 5)]:
+		body.append(hand + corner.rotated(tilt))
+	canvas.draw_colored_polygon(body, TIN)
+	body.append(body[0])
+	canvas.draw_polyline(body, OUTLINE, 1.4)
+	if frame < 3:
+		return
+	var far: float = [0.0, 0.0, 0.0, 0.4, 0.75, 1.0][frame]
+	for drop: int in 14:
+		var t: float = far * (0.35 + 0.65 * drop / 13.0)
+		var at: Vector2 = hand + Vector2(5.0 + 52.0 * t, -4.0 - 18.0 * t + 34.0 * t * t)
+		at.y += (drop % 3 - 1) * 2.5
+		canvas.draw_circle(at, 2.6 - 1.2 * t, WATER)
+
+
+## The trail of a fast blow.
+static func _swoosh(canvas: CanvasItem, at: Vector2, radius: float) -> void:
+	canvas.draw_arc(at, radius, -1.2, 1.2, 8, Color(1, 1, 1, 0.8), 2.0)
