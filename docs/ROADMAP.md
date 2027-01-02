@@ -860,6 +860,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.50 | Lumière et ambiance : halos chauds ou froids par salle, salles sans énergie qui clignotent, jour et nuit en surface (horloge d'affichage tirée du temps de jeu, Q-300), lampadaires ; alerte de pénurie rétablie pour un pack sans groupe qui alerte | R.49 | done |
 | R.51 | Contrôle visuel de R.49 et R.50 : planches d'images, captures fr normale et très grande, mesure des images ; `CHANGELOG.md` | R.50 | done |
 | R.54 | Interface plus vivante (affichage seulement) : compteur de la barre qui monte à l'arrivée des icônes, transitions d'ouverture et de fermeture, boutons (enfoncement, sons confirmer et annuler), messages qui glissent, jauges et chiffres des fiches animés ; tout est immédiat avec « Réduire les effets » | R.49 | done |
+| R.55 | Contrôle visuel de R.54 : planches d'images (panneau, dialogue et fond assombri, bouton, messages, collecte), captures fr et en en tailles normale et très grande ; défaut corrigé (un message neuf croisait les précédents) ; `CHANGELOG.md` | R.54 | done |
 
 ---
 

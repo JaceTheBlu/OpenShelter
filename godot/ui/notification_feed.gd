@@ -122,6 +122,9 @@ func push(text: String, alert: bool = false) -> void:
 	var tween: Tween = panel.create_tween()
 	if not Motion.calm():
 		panel.modulate.a = 0.0
+		# A new message appears once the ones above have made room for it.
+		if get_child_count() > 1:
+			tween.tween_interval(SLIDE_TIME / 2.0)
 		tween.tween_property(panel, "modulate:a", 1.0, SLIDE_TIME)
 	tween.tween_interval(DURATION)
 	tween.tween_property(panel, "modulate:a", 0.0, FADE)

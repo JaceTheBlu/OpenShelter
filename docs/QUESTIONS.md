@@ -840,3 +840,10 @@ Format :
 - Contexte : le jeu n'a pas d'heure de la journée ; aucune règle ne dit la durée d'un jour.
 - Choix appliqués : affichage seulement ; un jour dure 12 minutes du temps de jeu montré par le HUD et une partie commence en fin de matinée (`SurfaceSky.DAY_MS`, `SurfaceSky.START`). Rien du jeu n'en dépend. Les teintes des lampes sont des données d'affichage (`godot/effects/room_lights.json`).
 - Reporté dans : `docs/ARCHITECTURE.md` § 7
+
+## Q-320 — Volume à part pour les sons des boutons
+
+- Statut : open
+- Posée par : R.54
+- Contexte : les options ont « Volume de la musique » et « Volume des effets » ; les sons des boutons (clic, confirmation, annulation) passent par les effets.
+- Choix appliqué : pas de bus ni de réglage de plus ; baisser les effets les baisse aussi.
