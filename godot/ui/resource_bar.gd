@@ -300,12 +300,28 @@ func _count_to(id: String, stock: float) -> void:
 	count = create_tween()
 	count.tween_method(_show_value.bind(id), shown, stock, Motion.COUNT)
 	_counts[id] = count
-	var item: Dictionary = _items[id]
+	pop(id)
+
+
+## Screen position of the icon of `resource`, or `Vector2.INF` if the bar does not show it.
+func icon_position(resource: String) -> Vector2:
+	var item: Dictionary = _items.get(resource, {})
+	var icon: TextureRect = item.get("icon")
+	if icon == null or not is_visible_in_tree():
+		return Vector2.INF
+	return icon.get_global_rect().get_center()
+
+
+## The item of `resource` swells for a moment (a gain, or a flying icon that lands, R.49).
+func pop(resource: String) -> void:
+	var item: Dictionary = _items.get(resource, {})
+	if item.is_empty() or Motion.reduced:
+		return
 	var node: Control = item["item"]
 	node.pivot_offset = node.size / 2.0
-	var pop: Tween = node.create_tween()
-	pop.tween_property(node, "scale", Vector2.ONE * POP_SCALE, 0.12)
-	pop.tween_property(node, "scale", Vector2.ONE, 0.25)
+	var swell: Tween = node.create_tween()
+	swell.tween_property(node, "scale", Vector2.ONE * POP_SCALE, 0.12)
+	swell.tween_property(node, "scale", Vector2.ONE, 0.25)
 
 
 func _show_value(value: float, id: String) -> void:

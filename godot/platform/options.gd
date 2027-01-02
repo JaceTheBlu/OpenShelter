@@ -21,6 +21,8 @@ const DEFAULTS: Dictionary = {
 	"power_saving": false,
 	# No ornamental movement, and no walk from room to room (docs/ROADMAP.md R.16).
 	"reduced_motion": false,
+	# No camera shake, no flicker, fewer particles (docs/ROADMAP.md R.49).
+	"reduce_effects": false,
 	"fullscreen": false,
 	# The welcome tutorial (docs/ROADMAP.md R.05): finished or skipped, and asked again.
 	"tutorial_done": false,
@@ -158,6 +160,9 @@ func _apply(key: String) -> void:
 			UiTheme.apply(get_tree(), TEXT_SCALES[clampi(index, 0, TEXT_SCALES.size() - 1)])
 		"power_saving", "reduced_motion":
 			_apply_power_saving()
+		"reduce_effects":
+			Motion.effects_reduced = _values[key]
+			Particles.apply_detail(get_tree())
 		"fullscreen":
 			_apply_fullscreen()
 

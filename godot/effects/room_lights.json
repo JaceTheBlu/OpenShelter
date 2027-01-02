@@ -1,0 +1,20 @@
+{
+	"default": "#ffce8c",
+	"categories": {
+		"production": "#ffc878",
+		"housing": "#ffdca8",
+		"training": "#e8f0ff",
+		"crafting": "#ffb266",
+		"storage": "#c9c4b8",
+		"entrance": "#a9c8ff",
+		"special": "#9fe8d8"
+	},
+	"rooms": {
+		"base:water_plant": "#8fd0ff",
+		"base:purifier": "#8fd0ff",
+		"base:infirmary": "#bfeaff",
+		"base:laboratory": "#b6ffd0",
+		"base:greenhouse": "#c8ffa8",
+		"base:hydroponics": "#c8ffa8"
+	}
+}

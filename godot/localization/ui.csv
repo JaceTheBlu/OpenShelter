@@ -662,3 +662,4 @@ ui.upgrade.stat_door_health,Door health,Santé de la porte
 ui.upgrade.stat_salon_price,Price of a change (cells),Prix d'un changement (piles)
 ui.upgrade.stat_craft_rarity,Items up to,Objets jusqu'à
 ui.upgrade.stat_power_need,Power used per hour,Énergie consommée par heure
+ui.options.reduce_effects,"Reduce effects and screen shake","Réduire les effets et les secousses"

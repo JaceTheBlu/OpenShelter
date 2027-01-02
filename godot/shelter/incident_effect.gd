@@ -23,6 +23,9 @@ const DRIP: Color = Color(0.72, 0.45, 0.9, 0.8)
 const FLOOR_OFFSET: float = 14.0
 const CRITTERS_PER_MODULE: int = 6
 const PULSE_SPEED: float = 4.0
+const ALARM: Color = Color(1.0, 0.08, 0.05)
+const ALARM_SPEED: float = 3.2
+const FIRE_LIGHT: Color = Color(1.0, 0.52, 0.12)
 
 ## Style shown (`IncidentStyle`).
 var style: String = ""
@@ -30,6 +33,8 @@ var style: String = ""
 var _size: Vector2 = Vector2.ZERO
 var _time: float = 0.0
 var _enabler: VisibleOnScreenEnabler2D
+var _alarm: Sprite2D
+var _blaze: Sprite2D
 
 
 ## Replaces the effect by `new_style` over a room of `size`; `""` removes it.
@@ -41,6 +46,8 @@ func show_style(new_style: String, size: Vector2) -> void:
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
+	_alarm = null
+	_blaze = null
 	visible = not style.is_empty()
 	if style.is_empty():
 		return
@@ -48,10 +55,20 @@ func show_style(new_style: String, size: Vector2) -> void:
 	_enabler.rect = Rect2(Vector2.ZERO, size)
 	add_child(_enabler)
 	var floor_center: Vector2 = Vector2(size.x / 2.0, size.y - FLOOR_OFFSET)
+	# The emergency lamp of the room turns red.
+	_alarm = Particles.light(
+		Color(ALARM, 0.5), Vector2(size.x, size.y * 0.8), Vector2(size.x / 2.0, size.y * 0.35)
+	)
+	add_child(_alarm)
 	match style:
 		IncidentStyle.FIRE:
 			_add(Particles.smoke(size.x), floor_center + Vector2(0, -40))
+			_blaze = Particles.light(
+				Color(FIRE_LIGHT, 0.6), Vector2(size.x, size.y), floor_center - Vector2(0, 14)
+			)
+			add_child(_blaze)
 			_add(Particles.flames(size.x), floor_center)
+			_add(Particles.embers(size.x), floor_center - Vector2(0, 16))
 		IncidentStyle.SMOKE:
 			_add(Particles.smoke(size.x), floor_center)
 		IncidentStyle.COMBAT, IncidentStyle.PLUNDER:
@@ -77,14 +94,28 @@ func _process(delta: float) -> void:
 	if style.is_empty() or _enabler == null or not _enabler.is_on_screen():
 		return
 	_time += delta
+	_light()
 	queue_redraw()
+
+
+## The alarm lamp beats and the fire glows unevenly; both steady in calm mode.
+func _light() -> void:
+	var calm: bool = Motion.calm()
+	_alarm.modulate.a = 0.75 if calm else 0.35 + 0.9 * absf(sin(_time * ALARM_SPEED))
+	if _blaze != null:
+		var waver: float = sin(_time * 13.0) + sin(_time * 7.3 + 1.0)
+		_blaze.modulate.a = 1.0 if calm else 1.0 + 0.18 * waver
 
 
 func _draw() -> void:
 	if style.is_empty():
 		return
+	# The bulb of the alarm, under the ceiling.
+	var bulb: Vector2 = Vector2(_size.x / 2.0, 7.0)
+	draw_rect(Rect2(bulb - Vector2(9, 5), Vector2(18, 4)), Color(0.2, 0.2, 0.22))
+	draw_circle(bulb, 5.0, Color(ALARM, clampf(_alarm.modulate.a, 0.4, 1.0)))
 	var tint: Color = TINTS.get(style, TINTS["smoke"])
-	var pulse: float = 0.0 if Motion.reduced else 0.07 * sin(_time * PULSE_SPEED)
+	var pulse: float = 0.0 if Motion.calm() else 0.07 * sin(_time * PULSE_SPEED)
 	draw_rect(Rect2(Vector2.ZERO, _size), Color(tint, 0.2 + pulse))
 	match style:
 		IncidentStyle.SWARM:

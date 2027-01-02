@@ -49,6 +49,7 @@ func _init() -> void:
 		_add_switch("vibration")
 	_add_switch("power_saving")
 	_add_switch("reduced_motion")
+	_add_switch("reduce_effects")
 	if not OS.has_feature("mobile"):
 		_add_switch("fullscreen")
 	_add_notifications()

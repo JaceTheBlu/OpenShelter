@@ -34,15 +34,17 @@ func test_incident_effect_emits_and_is_thinned_in_reduced_mode() -> void:
 	add_child_autofree(effect)
 	effect.show_style(IncidentStyle.FIRE, Vector2(192, 128))
 	var emitters: Array[CPUParticles2D] = effect.emitters()
-	assert_eq(emitters.size(), 2)
+	assert_eq(emitters.size(), 3)
 	var smoke: CPUParticles2D = emitters[0]
 	var flames: CPUParticles2D = emitters[1]
+	var embers: CPUParticles2D = emitters[2]
 	var full: int = flames.amount
 	assert_true(smoke.visible)
 	Motion.reduced = true
 	Particles.apply_detail(get_tree())
 	assert_lt(flames.amount, full)
 	assert_false(smoke.visible)
+	assert_false(embers.visible)
 	effect.show_style("", Vector2.ZERO)
 	assert_eq(effect.emitters().size(), 0)
 
@@ -73,3 +75,75 @@ func test_ready_room_beats_and_a_collection_glitters_with_pooled_emitters() -> v
 	for index: int in 10:
 		effects.sparkle(Vector2.ZERO)
 	assert_eq(effects.glitter_count(), EffectsLayer.GLITTER_POOL)
+
+
+func test_collection_sends_icons_to_the_bar_and_they_land() -> void:
+	var effects: EffectsLayer = _main.get_node("World/Shelter/Effects")
+	_main.send_command({"type": "build_room", "def": "test:generator", "floor": 0, "column": 4})
+	_main.send_command({"type": "assign_resident", "resident": 3, "room": 9})
+	_main._process(40.0)
+	await wait_process_frames(3)
+	assert_true(_main.shelter().room_view(9).ambience().is_glowing())
+	_main.send_command({"type": "collect", "room": 9})
+	_main._process(0.0)
+	assert_false(_main.shelter().room_view(9).ambience().is_glowing())
+	var burst: CollectBurst = effects.collect_burst()
+	assert_between(burst.flying_count(), EffectsLayer.ICONS.x, CollectBurst.CAPACITY)
+	watch_signals(burst)
+	burst._process(CollectBurst.FLIGHT * 2.0)
+	assert_eq(burst.flying_count(), 0)
+	assert_signal_emitted(burst, "arrived")
+
+
+func test_flying_icons_are_capped() -> void:
+	var burst: CollectBurst = CollectBurst.new()
+	add_child_autofree(burst)
+	burst.launch("test:food", Particles.dot(), Vector2.ZERO, Vector2.ONE, 100)
+	assert_eq(burst.flying_count(), CollectBurst.CAPACITY)
+
+
+func test_camera_shakes_at_an_incident_unless_effects_are_reduced() -> void:
+	var camera: ShelterCamera = _main.camera()
+	GameEvents.sim_event_received.emit({"type": "incident_started", "room": -1})
+	assert_gt(camera.shaking(), 0.0)
+	camera._process(5.0)
+	assert_eq(camera.shaking(), 0.0)
+	assert_eq(camera.offset, Vector2.ZERO)
+	Motion.effects_reduced = true
+	GameEvents.sim_event_received.emit({"type": "incident_started", "room": -1})
+	assert_eq(camera.shaking(), 0.0)
+	Motion.effects_reduced = false
+
+
+func test_destruction_and_fire_out_use_pooled_emitters() -> void:
+	var effects: EffectsLayer = _main.get_node("World/Shelter/Effects")
+	_main.send_command({"type": "build_room", "def": "test:generator", "floor": 0, "column": 4})
+	_main._process(0.0)
+	assert_eq(effects.debris_counts(), Vector2i(1, 0))
+	for index: int in 10:
+		GameEvents.sim_event_received.emit(
+			{"type": "incident_resolved", "room": 9, "incident": "test:fire"}
+		)
+		GameEvents.sim_event_received.emit({"type": "room_destroyed", "room": 9})
+	assert_eq(
+		effects.debris_counts(), Vector2i(EffectsLayer.DUST_POOL, EffectsLayer.AFTERMATH_POOL)
+	)
+
+
+func test_room_lamps_go_out_without_power() -> void:
+	var ambience: RoomAmbience = RoomAmbience.new()
+	add_child_autofree(ambience)
+	var shade: ColorRect = ColorRect.new()
+	add_child_autofree(shade)
+	ambience.show_state(Vector2(192, 128), true, Color.WHITE, false, shade)
+	assert_true(ambience.is_lit())
+	ambience.show_state(Vector2(192, 128), false, Color.WHITE, false, shade)
+	assert_false(ambience.is_lit())
+	Motion.effects_reduced = true
+	for index: int in 40:
+		ambience._process(0.1)
+		assert_false(ambience.is_lit())
+	Motion.effects_reduced = false
+	var usual: Color = RoomAmbience.tint_of({"id": "mod:room", "category": "production"})
+	var cool: Color = RoomAmbience.tint_of({"id": "base:water_plant", "category": "production"})
+	assert_ne(usual, cool)

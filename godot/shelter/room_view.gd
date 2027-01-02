@@ -145,7 +145,8 @@ func show_room(room: Dictionary, content: Content, cell: Vector2) -> void:
 	var waiting: bool = state == "ready" and content.is_radio(def_id)
 	_marks.show_marks(size, room.get("courtship") != null, waiting)
 	_unpowered.visible = not powered
-	_ambience.show_state(size, powered)
+	var tint: Color = RoomAmbience.tint_of(def)
+	_ambience.show_state(size, powered, tint, ready_to_collect, _unpowered)
 	_show_pulse(ready_to_collect)
 	var icons: Array[Texture2D] = _ready_icons(def, craft if crafted else null, content)
 	_ready_marker.show_icons(icons, size / 2.0)

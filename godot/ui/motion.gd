@@ -9,3 +9,10 @@ const SCREEN: float = 0.18
 const COUNT: float = 0.6
 
 static var reduced: bool = false
+## The player asked for fewer effects: no camera shake, no flicker, fewer particles (R.49).
+static var effects_reduced: bool = false
+
+
+## `true` if the effects are to be calm (reduced animations or reduced effects).
+static func calm() -> bool:
+	return reduced or effects_reduced

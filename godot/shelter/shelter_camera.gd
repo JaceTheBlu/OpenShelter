@@ -25,6 +25,8 @@ const DRAG_THRESHOLD: float = 12.0
 const FOCUS_DURATION: float = 0.3
 ## Part of the free area that the focused rectangle fills at most.
 const FOCUS_FILL: float = 0.7
+## Speed at which a shake dies out, in screen pixels per second.
+const SHAKE_DECAY: float = 24.0
 
 ## Area that the camera may show, in world coordinates.
 var bounds: Rect2 = Rect2()
@@ -48,6 +50,38 @@ var _touches: Dictionary = {}
 ## View before the first `focus_on` (`{"position", "zoom"}`), `{}` when not focused.
 var _saved: Dictionary = {}
 var _tween: Tween
+## Amplitude of the shake under way, in screen pixels.
+var _shake: float = 0.0
+## The shake only moves the picture: local noise, never the game's.
+var _noise: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	set_process(false)
+
+
+## Shakes the view for a short moment, `strength` screen pixels at most; nothing in calm mode.
+## A shake under way is not added to: the strongest wins.
+func shake(strength: float) -> void:
+	if Motion.calm():
+		return
+	_shake = maxf(_shake, strength)
+	set_process(true)
+
+
+## Amplitude of the shake under way, `0` at rest (for the tests).
+func shaking() -> float:
+	return _shake
+
+
+func _process(delta: float) -> void:
+	_shake = 0.0 if Motion.calm() else move_toward(_shake, 0.0, SHAKE_DECAY * delta)
+	if _shake <= 0.0:
+		offset = Vector2.ZERO
+		set_process(false)
+		return
+	var jolt: Vector2 = Vector2(_noise.randf_range(-1, 1), _noise.randf_range(-1, 1))
+	offset = jolt * _shake / zoom.x
 
 
 ## Sets the bounds and puts `top_left` (world coordinates) in the top-left corner of the view.
