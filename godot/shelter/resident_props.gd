@@ -13,6 +13,10 @@ const INK: Color = Color(0.3, 0.3, 0.36)
 const GLASS: Color = Color(0.72, 0.9, 0.95, 0.85)
 const POTION: Color = Color(0.45, 0.85, 0.4)
 const SPARK: Color = Color(1.0, 0.86, 0.35)
+const LEAF: Color = Color(0.36, 0.66, 0.3)
+const LEAF_LIGHT: Color = Color(0.58, 0.84, 0.38)
+const WATER: Color = Color(0.6, 0.85, 1.0)
+const TIN: Color = Color(0.36, 0.52, 0.6)
 const STEAM: Color = Color(0.93, 0.93, 0.95, 0.6)
 const CRANK_AT: Vector2 = Vector2(12, -20)
 const VALVE_AT: Vector2 = Vector2(13, -23)
@@ -28,6 +32,8 @@ static func behind(canvas: CanvasItem, act: ResidentActions.Act, frame: int) -> 
 			var lit: bool = frame % 4 < 2
 			canvas.draw_circle(Vector2(17, -27), 2.6, OUTLINE)
 			canvas.draw_circle(Vector2(17, -27), 1.8, SPARK if lit else DARK_STEEL)
+		ResidentActions.Act.TEND:
+			_planter(canvas, frame)
 		ResidentActions.Act.VALVE:
 			_box(canvas, Rect2(15, -40, 5, 40), DARK_STEEL)
 			_box(canvas, Rect2(13, -8, 9, 4), STEEL)
@@ -68,6 +74,8 @@ static func front(
 				var out: Vector2 = Vector2.from_angle(turn + PI * spoke / 3.0) * WHEEL
 				canvas.draw_line(VALVE_AT - out, VALVE_AT + out, RED, 1.4)
 			canvas.draw_circle(hand, 2.0, ResidentPainter.SKIN)
+		ResidentActions.Act.TEND:
+			_watering_can(canvas, frame, hand)
 		ResidentActions.Act.HAMMER:
 			_anvil(canvas, frame)
 			var angle: float = [-0.9, -1.3, -1.6, -1.8, 0.5, 0.2][frame]
@@ -154,6 +162,38 @@ static func front(
 static func _box(canvas: CanvasItem, rect: Rect2, color: Color) -> void:
 	canvas.draw_rect(rect.grow(1.0), OUTLINE)
 	canvas.draw_rect(rect, color)
+
+
+## A planter on the floor, with its young plants.
+static func _planter(canvas: CanvasItem, frame: int) -> void:
+	for plant: int in 3:
+		var root: Vector2 = Vector2(14.0 + 5.5 * plant, -9.0)
+		var sway: float = 0.6 if frame % 4 < 2 else -0.6
+		var top: Vector2 = root + Vector2(sway, -6.0 - 2.5 * (plant % 2))
+		canvas.draw_line(root, top, OUTLINE, 2.6)
+		canvas.draw_line(root, top, LEAF, 1.4)
+		for side: float in [-1.0, 1.0]:
+			canvas.draw_circle(top + Vector2(2.4 * side, 0.6), 2.9, OUTLINE)
+			canvas.draw_circle(top + Vector2(2.4 * side, 0.6), 2.1, LEAF_LIGHT)
+	_box(canvas, Rect2(10, -9, 20, 9), WOOD)
+
+
+## A watering can in the hand, its spout over the planter, pouring when tipped.
+static func _watering_can(canvas: CanvasItem, frame: int, hand: Vector2) -> void:
+	var pouring: bool = frame >= 2 and frame <= 6
+	var tilt: float = 0.45 if pouring else 0.0
+	var body: Vector2 = hand + Vector2(1.5, 2.5)
+	var spout: Vector2 = body + Vector2.from_angle(tilt - 0.35) * 9.0
+	canvas.draw_line(body, spout, OUTLINE, 3.6)
+	canvas.draw_line(body, spout, TIN, 2.0)
+	_box(canvas, Rect2(body + Vector2(-3.5, -2.5), Vector2(7, 6)), TIN)
+	canvas.draw_arc(hand + Vector2(1.0, 0.5), 3.2, PI, TAU, 8, OUTLINE, 1.6)
+	canvas.draw_circle(hand, 1.9, ResidentPainter.SKIN)
+	if pouring:
+		for drop: int in 4:
+			var fall: float = fposmod(frame / 5.0 + drop / 4.0, 1.0)
+			var at: Vector2 = spout + Vector2(3.5 * fall, 1.0 + 8.0 * fall)
+			canvas.draw_circle(at, 1.1, WATER)
 
 
 static func _table(canvas: CanvasItem, top: float) -> void:

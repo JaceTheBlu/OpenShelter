@@ -6,6 +6,13 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Résidents : retours de revue
+- L'arme ne se voit qu'à la sortie et au retour, pendant un incident ou un raid et sur les portraits ; le reste du temps les mains sont libres ou tiennent l'outil de la salle (R.52).
+- Les dormeurs montent se coucher sur les lits superposés du dortoir ; le dortoir suit la même horloge d'affichage que le ciel, plus celle de l'appareil (R.52).
+- Les résidents à l'arrêt s'écartent les uns des autres, une foule se range sur deux rangs et ceux qui attendent une cabine font la queue (R.52).
+- La serre et la culture hydroponique s'arrosent au lieu de se « remuer » ; les coiffures hautes ne sont plus coupées sur les portraits (R.52).
+- Données : champ facultatif `work_gesture` des salles (`schema_version` inchangé) (R.52).
+
 ### Interface
 - Le compteur de la barre du haut monte quand les icônes d'une collecte arrivent, et non avant ; les fenêtres s'ouvrent et se ferment en fondu (les panneaux latéraux glissent) ; les boutons s'enfoncent et ont un son de confirmation ou d'annulation ; les messages glissent et s'empilent sans saut ; les jauges et les chiffres des fiches bougent en douceur. Avec « Réduire les effets » ou « Animations réduites », tout est immédiat (R.54).
 

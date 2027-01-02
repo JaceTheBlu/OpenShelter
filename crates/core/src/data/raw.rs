@@ -9,6 +9,8 @@ use std::collections::BTreeMap;
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Deserializer};
 
+use super::defs::WorkGesture;
+
 mod equipment;
 mod extras;
 mod life;
@@ -382,6 +384,9 @@ pub struct RawRoom {
     /// Hair salon, where the appearance of the residents changes (R.26).
     #[serde(default)]
     pub salon: Option<RawSalon>,
+    /// Gesture of those who work there, as shown on screen (R.52); inferred when absent.
+    #[serde(default)]
+    pub work_gesture: Option<WorkGesture>,
 }
 
 /// A hair salon.

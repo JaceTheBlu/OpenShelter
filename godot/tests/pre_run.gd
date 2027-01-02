@@ -5,4 +5,4 @@ extends "res://addons/gut/hook_script.gd"
 
 func run() -> void:
 	CalendarClock.fixed_date = {"year": 2027, "month": 7, "day": 15}
-	ResidentActions.fixed_hour = 12
+	DisplayClock.fixed_hour = 12

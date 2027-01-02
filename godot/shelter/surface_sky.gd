@@ -1,13 +1,10 @@
 class_name SurfaceSky
 extends Node2D
 ## Sky above the shelter, drawn behind the ground (docs/ROADMAP.md R.50): its colour follows a
-## day that lasts `DAY_MS` of the game time already shown by the HUD, with a sun, a moon, stars
-## at night, far hills and the ruins of 1987. A display clock only: no rule depends on it.
+## day of `DisplayClock`, with a sun, a moon, stars at night, far hills and the ruins of 1987.
 
-## Length of a day on screen, in milliseconds of game time (docs/QUESTIONS.md Q-300).
-const DAY_MS: int = 720000
-## Part of the day at which a game starts: 0 midnight, 0.5 noon. Late morning.
-const START: float = 0.42
+const DAY_MS: int = DisplayClock.DAY_MS
+const START: float = DisplayClock.START
 ## Game time between two drawings.
 const STEP_MS: int = 400
 const DAY_TOP: Color = Color(0.33, 0.49, 0.64)
@@ -42,7 +39,7 @@ func setup(game: Main, shelter: ShelterView) -> void:
 
 ## Part of the day at `time_ms`: 0 midnight, 0.25 sunrise, 0.5 noon, 0.75 sunset.
 static func phase_at(time_ms: int) -> float:
-	return fposmod(float(time_ms % DAY_MS) / DAY_MS + START, 1.0)
+	return DisplayClock.phase_at(time_ms)
 
 
 ## How dark it is at `time_ms`, from 0 (day) to 1 (night).

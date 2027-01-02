@@ -95,12 +95,17 @@ func test_recycling_asks_a_confirmation() -> void:
 	assert_eq(_main.store.stock("test:scrap"), scrap + 4.0)
 
 
-func test_an_armed_resident_holds_its_weapon_in_the_shelter() -> void:
+func test_an_armed_resident_draws_its_weapon_only_when_it_needs_it() -> void:
 	# The blade is kept by a fallen resident: no one is armed, then the view follows.
 	var view: ResidentView = _main.residents().resident_view(3)
 	assert_false(view.shows_weapon())
 	view.show_state({"weapon": 12})
+	assert_true(view.is_armed())
+	# At home and at peace the weapon stays away (R.52); out on an errand or in a fight, no.
+	assert_false(view.shows_weapon())
+	view.set_fighting(true)
 	assert_true(view.shows_weapon())
+	view.set_fighting(false)
 
 
 func test_equipment_events_have_a_sound_and_a_text() -> void:

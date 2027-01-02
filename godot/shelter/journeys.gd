@@ -23,6 +23,10 @@ const WALLS: Color = Color(0.62, 0.45, 0.2)
 const LIGHT: Color = Color(1.0, 0.88, 0.55)
 const INSIDE: Color = Color(0.25, 0.18, 0.1)
 const BORDER: Color = Color(0.05, 0.06, 0.07)
+## Places of those who wait for a cabin, from the middle of the shaft, in pixels, and speed at
+## which they take them.
+const QUEUE: Array[float] = [0.0, -14.0, 14.0, -27.0, 27.0, -40.0, 40.0]
+const QUEUE_SPEED: float = 40.0
 ## Height of the feet above the bottom of their floor, in pixels.
 const FEET: float = 14.0
 
@@ -153,6 +157,7 @@ func advance(delta: float) -> void:
 	for car: ElevatorCar in _cars.values():
 		if not car.is_busy():
 			continue
+		_queue_up(car, delta)
 		var boost: float = crowd
 		for journey: Journey in car.riders + car.waiting:
 			boost = maxf(boost, journey.boost * crowd)
@@ -199,6 +204,18 @@ func _call_cabin(id: int, journey: Journey) -> void:
 		return
 	journey.view.set_travel(ResidentView.Travel.WAIT)
 	car.waiting.append(journey)
+
+
+## Those who wait on a floor stand side by side instead of on one another.
+func _queue_up(car: ElevatorCar, delta: float) -> void:
+	var taken: Dictionary = {}
+	for journey: Journey in car.waiting:
+		var floor_index: int = journey.ride_from()
+		var place: int = taken.get(floor_index, 0)
+		taken[floor_index] = place + 1
+		var x: float = (car.column + 0.5) * _cell.x + QUEUE[place % QUEUE.size()]
+		var view: ResidentView = journey.view
+		view.position.x = move_toward(view.position.x, x, QUEUE_SPEED * delta)
 
 
 ## The passengers stand in their cabin.

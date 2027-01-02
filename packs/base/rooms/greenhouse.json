@@ -18,6 +18,7 @@
     7
   ],
   "aptitude": "dexterity",
+  "work_gesture": "tend",
   "production": {
     "resource": "food",
     "output": [

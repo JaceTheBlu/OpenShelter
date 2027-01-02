@@ -78,6 +78,7 @@ fn convert(ctx: &mut Ctx<'_>, raw: &RawRoom) -> Option<RoomDef> {
         category: category(raw.category),
         unlock_population: raw.unlock_population,
         mergeable: raw.mergeable,
+        work_gesture: raw.work_gesture,
         destructible: raw.destructible,
         residents_per_module: raw.residents_per_module,
         build_cost_base: units(raw.build_cost_base),

@@ -4,7 +4,9 @@ use std::path::Path;
 use std::sync::Arc;
 
 use openshelter_core::NewGameOptions;
-use openshelter_core::data::defs::{CraftKind, ItemData, ObjectiveKind, RoomCategory, RoomDef};
+use openshelter_core::data::defs::{
+    CraftKind, ItemData, ObjectiveKind, RoomCategory, RoomDef, WorkGesture,
+};
 use openshelter_core::data::{Registry, load_packs};
 use openshelter_core::save;
 use openshelter_core::test_support::{id, units};
@@ -549,4 +551,19 @@ fn hud_groups_sort_the_resources_of_the_top_bar() {
         (group.to_owned(), alert, names)
     });
     assert_eq!(groups, expected);
+}
+
+/// R.52: the growing rooms name their gesture; the others leave it to the display.
+#[test]
+fn the_growing_rooms_name_their_work_gesture() {
+    let registry = registry();
+    for name in ["greenhouse", "hydroponics"] {
+        assert_eq!(
+            room(&registry, name).work_gesture,
+            Some(WorkGesture::Tend),
+            "{name}"
+        );
+    }
+    assert_eq!(room(&registry, "kitchen").work_gesture, None);
+    assert_eq!(WorkGesture::Tend.name(), "tend");
 }
