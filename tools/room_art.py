@@ -449,9 +449,9 @@ def kitchen(c, x, L):
     c.rect(x + 34, 64, 36, 4, METAL, radius=2)
     for i, dx in enumerate((46, 56, 50)):
         c.circle(x + dx, 58 - i * 4, 3 + i, WHITE, 80)
-    plank(c, x + 88, 62, 44)
-    jars(c, x + 91, 62, 3 if L == 2 else 4, step=11)
     if L == 2:
+        plank(c, x + 88, 62, 44)
+        jars(c, x + 91, 62, 3, step=11)
         box(c, x + 140, 66, 38, 48, (196, 206, 216), radius=5)
         c.rect(x + 140, 84, 38, 2, METAL_DARK)
         c.rect(x + 170, 70, 3, 10, METAL_DARK)

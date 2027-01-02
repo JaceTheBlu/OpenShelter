@@ -9,6 +9,7 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 ### Art des salles
 - Chaque salle change d'aspect à chaque niveau : abri de fortune (blocs nus, ampoule, matériel récupéré), puis réparé et rangé, puis bien équipé (panneaux, tubes lumineux, carrelage, plus de machines) ; une salle de trois modules a une annexe au milieu et un conduit qui la traverse. L'aperçu d'une amélioration montre ce qu'on obtient (R.56).
 - La nuit, le dortoir passe en veilleuse ; les autres salles restent allumées.
+- Les thèmes décorent le mur derrière l'équipement au lieu de le couvrir (R.57).
 
 ### Personnages et animations
 - Les résidents ont des silhouettes nettes (tête, torse, bras, jambes, bottes, contour), des coiffures et des barbes lisibles, des yeux qui clignent, un visage selon leur moral et une ombre ; de loin, la figure est simplifiée (R.46).
