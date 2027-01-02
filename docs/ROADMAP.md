@@ -867,6 +867,7 @@ Objectif : le jeu des phases 1 à 5 est prêt à être distribué. Aucune nouvel
 | R.57 | Contrôle visuel de R.56 : planches par salle (niveaux 1 à 3, une et trois largeurs), aperçu d'amélioration, captures fr de jour et de nuit ; mesure des images ; `CHANGELOG.md` | R.56 | done |
 | R.60 | Démarrage et titre : image de démarrage au mot-symbole du projet, écran titre animé (ruines de 1987 au crépuscule, coupe d'un petit abri habité, poussière), version, fondu vers la partie ; immobile avec « Réduire les effets » | R.57 | done |
 | R.61 | Identité sonore : thème du titre, ambiance de l'abri et musique de combat originaux et reproductibles (`tools/make_music.py`), fondus enchaînés titre, abri, combat sur le bus de la musique ; test | R.60 | done |
+| R.62 | Préparation du magasin : icône adaptative lisible à 48 px, `store/` (icône 512, image 1024 × 500, huit captures fr et en du jeu réel, descriptions, notes de version), nom et version des exports vérifiés | R.60 | done |
 
 ---
 

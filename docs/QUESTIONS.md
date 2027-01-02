@@ -883,3 +883,11 @@ Format :
 - Posée par : R.61
 - Contexte : aucune règle ne dit quelle musique accompagne quel moment ; les morceaux n'ont été vérifiés que par leurs mesures (crête, niveau moyen), personne ne les a écoutés.
 - Choix appliqué (affichage seulement) : combat tant qu'un incident ou un raid fait tourner sa boucle, ou qu'une quête est suivie à l'écran (même en trajet ou en dialogue) ; à confirmer à l'écoute.
+
+## Q-352 — Publication sur un magasin
+
+- Statut : open
+- Posée par : R.62
+- Contexte : un envoi sur Google Play demande des éléments que seul le porteur du projet peut fournir ou décider.
+- À fournir : politique de confidentialité à une adresse publique (le jeu n'envoie rien, les sauvegardes restent sur l'appareil) ; adresse de contact ; réponses au questionnaire de classification (combats, morts, grossesses à l'écran) ; catégorie (proposée : Simulation) ; export en AAB signé (`gradle_build/export_format` vaut 0, APK).
+- Choix appliqué : descriptions, images et notes en brouillon dans `store/` ; ni signature ni format d'export changés.

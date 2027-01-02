@@ -6,6 +6,9 @@ Chaque PR ajoute une ligne dans « Non publié », dans la bonne catégorie : Aj
 
 ## [Non publié]
 
+### Préparation du magasin
+- Dossier `store/` : icône, images de présentation, captures fr et en prises dans le jeu (`tools/store_shots.gd`), descriptions et brouillon des notes de version (R.62).
+
 ### Musique et ambiance
 - Thème du titre, ambiance de l'abri (secteur, ventilation, gouttes) et musique de combat (incidents, raids, quêtes suivies), originaux et générés par `tools/make_music.py` ; fondus enchaînés de l'un à l'autre, réglés par le volume de la musique (R.61).
 
